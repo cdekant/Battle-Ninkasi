@@ -21,6 +21,9 @@ export default {
   veraetzt: { text: "zustand.veraetzt", adjektiv: "adjektiv.veraetzt", jeTick: "absud_aetzen", modifikatoren: [{ ziel: "widerstand", tag: "saeure", art: "plus", betrag: -10 }] },
   hellsicht: { text: "zustand.hellsicht", modifikatoren: [{ ziel: "reichweiteSicht", art: "plus", betrag: 1 }, { ziel: "sichtImFinstern", art: "plus", betrag: 1 }] },
   trugbilder: { text: "zustand.trugbilder", adjektiv: "adjektiv.verwirrt", modifikatoren: [{ ziel: "genauigkeit", art: "plus", betrag: -5 }, { ziel: "reichweiteSicht", art: "plus", betrag: -1 }] },
+  // Zusätze der Kräuter im Sud (datenproben/zutaten.js, docs/Sude.md, Wirkung): die Stärke skaliert die Modifikatoren
+  gelassen: { text: "zustand.gelassen", dauer: 3000, modifikatoren: [{ ziel: "ausweichen", art: "plus", betrag: 1 }] },
+  angefeuert: { text: "zustand.angefeuert", dauer: 3000, modifikatoren: [{ ziel: "schaden", art: "prozent", betrag: 10 }] },
   gereizt: { text: "zustand.gereizt", adjektiv: "adjektiv.gereizt", modifikatoren: [{ ziel: "ausweichen", art: "plus", betrag: -1 }] },
   // Merkmale der Kulturen (src/systeme/kulturen.js) als Affixe der wilden Hefe: verändern das Wesen über modifikatoren
   // und seine Kultur über kulturmerkmal; vorläufig

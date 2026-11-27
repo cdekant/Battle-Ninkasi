@@ -287,6 +287,10 @@ export default {
     wirkungOhneAroma: "lp", // wohin das Budget eines Suds ohne Aroma geht
     pegelProzent: 100, // Pegel in Promille-Hundertsteln je Zehntel Vol.-% Alkohol, wie das Bier des Probeinhalts
     gewichtJePortion: 500, // Gramm Inhalt je Portion, dazu das Gewicht des Gefäßes
+    // Zusätze (src/systeme/sud.js zusatzGehalte): der Gehalt eines Krauts mal Stück durch Portionen gibt je Zustand
+    // die Stärke nach stufen (ab so viel Gehalt Stärke 1, 2, 3; darunter wirkt nichts); trägt ein Sud mehr Zustände als
+    // hoechstens (Modifikatoren auf brauen.zusaetze), heben sie sich auf
+    zusatz: { stufen: [10, 20, 30], hoechstens: 1 },
     // Trockenbier (src/systeme/trockenbier.js): die Würze eines Suds ohne Gärung, je Portion ein Stück dieses
     // Gegenstands; nach haltbarkeit Zeiteinheiten wird es muffig (Adjektiv muffig) und gibt angerührt einen verdorbenen
     // Sud. Anrühren: außerhalb des Kampfes aktionen.anruehren, im Kampf erst ab dem Schnellsud imKampfAb, dann so viele

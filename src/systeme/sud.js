@@ -264,6 +264,23 @@ export function zutatenModifikatoren(daten, zutaten, portionen) {
   return ergebnis;
 }
 
+// Zusätze (siehe docs/Sude.md, Wirkung): Gehalt je Zustand aus zutat.zusatz { zustand, gehalt } der Zutaten, verdünnt:
+// Summe aus Gehalt x Stück je Zustand, durch die Portionen abgerundet; { <zustand>: gehalt } in der Reihenfolge der
+// Zutaten, ohne Gehalt 0. zutaten: [{ typ, menge }]
+export function zusatzGehalte(daten, zutaten, portionen) {
+  const summen = {};
+  for (const { typ, menge } of zutaten) {
+    const zusatz = daten.gegenstaende[typ]?.zutat?.zusatz;
+    if (zusatz) summen[zusatz.zustand] = (summen[zusatz.zustand] ?? 0) + zusatz.gehalt * menge;
+  }
+  const gehalte = {};
+  for (const [zustand, summe] of Object.entries(summen)) if (Math.floor(summe / portionen) > 0) gehalte[zustand] = Math.floor(summe / portionen);
+  return gehalte;
+}
+
+// Stärke eines Zusatzes aus seinem Gehalt: so viele Schwellen aus regeln.brauen.zusatz.stufen, wie er erreicht; 0 wirkt nicht
+export const zusatzStaerke = (daten, gehalt) => brauregeln(daten).zusatz.stufen.filter((schwelle) => gehalt >= schwelle).length;
+
 // Tags der Abfragen beim Brauen auf die Wirkung: die Schule, die Kultur ohne Merkmale ihrer Form (oder "spontan"), die
 // Tags der Zutaten, dazu Name und Familie des getroffenen Zielgebiets
 export function wirkungsTagsBeimBrauen(daten, { schule = null, kultur = null, zutaten = [], zielgebiet = null }) {
@@ -278,12 +295,15 @@ export function wirkungsTagsBeimBrauen(daten, { schule = null, kultur = null, zu
 // Name und Familie eines Zielgebiets als Tags, ohne Zielgebiet keine
 export const zielgebietTags = (daten, zielgebiet) => (zielgebiet && daten.zielgebiete?.[zielgebiet] ? [zielgebiet, daten.zielgebiete[zielgebiet].familie] : []);
 
-// Wirkung eines Suds { sud: { profil, zielgebiet, guete, rezept?, stufe?, wirkung? } } beim Trinken: Mengen je Wert in der Reihenfolge der
-// Achsen, Zustände über die Zeit, dazu der Pegel aus dem Alkohol und die Effekte von Zielgebiet und Kniff.
+// Wirkung eines Suds { sud: { profil, zielgebiet, guete, rezept?, stufe?, wirkung?, zusaetze? } } beim Trinken: Mengen je Wert in der Reihenfolge der
+// Achsen, Zustände über die Zeit, dazu der Pegel aus dem Alkohol, die Effekte von Zielgebiet und Kniff und die Zusätze
+// [{ zustand, staerke, dauer }].
 //   rezept: ein gefundenes Rezept (daten.rezepte), nach dem der Sud gelang; sein kniff { bonus?, effekt? } kommt dazu
 //   stufe: Stufe des Reifens und Verderbens (regeln.brauen.stufen, systeme/reifen.js), ihre wirkung in Prozent
 //   wirkung: { <name>: prozent } beim Brauen festgeschrieben (Modifikatoren auf brauen.wirkung, systeme/brauen.js),
 //   trinken: { <name>: prozent } der Trinkerin (Modifikatoren auf trinken.wirkung); fehlt ein Name, sind es 100
+//   zusaetze: { <zustand>: { gehalt, dauer } } beim Brauen festgeschrieben (systeme/brauen.js zusaetzeDerBrauerin); der
+//   Gehalt mal wirkung der Stufe gibt die Stärke (zusatzStaerke), ohne Stärke fällt der Zusatz weg
 //   Budget = Stammwürze x budgetProzent x Güte (x Bonus des Zielgebiets plus Bonus des Kniffs), verteilt anteilig auf die Aromaachsen mit einer
 //   Wirkung in regeln.brauen.wirkungen; ohne Aroma geht es ganz an regeln.brauen.wirkungOhneAroma
 //   Eine Wirkung ist ein Wertname (sofort) oder { zustand, prozent }: der Anteil mal prozent wird die Menge des Zustands
@@ -315,5 +335,8 @@ export function wirkungBerechnen(daten, sud, trinken = {}) {
   for (const [name, menge] of Object.entries(sofort)) if (verstaerkt(name, menge) > 0) mengen[name] = verstaerkt(name, menge);
   const zustaende = Object.entries(ueberZeit).map(([zustand, menge]) => ({ zustand, menge: verstaerkt(zustand, menge) })).filter(({ menge }) => menge > 0);
   const effekte = [zielgebiet?.effekt, kniff.effekt].filter(Boolean);
-  return { mengen, zustaende, pegel: Math.floor((sud.profil.alkohol * regeln.pegelProzent) / 100), effekte };
+  const zusaetze = Object.entries(sud.zusaetze ?? {})
+    .map(([zustand, { gehalt, dauer }]) => ({ zustand, staerke: zusatzStaerke(daten, Math.floor((gehalt * (stufe?.wirkung ?? 100)) / 100)), dauer }))
+    .filter(({ staerke }) => staerke > 0);
+  return { mengen, zustaende, pegel: Math.floor((sud.profil.alkohol * regeln.pegelProzent) / 100), effekte, zusaetze };
 }

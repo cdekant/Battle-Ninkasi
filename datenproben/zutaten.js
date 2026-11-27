@@ -9,6 +9,8 @@
 // tags: Art der Zutat für die Bedingungen der Zielgebiete (nurZutaten, src/systeme/sud.js)
 // modifikatoren: Zusätze auf die Wirkung (brauen.wirkung, brauen.wirkung.<name>, nur plus und prozent), verdünnt nach
 //   Stück je Portion (src/systeme/sud.js zutatenModifikatoren)
+// zusatz: { zustand, gehalt } eine feste Wirkung im Sud, Gehalt je Stück auf eine Portion; verschiedene Zustände heben
+//   sich auf (src/systeme/sud.js zusatzGehalte, docs/Sude.md, Wirkung)
 const zutat = (text, tags, daten) => ({ text, aufhebbar: true, stapelbar: true, gewicht: 500, tags, zutat: daten });
 const kulturprobe = (text, kultur) => ({ text, aufhebbar: true, gewicht: 0, kultur });
 
@@ -24,9 +26,9 @@ export default {
   roestmalz: zutat("gegenstand.roestmalz", ["malz"], { art: "grundstoff", extrakt: 70, farbe: 60, aromen: { malz: 40, roest: 60 } }),
   gerste: zutat("gegenstand.gerste", ["getreide"], { art: "grundstoff", extrakt: 20, farbe: 2, aromen: { malz: 30, kraeuter: 10 } }),
   // Kräuter für den Absud: Senf brennt, Bilsenkraut verwirrt die Sinne und neigt zum Gift, Kamille besänftigt
-  senfsaat: zutat("gegenstand.senfsaat", ["kraut"], { art: "gewuerz", bitter: 10, aromen: { kraeuter: 60 }, richtungen: { feuer: 30 }, schwierigkeit: 30 }),
+  senfsaat: zutat("gegenstand.senfsaat", ["kraut"], { art: "gewuerz", bitter: 10, aromen: { kraeuter: 60 }, richtungen: { feuer: 30 }, schwierigkeit: 30, zusatz: { zustand: "angefeuert", gehalt: 10 } }),
   bilsenkraut: zutat("gegenstand.bilsenkraut", ["kraut"], { art: "gewuerz", aromen: { kraeuter: 80 }, richtungen: { sicht: 30 }, neigung: -30, misslingen: 5, schwierigkeit: 60 }),
-  kamille: zutat("gegenstand.kamille", ["kraut"], { art: "gewuerz", aromen: { kraeuter: 50, suesse: 10 }, neigung: 30, schwierigkeit: 20, modifikatoren: [{ ziel: "brauen.wirkung.gestaerkt", art: "prozent", betrag: 20 }] }),
+  kamille: zutat("gegenstand.kamille", ["kraut"], { art: "gewuerz", aromen: { kraeuter: 50, suesse: 10 }, neigung: 30, schwierigkeit: 20, modifikatoren: [{ ziel: "brauen.wirkung.gestaerkt", art: "prozent", betrag: 20 }], zusatz: { zustand: "gelassen", gehalt: 10 } }),
   // Proben von Kulturen, bis Kulturen auf anderen Wegen zu gewinnen sind (docs/Systemausbau.md, Punkt 23)
   hefekrug: kulturprobe("gegenstand.hefekrug", "bierhefe"),
   sauerkrug: kulturprobe("gegenstand.sauerkrug", "milchsaeure"),

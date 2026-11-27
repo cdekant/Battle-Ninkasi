@@ -103,7 +103,7 @@ test("Zielgebiet: das engste gewinnt, Güte 100 in der Mitte und gueteAmRand am 
 test("Wirkung: Budget aus Stammwürze, Güte und Bonus, anteilig auf die Aromen; Pegel aus dem Alkohol", () => {
   const profil = { stammwuerze: 160, alkohol: 50, bittere: 0, farbe: 10, malz: 80, roest: 0, frucht: 10, kraeuter: 0, saeure: 0, suesse: 30 };
   // Budget 160 x 20 % x 90 % x 150 % = 43; Malz 28 heilt LP sofort, Süße 10 x 150 % über die Zeit, Frucht 3 füllt MP
-  assert.deepEqual(wirkungBerechnen(daten(), { profil, zielgebiet: "helles", guete: 90 }), { mengen: { lp: 28, mp: 3 }, zustaende: [{ zustand: "gestaerkt", menge: 15 }], pegel: 50, effekte: [] });
+  assert.deepEqual(wirkungBerechnen(daten(), { profil, zielgebiet: "helles", guete: 90 }), { mengen: { lp: 28, mp: 3 }, zustaende: [{ zustand: "gestaerkt", menge: 15 }], pegel: 50, effekte: [], zusaetze: [] });
   const ohneAroma = { ...profil, malz: 0, frucht: 0, suesse: 0 };
   assert.deepEqual(wirkungBerechnen(daten(), { profil: ohneAroma, zielgebiet: null, guete: 100 }).mengen, { lp: 32 }, "alles an wirkungOhneAroma");
 });

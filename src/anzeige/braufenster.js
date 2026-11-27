@@ -1,7 +1,7 @@
 // Inhalt des Braufensters (Tastenlogik in eingabe/brauen.js, siehe docs/Bedienung.md, Fenster): oben Portionen,
 // Füllung, Maische, Gewürz, Kultur und ob nach Rezept gebraut wird, links die Zutaten im Gepäck mit der Menge im Kessel
 // oder die Rezepte im Buch (Tab), rechts die Vorschau als Spinnennetz (anzeige/spinnennetz.js) mit den Umrissen der
-// aufgedeckten Zielgebiete, darunter je Achse der Bereich als Zahl, der Restzucker, die Chance des Verderbens und die
+// aufgedeckten Zielgebiete, darunter je Achse der Bereich als Zahl, die Wirkung, die Zusätze, der Restzucker, die Chance des Verderbens und die
 // erreichbaren Zielgebiete; kann noch nicht gebraut werden, steht das Netz ohne Vorschau da, darunter der Grund.
 // Ohne Kultur ein Absud (systeme/absud.js): rechts Balken je Richtung mit der führenden hervorgehoben, die Mächtigkeit
 // mit der Stärke, die Wirkung des gewählten Pols und die Chancen der drei Ausgänge, alles nach der Vermutung über
@@ -12,14 +12,14 @@
 
 import { gesteuerteEntitaet, entitaetMitId } from "../kern/zustand.js";
 import { zutatenIm, sudVorbereiten, verderbenChance, sauerChance, kesselBei, stueckeJePortionIm } from "../systeme/brauen.js";
-import { KENNZAHLEN, zielgebietFinden, SPONTAN, kulturBezug, umfeldDesSuds, bedingungenVerfehlt, verfehlteZielgebiete } from "../systeme/sud.js";
+import { KENNZAHLEN, zielgebietFinden, SPONTAN, kulturBezug, umfeldDesSuds, bedingungenVerfehlt, verfehlteZielgebiete, zusatzStaerke } from "../systeme/sud.js";
 import { bedingungHinweisText } from "./logzeilen.js";
 import { aufgedeckteZielgebiete } from "../systeme/rezepte.js";
 import { absudregeln, krautUnbekannt, POLE } from "../systeme/absud.js";
 import { braubefehl, rezepteImBuch } from "../eingabe/brauen.js";
 import { kulturenZumAnruehren } from "../eingabe/anruehren.js";
 import { anruehrenVorbereiten } from "../systeme/trockenbier.js";
-import { fensterinhaltAnmelden, buchstabeHtml, zielAttribut, wirkungsnameText } from "./fenster.js";
+import { fensterinhaltAnmelden, buchstabeHtml, zielAttribut, wirkungsnameText, zusatzText } from "./fenster.js";
 import { spinnennetzSvg, achsenBeschriftungen } from "./spinnennetz.js";
 
 // Kennzahlen in ihren Einheiten (Zehntel für Stammwürze und Alkohol), Aromen als Zahl
@@ -34,6 +34,20 @@ export function achsenwertText(achse, wert) {
 export function rezeptName(spiel, texte, schluessel, rezept) {
   if (rezept.art === "gefunden") return texte.text(spiel.daten.rezepte[schluessel].text);
   return texte.text("ui.brauen.hausrezept", { zielgebiet: texte.nomenForm({ text: spiel.daten.zielgebiete[rezept.zielgebiet].text }, "nom", "ohne") });
+}
+
+// Zeile der Zusätze (systeme/brauen.js zusaetzeDerBrauerin): ohne Kräuter mit Zusatz keine; ein unbekanntes Kraut mit
+// Zusatz verbirgt sie (systeme/absud.js krautUnbekannt); heben sie sich auf, eine Warnung; sonst je Zustand die Stärke
+// eines frischen Suds oder "zu schwach"
+function zusatzZeile(spiel, text, vorbereitet) {
+  if (!Object.keys(vorbereitet.gehalte).length) return "";
+  if (vorbereitet.eingabe.zutaten.some(({ typ }) => spiel.daten.gegenstaende[typ].zutat.zusatz && krautUnbekannt(spiel, typ))) return `<li class="leise">${text("ui.brauen.zusatz_unbekannt")}</li>`;
+  if (!Object.keys(vorbereitet.zusaetze).length) return `<li class="schlimm">${text("ui.brauen.zusaetze_aufgehoben")}</li>`;
+  const liste = Object.entries(vorbereitet.zusaetze).map(([zustand, { gehalt }]) => {
+    const staerke = zusatzStaerke(spiel.daten, gehalt);
+    return staerke ? zusatzText(spiel, text, zustand, staerke) : text("ui.brauen.zusatz_schwach", { zustand: text(spiel.daten.zustaende[zustand].text) });
+  });
+  return `<li>${text("ui.brauen.zusatz", { liste: liste.join(", ") })}</li>`;
 }
 
 function vorschauHtml(spiel, texte, ninkasi, vorbereitet) {
@@ -70,6 +84,7 @@ function vorschauHtml(spiel, texte, ninkasi, vorbereitet) {
   return `<h2>${text("ui.brauen.vorschau")}</h2>${netz}<table class="brau-vorschau">${zeilen.join("")}</table><ul>
     ${gefaesse}
     ${staerker.length ? `<li>${text("ui.brauen.verstaerkt", { liste: staerker.join(", ") })}</li>` : ""}
+    ${zusatzZeile(spiel, text, vorbereitet)}
     <li>${text("ui.brauen.restzucker", { wert: achsenwertText("stammwuerze", vorbereitet.gaerung.restzucker) })}</li>
     <li>${text("ui.brauen.verderben", { prozent: verderbenChance(spiel, ninkasi, vorbereitet) })}</li>
     <li>${text("ui.brauen.sauer", { prozent: sauerChance(spiel, ninkasi, vorbereitet) })}</li>

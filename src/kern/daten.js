@@ -1331,6 +1331,17 @@ function pruefeBrauregeln(daten, regeln, achsen, aromaachsen, fehler) {
     if (typeof wirkung !== "string" && !ueberZeit) fehler.push(`regeln.brauen.wirkungen.${achse} muss ein Wertname oder { zustand, prozent } mit einem Zustand der Daten sein`);
   }
   if (typeof regeln.wirkungOhneAroma !== "string") fehler.push("regeln.brauen.wirkungOhneAroma muss ein Wertname sein");
+  const zusatz = regeln.zusatz;
+  const stufenGueltig = Array.isArray(zusatz?.stufen) && zusatz.stufen.length > 0 && zusatz.stufen.every((schwelle, stelle) => istGanzzahl(schwelle) && schwelle > (stelle ? zusatz.stufen[stelle - 1] : 0));
+  if (!istObjekt(zusatz) || !stufenGueltig || !istZahlAbNull(zusatz.hoechstens)) fehler.push("regeln.brauen.zusatz muss { stufen: aufsteigende ganze Zahlen > 0, hoechstens >= 0 } sein");
+}
+
+// Zusatz einer Zutat (systeme/sud.js zusatzGehalte): { zustand, gehalt > 0 }, ein Zustand der Daten mit fester Dauer
+function pruefeZusatz(daten, zusatz, ort, fehler) {
+  if (!istObjekt(zusatz) || !istGanzzahl(zusatz.gehalt) || zusatz.gehalt < 1) return fehler.push(`${ort}: zusatz muss { zustand, gehalt > 0 } sein`);
+  const zustand = daten.zustaende?.[zusatz.zustand];
+  if (!zustand || zustand.abstrakt) fehler.push(`${ort}.zusatz: Zustand "${zusatz.zustand}" gibt es nicht`);
+  else if (!istGanzzahl(zustand.dauer) || zustand.dauer < 1) fehler.push(`${ort}.zusatz: Zustand "${zusatz.zustand}" braucht eine Dauer`);
 }
 
 // Stufen, Reifen, schwacher Wurf, Verderber, Essig und spontane Gärung (src/systeme/reifen.js, src/systeme/flora.js)
@@ -1498,6 +1509,7 @@ function pruefeBrauen(daten, sprache, fehler) {
     for (const feld of ["extrakt", "farbe", "bitter"]) if (zutat[feld] !== undefined && !istZahlAbNull(zutat[feld])) fehler.push(`${ort}.zutat.${feld} muss eine ganze Zahl >= 0 sein`);
     pruefeAromen(zutat.aromen, aromaachsen, `${ort}.zutat`, fehler);
     if (zutat.modifikatoren !== undefined) pruefeWirkungsmodifikatoren(zutat.modifikatoren, wirkungsmodifikatorPruefen, `${ort}.zutat.modifikatoren`, fehler, ZUTATMODIFIKATORARTEN);
+    if (zutat.zusatz !== undefined) pruefeZusatz(daten, zutat.zusatz, `${ort}.zutat`, fehler);
   }
   for (const [name, rezept] of Object.entries(daten.rezepte ?? {})) pruefeRezept(daten, regeln, sprache, name, rezept, fehler);
   for (const [name, gelaende] of Object.entries(daten.gelaende)) {

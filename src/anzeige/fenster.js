@@ -173,11 +173,15 @@ function sudNetzHtml(spiel, text, sud) {
 // Name einer Wirkung des Brauens (systeme/sud.js wirkungsnamenVon): ein Zustand mit seinem Text, sonst ein Wert (ui.<name>)
 export const wirkungsnameText = (spiel, text, name) => text(spiel.daten.zustaende?.[name]?.text ?? `ui.${name}`);
 
-// Was ein Sud der Trinkerin gibt, als Ergebnis: Mengen je Wert und Zustand, ohne Pegel und Effekte
+// Ein Zusatz eines Suds mit seiner Stärke, z.B. "Gelassen (Stärke 2)"
+export const zusatzText = (spiel, text, zustand, staerke) => text("ui.zusatz_staerke", { zustand: text(spiel.daten.zustaende[zustand].text), staerke });
+
+// Was ein Sud der Trinkerin gibt, als Ergebnis: Mengen je Wert und Zustand, dazu die Zusätze, ohne Pegel und Effekte
 function sudWirkungText(spiel, text, trinkerin, sud) {
   const wirkung = wirkungBerechnen(spiel.daten, sud, wirkungDerTrinkerin(spiel, trinkerin, sud));
   const teile = [...Object.entries(wirkung.mengen), ...wirkung.zustaende.map(({ zustand, menge }) => [zustand, menge])]
-    .map(([name, menge]) => `${wirkungsnameText(spiel, text, name)} ${menge}`);
+    .map(([name, menge]) => `${wirkungsnameText(spiel, text, name)} ${menge}`)
+    .concat(wirkung.zusaetze.map(({ zustand, staerke }) => zusatzText(spiel, text, zustand, staerke)));
   return text("ui.sud_wirkung", { liste: teile.length ? teile.join(", ") : text("ui.nichts") });
 }
 

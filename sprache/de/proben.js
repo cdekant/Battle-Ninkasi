@@ -532,6 +532,8 @@ export default {
   "zustand.testzustand": "Testzustand",
   "zustand.witterung": "Witterung",
   "zustand.gereizt": "Gereizt",
+  "zustand.gelassen": "Gelassen",
+  "zustand.angefeuert": "Angefeuert",
   "faehigkeit.sprint": "Sprint",
   "zustand.sprint": "Sprint",
   "zustand.betaeubt": "Betäubt",
