@@ -1,13 +1,15 @@
 // Inhalt des Braufensters (Tastenlogik in eingabe/brauen.js, siehe docs/Bedienung.md, Fenster): oben Portionen,
 // Füllung, Maische, Gewürz, Kultur und ob nach Rezept gebraut wird, links die Zutaten im Gepäck mit der Menge im Kessel
 // oder die Rezepte im Buch (Tab), rechts die Vorschau als Spinnennetz (anzeige/spinnennetz.js) mit den Umrissen der
-// aufgedeckten Zielgebiete, darunter je Achse der Bereich als Zahl, die Wirkung, die Zusätze, der Restzucker, die Chance des Verderbens und die
+// aufgedeckten Zielgebiete und nach Rezept dessen Punkt, darunter je Achse der Bereich als Zahl, die Wirkung, die Zusätze, der Restzucker, die Chance des Verderbens und die
 // erreichbaren Zielgebiete; kann noch nicht gebraut werden, steht das Netz ohne Vorschau da, darunter der Grund.
 // Ohne Kultur ein Absud (systeme/absud.js): rechts Balken je Richtung mit der führenden hervorgehoben, die Mächtigkeit
 // mit der Stärke, die Wirkung des gewählten Pols und die Chancen der drei Ausgänge, alles nach der Vermutung über
 // unbekannte Kräuter (in der Liste mit "?"), oben die Absicht. Als Trockenbier abgefüllt (Taste 5): rechts die Würze
 // ohne Gärung und ohne Zielgebiete, oben statt Kultur und Absicht das Abfüllen.
-// Dazu das Fenster zum Anrühren von Trockenbier (eingabe/anruehren.js): Kulturen mit der Zeit oder dem Grund dagegen.
+// Dazu das Fenster zum Anrühren von Trockenbier (eingabe/anruehren.js): Kulturen mit der Zeit oder dem Grund dagegen,
+// und das Rezeptbuch (eingabe/rezeptbuch.js): links die Rezepte, rechts das gewählte mit Spinnennetz (Umriss seines
+// Zielgebiets, sein Punkt als Marke), Zutaten, Verfahren, Kultur, Schule, Güte, Gelingen, Bedingungen und Kniff.
 // Liest den Zustand nur; die Vorschau ist dieselbe Rechnung wie der Befehl (sudVorbereiten, systeme/brauen.js).
 
 import { gesteuerteEntitaet, entitaetMitId } from "../kern/zustand.js";
@@ -19,6 +21,7 @@ import { absudregeln, krautUnbekannt, POLE } from "../systeme/absud.js";
 import { braubefehl, rezepteImBuch } from "../eingabe/brauen.js";
 import { kulturenZumAnruehren } from "../eingabe/anruehren.js";
 import { anruehrenVorbereiten } from "../systeme/trockenbier.js";
+import { bedingungHinweis } from "../systeme/brauschulen.js";
 import { fensterinhaltAnmelden, buchstabeHtml, zielAttribut, wirkungsnameText, zusatzText } from "./fenster.js";
 import { spinnennetzSvg, achsenBeschriftungen } from "./spinnennetz.js";
 
@@ -61,8 +64,10 @@ function vorschauHtml(spiel, texte, ninkasi, vorbereitet) {
   const imBlick = vorbereitet.grund ? null : aufgedeckt.includes(mitte) ? mitte : vorbereitet.erreichbar[0] ?? null;
   const umrisse = aufgedeckt.map((name) => ({ spannen: zielgebiete[name].spannen, hervorgehoben: name === imBlick }));
   // das Netz steht immer, damit das Fenster mit der ersten Zutat nicht springt; ohne Vorschau ohne Band und Punkt
+  // nach Rezept steht sein Punkt im Netz (systeme/rezepte.js)
+  const marke = vorbereitet.rezept ? spiel.zustand.rezepte[vorbereitet.rezept].punkt : null;
   const netz = spinnennetzSvg(achsen, {
-    bereich: vorbereitet.bereich ?? null, punkt: vorbereitet.mitte ?? null, umrisse, beschriftungen: achsenBeschriftungen(achsen, text), titel: text("ui.brauen.vorschau"),
+    bereich: vorbereitet.bereich ?? null, punkt: vorbereitet.mitte ?? null, marke, umrisse, beschriftungen: achsenBeschriftungen(achsen, text), titel: text("ui.brauen.vorschau"),
   });
   if (vorbereitet.grund) return `<h2>${text("ui.brauen.vorschau")}</h2>${netz}<p class="leise">${text(`log.abgelehnt.${vorbereitet.grund}`)}</p>`;
   const zeilen = Object.entries(vorbereitet.bereich).map(([achse, [unten, oben]]) => {
@@ -76,8 +81,8 @@ function vorschauHtml(spiel, texte, ninkasi, vorbereitet) {
     return nomenForm({ text: zielgebiete[name].text }, "nom", "ohne") + zusatz;
   });
   // die Mitte in einem Gebiet mit verfehlten Bedingungen: der Hinweis wie nach dem Sud
-  const verfehlt = verfehlteZielgebiete(spiel.daten, vorbereitet.mitte, umfeld)[0];
-  const hinweis = verfehlt ? `<li class="leise">${bedingungHinweisText(spiel, texte, { zielgebiet: aufgedeckt.includes(verfehlt.name) ? { name: verfehlt.name, text: zielgebiete[verfehlt.name].text } : null, fehlt: verfehlt.fehlt[0] })}</li>` : "";
+  const verfehlt = bedingungHinweis(spiel, verfehlteZielgebiete(spiel.daten, vorbereitet.mitte, umfeld));
+  const hinweis = verfehlt ? `<li class="leise">${bedingungHinweisText(spiel, texte, verfehlt)}</li>` : "";
   const gefaesse = vorbereitet.gefaesse >= vorbereitet.portionen ? "" : `<li class="schlimm">${text("log.abgelehnt.keine_gefaesse")}</li>`;
   // die Wirkung der Brauerin, Kultur und Zutaten, wo sie nicht 100 % ist (systeme/brauen.js wirkungDerBrauerin)
   const staerker = Object.entries(vorbereitet.wirkung ?? {}).map(([name, prozent]) => `${wirkungsnameText(spiel, text, name)} ${prozent} %`);
@@ -137,18 +142,22 @@ function absudHtml(spiel, texte, vorbereitet) {
   </ul>`;
 }
 
+// Liste der Rezepte im Buch mit Portionen und Güte, gewaehlt hervorgehoben (null: keines)
+function rezeptlisteHtml(spiel, texte, gewaehlt = null) {
+  const { text } = texte;
+  const rezepte = rezepteImBuch(spiel);
+  if (!rezepte.length) return `<h2>${text("ui.brauen.rezepte")}</h2><p class="leise">${text("ui.brauen.keine_rezepte")}</p>`;
+  const zeilen = rezepte.map(([schluessel, rezept], stelle) => {
+    const zeile = text("ui.brauen.rezept_zeile", { rezept: rezeptName(spiel, texte, schluessel, rezept), portionen: rezept.portionen, guete: rezept.guete });
+    return `<li${stelle === gewaehlt ? ' class="gewaehlt"' : ""}${zielAttribut({ stelle })}>${buchstabeHtml(stelle)}${zeile}</li>`;
+  });
+  return `<h2>${text("ui.brauen.rezepte")}</h2><ul>${zeilen.join("")}</ul>`;
+}
+
 // Linke Liste: Zutaten mit der Menge im Kessel oder Rezepte mit Portionen und Güte
 function listeHtml(spiel, texte, ninkasi, zustand) {
   const { text, nomenForm } = texte;
-  if (zustand.liste === "rezepte") {
-    const rezepte = rezepteImBuch(spiel);
-    if (!rezepte.length) return `<h2>${text("ui.brauen.rezepte")}</h2><p class="leise">${text("ui.brauen.keine_rezepte")}</p>`;
-    const zeilen = rezepte.map(([schluessel, rezept], stelle) => {
-      const zeile = text("ui.brauen.rezept_zeile", { rezept: rezeptName(spiel, texte, schluessel, rezept), portionen: rezept.portionen, guete: rezept.guete });
-      return `<li${zielAttribut({ stelle })}>${buchstabeHtml(stelle)}${zeile}</li>`;
-    });
-    return `<h2>${text("ui.brauen.rezepte")}</h2><ul>${zeilen.join("")}</ul>`;
-  }
+  if (zustand.liste === "rezepte") return rezeptlisteHtml(spiel, texte);
   const zutaten = zutatenIm(spiel, ninkasi);
   if (!zutaten.length) return `<h2>${text("ui.brauen.zutaten")}</h2><p class="leise">${text("ui.brauen.keine_zutaten")}</p>`;
   const zeilen = zutaten.map((zutat, stelle) => {
@@ -181,6 +190,45 @@ fensterinhaltAnmelden("anruehren", ({ spiel, texte }, zustand) => {
   };
 });
 
+// Name einer Kultur am Kessel oder im Rezept: die wilde Flora, eine Kultur, oder ohne Kultur
+const kulturName = (spiel, texte, kultur) => (kultur === SPONTAN ? texte.text("ui.brauen.spontan") : kultur ? texte.nomenForm(kulturBezug(spiel.daten, kultur), "nom", "ohne") : texte.text("ui.brauen.ohne_kultur"));
+
+// Einzelheiten eines Rezepts im Buch (systeme/rezepte.js): Netz mit dem Umriss seines Zielgebiets und seinem Punkt als
+// Marke, darunter Art, Zielgebiet, Zutaten für seine Portionen, Verfahren, Kultur, Schule, Güte, Gelingen, die
+// Bedingungen des Zielgebiets (aufgedeckt mit ihm) und der Kniff eines gefundenen
+function rezeptHtml(spiel, texte, schluessel, rezept) {
+  const { text, textNachZahl, nomenForm } = texte;
+  const daten = spiel.daten;
+  const achsen = daten.regeln.brauen.achsen;
+  const zielgebiet = daten.zielgebiete[rezept.zielgebiet];
+  const netz = spinnennetzSvg(achsen, { marke: rezept.punkt, umrisse: [{ spannen: zielgebiet.spannen, hervorgehoben: true }], beschriftungen: achsenBeschriftungen(achsen, text), titel: rezeptName(spiel, texte, schluessel, rezept) });
+  const zutaten = rezept.zutaten.map(({ typ, menge }) => nomenForm({ text: daten.gegenstaende[typ].text, anzahl: menge }, "nom", "zahl")).join(", ");
+  const bedingungen = Object.keys(zielgebiet.bedingungen ?? {}).map((art) => text(`ui.brauen.bedingung.${art}`));
+  const kniff = rezept.art === "gefunden" ? daten.rezepte[schluessel].kniff ?? {} : {};
+  const zeilen = [
+    text(`ui.rezept.art.${rezept.art}`),
+    `${text("ui.rezept.zielgebiet")}: ${nomenForm({ text: zielgebiet.text }, "nom", "ohne")}`,
+    `${textNachZahl("ui.brauen.portionen", rezept.portionen, { anzahl: rezept.portionen })}: ${zutaten}`,
+    `${text("ui.brauen.maische")}: ${text(`maische.${rezept.verfahren.maische}`)} · ${text("ui.brauen.gewuerz")}: ${text(`gewuerz.${rezept.verfahren.gewuerz}`)}`,
+    `${text("ui.brauen.kultur")}: ${kulturName(spiel, texte, rezept.kultur)} · ${text("ui.brauen.schule")}: ${rezept.schule ? text(daten.brauschulen[rezept.schule].text) : text("ui.brauen.ohne_schule")}`,
+    `${text("ui.guete")}: ${rezept.guete} % · ${text(rezept.gelungen ? "ui.rezept.gelungen" : "ui.rezept.nicht_gelungen")}`,
+    ...(bedingungen.length ? [`${text("ui.rezept.bedingungen")}: ${bedingungen.join(", ")}`] : []),
+    ...(kniff.bonus ? [text("ui.rezept.kniff_bonus", { bonus: kniff.bonus })] : []),
+    ...(kniff.effekt ? [text("ui.rezept.kniff_effekt")] : []),
+  ];
+  return `<h2>${rezeptName(spiel, texte, schluessel, rezept)}</h2>${netz}<ul>${zeilen.map((zeile) => `<li>${zeile}</li>`).join("")}</ul>`;
+}
+
+fensterinhaltAnmelden("rezeptbuch", ({ spiel, texte }, zustand) => {
+  const eintrag = rezepteImBuch(spiel)[zustand.gewaehlt];
+  return {
+    titel: texte.text("ui.rezeptbuch"),
+    liste: rezeptlisteHtml(spiel, texte, eintrag ? zustand.gewaehlt : null),
+    details: eintrag ? rezeptHtml(spiel, texte, eintrag[0], eintrag[1]) : "",
+    fuss: texte.text("ui.rezeptbuch.hinweis"),
+  };
+});
+
 // Name des Kessels: das Gelände oder der Gegenstand am Boden; ohne Kessel das Wort "Kessel"
 function kesselName(spiel, texte, kessel) {
   if (kessel?.gelaende) return texte.text(kessel.gelaende.text);
@@ -195,7 +243,7 @@ fensterinhaltAnmelden("brauen", ({ spiel, texte }, zustand) => {
   const fassen = zustand.portionen * (kessel ? stueckeJePortionIm(spiel.daten, kessel.kessel) : spiel.daten.regeln.brauen.stueckeJePortion);
   const fuellung = zutatenIm(spiel, ninkasi).reduce((summe, zutat) => summe + (zustand.mengen[zutat.id] ?? 0), 0);
   const vorbereitet = sudVorbereiten(spiel, ninkasi, braubefehl(spiel, zustand));
-  const kultur = zustand.kultur === SPONTAN ? text("ui.brauen.spontan") : zustand.kultur ? texte.nomenForm(kulturBezug(spiel.daten, zustand.kultur), "nom", "ohne") : text("ui.brauen.ohne_kultur");
+  const kultur = kulturName(spiel, texte, zustand.kultur);
   const rezept = vorbereitet.rezept ? spiel.zustand.rezepte[vorbereitet.rezept] : null;
   const trocken = zustand.abfuellen === "trocken";
   const kopf = [

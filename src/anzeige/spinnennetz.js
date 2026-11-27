@@ -3,6 +3,7 @@
 // Uhrzeigersinn, linear bis hoechstens der Achse; Ringe bei einem Viertel, der Hälfte, drei Vierteln und am Rand.
 //   bereich:  { <achse>: [unten, oben] } wird ein Band zwischen zwei Polygonen (die Vorschau)
 //   punkt:    { <achse>: wert } wird ein Polygon mit Punkten (die Mitte der Vorschau oder ein fertiger Sud)
+//   marke:    { <achse>: wert } wird ein gestricheltes Polygon mit Ringen (der Punkt eines Rezepts im Buch)
 //   umrisse:  [{ spannen, hervorgehoben? }] je genannter Achse ein Abschnitt von unten bis oben (Zielgebiete); freie
 //             Achsen bleiben leer, damit ein Gebiet nicht größer aussieht, als es ist
 //   beschriftungen: { <achse>: text } an den Enden der Speichen; titel: Text für Bildschirmleser
@@ -27,7 +28,7 @@ const pfad = (punkte) => `M${punkte.map(([x, y]) => `${x},${y}`).join("L")}Z`;
 // Beschriftungen der Achsen aus der Sprachdatei (achse.<name>)
 export const achsenBeschriftungen = (achsen, text) => Object.fromEntries(Object.keys(achsen).map((achse) => [achse, text(`achse.${achse}`)]));
 
-export function spinnennetzSvg(achsen, { bereich = null, punkt = null, umrisse = [], beschriftungen = {}, titel = "" } = {}) {
+export function spinnennetzSvg(achsen, { bereich = null, punkt = null, marke = null, umrisse = [], beschriftungen = {}, titel = "" } = {}) {
   const namen = Object.keys(achsen), anzahl = namen.length;
   const anteil = (achse, wert) => Math.max(0, Math.min(1, wert / achsen[achse].hoechstens));
   const auf = (werte) => namen.map((achse, stelle) => punktAuf(stelle, anzahl, anteil(achse, werte(achse))));
@@ -46,6 +47,11 @@ export function spinnennetzSvg(achsen, { bereich = null, punkt = null, umrisse =
     }
   }
   if (bereich) teile.push(`<path class="netz-band" fill-rule="evenodd" d="${pfad(auf((achse) => bereich[achse][1]))}${pfad(auf((achse) => bereich[achse][0]))}"/>`);
+  if (marke) {
+    const punkte = auf((achse) => marke[achse]);
+    teile.push(`<polygon class="netz-marke" points="${polygon(punkte)}"/>`);
+    for (const [x, y] of punkte) teile.push(`<circle class="netz-markenpunkt" cx="${x}" cy="${y}" r="3.5"/>`);
+  }
   if (punkt) {
     const punkte = auf((achse) => punkt[achse]);
     teile.push(`<polygon class="netz-profil" points="${polygon(punkte)}"/>`);

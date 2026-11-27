@@ -212,12 +212,11 @@ Status: offen, ohne festen Platz; nach dem Umbaurisiko eingeordnet
 
 ## 23. Brausystem
 
-Status: in Arbeit; der Kern steht in [Sude.md](Sude.md) (Profil je Portion mit Restzucker, Zielgebiete, Befehl am Kessel, Wirkung sofort und über die Zeit, Kulturproben zum Aufheben, Nebel und Rezeptbuch, Reifen und Verderben, Verderber, spontane Gärung, Absud, Trockenbier, Brauschulen und Bedingungen der Zielgebiete, Modifikatoren auf die Wirkung von Brauerin, Kultur, Zutaten und Trinkerin, feste Wirkungen der Kräuter als Zusätze), das Braufenster mit Spinnennetz in [Bedienung.md](Bedienung.md), Fenster, Spieldesign in [Brauen.md](Brauen.md)
+Status: in Arbeit; der Kern steht in [Sude.md](Sude.md) (Profil je Portion mit Restzucker, Zielgebiete, Befehl am Kessel, Wirkung sofort und über die Zeit, Kulturproben zum Aufheben, Nebel und Rezeptbuch, Reifen und Verderben, Verderber, spontane Gärung, Absud, Trockenbier, Brauschulen und Bedingungen der Zielgebiete, Modifikatoren auf die Wirkung von Brauerin, Kultur, Zutaten und Trinkerin, feste Wirkungen der Kräuter als Zusätze, eigene Zielgebiete der Rezepte), das Braufenster mit Spinnennetz und das Rezeptbuch in [Bedienung.md](Bedienung.md), Fenster, Spieldesign in [Brauen.md](Brauen.md)
 
 Schnitt der Versionen: begrenzt auf die Grundsysteme, auf denen der Inhalt aufbaut, die Stile und Rezepte selbst sind Inhalt (Punkt 14)
 
-+ Wirkung: Potenzen und Exponenten der Brauwirklichkeit als Kurven, wenn die linearen Formeln nicht tragen; ein Kraut mit Zusatz lernt Ninkasi bisher nur im Absud kennen, nicht im Sud
-+ Rezepte: eigene kleine Zielgebiete gefundener Rezepte, nur mit ihrem Kniff erreichbar; ein eigenes Fenster des Rezeptbuchs außerhalb des Kessels; der Punkt des Rezepts im Spinnennetz
++ Wirkung: Potenzen und Exponenten der Brauwirklichkeit als Kurven, wenn die linearen Formeln nicht tragen
 + Absud: das Schema der Rezepte des Absuds (mit der Richtung statt des Zielgebiets), Grundlage für Posca, Oxymel und den Säureschutz
 + Reiter für Getränke und Kulturen im Inventar
 + Stapeln nach Stufe des Verderbens; freie Sude als Einzelstücke, bis sie Hausrezept werden (heute nach gerundetem Profil, Zielgebiet, Güte und gefundenem Rezept)

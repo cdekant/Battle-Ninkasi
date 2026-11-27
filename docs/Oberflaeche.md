@@ -193,9 +193,10 @@ Umsetzung: siehe [Anzeige.md](Anzeige.md), Log
 + Einstellungen
 + Bestätigung
 + Brauen am Kessel: Zutaten oder die Rezepte im Buch, die Vorschau als Spinnennetz
-+ Später: Handel und Dienste, Rezeptbuch als eigenes Fenster außerhalb des Kessels, Gespräch (Händler, Nebengottheiten), Ritual und Schriftrollen schreiben, Journal (Ziel des Laufs)
++ Rezeptbuch außerhalb des Kessels: die Rezepte des Laufs mit ihrem Punkt im Spinnennetz, nur zum Lesen
++ Später: Handel und Dienste, Gespräch (Händler, Nebengottheiten), Ritual und Schriftrollen schreiben, Journal (Ziel des Laufs)
 
-Umsetzung: teilweise, siehe [Bedienung.md](Bedienung.md), Fenster; offen: Handel, Rezeptbuch außerhalb des Kessels, Gespräch, Ritual, Journal
+Umsetzung: teilweise, siehe [Bedienung.md](Bedienung.md), Fenster; offen: Handel, Gespräch, Ritual, Journal
 
 ## Unterbrechungen
 
@@ -237,6 +238,7 @@ Vorgabe, Buchstaben nach der deutschen Aufschrift:
 | i | Inventar | umgesetzt |
 | f | Fähigkeiten | umgesetzt |
 | c | Charakter und Skills | umgesetzt |
+| q | Rezeptbuch | umgesetzt |
 | x | Untersuchen | umgesetzt |
 | r | Rasten | umgesetzt |
 | o | Erkunden | umgesetzt |
@@ -295,7 +297,7 @@ Umsetzung: teilweise, siehe [Bedienung.md](Bedienung.md), Einstellungen; offen: 
 
 Die Oberfläche lässt sich jetzt durchplanen; was noch fehlt, bekommt einen vorbereiteten Platz:
 
-+ Brausystem: Fenster Brauen mit Rezeptbuch, laufende Aktion in der Seitenleiste (vorhanden)
++ Brausystem: Fenster Brauen und Rezeptbuch, laufende Aktion in der Seitenleiste (vorhanden)
 + Hub, Händler, Nebengottheiten: Fenster Handel und Gespräch, Klickregel für Händler (die für den Kessel ist vorhanden)
 + Magie mit Ritual, Schrift und Material: Fähigkeitenfenster und laufende Aktion, Fenster für Schriftrollen
 + Licht: Abdunklung der Karte (Renderer) und Helligkeit des eigenen Feldes in der Seitenleiste (vorhanden)

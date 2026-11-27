@@ -49,14 +49,14 @@ test("Taste zu Aktion: Zeichen vor Tasten, weitere Tasten wirken mit", () => {
   assert.equal(aktionDerTaste(belegung, "ArrowLeft"), "bewegen_w");
   assert.equal(aktionDerTaste(belegung, "Digit0", "0"), "schnellplatz_10");
   assert.equal(aktionDerTaste(belegung, "KeyC"), "charakter");
-  assert.equal(aktionDerTaste(belegung, "KeyQ", "q"), null);
+  assert.equal(aktionDerTaste(belegung, "KeyZ", "z"), null);
 });
 
 test("Übersetzen: Aktion mit Befehl, ohne Befehl, mit Strg nichts", () => {
   assert.deepEqual(uebersetzen({ code: "Numpad8", key: "8" }, belegung, null), { aktion: "bewegen_n", befehl: { art: "bewegen", dx: 0, dy: -1 } });
   assert.deepEqual(uebersetzen({ code: "KeyI", key: "i" }, belegung, null), { aktion: "inventar" });
   assert.equal(uebersetzen({ code: "KeyI", key: "i", ctrlKey: true }, belegung, null), null);
-  assert.equal(uebersetzen({ code: "KeyQ", key: "q" }, belegung, null), null);
+  assert.equal(uebersetzen({ code: "KeyZ", key: "z" }, belegung, null), null);
   assert.deepEqual(uebersetzen({ code: "KeyL", key: "L", shiftKey: true }, belegung, null), { aktion: "laufen", richtung: { dx: 1, dy: 0 } }, "Umschalt plus Richtung läuft");
   assert.deepEqual(uebersetzen({ code: "KeyI", key: "I", shiftKey: true }, belegung, null), { aktion: "inventar" }, "Umschalt ändert nur Bewegungen");
 });

@@ -1398,6 +1398,11 @@ function pruefeRezept(daten, regeln, sprache, name, rezept, fehler) {
   const ort = `rezepte.${name}`;
   pruefeText(sprache.texte, rezept.text, ort, fehler);
   if (!daten.zielgebiete?.[rezept.zielgebiet]) fehler.push(`${ort}: Zielgebiet "${rezept.zielgebiet}" gibt es nicht`);
+  else {
+    // ein Zielgebiet nur für andere Rezepte erreicht dieses nie
+    const nurFuer = daten.zielgebiete[rezept.zielgebiet].bedingungen?.rezept;
+    if (Array.isArray(nurFuer) && !nurFuer.includes(name)) fehler.push(`${ort}: Zielgebiet "${rezept.zielgebiet}" ist nur nach ${nurFuer.join(", ")} erreichbar`);
+  }
   if (!daten.kulturen?.[rezept.kultur] && rezept.kultur !== "spontan") fehler.push(`${ort}: Kultur "${rezept.kultur}" gibt es nicht`);
   if (rezept.schule !== undefined && !daten.brauschulen?.[rezept.schule]) fehler.push(`${ort}: Brauschule "${rezept.schule}" gibt es nicht`);
   if (!istGanzzahl(rezept.portionen) || rezept.portionen < 1) fehler.push(`${ort}: portionen muss eine ganze Zahl >= 1 sein`);
@@ -1419,9 +1424,10 @@ function pruefeRezept(daten, regeln, sprache, name, rezept, fehler) {
   }
 }
 
-// Bedingungen eines Zielgebiets (systeme/sud.js bedingungenVerfehlt): { schule?, kultur?, gaerungsart?, nurZutaten? },
-// je eine nicht leere Liste von Namen, die es gibt (Kultur auch "spontan"; nurZutaten nennt Tags)
-const BEDINGUNGSARTEN = ["schule", "kultur", "gaerungsart", "nurZutaten"];
+// Bedingungen eines Zielgebiets (systeme/sud.js bedingungenVerfehlt): { schule?, kultur?, gaerungsart?, nurZutaten?,
+// rezept? }, je eine nicht leere Liste von Namen, die es gibt (Kultur auch "spontan"; nurZutaten nennt Tags; rezept
+// gefundene Rezepte)
+const BEDINGUNGSARTEN = ["schule", "kultur", "gaerungsart", "nurZutaten", "rezept"];
 function pruefeBedingungenDesZielgebiets(daten, regeln, bedingungen, ort, fehler) {
   if (!istObjekt(bedingungen)) return fehler.push(`${ort} muss { ${BEDINGUNGSARTEN.join("?, ")}? } sein`);
   const gibt = {
@@ -1429,6 +1435,7 @@ function pruefeBedingungenDesZielgebiets(daten, regeln, bedingungen, ort, fehler
     kultur: (name) => name === "spontan" || Boolean(daten.kulturen?.[name]),
     gaerungsart: (name) => (regeln.gaerungsarten ?? []).includes(name),
     nurZutaten: () => true,
+    rezept: (name) => Boolean(daten.rezepte?.[name]),
   };
   for (const [art, liste] of Object.entries(bedingungen)) {
     if (!BEDINGUNGSARTEN.includes(art)) { fehler.push(`${ort}: Bedingung "${art}" gibt es nicht`); continue; }

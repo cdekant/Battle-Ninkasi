@@ -8,7 +8,8 @@
 //   brauschule_bekannt).
 // Hinweis nach dem Sud: liegt der Punkt in einem Zielgebiet, dessen Bedingungen der Sud verfehlt, meldet
 //   bedingungHinweisMelden das erste solche Gebiet als bedingung_verfehlt { wer, zielgebiet (nur aufgedeckt, sonst
-//   null), fehlt: { art, verlangt, fremde? } } (die erste fehlende Bedingung).
+//   null), fehlt: { art, verlangt, fremde? } } (die erste fehlende Bedingung); ein verborgenes Gebiet mit der
+//   Bedingung rezept zählt nicht, damit sich ein unbekanntes Rezept nicht verrät.
 
 import { anmelden } from "../kern/register.js";
 import { melden, bezugAuf } from "../kern/ereignisse.js";
@@ -44,11 +45,18 @@ anmelden("modifikatorquellen", "brauschulen", (spiel, wesen) => {
   return ergebnis;
 });
 
-// Meldet den Hinweis zum ersten verfehlten Zielgebiet (siehe Kopf); verfehlt aus systeme/sud.js verfehlteZielgebiete
+// Hinweis zum ersten verfehlten Zielgebiet, das einen geben darf (siehe Kopf): { zielgebiet (Bezug oder null, wenn
+// verborgen), fehlt } oder null; verfehlt aus systeme/sud.js verfehlteZielgebiete; auch für die Vorschau
+export function bedingungHinweis(spiel, verfehlt) {
+  const aufgedeckt = aufgedeckteZielgebiete(spiel);
+  const erstes = (verfehlt ?? []).find(({ name }) => aufgedeckt.includes(name) || !spiel.daten.zielgebiete[name].bedingungen?.rezept);
+  if (!erstes) return null;
+  const zielgebiet = aufgedeckt.includes(erstes.name) ? { name: erstes.name, text: spiel.daten.zielgebiete[erstes.name].text } : null;
+  return { zielgebiet, fehlt: structuredClone(erstes.fehlt[0]) };
+}
+
+// Meldet den Hinweis (bedingungHinweis) nach dem Sud
 export function bedingungHinweisMelden(spiel, wesen, verfehlt) {
-  const erstes = verfehlt?.[0];
-  if (!erstes) return;
-  const bekannt = aufgedeckteZielgebiete(spiel).includes(erstes.name);
-  const zielgebiet = bekannt ? { name: erstes.name, text: spiel.daten.zielgebiete[erstes.name].text } : null;
-  melden(spiel, "bedingung_verfehlt", { wer: bezugAuf(wesen), zielgebiet, fehlt: structuredClone(erstes.fehlt[0]) });
+  const hinweis = bedingungHinweis(spiel, verfehlt);
+  if (hinweis) melden(spiel, "bedingung_verfehlt", { wer: bezugAuf(wesen), ...hinweis });
 }

@@ -374,6 +374,11 @@ export default {
     einzahl: { nom: "Bier", gen: "Biers", dat: "Bier", akk: "Bier" },
     mehrzahl: { nom: "Biere", gen: "Biere", dat: "Bieren", akk: "Biere" },
   },
+  "zielgebiet.dattelbier": {
+    geschlecht: "n",
+    einzahl: { nom: "Dattelbier", gen: "Dattelbiers", dat: "Dattelbier", akk: "Dattelbier" },
+    mehrzahl: { nom: "Dattelbiere", gen: "Dattelbiere", dat: "Dattelbieren", akk: "Dattelbiere" },
+  },
   "zielgebiet.starkes_bier": {
     geschlecht: "n", adjektive: ["adjektiv.stark"],
     einzahl: { nom: "Bier", gen: "Biers", dat: "Bier", akk: "Bier" },

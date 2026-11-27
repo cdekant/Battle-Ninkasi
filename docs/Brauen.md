@@ -92,7 +92,7 @@ Umsetzung: siehe [Sude.md](Sude.md), Profil (die zehn Achsen); Quellen unter Rec
 + Die Familien in der Folge der Epochen: antike Biere, mittelalterliche mit Grut, Reinheitsgebot, Craft, jenseits des Biers; daneben Essig (oft aus einem Fehlschlag, Grundstoff der Säure-Alchemie) und spontane Fermente (Kombucha, Kefir, Kvas), Sake und Pulque; sie alle sind Inhalt auf denselben Achsen
 + Die Namen der antiken Zielgebiete kommen von den sumerischen Biersorten: dunkles Bier, süßes dunkles Bier, rötliches Bier, gefiltertes Bier, starkes Bier (nach Powell 1994 bei `sallaberger2012bierbrauen`); ihre Profile sind Erfindung des Spiels
 
-Umsetzung: teilweise, siehe [Sude.md](Sude.md), Zielgebiete und Nebel und Rezepte; Schule am Kessel und Bedingungen siehe [Sude.md](Sude.md), Brauschulen; offen: eigene Zielgebiete der Rezepte, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 23; die weiteren Familien und modernen Stile in Punkt 14
+Umsetzung: teilweise, siehe [Sude.md](Sude.md), Zielgebiete und Nebel und Rezepte; Schule am Kessel und Bedingungen siehe [Sude.md](Sude.md), Brauschulen; die weiteren Familien und modernen Stile in Punkt 14
 
 ## Wirkung
 
@@ -201,7 +201,7 @@ Umsetzung: teilweise, siehe [Gegenstaende.md](Gegenstaende.md), Verschleiß, und
 + Gefundene Rezepte bleiben wertvoll, auch wenn alle Zielgebiete aufgedeckt sind: sie bringen ihren Kniff, die EP beim ersten Gelingen und manche ein eigenes kleines Zielgebiet, das nur mit ihrem Kniff erreichbar ist
 + Das Rezeptbuch hält beide, nur für den Lauf; über Läufe hinweg bleiben allein die aufgedeckten Zielgebiete (siehe Zielgebiete, Nebel)
 
-Umsetzung: teilweise, siehe [Sude.md](Sude.md), Nebel und Rezepte; offen: gebundene EP beim ersten Gelingen (heute frei), eigene Zielgebiete der Rezepte, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 23
+Umsetzung: teilweise, siehe [Sude.md](Sude.md), Nebel und Rezepte (eigene Zielgebiete über die Bedingung Rezept) und [Bedienung.md](Bedienung.md), Fenster (Rezeptbuch); offen: gebundene EP beim ersten Gelingen (heute frei), Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 23
 
 ## Kessel
 

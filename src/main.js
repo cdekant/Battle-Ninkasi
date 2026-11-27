@@ -58,6 +58,7 @@ import "./eingabe/faehigkeiten.js";
 import { braufensterOeffnen } from "./eingabe/brauen.js";
 import "./eingabe/hilfe.js";
 import { charakterfensterOeffnen } from "./eingabe/charakter.js";
+import { rezeptbuchOeffnen } from "./eingabe/rezeptbuch.js";
 import { erstellungOeffnen } from "./eingabe/erstellung.js";
 import { fensterOeffnen, fensterTaste, fensterKlick, oberstesFenster } from "./eingabe/fenster.js";
 import { AKTIONEN, aktionDerTaste } from "./eingabe/aktionskatalog.js";
@@ -932,6 +933,7 @@ function aktionAusfuehren(ergebnis) {
     return fensterAuf("brauen", offen.zustand);
   }
   if (aktion === "charakter") return fensterAuf("charakter", charakterfensterOeffnen());
+  if (aktion === "rezeptbuch") return fensterAuf("rezeptbuch", rezeptbuchOeffnen());
   if (aktion === "verlauf") return fensterAuf("verlauf", verlaufOeffnen());
   if (aktion === "hilfe") return fensterAuf("hilfe", {});
   if (aktion === "untersuchen") {

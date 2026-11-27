@@ -53,6 +53,7 @@ export default {
     KeyI: "inventar", // Inventarfenster (eingabe/inventar.js)
     KeyF: "faehigkeiten", // Fähigkeitenfenster (eingabe/faehigkeiten.js)
     KeyC: "charakter", // Charakter und Skills (eingabe/charakter.js)
+    KeyQ: "rezeptbuch", // Rezeptbuch (eingabe/rezeptbuch.js)
     Tab: "verlauf", // ganzes Log als Fenster (eingabe/verlauf.js)
     KeyM: "karte", // Übersichtskarte (eingabe/karte.js)
     NumpadAdd: "zoom_rein",

@@ -82,9 +82,9 @@ test("Rezept lernen: die Tontafel des Probeinhalts lehrt ein Rezept, deckt sein 
   const tafel = gegenstandTragen(spiel, ninkasi, { typ: "tontafel_dunkles_bier", ...structuredClone(DATEN.gegenstaende.tontafel_dunkles_bier) });
   assert.equal(befehlGeben(spiel, { art: "lesen", gegenstandId: tafel.id }).ok, true);
   const rezept = spiel.zustand.rezepte.dunkles_bier;
-  assert.deepEqual([rezept.art, rezept.zielgebiet, rezept.gelungen], ["gefunden", "dunkles_bier", false]);
+  assert.deepEqual([rezept.art, rezept.zielgebiet, rezept.gelungen], ["gefunden", "dattelbier", false]);
   assert.ok(rezept.guete >= 80, `der bewährte Weg liegt gut im Zielgebiet (Güte ${rezept.guete})`);
-  assert.deepEqual(aufgedeckteZielgebiete(spiel), ["dunkles_bier"]);
+  assert.deepEqual(aufgedeckteZielgebiete(spiel), ["dattelbier"]);
 });
 
 test("Nach Rezept: dasselbe Verhältnis zu den Portionen, gleiche Kultur und gleiches Verfahren", () => {

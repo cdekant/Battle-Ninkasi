@@ -51,10 +51,10 @@ test("Setzen, Schritt und Vorgabe: Grenzen, Auswahl rundum, Listenschalter, das 
 
 test("Belegung: neue Taste ersetzt die alte, Konflikt verdrängt, Zeichen verliert seine Aktion, Vorgabe räumt auf", () => {
   const start = leereAbweichungen();
-  const { abweichungen, verdraengt } = tasteSetzen(belegungsVorgabe, start, "inventar", { code: "KeyI" }, { code: "KeyQ", zeichen: "q" });
+  const { abweichungen, verdraengt } = tasteSetzen(belegungsVorgabe, start, "inventar", { code: "KeyI" }, { code: "KeyZ", zeichen: "z" });
   assert.equal(verdraengt, null);
   const belegung = abweichungenAnwenden(belegungsVorgabe, abweichungen);
-  assert.equal(aktionDerTaste(belegung, "KeyQ", "q"), "inventar");
+  assert.equal(aktionDerTaste(belegung, "KeyZ", "z"), "inventar");
   assert.equal(aktionDerTaste(belegung, "KeyI", "i"), null, "die alte Taste ist frei");
   assert.equal(konfliktVon(belegung, { code: "KeyG", zeichen: "g" }, "inventar"), "aufheben");
   const verschoben = tasteSetzen(belegungsVorgabe, abweichungen, "inventar", null, { code: "KeyG", zeichen: "g" });
@@ -69,12 +69,12 @@ test("Belegung: neue Taste ersetzt die alte, Konflikt verdrängt, Zeichen verlie
   assert.equal(aktionDerTaste(abweichungenAnwenden(belegungsVorgabe, ohne), "KeyG", "g"), null);
   assert.deepEqual(aenderbareTasten(belegungsVorgabe, "laufen"), [], "Umschalt+Richtung ist fest");
   for (const taste of [{ code: "Escape" }, { code: "Enter" }, { code: "Tab" }, { code: "F5" }, { code: "Minus", zeichen: "?" }]) assert.ok(tasteGesperrt(taste), JSON.stringify(taste));
-  assert.ok(!tasteGesperrt({ code: "KeyQ", zeichen: "q" }));
+  assert.ok(!tasteGesperrt({ code: "KeyZ", zeichen: "z" }));
 });
 
 test("Belegung: gespeicherte Abweichungen verlieren Aktionen, die der Katalog nicht mehr kennt", () => {
-  const gelesen = abweichungenGueltig({ tasten: { KeyQ: "warten", KeyW: "gibt_es_nicht", KeyE: null }, zeichen: { "ä": "alte_aktion" } });
-  assert.deepEqual(gelesen, { tasten: { KeyQ: "warten", KeyE: null }, zeichen: {} });
+  const gelesen = abweichungenGueltig({ tasten: { KeyZ: "warten", KeyW: "gibt_es_nicht", KeyE: null }, zeichen: { "ä": "alte_aktion" } });
+  assert.deepEqual(gelesen, { tasten: { KeyZ: "warten", KeyE: null }, zeichen: {} });
   assert.deepEqual(abweichungenGueltig(null), leereAbweichungen());
 });
 
@@ -94,8 +94,8 @@ test("Einstellungsfenster: Reiter, Ändern, Vorgabe, Knopf; Tasten mit Aufnahme,
   assert.equal(zustand.aufnahme, true);
   assert.equal(einstellungsfensterTaste(zustand, { code: "Escape" }, kontext).zustand.aufnahme, false, "Esc bricht die Aufnahme ab, statt zu schließen");
   assert.equal(einstellungsfensterTaste(zustand, { code: "F5", zeichen: "F5" }, kontext).zustand.hinweis, "gesperrt");
-  const belegt = einstellungsfensterTaste(zustand, { code: "KeyQ", zeichen: "q" }, kontext);
-  assert.equal(aktionDerTaste(abweichungenAnwenden(belegungsVorgabe, belegt.abweichungen), "KeyQ", "q"), "inventar");
+  const belegt = einstellungsfensterTaste(zustand, { code: "KeyZ", zeichen: "z" }, kontext);
+  assert.equal(aktionDerTaste(abweichungenAnwenden(belegungsVorgabe, belegt.abweichungen), "KeyZ", "z"), "inventar");
   // Konflikt mit g: erst Hinweis, Enter bestätigt
   const konflikt = einstellungsfensterTaste(zustand, { code: "KeyG", zeichen: "g" }, kontext);
   assert.equal(konflikt.zustand.konflikt.verdraengt, "aufheben");

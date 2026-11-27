@@ -13,7 +13,7 @@
 // Befehl: { art: "anruehren", gegenstandId, kultur } verbraucht ein Stück und ein leeres Gefäß; die Kultur vergärt die
 //   Würze ohne Wurf (systeme/sud.js wuerzeVergaeren), dann folgt der Wurf "verderben" wie am Kessel, ohne Verderber
 //   (systeme/brauen.js ergebnisAusPunkt); ein Treffer deckt das Zielgebiet auf; der Kniff des Rezepts wirkt mit dessen
-//   Kultur und Zielgebiet. Die Anrührerin schreibt die Wirkung fest wie eine Brauerin, mit den Modifikatoren der Kultur
+//   Kultur und Zielgebiet, mit dessen Kultur zählt das Rezept auch für die Bedingungen der Zielgebiete. Die Anrührerin schreibt die Wirkung fest wie eine Brauerin, mit den Modifikatoren der Kultur
 //   und der Zutaten und den Zusätzen (systeme/brauen.js wirkungFestschreiben). Das Getränk reift und verdirbt wie jeder Sud (systeme/reifen.js).
 //   kultur: eine Kultur der Anrührerin (wesen.kulturen) oder "spontan" (die Flora der Ebene)
 //   Ablehnungen: kein_trockenbier, kultur_unbekannt, keine_flora, keine_gefaesse, im_kampf_anruehren, ungueltig
@@ -112,7 +112,7 @@ anmelden("befehle", "anruehren", {
     const sauer = Math.max(0, Math.min(100 - verderben, regeln.schwach.chance));
     // der Kniff des Rezepts nur mit dessen Kultur
     const nachRezept = rezept && spiel.zustand.rezepte?.[rezept]?.kultur === kultur ? rezept : null;
-    const umfeld = { schule, kultur, flora, zutaten };
+    const umfeld = { schule, kultur, flora, zutaten, rezept: nachRezept };
     const ergebnis = ergebnisAusPunkt(spiel, punkt, { verderben, sauer, rezept: nachRezept, verdorben: Boolean(muffig), umfeld });
     wirkungFestschreiben(spiel, akteur, ergebnis.sud, { ...umfeld, zusatz: [...kulturModifikatoren(kulturdaten), ...modifikatoren], gehalte });
     mengeVerbrauchen(spiel, akteur, trockenbier, 1);

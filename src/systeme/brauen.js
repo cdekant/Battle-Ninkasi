@@ -24,6 +24,8 @@
 // Meldungen: gebraut (ohne Zielgebiet), gebraut_getroffen (mit zielgebiet), gebraut_verdorben, je mit wer, was, anzahl;
 // danach bedingung_verfehlt, wenn der Punkt in einem Zielgebiet liegt, dessen Bedingungen der Sud verfehlt
 // (systeme/brauschulen.js)
+// Unbekannte Kräuter lernt Ninkasi mit jedem Sud, Trockenbier und Absud kennen (systeme/absud.js krautKennenlernen).
+// Nach einem gefundenen Rezept trägt die Eingabe eingabe.rezept, das für die Bedingungen der Zielgebiete zählt.
 // Absud: der Wurf "absud" (1 bis 100) wählt zwischen misslungen, gelungen und umgeschlagen (systeme/absud.js); die Kräuter
 // darin lernt Ninkasi kennen, die Sorte erkennt sie; Meldungen absud_gelungen, absud_umgeschlagen, absud_misslungen mit
 // wer, was und anzahl. Ein Absud verdirbt nicht.
@@ -146,6 +148,8 @@ export function sudVorbereiten(spiel, wesen, befehl) {
   const eingabe = { zutaten, verfahren, kultur, portionen, vertraegt, ...(kultur === SPONTAN && { flora }), ...(schule && { schule }) };
   const { profil: mitte, gaerung } = sudRechnen(spiel.daten, eingabe);
   const rezept = rezeptFinden(spiel, eingabe);
+  // nach einem gefundenen Rezept zählt es für die Bedingungen der Zielgebiete (systeme/sud.js umfeldDesSuds)
+  if (rezept && spiel.zustand.rezepte[rezept].art === "gefunden") eingabe.rezept = rezept;
   const { unschaerfe, bereich } = streuungAmKessel(spiel, wesen, kessel, mitte, Boolean(rezept), kultur === SPONTAN, schule);
   const erreichbar = erreichbareZielgebiete(spiel.daten, bereich, aufgedeckteZielgebiete(spiel));
   const zusatz = zusatzAmKessel(spiel.daten, kulturdaten, eingabe);
@@ -307,10 +311,12 @@ anmelden("befehle", "brauen", {
       const wuerze = punktWuerfeln(spiel, vorbereitet);
       for (const { gegenstandId, menge } of befehl.zutaten) mengeVerbrauchen(spiel, akteur, entitaetMitId(spiel.zustand, gegenstandId), menge);
       trockenbierAbfuellen(spiel, akteur, vorbereitet, wuerze);
+      kraeuterKennenlernen(spiel, akteur, vorbereitet.eingabe.zutaten);
       return "brauen";
     }
     const ergebnis = ergebnisBestimmen(spiel, akteur, vorbereitet);
     for (const { gegenstandId, menge } of befehl.zutaten) mengeVerbrauchen(spiel, akteur, entitaetMitId(spiel.zustand, gegenstandId), menge);
+    kraeuterKennenlernen(spiel, akteur, vorbereitet.eingabe.zutaten);
     const portion = portionenAbfuellen(spiel, akteur, vorbereitet.portionen, ergebnis.typ, (getraenk) => {
       getraenk.sud = structuredClone(ergebnis.sud);
       if (ergebnis.text) getraenk.text = ergebnis.text;
@@ -324,6 +330,9 @@ anmelden("befehle", "brauen", {
     return "brauen";
   },
 });
+
+// Unbekannte Kräuter eines Suds oder Trockenbiers lernt die Brauerin kennen wie im Absud (systeme/absud.js)
+const kraeuterKennenlernen = (spiel, wesen, zutaten) => new Set(zutaten.map(({ typ }) => typ)).forEach((typ) => krautKennenlernen(spiel, wesen, typ));
 
 // Füllt so viele Portionen eines Gegenstands typ ab, je Portion ein Gefäß in der Reihenfolge des Gepäcks; das Getränk
 // wiegt sein Gefäß und wird nach dem Trinken wieder dazu; einrichten(getraenk) setzt vor dem Einsortieren, was es trägt.

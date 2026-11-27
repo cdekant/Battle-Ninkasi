@@ -51,6 +51,7 @@ export const AKTIONEN = {
   inventar: { text: "aktion.inventar", gruppe: "fenster", knopf: "knopf.inventar" },
   faehigkeiten: { text: "aktion.faehigkeiten", gruppe: "fenster", knopf: "knopf.faehigkeiten" },
   charakter: { text: "aktion.charakter", gruppe: "fenster", knopf: "knopf.charakter" },
+  rezeptbuch: { text: "aktion.rezeptbuch", gruppe: "fenster" }, // Rezeptbuch außerhalb des Kessels (eingabe/rezeptbuch.js)
   verlauf: { text: "aktion.verlauf", gruppe: "fenster", knopf: "knopf.verlauf" },
   karte: { text: "aktion.karte", gruppe: "fenster", knopf: "knopf.karte" },
   hilfe: { text: "aktion.hilfe", gruppe: "fenster", knopf: "knopf.hilfe" },

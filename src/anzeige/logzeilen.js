@@ -77,6 +77,7 @@ export function bedingungHinweisText(spiel, texte, { zielgebiet, fehlt }) {
     kultur: () => namen((name) => (name === SPONTAN ? texte.text("ui.brauen.spontan") : texte.nomenForm(kulturBezug(daten, name), "nom", "ohne"))),
     gaerungsart: () => namen((name) => texte.text(`gaerungsart.${name}`)),
     nurZutaten: () => texte.nomenForm({ text: daten.gegenstaende[fehlt.fremde[0]].text }, "nom", "ohne"),
+    rezept: () => namen((name) => texte.text(daten.rezepte[name].text)),
   }[fehlt.art]();
   return texte.text(`hinweis.bedingung.${zielgebiet ? "bekannt" : "verborgen"}.${fehlt.art}`, { zielgebiet, wert });
 }

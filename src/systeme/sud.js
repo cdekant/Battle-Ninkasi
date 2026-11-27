@@ -7,8 +7,10 @@
 //   vertraegt: höchster Alkohol der Kultur nach Modifikatoren (Vorgabe vertraegt der Kultur)
 //   flora:     die wilde Flora der Ebene für die Kultur "spontan" (systeme/flora.js), wie eine Kultur aufgebaut
 //   schule:    eine Brauschule (daten.brauschulen), ihre aromen kommen wie die der Kultur dazu
-// Bedingungen der Zielgebiete: bedingungen: { schule?, kultur?, gaerungsart?, nurZutaten? }, je eine Liste; ein Gebiet
-//   zählt nur, wenn das Umfeld des Suds { schule, kultur, flora, zutaten: [typ] } alle erfüllt (bedingungenVerfehlt)
+// Bedingungen der Zielgebiete: bedingungen: { schule?, kultur?, gaerungsart?, nurZutaten?, rezept? }, je eine Liste; ein
+//   Gebiet zählt nur, wenn das Umfeld des Suds { schule, kultur, flora, zutaten: [typ], rezept } alle erfüllt
+//   (bedingungenVerfehlt); rezept ist das gefundene Rezept, nach dem gebraut wird (eingabe.rezept, systeme/brauen.js),
+//   so hat ein Rezept ein eigenes kleines Zielgebiet, das nur nach ihm erreichbar ist
 // Profil: { <achse>: wert } in der Reihenfolge von regeln.brauen.achsen, je Achse zwischen 0 und ihrem hoechstens
 
 import { holen } from "../kern/register.js";
@@ -172,7 +174,9 @@ export function gueteImZielgebiet(daten, profil, zielgebiet) {
 }
 
 // Umfeld eines Suds für die Bedingungen der Zielgebiete, aus der Eingabe (siehe Kopf)
-export const umfeldDesSuds = (eingabe) => ({ schule: eingabe.schule ?? null, kultur: eingabe.kultur ?? null, flora: eingabe.flora ?? null, zutaten: [...new Set(eingabe.zutaten.map(({ typ }) => typ))] });
+export const umfeldDesSuds = (eingabe) => ({
+  schule: eingabe.schule ?? null, kultur: eingabe.kultur ?? null, flora: eingabe.flora ?? null, zutaten: [...new Set(eingabe.zutaten.map(({ typ }) => typ))], rezept: eingabe.rezept ?? null,
+});
 
 // Gärungsart einer Kultur (Eigenschaft gaerungsart, Werte aus regeln.brauen.gaerungsarten); die Flora gärt spontan
 export function gaerungsartVon(daten, kultur, flora = null) {
@@ -181,7 +185,7 @@ export function gaerungsartVon(daten, kultur, flora = null) {
 }
 
 // Was einem Umfeld für die Bedingungen eines Zielgebiets fehlt: [{ art, verlangt, fremde? }] in der Reihenfolge schule,
-// kultur, gaerungsart, nurZutaten; leer, wenn alle erfüllt sind. Die Kultur zählt ohne Merkmale ihrer Form; nurZutaten
+// kultur, gaerungsart, nurZutaten, rezept; leer, wenn alle erfüllt sind. Die Kultur zählt ohne Merkmale ihrer Form; nurZutaten
 // verlangt, dass jede Zutat einen der Tags trägt, fremde nennt die übrigen Zutatenarten
 export function bedingungenVerfehlt(daten, zielgebiet, umfeld = {}) {
   const bedingungen = zielgebiet.bedingungen ?? {};
@@ -194,6 +198,7 @@ export function bedingungenVerfehlt(daten, zielgebiet, umfeld = {}) {
     const fremde = (umfeld.zutaten ?? []).filter((typ) => !(daten.gegenstaende[typ]?.tags ?? []).some((tag) => bedingungen.nurZutaten.includes(tag)));
     if (fremde.length) fehlt.push({ art: "nurZutaten", verlangt: bedingungen.nurZutaten, fremde });
   }
+  if (bedingungen.rezept && !bedingungen.rezept.includes(umfeld.rezept ?? null)) fehlt.push({ art: "rezept", verlangt: bedingungen.rezept });
   return fehlt;
 }
 

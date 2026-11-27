@@ -95,7 +95,7 @@ test("Vorrang: das Gebiet mit erfüllten Bedingungen geht vor, sonst trifft der 
   assert.equal(zielgebietFinden(spiel.daten, profil, { ...voll, schule: null }).name, "frei");
   assert.equal(zielgebietFinden(spiel.daten, profil).name, "frei", "ohne Umfeld zählen Gebiete mit Bedingungen nicht");
   assert.deepEqual(verfehlteZielgebiete(spiel.daten, profil, { ...voll, zutaten: ["malz", "dattel"] }), [{ name: "rein", fehlt: [{ art: "nurZutaten", verlangt: ["malz"], fremde: ["dattel"] }] }]);
-  assert.deepEqual(umfeldDesSuds({ zutaten: [{ typ: "malz" }, { typ: "malz" }], kultur: "hefe" }), { schule: null, kultur: "hefe", flora: null, zutaten: ["malz"] });
+  assert.deepEqual(umfeldDesSuds({ zutaten: [{ typ: "malz" }, { typ: "malz" }], kultur: "hefe" }), { schule: null, kultur: "hefe", flora: null, zutaten: ["malz"], rezept: null });
 });
 
 test("Befehl: die Schule verschiebt das Profil, ihre Modifikatoren wirken nur mit ihr, eine unbekannte wird abgelehnt", () => {
