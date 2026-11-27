@@ -21,7 +21,8 @@ import { gesteuerteEntitaet, entitaetMitId } from "../kern/zustand.js";
 import { istAngelegt, haltbarkeitProzent, wechselzeit, verlangsamungDes } from "../systeme/ausruestung.js";
 import { zeitkosten } from "../kern/spiel.js";
 import { anzahlVon, ladungenVon, lastVon, tragkraftVon, lastZuschlag } from "../systeme/inventar.js";
-import { stueckeJePortionIm } from "../systeme/brauen.js";
+import { stueckeJePortionIm, wirkungDerTrinkerin } from "../systeme/brauen.js";
+import { wirkungBerechnen } from "../systeme/sud.js";
 import { faehigkeitFuer, faehigkeitenVon, herkunftDer, verbrauchVon, zeitBisBereit } from "../systeme/faehigkeiten.js";
 import { BUCHSTABEN, gewaehlterGegenstand } from "../eingabe/inventar.js";
 import { hilfeGruppen } from "../eingabe/hilfe.js";
@@ -128,6 +129,7 @@ fensterinhaltAnmelden("inventar", ({ spiel, texte, leisten }, zustand) => {
   const details = gewaehlt
     ? `<h2>${nomenForm({ ...gewaehlt, anzahl: 1 }, "nom", "ohne")}</h2>${gewaehlt.sud ? sudNetzHtml(spiel, text, gewaehlt.sud) : ""}<ul>
         ${gewaehlt.sud ? `<li>${text("ui.guete")}: ${gewaehlt.sud.guete} %</li>` : ""}
+        ${gewaehlt.sud ? `<li>${sudWirkungText(spiel, text, gesteuerte, gewaehlt.sud)}</li>` : ""}
         ${gewaehlt.sud?.stufe ? `<li>${text("ui.stufe")}: ${text(`stufe.${gewaehlt.sud.stufe}`)}</li>` : ""}
         ${anzahlVon(gewaehlt) > 1 ? `<li>${text("ui.anzahl")}: ${anzahlVon(gewaehlt)}</li>` : ""}
         ${gewaehlt.ladungen ? `<li>${text("ui.ladungen")}: ${ladungenVon(gewaehlt)} / ${gewaehlt.ladungen.hoechstens}</li>` : ""}
@@ -166,6 +168,17 @@ function sudNetzHtml(spiel, text, sud) {
   const zielgebiet = sud.zielgebiet ? spiel.daten.zielgebiete?.[sud.zielgebiet] : null;
   const umrisse = zielgebiet ? [{ spannen: zielgebiet.spannen, hervorgehoben: true }] : [];
   return spinnennetzSvg(achsen, { punkt: sud.profil, umrisse, beschriftungen: achsenBeschriftungen(achsen, text), titel: text("ui.profil") });
+}
+
+// Name einer Wirkung des Brauens (systeme/sud.js wirkungsnamenVon): ein Zustand mit seinem Text, sonst ein Wert (ui.<name>)
+export const wirkungsnameText = (spiel, text, name) => text(spiel.daten.zustaende?.[name]?.text ?? `ui.${name}`);
+
+// Was ein Sud der Trinkerin gibt, als Ergebnis: Mengen je Wert und Zustand, ohne Pegel und Effekte
+function sudWirkungText(spiel, text, trinkerin, sud) {
+  const wirkung = wirkungBerechnen(spiel.daten, sud, wirkungDerTrinkerin(spiel, trinkerin, sud));
+  const teile = [...Object.entries(wirkung.mengen), ...wirkung.zustaende.map(({ zustand, menge }) => [zustand, menge])]
+    .map(([name, menge]) => `${wirkungsnameText(spiel, text, name)} ${menge}`);
+  return text("ui.sud_wirkung", { liste: teile.length ? teile.join(", ") : text("ui.nichts") });
 }
 
 // Fähigkeiten

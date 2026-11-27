@@ -238,24 +238,67 @@ export function profilRunden(daten, profil) {
 
 export const gueteRunden = (daten, guete) => Math.floor(guete / brauregeln(daten).gueteStufe) * brauregeln(daten).gueteStufe;
 
-// Wirkung eines Suds { sud: { profil, zielgebiet, guete, rezept?, stufe? } } beim Trinken: Mengen je Wert in der Reihenfolge der
+// Namen der Wirkungen: die Werte und Zustände aus regeln.brauen.wirkungen, dann wirkungOhneAroma, ohne doppelte; je
+// Name gibt es die Ziele der Modifikatoren <präfix> (das Ganze) und <präfix>.<name> (siehe wirkungsziele)
+export function wirkungsnamenVon(daten) {
+  const regeln = brauregeln(daten);
+  const namen = Object.values(regeln.wirkungen ?? {}).map((wirkung) => (typeof wirkung === "string" ? wirkung : wirkung?.zustand));
+  return [...new Set([...namen, regeln.wirkungOhneAroma])].filter((name) => typeof name === "string");
+}
+
+// Präfixe der Ziele: brauen.wirkung fragt die Brauerin beim Brauen, trinken.wirkung die Trinkerin beim Trinken
+export const WIRKUNG_BRAUEN = "brauen.wirkung";
+export const WIRKUNG_TRINKEN = "trinken.wirkung";
+export const wirkungsziele = (praefix, name) => [praefix, `${praefix}.${name}`];
+
+// Modifikatoren der Zutaten auf die Wirkung, verdünnt: Betrag x Stück / Portionen, zur Null hin gerundet; ohne Betrag
+// fällt ein Modifikator weg. zutaten: [{ typ, menge }]
+export function zutatenModifikatoren(daten, zutaten, portionen) {
+  const ergebnis = [];
+  for (const { typ, menge } of zutaten) {
+    for (const modifikator of daten.gegenstaende[typ]?.zutat?.modifikatoren ?? []) {
+      const betrag = Math.trunc((modifikator.betrag * menge) / portionen);
+      if (betrag) ergebnis.push({ ...modifikator, betrag, quelle: `zutat:${typ}` });
+    }
+  }
+  return ergebnis;
+}
+
+// Tags der Abfragen beim Brauen auf die Wirkung: die Schule, die Kultur ohne Merkmale ihrer Form (oder "spontan"), die
+// Tags der Zutaten, dazu Name und Familie des getroffenen Zielgebiets
+export function wirkungsTagsBeimBrauen(daten, { schule = null, kultur = null, zutaten = [], zielgebiet = null }) {
+  const tags = [];
+  if (schule) tags.push(schule);
+  if (kultur) tags.push(formTeile(kultur).kultur);
+  for (const typ of zutaten) tags.push(...(daten.gegenstaende[typ]?.tags ?? []));
+  tags.push(...zielgebietTags(daten, zielgebiet));
+  return [...new Set(tags)];
+}
+
+// Name und Familie eines Zielgebiets als Tags, ohne Zielgebiet keine
+export const zielgebietTags = (daten, zielgebiet) => (zielgebiet && daten.zielgebiete?.[zielgebiet] ? [zielgebiet, daten.zielgebiete[zielgebiet].familie] : []);
+
+// Wirkung eines Suds { sud: { profil, zielgebiet, guete, rezept?, stufe?, wirkung? } } beim Trinken: Mengen je Wert in der Reihenfolge der
 // Achsen, Zustände über die Zeit, dazu der Pegel aus dem Alkohol und die Effekte von Zielgebiet und Kniff.
 //   rezept: ein gefundenes Rezept (daten.rezepte), nach dem der Sud gelang; sein kniff { bonus?, effekt? } kommt dazu
 //   stufe: Stufe des Reifens und Verderbens (regeln.brauen.stufen, systeme/reifen.js), ihre wirkung in Prozent
+//   wirkung: { <name>: prozent } beim Brauen festgeschrieben (Modifikatoren auf brauen.wirkung, systeme/brauen.js),
+//   trinken: { <name>: prozent } der Trinkerin (Modifikatoren auf trinken.wirkung); fehlt ein Name, sind es 100
 //   Budget = Stammwürze x budgetProzent x Güte (x Bonus des Zielgebiets plus Bonus des Kniffs), verteilt anteilig auf die Aromaachsen mit einer
 //   Wirkung in regeln.brauen.wirkungen; ohne Aroma geht es ganz an regeln.brauen.wirkungOhneAroma
 //   Eine Wirkung ist ein Wertname (sofort) oder { zustand, prozent }: der Anteil mal prozent wird die Menge des Zustands
-//   (zustaende: [{ zustand, menge }], je Zustand zusammengezählt, beim Trinken eine Welttick je Menge)
-export function wirkungBerechnen(daten, sud) {
+//   (zustaende: [{ zustand, menge }], je Zustand zusammengezählt, beim Trinken eine Welttick je Menge); zuletzt wirkt
+//   je Name wirkung mal trinken, einmal abgerundet
+export function wirkungBerechnen(daten, sud, trinken = {}) {
   const regeln = brauregeln(daten);
   const zielgebiet = sud.zielgebiet ? daten.zielgebiete[sud.zielgebiet] : null;
   const kniff = sud.rezept ? daten.rezepte?.[sud.rezept]?.kniff ?? {} : {};
   const bonus = (zielgebiet?.bonus ?? 100) + (kniff.bonus ?? 0);
   const stufe = sud.stufe ? regeln.stufen.find((eintrag) => eintrag.name === sud.stufe) : null;
   const budget = Math.floor((Math.floor((((sud.profil.stammwuerze * regeln.budgetProzent) / 100) * sud.guete * bonus) / 10000) * (stufe?.wirkung ?? 100)) / 100);
-  const mengen = {}, ueberZeit = {};
+  const sofort = {}, ueberZeit = {};
   const hinzu = (wirkung, menge) => {
-    if (typeof wirkung === "string") { if (menge > 0) mengen[wirkung] = (mengen[wirkung] ?? 0) + menge; return; }
+    if (typeof wirkung === "string") { if (menge > 0) sofort[wirkung] = (sofort[wirkung] ?? 0) + menge; return; }
     const anteil = Math.floor((menge * wirkung.prozent) / 100);
     if (anteil > 0) ueberZeit[wirkung.zustand] = (ueberZeit[wirkung.zustand] ?? 0) + anteil;
   };
@@ -266,7 +309,11 @@ export function wirkungBerechnen(daten, sud) {
     const wirkung = regeln.wirkungen[achse];
     if (wirkung) hinzu(wirkung, Math.floor((budget * sud.profil[achse]) / aromasumme));
   }
-  const zustaende = Object.entries(ueberZeit).map(([zustand, menge]) => ({ zustand, menge }));
+  // die Prozente von Brauerin und Trinkerin, nicht unter 0
+  const verstaerkt = (name, menge) => Math.max(0, Math.floor((menge * (sud.wirkung?.[name] ?? 100) * (trinken[name] ?? 100)) / 10000));
+  const mengen = {};
+  for (const [name, menge] of Object.entries(sofort)) if (verstaerkt(name, menge) > 0) mengen[name] = verstaerkt(name, menge);
+  const zustaende = Object.entries(ueberZeit).map(([zustand, menge]) => ({ zustand, menge: verstaerkt(zustand, menge) })).filter(({ menge }) => menge > 0);
   const effekte = [zielgebiet?.effekt, kniff.effekt].filter(Boolean);
   return { mengen, zustaende, pegel: Math.floor((sud.profil.alkohol * regeln.pegelProzent) / 100), effekte };
 }

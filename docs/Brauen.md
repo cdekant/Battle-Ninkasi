@@ -105,7 +105,7 @@ Umsetzung: teilweise, siehe [Sude.md](Sude.md), Zielgebiete und Nebel und Rezept
 + Weitere Wirkungen kommen von Zusätzen (Kräuter und andere Zutaten mit eigenem Effekt), Kulturen, gefundenen Rezepten und Fähigkeiten, die einem Sud Wirkungen geben oder Zielgebiete verstärken; Skills verstärken das Ganze (siehe [Skills.md](Skills.md), Brauen)
 + Spezialbiere wie das Phönixbier sind Sude mit einem besonderen Zusatz
 
-Umsetzung: teilweise, siehe [Sude.md](Sude.md), Wirkung (Süße über die Zeit); offen: Schule, Zusätze, Kulturen und Fähigkeiten als Quellen in Punkt 23, die Zustände für Röst und Säure als Inhalt in Punkt 14, siehe [Systemausbau.md](Systemausbau.md), Punkt 23
+Umsetzung: teilweise, siehe [Sude.md](Sude.md), Wirkung (Süße über die Zeit; Schule, Kultur, Zutaten, Skills, Zustände und Ausrüstung der Brauerin verstärken die Wirkung je Wert, beim Brauen festgeschrieben, dazu die Trinkerin beim Trinken); offen: feste Effekte der Zusätze in Punkt 23, Fähigkeiten, die einen fertigen Sud veredeln, mit den Verzauberungen in Punkt 8, die Zustände für Röst und Säure als Inhalt in Punkt 14, siehe [Systemausbau.md](Systemausbau.md)
 
 ## Zutaten
 
@@ -118,7 +118,7 @@ Umsetzung: teilweise, siehe [Sude.md](Sude.md), Wirkung (Süße über die Zeit);
 + Umfang: eine Handvoll Kräuter im ersten Kapitel, über alle Epochen zwei bis drei Dutzend
 + Rohstoffe werden in der Welt geerntet (Felder, Haine, Pflanzen, siehe [Spielverlauf.md](Spielverlauf.md), Erstes Kapitel); die Sets der Rohstoffe heben Menge und Güte der Ernte (siehe [Skills.md](Skills.md), Brauen)
 
-Umsetzung: teilweise, siehe [Sude.md](Sude.md), Profil und Absud; offen: Primär- und Sekundärwirkung, Kräuter für den Kampf, Ernten, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 23
+Umsetzung: teilweise, siehe [Sude.md](Sude.md), Profil, Wirkung (Zusätze verstärken die Wirkung, verdünnt nach Stück je Portion) und Absud; offen: feste Effekte als Primär- und Sekundärwirkung, Kräuter für den Kampf, Ernten, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 23
 
 ## Kulturen
 
@@ -132,7 +132,7 @@ Umsetzung: teilweise, siehe [Sude.md](Sude.md), Profil und Absud; offen: Primär
 + Kulturen verbessern sich durch Gebrauch (siehe [Skills.md](Skills.md), Brauen)
 + Ideen für die Rollen: übervergärende Hefe (trocken, viel Alkohol, für den Pegel), Brettanomyces (weniger Alkohol, verstärkt die MP), untergärige Hefe (sauber, enge Vorschau), Kveik (gärt heiß und schnell, der Weg zum Sud im Kampf), Milchsäurebakterien (Säure ohne Alkohol), Essigbakterien (Essig), Koji (verzuckert Reis ohne Mälzen), Kefirknollen und Teepilz (Säure, wenig Alkohol, Kombucha senkt den Pegel), wilde Hefe
 
-Umsetzung: teilweise, siehe [Sude.md](Sude.md), Kulturen (Gewinn neben dem Wesen und am Rest, Formen mit Merkmalen, Proben zum Aufheben) und Spontane Gärung; offen: Fundorte (Punkt 16), Verbessern durch Gebrauch (Punkt 20), Arbeit in [Systemausbau.md](Systemausbau.md)
+Umsetzung: teilweise, siehe [Sude.md](Sude.md), Kulturen (Gewinn neben dem Wesen und am Rest, Formen mit Merkmalen, Proben zum Aufheben), Wirkung (eine Kultur verstärkt Werte ihrer Sude) und Spontane Gärung; offen: Fundorte (Punkt 16), Verbessern durch Gebrauch (Punkt 20), Arbeit in [Systemausbau.md](Systemausbau.md)
 
 ## Absud
 
@@ -254,7 +254,7 @@ Die Schulen in [Skills.md](Skills.md), Brauen, Brauschulen sind Sumerische Tradi
 + Neuzeit: Brennerei (Brennblase, Brand, Kräuterbitter), Lagerbier (Kälte, verdirbt langsamer), Reinzucht (Kulturen veredeln), Fassreifung (Holz als Aroma)
 + Außerhalb Europas: Koji (Sake, Makgeolli), Andenraum (Chicha), Steppe (Kumys), äthiopisches Hochland (Tej), Hirsebier
 
-Umsetzung: teilweise, siehe [Sude.md](Sude.md), Brauschulen (Wahl am Kessel, Profil, Modifikatoren mit dem Tag der Schule, Bedingungen); offen: die Schulen als Skills und ihre Kniffe, Auswahl in [Skills.md](Skills.md), Brauen, Umsetzung in [Systemausbau.md](Systemausbau.md), Punkt 20
+Umsetzung: teilweise, siehe [Sude.md](Sude.md), Brauschulen (Wahl am Kessel, Profil, Modifikatoren mit dem Tag der Schule, auch auf die Wirkung, Bedingungen); offen: die Schulen als Skills und ihre Kniffe, Auswahl in [Skills.md](Skills.md), Brauen, Umsetzung in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Brauen und Pegel
 

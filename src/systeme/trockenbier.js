@@ -2,16 +2,18 @@
 // Würze eines Suds ohne Gärung, leicht und ohne Gefäß, angerührt mit einem leeren Gefäß und einer Kultur, ohne Kessel.
 // Abfüllen: der Befehl brauen mit abfuellen: "trocken" und ohne Kultur (systeme/brauen.js) würfelt die Würze am Kessel
 //   wie einen Sud (ohne Alkohol) und füllt je Portion ein Stück regeln.brauen.trockenbier.gegenstand ab, ohne Gefäß:
-//   trockenbier: { wuerze, maische, zutaten, kessel?, rezept?, schule? }; wuerze ist das gerundete Profil, maische die
+//   trockenbier: { wuerze, maische, zutaten, kessel?, rezept?, schule?, modifikatoren? }; wuerze ist das gerundete Profil, maische die
 //   Maische (sie zählt beim Vergären), zutaten die Zutatenarten und schule die Brauschule am Kessel (beide für die
 //   Bedingungen der Zielgebiete beim Anrühren, die Schule auch für ihre Modifikatoren), kessel die Punkte des Kessels
-//   auf das Verderben, rezept ein gefundenes Rezept, dem nur die Kultur fehlt. Meldung abgefuellt_trocken mit wer, was, anzahl. Hausrezepte und EP gibt es nur für Sude am Kessel.
+//   auf das Verderben, rezept ein gefundenes Rezept, dem nur die Kultur fehlt, modifikatoren die der Zutaten auf die
+//   Wirkung, verdünnt wie am Kessel (systeme/sud.js zutatenModifikatoren). Meldung abgefuellt_trocken mit wer, was, anzahl. Hausrezepte und EP gibt es nur für Sude am Kessel.
 //   Nach regeln.brauen.trockenbier.haltbarkeit wird es einmal muffig (trockenbier.muffig, Adjektiv muffig), Meldung
 //   verdorben; angerührt gibt muffiges Trockenbier einen verdorbenen Sud.
 // Befehl: { art: "anruehren", gegenstandId, kultur } verbraucht ein Stück und ein leeres Gefäß; die Kultur vergärt die
 //   Würze ohne Wurf (systeme/sud.js wuerzeVergaeren), dann folgt der Wurf "verderben" wie am Kessel, ohne Verderber
 //   (systeme/brauen.js ergebnisAusPunkt); ein Treffer deckt das Zielgebiet auf; der Kniff des Rezepts wirkt mit dessen
-//   Kultur und Zielgebiet. Das Getränk reift und verdirbt wie jeder Sud (systeme/reifen.js).
+//   Kultur und Zielgebiet. Die Anrührerin schreibt die Wirkung fest wie eine Brauerin, mit den Modifikatoren der Kultur
+//   und der Zutaten (systeme/brauen.js wirkungFestschreiben). Das Getränk reift und verdirbt wie jeder Sud (systeme/reifen.js).
 //   kultur: eine Kultur der Anrührerin (wesen.kulturen) oder "spontan" (die Flora der Ebene)
 //   Ablehnungen: kein_trockenbier, kultur_unbekannt, keine_flora, keine_gefaesse, im_kampf_anruehren, ungueltig
 //   Meldungen: angeruehrt, angeruehrt_getroffen (mit zielgebiet), angeruehrt_verdorben, je mit wer, was
@@ -30,8 +32,8 @@ import { schichtAuf } from "../welt/schichten.js";
 import { imKampf } from "./kampfzustand.js";
 import { schulumstaende, bedingungHinweisMelden } from "./brauschulen.js";
 import { insInventar, verderbenEinplanen, anzahlVon } from "./inventar.js";
-import { brauregeln, kulturdatenVon, SPONTAN, profilRunden, wuerzeVergaeren, umfeldDesSuds } from "./sud.js";
-import { gefaesseIm, mengeVerbrauchen, portionenAbfuellen, ergebnisAusPunkt } from "./brauen.js";
+import { brauregeln, kulturdatenVon, SPONTAN, profilRunden, wuerzeVergaeren, umfeldDesSuds, zutatenModifikatoren } from "./sud.js";
+import { gefaesseIm, mengeVerbrauchen, portionenAbfuellen, ergebnisAusPunkt, wirkungFestschreiben, kulturModifikatoren } from "./brauen.js";
 import { zielgebietAufdecken } from "./rezepte.js";
 import { stufenBeginnen } from "./reifen.js";
 
@@ -102,7 +104,7 @@ anmelden("befehle", "anruehren", {
   ausfuehren(spiel, akteur, befehl) {
     const { trockenbier, kultur, kulturdaten, flora, zeit } = anruehrenVorbereiten(spiel, akteur, befehl);
     const daten = spiel.daten, regeln = brauregeln(daten);
-    const { wuerze, maische, rezept, muffig, schule = null, zutaten = [] } = trockenbier.trockenbier;
+    const { wuerze, maische, rezept, muffig, schule = null, zutaten = [], modifikatoren = [] } = trockenbier.trockenbier;
     const vertraegt = modifiziert(spiel, akteur, "brauen.vertraegt", kulturdaten.vertraegt, schulumstaende(schule));
     const { profil: punkt } = wuerzeVergaeren(daten, wuerze, { maische, kultur, vertraegt, flora });
     const verderben = verderbenBeimAnruehren(spiel, akteur, trockenbier, kulturdaten);
@@ -111,6 +113,7 @@ anmelden("befehle", "anruehren", {
     const nachRezept = rezept && spiel.zustand.rezepte?.[rezept]?.kultur === kultur ? rezept : null;
     const umfeld = { schule, kultur, flora, zutaten };
     const ergebnis = ergebnisAusPunkt(spiel, punkt, { verderben, sauer, rezept: nachRezept, verdorben: Boolean(muffig), umfeld });
+    wirkungFestschreiben(spiel, akteur, ergebnis.sud, { ...umfeld, zusatz: [...kulturModifikatoren(kulturdaten), ...modifikatoren] });
     mengeVerbrauchen(spiel, akteur, trockenbier, 1);
     const portion = portionenAbfuellen(spiel, akteur, 1, ergebnis.typ, (getraenk) => {
       getraenk.sud = structuredClone(ergebnis.sud);
@@ -129,6 +132,7 @@ anmelden("befehle", "anruehren", {
 export function trockenbierAbfuellen(spiel, akteur, vorbereitet, punkt) {
   const daten = spiel.daten, regeln = trockenregeln(daten);
   const wuerze = profilRunden(daten, { ...punkt, alkohol: 0 });
+  const modifikatoren = zutatenModifikatoren(daten, vorbereitet.eingabe.zutaten, vorbereitet.portionen);
   let stueck = null;
   for (let i = 0; i < vorbereitet.portionen; i++) {
     const neu = ausDatenErzeugen(spiel, "gegenstaende", regeln.gegenstand, null);
@@ -137,6 +141,7 @@ export function trockenbierAbfuellen(spiel, akteur, vorbereitet, punkt) {
       ...(vorbereitet.eingabe.schule && { schule: vorbereitet.eingabe.schule }),
       ...(vorbereitet.kessel.kessel.verderben && { kessel: vorbereitet.kessel.kessel.verderben }),
       ...(vorbereitet.rezept && { rezept: vorbereitet.rezept }),
+      ...(modifikatoren.length && { modifikatoren: structuredClone(modifikatoren) }),
     };
     neu.verdirbt = { nach: regeln.haltbarkeit };
     neu.verdirbtUm = spiel.zustand.zeit + regeln.haltbarkeit;

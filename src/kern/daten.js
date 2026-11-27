@@ -19,7 +19,7 @@ import { UNTERBRECHUNGSGRUENDE } from "../systeme/laufendeAktionen.js";
 import { BEWEGUNGSARTEN } from "../welt/karte.js";
 import { ERSATZ_ZIELE } from "../systeme/ersatz.js";
 import { HOECHSTE_STUFE, ANZAHL_TIERS, eigenschaftenPruefen } from "../systeme/skills.js";
-import { KENNZAHLEN, FORMTRENNER } from "../systeme/sud.js";
+import { KENNZAHLEN, FORMTRENNER, WIRKUNG_BRAUEN, wirkungsnamenVon } from "../systeme/sud.js";
 
 // Vorbelegung des Cursors im Zielmodus (eingabe/zielmodus.js)
 const ZIELVORGABEN = ["feind", "gefaehrte", "selbst"];
@@ -1426,12 +1426,38 @@ function pruefeBedingungenDesZielgebiets(daten, regeln, bedingungen, ort, fehler
   }
 }
 
+// Prüfer eines Modifikators auf die Wirkung an Kultur, Zutat oder Merkmal (systeme/brauen.js): Ziel brauen.wirkung
+// oder brauen.wirkung.<name> mit einem Namen aus wirkungsnamenVon, eine der arten, ganzer Betrag, ohne tag und wenn;
+// gibt einen Fehlertext oder null
+function wirkungsmodifikatorPrueferFuer(daten) {
+  const ziele = [WIRKUNG_BRAUEN, ...wirkungsnamenVon(daten).map((name) => `${WIRKUNG_BRAUEN}.${name}`)];
+  return (modifikator, arten = MODIFIKATORARTEN) => {
+    if (!istObjekt(modifikator)) return "muss ein Modifikator { ziel, art, betrag } sein";
+    if (!ziele.includes(modifikator.ziel)) return `ziel muss eines von ${ziele.join(", ")} sein`;
+    if (!arten.includes(modifikator.art) || !istGanzzahl(modifikator.betrag)) return `braucht art (${arten.join(", ")}) und betrag als ganze Zahl`;
+    if (modifikator.tag !== undefined || modifikator.wenn !== undefined) return "tag und wenn gibt es hier nicht";
+    return null;
+  };
+}
+
+// Arten der Modifikatoren an Zutaten: nur die, die sich verdünnen lassen (systeme/sud.js zutatenModifikatoren)
+const ZUTATMODIFIKATORARTEN = ["plus", "prozent"];
+
+function pruefeWirkungsmodifikatoren(liste, pruefer, ort, fehler, arten) {
+  if (!Array.isArray(liste)) return fehler.push(`${ort}: muss eine Liste sein`);
+  liste.forEach((modifikator, nummer) => {
+    const grund = pruefer(modifikator, arten);
+    if (grund) fehler.push(`${ort}[${nummer}]: ${grund}`);
+  });
+}
+
 function pruefeBrauen(daten, sprache, fehler) {
   const regeln = daten.regeln?.brauen;
   if (!istObjekt(regeln) || !istObjekt(regeln.achsen)) return fehler.push("regeln.brauen.achsen fehlt");
   const achsen = Object.keys(regeln.achsen);
   const aromaachsen = achsen.filter((achse) => !KENNZAHLEN.includes(achse));
   pruefeBrauregeln(daten, regeln, achsen, aromaachsen, fehler);
+  const wirkungsmodifikatorPruefen = wirkungsmodifikatorPrueferFuer(daten);
   for (const [name, kultur] of Object.entries(daten.kulturen ?? {})) {
     const ort = `kulturen.${name}`;
     pruefeText(sprache.texte, kultur.text, ort, fehler);
@@ -1444,6 +1470,7 @@ function pruefeBrauen(daten, sprache, fehler) {
     if (kultur.verderber !== undefined && (!daten.wesen?.[kultur.verderber] || daten.wesen[kultur.verderber].abstrakt)) fehler.push(`${ort}: Verderber "${kultur.verderber}" gibt es nicht`);
     if (kultur.gaerungsart !== undefined && !(regeln.gaerungsarten ?? []).includes(kultur.gaerungsart)) fehler.push(`${ort}: gaerungsart muss eine aus regeln.brauen.gaerungsarten sein`);
     pruefeAromen(kultur.aromen, aromaachsen, ort, fehler, false);
+    if (kultur.modifikatoren !== undefined) pruefeWirkungsmodifikatoren(kultur.modifikatoren, wirkungsmodifikatorPruefen, `${ort}.modifikatoren`, fehler);
   }
   for (const [name, zielgebiet] of Object.entries(daten.zielgebiete ?? {})) {
     const ort = `zielgebiete.${name}`;
@@ -1470,6 +1497,7 @@ function pruefeBrauen(daten, sprache, fehler) {
     if (!istObjekt(zutat) || !ZUTATARTEN.includes(zutat.art)) { fehler.push(`${ort}: zutat muss { art: ${ZUTATARTEN.join(" | ")}, ... } sein`); continue; }
     for (const feld of ["extrakt", "farbe", "bitter"]) if (zutat[feld] !== undefined && !istZahlAbNull(zutat[feld])) fehler.push(`${ort}.zutat.${feld} muss eine ganze Zahl >= 0 sein`);
     pruefeAromen(zutat.aromen, aromaachsen, `${ort}.zutat`, fehler);
+    if (zutat.modifikatoren !== undefined) pruefeWirkungsmodifikatoren(zutat.modifikatoren, wirkungsmodifikatorPruefen, `${ort}.zutat.modifikatoren`, fehler, ZUTATMODIFIKATORARTEN);
   }
   for (const [name, rezept] of Object.entries(daten.rezepte ?? {})) pruefeRezept(daten, regeln, sprache, name, rezept, fehler);
   for (const [name, gelaende] of Object.entries(daten.gelaende)) {
@@ -1485,7 +1513,7 @@ function pruefeBrauen(daten, sprache, fehler) {
     if (!Array.isArray(zustand.kulturmerkmal) || !zustand.kulturmerkmal.length) { fehler.push(`${ort} muss eine Liste von Änderungen { art, ... } sein`); continue; }
     for (const aenderung of zustand.kulturmerkmal) {
       if (!hat("kulturaenderungen", aenderung?.art)) { fehler.push(`${ort}: Änderungsart "${aenderung?.art}" ist nicht angemeldet`); continue; }
-      const grund = holen("kulturaenderungen", aenderung.art).pruefen(aenderung, { aromaachsen });
+      const grund = holen("kulturaenderungen", aenderung.art).pruefen(aenderung, { aromaachsen, wirkungsmodifikatorPruefen });
       if (grund) fehler.push(`${ort}.${aenderung.art}: ${grund}`);
     }
   }

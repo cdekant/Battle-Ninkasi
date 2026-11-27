@@ -27,6 +27,10 @@
 // Absud: der Wurf "absud" (1 bis 100) wählt zwischen misslungen, gelungen und umgeschlagen (systeme/absud.js); die Kräuter
 // darin lernt Ninkasi kennen, die Sorte erkennt sie; Meldungen absud_gelungen, absud_umgeschlagen, absud_misslungen mit
 // wer, was und anzahl. Ein Absud verdirbt nicht.
+// Wirkung (siehe docs/Sude.md, Wirkung): beim Brauen schreibt der Sud in sud.wirkung: { <name>: prozent } fest, was die
+// Modifikatoren der Brauerin auf brauen.wirkung und brauen.wirkung.<name> (Schule, Skills, Zustände, Ausrüstung) mit
+// denen der Kultur und der Zutaten (verdünnt nach Stück je Portion) ergeben; nur Einträge, die nicht 100 sind. Beim
+// Trinken kommen die Modifikatoren der Trinkerin auf trinken.wirkung und trinken.wirkung.<name> dazu.
 // Baustein sud_wirken: wirkt beim Trinken den Sud aus der Ablage (kontext.werte.sud, gesetzt von trinken in
 // systeme/inventar.js): Heilung je Wert, Zustände über die Zeit, Pegel, Effekt des Zielgebiets.
 // Zutaten aufheben (Haken aufgehoben): beim ersten Aufheben einer Zutatenart im Lauf bekommt Ninkasi Wissens-EP
@@ -37,7 +41,7 @@ import { entitaetMitId, entitaetEntfernen, ausDatenErzeugen, ausDemInventarNehme
 import { melden, bezugAuf } from "../kern/ereignisse.js";
 import { effektAnwenden } from "../kern/effekte.js";
 import { bausteinAnmelden } from "../kern/bausteine.js";
-import { modifiziert } from "../kern/werte.js";
+import { modifiziert, modifikatorenAufgeschluesselt, verrechnet } from "../kern/werte.js";
 import { WELTTICK } from "../kern/zeit.js";
 import { wurfGanzzahl } from "../kern/wurf.js";
 import { gelaendeAuf } from "../welt/karte.js";
@@ -52,7 +56,8 @@ import { erkennen } from "./kennen.js";
 import { schulumstaende, bedingungHinweisMelden } from "./brauschulen.js";
 import {
   brauregeln, achsenVon, sudRechnen, unschaerfeBerechnen, kulturdatenVon, SPONTAN, bereichBerechnen, zielgebietFinden, erreichbareZielgebiete,
-  profilRunden, gueteRunden, wirkungBerechnen, umfeldDesSuds, verfehlteZielgebiete,
+  profilRunden, gueteRunden, wirkungBerechnen, umfeldDesSuds, verfehlteZielgebiete, wirkungsnamenVon, wirkungsziele, WIRKUNG_BRAUEN,
+  WIRKUNG_TRINKEN, zutatenModifikatoren, wirkungsTagsBeimBrauen, zielgebietTags,
 } from "./sud.js";
 
 // Felder um die Brauerin in fester Reihenfolge, das eigene zuerst
@@ -86,8 +91,9 @@ export const gefaesseIm = (spiel, wesen) => gegenstaendeIm(spiel, wesen).filter(
 const anzahlGefaesse = (spiel, wesen) => gefaesseIm(spiel, wesen).reduce((summe, gefaess) => summe + anzahlVon(gefaess), 0);
 
 // Prüft einen Befehl und rechnet seine Vorschau; { grund } oder { kessel, eingabe, mitte, gaerung, unschaerfe, bereich,
-// erreichbar, fuellung, fassen, portionen, gefaesse, rezept }; erreichbar nennt nur aufgedeckte Zielgebiete, rezept ist
-// der Schlüssel des Rezepts im Buch, nach dem gebraut wird (systeme/rezepte.js), oder null. Die Vorschau prüft weder den Kampf noch die Gefäße, damit das
+// erreichbar, fuellung, fassen, portionen, gefaesse, rezept, wirkung, zusatz }; erreichbar nennt nur aufgedeckte Zielgebiete, rezept ist
+// der Schlüssel des Rezepts im Buch, nach dem gebraut wird (systeme/rezepte.js), oder null; wirkung die Prozente der
+// Brauerin ohne Zielgebiet (siehe Kopf, Wirkung), zusatz die Modifikatoren von Kultur und Zutaten darauf. Die Vorschau prüft weder den Kampf noch die Gefäße, damit das
 // Fenster auch dann rechnet; fassen ist die höchste Füllung für diese Portionen. Ohne Kultur ein Absud: { art: "absud",
 // kessel, eingabe: { zutaten, portionen, absicht }, wahr, vermutet, unbekannt, fuellung, fassen, portionen, gefaesse,
 // rezept: null } (systeme/absud.js absudVorbereiten).
@@ -137,7 +143,41 @@ export function sudVorbereiten(spiel, wesen, befehl) {
   const rezept = rezeptFinden(spiel, eingabe);
   const { unschaerfe, bereich } = streuungAmKessel(spiel, wesen, kessel, mitte, Boolean(rezept), kultur === SPONTAN, schule);
   const erreichbar = erreichbareZielgebiete(spiel.daten, bereich, aufgedeckteZielgebiete(spiel));
-  return { kessel, eingabe, mitte, gaerung, unschaerfe, bereich, erreichbar, fuellung, fassen, portionen, gefaesse, rezept };
+  const zusatz = zusatzAmKessel(spiel.daten, kulturdaten, eingabe);
+  const wirkung = wirkungDerBrauerin(spiel, wesen, { ...umfeldDesSuds(eingabe), zusatz });
+  return { kessel, eingabe, mitte, gaerung, unschaerfe, bereich, erreichbar, fuellung, fassen, portionen, gefaesse, rezept, wirkung, zusatz };
+}
+
+// Modifikatoren der Kultur (oder Flora) und der Zutaten auf die Wirkung eines Suds am Kessel
+const zusatzAmKessel = (daten, kulturdaten, eingabe) => [...kulturModifikatoren(kulturdaten), ...zutatenModifikatoren(daten, eingabe.zutaten, eingabe.portionen)];
+export const kulturModifikatoren = (kulturdaten) => (kulturdaten?.modifikatoren ?? []).map((modifikator) => ({ ...modifikator, quelle: "kultur" }));
+
+// Prozente je Name der Wirkung (systeme/sud.js wirkungsnamenVon) aus den Modifikatoren des Wesens auf die Ziele unter
+// praefix und den zusätzlichen; nur Einträge, die nicht 100 sind, nicht unter 0
+function wirkungsprozente(spiel, wesen, praefix, umstaende, zusatz = []) {
+  const ergebnis = {};
+  for (const name of wirkungsnamenVon(spiel.daten)) {
+    const ziele = wirkungsziele(praefix, name);
+    const modifikatoren = [...modifikatorenAufgeschluesselt(spiel, wesen, ziele, umstaende), ...zusatz.filter((modifikator) => ziele.includes(modifikator.ziel))];
+    const prozent = Math.max(0, verrechnet(100, modifikatoren));
+    if (prozent !== 100) ergebnis[name] = prozent;
+  }
+  return ergebnis;
+}
+
+// Wirkung, die eine Brauerin festschreibt (siehe Kopf); umfeld { schule, kultur, zutaten: [typ], zielgebiet? } gibt
+// die Tags der Abfragen (systeme/sud.js wirkungsTagsBeimBrauen), zusatz die Modifikatoren von Kultur und Zutaten
+export function wirkungDerBrauerin(spiel, wesen, { zusatz = [], ...umfeld }) {
+  return wirkungsprozente(spiel, wesen, WIRKUNG_BRAUEN, { tags: wirkungsTagsBeimBrauen(spiel.daten, umfeld) }, zusatz);
+}
+
+// Wirkung der Trinkerin auf einen Sud (siehe Kopf), mit Name und Familie seines Zielgebiets als Tags
+export const wirkungDerTrinkerin = (spiel, wesen, sud) => wirkungsprozente(spiel, wesen, WIRKUNG_TRINKEN, { tags: zielgebietTags(spiel.daten, sud.zielgebiet) });
+
+// Schreibt die Wirkung der Brauerin in den Sud, wenn sie nicht überall 100 ist
+export function wirkungFestschreiben(spiel, wesen, sud, umfeld) {
+  const wirkung = wirkungDerBrauerin(spiel, wesen, { ...umfeld, zielgebiet: sud.zielgebiet });
+  if (Object.keys(wirkung).length) sud.wirkung = wirkung;
 }
 
 // Unschärfe und Bereich am Kessel: die Achsen mal Kessel, nach Rezept mal regeln.brauen.rezeptUnschaerfe Prozent,
@@ -201,7 +241,10 @@ export function sauerChance(spiel, wesen, vorbereitet) {
 // Ergebnis eines Suds: { typ, sud, text?, verdorben } für die Portionen
 function ergebnisBestimmen(spiel, wesen, vorbereitet) {
   const punkt = punktWuerfeln(spiel, vorbereitet);
-  return ergebnisAusPunkt(spiel, punkt, { verderben: verderbenChance(spiel, wesen, vorbereitet), sauer: sauerChance(spiel, wesen, vorbereitet), rezept: vorbereitet.rezept, umfeld: umfeldDesSuds(vorbereitet.eingabe) });
+  const umfeld = umfeldDesSuds(vorbereitet.eingabe);
+  const ergebnis = ergebnisAusPunkt(spiel, punkt, { verderben: verderbenChance(spiel, wesen, vorbereitet), sauer: sauerChance(spiel, wesen, vorbereitet), rezept: vorbereitet.rezept, umfeld });
+  wirkungFestschreiben(spiel, wesen, ergebnis.sud, { ...umfeld, zusatz: vorbereitet.zusatz });
+  return ergebnis;
 }
 
 // Ergebnis aus dem Punkt eines Suds, gemeinsam für Kessel und Anrühren (systeme/trockenbier.js): der Wurf "verderben"
@@ -305,7 +348,8 @@ function absudAbfuellen(spiel, akteur, befehl, vorbereitet) {
 bausteinAnmelden("sud_wirken", {}, (spiel, kontext) => {
   const sud = kontext.werte.sud;
   if (!sud) return;
-  const wirkung = wirkungBerechnen(spiel.daten, sud);
+  const trinkerin = entitaetMitId(spiel.zustand, kontext.zielId);
+  const wirkung = wirkungBerechnen(spiel.daten, sud, trinkerin ? wirkungDerTrinkerin(spiel, trinkerin, sud) : {});
   for (const [wertName, menge] of Object.entries(wirkung.mengen)) holen("bausteine", "heilen")(spiel, kontext, { wertName, menge });
   // über die Zeit: je Menge genau ein Welttick des Zustands (Süße heilt so nach und nach, daten/zustaende.js); die
   // Dauer endet eine Zeiteinheit nach dem letzten Takt, damit auch er wirkt, wo auch immer im Takt getrunken wird

@@ -15,10 +15,10 @@ Das Brausystem in der Logik: wie aus Zutaten, Verfahren und Kultur das Profil ei
 Daten:
 
 + Achsen in `regeln.brauen.achsen`, ihre Reihenfolge ist fest: die Kennzahlen `stammwuerze` und `alkohol` in Zehnteln (°Plato bzw. Vol.-%), `bittere` in IBU und `farbe` in EBC wie in `daten/bierstile.js`, dazu die Aromen (`malz`, `roest`, `frucht`, `kraeuter`, `saeure`, `suesse`) als Anteile bis 100; je Achse `{ hoechstens, stufe, unschaerfe }`: `hoechstens` begrenzt die Achse und ist der Maßstab der Anzeige, `stufe` rundet das fertige Profil, `unschaerfe` ist die halbe Breite der Vorschau
-+ Zutat am Gegenstand: `zutat: { art: "grundstoff" | "gewuerz", extrakt?, farbe?, bitter?, aromen? }`; `extrakt`, `farbe` und `bitter` gelten für ein Stück auf eine Portion, `aromen` sind Anteile bis 100
++ Zutat am Gegenstand: `zutat: { art: "grundstoff" | "gewuerz", extrakt?, farbe?, bitter?, aromen?, modifikatoren? }`; `extrakt`, `farbe` und `bitter` gelten für ein Stück auf eine Portion, `aromen` sind Anteile bis 100, `modifikatoren` wirken auf die Wirkung (siehe Wirkung)
 + Verfahren: `regeln.brauen.maische` (je Art `{ vergaerung, aromen? }`, Punkte der Vergärung und Zuschläge auf Aromen), `regeln.brauen.gewuerz` (je Gabe `{ bitter, aroma }` in Prozent der Beiträge eines Gewürzes), Vorgabe `regeln.brauen.verfahren`
 + Gärung: `regeln.brauen.alkoholJeStammwuerze` (Prozent der vergorenen Stammwürze, die Alkohol werden), `suesseJeRestzucker` (Punkte der Süße je Zehntel °Plato Restzucker, in Prozent)
-+ Kultur in `kulturen`: `{ text, vergaerung, vertraegt, aromen?, verderben?, schnellsud? }` (`schnellsud` siehe Trockenbier); `vergaerung` in Prozent, `vertraegt` ist der höchste Alkohol in Zehnteln Vol.-%, `aromen` kommen zum Profil dazu, `verderben` sind Punkte auf die Chance des Verderbens; die Kulturen eines Wesens stehen in `kulturen: [Schlüssel]` (Proben ohne Gewicht, Schlüssel einer Form, siehe Kulturen)
++ Kultur in `kulturen`: `{ text, vergaerung, vertraegt, aromen?, verderben?, schnellsud?, modifikatoren? }` (`schnellsud` siehe Trockenbier, `modifikatoren` siehe Wirkung); `vergaerung` in Prozent, `vertraegt` ist der höchste Alkohol in Zehnteln Vol.-%, `aromen` kommen zum Profil dazu, `verderben` sind Punkte auf die Chance des Verderbens; die Kulturen eines Wesens stehen in `kulturen: [Schlüssel]` (Proben ohne Gewicht, Schlüssel einer Form, siehe Kulturen)
 + Probe einer Kultur am Gegenstand: `kultur: name`; wer ihn aufhebt, gewinnt die Kultur (siehe Befehl)
 + Die Kultur `spontan` (`SPONTAN` in `src/systeme/sud.js`) ist keine Kultur der Daten, sondern die wilde Flora der Ebene (siehe Spontane Gärung); `kulturdatenVon(daten, kultur, flora)` gibt die Daten der einen (einer Form, siehe Kulturen) oder der anderen; eine Kultur der Daten darf nicht so heißen
 
@@ -60,7 +60,7 @@ Regeln:
 
 Daten:
 
-+ `brauschulen: { <name>: { text, aromen?, modifikatoren? } }` (Grundgerüst leer); `aromen` kommen wie die der Kultur zum Profil, `modifikatoren` wirken auf `brauen.unschaerfe`, `brauen.vertraegt`, `brauen.verderben` und jeden anderen Wert
++ `brauschulen: { <name>: { text, aromen?, modifikatoren? } }` (Grundgerüst leer); `aromen` kommen wie die der Kultur zum Profil, `modifikatoren` wirken auf `brauen.unschaerfe`, `brauen.vertraegt`, `brauen.verderben`, die Wirkung (`brauen.wirkung`, siehe Wirkung) und jeden anderen Wert
 + Am Wesen `brauschulen: [name]`, die Schulen, die es kennt; Ninkasi beginnt ohne
 
 Schnittstellen (`src/systeme/brauschulen.js`):
@@ -106,15 +106,30 @@ Regeln:
 
 ## Wirkung
 
-Daten: `daten/sude.js` mit `sud` und `sud_verdorben` (trinkbar mit dem Effekt `sud_trinken` aus `daten/effekte.js`) und `essig` (eine Zutat mit Säure 100), `regeln.brauen.budgetProzent`, `wirkungen` (Aromaachse zu einem Wertnamen, sofort, oder zu `{ zustand, prozent }`, über die Zeit), `wirkungOhneAroma`, `pegelProzent`; der Zustand `gestaerkt` (`daten/zustaende.js`, je Welttick 1 LP über den Effekt `gestaerkt_heilen`, jeder Schluck eine eigene Instanz, höchstens 10)
+Daten:
 
-Schnittstellen: `wirkungBerechnen(daten, sud)` gibt `{ mengen: { <wert>: menge }, zustaende: [{ zustand, menge }], pegel, effekte }`; Baustein `sud_wirken` (ohne Parameter) liest den Sud aus der Ablage des Effekts, `kontext.werte.sud`, die das Trinken setzt (siehe [Gegenstaende.md](Gegenstaende.md), Inventar)
++ `daten/sude.js` mit `sud` und `sud_verdorben` (trinkbar mit dem Effekt `sud_trinken` aus `daten/effekte.js`) und `essig` (eine Zutat mit Säure 100), `regeln.brauen.budgetProzent`, `wirkungen` (Aromaachse zu einem Wertnamen, sofort, oder zu `{ zustand, prozent }`, über die Zeit), `wirkungOhneAroma`, `pegelProzent`; der Zustand `gestaerkt` (`daten/zustaende.js`, je Welttick 1 LP über den Effekt `gestaerkt_heilen`, jeder Schluck eine eigene Instanz, höchstens 10)
++ Namen der Wirkung: die Werte und Zustände aus `wirkungen`, dann `wirkungOhneAroma` (Grundgerüst `lp`, `gestaerkt`, `mp`, `pp`); Ziele der Modifikatoren beim Brauen `brauen.wirkung` (alle Namen) und `brauen.wirkung.<name>`, beim Trinken `trinken.wirkung` und `trinken.wirkung.<name>`
++ `modifikatoren` an Kultur und Zutat: nur auf `brauen.wirkung` und `brauen.wirkung.<name>`, ohne `tag` und `wenn`; an der Zutat nur `plus` und `prozent`, weil sie verdünnt werden
++ Am Sud `sud.wirkung: { <name>: prozent }`, nur Namen, die nicht 100 sind
+
+Schnittstellen:
+
++ In `src/systeme/sud.js`: `wirkungBerechnen(daten, sud, trinken?)` gibt `{ mengen: { <wert>: menge }, zustaende: [{ zustand, menge }], pegel, effekte }`, `trinken` sind die Prozente der Trinkerin; `wirkungsnamenVon(daten)`, `WIRKUNG_BRAUEN`, `WIRKUNG_TRINKEN`, `wirkungsziele(praefix, name)`, `zutatenModifikatoren(daten, zutaten, portionen)`, `wirkungsTagsBeimBrauen(daten, { schule, kultur, zutaten, zielgebiet })`, `zielgebietTags(daten, zielgebiet)`
++ In `src/systeme/brauen.js`: `wirkungDerBrauerin(spiel, wesen, { schule, kultur, zutaten, zielgebiet?, zusatz })`, `wirkungDerTrinkerin(spiel, wesen, sud)`, `wirkungFestschreiben(spiel, wesen, sud, umfeld)`, `kulturModifikatoren(kulturdaten)`; `sudVorbereiten` gibt dazu `wirkung` (die Prozente ohne Zielgebiet) und `zusatz` (die Modifikatoren von Kultur und Zutaten)
++ Baustein `sud_wirken` (ohne Parameter) liest den Sud aus der Ablage des Effekts, `kontext.werte.sud`, die das Trinken setzt (siehe [Gegenstaende.md](Gegenstaende.md), Inventar)
 
 Regeln:
 
 + Budget = Stammwürze x `budgetProzent` x Güte x (`bonus` des Zielgebiets plus `kniff.bonus` des Rezepts in `sud.rezept`) x `wirkung` der Stufe in `sud.stufe`, abgerundet
 + Das Budget verteilt sich anteilig nach den Aromen auf die Wirkungen aus `wirkungen` (Malz heilt LP sofort, Frucht und Säure füllen MP, Kräuter PP); Aromen ohne Eintrag (Röst) wirken noch nichts; ein Sud ohne Aroma gibt alles an `wirkungOhneAroma`
 + Eine Wirkung über die Zeit: der Anteil mal `prozent` ist die Menge (Süße: 150 %); beim Trinken setzt `sud_wirken` den Zustand für genau so viele Weltticks (Dauer Menge x 100 + 1, damit auch der letzte Takt wirkt, wann immer getrunken wird)
++ Verstärkt: je Name die Menge mal `sud.wirkung` mal die Prozente der Trinkerin, einmal abgerundet, nicht unter 0; was 0 wird, fällt weg; Pegel und Effekte bleiben unberührt
++ Festgeschrieben beim Brauen und Anrühren, nach dem Wurf mit dem getroffenen Zielgebiet: je Name die Modifikatoren der Brauerin auf `brauen.wirkung` und `brauen.wirkung.<name>` (Schule, Skills, Zustände, Ausrüstung, eigene) zusammen mit denen der Kultur oder Form und der Zutaten, verrechnet auf 100 wie jeder Modifikator (siehe [Wirkungen.md](Wirkungen.md), Modifikatoren); so wirkt ein Sud gleich, wer ihn auch trinkt, und behält seine Wirkung, wenn die Brauerin eine Schule vergisst
++ Tags der Abfrage beim Brauen: die Schule, die Kultur ohne die Merkmale ihrer Form (oder `spontan`), die Tags der Zutaten, Name und Familie des getroffenen Zielgebiets; die Vorschau kennt das Zielgebiet noch nicht und rechnet ohne
++ Verdünnt: der Betrag eines Modifikators an einer Zutat zählt mal Stück durch Portionen, zur Null hin gerundet; ein Betrag 0 fällt weg
++ Die Trinkerin: beim Trinken wirken ihre Modifikatoren auf `trinken.wirkung` und `trinken.wirkung.<name>` mit Name und Familie des Zielgebiets als Tags (für Kampftrinken über `wenn: im_kampf`, siehe [Skills.md](Skills.md), Kampftrinken)
++ Portionen mit verschiedener `sud.wirkung` stapeln nicht, weil sie sich in einer Komponente unterscheiden
 + Geheilt wird über den Baustein `heilen`, Zustände über `zustand_setzen`, der Pegel steigt über `wert_aendern` um Alkohol x `pegelProzent`; danach wirken der Effekt des Zielgebiets und der des Kniffs mit demselben Kontext
 
 ## Reifen und Verderben
@@ -140,7 +155,7 @@ Regeln:
 Daten:
 
 + `regeln.brauen.trockenbier: { gegenstand, haltbarkeit, muffig, anruehren: { imKampfAb, imKampf: { <schnellsud>: prozent }, hitzeProzent } }`; `gegenstand` ist stapelbar, nicht trinkbar und ohne `verdirbt` (Grundgerüst `trockenbier` in `daten/sude.js`), `muffig` ein Adjektiv; Zeitkosten `aktionen.anruehren`
-+ Am Stück: `trockenbier: { wuerze, maische, zutaten, kessel?, rezept?, schule?, muffig? }`; `wuerze` ist das gerundete Profil ohne Gärung (Alkohol 0), `maische` die Maische des Suds, `zutaten` seine Zutatenarten und `schule` die Brauschule am Kessel (beide für die Bedingungen beim Anrühren, die Schule auch für ihre Modifikatoren), `kessel` die Punkte des Kessels auf das Verderben, `rezept` ein gefundenes Rezept, dem nur die Kultur fehlt
++ Am Stück: `trockenbier: { wuerze, maische, zutaten, kessel?, rezept?, schule?, modifikatoren?, muffig? }`; `wuerze` ist das gerundete Profil ohne Gärung (Alkohol 0), `maische` die Maische des Suds, `zutaten` seine Zutatenarten und `schule` die Brauschule am Kessel (beide für die Bedingungen beim Anrühren, die Schule auch für ihre Modifikatoren), `kessel` die Punkte des Kessels auf das Verderben, `rezept` ein gefundenes Rezept, dem nur die Kultur fehlt, `modifikatoren` die der Zutaten auf die Wirkung, verdünnt wie am Kessel (siehe Wirkung)
 + Kultur mit `schnellsud` (ganze Zahl ab 0, Kveik 1); Kampfwert `schnellsud` (siehe [Wesen.md](Wesen.md), Kampfwerte); Gelände mit `hitze: true` (im Probeinhalt die Wandfackel)
 
 Schnittstellen (`src/systeme/trockenbier.js`):
@@ -155,7 +170,7 @@ Regeln:
 + Abfüllen: gebraut wird am Kessel wie ein Sud, nur außerhalb des Kampfes, mit derselben Unschärfe (nach Rezept eng); der Wurf `brauen` setzt den Punkt, Alkohol bleibt 0; Zutaten sind verbraucht, Gefäße nicht; je Portion ein Stück, gleiche stapeln; kein Wurf auf Verderben, kein Verderber, kein Hausrezept, keine EP
 + Haltbarkeit: nach `haltbarkeit` Zeiteinheiten wird ein Stück einmal muffig (`trockenbier.muffig`, Adjektiv `muffig`, Meldung `verdorben`) und verdirbt danach nicht weiter; Stapel und das Ruhen auf verlassenen Ebenen folgen dem Verderben der Gegenstände
 + Anrühren: verbraucht ein Stück und ein leeres Gefäß, ohne Kessel; die Kultur vergärt die Würze ohne Wurf (`gaerungBerechnen` mit der gespeicherten Maische, dazu die Aromen der Kultur und die Süße aus dem Restzucker), `vertraegt` mit Modifikatoren auf `brauen.vertraegt`; dann der Wurf `verderben` wie am Kessel mit der Chance `regeln.brauen.verderben` plus `kessel` plus Kultur (Modifikatoren auf `brauen.verderben`), ohne Verderber; muffiges Trockenbier gibt ohne Wurf einen verdorbenen Sud
-+ Ein Treffer deckt sein Zielgebiet auf; der Kniff des Rezepts wirkt, wenn mit dessen Kultur angerührt wird und das Zielgebiet trifft; das Getränk reift und verdirbt wie jeder Sud (siehe Reifen und Verderben)
++ Ein Treffer deckt sein Zielgebiet auf; der Kniff des Rezepts wirkt, wenn mit dessen Kultur angerührt wird und das Zielgebiet trifft; die Anrührerin schreibt die Wirkung fest wie eine Brauerin, mit den Modifikatoren der Kultur und den gespeicherten der Zutaten (siehe Wirkung); das Getränk reift und verdirbt wie jeder Sud (siehe Reifen und Verderben)
 + Zeit: außerhalb des Kampfes `aktionen.anruehren`; im Kampf erst, wenn der Schnellsud `imKampfAb` erreicht, dann `imKampf` des höchsten Eintrags bis zum Schnellsud Prozent davon (Probe: ab 2 doppelte Zeit, ab 3 die gewöhnliche); Hitze (ein brennendes Feld oder Gelände mit `hitze` auf dem eigenen Feld oder daneben) mal `hitzeProzent`
 + Schnellsud = Kampfwert `schnellsud` mit Modifikatoren (die Brauskills setzen ihn später, Punkt 20) plus `schnellsud` der Kultur
 
@@ -165,7 +180,7 @@ Daten:
 
 + Quelle: ein Wesen mit `kultur: name` (eine Kultur der Daten); seine Form folgt aus seinen Merkmalen
 + Merkmal: ein Zustand mit `kulturmerkmal: [{ art, ... }]` (siehe [Wirkungen.md](Wirkungen.md), Zustände), meist als Affix der Population (siehe [Welt.md](Welt.md), Ebenen); er verändert das Wesen mit seinen Modifikatoren wie jeder Zustand und die Kultur mit seinen Änderungen, sein Adjektiv steht vor ihrem Namen
-+ Änderungsarten im Register `kulturaenderungen` als `{ anwenden(kultur, aenderung), pruefen(aenderung, { aromaachsen }) }`: `plus` (`{ feld: "vergaerung" | "vertraegt" | "verderben" | "schnellsud", wert }`, `vergaerung` bleibt 0 bis 100, `vertraegt` und `schnellsud` ab 0) und `aroma` (`{ achse, wert }` auf eine Aromaachse, ab 0)
++ Änderungsarten im Register `kulturaenderungen` als `{ anwenden(kultur, aenderung), pruefen(aenderung, { aromaachsen, wirkungsmodifikatorPruefen }) }`: `plus` (`{ feld: "vergaerung" | "vertraegt" | "verderben" | "schnellsud", wert }`, `vergaerung` bleibt 0 bis 100, `vertraegt` und `schnellsud` ab 0), `aroma` (`{ achse, wert }` auf eine Aromaachse, ab 0) und `modifikator` (`{ modifikator: { ziel, art, betrag } }` kommt zu den `modifikatoren` der Kultur, siehe Wirkung)
 + `regeln.brauen.rest`: der Gegenstand, den eine gestorbene Quelle hinterlässt, oder null (Grundgerüst); er bekommt beim Tod `kultur` mit ihrer Form
 + Sammlerin: ein Wesen mit `kulturen: [Schlüssel]`; Ninkasi beginnt mit `kulturen: []` (`daten/ninkasi.js`)
 + Texte der Kulturen sind Hauptwörter, damit die Adjektive der Merkmale davor stehen (siehe [Texte.md](Texte.md), Grammatik)
@@ -262,6 +277,7 @@ Regeln:
 + `tests/trockenbier.test.js` (Abfüllen mit Würze ohne Alkohol, Anrühren mit Kultur wie ein Sud, Ablehnungen, Muffigwerden, Kniff nur mit der Kultur des Rezepts, Zeit im Kampf mit Schnellsud, Kveik und Hitze, Fenster zum Anrühren und Taste im Braufenster, Datenprüfung)
 + `tests/kulturen.test.js` (Formen mit Merkmalen, Gewinnen neben dem Wesen in beide Richtungen, Rest nach dem Tod und sein Vergehen, Platztausch und Vorsatz angreifen, Datenprüfung, Start ohne Kultur)
 + `tests/brauschulen.test.js` (jede Art von Bedingung, Vorrang und Rückfall, Schule im Befehl mit Profil und Modifikatoren nur mit ihrem Tag, Hausrezept mit Schule, Trockenbier, Hinweis verborgen und aufgedeckt, Braufenster, Lernen, Hinweistext, Datenprüfung)
++ `tests/wirkung.test.js` (Rechnung mit Prozenten von Brauerin und Trinkerin, Schule nur mit ihrem Tag, eigene Modifikatoren, Kultur und Merkmal, Zutaten verdünnt, Tags des Umfelds und Vorschau ohne Zielgebiet, Trinken, Trockenbier, Anzeige in Vorschau und Inventar, Datenprüfung)
 + `tests/rezepte.test.js` (Vorwissen und Nebel, Zählregel, Rezept lernen über die Tontafel, Erkennen nach dem Verhältnis, enge Vorschau, Kniff nur beim Treffer, EP beim ersten Gelingen, Hausrezepte, Rezeptliste im Braufenster, Datenprüfung)
 
 ## Verweise

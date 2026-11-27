@@ -7,6 +7,8 @@
 //   kultur: wer den Gegenstand aufhebt, gewinnt diese Kultur, der Gegenstand vergeht (src/systeme/brauen.js)
 // Die Tontafel lehrt beim Lesen ein Rezept oder eine Brauschule (Baustein rezept_lernen, src/systeme/rezepte.js) und vergeht.
 // tags: Art der Zutat für die Bedingungen der Zielgebiete (nurZutaten, src/systeme/sud.js)
+// modifikatoren: Zusätze auf die Wirkung (brauen.wirkung, brauen.wirkung.<name>, nur plus und prozent), verdünnt nach
+//   Stück je Portion (src/systeme/sud.js zutatenModifikatoren)
 const zutat = (text, tags, daten) => ({ text, aufhebbar: true, stapelbar: true, gewicht: 500, tags, zutat: daten });
 const kulturprobe = (text, kultur) => ({ text, aufhebbar: true, gewicht: 0, kultur });
 
@@ -24,7 +26,7 @@ export default {
   // Kräuter für den Absud: Senf brennt, Bilsenkraut verwirrt die Sinne und neigt zum Gift, Kamille besänftigt
   senfsaat: zutat("gegenstand.senfsaat", ["kraut"], { art: "gewuerz", bitter: 10, aromen: { kraeuter: 60 }, richtungen: { feuer: 30 }, schwierigkeit: 30 }),
   bilsenkraut: zutat("gegenstand.bilsenkraut", ["kraut"], { art: "gewuerz", aromen: { kraeuter: 80 }, richtungen: { sicht: 30 }, neigung: -30, misslingen: 5, schwierigkeit: 60 }),
-  kamille: zutat("gegenstand.kamille", ["kraut"], { art: "gewuerz", aromen: { kraeuter: 50, suesse: 10 }, neigung: 30, schwierigkeit: 20 }),
+  kamille: zutat("gegenstand.kamille", ["kraut"], { art: "gewuerz", aromen: { kraeuter: 50, suesse: 10 }, neigung: 30, schwierigkeit: 20, modifikatoren: [{ ziel: "brauen.wirkung.gestaerkt", art: "prozent", betrag: 20 }] }),
   // Proben von Kulturen, bis Kulturen auf anderen Wegen zu gewinnen sind (docs/Systemausbau.md, Punkt 23)
   hefekrug: kulturprobe("gegenstand.hefekrug", "bierhefe"),
   sauerkrug: kulturprobe("gegenstand.sauerkrug", "milchsaeure"),

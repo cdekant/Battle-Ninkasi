@@ -19,7 +19,7 @@ import { absudregeln, krautUnbekannt, POLE } from "../systeme/absud.js";
 import { braubefehl, rezepteImBuch } from "../eingabe/brauen.js";
 import { kulturenZumAnruehren } from "../eingabe/anruehren.js";
 import { anruehrenVorbereiten } from "../systeme/trockenbier.js";
-import { fensterinhaltAnmelden, buchstabeHtml, zielAttribut } from "./fenster.js";
+import { fensterinhaltAnmelden, buchstabeHtml, zielAttribut, wirkungsnameText } from "./fenster.js";
 import { spinnennetzSvg, achsenBeschriftungen } from "./spinnennetz.js";
 
 // Kennzahlen in ihren Einheiten (Zehntel für Stammwürze und Alkohol), Aromen als Zahl
@@ -65,8 +65,11 @@ function vorschauHtml(spiel, texte, ninkasi, vorbereitet) {
   const verfehlt = verfehlteZielgebiete(spiel.daten, vorbereitet.mitte, umfeld)[0];
   const hinweis = verfehlt ? `<li class="leise">${bedingungHinweisText(spiel, texte, { zielgebiet: aufgedeckt.includes(verfehlt.name) ? { name: verfehlt.name, text: zielgebiete[verfehlt.name].text } : null, fehlt: verfehlt.fehlt[0] })}</li>` : "";
   const gefaesse = vorbereitet.gefaesse >= vorbereitet.portionen ? "" : `<li class="schlimm">${text("log.abgelehnt.keine_gefaesse")}</li>`;
+  // die Wirkung der Brauerin, Kultur und Zutaten, wo sie nicht 100 % ist (systeme/brauen.js wirkungDerBrauerin)
+  const staerker = Object.entries(vorbereitet.wirkung ?? {}).map(([name, prozent]) => `${wirkungsnameText(spiel, text, name)} ${prozent} %`);
   return `<h2>${text("ui.brauen.vorschau")}</h2>${netz}<table class="brau-vorschau">${zeilen.join("")}</table><ul>
     ${gefaesse}
+    ${staerker.length ? `<li>${text("ui.brauen.verstaerkt", { liste: staerker.join(", ") })}</li>` : ""}
     <li>${text("ui.brauen.restzucker", { wert: achsenwertText("stammwuerze", vorbereitet.gaerung.restzucker) })}</li>
     <li>${text("ui.brauen.verderben", { prozent: verderbenChance(spiel, ninkasi, vorbereitet) })}</li>
     <li>${text("ui.brauen.sauer", { prozent: sauerChance(spiel, ninkasi, vorbereitet) })}</li>

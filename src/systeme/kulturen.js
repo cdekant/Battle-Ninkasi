@@ -8,6 +8,8 @@
 //   plus:  { feld: "vergaerung" | "vertraegt" | "verderben" | "schnellsud", wert } zählt wert dazu (vergaerung bleibt
 //          0 bis 100, vertraegt und schnellsud ab 0)
 //   aroma: { achse, wert } zählt wert zum Aroma der Kultur dazu (ab 0)
+//   modifikator: { modifikator: { ziel, art, betrag } } hängt einen Modifikator auf die Wirkung an die modifikatoren der
+//          Kultur (Ziel brauen.wirkung oder brauen.wirkung.<name>, systeme/brauen.js)
 // Quelle: ein Wesen mit kultur: name (Daten); seine Form folgt aus den Merkmalen unter seinen Zuständen.
 // Gewinnen (Sammlerin ist ein Wesen mit kulturen: [Schlüssel], im Spiel Ninkasi):
 //   neben dem Wesen: am Ende jedes Zugs (Haken zug_ende) der Sammlerin oder der Quelle, wenn beide auf benachbarten
@@ -45,6 +47,15 @@ anmelden("kulturaenderungen", "aroma", {
   pruefen(aenderung, { aromaachsen }) {
     if (!aromaachsen.includes(aenderung.achse)) return `Aromaachse "${aenderung.achse}" gibt es nicht`;
     return Number.isInteger(aenderung.wert) ? null : "wert muss eine ganze Zahl sein";
+  },
+});
+
+anmelden("kulturaenderungen", "modifikator", {
+  anwenden(kultur, aenderung) {
+    kultur.modifikatoren = [...(kultur.modifikatoren ?? []), { ...aenderung.modifikator }];
+  },
+  pruefen(aenderung, { wirkungsmodifikatorPruefen }) {
+    return wirkungsmodifikatorPruefen(aenderung.modifikator);
   },
 });
 

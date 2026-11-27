@@ -32,6 +32,6 @@ export default {
   sauer: {
     text: "zustand.sauer", adjektiv: "adjektiv.sauer",
     modifikatoren: [{ ziel: "schaden", art: "plus", betrag: 1 }],
-    kulturmerkmal: [{ art: "aroma", achse: "saeure", wert: 25 }, { art: "plus", feld: "verderben", wert: 5 }],
+    kulturmerkmal: [{ art: "aroma", achse: "saeure", wert: 25 }, { art: "plus", feld: "verderben", wert: 5 }, { art: "modifikator", modifikator: { ziel: "brauen.wirkung.mp", art: "prozent", betrag: 10 } }],
   },
 };
