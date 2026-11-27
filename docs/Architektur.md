@@ -1,6 +1,6 @@
 # Battle Ninkasi - Architektur
 
-Stand: 2026-11-26
+Stand: 2026-11-27
 
 Zuständig für: `index.html`, `package.json`, `lib/*`, `src/main.js`, `src/version.js`, `src/kern/spiel.js`, `src/kern/zustand.js`, `src/kern/zeit.js`, `src/kern/zufall.js`, `src/kern/wurf.js`, `src/kern/ereignisse.js`, `src/kern/hakenkatalog.js`, `src/kern/register.js`, `src/kern/daten.js`, `src/kern/raumindex.js`, `src/kern/kurven.js`, `src/kern/pruefsumme.js`, `src/kern/zusammenfuegen.js`, `src/inhalt.js`, `src/systeme/index.js`, `src/systeme/allmacht.js`, `src/systeme/arena.js`, `src/eingabe/speicherstand.js`, `src/eingabe/umbenennen.js`, `daten/index.js`, `daten/regeln.js`, `daten/aktionen.js`, `daten/namensbuch.js`, `daten/umbenennungen.js`
 
@@ -226,7 +226,7 @@ Vorbilder: DCSS (Wizard Mode zum Prüfen, Läufe darin zählen nicht), NetHack (
 Daten:
 
 + `optionen.spielart` (Liste `SPIELARTEN` in `src/kern/spiel.js`: "normal" als Vorgabe, "allmaechtig", "arena"; eine unbekannte wirft)
-+ Regelwerte `regeln.allmacht`: `kammer` (Ebene aus `daten/ebenen.js`, "testkammer", ein leerer Raum mit Treppe hinab) und `tiefe` (0, sonst der Hub); geprüft beim Laden
++ Regelwerte `regeln.allmacht`: `kammer` (Ebene aus `daten/ebenen.js`, "testkammer", ein leerer Raum mit Treppe hinab und Braukessel) und `tiefe` (0, sonst der Hub), `ausstattung: { zutaten, gefaesse, tragkraft }` (Stück je Zutat und je Gefäß, Tragkraft in Gramm); geprüft beim Laden
 
 Schnittstellen (`src/systeme/allmacht.js`):
 
@@ -234,6 +234,7 @@ Schnittstellen (`src/systeme/allmacht.js`):
 + Planschritt `testkammer` (siehe [Welt.md](Welt.md), Plan des Laufs): setzt im allmächtigen Lauf die Kammer als Vorlage ihrer Tiefe und `plan.starttiefe` auf diese Tiefe
 + Befehl `erzeugen { typ }`, ohne Zeit: ein Wesen auf das nächste freie, für es betretbare Feld neben Ninkasi (handelt nach einer Aktion Wartezeit), ein Gegenstand in ihr Gepäck; Meldung `erzeugt { wer, was, wohin: "feld" | "gepaeck" }`; Ablehnungen `nicht_allmaechtig`, `unbekannter_typ`, `kein_freies_feld`, `population_voll` (Obergrenze `regeln.population.hoechstWesen`)
 + Befehl `tiefe_waehlen { tiefe }`: Wechsel in jede Tiefe des Plans wie über eine Treppe (`ebeneWechseln`, siehe [Welt.md](Welt.md), Ebenen), Zeitkosten `aktionen.treppe`; Ablehnungen `nicht_allmaechtig`, `keine_tiefe`, `schon_dort`
++ Eintrag `brauausstattung` im Register `laufbeginn`: im allmächtigen Lauf kennt Ninkasi alle Kulturen und gefundenen Rezepte der Daten (`rezeptEintragen`, still), trägt je Zutat und je Gefäß einen Stapel nach `ausstattung` mit deren Tragkraft, und jeder Kessel als Gegenstand steht auf einem freien Feld nahe bei ihr; Zielgebiete und Kräuter kennt sie ohnehin (siehe [Sude.md](Sude.md), Nebel und Rezepte und Absud)
 + Haken `vor_tod` mit Rang 1000, nach den Ersatzwirkungen: im allmächtigen Lauf füllt er Ninkasis Lebenswert auf und bricht den Tod ab, Meldung `allmacht_bewahrt` (siehe [Wirkungen.md](Wirkungen.md), Tod und Zustandsprüfung)
 
 Regeln:

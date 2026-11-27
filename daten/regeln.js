@@ -79,7 +79,8 @@ export default {
   },
   // Spielart "allmaechtig", siehe src/systeme/allmacht.js: diese Ebene aus daten/ebenen.js ersetzt die Vorlage dieser
   // Tiefe im Plan des Laufs, dort beginnt der Lauf
-  allmacht: { kammer: "testkammer", tiefe: 0 },
+  // ausstattung: Stück je Zutat und je Gefäß im Gepäck und die Tragkraft in Gramm (Brauen ausprobieren ohne Sammeln)
+  allmacht: { kammer: "testkammer", tiefe: 0, ausstattung: { zutaten: 10, gefaesse: 20, tragkraft: 200000 } },
   // Erzeugung der Ebenen in Schritten, siehe src/welt/ebene.js und src/welt/ebenenschritte.js; eine Ebene in
   // daten/ebenen.js kann mit schritte eine eigene Folge nennen
   ebenen: {

@@ -336,6 +336,8 @@ function pruefeRegeln(daten, regeln, fehler) {
   if (!istProzent(regeln.population?.schlafChance)) fehler.push("regeln.population.schlafChance muss eine ganze Zahl von 0 bis 100 sein");
   if (!daten.ebenen?.[regeln.allmacht?.kammer]) fehler.push("regeln.allmacht.kammer muss eine Ebene aus daten/ebenen.js sein");
   if (!istZahlAbNull(regeln.allmacht?.tiefe) || regeln.allmacht.tiefe >= (daten.abfolge?.length ?? 0)) fehler.push("regeln.allmacht.tiefe muss eine Tiefe der abfolge sein");
+  const ausstattung = regeln.allmacht?.ausstattung;
+  if (!istObjekt(ausstattung) || !["zutaten", "gefaesse", "tragkraft"].every((feld) => istZahlAbNull(ausstattung[feld]))) fehler.push("regeln.allmacht.ausstattung muss { zutaten, gefaesse, tragkraft } als ganze Zahlen >= 0 sein");
   if (!istGanzzahl(regeln.ebenen?.versuche) || regeln.ebenen.versuche < 1) fehler.push("regeln.ebenen.versuche muss eine ganze Zahl >= 1 sein");
   if (!istZahlAbNull(regeln.ebenen?.folgen?.abstand)) fehler.push("regeln.ebenen.folgen.abstand muss eine ganze Zahl >= 0 sein");
   if (!istObjekt(regeln.schichten)) fehler.push("regeln.schichten fehlt");

@@ -12,9 +12,13 @@
 //   Befehl { art: "tiefe_waehlen", tiefe }: Wechsel in jede Tiefe des Plans wie über eine Treppe (systeme/ebenen.js
 //     ebeneWechseln, Zeitkosten aktionen.treppe); Ablehnungen "nicht_allmaechtig", "keine_tiefe", "schon_dort"
 // Beide Befehle gehen nur an Ninkasi selbst.
+//   Brauausstattung beim Laufbeginn (regeln.allmacht.ausstattung): Ninkasi kennt alle Kulturen und gefundenen Rezepte
+//     der Daten (Zielgebiete und Kräuter kennt sie ohnehin, systeme/rezepte.js und systeme/absud.js), trägt je Zutat
+//     einen Stapel von zutaten Stück und je Gefäß einen von gefaesse Stück, mit der Tragkraft tragkraft; jeder Kessel
+//     als Gegenstand steht auf einem freien Feld nahe bei ihr. Alles folgt aus den Daten und wächst mit dem Inhalt.
 
 import { anmelden, RANG_VORGABE } from "../kern/register.js";
-import { ausDatenErzeugen, anzahlWesen, spielerin } from "../kern/zustand.js";
+import { ausDatenErzeugen, anzahlWesen, spielerin, entitaetenAuf } from "../kern/zustand.js";
 import { akteurEinreihen } from "../kern/zeit.js";
 import { melden, bezugAuf } from "../kern/ereignisse.js";
 import { lebenswertName, hoechstwert, wertBegrenztAendern } from "../kern/werte.js";
@@ -24,6 +28,7 @@ import { naechstesFeldMit } from "../welt/wege.js";
 import { ebenennameFuer } from "../welt/plan.js";
 import { ebeneWechseln } from "./ebenen.js";
 import { insInventar } from "./inventar.js";
+import { rezeptEintragen } from "./rezepte.js";
 
 const RANG_ALLMACHT = RANG_VORGABE * 10;
 
@@ -61,6 +66,26 @@ anmelden("planschritte", "testkammer", (spiel, plan) => {
   const { kammer, tiefe } = spiel.daten.regeln.allmacht;
   plan.tiefen[tiefe] = { vorlage: kammer, inhalte: [] };
   plan.starttiefe = tiefe;
+});
+
+anmelden("laufbeginn", "brauausstattung", (spiel, ninkasi) => {
+  if (!istAllmaechtig(spiel)) return;
+  const { zutaten, gefaesse, tragkraft } = spiel.daten.regeln.allmacht.ausstattung;
+  ninkasi.tragkraft = tragkraft;
+  ninkasi.kulturen = [...new Set([...(ninkasi.kulturen || []), ...Object.keys(spiel.daten.kulturen ?? {})])];
+  for (const name of Object.keys(spiel.daten.rezepte ?? {})) rezeptEintragen(spiel, name);
+  for (const typ of erzeugbareTypen(spiel.daten).gegenstaende) {
+    const datensatz = spiel.daten.gegenstaende[typ];
+    const anzahl = datensatz.zutat ? zutaten : datensatz.gefaess ? gefaesse : 0;
+    if (anzahl > 0) {
+      const gegenstand = ausDatenErzeugen(spiel, "gegenstaende", typ, null);
+      if (datensatz.stapelbar) gegenstand.anzahl = anzahl;
+      insInventar(spiel, ninkasi, gegenstand);
+    } else if (datensatz.kessel) {
+      const feld = naechstesFeldMit(spiel, ninkasi.position, (x, y) => betretbarFuer(spiel, x, y, "laufend", false) && entitaetenAuf(spiel.zustand, x, y).length === 0);
+      if (feld) ausDatenErzeugen(spiel, "gegenstaende", typ, feld);
+    }
+  }
 });
 
 anmelden("haken", "vor_tod", (spiel, kontext) => {

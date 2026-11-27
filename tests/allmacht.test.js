@@ -32,6 +32,26 @@ test("Allmacht: der Lauf beginnt in der Testkammer, die übrigen Tiefen sind die
   assert.deepEqual(spiel.zustand.ebene.felder, normal.zustand.ebene.felder, "dieselbe Ebene wie im normalen Lauf");
 });
 
+test("Allmacht: Brauausstattung aus den Daten, Kessel am Boden der Kammer, im normalen Lauf nichts davon", () => {
+  const spiel = allmaechtig();
+  const ninkasi = spielerin(spiel.zustand);
+  const { zutaten, gefaesse, tragkraft } = daten.regeln.allmacht.ausstattung;
+  const gepaeck = ninkasi.inventar.map((id) => entitaetMitId(spiel.zustand, id));
+  const typen = (bedingung) => Object.keys(daten.gegenstaende).filter((typ) => !daten.gegenstaende[typ].abstrakt && bedingung(daten.gegenstaende[typ])).sort();
+  assert.deepEqual(gepaeck.filter((stueck) => stueck.zutat).map((stueck) => stueck.typ).sort(), typen((eintrag) => eintrag.zutat), "je Zutat ein Stapel");
+  assert.ok(gepaeck.filter((stueck) => stueck.zutat || stueck.gefaess).every((stueck) => stueck.anzahl === (stueck.zutat ? zutaten : gefaesse)));
+  assert.ok(gepaeck.some((stueck) => stueck.gefaess));
+  assert.equal(ninkasi.tragkraft, tragkraft);
+  assert.deepEqual([...ninkasi.kulturen].sort(), Object.keys(daten.kulturen).sort(), "alle Kulturen");
+  assert.deepEqual(Object.keys(spiel.zustand.rezepte).sort(), Object.keys(daten.rezepte).sort(), "alle gefundenen Rezepte");
+  const amBoden = Object.values(spiel.zustand.entitaeten).filter((entitaet) => entitaet.kessel && entitaet.position).map((entitaet) => entitaet.typ).sort();
+  assert.deepEqual(amBoden, typen((eintrag) => eintrag.kessel), "jeder Kessel steht in der Kammer");
+  assert.ok(!gepaeck.some((stueck) => stueck.kessel), "keiner im Gepäck");
+
+  const normal = spielerin(neuesSpiel(daten, 7).zustand);
+  assert.ok(!normal.tragkraft && !(normal.kulturen ?? []).length);
+});
+
 test("Allmacht: im normalen Lauf sind Erzeugen und Tiefe wählen abgelehnt", () => {
   const spiel = neuesSpiel(daten, 7);
   assert.deepEqual(befehlGeben(spiel, { art: "erzeugen", typ: "bier" }), { ok: false, grund: "nicht_allmaechtig" });

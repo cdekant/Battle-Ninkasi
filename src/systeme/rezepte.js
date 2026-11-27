@@ -84,17 +84,25 @@ function punktUndGuete(spiel, rezept, vertraegt) {
   return { punkt: profilRunden(spiel.daten, mitte), guete: imZielgebiet(mitte, zielgebiet) ? gueteImZielgebiet(spiel.daten, mitte, zielgebiet) : 0 };
 }
 
+// Trägt ein gefundenes Rezept still ins Buch ein, ohne Meldung und ohne das Zielgebiet aufzudecken; false, wenn es schon
+// dort steht (rezeptLernen, die Testkammer in systeme/allmacht.js)
+export function rezeptEintragen(spiel, name) {
+  const daten = spiel.daten.rezepte[name];
+  const buch = (spiel.zustand.rezepte ??= {});
+  if (buch[name]) return false;
+  const rezept = { art: "gefunden", zielgebiet: daten.zielgebiet, portionen: daten.portionen, zutaten: structuredClone(daten.zutaten), verfahren: { ...daten.verfahren }, kultur: daten.kultur };
+  buch[name] = { ...rezept, ...punktUndGuete(spiel, rezept), gelungen: false };
+  return true;
+}
+
 // Ein gefundenes Rezept ins Buch; gibt false, wenn es schon drinsteht
 export function rezeptLernen(spiel, wesen, name) {
   const daten = spiel.daten.rezepte[name];
-  const buch = (spiel.zustand.rezepte ??= {});
   const bezug = { name, text: daten.text };
-  if (buch[name]) {
+  if (!rezeptEintragen(spiel, name)) {
     melden(spiel, "rezept_bekannt", { wer: bezugAuf(wesen), rezept: bezug });
     return false;
   }
-  const rezept = { art: "gefunden", zielgebiet: daten.zielgebiet, portionen: daten.portionen, zutaten: structuredClone(daten.zutaten), verfahren: { ...daten.verfahren }, kultur: daten.kultur };
-  buch[name] = { ...rezept, ...punktUndGuete(spiel, rezept), gelungen: false };
   melden(spiel, "rezept_gelernt", { wer: bezugAuf(wesen), rezept: bezug, zielgebiet: zielgebietBezug(spiel, daten.zielgebiet) });
   zielgebietAufdecken(spiel, wesen, daten.zielgebiet, "rezept");
   return true;
