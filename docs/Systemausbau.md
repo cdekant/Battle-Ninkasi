@@ -149,6 +149,7 @@ Status: offen, in eigenen Sitzungen; das Spieldesign steht in [Spielverlauf.md](
 + Ebenenbilder als Daten: Bauweise, Wand- und Bodentiles, Ausstattung, Gegner
 + Übergänge über mehrere Level: der Plan des Laufs gibt jeder Tiefe einen Anteil je Bild, die Ebenenschritte lesen ihn; die Merkmale dürfen versetzt überblenden (siehe [Welt.md](Welt.md), Plan des Laufs)
 + Feste Strukturen und Raumstrukturen in den zufälligen Ebenen (siehe [Ausblick.md](Ausblick.md), Feste Strukturen), darunter Fundorte von Kulturen: ein alter Kessel mit Gärrest in der ersten Ebene, alte Flaschen in Schatzkammern (siehe [Brauen.md](Brauen.md), Kulturen)
++ Der erste Abschnitt des ersten Kapitels als Einführung: dort lernt Ninkasi die Sumerische Tradition, ihre erste Brauschule (heute eine Tontafel im Keller des Probeinhalts, siehe [Sude.md](Sude.md), Brauschulen)
 + Ebenen unter freiem Himmel
 + Hub zwischen den Kapiteln im Plan des Laufs: der Lauf beginnt im leeren Hub, nach dem Boss führt der Weg in den Hub der nächsten Stufe, Figuren aus den Leveln seit dem letzten Boss ziehen ein (siehe [Spielverlauf.md](Spielverlauf.md), Hub); heute steht der Hub im Probeinhalt als Tiefe 0 vor dem ersten Level
 + Weiche Spielart (siehe [Spielverlauf.md](Spielverlauf.md), Hub): Eintrag in `SPIELARTEN`, bei jedem Betreten des Hubs ein Schnappschuss im Speicherstand (am Haken `ebene_betreten`, also beim Ankommen; ein späteres Betreten ersetzt ihn), nach dem Tod ein Fenster mit Aufgeben (weiter wie mit Permadeath zu `ende`, `laufAbschliessen`) oder Rückkehr (Schnappschuss einsetzen, kein Eintrag in die Chronik), Auswahl im Titel; die Rückkehr übernimmt `oberflaeche.gesehen` aus dem laufenden Stand statt aus dem Schnappschuss, sonst zählt `gesehen.<typ>` doppelt; die Aufzeichnung führt vom Schnappschuss beim Betreten des Hubs weiter, der Zweig von dort bis zum Tod fällt weg
@@ -211,12 +212,10 @@ Status: offen, ohne festen Platz; nach dem Umbaurisiko eingeordnet
 
 ## 23. Brausystem
 
-Status: in Arbeit; der Kern steht in [Sude.md](Sude.md) (Profil je Portion mit Restzucker, Zielgebiete, Befehl am Kessel, Wirkung sofort und über die Zeit, Kulturproben zum Aufheben, Nebel und Rezeptbuch, Reifen und Verderben, Verderber, spontane Gärung, Absud, Trockenbier), das Braufenster mit Spinnennetz in [Bedienung.md](Bedienung.md), Fenster, Spieldesign in [Brauen.md](Brauen.md)
+Status: in Arbeit; der Kern steht in [Sude.md](Sude.md) (Profil je Portion mit Restzucker, Zielgebiete, Befehl am Kessel, Wirkung sofort und über die Zeit, Kulturproben zum Aufheben, Nebel und Rezeptbuch, Reifen und Verderben, Verderber, spontane Gärung, Absud, Trockenbier, Brauschulen und Bedingungen der Zielgebiete), das Braufenster mit Spinnennetz in [Bedienung.md](Bedienung.md), Fenster, Spieldesign in [Brauen.md](Brauen.md)
 
-Schnitt der Versionen: als Nächstes die Schule am Kessel mit den Bedingungen der Zielgebiete; begrenzt auf die Grundsysteme, auf denen der Inhalt aufbaut, die Stile und Rezepte selbst sind Inhalt (Punkt 14)
+Schnitt der Versionen: als Nächstes Modifikatoren auf die Wirkung; begrenzt auf die Grundsysteme, auf denen der Inhalt aufbaut, die Stile und Rezepte selbst sind Inhalt (Punkt 14)
 
-+ Schule am Kessel: ein Schalter im Braufenster unter den gelernten Brauschulen (die Schulen als Skills mit Punkt 20), Feld `schule` im Befehl `brauen`; die Schule entscheidet bei überlappenden Zielgebieten und bringt Modifikatoren auf Profil und Wirkung (siehe [Brauen.md](Brauen.md), Brauschulen)
-+ Bedingungen der Zielgebiete (Kultur, Gärungsart, Schule, Zutaten) als Vorrang bei Überlappung, ein Gebiet ohne Bedingung als Rückfall; Nebel auf den Bedingungen, aufgedeckt durch Treffer oder Rezept, als Vorwissen über Läufe (`optionen.vorwissen` um die Bedingungen erweitert, siehe [Architektur.md](Architektur.md), Speichern); ein Hinweis bei knapp verfehlter Bedingung; die Gärungsart als Eigenschaft der Kulturen
 + Wirkung: Schule, Zusätze, Kulturen und Fähigkeiten als weitere Quellen der Wirkung (Modifikatoren auf die Wirkung); Potenzen und Exponenten der Brauwirklichkeit als Kurven, wenn die linearen Formeln nicht tragen
 + Rezepte: eigene kleine Zielgebiete gefundener Rezepte, nur mit ihrem Kniff erreichbar; ein eigenes Fenster des Rezeptbuchs außerhalb des Kessels; der Punkt des Rezepts im Spinnennetz
 + Absud: das Schema der Rezepte des Absuds (mit der Richtung statt des Zielgebiets), Grundlage für Posca, Oxymel und den Säureschutz

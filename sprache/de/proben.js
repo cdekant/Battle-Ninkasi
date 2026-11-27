@@ -347,6 +347,13 @@ export default {
     mehrzahl: { nom: "Tontafeln", gen: "Tontafeln", dat: "Tontafeln", akk: "Tontafeln" },
   },
   "rezept.dunkles_bier": "Dunkles Bier nach Art des Tempels",
+  "brauschule.sumerische_tradition": "Sumerische Tradition",
+  "brauschule.reinheitsgebot": "Reinheitsgebot",
+  "zielgebiet.reines_bier": {
+    geschlecht: "n", adjektive: ["adjektiv.rein"],
+    einzahl: { nom: "Bier", gen: "Biers", dat: "Bier", akk: "Bier" },
+    mehrzahl: { nom: "Biere", gen: "Biere", dat: "Bieren", akk: "Biere" },
+  },
   "zielgebiet.gefiltertes_bier": {
     geschlecht: "n", adjektive: ["adjektiv.gefiltert"],
     einzahl: { nom: "Bier", gen: "Biers", dat: "Bier", akk: "Bier" },
@@ -373,6 +380,7 @@ export default {
     mehrzahl: { nom: "Biere", gen: "Biere", dat: "Bieren", akk: "Biere" },
   },
   "adjektiv.gefiltert": { adjektiv: "gefiltert" },
+  "adjektiv.rein": { adjektiv: "rein" },
   "adjektiv.dunkel": { adjektiv: "dunkel", stamm: "dunkl" },
   "adjektiv.suess": { adjektiv: "süß" },
   "adjektiv.roetlich": { adjektiv: "rötlich" },

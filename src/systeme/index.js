@@ -25,6 +25,7 @@ import "./rezepte.js";
 import "./reifen.js";
 import "./absud.js";
 import "./flora.js";
+import "./brauschulen.js";
 import "./brauen.js";
 import "./trockenbier.js";
 import "./kulturen.js";

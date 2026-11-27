@@ -104,6 +104,12 @@ export default {
   rezept_dunkles_bier: {
     schritte: [{ baustein: "rezept_lernen", rezept: "dunkles_bier" }],
   },
+  brauschule_sumerische_tradition: {
+    schritte: [{ baustein: "brauschule_lernen", brauschule: "sumerische_tradition" }],
+  },
+  brauschule_reinheitsgebot: {
+    schritte: [{ baustein: "brauschule_lernen", brauschule: "reinheitsgebot" }],
+  },
   // Gifte des Absuds (datenproben/zustaende.js): je Welttick 1 Schaden je Stärke
   absud_brennen: { schritte: [{ baustein: "schaden", art: "feuer", menge: 1, mitStaerke: true }] },
   absud_aetzen: { schritte: [{ baustein: "schaden", art: "saeure", menge: 1, mitStaerke: true }] },

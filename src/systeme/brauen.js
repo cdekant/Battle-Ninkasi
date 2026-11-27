@@ -11,14 +11,19 @@
 //   kultur:    eine Kultur der Brauerin (wesen.kulturen) oder "spontan" (die Flora der Ebene, systeme/flora.js); ohne
 //              Kultur wird der Sud ein Absud (systeme/absud.js)
 //   absicht:   nur für den Absud: "elixier" (Vorgabe) oder "gift"
+//   schule:    eine Brauschule der Brauerin (wesen.brauschulen, systeme/brauschulen.js) oder null (Vorgabe, frei
+//              gebraut); sie verschiebt das Profil, ihre Modifikatoren wirken (Tag der Schule) und sie zählt für die
+//              Bedingungen der Zielgebiete (systeme/sud.js); der Absud kennt keine Schule
 //   Ablehnungen: im_kampf, kein_kessel, keine_zutaten, keine_zutat, zu_viel, kessel_voll, zu_viele_portionen,
-//                kultur_unbekannt, keine_flora (spontan auf einer Ebene ohne Flora), keine_gefaesse (weniger leere Gefäße
+//                kultur_unbekannt, schule_unbekannt, keine_flora (spontan auf einer Ebene ohne Flora), keine_gefaesse (weniger leere Gefäße
 //                als Portionen), ungueltig
 // Ablauf: der Wurf "brauen" setzt je Achse den Punkt im Bereich der Vorschau, der Wurf "verderben" (1 bis 100)
 // entscheidet: bis zur Chance des Verderbens verdorben (dann vielleicht ein Verderber, systeme/reifen.js), bis zu ihr plus
 // regeln.brauen.schwach.chance sauer (die Säure steigt um schwach.plus), sonst gelungen; Zutaten und Gefäße sind
 // verbraucht, die Portionen kommen ins Gepäck und beginnen zu reifen (systeme/reifen.js).
-// Meldungen: gebraut (ohne Zielgebiet), gebraut_getroffen (mit zielgebiet), gebraut_verdorben, je mit wer, was, anzahl
+// Meldungen: gebraut (ohne Zielgebiet), gebraut_getroffen (mit zielgebiet), gebraut_verdorben, je mit wer, was, anzahl;
+// danach bedingung_verfehlt, wenn der Punkt in einem Zielgebiet liegt, dessen Bedingungen der Sud verfehlt
+// (systeme/brauschulen.js)
 // Absud: der Wurf "absud" (1 bis 100) wählt zwischen misslungen, gelungen und umgeschlagen (systeme/absud.js); die Kräuter
 // darin lernt Ninkasi kennen, die Sorte erkennt sie; Meldungen absud_gelungen, absud_umgeschlagen, absud_misslungen mit
 // wer, was und anzahl. Ein Absud verdirbt nicht.
@@ -44,9 +49,10 @@ import { trockenbierAbfuellen } from "./trockenbier.js";
 import { stufenBeginnen, verderberWuerfeln } from "./reifen.js";
 import { POLE, gegenpol, absudregeln, absudVorbereiten, ausgangWuerfeln, getraenkFuer, krautKennenlernen } from "./absud.js";
 import { erkennen } from "./kennen.js";
+import { schulumstaende, bedingungHinweisMelden } from "./brauschulen.js";
 import {
   brauregeln, achsenVon, sudRechnen, unschaerfeBerechnen, kulturdatenVon, SPONTAN, bereichBerechnen, zielgebietFinden, erreichbareZielgebiete,
-  profilRunden, gueteRunden, wirkungBerechnen,
+  profilRunden, gueteRunden, wirkungBerechnen, umfeldDesSuds, verfehlteZielgebiete,
 } from "./sud.js";
 
 // Felder um die Brauerin in fester Reihenfolge, das eigene zuerst
@@ -99,6 +105,8 @@ export function sudVorbereiten(spiel, wesen, befehl) {
   const flora = spiel.zustand.ebene?.flora ?? null;
   if (kultur === SPONTAN && !flora) return { grund: "keine_flora" };
   if (kultur !== null && kultur !== SPONTAN && !(wesen.kulturen || []).includes(kultur)) return { grund: "kultur_unbekannt" };
+  const schule = befehl.schule ?? null;
+  if (schule !== null && !(wesen.brauschulen || []).includes(schule)) return { grund: "schule_unbekannt" };
   if (!Array.isArray(befehl.zutaten) || befehl.zutaten.length === 0) return { grund: "keine_zutaten" };
   const zutaten = [], gesehen = new Set();
   let fuellung = 0;
@@ -117,27 +125,27 @@ export function sudVorbereiten(spiel, wesen, befehl) {
   if (portionen > kessel.kessel.portionen) return { grund: "zu_viele_portionen" };
   const fassen = portionen * stueckeJePortionIm(spiel.daten, kessel.kessel);
   if (fuellung > fassen) return { grund: "kessel_voll" };
-  if (trocken) return trockenbierVorbereiten(spiel, wesen, { kessel, zutaten, verfahren, portionen, fuellung, fassen, gefaesse });
+  if (trocken) return trockenbierVorbereiten(spiel, wesen, { kessel, zutaten, verfahren, portionen, fuellung, fassen, gefaesse, schule });
   if (kultur === null) {
     const eingabe = { zutaten, portionen, absicht };
     return { art: "absud", kessel, eingabe, ...absudVorbereiten(spiel, wesen, eingabe), fuellung, fassen, portionen, gefaesse, rezept: null };
   }
   const kulturdaten = kulturdatenVon(spiel.daten, kultur, flora);
-  const vertraegt = kulturdaten ? modifiziert(spiel, wesen, "brauen.vertraegt", kulturdaten.vertraegt) : undefined;
-  const eingabe = { zutaten, verfahren, kultur, portionen, vertraegt, ...(kultur === SPONTAN && { flora }) };
+  const vertraegt = kulturdaten ? modifiziert(spiel, wesen, "brauen.vertraegt", kulturdaten.vertraegt, schulumstaende(schule)) : undefined;
+  const eingabe = { zutaten, verfahren, kultur, portionen, vertraegt, ...(kultur === SPONTAN && { flora }), ...(schule && { schule }) };
   const { profil: mitte, gaerung } = sudRechnen(spiel.daten, eingabe);
   const rezept = rezeptFinden(spiel, eingabe);
-  const { unschaerfe, bereich } = streuungAmKessel(spiel, wesen, kessel, mitte, Boolean(rezept), kultur === SPONTAN);
+  const { unschaerfe, bereich } = streuungAmKessel(spiel, wesen, kessel, mitte, Boolean(rezept), kultur === SPONTAN, schule);
   const erreichbar = erreichbareZielgebiete(spiel.daten, bereich, aufgedeckteZielgebiete(spiel));
   return { kessel, eingabe, mitte, gaerung, unschaerfe, bereich, erreichbar, fuellung, fassen, portionen, gefaesse, rezept };
 }
 
 // Unschärfe und Bereich am Kessel: die Achsen mal Kessel, nach Rezept mal regeln.brauen.rezeptUnschaerfe Prozent,
 // spontan mal regeln.brauen.spontan.unschaerfe Prozent, mit Modifikatoren auf brauen.unschaerfe
-function streuungAmKessel(spiel, wesen, kessel, mitte, nachRezept, spontan) {
+function streuungAmKessel(spiel, wesen, kessel, mitte, nachRezept, spontan, schule = null) {
   const regeln = brauregeln(spiel.daten);
   const grundUnschaerfe = Math.floor(((kessel.kessel.unschaerfe ?? 100) * (nachRezept ? regeln.rezeptUnschaerfe : 100) * (spontan ? regeln.spontan.unschaerfe : 100)) / 10000);
-  const unschaerfe = unschaerfeBerechnen(spiel.daten, modifiziert(spiel, wesen, "brauen.unschaerfe", grundUnschaerfe));
+  const unschaerfe = unschaerfeBerechnen(spiel.daten, modifiziert(spiel, wesen, "brauen.unschaerfe", grundUnschaerfe, schulumstaende(schule)));
   return { unschaerfe, bereich: bereichBerechnen(spiel.daten, mitte, unschaerfe) };
 }
 
@@ -147,11 +155,11 @@ export const ABFUELLEN = ["gefaesse", "trocken"];
 // Vorschau eines Trockenbiers: die Würze ohne Gärung, ohne Alkohol; { art: "trockenbier", kessel, eingabe, mitte,
 // unschaerfe, bereich, fuellung, fassen, portionen, gefaesse, rezept }; rezept ist ein gefundenes Rezept, dem nur die
 // Kultur fehlt (systeme/rezepte.js rezeptFuerTrockenbier), es macht die Vorschau eng wie am Kessel
-function trockenbierVorbereiten(spiel, wesen, { kessel, zutaten, verfahren, portionen, fuellung, fassen, gefaesse }) {
-  const eingabe = { zutaten, verfahren, kultur: null, portionen };
+function trockenbierVorbereiten(spiel, wesen, { kessel, zutaten, verfahren, portionen, fuellung, fassen, gefaesse, schule }) {
+  const eingabe = { zutaten, verfahren, kultur: null, portionen, ...(schule && { schule }) };
   const { profil: mitte } = sudRechnen(spiel.daten, eingabe);
   const rezept = rezeptFuerTrockenbier(spiel, eingabe);
-  const { unschaerfe, bereich } = streuungAmKessel(spiel, wesen, kessel, mitte, Boolean(rezept), false);
+  const { unschaerfe, bereich } = streuungAmKessel(spiel, wesen, kessel, mitte, Boolean(rezept), false, schule);
   // ohne Gärung kein Alkohol, auch nicht im Bereich
   bereich.alkohol = [0, 0];
   return { art: "trockenbier", kessel, eingabe, mitte, unschaerfe, bereich, fuellung, fassen, portionen, gefaesse, rezept };
@@ -162,7 +170,7 @@ function trockenbierVorbereiten(spiel, wesen, { kessel, zutaten, verfahren, port
 export function verderbenChance(spiel, wesen, vorbereitet) {
   const kultur = kulturdatenVon(spiel.daten, vorbereitet.eingabe.kultur, vorbereitet.eingabe.flora);
   const grund = brauregeln(spiel.daten).verderben + (vorbereitet.kessel.kessel.verderben ?? 0) + (kultur?.verderben ?? 0);
-  return Math.max(0, Math.min(100, modifiziert(spiel, wesen, "brauen.verderben", grund)));
+  return Math.max(0, Math.min(100, modifiziert(spiel, wesen, "brauen.verderben", grund, schulumstaende(vorbereitet.eingabe.schule))));
 }
 
 // Nimmt menge Stück von einem Stapel im Gepäck, ohne neue Entitäten
@@ -193,32 +201,33 @@ export function sauerChance(spiel, wesen, vorbereitet) {
 // Ergebnis eines Suds: { typ, sud, text?, verdorben } für die Portionen
 function ergebnisBestimmen(spiel, wesen, vorbereitet) {
   const punkt = punktWuerfeln(spiel, vorbereitet);
-  return ergebnisAusPunkt(spiel, punkt, { verderben: verderbenChance(spiel, wesen, vorbereitet), sauer: sauerChance(spiel, wesen, vorbereitet), rezept: vorbereitet.rezept });
+  return ergebnisAusPunkt(spiel, punkt, { verderben: verderbenChance(spiel, wesen, vorbereitet), sauer: sauerChance(spiel, wesen, vorbereitet), rezept: vorbereitet.rezept, umfeld: umfeldDesSuds(vorbereitet.eingabe) });
 }
 
 // Ergebnis aus dem Punkt eines Suds, gemeinsam für Kessel und Anrühren (systeme/trockenbier.js): der Wurf "verderben"
 // (1 bis 100) bis zur Chance verderben verdirbt (oder mit verdorben: true ohne Wurf), bis dazu plus sauer hebt die
 // Säure, sonst gelingt er; rezept ist der Schlüssel eines Rezepts im Buch, dessen Kniff wirkt, wenn es ein gefundenes
-// ist und sein Zielgebiet trifft. Gibt { typ, sud, text?, verdorben }
-export function ergebnisAusPunkt(spiel, punkt, { verderben, sauer, rezept: rezeptSchluessel = null, verdorben = false }) {
+// ist und sein Zielgebiet trifft; umfeld (systeme/sud.js umfeldDesSuds) prüft die Bedingungen der Zielgebiete. Gibt
+// { typ, sud, text?, verdorben, verfehlt } mit den Zielgebieten, deren Bedingungen der Punkt verfehlt (nicht verdorben)
+export function ergebnisAusPunkt(spiel, punkt, { verderben, sauer, rezept: rezeptSchluessel = null, verdorben = false, umfeld = {} }) {
   const daten = spiel.daten, regeln = brauregeln(daten);
   const wurf = verdorben ? 0 : wurfGanzzahl(spiel, "verderben", 1, 100);
   if (verdorben || wurf <= verderben) {
     const { achse, plus, guete, getraenk } = regeln.verdorben;
     punkt[achse] = Math.min(regeln.achsen[achse].hoechstens, punkt[achse] + plus);
-    return { typ: getraenk, sud: { profil: profilRunden(daten, punkt), zielgebiet: null, guete }, verdorben: true };
+    return { typ: getraenk, sud: { profil: profilRunden(daten, punkt), zielgebiet: null, guete }, verdorben: true, verfehlt: [] };
   }
   // ein schwacher Wurf schiebt den Sud Richtung Säure, vor der Suche nach dem Zielgebiet
   if (wurf <= verderben + sauer) {
     const achse = regeln.verdorben.achse;
     punkt[achse] = Math.min(regeln.achsen[achse].hoechstens, punkt[achse] + regeln.schwach.plus);
   }
-  const treffer = zielgebietFinden(daten, punkt);
+  const treffer = zielgebietFinden(daten, punkt, umfeld);
   const sud = { profil: profilRunden(daten, punkt), zielgebiet: treffer?.name ?? null, guete: treffer ? gueteRunden(daten, treffer.guete) : regeln.gueteFrei };
   // nach einem gefundenen Rezept, das sein Zielgebiet trifft: der Kniff wirkt (systeme/sud.js wirkungBerechnen)
   const rezept = rezeptSchluessel ? spiel.zustand.rezepte?.[rezeptSchluessel] : null;
   if (rezept?.art === "gefunden" && rezept.zielgebiet === treffer?.name) sud.rezept = rezeptSchluessel;
-  return { typ: regeln.getraenk, sud, ...(treffer && { text: daten.zielgebiete[treffer.name].text }) };
+  return { typ: regeln.getraenk, sud, ...(treffer && { text: daten.zielgebiete[treffer.name].text }), verfehlt: verfehlteZielgebiete(daten, punkt, umfeld) };
 }
 
 anmelden("befehle", "brauen", {
@@ -247,6 +256,7 @@ anmelden("befehle", "brauen", {
     const art = ergebnis.typ !== brauregeln(spiel.daten).getraenk ? "gebraut_verdorben" : ergebnis.sud.zielgebiet ? "gebraut_getroffen" : "gebraut";
     melden(spiel, art, { wer: bezugAuf(akteur), was: { ...bezugAuf(portion), anzahl: vorbereitet.portionen }, anzahl: vorbereitet.portionen, zielgebiet: ergebnis.sud.zielgebiet });
     if (art === "gebraut_getroffen") nachDemSud(spiel, akteur, vorbereitet, ergebnis.sud.zielgebiet);
+    bedingungHinweisMelden(spiel, akteur, ergebnis.verfehlt);
     if (ergebnis.verdorben) verderberWuerfeln(spiel, vorbereitet.kessel, kulturdatenVon(spiel.daten, vorbereitet.eingabe.kultur, vorbereitet.eingabe.flora));
     return "brauen";
   },

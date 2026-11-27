@@ -43,6 +43,7 @@ test("Allmacht: Brauausstattung aus den Daten, Kessel am Boden der Kammer, im no
   assert.ok(gepaeck.some((stueck) => stueck.gefaess));
   assert.equal(ninkasi.tragkraft, tragkraft);
   assert.deepEqual([...ninkasi.kulturen].sort(), Object.keys(daten.kulturen).sort(), "alle Kulturen");
+  assert.deepEqual([...ninkasi.brauschulen].sort(), Object.keys(daten.brauschulen).sort(), "alle Brauschulen");
   assert.deepEqual(Object.keys(spiel.zustand.rezepte).sort(), Object.keys(daten.rezepte).sort(), "alle gefundenen Rezepte");
   const amBoden = Object.values(spiel.zustand.entitaeten).filter((entitaet) => entitaet.kessel && entitaet.position).map((entitaet) => entitaet.typ).sort();
   assert.deepEqual(amBoden, typen((eintrag) => eintrag.kessel), "jeder Kessel steht in der Kammer");

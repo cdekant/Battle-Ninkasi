@@ -5,25 +5,26 @@
 //   je Stück, neigung Punkte zum Elixier (minus zum Gift), misslingen Punkte auf die Chance des Misslingens; mit
 //   schwierigkeit ist das Kraut zu Beginn unbekannt und zeigt eine Vermutung
 //   kultur: wer den Gegenstand aufhebt, gewinnt diese Kultur, der Gegenstand vergeht (src/systeme/brauen.js)
-// Die Tontafel lehrt beim Lesen ein Rezept (Baustein rezept_lernen, src/systeme/rezepte.js) und vergeht.
-const zutat = (text, daten) => ({ text, aufhebbar: true, stapelbar: true, gewicht: 500, zutat: daten });
+// Die Tontafel lehrt beim Lesen ein Rezept oder eine Brauschule (Baustein rezept_lernen, src/systeme/rezepte.js) und vergeht.
+// tags: Art der Zutat für die Bedingungen der Zielgebiete (nurZutaten, src/systeme/sud.js)
+const zutat = (text, tags, daten) => ({ text, aufhebbar: true, stapelbar: true, gewicht: 500, tags, zutat: daten });
 const kulturprobe = (text, kultur) => ({ text, aufhebbar: true, gewicht: 0, kultur });
 
 export default {
-  gerstenmalz: zutat("gegenstand.gerstenmalz", { art: "grundstoff", extrakt: 80, farbe: 4, aromen: { malz: 80, suesse: 20 } }),
-  emmer: zutat("gegenstand.emmer", { art: "grundstoff", extrakt: 70, farbe: 3, aromen: { malz: 60, kraeuter: 10, saeure: 10 } }),
+  gerstenmalz: zutat("gegenstand.gerstenmalz", ["malz"], { art: "grundstoff", extrakt: 80, farbe: 4, aromen: { malz: 80, suesse: 20 } }),
+  emmer: zutat("gegenstand.emmer", ["getreide"], { art: "grundstoff", extrakt: 70, farbe: 3, aromen: { malz: 60, kraeuter: 10, saeure: 10 } }),
   // Bappir: gebackenes Bierbrot, dunkel und röstig
-  bierbrot: zutat("gegenstand.bierbrot", { art: "grundstoff", extrakt: 60, farbe: 30, aromen: { malz: 40, roest: 50, suesse: 10 } }),
-  datteln: zutat("gegenstand.datteln", { art: "grundstoff", extrakt: 90, farbe: 12, aromen: { frucht: 60, suesse: 40 } }),
-  honig: zutat("gegenstand.honig", { art: "grundstoff", extrakt: 100, farbe: 2, aromen: { suesse: 90, kraeuter: 10 } }),
-  wacholder: zutat("gegenstand.wacholder", { art: "gewuerz", bitter: 20, aromen: { kraeuter: 80, frucht: 20 } }),
+  bierbrot: zutat("gegenstand.bierbrot", ["brot"], { art: "grundstoff", extrakt: 60, farbe: 30, aromen: { malz: 40, roest: 50, suesse: 10 } }),
+  datteln: zutat("gegenstand.datteln", ["frucht"], { art: "grundstoff", extrakt: 90, farbe: 12, aromen: { frucht: 60, suesse: 40 } }),
+  honig: zutat("gegenstand.honig", ["honig"], { art: "grundstoff", extrakt: 100, farbe: 2, aromen: { suesse: 90, kraeuter: 10 } }),
+  wacholder: zutat("gegenstand.wacholder", ["gewuerz"], { art: "gewuerz", bitter: 20, aromen: { kraeuter: 80, frucht: 20 } }),
   // Malzsorten bringen ihren Röstgrad mit; unvermälzte Gerste gibt wenig Stärke und bleibt Beigabe
-  roestmalz: zutat("gegenstand.roestmalz", { art: "grundstoff", extrakt: 70, farbe: 60, aromen: { malz: 40, roest: 60 } }),
-  gerste: zutat("gegenstand.gerste", { art: "grundstoff", extrakt: 20, farbe: 2, aromen: { malz: 30, kraeuter: 10 } }),
+  roestmalz: zutat("gegenstand.roestmalz", ["malz"], { art: "grundstoff", extrakt: 70, farbe: 60, aromen: { malz: 40, roest: 60 } }),
+  gerste: zutat("gegenstand.gerste", ["getreide"], { art: "grundstoff", extrakt: 20, farbe: 2, aromen: { malz: 30, kraeuter: 10 } }),
   // Kräuter für den Absud: Senf brennt, Bilsenkraut verwirrt die Sinne und neigt zum Gift, Kamille besänftigt
-  senfsaat: zutat("gegenstand.senfsaat", { art: "gewuerz", bitter: 10, aromen: { kraeuter: 60 }, richtungen: { feuer: 30 }, schwierigkeit: 30 }),
-  bilsenkraut: zutat("gegenstand.bilsenkraut", { art: "gewuerz", aromen: { kraeuter: 80 }, richtungen: { sicht: 30 }, neigung: -30, misslingen: 5, schwierigkeit: 60 }),
-  kamille: zutat("gegenstand.kamille", { art: "gewuerz", aromen: { kraeuter: 50, suesse: 10 }, neigung: 30, schwierigkeit: 20 }),
+  senfsaat: zutat("gegenstand.senfsaat", ["kraut"], { art: "gewuerz", bitter: 10, aromen: { kraeuter: 60 }, richtungen: { feuer: 30 }, schwierigkeit: 30 }),
+  bilsenkraut: zutat("gegenstand.bilsenkraut", ["kraut"], { art: "gewuerz", aromen: { kraeuter: 80 }, richtungen: { sicht: 30 }, neigung: -30, misslingen: 5, schwierigkeit: 60 }),
+  kamille: zutat("gegenstand.kamille", ["kraut"], { art: "gewuerz", aromen: { kraeuter: 50, suesse: 10 }, neigung: 30, schwierigkeit: 20 }),
   // Proben von Kulturen, bis Kulturen auf anderen Wegen zu gewinnen sind (docs/Systemausbau.md, Punkt 23)
   hefekrug: kulturprobe("gegenstand.hefekrug", "bierhefe"),
   sauerkrug: kulturprobe("gegenstand.sauerkrug", "milchsaeure"),
@@ -32,4 +33,7 @@ export default {
   // 300 Weltticks vergeht er
   hefeschleim: { text: "gegenstand.hefeschleim", aufhebbar: true, gewicht: 0, verdirbt: { nach: 30000, wird: null } },
   tontafel_dunkles_bier: { text: "gegenstand.tontafel", aufhebbar: true, gewicht: 300, lesbar: { effekt: "rezept_dunkles_bier" } },
+  // Tontafeln, die eine Brauschule lehren (Baustein brauschule_lernen, src/systeme/brauschulen.js), und vergehen
+  tontafel_sumerische_tradition: { text: "gegenstand.tontafel", aufhebbar: true, gewicht: 300, lesbar: { effekt: "brauschule_sumerische_tradition" } },
+  tontafel_reinheitsgebot: { text: "gegenstand.tontafel", aufhebbar: true, gewicht: 300, lesbar: { effekt: "brauschule_reinheitsgebot" } },
 };

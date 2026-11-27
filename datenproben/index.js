@@ -30,6 +30,7 @@ import rezepte from "./rezepte.js";
 import absudrichtungen from "./absudrichtungen.js";
 import absude from "./absude.js";
 import kessel from "./kessel.js";
+import brauschulen from "./brauschulen.js";
 
 export default {
   eintraege: {
@@ -52,6 +53,7 @@ export default {
     kulturen,
     zielgebiete,
     rezepte,
+    brauschulen,
     absudrichtungen,
   },
   // Ninkasi bekommt die vorläufige Fähigkeit für den Zielmodus, den Sprint und eine Psi-Fähigkeit, dazu die
@@ -62,7 +64,7 @@ export default {
     // Rest einer gestorbenen Kulturquelle (src/systeme/kulturen.js): Hefeschleim
     regeln: { brauen: { verderber: { chance: 30, wesen: "essigbakterium" }, rest: "hefeschleim" } },
     // Essig führt im Absud zur Säure (datenproben/absudrichtungen.js)
-    gegenstaende: { essig: { zutat: { art: "grundstoff", aromen: { saeure: 100 }, richtungen: { saeure: 40 } } } },
+    gegenstaende: { essig: { tags: ["essig"], zutat: { art: "grundstoff", aromen: { saeure: 100 }, richtungen: { saeure: 40 } } } },
     wesen: {
       ninkasi: {
         faehigkeiten: ["testfaehigkeit", "sprint", "gedankenstich"],

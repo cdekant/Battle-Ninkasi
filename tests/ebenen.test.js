@@ -176,9 +176,10 @@ test("Datenprüfung: Abfolge, Starttiefe, feste Karte, Population und Tabellen",
 // diese blieben die Werte gleich); neu mit 0.77.0 für die wilde Hefe im Keller und den Start ohne Kultur (ohne die
 // Hefe in der Population und mit kulturen: ["wilde_hefe"] als letztem Feld an Ninkasi blieben die Werte gleich); neu mit
 // 0.80.0 für den Kveikring im Keller (ohne ihn blieben die Werte gleich); neu mit 0.81.0 für den Braukessel im Hub und
-// Holz- und Kupferkessel im Keller (ohne diese blieben die Werte gleich).
+// Holz- und Kupferkessel im Keller (ohne diese blieben die Werte gleich); neu mit 0.83.0 für die Tontafeln der Brauschulen
+// im Keller und die Tags der Zutaten (ohne beide blieben die Werte gleich).
 test("Erzeugung in Schritten: dieselben Ebenen wie vorher", () => {
-  const erwartet = { 1: "d8a08b8227697825", 2: "e3124de30db83a38", 3: "f5d46d92250954e2", 42: "37d2c12c4d6a5d44", 4711: "ac87fa6dd0b70d02" };
+  const erwartet = { 1: "fcba947da3028a5c", 2: "f4f64e087a0053e1", 3: "60b96b212b7939e8", 42: "fbca9c9bfdc0be6e", 4711: "92315233615a9a7c" };
   for (const [startwert, fingerabdruck] of Object.entries(erwartet)) {
     const spiel = neuesSpiel(DATEN, Number(startwert));
     for (const tiefe of [2, 3, 0]) ebeneWechseln(spiel, tiefe);

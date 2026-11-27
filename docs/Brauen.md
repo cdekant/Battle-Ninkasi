@@ -92,7 +92,7 @@ Umsetzung: siehe [Sude.md](Sude.md), Profil (die zehn Achsen); Quellen unter Rec
 + Die Familien in der Folge der Epochen: antike Biere, mittelalterliche mit Grut, Reinheitsgebot, Craft, jenseits des Biers; daneben Essig (oft aus einem Fehlschlag, Grundstoff der Säure-Alchemie) und spontane Fermente (Kombucha, Kefir, Kvas), Sake und Pulque; sie alle sind Inhalt auf denselben Achsen
 + Die Namen der antiken Zielgebiete kommen von den sumerischen Biersorten: dunkles Bier, süßes dunkles Bier, rötliches Bier, gefiltertes Bier, starkes Bier (nach Powell 1994 bei `sallaberger2012bierbrauen`); ihre Profile sind Erfindung des Spiels
 
-Umsetzung: teilweise, siehe [Sude.md](Sude.md), Zielgebiete und Nebel und Rezepte; offen: Schule am Kessel, Bedingungen der Zielgebiete, eigene Zielgebiete der Rezepte, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 23; die weiteren Familien und modernen Stile in Punkt 14
+Umsetzung: teilweise, siehe [Sude.md](Sude.md), Zielgebiete und Nebel und Rezepte; Schule am Kessel und Bedingungen siehe [Sude.md](Sude.md), Brauschulen; offen: eigene Zielgebiete der Rezepte, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 23; die weiteren Familien und modernen Stile in Punkt 14
 
 ## Wirkung
 
@@ -254,7 +254,7 @@ Die Schulen in [Skills.md](Skills.md), Brauen, Brauschulen sind Sumerische Tradi
 + Neuzeit: Brennerei (Brennblase, Brand, Kräuterbitter), Lagerbier (Kälte, verdirbt langsamer), Reinzucht (Kulturen veredeln), Fassreifung (Holz als Aroma)
 + Außerhalb Europas: Koji (Sake, Makgeolli), Andenraum (Chicha), Steppe (Kumys), äthiopisches Hochland (Tej), Hirsebier
 
-Umsetzung: offen, Auswahl in [Skills.md](Skills.md), Brauen, Umsetzung in [Systemausbau.md](Systemausbau.md), Punkt 20 (Skills) und Punkt 23 (Wahl am Kessel)
+Umsetzung: teilweise, siehe [Sude.md](Sude.md), Brauschulen (Wahl am Kessel, Profil, Modifikatoren mit dem Tag der Schule, Bedingungen); offen: die Schulen als Skills und ihre Kniffe, Auswahl in [Skills.md](Skills.md), Brauen, Umsetzung in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Brauen und Pegel
 

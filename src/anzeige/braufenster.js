@@ -12,7 +12,8 @@
 
 import { gesteuerteEntitaet, entitaetMitId } from "../kern/zustand.js";
 import { zutatenIm, sudVorbereiten, verderbenChance, sauerChance, kesselBei, stueckeJePortionIm } from "../systeme/brauen.js";
-import { KENNZAHLEN, zielgebietFinden, SPONTAN, kulturBezug } from "../systeme/sud.js";
+import { KENNZAHLEN, zielgebietFinden, SPONTAN, kulturBezug, umfeldDesSuds, bedingungenVerfehlt, verfehlteZielgebiete } from "../systeme/sud.js";
+import { bedingungHinweisText } from "./logzeilen.js";
 import { aufgedeckteZielgebiete } from "../systeme/rezepte.js";
 import { absudregeln, krautUnbekannt, POLE } from "../systeme/absud.js";
 import { braubefehl, rezepteImBuch } from "../eingabe/brauen.js";
@@ -41,7 +42,8 @@ function vorschauHtml(spiel, texte, ninkasi, vorbereitet) {
   const achsen = spiel.daten.regeln.brauen.achsen;
   // im Nebel nur die aufgedeckten; hervorgehoben das der Mitte, sonst das erste erreichbare
   const aufgedeckt = aufgedeckteZielgebiete(spiel);
-  const mitte = vorbereitet.grund ? null : zielgebietFinden(spiel.daten, vorbereitet.mitte)?.name;
+  const umfeld = vorbereitet.grund ? null : umfeldDesSuds(vorbereitet.eingabe);
+  const mitte = vorbereitet.grund ? null : zielgebietFinden(spiel.daten, vorbereitet.mitte, umfeld)?.name;
   const imBlick = vorbereitet.grund ? null : aufgedeckt.includes(mitte) ? mitte : vorbereitet.erreichbar[0] ?? null;
   const umrisse = aufgedeckt.map((name) => ({ spannen: zielgebiete[name].spannen, hervorgehoben: name === imBlick }));
   // das Netz steht immer, damit das Fenster mit der ersten Zutat nicht springt; ohne Vorschau ohne Band und Punkt
@@ -53,7 +55,15 @@ function vorschauHtml(spiel, texte, ninkasi, vorbereitet) {
     const bereich = unten === oben ? achsenwertText(achse, unten) : `${achsenwertText(achse, unten)} – ${achsenwertText(achse, oben)}`;
     return `<tr${KENNZAHLEN.includes(achse) ? ' class="kennzahl"' : ""}><td>${text(`achse.${achse}`)}</td><td>${bereich}</td></tr>`;
   });
-  const erreichbar = vorbereitet.erreichbar.map((name) => nomenForm({ text: zielgebiete[name].text }, "nom", "ohne"));
+  // erreichbar, aber mit verfehlten Bedingungen: dahinter, was fehlt
+  const erreichbar = vorbereitet.erreichbar.map((name) => {
+    const fehlt = bedingungenVerfehlt(spiel.daten, zielgebiete[name], umfeld);
+    const zusatz = fehlt.length ? ` <span class="schlimm">(${text("ui.brauen.fehlt")}: ${fehlt.map(({ art }) => text(`ui.brauen.bedingung.${art}`)).join(", ")})</span>` : "";
+    return nomenForm({ text: zielgebiete[name].text }, "nom", "ohne") + zusatz;
+  });
+  // die Mitte in einem Gebiet mit verfehlten Bedingungen: der Hinweis wie nach dem Sud
+  const verfehlt = verfehlteZielgebiete(spiel.daten, vorbereitet.mitte, umfeld)[0];
+  const hinweis = verfehlt ? `<li class="leise">${bedingungHinweisText(spiel, texte, { zielgebiet: aufgedeckt.includes(verfehlt.name) ? { name: verfehlt.name, text: zielgebiete[verfehlt.name].text } : null, fehlt: verfehlt.fehlt[0] })}</li>` : "";
   const gefaesse = vorbereitet.gefaesse >= vorbereitet.portionen ? "" : `<li class="schlimm">${text("log.abgelehnt.keine_gefaesse")}</li>`;
   return `<h2>${text("ui.brauen.vorschau")}</h2>${netz}<table class="brau-vorschau">${zeilen.join("")}</table><ul>
     ${gefaesse}
@@ -61,6 +71,7 @@ function vorschauHtml(spiel, texte, ninkasi, vorbereitet) {
     <li>${text("ui.brauen.verderben", { prozent: verderbenChance(spiel, ninkasi, vorbereitet) })}</li>
     <li>${text("ui.brauen.sauer", { prozent: sauerChance(spiel, ninkasi, vorbereitet) })}</li>
     <li>${text("ui.brauen.erreichbar")}: ${erreichbar.length ? erreichbar.join(", ") : text("ui.nichts")}</li>
+    ${hinweis}
   </ul>`;
 }
 
@@ -176,6 +187,7 @@ fensterinhaltAnmelden("brauen", ({ spiel, texte }, zustand) => {
     `${text("ui.brauen.gewuerz")}: ${text(`gewuerz.${zustand.gewuerz}`)}`,
     ...(trocken ? [] : [`${text("ui.brauen.kultur")}: ${kultur}`]),
     ...(!trocken && zustand.kultur === null ? [`${text("ui.brauen.absicht")}: ${text(`pol.${zustand.absicht ?? POLE[0]}`)}`] : []),
+    ...(trocken || zustand.kultur !== null ? [`${text("ui.brauen.schule")}: ${zustand.schule ? text(spiel.daten.brauschulen[zustand.schule].text) : text("ui.brauen.ohne_schule")}`] : []),
     `${text("ui.brauen.abfuellen")}: ${text(`ui.brauen.abfuellen.${zustand.abfuellen ?? "gefaesse"}`)}`,
     rezept ? `<span class="gut">${text("ui.brauen.nach_rezept", { rezept: rezeptName(spiel, texte, vorbereitet.rezept, rezept) })}</span>` : text("ui.brauen.frei"),
   ].join(" · ");
@@ -195,6 +207,7 @@ fensterinhaltAnmelden("brauen", ({ spiel, texte }, zustand) => {
       { taste: { code: "Digit3" }, text: text("ui.brauen.kultur") },
       { taste: { code: "Digit4" }, text: text("ui.brauen.absicht") },
       { taste: { code: "Digit5" }, text: text("ui.brauen.abfuellen") },
+      { taste: { code: "Digit6" }, text: text("ui.brauen.schule") },
       { taste: { code: "Backspace" }, text: text("ui.knopf.leeren") },
     ],
     fuss: text("ui.brauen.hinweis"),

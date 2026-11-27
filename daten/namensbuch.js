@@ -40,4 +40,8 @@ export default {
     fest: [],
     vorlaeufig: [],
   },
+  brauschulen: {
+    fest: [],
+    vorlaeufig: [],
+  },
 };

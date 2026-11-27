@@ -1,6 +1,6 @@
 # Battle Ninkasi - Anzeige
 
-Stand: 2026-11-25
+Stand: 2026-11-27
 
 Zuständig für: `src/anzeige/renderer.js`, `src/anzeige/kamera.js`, `src/anzeige/oberflaeche.js`, `src/anzeige/log.js`, `src/anzeige/logzeilen.js`, `src/anzeige/ankuendigungen.js`, `src/anzeige/animation.js`, `src/anzeige/pegelanzeige.js`, `src/anzeige/minikarte.js`, `src/anzeige/bedienzeile.js`, `src/anzeige/beschreibung.js`, `src/anzeige/stil.css`, `src/systeme/wahrnehmbar.js`
 
@@ -89,6 +89,7 @@ Daten:
 
 + Spalten (`SPALTEN` in `src/anzeige/log.js`): `geschehen` (Erzählung, Bemerktes, Gehörtes, Hinweise) und `kampf` (Treffer, Abwehr, Tod anderer, gewirkte Fähigkeiten, angekündigte Angriffe)
 + Zeile (`zeilenAusMeldung` in `src/anzeige/logzeilen.js`, ohne DOM, mit Tests): `{ spalte, art, text, seite?, ton?, magisch?, zahlen? }`; die Art (`ARTEN`) gibt Symbol und Filter (Gefahr ⚠, Angriff ⚔, Krit ✦, abgewehrt ○, Widerstand ◆, Tod ☠, Heilung, Pegel, Fund, Lernen, Geschehen, Hinweis)
++ `bedingungHinweisText(spiel, texte, { zielgebiet, fehlt })` (`src/anzeige/logzeilen.js`): der Text zur Meldung `bedingung_verfehlt`, auch in der Vorschau des Braufensters (siehe [Sude.md](Sude.md), Zielgebiete)
 + Zahlenspalten im Kampf (`ZAHLENSPALTEN`): `chance`, `menge`, `krit`, `abzug`, Kopfzeile kurz "%", "DMG", "×", "–"
 + Im Speicherstand die letzten 200 Zeilen (siehe [Architektur.md](Architektur.md), Speichern); im Log höchstens 500 Zeilen
 

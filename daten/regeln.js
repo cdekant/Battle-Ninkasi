@@ -243,6 +243,9 @@ export default {
     alkoholJeStammwuerze: 50, // Alkohol = vergorene Stammwürze x so viele Prozent (nach Balling rund die Hälfte)
     suesseJeRestzucker: 50, // Punkte der Süße je Zehntel °Plato Restzucker, in Prozent
     stueckeJePortion: 4, // so viele Stück Zutaten nimmt der Kessel je Portion höchstens
+    // Gärungsarten der Kulturen (Eigenschaft gaerungsart) für die Bedingungen der Zielgebiete (src/systeme/sud.js);
+    // die wilde Flora gärt spontan
+    gaerungsarten: ["obergaerig", "untergaerig", "gemischt", "spontan"],
     rezeptUnschaerfe: 30, // nach Rezept gebraut ist die Unschärfe so viele Prozent (src/systeme/rezepte.js)
     verderben: 10, // Chance in Prozent, dass ein Sud verdirbt, vor Kessel und Kultur
     // ein verdorbener Sud: dieser Gegenstand, die Achse steigt um plus, feste Güte, kein Zielgebiet

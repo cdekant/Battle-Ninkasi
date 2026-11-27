@@ -82,7 +82,7 @@ test("Abfüllen: die Würze ohne Gärung und ohne Alkohol, je Portion ein Stück
   assert.equal(stueck.anzahl, 2);
   assert.equal(entitaetMitId(spiel.zustand, malz.id), null, "das Malz ist verbraucht");
   // 4 x 80 / 2 = 160 °P/10, Farbe 8 gerundet auf 10, Süße 20 + 10 aus der warmen Maische
-  assert.deepEqual(stueck.trockenbier, { wuerze: { stammwuerze: 160, alkohol: 0, bittere: 0, farbe: 10, malz: 80, roest: 0, frucht: 0, kraeuter: 0, saeure: 0, suesse: 30 }, maische: "warm" });
+  assert.deepEqual(stueck.trockenbier, { wuerze: { stammwuerze: 160, alkohol: 0, bittere: 0, farbe: 10, malz: 80, roest: 0, frucht: 0, kraeuter: 0, saeure: 0, suesse: 30 }, maische: "warm", zutaten: ["malz"] });
   assert.equal(stueck.verdirbt.nach, TROCKENBIER.haltbarkeit);
   assert.ok(meldungen.some((meldung) => meldung.art === "abgefuellt_trocken" && meldung.anzahl === 2));
   const mitKultur = befehlGeben(spiel, { ...ZWEI_TROCKENBIER(malz), kultur: "hefe" });

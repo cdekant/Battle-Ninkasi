@@ -12,8 +12,8 @@
 //   Befehl { art: "tiefe_waehlen", tiefe }: Wechsel in jede Tiefe des Plans wie über eine Treppe (systeme/ebenen.js
 //     ebeneWechseln, Zeitkosten aktionen.treppe); Ablehnungen "nicht_allmaechtig", "keine_tiefe", "schon_dort"
 // Beide Befehle gehen nur an Ninkasi selbst.
-//   Brauausstattung beim Laufbeginn (regeln.allmacht.ausstattung): Ninkasi kennt alle Kulturen und gefundenen Rezepte
-//     der Daten (Zielgebiete und Kräuter kennt sie ohnehin, systeme/rezepte.js und systeme/absud.js), trägt je Zutat
+//   Brauausstattung beim Laufbeginn (regeln.allmacht.ausstattung): Ninkasi kennt alle Kulturen, Brauschulen und
+//     gefundenen Rezepte der Daten (Zielgebiete und Kräuter kennt sie ohnehin, systeme/rezepte.js und systeme/absud.js), trägt je Zutat
 //     einen Stapel von zutaten Stück und je Gefäß einen von gefaesse Stück, mit der Tragkraft tragkraft; jeder Kessel
 //     als Gegenstand steht auf einem freien Feld nahe bei ihr. Alles folgt aus den Daten und wächst mit dem Inhalt.
 
@@ -73,6 +73,7 @@ anmelden("laufbeginn", "brauausstattung", (spiel, ninkasi) => {
   const { zutaten, gefaesse, tragkraft } = spiel.daten.regeln.allmacht.ausstattung;
   ninkasi.tragkraft = tragkraft;
   ninkasi.kulturen = [...new Set([...(ninkasi.kulturen || []), ...Object.keys(spiel.daten.kulturen ?? {})])];
+  ninkasi.brauschulen = [...new Set([...(ninkasi.brauschulen || []), ...Object.keys(spiel.daten.brauschulen ?? {})])];
   for (const name of Object.keys(spiel.daten.rezepte ?? {})) rezeptEintragen(spiel, name);
   for (const typ of erzeugbareTypen(spiel.daten).gegenstaende) {
     const datensatz = spiel.daten.gegenstaende[typ];

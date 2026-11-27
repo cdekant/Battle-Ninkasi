@@ -2,13 +2,13 @@
 
 Stand: 2026-11-27
 
-Zuständig für: `src/systeme/sud.js`, `src/systeme/brauen.js`, `src/systeme/trockenbier.js`, `src/systeme/kulturen.js`, `src/systeme/absud.js`, `src/systeme/rezepte.js`, `src/systeme/reifen.js`, `src/systeme/flora.js`, `daten/sude.js`
+Zuständig für: `src/systeme/sud.js`, `src/systeme/brauen.js`, `src/systeme/trockenbier.js`, `src/systeme/kulturen.js`, `src/systeme/absud.js`, `src/systeme/rezepte.js`, `src/systeme/reifen.js`, `src/systeme/flora.js`, `src/systeme/brauschulen.js`, `daten/sude.js`
 
 Mitprüfen bei Änderungen: [Brauen.md](Brauen.md), [Gegenstaende.md](Gegenstaende.md), [Bedienung.md](Bedienung.md), [Wesen.md](Wesen.md), [Architektur.md](Architektur.md), [Welt.md](Welt.md)
 
 ## Zweck
 
-Das Brausystem in der Logik: wie aus Zutaten, Verfahren und Kultur das Profil eines Suds wird, wann er ein Zielgebiet trifft, wie der Befehl am Kessel abläuft, wie ein Sud als Trockenbier abgefüllt und angerührt wird, was das Getränk beim Trinken wirkt, wie es im Gepäck reift und verdirbt, wie die wilde Flora spontan gärt, wie Ninkasi Kulturen und ihre Formen gewinnt, wie Nebel und Rezeptbuch das Wissen Ninkasis halten und wie ein Sud ohne Kultur zum Absud wird. Das Spieldesign steht in [Brauen.md](Brauen.md), das Fenster zum Brauen in [Bedienung.md](Bedienung.md), Fenster. Jeder Abschnitt nennt Daten, Schnittstellen und Regeln.
+Das Brausystem in der Logik: wie aus Zutaten, Verfahren und Kultur das Profil eines Suds wird, wann er ein Zielgebiet trifft, was eine Brauschule ändert, wie der Befehl am Kessel abläuft, wie ein Sud als Trockenbier abgefüllt und angerührt wird, was das Getränk beim Trinken wirkt, wie es im Gepäck reift und verdirbt, wie die wilde Flora spontan gärt, wie Ninkasi Kulturen und ihre Formen gewinnt, wie Nebel und Rezeptbuch das Wissen Ninkasis halten und wie ein Sud ohne Kultur zum Absud wird. Das Spieldesign steht in [Brauen.md](Brauen.md), das Fenster zum Brauen in [Bedienung.md](Bedienung.md), Fenster. Jeder Abschnitt nennt Daten, Schnittstellen und Regeln.
 
 ## Profil
 
@@ -41,16 +41,39 @@ Regeln:
 
 Daten:
 
-+ `zielgebiete`: `{ text, familie, spannen: { <achse>: [unten, oben] }, bonus?, effekt? }`; `text` ist das Hauptwort des Getränks, nicht genannte Achsen sind frei, `bonus` sind Prozent auf das Budget der Wirkung (Vorgabe 100), `effekt` wirkt beim Trinken zusätzlich
++ `zielgebiete`: `{ text, familie, spannen: { <achse>: [unten, oben] }, bonus?, effekt?, bedingungen? }`; `text` ist das Hauptwort des Getränks, nicht genannte Achsen sind frei, `bonus` sind Prozent auf das Budget der Wirkung (Vorgabe 100), `effekt` wirkt beim Trinken zusätzlich
++ `bedingungen: { schule?, kultur?, gaerungsart?, nurZutaten? }`, je eine nicht leere Liste: Brauschulen, Kulturen (auch "spontan"), Gärungsarten, Tags von Zutaten
++ Kultur mit `gaerungsart` aus `regeln.brauen.gaerungsarten` (Grundgerüst obergärig, untergärig, gemischt, spontan); Zutaten mit `tags` am Gegenstand (im Probeinhalt `malz`, `getreide`, `brot`, `frucht`, `honig`, `gewuerz`, `kraut`, `essig`)
 + `regeln.brauen.gueteAmRand`, `gueteStufe`, `gueteFrei`
 
-Schnittstellen: `imZielgebiet(profil, zielgebiet)`, `zielgebietFinden(daten, profil)` (gibt `{ name, guete }` oder null), `gueteImZielgebiet(daten, profil, zielgebiet)`, `erreichbareZielgebiete(daten, bereich, namen?)` (für die Vorschau, mit `namen` nur unter diesen)
+Schnittstellen: `imZielgebiet(profil, zielgebiet)`, `zielgebietFinden(daten, profil, umfeld?)` (gibt `{ name, guete }` oder null), `gueteImZielgebiet(daten, profil, zielgebiet)`, `erreichbareZielgebiete(daten, bereich, namen?)` (für die Vorschau, mit `namen` nur unter diesen); `umfeldDesSuds(eingabe)` gibt `{ schule, kultur, flora, zutaten: [typ] }`, `bedingungenVerfehlt(daten, zielgebiet, umfeld)` gibt `[{ art, verlangt, fremde? }]`, `verfehlteZielgebiete(daten, profil, umfeld)` gibt `[{ name, fehlt }]`, `gaerungsartVon(daten, kultur, flora?)`
 
 Regeln:
 
-+ Ein Profil trifft ein Zielgebiet, wenn jede genannte Achse in ihrer Spanne liegt, Grenzen eingeschlossen; treffen mehrere, gewinnt das engste (die kleinste Summe der Breiten in Promille ihrer Achse), bei gleicher Enge das erste der Daten
++ Ein Profil trifft ein Zielgebiet, wenn jede genannte Achse in ihrer Spanne liegt, Grenzen eingeschlossen, und das Umfeld des Suds alle seine Bedingungen erfüllt; treffen mehrere, geht eines mit Bedingungen einem ohne vor (das ohne ist der Rückfall), dann gewinnt das engste (die kleinste Summe der Breiten in Promille ihrer Achse), bei gleicher Enge das erste der Daten
++ Bedingungen: `schule` die gewählte Brauschule, `kultur` die Kultur ohne die Merkmale ihrer Form, `gaerungsart` die der Kultur (die wilde Flora gärt spontan, eine Kultur ohne Angabe erfüllt keine), `nurZutaten` jede Zutatenart trägt einen der Tags
 + Güte eines Treffers: in der Mitte jeder Spanne 100, am Rand `gueteAmRand`, dazwischen linear; es zählt die schlechteste Achse; gespeichert abgerundet auf `gueteStufe`; ein Sud ohne Zielgebiet hat `gueteFrei`
-+ Erreichbar ist ein aufgedecktes Zielgebiet, wenn sich der Bereich der Vorschau auf jeder genannten Achse mit seiner Spanne überschneidet (siehe Nebel und Rezepte); auf Unbekanntes weist nichts hin
++ Erreichbar ist ein aufgedecktes Zielgebiet, wenn sich der Bereich der Vorschau auf jeder genannten Achse mit seiner Spanne überschneidet (siehe Nebel und Rezepte); die Vorschau nennt dazu, welche Arten von Bedingungen es verfehlt
++ Hinweis: liegt der Punkt eines Suds (die Mitte in der Vorschau) in einem Zielgebiet, dessen Bedingungen er verfehlt, folgt nach dem Sud die Meldung `bedingung_verfehlt { wer, zielgebiet, fehlt: { art, verlangt, fremde? } }` zum ersten solchen Gebiet und seiner ersten fehlenden Bedingung; ist es aufgedeckt, trägt sie das Gebiet und der Text nennt, was es verlangt, sonst ist `zielgebiet` null und der Text sagt nur, woran es liegt, bei den Zutaten mit der ersten, die nicht passt (`bedingungHinweisText` in `src/anzeige/logzeilen.js`); sonst weist nichts auf Unbekanntes hin
+
+## Brauschulen
+
+Daten:
+
++ `brauschulen: { <name>: { text, aromen?, modifikatoren? } }` (Grundgerüst leer); `aromen` kommen wie die der Kultur zum Profil, `modifikatoren` wirken auf `brauen.unschaerfe`, `brauen.vertraegt`, `brauen.verderben` und jeden anderen Wert
++ Am Wesen `brauschulen: [name]`, die Schulen, die es kennt; Ninkasi beginnt ohne
+
+Schnittstellen (`src/systeme/brauschulen.js`):
+
++ `brauschuleLernen(spiel, wesen, name)` und der Baustein `brauschule_lernen { brauschule }` (Parameterart `brauschule`); Meldungen `brauschule_gelernt` und `brauschule_bekannt` (mit `brauschule`)
++ Modifikatorquelle `brauschulen`: die Modifikatoren der bekannten Schulen, jeder mit dem Namen seiner Schule als Tag; `schulumstaende(schule)` gibt die Umstände der Abfragen beim Brauen (`{ tags: [schule] }`, siehe [Wirkungen.md](Wirkungen.md), Modifikatoren)
++ `bedingungHinweisMelden(spiel, wesen, verfehlt)` (siehe Zielgebiete)
+
+Regeln:
+
++ Ohne Schule wird frei gebraut wie bisher; eine Schule gilt für den einen Sud, für den sie gewählt ist, und zählt für die Bedingungen der Zielgebiete
++ Die Modifikatoren einer Schule wirken nur beim Brauen und Anrühren mit ihr, weil die Abfragen ihren Tag mitbringen; Skills können Modifikatoren mit demselben Tag beisteuern (siehe [Systemausbau.md](Systemausbau.md), Punkt 20)
++ Der Absud kennt keine Schule
 
 ## Befehl
 
@@ -64,9 +87,9 @@ Daten:
 
 Schnittstellen (`src/systeme/brauen.js`):
 
-+ Befehl `brauen { kessel?: { x, y }, portionen?, zutaten: [{ gegenstandId, menge }], verfahren?: { maische, gewuerz }, kultur?, absicht?, abfuellen? }`; ohne Kultur ein Absud (siehe Absud), mit `abfuellen: "trocken"` ein Trockenbier (siehe Trockenbier); ohne `kessel` der erste Kessel neben oder unter der Brauerin (eigenes Feld, dann die Nachbarn zeilenweise; auf einem Feld zuerst das Gelände, dann ein Kessel am Boden, einer im Gepäck zählt nicht); ohne `portionen` so viele, wie Kessel und leere Gefäße erlauben, mindestens 1
-+ Ablehnungen: `im_kampf`, `kein_kessel`, `keine_zutaten`, `keine_zutat`, `zu_viel` (mehr, als der Stapel hat), `kessel_voll` (mehr Stück als Portionen x `stueckeJePortion` des Kessels), `zu_viele_portionen` (mehr, als der Kessel hergibt), `kultur_unbekannt`, `keine_flora` (spontan auf einer Ebene ohne Flora), `keine_gefaesse` (weniger leere Gefäße als Portionen), `ungueltig` (Menge oder Portionen unter 1, dieselbe Zutat zweimal, unbekanntes Verfahren)
-+ Meldungen: `gebraut`, `gebraut_getroffen` (mit `zielgebiet`), `gebraut_verdorben`, je mit `wer`, `was` und `anzahl`; `verderber_entsteht` mit `was` und `kessel` (dazu `beschworen` ohne `wer`)
++ Befehl `brauen { kessel?: { x, y }, portionen?, zutaten: [{ gegenstandId, menge }], verfahren?: { maische, gewuerz }, kultur?, absicht?, abfuellen?, schule? }`; `schule` eine Brauschule der Brauerin (siehe Brauschulen); ohne Kultur ein Absud (siehe Absud), mit `abfuellen: "trocken"` ein Trockenbier (siehe Trockenbier); ohne `kessel` der erste Kessel neben oder unter der Brauerin (eigenes Feld, dann die Nachbarn zeilenweise; auf einem Feld zuerst das Gelände, dann ein Kessel am Boden, einer im Gepäck zählt nicht); ohne `portionen` so viele, wie Kessel und leere Gefäße erlauben, mindestens 1
++ Ablehnungen: `im_kampf`, `kein_kessel`, `keine_zutaten`, `keine_zutat`, `zu_viel` (mehr, als der Stapel hat), `kessel_voll` (mehr Stück als Portionen x `stueckeJePortion` des Kessels), `zu_viele_portionen` (mehr, als der Kessel hergibt), `kultur_unbekannt`, `schule_unbekannt` (eine Schule, die die Brauerin nicht kennt), `keine_flora` (spontan auf einer Ebene ohne Flora), `keine_gefaesse` (weniger leere Gefäße als Portionen), `ungueltig` (Menge oder Portionen unter 1, dieselbe Zutat zweimal, unbekanntes Verfahren)
++ Meldungen: `gebraut`, `gebraut_getroffen` (mit `zielgebiet`), `gebraut_verdorben`, je mit `wer`, `was` und `anzahl`; `verderber_entsteht` mit `was` und `kessel` (dazu `beschworen` ohne `wer`); danach vielleicht `bedingung_verfehlt` (siehe Zielgebiete)
 + `kesselBei(spiel, wesen, feld?)` gibt `{ x, y, kessel, gelaende }` oder `{ x, y, kessel, gegenstandId }` oder null, `stueckeJePortionIm(daten, kessel)`
 + `sudVorbereiten(spiel, wesen, befehl)` prüft und rechnet die Vorschau (`{ grund }` oder `{ kessel, eingabe, mitte, gaerung, unschaerfe, bereich, erreichbar, fuellung, fassen, portionen, gefaesse }`), ohne Kampf und Gefäße zu prüfen; `fassen` ist die höchste Füllung für diese Portionen, `erreichbar` nennt nur aufgedeckte Zielgebiete, `rezept` den Schlüssel des Rezepts, nach dem gebraut wird, oder null; `verderbenChance`, `sauerChance`, `kesselBei`, `zutatenIm`, `gefaesseIm`
 + Haken `aufgehoben` (siehe [Gegenstaende.md](Gegenstaende.md), Inventar): beim ersten Aufheben einer Zutatenart Wissens-EP über `src/systeme/wissen.js` (siehe [Wesen.md](Wesen.md), Skills und Lernen); Proben von Kulturen siehe Kulturen
@@ -117,7 +140,7 @@ Regeln:
 Daten:
 
 + `regeln.brauen.trockenbier: { gegenstand, haltbarkeit, muffig, anruehren: { imKampfAb, imKampf: { <schnellsud>: prozent }, hitzeProzent } }`; `gegenstand` ist stapelbar, nicht trinkbar und ohne `verdirbt` (Grundgerüst `trockenbier` in `daten/sude.js`), `muffig` ein Adjektiv; Zeitkosten `aktionen.anruehren`
-+ Am Stück: `trockenbier: { wuerze, maische, kessel?, rezept?, muffig? }`; `wuerze` ist das gerundete Profil ohne Gärung (Alkohol 0), `maische` die Maische des Suds, `kessel` die Punkte des Kessels auf das Verderben, `rezept` ein gefundenes Rezept, dem nur die Kultur fehlt
++ Am Stück: `trockenbier: { wuerze, maische, zutaten, kessel?, rezept?, schule?, muffig? }`; `wuerze` ist das gerundete Profil ohne Gärung (Alkohol 0), `maische` die Maische des Suds, `zutaten` seine Zutatenarten und `schule` die Brauschule am Kessel (beide für die Bedingungen beim Anrühren, die Schule auch für ihre Modifikatoren), `kessel` die Punkte des Kessels auf das Verderben, `rezept` ein gefundenes Rezept, dem nur die Kultur fehlt
 + Kultur mit `schnellsud` (ganze Zahl ab 0, Kveik 1); Kampfwert `schnellsud` (siehe [Wesen.md](Wesen.md), Kampfwerte); Gelände mit `hitze: true` (im Probeinhalt die Wandfackel)
 
 Schnittstellen (`src/systeme/trockenbier.js`):
@@ -177,9 +200,9 @@ Regeln:
 
 Daten:
 
-+ `rezepte` (gefundene Rezepte): `{ text, zielgebiet, portionen, zutaten: [{ typ, menge }], verfahren: { maische, gewuerz }, kultur, kniff?: { bonus?, effekt? }, ep }`; die Mengen gelten für `portionen` Portionen, `bonus` sind Prozentpunkte auf das Budget, `ep` freie EP beim ersten Gelingen
++ `rezepte` (gefundene Rezepte): `{ text, zielgebiet, portionen, zutaten: [{ typ, menge }], verfahren: { maische, gewuerz }, kultur, schule?, kniff?: { bonus?, effekt? }, ep }`; die Mengen gelten für `portionen` Portionen, `bonus` sind Prozentpunkte auf das Budget, `ep` freie EP beim ersten Gelingen
 + `regeln.brauen.rezeptUnschaerfe` (Prozent der Unschärfe nach Rezept)
-+ Im Zustand: `zustand.wissen.zielgebiete: [name]` (aufgedeckt, in der Reihenfolge des Findens) und das Rezeptbuch `zustand.rezepte: { <schluessel>: { art: "gefunden" | "haus", zielgebiet, portionen, zutaten, verfahren, kultur, punkt, guete, gelungen } }`, Schlüssel der Name des gefundenen Rezepts oder `haus:<zielgebiet>`; `punkt` ist die gerundete Mitte des Profils, `guete` ihre Güte im Zielgebiet (0 außerhalb)
++ Im Zustand: `zustand.wissen.zielgebiete: [name]` (aufgedeckt, in der Reihenfolge des Findens) und das Rezeptbuch `zustand.rezepte: { <schluessel>: { art: "gefunden" | "haus", zielgebiet, portionen, zutaten, verfahren, kultur, schule?, punkt, guete, gelungen } }`, Schlüssel der Name des gefundenen Rezepts oder `haus:<zielgebiet>`; `punkt` ist die gerundete Mitte des Profils, `guete` ihre Güte im Zielgebiet (0 außerhalb)
 + Startoption `optionen.vorwissen.zielgebiete` (siehe [Architektur.md](Architektur.md), Speichern)
 
 Schnittstellen (`src/systeme/rezepte.js`):
@@ -194,7 +217,8 @@ Regeln:
 
 + Zu Beginn sind die Zielgebiete aus dem Vorwissen aufgedeckt, nur solche, die es gibt, jedes einmal; in der Spielart "allmaechtig" alle
 + Ein Treffer beim Brauen deckt sein Zielgebiet auf, ein gelerntes Rezept das seine; nur für Ninkasi
-+ Nach Rezept ist ein Sud, wenn Kultur, Maische und Gewürzgabe gleich sind, dieselben Zutatenarten drin sind (Stapel derselben Art zählen zusammen) und für jede Zutat Menge x Rezeptportionen = Rezeptmenge x Portionen gilt; das gefundene Rezept geht dem Hausrezept vor
++ Die Bedingungen eines Zielgebiets teilen seinen Nebel: wer es aufgedeckt hat, durch einen Treffer (der sie erfüllt) oder ein Rezept (das sie nennt), kennt sie, auch als Vorwissen in späteren Läufen; ein eigenes Wissen über Bedingungen gibt es nicht
++ Nach Rezept ist ein Sud, wenn Kultur, Schule (ohne Angabe keine), Maische und Gewürzgabe gleich sind, dieselben Zutatenarten drin sind (Stapel derselben Art zählen zusammen) und für jede Zutat Menge x Rezeptportionen = Rezeptmenge x Portionen gilt; das gefundene Rezept geht dem Hausrezept vor
 + Der Kniff eines gefundenen Rezepts wirkt nur, wenn der Sud dessen Zielgebiet trifft; dann trägt jede Portion `sud.rezept` und stapelt nur mit Portionen desselben Rezepts
 + Das erste Gelingen eines gefundenen Rezepts (Treffer seines Zielgebiets nach Rezept) gibt einmal `ep` als freie EP; gebunden erst mit den Brauskills (siehe [Systemausbau.md](Systemausbau.md), Punkt 23)
 + Hausrezept: ein Treffer ohne Rezept, nicht verdorben, dessen Mitte im Zielgebiet liegt, wird Hausrezept seines Zielgebiets, wenn es dort keines gibt oder die Güte seiner Mitte höher ist; verglichen wird die Mitte, nicht der Wurf; Hausrezepte haben keinen Kniff und bringen keine EP
@@ -237,12 +261,13 @@ Regeln:
 + `tests/absud.test.js` (Richtung, Mächtigkeit, Absicht und Misslingen, die drei Ausgänge, Trinken und Werfen, Stufen, Vermutung und Wissen über Kräuter samt Vorwissen, Braufenster mit Balken, Datenprüfung)
 + `tests/trockenbier.test.js` (Abfüllen mit Würze ohne Alkohol, Anrühren mit Kultur wie ein Sud, Ablehnungen, Muffigwerden, Kniff nur mit der Kultur des Rezepts, Zeit im Kampf mit Schnellsud, Kveik und Hitze, Fenster zum Anrühren und Taste im Braufenster, Datenprüfung)
 + `tests/kulturen.test.js` (Formen mit Merkmalen, Gewinnen neben dem Wesen in beide Richtungen, Rest nach dem Tod und sein Vergehen, Platztausch und Vorsatz angreifen, Datenprüfung, Start ohne Kultur)
++ `tests/brauschulen.test.js` (jede Art von Bedingung, Vorrang und Rückfall, Schule im Befehl mit Profil und Modifikatoren nur mit ihrem Tag, Hausrezept mit Schule, Trockenbier, Hinweis verborgen und aufgedeckt, Braufenster, Lernen, Hinweistext, Datenprüfung)
 + `tests/rezepte.test.js` (Vorwissen und Nebel, Zählregel, Rezept lernen über die Tontafel, Erkennen nach dem Verhältnis, enge Vorschau, Kniff nur beim Treffer, EP beim ersten Gelingen, Hausrezepte, Rezeptliste im Braufenster, Datenprüfung)
 
 ## Verweise
 
 + Spieldesign: [Brauen.md](Brauen.md); Skills des Brauens: [Skills.md](Skills.md), Brauen
-+ Probeinhalt (Zutaten, Kulturen, Zielgebiete, Tonkessel, Holz- und Kupferkessel): [Entwicklung.md](Entwicklung.md), Probeinhalt
++ Probeinhalt (Zutaten, Kulturen, Zielgebiete, Brauschulen, Tonkessel, Holz- und Kupferkessel): [Entwicklung.md](Entwicklung.md), Probeinhalt
 + Offene Reste in [Systemausbau.md](Systemausbau.md), Punkt 23
 
 Pflege: Dieses Dokument folgt [Dokumentation.md](Dokumentation.md), Pflichten bei jeder Änderung.

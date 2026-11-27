@@ -4,9 +4,9 @@
 //   alle; aufgedeckt wird durch einen Treffer beim Brauen oder ein gelerntes Rezept (Meldung zielgebiet_entdeckt mit wie).
 // Rezeptbuch des Laufs: zustand.rezepte = { <schluessel>: rezept }, Schlüssel der Name eines gefundenen Rezepts
 //   (daten.rezepte) oder "haus:<zielgebiet>"
-//   rezept: { art: "gefunden" | "haus", zielgebiet, portionen, zutaten: [{ typ, menge }], verfahren, kultur, punkt, guete,
-//             gelungen }; punkt ist die gerundete Mitte des Profils, guete ihre Güte im Zielgebiet (0 außerhalb)
-//   Ein Sud ist nach Rezept, wenn Kultur und Verfahren gleich sind, dieselben Zutatenarten drin sind und für jede
+//   rezept: { art: "gefunden" | "haus", zielgebiet, portionen, zutaten: [{ typ, menge }], verfahren, kultur, schule?,
+//             punkt, guete, gelungen }; punkt ist die gerundete Mitte des Profils, guete ihre Güte im Zielgebiet (0 außerhalb)
+//   Ein Sud ist nach Rezept, wenn Kultur, Schule (ohne Angabe keine) und Verfahren gleich sind, dieselben Zutatenarten drin sind und für jede
 //   Menge x Rezeptportionen = Rezeptmenge x Portionen gilt; das gefundene geht dem Hausrezept vor.
 // Baustein rezept_lernen { rezept }: trägt ein gefundenes Rezept ein (Meldung rezept_gelernt oder rezept_bekannt).
 // Hausrezept: ein freier Sud, der trifft, nicht verdirbt und dessen Mitte im Zielgebiet liegt, wird Hausrezept seines
@@ -51,7 +51,7 @@ export function zutatenNachArt(zutaten) {
 
 // Passt eine Eingabe { zutaten, verfahren, kultur, portionen } zu einem Rezept
 export function nachRezept(rezept, eingabe) {
-  if (rezept.kultur !== eingabe.kultur || rezept.verfahren.maische !== eingabe.verfahren.maische || rezept.verfahren.gewuerz !== eingabe.verfahren.gewuerz) return false;
+  if (rezept.kultur !== eingabe.kultur || (rezept.schule ?? null) !== (eingabe.schule ?? null) || rezept.verfahren.maische !== eingabe.verfahren.maische || rezept.verfahren.gewuerz !== eingabe.verfahren.gewuerz) return false;
   const zutaten = zutatenNachArt(eingabe.zutaten);
   if (zutaten.length !== rezept.zutaten.length) return false;
   return rezept.zutaten.every(({ typ, menge }) => {
@@ -90,7 +90,7 @@ export function rezeptEintragen(spiel, name) {
   const daten = spiel.daten.rezepte[name];
   const buch = (spiel.zustand.rezepte ??= {});
   if (buch[name]) return false;
-  const rezept = { art: "gefunden", zielgebiet: daten.zielgebiet, portionen: daten.portionen, zutaten: structuredClone(daten.zutaten), verfahren: { ...daten.verfahren }, kultur: daten.kultur };
+  const rezept = { art: "gefunden", zielgebiet: daten.zielgebiet, portionen: daten.portionen, zutaten: structuredClone(daten.zutaten), verfahren: { ...daten.verfahren }, kultur: daten.kultur, ...(daten.schule && { schule: daten.schule }) };
   buch[name] = { ...rezept, ...punktUndGuete(spiel, rezept), gelungen: false };
   return true;
 }
@@ -126,7 +126,7 @@ export function nachDemSud(spiel, wesen, vorbereitet, zielgebiet) {
   }
   if (nach || wesen.id !== spiel.zustand.spielerinId) return;
   const eingabe = vorbereitet.eingabe;
-  const rezept = { art: "haus", zielgebiet, portionen: eingabe.portionen, zutaten: zutatenNachArt(eingabe.zutaten), verfahren: { ...eingabe.verfahren }, kultur: eingabe.kultur };
+  const rezept = { art: "haus", zielgebiet, portionen: eingabe.portionen, zutaten: zutatenNachArt(eingabe.zutaten), verfahren: { ...eingabe.verfahren }, kultur: eingabe.kultur, ...(eingabe.schule && { schule: eingabe.schule }) };
   const { punkt, guete } = punktUndGuete(spiel, rezept, eingabe.vertraegt);
   const schluessel = `haus:${zielgebiet}`, bisher = buch[schluessel];
   if (guete === 0 || (bisher && bisher.guete >= guete)) return;

@@ -1,11 +1,14 @@
 // Rechnung des Suds (siehe docs/Sude.md, Profil, Zielgebiete und Wirkung): reine Logik ohne Zustand, liest nur die
 // Daten; Vorschau und Befehl (systeme/brauen.js) rechnen hiermit dasselbe. Nur ganze Zahlen, abgerundet.
-// Eingabe: { zutaten: [{ typ, menge }], verfahren: { maische, gewuerz }, kultur: name | null, portionen, vertraegt? }
+// Eingabe: { zutaten: [{ typ, menge }], verfahren: { maische, gewuerz }, kultur: name | null, portionen, vertraegt?, schule? }
 //   typ:       Gegenstand mit zutat: { art: "grundstoff" | "gewuerz", extrakt?, farbe?, bitter?, aromen? }; extrakt,
 //              farbe und bitter gelten für ein Stück auf eine Portion
 //   portionen: das Volumen des Suds; dieselben Zutaten auf weniger Portionen geben einen stärkeren Sud
 //   vertraegt: höchster Alkohol der Kultur nach Modifikatoren (Vorgabe vertraegt der Kultur)
 //   flora:     die wilde Flora der Ebene für die Kultur "spontan" (systeme/flora.js), wie eine Kultur aufgebaut
+//   schule:    eine Brauschule (daten.brauschulen), ihre aromen kommen wie die der Kultur dazu
+// Bedingungen der Zielgebiete: bedingungen: { schule?, kultur?, gaerungsart?, nurZutaten? }, je eine Liste; ein Gebiet
+//   zählt nur, wenn das Umfeld des Suds { schule, kultur, flora, zutaten: [typ] } alle erfüllt (bedingungenVerfehlt)
 // Profil: { <achse>: wert } in der Reihenfolge von regeln.brauen.achsen, je Achse zwischen 0 und ihrem hoechstens
 
 import { holen } from "../kern/register.js";
@@ -79,6 +82,7 @@ export function sudRechnen(daten, eingabe) {
   const regeln = brauregeln(daten);
   const maische = regeln.maische[verfahren.maische], gewuerz = regeln.gewuerz[verfahren.gewuerz];
   const kulturdaten = kulturdatenVon(daten, kultur, eingabe.flora);
+  const schuldaten = eingabe.schule ? daten.brauschulen?.[eingabe.schule] : null;
   const summen = { stammwuerze: 0, bittere: 0, farbe: 0 };
   const aromasummen = Object.fromEntries(aromaachsenVon(daten).map((achse) => [achse, 0]));
   let einheiten = 0;
@@ -103,7 +107,7 @@ export function sudRechnen(daten, eingabe) {
     if (KENNZAHLEN.includes(achse)) profil[achse] = begrenzt(kennzahlen[achse], 0, beschreibung.hoechstens);
     else {
       const mittel = einheiten ? Math.floor(aromasummen[achse] / einheiten) : 0;
-      const zusatz = (kulturdaten?.aromen?.[achse] ?? 0) + (maische.aromen?.[achse] ?? 0) + (ausRestzucker[achse] ?? 0);
+      const zusatz = (kulturdaten?.aromen?.[achse] ?? 0) + (schuldaten?.aromen?.[achse] ?? 0) + (maische.aromen?.[achse] ?? 0) + (ausRestzucker[achse] ?? 0);
       profil[achse] = begrenzt(mittel + zusatz, 0, beschreibung.hoechstens);
     }
   }
@@ -167,13 +171,51 @@ export function gueteImZielgebiet(daten, profil, zielgebiet) {
   return guete;
 }
 
-// Das getroffene Zielgebiet { name, guete } oder null; bei mehreren das engste, bei gleicher Enge das erste der Daten
-export function zielgebietFinden(daten, profil) {
+// Umfeld eines Suds für die Bedingungen der Zielgebiete, aus der Eingabe (siehe Kopf)
+export const umfeldDesSuds = (eingabe) => ({ schule: eingabe.schule ?? null, kultur: eingabe.kultur ?? null, flora: eingabe.flora ?? null, zutaten: [...new Set(eingabe.zutaten.map(({ typ }) => typ))] });
+
+// Gärungsart einer Kultur (Eigenschaft gaerungsart, Werte aus regeln.brauen.gaerungsarten); die Flora gärt spontan
+export function gaerungsartVon(daten, kultur, flora = null) {
+  if (kultur === SPONTAN) return flora?.gaerungsart ?? SPONTAN;
+  return kulturdatenVon(daten, kultur, flora)?.gaerungsart ?? null;
+}
+
+// Was einem Umfeld für die Bedingungen eines Zielgebiets fehlt: [{ art, verlangt, fremde? }] in der Reihenfolge schule,
+// kultur, gaerungsart, nurZutaten; leer, wenn alle erfüllt sind. Die Kultur zählt ohne Merkmale ihrer Form; nurZutaten
+// verlangt, dass jede Zutat einen der Tags trägt, fremde nennt die übrigen Zutatenarten
+export function bedingungenVerfehlt(daten, zielgebiet, umfeld = {}) {
+  const bedingungen = zielgebiet.bedingungen ?? {};
+  const fehlt = [];
+  if (bedingungen.schule && !bedingungen.schule.includes(umfeld.schule ?? null)) fehlt.push({ art: "schule", verlangt: bedingungen.schule });
+  const kultur = umfeld.kultur ? formTeile(umfeld.kultur).kultur : null;
+  if (bedingungen.kultur && !bedingungen.kultur.includes(kultur)) fehlt.push({ art: "kultur", verlangt: bedingungen.kultur });
+  if (bedingungen.gaerungsart && !bedingungen.gaerungsart.includes(gaerungsartVon(daten, umfeld.kultur ?? null, umfeld.flora))) fehlt.push({ art: "gaerungsart", verlangt: bedingungen.gaerungsart });
+  if (bedingungen.nurZutaten) {
+    const fremde = (umfeld.zutaten ?? []).filter((typ) => !(daten.gegenstaende[typ]?.tags ?? []).some((tag) => bedingungen.nurZutaten.includes(tag)));
+    if (fremde.length) fehlt.push({ art: "nurZutaten", verlangt: bedingungen.nurZutaten, fremde });
+  }
+  return fehlt;
+}
+
+// Zielgebiete, in denen ein Profil liegt, deren Bedingungen das Umfeld aber verfehlt: [{ name, fehlt }] in der
+// Reihenfolge der Daten (für den Hinweis nach dem Sud und in der Vorschau)
+export function verfehlteZielgebiete(daten, profil, umfeld = {}) {
+  return Object.entries(daten.zielgebiete ?? {})
+    .filter(([, zielgebiet]) => imZielgebiet(profil, zielgebiet))
+    .map(([name, zielgebiet]) => ({ name, fehlt: bedingungenVerfehlt(daten, zielgebiet, umfeld) }))
+    .filter(({ fehlt }) => fehlt.length);
+}
+
+// Das getroffene Zielgebiet { name, guete } oder null: unter den Gebieten, in denen das Profil liegt und deren Bedingungen
+// das Umfeld erfüllt, eines mit Bedingungen vor einem ohne (das ohne ist der Rückfall), dann das engste, bei gleicher
+// Enge das erste der Daten
+export function zielgebietFinden(daten, profil, umfeld = {}) {
   let bestes = null;
   for (const [name, zielgebiet] of Object.entries(daten.zielgebiete ?? {})) {
-    if (!imZielgebiet(profil, zielgebiet)) continue;
+    if (!imZielgebiet(profil, zielgebiet) || bedingungenVerfehlt(daten, zielgebiet, umfeld).length) continue;
+    const bedingt = Object.keys(zielgebiet.bedingungen ?? {}).length > 0;
     const enge = engeVon(daten, zielgebiet);
-    if (!bestes || enge < bestes.enge) bestes = { name, enge };
+    if (!bestes || (bedingt && !bestes.bedingt) || (bedingt === bestes.bedingt && enge < bestes.enge)) bestes = { name, enge, bedingt };
   }
   return bestes ? { name: bestes.name, guete: gueteImZielgebiet(daten, profil, daten.zielgebiete[bestes.name]) } : null;
 }

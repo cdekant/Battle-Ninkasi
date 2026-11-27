@@ -13,6 +13,7 @@
 import { promilleText } from "./pegelanzeige.js";
 import { beziehungZwischen, urheberVon } from "../systeme/fraktionen.js";
 import { spielerin } from "../kern/zustand.js";
+import { kulturBezug, SPONTAN } from "../systeme/sud.js";
 
 // Arten mit Symbol, in dieser Reihenfolge auch im Filter des Verlaufs; Farbe nie allein (Prinzip 6)
 export const ARTEN = {
@@ -63,6 +64,21 @@ function schadenszahlen(texte, meldung) {
     zahlen.push({ text: texte.text("log.zahl.abzug", { menge: abzug }), klasse: "abzug", titel: teile.join(", ") });
   }
   return zahlen;
+}
+
+// Hinweis zu einem verfehlten Zielgebiet { zielgebiet (Bezug, null wenn verborgen), fehlt: { art, verlangt, fremde? } }
+// (systeme/brauschulen.js), für das Log und die Vorschau des Braufensters: aufgedeckt nennt es das Gebiet und was es
+// verlangt, verborgen nur, woran es liegt; bei den Zutaten die erste, die nicht dazugehört
+export function bedingungHinweisText(spiel, texte, { zielgebiet, fehlt }) {
+  const daten = spiel.daten;
+  const namen = (abbilden) => fehlt.verlangt.map(abbilden).join(" / ");
+  const wert = {
+    schule: () => namen((name) => texte.text(daten.brauschulen[name].text)),
+    kultur: () => namen((name) => (name === SPONTAN ? texte.text("ui.brauen.spontan") : texte.nomenForm(kulturBezug(daten, name), "nom", "ohne"))),
+    gaerungsart: () => namen((name) => texte.text(`gaerungsart.${name}`)),
+    nurZutaten: () => texte.nomenForm({ text: daten.gegenstaende[fehlt.fremde[0]].text }, "nom", "ohne"),
+  }[fehlt.art]();
+  return texte.text(`hinweis.bedingung.${zielgebiet ? "bekannt" : "verborgen"}.${fehlt.art}`, { zielgebiet, wert });
 }
 
 // Zeilen zu einer Meldung (meist eine, manchmal keine); kontext: { spiel, texte, zustandsname(name) }
@@ -129,6 +145,8 @@ export function zeilenAusMeldung(kontext, meldung) {
     case "pegel_steigt":
     case "pegel_sinkt":
       return geschehen(text(`log.${meldung.art}`, { ...meldung, schwelle: promilleText(meldung.schwelle), stufe: text(`rausch.${meldung.stufe}`) }), "pegel");
+    case "bedingung_verfehlt":
+      return geschehen(bedingungHinweisText(spiel, texte, meldung), "hinweis");
     case "abgelehnt": {
       const schluessel = `log.abgelehnt.${meldung.grund}`;
       return hatSchluessel(schluessel) ? geschehen(text(schluessel), "hinweis") : [];

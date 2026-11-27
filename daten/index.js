@@ -40,8 +40,9 @@ export default {
   taktiken,
   glossar,
   bierstile,
-  // Brauen (siehe docs/Sude.md): Kulturen, Zielgebiete und Rezepte bringt der Inhalt mit
+  // Brauen (siehe docs/Sude.md): Kulturen, Zielgebiete, Rezepte und Brauschulen bringt der Inhalt mit
   kulturen: {},
+  brauschulen: {},
   zielgebiete: {},
   rezepte: {},
   // Absud (src/systeme/absud.js): Richtungen mit ihren Polen bringt der Inhalt mit

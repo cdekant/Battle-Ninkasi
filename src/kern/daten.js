@@ -736,7 +736,7 @@ function pruefeMenge(schritt, ort, fehler) {
 const istZahlAbNull = (wert) => istGanzzahl(wert) && wert >= 0;
 
 // Parameter nach Beschreibung (siehe kern/bausteine.js): "text", "ganzzahl", "wahrheitswert", "effekt",
-// "muster", "zustand", "wesen", "schadensart", "fraktion", "gelaende", "oberflaeche", "gas", "skill", "eigenschaft", "faehigkeit", "rezept", mit "?" freiwillig; eine Liste nennt erlaubte Werte (freiwillig); "wuerfel|menge"
+// "muster", "zustand", "wesen", "schadensart", "fraktion", "gelaende", "oberflaeche", "gas", "skill", "eigenschaft", "faehigkeit", "rezept", "brauschule", mit "?" freiwillig; eine Liste nennt erlaubte Werte (freiwillig); "wuerfel|menge"
 function pruefeParameter(daten, beschreibung, werte, ort, fehler) {
   for (const [feld, typ] of Object.entries(beschreibung)) {
     const wert = werte[feld];
@@ -770,6 +770,7 @@ function pruefeParameter(daten, beschreibung, werte, ort, fehler) {
     else if (grundtyp === "eigenschaft" && !daten.eigenschaften?.[wert]) fehler.push(`${ort}.${feld}: Eigenschaft "${wert}" gibt es nicht`);
     else if (grundtyp === "faehigkeit" && !daten.faehigkeiten?.[wert]) fehler.push(`${ort}.${feld}: Fähigkeit "${wert}" gibt es nicht`);
     else if (grundtyp === "rezept" && !daten.rezepte?.[wert]) fehler.push(`${ort}.${feld}: Rezept "${wert}" gibt es nicht`);
+    else if (grundtyp === "brauschule" && !daten.brauschulen?.[wert]) fehler.push(`${ort}.${feld}: Brauschule "${wert}" gibt es nicht`);
   }
 }
 
@@ -1387,6 +1388,7 @@ function pruefeRezept(daten, regeln, sprache, name, rezept, fehler) {
   pruefeText(sprache.texte, rezept.text, ort, fehler);
   if (!daten.zielgebiete?.[rezept.zielgebiet]) fehler.push(`${ort}: Zielgebiet "${rezept.zielgebiet}" gibt es nicht`);
   if (!daten.kulturen?.[rezept.kultur] && rezept.kultur !== "spontan") fehler.push(`${ort}: Kultur "${rezept.kultur}" gibt es nicht`);
+  if (rezept.schule !== undefined && !daten.brauschulen?.[rezept.schule]) fehler.push(`${ort}: Brauschule "${rezept.schule}" gibt es nicht`);
   if (!istGanzzahl(rezept.portionen) || rezept.portionen < 1) fehler.push(`${ort}: portionen muss eine ganze Zahl >= 1 sein`);
   if (!regeln.maische?.[rezept.verfahren?.maische] || !regeln.gewuerz?.[rezept.verfahren?.gewuerz]) fehler.push(`${ort}: verfahren muss eine Maische und eine Gewürzgabe aus regeln.brauen nennen`);
   const zutaten = Array.isArray(rezept.zutaten) ? rezept.zutaten : [];
@@ -1406,6 +1408,24 @@ function pruefeRezept(daten, regeln, sprache, name, rezept, fehler) {
   }
 }
 
+// Bedingungen eines Zielgebiets (systeme/sud.js bedingungenVerfehlt): { schule?, kultur?, gaerungsart?, nurZutaten? },
+// je eine nicht leere Liste von Namen, die es gibt (Kultur auch "spontan"; nurZutaten nennt Tags)
+const BEDINGUNGSARTEN = ["schule", "kultur", "gaerungsart", "nurZutaten"];
+function pruefeBedingungenDesZielgebiets(daten, regeln, bedingungen, ort, fehler) {
+  if (!istObjekt(bedingungen)) return fehler.push(`${ort} muss { ${BEDINGUNGSARTEN.join("?, ")}? } sein`);
+  const gibt = {
+    schule: (name) => Boolean(daten.brauschulen?.[name]),
+    kultur: (name) => name === "spontan" || Boolean(daten.kulturen?.[name]),
+    gaerungsart: (name) => (regeln.gaerungsarten ?? []).includes(name),
+    nurZutaten: () => true,
+  };
+  for (const [art, liste] of Object.entries(bedingungen)) {
+    if (!BEDINGUNGSARTEN.includes(art)) { fehler.push(`${ort}: Bedingung "${art}" gibt es nicht`); continue; }
+    if (!istTextliste(liste) || !liste.length) { fehler.push(`${ort}.${art} muss eine nicht leere Liste von Namen sein`); continue; }
+    for (const name of liste) if (!gibt[art](name)) fehler.push(`${ort}.${art}: "${name}" gibt es nicht`);
+  }
+}
+
 function pruefeBrauen(daten, sprache, fehler) {
   const regeln = daten.regeln?.brauen;
   if (!istObjekt(regeln) || !istObjekt(regeln.achsen)) return fehler.push("regeln.brauen.achsen fehlt");
@@ -1422,6 +1442,7 @@ function pruefeBrauen(daten, sprache, fehler) {
     if (kultur.schnellsud !== undefined && !istZahlAbNull(kultur.schnellsud)) fehler.push(`${ort}: schnellsud muss eine ganze Zahl >= 0 sein`);
     if (name === "spontan") fehler.push(`${ort}: der Name "spontan" steht für die wilde Flora der Ebene`);
     if (kultur.verderber !== undefined && (!daten.wesen?.[kultur.verderber] || daten.wesen[kultur.verderber].abstrakt)) fehler.push(`${ort}: Verderber "${kultur.verderber}" gibt es nicht`);
+    if (kultur.gaerungsart !== undefined && !(regeln.gaerungsarten ?? []).includes(kultur.gaerungsart)) fehler.push(`${ort}: gaerungsart muss eine aus regeln.brauen.gaerungsarten sein`);
     pruefeAromen(kultur.aromen, aromaachsen, ort, fehler, false);
   }
   for (const [name, zielgebiet] of Object.entries(daten.zielgebiete ?? {})) {
@@ -1438,6 +1459,7 @@ function pruefeBrauen(daten, sprache, fehler) {
     }
     if (zielgebiet.bonus !== undefined && !istZahlAbNull(zielgebiet.bonus)) fehler.push(`${ort}: bonus muss eine ganze Zahl >= 0 sein`);
     if (zielgebiet.effekt !== undefined) pruefeEffektVerweis(daten, zielgebiet.effekt, ort, fehler);
+    if (zielgebiet.bedingungen !== undefined) pruefeBedingungenDesZielgebiets(daten, regeln, zielgebiet.bedingungen, `${ort}.bedingungen`, fehler);
   }
   for (const [name, gegenstand] of Object.entries(daten.gegenstaende)) {
     const ort = `gegenstaende.${name}`;
@@ -1467,10 +1489,18 @@ function pruefeBrauen(daten, sprache, fehler) {
       if (grund) fehler.push(`${ort}.${aenderung.art}: ${grund}`);
     }
   }
+  if (!istTextliste(regeln.gaerungsarten) || !regeln.gaerungsarten.includes("spontan")) fehler.push("regeln.brauen.gaerungsarten muss eine Liste von Namen mit \"spontan\" sein");
+  for (const [name, schule] of Object.entries(daten.brauschulen ?? {})) {
+    const ort = `brauschulen.${name}`;
+    pruefeText(sprache.texte, schule.text, ort, fehler);
+    pruefeAromen(schule.aromen, aromaachsen, ort, fehler, false);
+    if (schule.modifikatoren !== undefined) pruefeModifikatoren(daten, schule.modifikatoren, `${ort}.modifikatoren`, fehler);
+  }
   if (regeln.rest !== undefined && regeln.rest !== null && !daten.gegenstaende[regeln.rest]) fehler.push(`regeln.brauen.rest: Gegenstand "${regeln.rest}" gibt es nicht`);
   pruefeTrockenbier(daten, regeln.trockenbier, sprache, fehler);
   for (const [name, wesen] of Object.entries(daten.wesen)) {
     if (wesen.kultur !== undefined && !daten.kulturen?.[wesen.kultur]) fehler.push(`wesen.${name}: Kultur "${wesen.kultur}" gibt es nicht`);
+    if (wesen.brauschulen !== undefined && (!istTextliste(wesen.brauschulen) || wesen.brauschulen.some((schule) => !daten.brauschulen?.[schule]))) fehler.push(`wesen.${name}: brauschulen muss eine Liste von Brauschulen sein`);
     if (wesen.kulturen === undefined) continue;
     if (!istTextliste(wesen.kulturen)) fehler.push(`wesen.${name}: kulturen muss eine Liste von Kulturen sein`);
     else for (const kultur of wesen.kulturen) if (!daten.kulturen?.[kultur]) fehler.push(`wesen.${name}.kulturen: Kultur "${kultur}" gibt es nicht`);
