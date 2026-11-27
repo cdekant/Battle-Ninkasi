@@ -46,12 +46,36 @@ Ein Sud hat ein Profil wie ein Aromaprofil der Verkostung, als Spinnennetz darge
 
 + Kennzahlen: Stärke (Stammwürze), Alkohol, Bittere, Farbe; berechnet nach vereinfachten Formeln der Brauwirklichkeit aus Schüttung je Volumen, Maischtemperatur, Gewürzgabe und Kultur
 + Jede Kultur verträgt nur so viel Alkohol; was sie darüber hinaus vergären könnte, bleibt als Zucker im Sud und macht ihn süß; so entstehen konzentrierte, süße Starkbiere, und Skills heben die Grenze der Kulturen später darüber hinaus
-+ Aromen: etwa Malz, Röst, Frucht, Kräuter, Säure, Rauch, Süße, Holz; jede Zutat trägt feste Anteile bei; welche Achsen es gibt, legen die Daten fest
++ Aromen: Malz, Röst, Frucht, Kräuter, Säure, Süße; jede Zutat trägt feste Anteile bei; welche Achsen es gibt, legen die Daten fest
++ Die Achsen sind für alle Getränke dieselben; ein Stil, eine Schule oder eine Kultur unterscheidet sich durch Modifikationen, nicht durch eigene Achsen
++ Eine neue Achse kommt erst, wenn etwas grundlegend Neues auftaucht, das sich in keine bestehende einordnen lässt; die Aromenräder der Getränke (siehe Achsen und Aromenräder) zeigen, dass die zehn Achsen die gewollten Familien tragen
 + Die Unschärfe der Vorschau ist der Spielraum des Wurfs; Rezeptur verkleinert sie, ein Rezept noch mehr
 + Unbekannte Zutaten zeigen eine Vermutung, bis Ninkasi mit ihnen braut (siehe Absud, unbekannte Kräuter)
 + Die Werte werden für die Wirkung auf wenige Stufen gerundet; so ergeben gleiche Rezepte meist gleiche Sude
 
-Umsetzung: teilweise, siehe [Sude.md](Sude.md), Profil, und [Bedienung.md](Bedienung.md), Fenster (Spinnennetz); offen: Rauch und Holz, unbekannte Zutaten im Bier (im Absud umgesetzt, siehe [Sude.md](Sude.md), Absud), Rezeptur verkleinert die Unschärfe (ein Rezept tut es schon), Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 23
+Umsetzung: teilweise, siehe [Sude.md](Sude.md), Profil, und [Bedienung.md](Bedienung.md), Fenster (Spinnennetz); offen: unbekannte Zutaten im Bier (im Absud umgesetzt, siehe [Sude.md](Sude.md), Absud), Rezeptur verkleinert die Unschärfe (ein Rezept tut es schon), Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 23
+
+## Achsen und Aromenräder
+
+Die Familien der Aromenräder (Bier nach Meilgaard, Cider nach Long Ashton, Wein nach Noble, Whisky, dazu Studien zu Sake, Kombucha, Kefir, Pulque, Kvas, Essig, Tee und Honig) und wo sie auf den Achsen liegen:
+
+| Familie | Achse |
+|---|---|
+| fruchtig, Ester | Frucht |
+| blumig, harzig, grün, grasig, hopfig, würzig, nussig, holzig, erdig, mineralisch | Kräuter (Hopfen dazu Bittere) |
+| Getreide, malzig, Würze, Reis und Koji, brotig | Malz |
+| Karamell, geröstet, verbrannt, rauchig, torfig | Röst (Karamell als Röst mit Süße) |
+| phenolisch | Röst (Rauch) oder Kräuter (Nelke) |
+| sauer (Essig-, Milch-, Apfelsäure) | Säure |
+| süß, bitter, alkoholisch und wärmend | Süße, Bittere, Alkohol |
+| oxidiert, schal, muffig, schweflig, ranzig, Diacetyl | keine Achse: Güte, Reifen und Verderben |
+
++ Mundgefühl (Körper, Kohlensäure, Adstringenz) ist keine Achse, es folgt aus Restzucker, Malz und Verfahren und kann als abgeleitete Angabe erscheinen
++ Umami (Sake, Essig) geht vorerst in Malz auf; es ist der erste Kandidat für eine neue Achse, wenn die Getränke aus Koji kommen
++ Essig- und Milchsäure liegen beide auf Säure; den Unterschied (Kombucha gegen Kefir) macht die Kultur, nicht die Achse
++ Salzig (Gose) kommt über einen Zusatz mit eigener Wirkung
+
+Umsetzung: siehe [Sude.md](Sude.md), Profil (die zehn Achsen); Quellen unter Recherche
 
 ## Zielgebiete
 
@@ -63,14 +87,17 @@ Umsetzung: teilweise, siehe [Sude.md](Sude.md), Profil, und [Bedienung.md](Bedie
 + Freie Sude bleiben etwas hinter gefundenen Rezepten zurück, die einen Kniff mitbringen (eine besondere Zutat, ein Verfahren)
 + Nebel: zu Beginn sind die Zielgebiete verborgen, ein Sud deckt eines auf, wenn er es trifft oder ein Rezept es zeigt; über Läufe hinweg bleibt nur, wo ein aufgedecktes Zielgebiet liegt und wie es heißt, als Umriss im Spinnennetz (Wissen, nicht Stärke, siehe [Grundlagen.md](Grundlagen.md), Spiel); den Weg dorthin findet Ninkasi in jedem Lauf mit dessen Zutaten neu
 + Die erste Familie sind die antiken Biere: ein Grundstoff (Malz, Bierbrot, Emmer, Datteln) mit spontaner Gärung oder einer Kultur, die Stellschraube ist vor allem die Säure; süß und malzig heilt schwach LP, sauer füllt schwach MP, dazwischen etwas von beidem; Gewürze geben hier keine Bierwirkung, sondern führen in den Absud
++ Zielgebiete verschiedener Familien dürfen dasselbe Gebiet im Spinnennetz belegen (ein antiker Stil und ein Bier nach dem Reinheitsgebot bis auf Details); welches der Sud trifft, entscheidet die Schule, die Ninkasi am Kessel wählt, und die Bedingungen der Zielgebiete (Kultur, Gärungsart, Schule, Zutaten); ein Gebiet ohne Bedingung ist der Rückfall
++ Bedingungen sind Wissen wie die Zielgebiete: zu Beginn verborgen, aufgedeckt durch einen Treffer oder ein Rezept, danach im Braufenster und im Rezeptbuch zu sehen und über Läufe hinweg Vorwissen in jeder Spielart; ein knapp verfehlter Treffer sagt, woran es lag (etwa an der Hefe), damit das Wissen im Spiel entsteht und nicht im Wiki
++ Die Familien in der Folge der Epochen: antike Biere, mittelalterliche mit Grut, Reinheitsgebot, Craft, jenseits des Biers; daneben Essig (oft aus einem Fehlschlag, Grundstoff der Säure-Alchemie) und spontane Fermente (Kombucha, Kefir, Kvas), Sake und Pulque; sie alle sind Inhalt auf denselben Achsen
 + Die Namen der antiken Zielgebiete kommen von den sumerischen Biersorten: dunkles Bier, süßes dunkles Bier, rötliches Bier, gefiltertes Bier, starkes Bier (nach Powell 1994 bei `sallaberger2012bierbrauen`); ihre Profile sind Erfindung des Spiels
 
-Umsetzung: teilweise, siehe [Sude.md](Sude.md), Zielgebiete und Nebel und Rezepte; offen: moderne Stile, eigene Zielgebiete der Rezepte, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 23
+Umsetzung: teilweise, siehe [Sude.md](Sude.md), Zielgebiete und Nebel und Rezepte; offen: Schule am Kessel, Bedingungen der Zielgebiete, eigene Zielgebiete der Rezepte, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 23; die weiteren Familien und modernen Stile in Punkt 14
 
 ## Wirkung
 
 + Bier füllt vor allem die Vorräte (LP, MP, PP), mit wenigen Schutzwirkungen seiner Aromen; Zustände, also Stärkungen und Schwächungen, kommen aus dem Absud (siehe Absud)
-+ Die Achsen tragen Bedeutung, damit Wirkungen vorhersehbar bleiben: Stärke und Malz heilen LP, Frucht füllt MP, Kräuter stärken Psi und Rausch, Säure füllt MP, reinigt und schützt vor Gift und Krankheit, Röst härtet ab, Rauch schützt vor Feuer, Süße heilt über die Zeit; die Zuordnung ist ein erster Entwurf
++ Die Achsen tragen Bedeutung, damit Wirkungen vorhersehbar bleiben: Stärke und Malz heilen LP, Frucht füllt MP, Kräuter stärken Psi und Rausch, Säure füllt MP, reinigt und schützt vor Gift und Krankheit, Röst härtet ab und schützt mit seinen rauchigen Noten vor Feuer, Süße heilt über die Zeit; die Zuordnung ist ein erster Entwurf
 + Säure ist zweischneidig: als gewollte Richtung füllt sie MP bei wenig Alkohol und ist so das Steuer der Magierin (siehe Brauen und Pegel), als Fehler eines schwachen Wurfs führt sie zu Schal und Essig (siehe Gelingen und Verderben); ein Gift der Säure ätzt als Wurf oder Bestreichen Rüstung und Panzer
 + Budget statt Summe: die Stärke des Suds ist das Budget seiner Wirkung, es verteilt sich anteilig auf die Achsen; ein Sud aus wenigen Zutaten wirkt gebündelt und stark, ein vielschichtiger breit und je Achse schwächer
 + Die Wirkung des Zielgebiets gibt es nur, wenn das ganze Profil getroffen ist; das lohnt die Vielschichtigkeit
@@ -78,7 +105,7 @@ Umsetzung: teilweise, siehe [Sude.md](Sude.md), Zielgebiete und Nebel und Rezept
 + Weitere Wirkungen kommen von Zusätzen (Kräuter und andere Zutaten mit eigenem Effekt), Kulturen, gefundenen Rezepten und Fähigkeiten, die einem Sud Wirkungen geben oder Zielgebiete verstärken; Skills verstärken das Ganze (siehe [Skills.md](Skills.md), Brauen)
 + Spezialbiere wie das Phönixbier sind Sude mit einem besonderen Zusatz
 
-Umsetzung: teilweise, siehe [Sude.md](Sude.md), Wirkung (Süße über die Zeit); offen: Röst, Rauch, Schutz durch Säure, Zusätze, Kulturen und Fähigkeiten als Quellen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 23
+Umsetzung: teilweise, siehe [Sude.md](Sude.md), Wirkung (Süße über die Zeit); offen: Schule, Zusätze, Kulturen und Fähigkeiten als Quellen in Punkt 23, die Zustände für Röst und Säure als Inhalt in Punkt 14, siehe [Systemausbau.md](Systemausbau.md), Punkt 23
 
 ## Zutaten
 
@@ -218,6 +245,8 @@ Umsetzung: teilweise, siehe [Gegenstaende.md](Gegenstaende.md), Inventar, und [S
 
 ## Brauschulen
 
+Eine Schule wählt Ninkasi am Kessel unter denen, die sie gelernt hat; sie bringt Modifikationen auf Profil und Wirkung (ein höherer Tier oft eine bessere oder andere Wirkung auf denselben Achsen) und entscheidet, welches Zielgebiet ein Sud trifft, wo sich Gebiete überlagern (siehe Zielgebiete).
+
 Die Schulen in [Skills.md](Skills.md), Brauen, Brauschulen sind Sumerische Tradition, Spontane Gärung, Reinheitsgebot und Hopfenstopfen. Weitere Kandidaten, je mit Grundstoff, Kultur und einem Kniff; eine Schule lohnt nur, wo ein eigener Kniff entsteht, was die Sets der Rohstoffe und Kulturen nicht schon leisten:
 
 + Antike: Steinbier (Holzkessel mit heißen Steinen, Röst und Karamell ohne Darre), ägyptisch (Brot und Datteln), Weinbau, Essig und Arznei (Posca, Oxymel, Absude)
@@ -225,7 +254,7 @@ Die Schulen in [Skills.md](Skills.md), Brauen, Brauschulen sind Sumerische Tradi
 + Neuzeit: Brennerei (Brennblase, Brand, Kräuterbitter), Lagerbier (Kälte, verdirbt langsamer), Reinzucht (Kulturen veredeln), Fassreifung (Holz als Aroma)
 + Außerhalb Europas: Koji (Sake, Makgeolli), Andenraum (Chicha), Steppe (Kumys), äthiopisches Hochland (Tej), Hirsebier
 
-Umsetzung: offen, Auswahl in [Skills.md](Skills.md), Brauen, Umsetzung in [Systemausbau.md](Systemausbau.md), Punkt 20
+Umsetzung: offen, Auswahl in [Skills.md](Skills.md), Brauen, Umsetzung in [Systemausbau.md](Systemausbau.md), Punkt 20 (Skills) und Punkt 23 (Wahl am Kessel)
 
 ## Brauen und Pegel
 
@@ -244,7 +273,7 @@ Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkte 20 und 23
 + Ob Ninkasi eine Kultur von selbst neben dem Wesen gewinnt oder über einen Befehl "Probe nehmen" mit Zeitkosten, was spannender ist; im Spiel zu prüfen
 + Flüssigkeiten und Lachen in einer eigenen Sitzung (siehe [Systemausbau.md](Systemausbau.md), Punkt 10)
 + Weitere Familien von Zielgebieten nach den antiken: ägyptisch, mittelalterlich, und ihre Zuordnung zu den Epochen
-+ Die Zuordnung der Achsen zu Wirkungen und die Achsen selbst, mit dem Inhalt
++ Die Zuordnung der Achsen zu Wirkungen, mit dem Inhalt
 + Kumys braucht noch eine Quelle
 
 ## Recherche
@@ -258,4 +287,5 @@ Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkte 20 und 23
 + Gruit: [Wikipedia](https://en.wikipedia.org/wiki/Gruit), [Honest Food](https://honest-food.net/gruit-herbal-beer) (die Mischung ist umstritten, berauschende Wirkungen nur anekdotisch), [Zythophile](https://zythophile.co.uk/2014/02/28/was-it-ever-gruit-britain-the-herb-ale-tradition) (viel mittelalterliches Ale ohne Kräuter)
 + Absud, Unbekanntes und Bestreichen: [Skyrim Alchemy](https://en.uesp.net/wiki/Skyrim:Alchemy) (Essen und Brauen zeigen die Wirkungen einer Zutat), [Witcher-Substanzen](https://breezewiki.discard.no/witcher/wiki/Substances) (Formeln verlangen Substanzen statt Zutaten), [Zelda Elixir](https://zelda.fandom.com/wiki/Elixir) (Tiere geben die Wirkung, Monsterteile die Dauer), [KCD Autobrew](https://kingdomcomedeliverance.wiki.gg/wiki/Autobrew) (Einmal Gelungenes braut sich von selbst, das Fehlen in KCD2 gilt als Pflichtarbeit), [Skyrim Poison](https://en.uesp.net/wiki/Skyrim:Poison) und [BG3 Coatings](https://bg3.wiki/wiki/Coatings) (Gift nach Treffern bzw. nach Runden), [DCSS zum Identifizieren](https://crawl.develz.org/tavern/viewtopic.php?p=343587), [Subnautica Scanner](https://wikily.gg/subnautica/items/scanner/) (Wissen aus der Nähe, im Spiel statt im Wiki)
 + Essig: [Oxymel](https://en.wikipedia.org/wiki/Oxymel) (Arznei schon im hippokratischen Korpus), [Posca](https://en.wikipedia.org/wiki/Posca) (Getränk der Soldaten)
++ Aromenräder: Bier nach Meilgaard ([Abschrift](https://eblong.com/zarf/flavorwheel.html), [Brauwelt](https://brauwelt.com/en/topics/raw-materials/622338-the-beer-aroma-wheel)), Cider nach Long Ashton ([cider.org.uk](https://cider.org.uk/flavour.htm), [Virginia Tech](https://news.vt.edu/articles/2023/03/cals-research-cider-lexicon.html)), Wein nach Noble ([Wine Aroma Wheel](https://www.winearomawheel.com/ann-noble-aroma-wheel.html)), Whisky ([SWRI](https://swri.co.uk/timeline/1979-2), [Whisky Magazine](https://www.whiskymag.com/articles/tasting-wheel/)), Sake ([NRIB 2006](https://www.nrib.go.jp/English/researches/pdf/2006_1.pdf), [NRIB-Begriffe](https://www.nrib.go.jp/English/sake_info/sake-essentials/sensory-evaluation-terms/)), Kombucha ([KBI](https://kombuchabrewers.org/find-your-kombuchas-sensory-profile-with-the-new-flavor-flower/), [Virginia Tech](https://vtechworks.lib.vt.edu/items/dd4cc27b-2217-4208-88bd-89e94a233c70)), Kefir ([Review](https://pmc.ncbi.nlm.nih.gov/articles/PMC7071183/)), Pulque ([QDA](https://idcyta.uanl.mx/index.php/i/article/download/49/44)), Kvas ([Agris](https://agris.fao.org/search/zh/records/64738d2a68b4c299a3f875d2)), Essig ([Getreideessig](https://www.sciencegate.app/document/10.4081/aab.2017.6370)), Honig ([UC Davis](https://honey.ucdavis.edu/news/honey-flavor-and-aroma-wheel-complete)), Tee ([Path of Cha](https://pathofcha.com/pages/tea-flavor-wheel)); gute Familien liegen alle auf den zehn Achsen, Fehlaromen bei Güte und Verderben, Lücken sind Mundgefühl, Umami und Salzig
 + Weitere Gebräue: [Pulque (PMC)](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4928461/), [Mead](https://en.wikipedia.org/wiki/Mead) (Tej), [Fermented Beverages other than Wine and Beer](https://encyclopedia.com/food/encyclopedias-almanacs-transcripts-and-maps/fermented-beverages-other-wine-and-beer) (Sahti, Kwass), [Wine Folly](https://winefolly.com/lifestyle/7-fermented-drinks-from-around-the-world/) und [Tasting Table](https://www.tastingtable.com/1410588/fermented-drinks-need-know/) (Überblick, populär)
