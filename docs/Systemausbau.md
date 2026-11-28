@@ -104,6 +104,7 @@ Status: offen, ohne festen Platz in der Reihenfolge
 + Skillfenster umschaltbar für Anfänger, etwa alle Skills oder nur die gerade lernbaren (siehe [Charakter.md](Charakter.md), Skills)
 + Treppe per Maus (Reise zur Treppe und hinüber)
 + Fallenlassen einer Teilmenge (Abfrage der Anzahl)
++ Suche mit / in langen Listen (siehe [Oberflaeche.md](Oberflaeche.md), Fenster), damit das Filtern der Getränke nach Wirkung im Inventar (siehe [Brauen.md](Brauen.md), Inventar)
 + Gefahreneinschätzung beim Untersuchen
 + Blocken in der angezeigten Chance; Vorschau von Wirkungen innerhalb eines Effekts (siehe [Ausblick.md](Ausblick.md), Vorschau durch Simulation)
 + Mindestpegel als Kante an der Schnellleiste; Restzeit des Verderbens im Gepäck ("frisch", "bald sauer")
@@ -212,12 +213,11 @@ Status: offen, ohne festen Platz; nach dem Umbaurisiko eingeordnet
 
 ## 23. Brausystem
 
-Status: in Arbeit; der Kern steht in [Sude.md](Sude.md) (Profil je Portion mit Restzucker, Zielgebiete, Befehl am Kessel, Wirkung sofort und über die Zeit, Kulturproben zum Aufheben, Nebel und Rezeptbuch, Reifen und Verderben, Verderber, spontane Gärung, Absud, Trockenbier, Brauschulen und Bedingungen der Zielgebiete, Modifikatoren auf die Wirkung von Brauerin, Kultur, Zutaten und Trinkerin, feste Wirkungen der Kräuter als Zusätze, eigene Zielgebiete der Rezepte, Rezepte des Absuds mit Kniff und Hausrezept, freie Sude als Einzelstücke), das Braufenster mit Spinnennetz und das Rezeptbuch in [Bedienung.md](Bedienung.md), Fenster, Spieldesign in [Brauen.md](Brauen.md)
+Status: in Arbeit; der Kern steht in [Sude.md](Sude.md) (Profil je Portion mit Restzucker, Zielgebiete, Befehl am Kessel, Wirkung sofort und über die Zeit, Kulturproben zum Aufheben, Nebel und Rezeptbuch, Reifen und Verderben, Verderber, spontane Gärung, Absud, Trockenbier, Brauschulen und Bedingungen der Zielgebiete, Modifikatoren auf die Wirkung von Brauerin, Kultur, Zutaten und Trinkerin, feste Wirkungen der Kräuter als Zusätze, eigene Zielgebiete der Rezepte, Rezepte des Absuds mit Kniff und Hausrezept, freie Sude als Einzelstücke), das Braufenster mit Spinnennetz, das Rezeptbuch und die Reiter für Getränke und Kulturen im Inventar in [Bedienung.md](Bedienung.md), Fenster, Spieldesign in [Brauen.md](Brauen.md)
 
 Schnitt der Versionen: begrenzt auf die Grundsysteme, auf denen der Inhalt aufbaut, die Stile und Rezepte selbst sind Inhalt (Punkt 14)
 
 + Wirkung: Potenzen und Exponenten der Brauwirklichkeit als Kurven, wenn die linearen Formeln nicht tragen
-+ Reiter für Getränke und Kulturen im Inventar
 + Der Zufallsbot braut selten (er steht kaum mit Zutaten und Flaschen an einem Kessel) und rührt darum auch kein Trockenbier an; ein Bot, der Zutaten sammelt und zum Kessel geht, mit der eiligen Strategie (Punkt 10)
 + Mit den Skills (Punkt 20): die EP beim ersten Gelingen eines gefundenen Rezepts gebunden statt frei, mit den Tags der Rezepte und den Brauskills; Hygiene als Einfluss auf die Chance des Verderbens, Skills auf `brauen.haltbarkeit`; die Tiers des Schnellsuds
 + Mit der Machtkurve (Punkt 10): die Zahlen der Stufen, des Reifens, des schwachen Wurfs, des Verderbers und der Schwellen der Zusätze nachregeln

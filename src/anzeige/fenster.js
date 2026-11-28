@@ -14,22 +14,23 @@
 // den sie stehen, oder data-ziel (zielAttribut) für Ziele ohne eigene Taste, die die klick-Funktion der Fensterart
 // auswertet (eingabe/fenster.js fensterKlick); src/main.js gibt beides weiter. Das × trägt Esc.
 //   hilfewerte: Platzhalter für den Text der Hilfe zu diesem Fenster (hilfe.thema.<art>), z.B. { punkte }
-//   umgebung: { spiel, daten, texte, belegung, leisten?, darunter } (darunter: Inhalt des Fensters darunter oder null,
-//             leisten: Stand der Schnellleiste, eingabe/schnellleiste.js)
+//   umgebung: { spiel, daten, texte, belegung, leisten?, symbole?, darunter } (darunter: Inhalt des Fensters darunter oder null,
+//             leisten: Stand der Schnellleiste, eingabe/schnellleiste.js, symbole: Bilder der Gegenstände, anzeige/symbole.js)
 // Einträge, die man auf die Schnellleiste ziehen kann, tragen data-ziehen mit dem Schlüssel des Platzes.
 // Inhalte von Inventar, Fähigkeiten und Hilfe stehen hier, Charakter und Erstellung in anzeige/charakterfenster.js.
 
 import { gesteuerteEntitaet, entitaetMitId } from "../kern/zustand.js";
-import { istAngelegt, haltbarkeitProzent, wechselzeit, verlangsamungDes } from "../systeme/ausruestung.js";
+import { istAngelegt, haltbarkeitProzent, wechselzeit, verlangsamungDes, belegungDerPlaetze } from "../systeme/ausruestung.js";
 import { zeitkosten } from "../kern/spiel.js";
 import { anzahlVon, ladungenVon, lastVon, tragkraftVon, lastZuschlag } from "../systeme/inventar.js";
 import { stueckeJePortionIm, wirkungDerTrinkerin } from "../systeme/brauen.js";
-import { wirkungBerechnen } from "../systeme/sud.js";
+import { wirkungBerechnen, kulturBezug, kulturdatenVon } from "../systeme/sud.js";
 import { faehigkeitFuer, faehigkeitenVon, herkunftDer, verbrauchVon, zeitBisBereit } from "../systeme/faehigkeiten.js";
-import { BUCHSTABEN, gewaehlterGegenstand } from "../eingabe/inventar.js";
+import { BUCHSTABEN, REITER, gewaehlterGegenstand, gegenstaendeImReiter, kulturenImReiter } from "../eingabe/inventar.js";
 import { hilfeGruppen } from "../eingabe/hilfe.js";
 import { stellenVon } from "../eingabe/schnellleiste.js";
 import { spinnennetzSvg, achsenBeschriftungen } from "./spinnennetz.js";
+import { symbolHtml } from "./symbole.js";
 
 const inhalte = new Map();
 
@@ -117,16 +118,24 @@ function kesselZeilen(spiel, text, kessel) {
   return `<li>${text("ui.kessel_fasst", { portionen: kessel.portionen, stuecke: stueckeJePortionIm(spiel.daten, kessel) })}</li>${verderben}${streuung}<li class="leise">${text("ui.kessel_abstellen")}</li>`;
 }
 
-fensterinhaltAnmelden("inventar", ({ spiel, texte, leisten }, zustand) => {
+fensterinhaltAnmelden("inventar", (umgebung, zustand) => {
+  const { spiel, texte, leisten } = umgebung;
   const { text, nomenForm } = texte;
   const gesteuerte = gesteuerteEntitaet(spiel.zustand);
-  const gegenstaende = gesteuerte.inventar.map((id) => entitaetMitId(spiel.zustand, id)).filter(Boolean);
+  const reiter = zustand.reiter ?? "alles";
+  const reiterleiste = `<div class="reiterleiste">${REITER.filter((name) => !zustand.absicht || name !== "kulturen")
+    .map((name) => `<span class="reiter${name === reiter ? " gewaehlt" : ""}"${zielAttribut({ reiter: name })}>${text(`ui.inventar_reiter.${name}`)}</span>`).join("")}</div>`;
+  const titel = zustand.absicht ? text(`ui.inventar_titel.${zustand.absicht}`) : text("ui.inventar");
+  const kopf = `${reiterleiste}<div class="leise">${lastText(spiel, texte, gesteuerte)}</div>`;
+  if (reiter === "kulturen") return { titel, kopf, ...kulturenInhalt(spiel, texte, zustand) };
+  const gegenstaende = gegenstaendeImReiter(spiel, zustand);
   const zeilen = gegenstaende.map((gegenstand, stelle) => {
     const angelegt = istAngelegt(gesteuerte, gegenstand.id) ? ` <span class="leise">(${text("ui.angelegt")})</span>` : "";
     const gewaehlt = zustand.gewaehlt === gegenstand.id ? ' class="gewaehlt"' : "";
     const ladungen = gegenstand.ladungen ? ` (${ladungenVon(gegenstand)}/${gegenstand.ladungen.hoechstens})` : "";
-    return `<li${gewaehlt}${zielAttribut({ stelle })}${ziehbar(`gegenstand:${gegenstand.typ}`)}>${buchstabeHtml(stelle)}${nomenForm(gegenstand, "nom", "zahl")}${ladungen}${verschleissText(texte, gegenstand)}${angelegt}</li>`;
+    return `<li${gewaehlt}${zielAttribut({ stelle })}${ziehbar(`gegenstand:${gegenstand.typ}`)}>${buchstabeHtml(stelle)}${symbolHtml(spiel.daten, umgebung.symbole, gegenstand)} ${nomenForm(gegenstand, "nom", "zahl")}${ladungen}${verschleissText(texte, gegenstand)}${angelegt}</li>`;
   });
+  const liste = `<ul>${zeilen.length ? zeilen.join("") : `<li class="leise">${text("ui.leer")}</li>`}</ul>`;
   const gewaehlt = gewaehlterGegenstand(zustand, spiel);
   const details = gewaehlt
     ? `<h2>${nomenForm({ ...gewaehlt, anzahl: 1 }, "nom", "ohne")}</h2>${gewaehlt.sud ? sudNetzHtml(spiel, text, gewaehlt.sud) : ""}<ul>
@@ -152,14 +161,55 @@ fensterinhaltAnmelden("inventar", ({ spiel, texte, leisten }, zustand) => {
     knoepfe.push({ taste: { code: "KeyW", zeichen: "w" }, text: text("ui.knopf.werfen") }, { taste: { code: "KeyF", zeichen: "f" }, text: text("ui.knopf.fallenlassen") });
     knoepfe.push({ taste: { code: "Delete" }, text: text("ui.knopf.herunter") });
   }
-  return {
-    knoepfe,
-    titel: zustand.absicht ? text(`ui.inventar_titel.${zustand.absicht}`) : text("ui.inventar"),
-    kopf: `<div class="leise">${lastText(spiel, texte, gesteuerte)}</div>`,
-    liste: `<ul>${zeilen.length ? zeilen.join("") : `<li class="leise">${text("ui.leer")}</li>`}</ul>`,
-    details,
-  };
+  if (reiter === "getraenke") knoepfe.push({ taste: { code: "KeyS", zeichen: "S", umschalt: true }, text: text("ui.sortierung", { wie: text(`ui.sortierung.${zustand.sortierung ?? "gepaeck"}`) }) });
+  const schema = reiter === "alles" ? ausruestungsschemaHtml(umgebung, gesteuerte, zustand) : "";
+  return { knoepfe, titel, kopf, liste: `${schema}${liste}`, details };
 });
+
+// Reihen des Schemas der Ausrüstung (docs/Oberflaeche.md, Fenster): Hände, Rüstung, Schmuck; Plätze, die hier fehlen,
+// kommen in eine letzte Reihe, so erscheint ein neuer Platz der Daten ohne Änderung hier
+const SCHEMA_REIHEN = [["hand"], ["kopf", "brust", "beine"], ["hals", "finger"]];
+
+// Schema der Ausrüstung: je Stelle das Bild des angelegten Stücks (ein Klick wählt es) oder grau der Name des Platzes
+export function ausruestungsschemaHtml(umgebung, wesen, zustand = {}) {
+  const { spiel, texte } = umgebung;
+  const belegung = belegungDerPlaetze(spiel, wesen);
+  const plaetze = Object.keys(belegung);
+  if (!plaetze.length) return "";
+  const bekannt = SCHEMA_REIHEN.flat();
+  const reihen = [...SCHEMA_REIHEN, plaetze.filter((platz) => !bekannt.includes(platz))]
+    .map((reihe) => reihe.filter((platz) => belegung[platz]))
+    .filter((reihe) => reihe.length);
+  const stelleHtml = (platz, gegenstand) => {
+    if (!gegenstand) return `<span class="platz leer">${texte.text(`platz.${platz}`)}</span>`;
+    const name = texte.nomenForm({ ...gegenstand, anzahl: 1 }, "nom", "ohne");
+    const gewaehlt = zustand.gewaehlt === gegenstand.id ? " gewaehlt" : "";
+    return `<span class="platz${gewaehlt}"${zielAttribut({ gegenstandId: gegenstand.id })}>${symbolHtml(spiel.daten, umgebung.symbole, gegenstand, name)}</span>`;
+  };
+  const zeilen = reihen.map((reihe) => `<div class="schemareihe">${reihe.flatMap((platz) => belegung[platz].map((gegenstand) => stelleHtml(platz, gegenstand))).join("")}</div>`);
+  return `<div class="ausruestungsschema">${zeilen.join("")}</div>`;
+}
+
+// Reiter Kulturen: links die Kulturen der gesteuerten Entität, rechts die gewählte mit ihren Werten (docs/Sude.md, Profil)
+function kulturenInhalt(spiel, texte, zustand) {
+  const { text, nomenForm } = texte;
+  const kulturen = kulturenImReiter(spiel);
+  const zeilen = kulturen.map((kultur, stelle) => `<li${zustand.kultur === kultur ? ' class="gewaehlt"' : ""}${zielAttribut({ stelle })}>${buchstabeHtml(stelle)}${nomenForm(kulturBezug(spiel.daten, kultur), "nom", "ohne")}</li>`);
+  const liste = zeilen.length ? `<ul>${zeilen.join("")}</ul>` : `<p class="leise">${text("ui.kulturen_keine")}</p>`;
+  if (!kulturen.includes(zustand.kultur)) return { liste };
+  const kultur = kulturdatenVon(spiel.daten, zustand.kultur);
+  const aromen = Object.entries(kultur.aromen ?? {}).map(([achse, wert]) => `${text(`achse.${achse}`)} +${wert}`);
+  const zeilenDerKultur = [
+    text("ui.kultur.vergaerung", { prozent: kultur.vergaerung }),
+    text("ui.kultur.vertraegt", { alkohol: (kultur.vertraegt / 10).toFixed(1).replace(".", ",") }),
+    ...(aromen.length ? [`${text("ui.kultur.aromen")}: ${aromen.join(", ")}`] : []),
+    ...(kultur.verderben ? [text("ui.kessel_verderben", { punkte: `${kultur.verderben > 0 ? "+" : ""}${kultur.verderben}` })] : []),
+    ...(kultur.gaerungsart ? [`${text("ui.brauen.bedingung.gaerungsart")}: ${text(`gaerungsart.${kultur.gaerungsart}`)}`] : []),
+    ...(kultur.schnellsud ? [text("ui.kultur.schnellsud", { stufen: kultur.schnellsud })] : []),
+    ...(kultur.modifikatoren ?? []).filter(({ ziel }) => ziel.startsWith("brauen.wirkung.")).map(({ ziel, betrag }) => text("ui.kultur.staerkt", { wirkung: wirkungsnameText(spiel, text, ziel.slice("brauen.wirkung.".length)), prozent: betrag })),
+  ];
+  return { liste, details: `<h2>${nomenForm(kulturBezug(spiel.daten, zustand.kultur), "nom", "ohne")}</h2><ul>${zeilenDerKultur.map((zeile) => `<li>${zeile}</li>`).join("")}</ul>` };
+}
 
 // Profil eines gebrauten Getränks als Spinnennetz, mit dem Umriss seines Zielgebiets (systeme/sud.js, docs/Sude.md)
 function sudNetzHtml(spiel, text, sud) {

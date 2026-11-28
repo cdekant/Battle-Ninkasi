@@ -1,6 +1,6 @@
 # Battle Ninkasi - Oberfläche
 
-Stand: 2026-11-26, teilweise umgesetzt (siehe die Zeilen "Umsetzung")
+Stand: 2026-11-28, teilweise umgesetzt (siehe die Zeilen "Umsetzung")
 
 Mitprüfen bei Änderungen: [Anzeige.md](Anzeige.md), [Bedienung.md](Bedienung.md), [Animationen.md](Animationen.md), [Titelbildschirm.md](Titelbildschirm.md)
 
@@ -145,6 +145,7 @@ Umsetzung: siehe [Anzeige.md](Anzeige.md), Oberfläche
 + In Sicht: Wesen nach Abstand mit Wachzustand und Zuständen, "wirkt etwas" bei laufender Aktion; darüber Gefährten (Beschworene, Verbündete) mit LP; Zustände, die Ninkasi einem Wesen zugefügt hat, mit Restdauer auf eine Zeiteinheit genau
 + Tempo anderer Wesen ohne Zahlen, in Worten in ihrer Beschreibung beim Untersuchen ("unglaublich flink, aber zerbrechlich"); kleine Kennzeichen in Sicht als Idee in [Ausblick.md](Ausblick.md), Kennzeichen in Sicht
 + Seitenleiste und Karte heben sich beim Darüberfahren und beim Untersuchen gegenseitig hervor (Brogue)
++ Ausrüstung als schmale Zeile bei Ninkasi: die Bilder der angelegten Stücke, die Hände zuerst, ohne leere Plätze, der Name beim Darüberfahren; das volle Schema steht im Inventar
 + Gepäck und Fähigkeitenliste stehen nicht mehr in der Seitenleiste, sondern in Fenstern; die Schnellleiste zeigt das Wichtigste davon
 
 Umsetzung: teilweise, siehe [Anzeige.md](Anzeige.md), Oberfläche; offen: Ausdauer, Helligkeit des eigenen Feldes
@@ -183,7 +184,7 @@ Umsetzung: siehe [Anzeige.md](Anzeige.md), Log
 + Grammatik: Titel mit allen Reitern, links eine Liste mit Buchstaben, rechts die Einzelheiten des Gewählten, unten Knöpfe und Angaben zum Fenster, aber keine Erklärung der Tasten; Suche mit / in langen Listen (Qud)
 + Bewegung in Listen überall gleich: Pfeile hoch und runter bewegen die Markierung, die Leertaste wirkt auf sie, links und rechts wechseln die Reiter, wo die Pfeile nichts anderes tun; j/k/h/l nur in Listen ohne Buchstaben; ein Buchstabe wählt direkt; Enter bestätigt, was das Fenster als Ganzes tut (im Braufenster brauen); Esc schließt; das Spielmenü ist kurz genug für Pfeile allein und trägt keine Buchstaben
 + Erklärungen stehen nicht im Fenster selbst, sondern in der Hilfe zum Fenster: `?` in einem Fenster zeigt nur den Text zu diesem Fenster, `?` im Spiel die allgemeine Hilfe mit allen Tasten (Texte zuerst für Charaktererstellung und Charakter); die ganze Belegung steht nie dauerhaft auf dem Schirm, sichtbar ist, was gerade gilt: die Tasten auf den Knöpfen eines Fensters und auf Plätzen und Knöpfen der Bedienzeile; weil Listen überall gleich gehen, braucht kein Fenster eine Zeile, die seine Tasten erklärt
-+ Inventar und Ausrüstung
++ Inventar und Ausrüstung: Reiter Alles, Getränke und Kulturen; über der Liste von Alles das Schema der Ausrüstung in drei Reihen, Hände (Waffen und Schilde, keine Handschuhe), Rüstung (Kopf, Brust, Beine) und Schmuck (Hals, zwei Finger), jeder Platz mit dem Bild des angelegten Stücks oder grau mit seinem Namen, ein Klick wählt das Stück; Getränke lassen sich nach Gepäck, Wirkung und Stärke sortieren, Kulturen stehen dort nur zum Lesen; das Bild ist das Tile, ohne Tile das Zeichen der Karte, so braucht das Schema keine eigene Grafik
 + Fähigkeiten (mit Belegung der Schnellleiste)
 + Charakter und Skills
 + Logverlauf

@@ -1,0 +1,131 @@
+// Inventarfenster mit Reitern (src/eingabe/inventar.js, src/anzeige/fenster.js): Reiter Alles, Getränke und Kulturen,
+// Sortierung der Getränke, Kulturen zum Lesen, Schema der Ausrüstung mit Klick, Belegung der Plätze
+// (src/systeme/ausruestung.js belegungDerPlaetze) und die Zeile der Ausrüstung in der Seitenleiste.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import "../src/kern/spiel.js"; // meldet Bausteine, Systeme und Verhaltensmodule an
+import { rohdaten, texteDe } from "../src/inhalt.js";
+import grammatikDe from "../sprache/de/grammatik.js";
+import belegung from "../src/eingabe/belegung.js";
+import { datenLaden, neuesSpiel } from "../src/kern/spiel.js";
+import { spielerin, ausDatenErzeugen } from "../src/kern/zustand.js";
+import { insInventar } from "../src/systeme/inventar.js";
+import { anlegenOhneZeit, belegungDerPlaetze } from "../src/systeme/ausruestung.js";
+import { fensterOeffnen } from "../src/eingabe/fenster.js";
+import { inventarTaste, inventarKlick, gegenstaendeImReiter } from "../src/eingabe/inventar.js";
+import { fensterHtml } from "../src/anzeige/fenster.js";
+import { Oberflaeche } from "../src/anzeige/oberflaeche.js";
+import { symbolHtml } from "../src/anzeige/symbole.js";
+import { erstelleTexte } from "../src/anzeige/texte.js";
+import { erstelleGrammatik } from "../src/anzeige/grammatik.js";
+
+const texte = erstelleTexte(texteDe, erstelleGrammatik(grammatikDe));
+const daten = datenLaden(rohdaten, { texte: texteDe, nomenPruefen: erstelleGrammatik(grammatikDe).pruefen });
+
+// Ninkasi mit dem Dolch der Grundausstattung in der Hand, dazu Gepäck aus dem Spielinhalt
+function aufstellen() {
+  const spiel = neuesSpiel(daten, 7);
+  const ninkasi = spielerin(spiel.zustand);
+  const tragen = (typ, zusatz = {}) => insInventar(spiel, ninkasi, Object.assign(ausDatenErzeugen(spiel, "gegenstaende", typ, null), zusatz));
+  return { spiel, ninkasi, tragen };
+}
+
+test("Belegung der Plätze: Stellen in der Reihenfolge des Anlegens, ein Zweihänder auf beiden, leere sind null", () => {
+  const { spiel, ninkasi, tragen } = aufstellen();
+  const dolch = gegenstaendeImReiter(spiel, {}).find((gegenstand) => gegenstand.typ === "dolch");
+  const ring = tragen("kupferring");
+  assert.equal(anlegenOhneZeit(spiel, ninkasi, ring), null);
+  let belegung = belegungDerPlaetze(spiel, ninkasi);
+  assert.deepEqual(Object.keys(belegung), ["hand", "kopf", "brust", "beine", "hals", "finger"]);
+  assert.deepEqual(belegung.hand.map((gegenstand) => gegenstand?.id ?? null), [dolch.id, null]);
+  assert.deepEqual(belegung.finger.map((gegenstand) => gegenstand?.id ?? null), [ring.id, null]);
+  ninkasi.ausgeruestet = ninkasi.ausgeruestet.filter((id) => id !== dolch.id);
+  const zweihaender = tragen("pruefzweihaender");
+  assert.equal(anlegenOhneZeit(spiel, ninkasi, zweihaender), null);
+  belegung = belegungDerPlaetze(spiel, ninkasi);
+  assert.deepEqual(belegung.hand.map((gegenstand) => gegenstand.id), [zweihaender.id, zweihaender.id], "der Zweihänder belegt beide Hände");
+});
+
+test("Reiter: links und rechts wechseln rundum, Getränke zeigt nur Trinkbares und Trockenbier, Buchstaben zählen im Reiter", () => {
+  const { spiel, tragen } = aufstellen();
+  const elixier = tragen("dolch", { trinkbar: { effekt: "absud_trinken" }, absud: { richtung: "lp", pol: "elixier", staerke: 1 } });
+  const trocken = tragen("dolch", { trockenbier: { wuerze: {} } });
+  const rechts = inventarTaste({ gewaehlt: null }, "ArrowRight", spiel).fenster;
+  assert.deepEqual(rechts, { gewaehlt: null, reiter: "getraenke" });
+  assert.deepEqual(gegenstaendeImReiter(spiel, rechts).map(({ id }) => id), [elixier.id, trocken.id]);
+  assert.deepEqual(inventarTaste(rechts, "KeyA", spiel, "a").fenster, { gewaehlt: elixier.id, reiter: "getraenke" }, "a ist das erste Getränk");
+  assert.equal(inventarTaste(rechts, "ArrowRight", spiel).fenster.reiter, "kulturen");
+  assert.equal(inventarTaste({ gewaehlt: null }, "ArrowLeft", spiel).fenster.reiter, "kulturen", "rundum");
+  const mitAbsicht = inventarTaste({ gewaehlt: null, absicht: "werfen", reiter: "getraenke" }, "ArrowRight", spiel).fenster;
+  assert.equal(mitAbsicht.reiter, "alles", "mit Absicht ohne Kulturen");
+  assert.deepEqual(inventarKlick({ gewaehlt: elixier.id }, { reiter: "getraenke" }, spiel).fenster, { gewaehlt: null, reiter: "getraenke" }, "ein Klick auf den Reiter");
+});
+
+test("Sortierung der Getränke: Umschalt+S wechselt, nach Wirkung gruppiert, nach Stärke absteigend, ohne Wirkung zuletzt", () => {
+  const { spiel, tragen } = aufstellen();
+  const ohne = tragen("dolch", { trinkbar: { effekt: "absud_trinken" } });
+  const lpSchwach = tragen("dolch", { trinkbar: { effekt: "absud_trinken" }, absud: { richtung: "lp", pol: "elixier", staerke: 1 } });
+  const giftStark = tragen("dolch", { trinkbar: { effekt: "absud_trinken" }, absud: { richtung: "gift", pol: "elixier", staerke: 3 } });
+  const lpStark = tragen("dolch", { trinkbar: { effekt: "absud_trinken" }, absud: { richtung: "lp", pol: "elixier", staerke: 4 } });
+  const reihe = (fenster) => gegenstaendeImReiter(spiel, fenster).map(({ id }) => id);
+  let fenster = { gewaehlt: null, reiter: "getraenke" };
+  assert.deepEqual(reihe(fenster), [ohne.id, lpSchwach.id, giftStark.id, lpStark.id], "wie im Gepäck");
+  fenster = inventarTaste(fenster, "KeyS", spiel, "S").fenster;
+  assert.equal(fenster.sortierung, "wirkung");
+  assert.deepEqual(reihe(fenster), [giftStark.id, lpStark.id, lpSchwach.id, ohne.id], "Gruppen nach Name, in der Gruppe die stärkste zuerst");
+  fenster = inventarTaste(fenster, "KeyS", spiel, "S").fenster;
+  assert.deepEqual(reihe(fenster), [lpStark.id, giftStark.id, lpSchwach.id, ohne.id]);
+  assert.equal(fenster.sortierung, "staerke");
+  assert.equal(inventarTaste(fenster, "KeyS", spiel, "S").fenster.sortierung, "gepaeck", "rundum");
+  assert.equal(inventarTaste({ gewaehlt: null }, "KeyS", spiel, "S").fenster.sortierung, undefined, "nur im Reiter Getränke");
+  const html = fensterHtml({ spiel, daten, texte, belegung }, fensterOeffnen([], "inventar", fenster));
+  assert.match(html, /Sortiert: nach Stärke/, "der Knopf nennt die Sortierung");
+});
+
+test("Kulturen: nur zum Lesen, Buchstaben und Pfeile wählen, Esc nimmt die Wahl zurück, die Einzelheiten nennen die Werte", () => {
+  const { spiel, ninkasi } = aufstellen();
+  const umgebung = { spiel, daten, texte, belegung };
+  const zeigen = (zustand) => fensterHtml(umgebung, fensterOeffnen([], "inventar", zustand));
+  assert.match(zeigen({ gewaehlt: null, reiter: "kulturen" }), /Noch keine Kultur/);
+  ninkasi.kulturen = ["wilde_hefe", "milchsaeure"];
+  let fenster = inventarTaste({ gewaehlt: null, reiter: "kulturen" }, "KeyB", spiel, "b").fenster;
+  assert.equal(fenster.kultur, "milchsaeure");
+  assert.equal(inventarTaste(fenster, "ArrowDown", spiel).fenster.kultur, "wilde_hefe", "rundum");
+  assert.equal(inventarTaste(fenster, "KeyT", spiel, "t").befehl, undefined, "keine Handlungen");
+  const html = zeigen(fenster);
+  assert.match(html, /vergärt 20 % der Stammwürze/);
+  assert.match(html, /verträgt bis 2,0 % Alkohol/);
+  assert.match(html, /Säure \+50/);
+  fenster = inventarTaste(fenster, "Escape", spiel).fenster;
+  assert.deepEqual(fenster, { gewaehlt: null, reiter: "kulturen" });
+  assert.equal(inventarTaste(fenster, "Escape", spiel).fenster, null);
+  assert.equal(inventarKlick({ gewaehlt: null, reiter: "kulturen" }, { stelle: 0 }, spiel).fenster.kultur, "wilde_hefe");
+});
+
+test("Schema der Ausrüstung: im Reiter Alles, Hände, Rüstung und Schmuck, leere Plätze mit Namen, ein Klick wählt das Stück", () => {
+  const { spiel, ninkasi } = aufstellen();
+  const dolch = gegenstaendeImReiter(spiel, {}).find((gegenstand) => gegenstand.typ === "dolch");
+  const umgebung = { spiel, daten, texte, belegung };
+  const html = fensterHtml(umgebung, fensterOeffnen([], "inventar", { gewaehlt: null }));
+  const reihen = html.match(/<div class="schemareihe">.*?<\/div>/gs);
+  assert.equal(reihen.length, 3);
+  assert.match(reihen[0], new RegExp(`data-ziel="\\{&quot;gegenstandId&quot;:${dolch.id}\\}".*Hand`, "s"), "der Dolch in der ersten Hand, die zweite leer");
+  assert.match(reihen[1], /Kopf.*Brust.*Beine/s);
+  assert.match(reihen[2], /Hals.*Ring.*Ring/s);
+  assert.doesNotMatch(fensterHtml(umgebung, fensterOeffnen([], "inventar", { gewaehlt: null, reiter: "getraenke" })), /schemareihe/, "nur im Reiter Alles");
+  assert.deepEqual(inventarKlick({ gewaehlt: null }, { gegenstandId: dolch.id }, spiel).fenster, { gewaehlt: dolch.id });
+  assert.deepEqual(inventarKlick({ gewaehlt: dolch.id }, { gegenstandId: dolch.id }, spiel).befehl, { art: "ablegen", gegenstandId: dolch.id }, "noch ein Klick wirkt wie Enter");
+  assert.equal(ninkasi.ausgeruestet.includes(dolch.id), true);
+});
+
+test("Seitenleiste: die angelegten Stücke als Zeile von Bildern, ohne Tiles als Zeichen; ohne Ausrüstung keine Zeile", () => {
+  const { spiel, ninkasi } = aufstellen();
+  const seitenleiste = new Oberflaeche({ innerHTML: "" }, texte, "test");
+  seitenleiste.anzeigen(spiel, { hervorgehobenId: null });
+  assert.match(seitenleiste.element.innerHTML, /class="ausruestungszeile"><span class="symbol"[^>]*title="Dolch"/);
+  ninkasi.ausgeruestet = [];
+  seitenleiste.anzeigen(spiel, { hervorgehobenId: null });
+  assert.doesNotMatch(seitenleiste.element.innerHTML, /ausruestungszeile/);
+  const bilder = { url: (name) => (name === "dolch" ? "data:bild" : null) };
+  assert.match(symbolHtml(daten, bilder, { typ: "dolch" }, "Dolch"), /<img class="symbol" src="data:bild" alt="" title="Dolch">/, "mit Tile das Bild");
+});

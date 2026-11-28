@@ -1,5 +1,5 @@
 // Seitenleiste (docs/Oberflaeche.md, Seitenleiste): Kopf mit Ort und Zeit, Ninkasi (LP, MP, PP, Pegel als logarithmische
-// Leiste mit Schwellen, freie EP, Heimlichkeit, laufende Aktion, Zustände, Last), Zielen und Untersuchen, Gefährten
+// Leiste mit Schwellen, freie EP, Heimlichkeit, Ausrüstung als Zeile von Bildern, laufende Aktion, Zustände, Last), Zielen und Untersuchen, Gefährten
 // mit LP, Wesen in Sicht nach Abstand. Liest den Zustand nur. Inventar, Fähigkeiten, Charakter, Verlauf, Spielmenü und
 // Hilfe sind Fenster über der Karte (anzeige/fenster.js), die Fähigkeiten stehen in der Schnellleiste
 // (anzeige/bedienzeile.js); Startwert und Version zeigt das Spielmenü. Im Zielmodus (eingabe/zielmodus.js)
@@ -19,6 +19,8 @@ import { promilleText, leistenanteil, TEILSTRICHE } from "./pegelanzeige.js";
 import { faehigkeitVon } from "../systeme/faehigkeiten.js";
 import { fernwaffeVon, munitionsvorrat } from "../systeme/fernkampf.js";
 import { lastText } from "./fenster.js";
+import { symbolHtml } from "./symbole.js";
+import { belegungDerPlaetze } from "../systeme/ausruestung.js";
 import { feldBeschreiben, zustaendeVon, laufendeAktionVon, werteAufschluesseln, wesenBeschreiben, kostenVon } from "../systeme/untersuchen.js";
 import { heimlichkeitsweite } from "../systeme/wahrnehmung.js";
 import { lichtWirkt, lichtstufeAuf } from "../systeme/licht.js";
@@ -59,10 +61,12 @@ function pegelLeiste(beschriftung, pegel, schwellen, optimumLp, stufe) {
 }
 
 export class Oberflaeche {
-  constructor(element, texte, version) {
+  // symbole: Bilder der Gegenstände (anzeige/symbole.js symbolquelle) oder null, dann ihre Zeichen
+  constructor(element, texte, version, symbole = null) {
     this.element = element;
     this.texte = texte;
     this.version = version;
+    this.symbole = symbole;
   }
 
   // Chance aus systeme/vorschau.js als Text
@@ -231,7 +235,18 @@ export class Oberflaeche {
     const zustaendeHtml = zustaende.length
       ? `<h2>${text("ui.zustaende")}</h2><ul class="zustaende">${zustaende.map((eintrag) => `<li>${this.zustandText(spiel, eintrag)}</li>`).join("")}</ul>`
       : "";
-    return `${this.kostenHtml(spiel, gesteuerte)}${heimlichkeit}${this.fernwaffeHtml(spiel, gesteuerte)}${aktionHtml}${zustaendeHtml}`;
+    return `${this.kostenHtml(spiel, gesteuerte)}${heimlichkeit}${this.ausruestungHtml(spiel, gesteuerte)}${this.fernwaffeHtml(spiel, gesteuerte)}${aktionHtml}${zustaendeHtml}`;
+  }
+
+  // Angelegte Stücke als Zeile von Bildern, die Hände zuerst, ohne leere Plätze, der Name beim Darüberfahren; das volle
+  // Schema steht im Inventarfenster (anzeige/fenster.js ausruestungsschemaHtml); leer, wenn nichts angelegt ist
+  ausruestungHtml(spiel, gesteuerte) {
+    const belegung = belegungDerPlaetze(spiel, gesteuerte);
+    const reihenfolge = ["hand", ...Object.keys(belegung).filter((platz) => platz !== "hand")];
+    const stuecke = [...new Set(reihenfolge.flatMap((platz) => belegung[platz] ?? []).filter(Boolean))];
+    if (!stuecke.length) return "";
+    const { nomenForm } = this.texte;
+    return `<div class="ausruestungszeile">${stuecke.map((gegenstand) => symbolHtml(spiel.daten, this.symbole, gegenstand, nomenForm({ ...gegenstand, anzahl: 1 }, "nom", "ohne"))).join("")}</div>`;
   }
 
   // Vorrat der angelegten Fernwaffe: Magazin (geladen von fasst) und passende Munition im Gepäck; leer ohne Fernwaffe

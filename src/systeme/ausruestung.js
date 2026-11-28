@@ -90,6 +90,17 @@ function aufDemPlatz(spiel, wesen, platz) {
   return ausgeruestete(spiel, wesen).filter((gegenstand) => gegenstand.ausruestung.platz === platz);
 }
 
+// Belegung der Plätze für die Anzeige: { <platz>: [gegenstand | null] } mit so vielen Stellen, wie das Wesen hat, in
+// der Reihenfolge des Anlegens; ein Stück mit belegt 2 (Zweihänder) steht auf beiden Stellen
+export function belegungDerPlaetze(spiel, wesen) {
+  const belegung = {};
+  for (const [platz, stellen] of Object.entries(plaetzeVon(wesen))) {
+    const reihe = aufDemPlatz(spiel, wesen, platz).flatMap((gegenstand) => Array(belegtVon(gegenstand)).fill(gegenstand)).slice(0, stellen);
+    belegung[platz] = [...reihe, ...Array(stellen - reihe.length).fill(null)];
+  }
+  return belegung;
+}
+
 // Was abgelegt werden muss, damit der Gegenstand passt (älteste zuerst), oder null, wenn er nie passt
 export function zuTauschen(spiel, wesen, gegenstand) {
   const { platz } = gegenstand.ausruestung;

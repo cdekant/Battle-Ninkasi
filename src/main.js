@@ -25,6 +25,7 @@ import { erstelleTexte } from "./anzeige/texte.js";
 import { erstelleGrammatik } from "./anzeige/grammatik.js";
 import { Renderer } from "./anzeige/renderer.js";
 import { tilebilderErstellen } from "./anzeige/tilebilder.js";
+import { symbolquelle } from "./anzeige/symbole.js";
 import { neueKamera, folgen } from "./anzeige/kamera.js";
 import { Oberflaeche } from "./anzeige/oberflaeche.js";
 import { Log } from "./anzeige/log.js";
@@ -210,7 +211,8 @@ const spielElement = document.getElementById("spiel");
 
 const kartenCanvas = document.getElementById("karte-canvas");
 const renderer = new Renderer(kartenCanvas, daten.zeichen, tilebilder);
-const oberflaeche = new Oberflaeche(document.getElementById("seiteninhalt"), texte, VERSION);
+const symbole = symbolquelle(tilebilder);
+const oberflaeche = new Oberflaeche(document.getElementById("seiteninhalt"), texte, VERSION, symbole);
 const seitenkopfElement = document.getElementById("seitenkopf");
 const minikartenCanvas = document.getElementById("minikarte");
 
@@ -366,7 +368,7 @@ function spielZeichnen() {
 
 // Was Fenster zum Zeichnen und für ihre Tasten bekommen (anzeige/fenster.js, eingabe/fenster.js)
 function fensterumgebung() {
-  return { spiel, daten, texte, belegung, belegungsVorgabe, abweichungen: belegungsabweichungen, leisten, logzeilen: log.zeilen, einstellungen, vorgaben, version: VERSION, plaetze, titelbild, spruch, literatur, korpustexte, tileset };
+  return { spiel, daten, texte, belegung, belegungsVorgabe, abweichungen: belegungsabweichungen, leisten, logzeilen: log.zeilen, einstellungen, vorgaben, version: VERSION, plaetze, titelbild, spruch, literatur, korpustexte, tileset, symbole };
 }
 
 // ID des sichtbaren Wesens auf einem Feld oder null

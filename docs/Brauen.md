@@ -244,7 +244,7 @@ Umsetzung: offen
 + Gestapelt wird nur Gleiches: die Portionen eines Suds, Sude mit gleichem Rezept, gleichen gerundeten Stufen, gleicher Güte und gleicher Stufe des Verderbens; freie Sude ohne Rezept sind Einzelstücke, bis sie Hausrezept werden
 + Ein Fass hält viele Portionen eines Suds als Ladungen
 
-Umsetzung: teilweise, siehe [Gegenstaende.md](Gegenstaende.md), Inventar, und [Sude.md](Sude.md), Befehl (gleiche Sude stapeln nach gerundetem Profil, Rezept und Stufe des Verderbens, freie Sude nur mit ihren eigenen Portionen); offen: Reiter für Getränke und Kulturen
+Umsetzung: teilweise, siehe [Gegenstaende.md](Gegenstaende.md), Inventar, und [Sude.md](Sude.md), Befehl (gleiche Sude stapeln nach gerundetem Profil, Rezept und Stufe des Verderbens, freie Sude nur mit ihren eigenen Portionen), Reiter für Getränke und Kulturen in [Bedienung.md](Bedienung.md), Fenster (sortierbar nach Wirkung und Stärke); offen: Filtern nach Wirkung (mit der Suche in langen Listen, [Systemausbau.md](Systemausbau.md), Punkt 12)
 
 ## Brauschulen
 
