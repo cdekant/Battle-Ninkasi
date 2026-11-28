@@ -82,7 +82,7 @@ Status: in Arbeit; jeweils zuerst in [Grundlagen.md](Grundlagen.md), [Charakter.
 
 Status: offen
 
-+ Anleitungen zum Anlegen von Inhalten, je Art eine (Gegner, Gegenstand, Effekt, Skill, Fähigkeit, Ritual, Quest, Raumstruktur): Datenformat, Einordnung in die Machtkurve, Tile nach der Fibel, Texte in beiden Sprachen, Tests; Form: Claude-Code-Skills unter `.claude/skills/`; Beispiel Gegner: Tiefe und Rolle geben das Budget, daraus Werte, Angriffe, Fähigkeiten und EP, dann Thema, Verhalten, Tile, Texte; braucht die Machtkurve (Punkt 10)
++ Anleitungen zum Anlegen von Inhalten, je Art eine (Gegner, Gegenstand, Effekt, Skill, Fähigkeit, Ritual, Quest, Raumstruktur, Rezept für Bier und Absud mit Ausprobieren in der Testkammer): Datenformat, Einordnung in die Machtkurve, Tile nach der Fibel, Texte in beiden Sprachen, Tests; Form: Claude-Code-Skills unter `.claude/skills/`; Beispiel Gegner: Tiefe und Rolle geben das Budget, daraus Werte, Angriffe, Fähigkeiten und EP, dann Thema, Verhalten, Tile, Texte; braucht die Machtkurve (Punkt 10)
 + Tiles für das Grundgerüst vor dem ersten echten Inhalt: Tür offen und zu, Treppe hinauf und hinab, Feuer, der Braukessel, die Getränke aus dem Brauen und der Essig; danach `TILES_AUSSTEHEND` in `werkzeuge/luecken.js` leeren (siehe [Tileset.md](Tileset.md), Ablauf)
 + Testkammer: ein Feld zum Erzeugen über den Zielmodus wählen, Wesen und Gegenstände entfernen (siehe [Architektur.md](Architektur.md), Spielarten)
 + Arena: eigene Aufstellungen im Browser (siehe [Titelbildschirm.md](Titelbildschirm.md), Ideen für später), bessere Taktiken (Abstand halten, Engpass suchen), Statistiken über erzeugte Dungeons (siehe [Entwicklung.md](Entwicklung.md), Tests und Balancing)
@@ -212,12 +212,11 @@ Status: offen, ohne festen Platz; nach dem Umbaurisiko eingeordnet
 
 ## 23. Brausystem
 
-Status: in Arbeit; der Kern steht in [Sude.md](Sude.md) (Profil je Portion mit Restzucker, Zielgebiete, Befehl am Kessel, Wirkung sofort und über die Zeit, Kulturproben zum Aufheben, Nebel und Rezeptbuch, Reifen und Verderben, Verderber, spontane Gärung, Absud, Trockenbier, Brauschulen und Bedingungen der Zielgebiete, Modifikatoren auf die Wirkung von Brauerin, Kultur, Zutaten und Trinkerin, feste Wirkungen der Kräuter als Zusätze, eigene Zielgebiete der Rezepte), das Braufenster mit Spinnennetz und das Rezeptbuch in [Bedienung.md](Bedienung.md), Fenster, Spieldesign in [Brauen.md](Brauen.md)
+Status: in Arbeit; der Kern steht in [Sude.md](Sude.md) (Profil je Portion mit Restzucker, Zielgebiete, Befehl am Kessel, Wirkung sofort und über die Zeit, Kulturproben zum Aufheben, Nebel und Rezeptbuch, Reifen und Verderben, Verderber, spontane Gärung, Absud, Trockenbier, Brauschulen und Bedingungen der Zielgebiete, Modifikatoren auf die Wirkung von Brauerin, Kultur, Zutaten und Trinkerin, feste Wirkungen der Kräuter als Zusätze, eigene Zielgebiete der Rezepte, Rezepte des Absuds mit Kniff und Hausrezept), das Braufenster mit Spinnennetz und das Rezeptbuch in [Bedienung.md](Bedienung.md), Fenster, Spieldesign in [Brauen.md](Brauen.md)
 
 Schnitt der Versionen: begrenzt auf die Grundsysteme, auf denen der Inhalt aufbaut, die Stile und Rezepte selbst sind Inhalt (Punkt 14)
 
 + Wirkung: Potenzen und Exponenten der Brauwirklichkeit als Kurven, wenn die linearen Formeln nicht tragen
-+ Absud: das Schema der Rezepte des Absuds (mit der Richtung statt des Zielgebiets), Grundlage für Posca, Oxymel und den Säureschutz
 + Reiter für Getränke und Kulturen im Inventar
 + Stapeln nach Stufe des Verderbens; freie Sude als Einzelstücke, bis sie Hausrezept werden (heute nach gerundetem Profil, Zielgebiet, Güte und gefundenem Rezept)
 + Der Zufallsbot braut selten (er steht kaum mit Zutaten und Flaschen an einem Kessel) und rührt darum auch kein Trockenbier an; ein Bot, der Zutaten sammelt und zum Kessel geht, mit der eiligen Strategie (Punkt 10)

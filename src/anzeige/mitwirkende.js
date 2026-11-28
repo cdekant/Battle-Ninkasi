@@ -89,7 +89,6 @@ fensterinhaltAnmelden("mitwirkende", ({ texte, daten, tileset, korpustexte, lite
   return {
     titel: text("mitwirkende.titel"),
     liste: abschnitte.map(({ abschnitt, zeilen }) => `<h2>${text(`mitwirkende.abschnitt.${abschnitt}`)}</h2><ul class="mitwirkende">${zeilen.map(zeileHtml).join("")}</ul>`).join(""),
-    fuss: text("mitwirkende.fuss"),
     breit: true,
   };
 });

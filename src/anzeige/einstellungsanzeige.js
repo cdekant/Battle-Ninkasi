@@ -46,7 +46,7 @@ function einstellungenListe(umgebung, zustand) {
   const details = id ? `<h2>${text(`einstellung.${id}`)}</h2><p>${text(`einstellung.${id}.erklaerung`)}</p>
     ${EINSTELLUNGEN[id].art === "knopf" ? "" : `<p class="leise">${text("einstellung.vorgabe")}: ${escapeHtml(wertText(texte, id, einstellungLesen(vorgaben, id)))}</p>`}` : "";
   const knoepfe = id && EINSTELLUNGEN[id].art !== "knopf" ? [{ taste: { code: "Delete" }, text: text("ui.knopf.vorgabe") }] : [];
-  return { liste: `<ul class="einstellungen">${zeilen.join("")}</ul>`, details, fuss: text("einstellung.fuss"), knoepfe };
+  return { liste: `<ul class="einstellungen">${zeilen.join("")}</ul>`, details, knoepfe };
 }
 
 function tastenListe(umgebung, zustand) {
@@ -65,7 +65,8 @@ function tastenListe(umgebung, zustand) {
     const geaendert = JSON.stringify(tasten) !== JSON.stringify(aenderbareTasten(belegungsVorgabe, aktion)) ? ` <span class="leise">${text("einstellung.tasten.geaendert")}</span>` : "";
     return `<li${gewaehlt ? ' class="gewaehlt"' : ""}${zielAttribut({ zeile: stelle })}><span class="aktion">${text(AKTIONEN[aktion].text)}${geaendert}</span> ${zellen.join(" ")}</li>`;
   }).join("");
-  let zeile = text("einstellung.tasten.fuss");
+  // die Fußzeile nennt nur, was gerade geschieht (Aufnahme, gesperrte Taste, Konflikt)
+  let zeile = "";
   if (zustand.aufnahme) zeile = text("einstellung.tasten.aufnahme");
   if (zustand.hinweis === "gesperrt") zeile = text("einstellung.tasten.gesperrt");
   if (zustand.konflikt) zeile = text("einstellung.tasten.konflikt", { andere: text(AKTIONEN[zustand.konflikt.verdraengt].text), taste: tastenname(texte, zustand.konflikt.neueTaste.code ? { code: zustand.konflikt.neueTaste.code } : zustand.konflikt.neueTaste) });
@@ -95,6 +96,5 @@ fensterinhaltAnmelden("befehlszeile", (umgebung, zustand) => {
     titel: text("aktion.befehlszeile"),
     kopf: `<div class="eingabezeile">:${escapeHtml(zustand.eingabe)}<span class="schreibmarke">▏</span></div>`,
     liste: `<ul>${zeilen.join("") || `<li class="leise">${text("befehlszeile.nichts")}</li>`}</ul>`,
-    fuss: text("befehlszeile.fuss"),
   };
 });

@@ -164,14 +164,14 @@ test("Hausrezept: ein freier Treffer kommt ins Buch, ein besserer ersetzt ihn, e
   assert.equal(sudVorbereiten(spiel, ninkasi, { zutaten: [{ gegenstandId: tragen(spiel, ninkasi, "malz", 4).id, menge: 4 }], kultur: "hefe", verfahren: WARM, portionen: 2 }).rezept, "haus:helles", "nach Hausrezept");
 });
 
-test("Braufenster: Tab zeigt die Rezepte, ein Buchstabe verteilt die Zutaten für passende Portionen", () => {
+test("Braufenster: Pfeil rechts zeigt die Rezepte, ein Buchstabe verteilt die Zutaten für passende Portionen", () => {
   const { spiel, ninkasi } = spielBauen();
   const malz = tragen(spiel, ninkasi, "malz", 5);
   tragen(spiel, ninkasi, "flasche", 3);
   lernen(spiel, ninkasi, "lerne_helles");
   let { zustand } = braufensterOeffnen(spiel);
   assert.equal(zustand.portionen, 3);
-  zustand = brauTaste({ ...zustand, kultur: null, maische: "kuehl" }, { code: "Tab" }, spiel).zustand;
+  zustand = brauTaste({ ...zustand, kultur: null, maische: "kuehl" }, { code: "ArrowRight" }, spiel).zustand;
   assert.equal(zustand.liste, "rezepte");
   assert.deepEqual(rezepteImBuch(spiel).map(([schluessel]) => schluessel), ["helles_rezept"]);
   zustand = brauTaste(zustand, { code: "KeyA", zeichen: "a" }, spiel).zustand;

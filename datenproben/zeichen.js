@@ -49,6 +49,7 @@ export default {
     kveikring: { zeichen: "o", farbe: "#d8b070" },
     hefeschleim: { zeichen: ",", farbe: "#e0c890" },
     tontafel_dunkles_bier: { zeichen: "?", farbe: "#c9a27a" },
+    tontafel_saeureschutz: { zeichen: "?", farbe: "#c9a27a" },
     tontafel_sumerische_tradition: { zeichen: "?", farbe: "#c9a27a" },
     tontafel_reinheitsgebot: { zeichen: "?", farbe: "#c9a27a" },
     leeres_fass: { zeichen: "&", farbe: "#6b5a44" },

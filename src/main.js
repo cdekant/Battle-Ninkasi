@@ -31,6 +31,7 @@ import { Log } from "./anzeige/log.js";
 import { angekuendigteFelder } from "./anzeige/ankuendigungen.js";
 import { uebersetzen, aktionsergebnis, angriffInRichtung } from "./eingabe/eingabe.js";
 import { feldAnPixel, klickDeuten } from "./eingabe/maus.js";
+import { anstossDeuten } from "./eingabe/anstossen.js";
 import { reiseBeginnen, naechsterReiseschritt } from "./eingabe/reise.js";
 import { rastenBeginnen, naechsterRastschritt } from "./eingabe/rasten.js";
 import { erkundenBeginnen, naechsterErkundungsschritt } from "./eingabe/erkunden.js";
@@ -560,7 +561,13 @@ function ablaufTakt() {
   // ein geführter Zug (Filmriss im Gehen) beendet den Ablauf still, die Führung übernimmt
   if (gefuehrterZugSteht(spiel)) return ablaufBeenden(null);
   const schritt = laufenderAblauf.naechsterSchritt(spiel, laufenderAblauf.zustand, einstellungen);
-  if (schritt.halt) return ablaufBeenden(schritt.halt);
+  if (schritt.halt) {
+    // eine Aktion für danach (Reise zum Kessel) nur bei der Ankunft, nach einem Halt nicht
+    const danach = schritt.halt === "angekommen" ? laufenderAblauf.zustand.danach : null;
+    ablaufBeenden(schritt.halt);
+    if (danach) aktionAusfuehren({ aktion: danach });
+    return;
+  }
   if (!befehlGeben(spiel, schritt.befehl).ok) return ablaufBeenden("abgelehnt");
   nachDemBefehl();
   zeichnen();
@@ -885,7 +892,8 @@ window.addEventListener("keydown", (tastenereignis) => {
   }
   if (!ergebnis) return;
   tastenereignis.preventDefault();
-  aktionAusfuehren(ergebnis);
+  // ein Schritt gegen einen Kessel öffnet das Braufenster (eingabe/anstossen.js)
+  aktionAusfuehren(anstossDeuten(spiel, ergebnis));
 });
 
 // Aktion aus Taste oder Knopf ohne offenes Fenster und ohne Zielmodus; ergebnis wie von uebersetzen
@@ -1120,7 +1128,7 @@ kartenCanvas.addEventListener("mousedown", (mausereignis) => {
   if (!ergebnis) return;
   if (ergebnis.befehl) befehlGebenUndZeichnen(ergebnis.befehl);
   else if (ergebnis.aktion) aktionAusfuehren({ aktion: ergebnis.aktion });
-  else if (ergebnis.reise) ablaufStarten(reiseBeginnen(spiel, ergebnis.reise, einstellungen), naechsterReiseschritt);
+  else if (ergebnis.reise) ablaufStarten(reiseBeginnen(spiel, ergebnis.reise, einstellungen, { neben: ergebnis.neben, danach: ergebnis.danach }), naechsterReiseschritt);
 });
 
 kartenCanvas.addEventListener("wheel", (radereignis) => {

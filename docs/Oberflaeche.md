@@ -180,9 +180,9 @@ Umsetzung: siehe [Anzeige.md](Anzeige.md), Log
 ## Fenster
 
 + Ein Stapel über der Karte; das oberste bekommt jede Taste zuerst; Fenster kosten keine Spielzeit
-+ Grammatik: Titel mit allen Reitern, links eine Liste mit Buchstaben, rechts die Einzelheiten des Gewählten, unten eine Fußzeile mit den gültigen Tasten; Suche mit / in langen Listen (Qud)
-+ Bewegung in Listen: Pfeiltasten oder j/k (in Listen mit Buchstaben nur die Pfeile); ein Buchstabe wählt direkt; Enter bestätigt; Esc schließt
-+ Erklärungen stehen nicht im Fenster selbst, sondern in der Hilfe zum Fenster: `?` in einem Fenster zeigt nur den Text zu diesem Fenster und seine Tasten, `?` im Spiel die allgemeine Hilfe mit allen Tasten (Texte zuerst für Charaktererstellung und Charakter); die ganze Belegung steht nie dauerhaft auf dem Schirm, sichtbar ist, was gerade gilt: die Fußzeile des Fensters, der Hinweis "?: Hilfe", die Tasten auf Knöpfen und Plätzen der Bedienzeile
++ Grammatik: Titel mit allen Reitern, links eine Liste mit Buchstaben, rechts die Einzelheiten des Gewählten, unten Knöpfe und Angaben zum Fenster, aber keine Erklärung der Tasten; Suche mit / in langen Listen (Qud)
++ Bewegung in Listen überall gleich: Pfeile hoch und runter bewegen die Markierung, die Leertaste wirkt auf sie, links und rechts wechseln die Reiter, wo die Pfeile nichts anderes tun; j/k/h/l nur in Listen ohne Buchstaben; ein Buchstabe wählt direkt; Enter bestätigt, was das Fenster als Ganzes tut (im Braufenster brauen); Esc schließt; das Spielmenü ist kurz genug für Pfeile allein und trägt keine Buchstaben
++ Erklärungen stehen nicht im Fenster selbst, sondern in der Hilfe zum Fenster: `?` in einem Fenster zeigt nur den Text zu diesem Fenster, `?` im Spiel die allgemeine Hilfe mit allen Tasten (Texte zuerst für Charaktererstellung und Charakter); die ganze Belegung steht nie dauerhaft auf dem Schirm, sichtbar ist, was gerade gilt: die Tasten auf den Knöpfen eines Fensters und auf Plätzen und Knöpfen der Bedienzeile; weil Listen überall gleich gehen, braucht kein Fenster eine Zeile, die seine Tasten erklärt
 + Inventar und Ausrüstung
 + Fähigkeiten (mit Belegung der Schnellleiste)
 + Charakter und Skills
@@ -263,6 +263,7 @@ Umsetzung: siehe [Bedienung.md](Bedienung.md), Eingabe
 ## Maus
 
 + Klickregeln wie bisher (aufheben, angreifen, reisen), dazu Klick auf Minikarte, Schaltflächen, Plätze der Schnellleiste und Wesen in der Seitenleiste
++ Wer mit etwas umgehen kann (bisher der Kessel), muss nicht erst daneben stehen: ein Klick aus der Entfernung geht hin und handelt bei der Ankunft, ein Schritt dagegen handelt gleich; hält der Weg wegen einer Gefahr, geschieht nichts
 + Ziehen belegt die Schnellleiste
 + Rechtsklick auf ein Feld öffnet dessen ausführliche Beschreibung wie Untersuchen mit X, das Kontextmenü des Browsers wird dafür unterdrückt; der linke Klick handelt wie bisher
 + Mausrad zoomt über der Karte und blättert über Listen und Log

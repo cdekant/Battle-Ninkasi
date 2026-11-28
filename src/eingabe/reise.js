@@ -1,12 +1,12 @@
 // Reise: Ninkasi geht Schritt für Schritt zu einem Zielfeld.
 // Kern ohne Timer und ohne DOM, damit Browser und Bots ihn gleich benutzen.
 // Jeder Schritt ist ein gewöhnlicher Befehl "bewegen"; die Logik kennt keine Reise.
-// Reise: { ziel: { x, y }, lage, schrittzahl }
+// Reise: { ziel: { x, y }, lage, schrittzahl, danach? }
 // Später: automatisches Erkunden ist dieselbe Reise mit anderer Zielwahl.
 
 import { gesteuerteEntitaet, entitaetenAuf, istWesen, bewegungVon } from "../kern/zustand.js";
-import { feldBekannt, gelaendeBetretbarFuer, bekanntesGelaendeAuf, oeffnetTueren } from "../welt/karte.js";
-import { naechstesWegfeld } from "../welt/wege.js";
+import { feldBekannt, gelaendeBetretbarFuer, bekanntesGelaendeAuf, oeffnetTueren, abstand } from "../welt/karte.js";
+import { naechstesWegfeld, naechstesFeldMit } from "../welt/wege.js";
 import { lageErfassen, wahrgenommeneFeinde, gefahrPruefen } from "../systeme/gefahr.js";
 import { istHandlungsunfaehig } from "../systeme/zustaende.js";
 import { fallenMeiden } from "../systeme/fallen.js";
@@ -16,17 +16,27 @@ import { gefahrenMeiden, meidenZusammen } from "../systeme/schichten.js";
 // Wege nur über Bekanntes und nach dem bekannten Gelände, nach der wirksamen Bewegungsart der gesteuerten Entität
 const wegOptionen = (spiel) => ({ nurBekannt: true, bewegung: bewegungVon(gesteuerteEntitaet(spiel.zustand)), meiden: meidenZusammen(fallenMeiden(spiel, { nurBekannte: true }), gefahrenMeiden(spiel)) });
 
-// Gibt { reise } oder { grund } zurück; grund: "kein_weg" | "feinde_in_sicht" | "vorbei"
-export function reiseBeginnen(spiel, ziel, einstellungen) {
+// Gibt { reise } oder { grund } zurück; grund: "kein_weg" | "feinde_in_sicht" | "vorbei".
+// neben: das Ziel selbst ist nicht betretbar (etwa ein Kessel), die Reise geht zum nächsten erreichbaren Feld daneben
+// (oder bleibt, wo sie ist, wenn sie schon daneben steht); danach: eine Aktion des Katalogs, die die Anzeige nur bei
+// der Ankunft ausführt, nicht nach einem Halt
+export function reiseBeginnen(spiel, ziel, einstellungen, { neben = false, danach = null } = {}) {
   const zustand = spiel.zustand;
   if (zustand.vorbei) return { grund: "vorbei" };
   const gesteuerte = gesteuerteEntitaet(zustand);
+  if (neben) {
+    if (!feldBekannt(zustand.ebene, ziel.x, ziel.y)) return { grund: "kein_weg" };
+    const nachbar = naechstesFeldMit(spiel, gesteuerte.position, (x, y) => abstand({ x, y }, ziel) <= 1, { ...wegOptionen(spiel), mitStart: true });
+    if (!nachbar) return { grund: "kein_weg" };
+    ziel = nachbar;
+  }
   // das Ziel muss bekannt und nach dem bekannten Gelände betretbar sein (systeme/erinnerung.js)
   const zielBetretbar = gelaendeBetretbarFuer(spiel, bekanntesGelaendeAuf(spiel, ziel.x, ziel.y), bewegungVon(gesteuerte), oeffnetTueren(gesteuerte));
   if (!feldBekannt(zustand.ebene, ziel.x, ziel.y) || !zielBetretbar) return { grund: "kein_weg" };
   if (!einstellungen.reiseTrotzFeinden && wahrgenommeneFeinde(spiel).length) return { grund: "feinde_in_sicht" };
-  if (!naechstesWegfeld(spiel, gesteuerteEntitaet(zustand).position, ziel, wegOptionen(spiel))) return { grund: "kein_weg" };
-  return { reise: { ziel: { x: ziel.x, y: ziel.y }, lage: lageErfassen(spiel), schrittzahl: 0 } };
+  const schonDa = neben && gesteuerte.position.x === ziel.x && gesteuerte.position.y === ziel.y;
+  if (!schonDa && !naechstesWegfeld(spiel, gesteuerte.position, ziel, wegOptionen(spiel))) return { grund: "kein_weg" };
+  return { reise: { ziel: { x: ziel.x, y: ziel.y }, lage: lageErfassen(spiel), schrittzahl: 0, ...(danach && { danach }) } };
 }
 
 // Prüfung nach jedem Schritt eines Ablaufs (Reise, Erkunden, Rasten); ablauf: { lage, schrittzahl }.

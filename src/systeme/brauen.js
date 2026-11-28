@@ -28,7 +28,8 @@
 // Nach einem gefundenen Rezept trägt die Eingabe eingabe.rezept, das für die Bedingungen der Zielgebiete zählt.
 // Absud: der Wurf "absud" (1 bis 100) wählt zwischen misslungen, gelungen und umgeschlagen (systeme/absud.js); die Kräuter
 // darin lernt Ninkasi kennen, die Sorte erkennt sie; Meldungen absud_gelungen, absud_umgeschlagen, absud_misslungen mit
-// wer, was und anzahl. Ein Absud verdirbt nicht.
+// wer, was und anzahl. Ein Absud verdirbt nicht. Nach einem Rezept des Absuds (systeme/rezepte.js) wirkt der Kniff
+// eines gefundenen in der Rechnung, ein gelungener trägt absud.rezept; danach erstes Gelingen und Hausrezept.
 // Wirkung (siehe docs/Sude.md, Wirkung): beim Brauen schreibt der Sud in sud.wirkung: { <name>: prozent } fest, was die
 // Modifikatoren der Brauerin auf brauen.wirkung und brauen.wirkung.<name> (Schule, Skills, Zustände, Ausrüstung) mit
 // denen der Kultur und der Zutaten (verdünnt nach Stück je Portion) ergeben; nur Einträge, die nicht 100 sind. Beim
@@ -54,7 +55,7 @@ import { gelaendeAuf } from "../welt/karte.js";
 import { imKampf } from "./kampfzustand.js";
 import { insInventar, anzahlVon } from "./inventar.js";
 import { zutatGebucht } from "./wissen.js";
-import { aufgedeckteZielgebiete, rezeptFinden, rezeptFuerTrockenbier, nachDemSud } from "./rezepte.js";
+import { aufgedeckteZielgebiete, rezeptFinden, rezeptFuerTrockenbier, nachDemSud, nachDemAbsud, nachAbsudRezept, kniffVon } from "./rezepte.js";
 import { trockenbierAbfuellen } from "./trockenbier.js";
 import { stufenBeginnen, verderberWuerfeln } from "./reifen.js";
 import { POLE, gegenpol, absudregeln, absudVorbereiten, ausgangWuerfeln, getraenkFuer, krautKennenlernen } from "./absud.js";
@@ -103,7 +104,7 @@ const anzahlGefaesse = (spiel, wesen) => gefaesseIm(spiel, wesen).reduce((summe,
 // Gehalte der Zusätze je Zustand, zusaetze was die Brauerin davon festschreiben würde (leer, wenn sie sich aufheben). Die Vorschau prüft weder den Kampf noch die Gefäße, damit das
 // Fenster auch dann rechnet; fassen ist die höchste Füllung für diese Portionen. Ohne Kultur ein Absud: { art: "absud",
 // kessel, eingabe: { zutaten, portionen, absicht }, wahr, vermutet, unbekannt, fuellung, fassen, portionen, gefaesse,
-// rezept: null } (systeme/absud.js absudVorbereiten).
+// rezept } (systeme/absud.js absudVorbereiten), rezept der Schlüssel eines Rezepts des Absuds im Buch oder null.
 export function sudVorbereiten(spiel, wesen, befehl) {
   const regeln = brauregeln(spiel.daten);
   const kessel = kesselBei(spiel, wesen, befehl.kessel ?? null);
@@ -141,7 +142,9 @@ export function sudVorbereiten(spiel, wesen, befehl) {
   if (trocken) return trockenbierVorbereiten(spiel, wesen, { kessel, zutaten, verfahren, portionen, fuellung, fassen, gefaesse, schule });
   if (kultur === null) {
     const eingabe = { zutaten, portionen, absicht };
-    return { art: "absud", kessel, eingabe, ...absudVorbereiten(spiel, wesen, eingabe), fuellung, fassen, portionen, gefaesse, rezept: null };
+    const rezept = rezeptFinden(spiel, eingabe, nachAbsudRezept);
+    const rechnung = absudVorbereiten(spiel, wesen, eingabe, { kniff: rezept ? kniffVon(spiel, rezept) : {}, nachRezept: Boolean(rezept) });
+    return { art: "absud", kessel, eingabe, ...rechnung, fuellung, fassen, portionen, gefaesse, rezept };
   }
   const kulturdaten = kulturdatenVon(spiel.daten, kultur, flora);
   const vertraegt = kulturdaten ? modifiziert(spiel, wesen, "brauen.vertraegt", kulturdaten.vertraegt, schulumstaende(schule)) : undefined;
@@ -366,10 +369,13 @@ function absudAbfuellen(spiel, akteur, befehl, vorbereitet) {
   const portion = portionenAbfuellen(spiel, akteur, vorbereitet.portionen, typ, (getraenk) => {
     if (ausgang === "misslungen") return;
     getraenk.absud = { richtung: wahr.fuehrend, pol, staerke: wahr.staerke };
+    // nach einem gefundenen Rezept trägt der gelungene seinen Kniff (systeme/absud.js absud_wirken)
+    if (ausgang === "gelungen" && vorbereitet.rezept && spiel.zustand.rezepte[vorbereitet.rezept].art === "gefunden") getraenk.absud.rezept = vorbereitet.rezept;
     const adjektiv = regeln.adjektive?.[wahr.staerke];
     if (adjektiv) getraenk.adjektive = [adjektiv];
   });
   melden(spiel, `absud_${ausgang}`, { wer: bezugAuf(akteur), was: { ...bezugAuf(portion), anzahl: vorbereitet.portionen }, anzahl: vorbereitet.portionen });
+  if (ausgang === "gelungen") nachDemAbsud(spiel, akteur, vorbereitet);
   return "brauen";
 }
 

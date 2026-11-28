@@ -144,6 +144,18 @@ test("Inventarfenster: wählen, handeln, zurück und schließen", () => {
   assert.deepEqual(inventarTaste(fenster, "Escape", spiel), { fenster: { gewaehlt: null } });
   assert.deepEqual(inventarTaste({ gewaehlt: null }, "Escape", spiel), { fenster: null });
   assert.deepEqual(inventarTaste({ gewaehlt: bier.id }, "KeyT", spiel).befehl, { art: "trinken", gegenstandId: bier.id });
+  // Pfeile wählen rundum, Leertaste wirkt wie Enter; mit Absicht wirken Enter, Leertaste und Buchstaben gleich
+  assert.deepEqual(inventarTaste({ gewaehlt: null }, "ArrowDown", spiel).fenster, { gewaehlt: schuerze.id }, "runter beginnt oben");
+  assert.deepEqual(inventarTaste({ gewaehlt: null }, "ArrowUp", spiel).fenster, { gewaehlt: bier.id }, "hoch beginnt unten");
+  assert.deepEqual(inventarTaste({ gewaehlt: bier.id }, "ArrowDown", spiel).fenster, { gewaehlt: schuerze.id }, "rundum");
+  assert.deepEqual(inventarTaste({ gewaehlt: null }, "KeyJ", spiel, "j").fenster, { gewaehlt: null }, "j wählt hier nichts, Buchstaben gehören den Gegenständen");
+  assert.deepEqual(inventarTaste({ gewaehlt: bier.id }, "Space", spiel).befehl, { art: "trinken", gegenstandId: bier.id }, "Leertaste wie Enter");
+  const fallen = { gewaehlt: null, absicht: "fallenlassen" };
+  const markiert = inventarTaste(fallen, "ArrowDown", spiel).fenster;
+  assert.deepEqual(markiert, { gewaehlt: schuerze.id, absicht: "fallenlassen" }, "mit Absicht wählen die Pfeile nur");
+  assert.deepEqual(inventarTaste(markiert, "Space", spiel), { fenster: null, befehl: { art: "fallenlassen", gegenstandId: schuerze.id } });
+  assert.deepEqual(inventarTaste(markiert, "KeyB", spiel, "b"), { fenster: null, befehl: { art: "fallenlassen", gegenstandId: bier.id } }, "ein Buchstabe wirkt gleich");
+  assert.deepEqual(inventarTaste(markiert, "Escape", spiel).fenster, fallen, "Esc behält die Absicht");
 });
 
 // Ein eigener Testgegenstand für die Datenprüfung, damit der Spielinhalt (datenproben/ausruestung.js) frei änderbar bleibt

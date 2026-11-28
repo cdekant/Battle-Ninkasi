@@ -1,7 +1,8 @@
 // Braufenster (siehe docs/Bedienung.md, Fenster, und docs/Sude.md, Befehl): reine Tastenlogik ohne DOM, wie
 // eingabe/inventar.js. Fenster-Zustand der Anzeige (nicht im Spielzustand):
 //   { kessel: { x, y }, portionen, mengen: { <gegenstandId>: menge }, maische, gewuerz, kultur: name | null,
-//     absicht: "elixier" | "gift", abfuellen: "gefaesse" | "trocken", schule: name | null, liste: "zutaten" | "rezepte" }
+//     absicht: "elixier" | "gift", abfuellen: "gefaesse" | "trocken", schule: name | null, liste: "zutaten" | "rezepte",
+//     markiert: Stelle in der Liste }
 //   Taste p öffnet am Kessel neben oder unter Ninkasi (braufensterOeffnen), ein Klick auf den Kessel ebenso; die
 //   Portionen stehen zu Beginn auf so vielen, wie Kessel und leere Gefäße erlauben (mindestens 1)
 //   + und - ändern die Portionen zwischen 1 und dem, was der Kessel hergibt
@@ -10,8 +11,11 @@
 //   Kulturen Ninkasis), 4 die Absicht des Absuds (Elixier oder Gift, nur ohne Kultur von Belang), 5 das Abfüllen (in
 //   Gefäße oder als Trockenbier, systeme/trockenbier.js; als Trockenbier zählt die Kultur nicht, sie kommt beim Anrühren),
 //   6 die Brauschule (ohne, dann die Schulen Ninkasis, systeme/brauschulen.js; beim Absud ohne Belang)
-//   Tab wechselt die Liste zwischen Zutaten und Rezepten (rezepteImBuch); in den Rezepten wählt a bis z ein Rezept:
-//   es setzt Verfahren, Kultur und Schule und verteilt die Zutaten aus dem Gepäck (rezeptVerteilen), dann zurück zu den Zutaten
+//   Pfeile links und rechts wechseln die Liste zwischen Zutaten und Rezepten (rezepteImBuch, ein Klick auf den Reiter
+//   ebenso), hoch und runter bewegen die Markierung (eingabe/liste.js), die Leertaste wirkt auf die markierte Zeile wie
+//   ihr Buchstabe, mit Umschalt nimmt sie heraus; in den Rezepten wählt a bis z ein Rezept:
+//   es setzt Verfahren, Kultur und Schule und verteilt die Zutaten aus dem Gepäck (rezeptVerteilen), dann zurück zu den Zutaten;
+//   ein Rezept des Absuds setzt statt dessen keine Kultur, seinen Pol als Absicht und das Abfüllen in Gefäße
 //   Rücktaste leert den Kessel, Enter braut (schließt und gibt den Befehl brauen), Esc schließt
 // Die Vorschau rechnet die Anzeige mit sudVorbereiten (systeme/brauen.js), dieselbe Rechnung wie der Befehl.
 
@@ -19,11 +23,12 @@ import { gesteuerteEntitaet } from "../kern/zustand.js";
 import { kesselBei, zutatenIm, gefaesseIm, ABFUELLEN } from "../systeme/brauen.js";
 import { SPONTAN } from "../systeme/sud.js";
 import { POLE } from "../systeme/absud.js";
+import { istAbsudRezept } from "../systeme/rezepte.js";
 import { anzahlVon } from "../systeme/inventar.js";
 import { BUCHSTABEN, buchstabeDerTaste } from "./inventar.js";
 import { fensterartAnmelden } from "./fenster.js";
+import { BESTAETIGEN, LEERTASTE, richtungDerTaste, stelleVerschieben } from "./liste.js";
 
-const BESTAETIGEN = ["Enter", "NumpadEnter"];
 const MEHR = { codes: ["NumpadAdd"], zeichen: ["+"] }, WENIGER = { codes: ["NumpadSubtract"], zeichen: ["-"] };
 const passt = (taste, art) => art.codes.includes(taste.code) || art.zeichen.includes(taste.zeichen);
 
@@ -35,7 +40,7 @@ export function braufensterOeffnen(spiel) {
   const { maische, gewuerz } = spiel.daten.regeln.brauen.verfahren;
   const gefaesse = gefaesseIm(spiel, ninkasi).reduce((summe, gefaess) => summe + anzahlVon(gefaess), 0);
   const portionen = Math.max(1, Math.min(kessel.kessel.portionen, gefaesse));
-  return { zustand: { kessel: { x: kessel.x, y: kessel.y }, portionen, mengen: {}, maische, gewuerz, kultur: (ninkasi.kulturen || [])[0] ?? null, absicht: POLE[0], abfuellen: ABFUELLEN[0], schule: null, liste: "zutaten" } };
+  return { zustand: { kessel: { x: kessel.x, y: kessel.y }, portionen, mengen: {}, maische, gewuerz, kultur: (ninkasi.kulturen || [])[0] ?? null, absicht: POLE[0], abfuellen: ABFUELLEN[0], schule: null, liste: "zutaten", markiert: 0 } };
 }
 
 // Rezepte im Buch des Laufs als [schluessel, rezept], gefundene vor den Hausrezepten (systeme/rezepte.js)
@@ -54,7 +59,7 @@ function portionenFuer(rezept, gewaehlt, hoechstens) {
 }
 
 // Zustand nach der Wahl eines Rezepts: Verfahren, Kultur, Portionen und die Zutaten aus dem Gepäck, so weit sie reichen;
-// das Abfüllen bleibt, ein Rezept lässt sich auch als Trockenbier abfüllen
+// das Abfüllen bleibt, ein Rezept lässt sich auch als Trockenbier abfüllen (siehe Kopf zum Absud)
 export function rezeptVerteilen(spiel, zustand, rezept) {
   const ninkasi = gesteuerteEntitaet(spiel.zustand);
   const hoechstens = kesselBei(spiel, ninkasi, zustand.kessel)?.kessel.portionen ?? zustand.portionen;
@@ -68,7 +73,8 @@ export function rezeptVerteilen(spiel, zustand, rezept) {
       fehlt -= nehmen;
     }
   }
-  return { ...zustand, portionen, mengen, maische: rezept.verfahren.maische, gewuerz: rezept.verfahren.gewuerz, kultur: rezept.kultur, schule: rezept.schule ?? null, liste: "zutaten" };
+  if (istAbsudRezept(rezept)) return { ...zustand, portionen, mengen, kultur: null, absicht: rezept.pol, abfuellen: ABFUELLEN[0], schule: null, liste: "zutaten", markiert: 0 };
+  return { ...zustand, portionen, mengen, maische: rezept.verfahren.maische, gewuerz: rezept.verfahren.gewuerz, kultur: rezept.kultur, schule: rezept.schule ?? null, liste: "zutaten", markiert: 0 };
 }
 
 // Der Befehl zum Zustand des Fensters: die gewählten Zutaten in der Reihenfolge des Gepäcks
@@ -91,7 +97,10 @@ export function brauTaste(zustand, taste, spiel) {
   if (BESTAETIGEN.includes(taste.code)) return { zustand: null, befehl: braubefehl(spiel, zustand) };
   const regeln = spiel.daten.regeln.brauen;
   if (taste.code === "Backspace" || taste.code === "Delete") return { zustand: { ...zustand, mengen: {} } };
-  if (taste.code === "Tab") return { zustand: { ...zustand, liste: zustand.liste === "rezepte" ? "zutaten" : "rezepte" } };
+  const richtung = richtungDerTaste(taste);
+  if (richtung === "links" || richtung === "rechts") return { zustand: listeWechseln(zustand, zustand.liste === "rezepte" ? "zutaten" : "rezepte") };
+  if (richtung) return { zustand: { ...zustand, markiert: stelleVerschieben(zustand.markiert ?? null, zeilenDerListe(spiel, zustand).length, richtung) ?? 0 } };
+  if (taste.code === LEERTASTE) return zeileWirken(spiel, zustand, zustand.markiert ?? 0, Boolean(taste.umschalt));
   if (passt(taste, MEHR) || passt(taste, WENIGER)) {
     const hoechstens = kesselBei(spiel, gesteuerteEntitaet(spiel.zustand), zustand.kessel)?.kessel.portionen ?? zustand.portionen;
     const portionen = Math.max(1, Math.min(hoechstens, zustand.portionen + (passt(taste, MEHR) ? 1 : -1)));
@@ -108,25 +117,37 @@ export function brauTaste(zustand, taste, spiel) {
   if (taste.code === "Digit6") return { zustand: { ...zustand, schule: naechster([null, ...(gesteuerteEntitaet(spiel.zustand).brauschulen || [])], zustand.schule ?? null) } };
   const buchstabe = buchstabeDerTaste(taste.code, taste.zeichen);
   if (!buchstabe) return { zustand };
-  if (zustand.liste === "rezepte") {
-    const eintrag = rezepteImBuch(spiel)[BUCHSTABEN.indexOf(buchstabe)];
-    return { zustand: eintrag ? rezeptVerteilen(spiel, zustand, eintrag[1]) : zustand };
-  }
-  const zutat = zutatenIm(spiel, gesteuerteEntitaet(spiel.zustand))[BUCHSTABEN.indexOf(buchstabe)];
-  if (!zutat) return { zustand };
   const herausnehmen = taste.umschalt || (typeof taste.zeichen === "string" && taste.zeichen !== taste.zeichen.toLowerCase());
-  const jetzt = zustand.mengen[zutat.id] ?? 0;
-  const menge = herausnehmen ? Math.max(0, jetzt - 1) : Math.min(anzahlVon(zutat), jetzt + 1);
-  return { zustand: { ...zustand, mengen: { ...zustand.mengen, [zutat.id]: menge } } };
+  return zeileWirken(spiel, zustand, BUCHSTABEN.indexOf(buchstabe), herausnehmen);
 }
 
-// Als Fensterart im Fensterstapel (eingabe/fenster.js); ein Klick auf eine Zeile gibt ein Stück dazu
+// Einträge der linken Liste: Zutaten im Gepäck oder Rezepte im Buch
+const zeilenDerListe = (spiel, zustand) => (zustand.liste === "rezepte" ? rezepteImBuch(spiel) : zutatenIm(spiel, gesteuerteEntitaet(spiel.zustand)));
+
+const listeWechseln = (zustand, liste) => ({ ...zustand, liste, markiert: 0 });
+
+// Eine Zeile der Liste wirkt (Buchstabe, Leertaste, Klick): ein Rezept wählen oder ein Stück der Zutat hinein bzw. heraus;
+// die Zeile wird dabei markiert
+function zeileWirken(spiel, zustand, stelle, herausnehmen) {
+  if (zustand.liste === "rezepte") {
+    const eintrag = rezepteImBuch(spiel)[stelle];
+    return { zustand: eintrag ? rezeptVerteilen(spiel, zustand, eintrag[1]) : zustand };
+  }
+  const zutat = zutatenIm(spiel, gesteuerteEntitaet(spiel.zustand))[stelle];
+  if (!zutat) return { zustand };
+  const jetzt = zustand.mengen[zutat.id] ?? 0;
+  const menge = herausnehmen ? Math.max(0, jetzt - 1) : Math.min(anzahlVon(zutat), jetzt + 1);
+  return { zustand: { ...zustand, markiert: stelle, mengen: { ...zustand.mengen, [zutat.id]: menge } } };
+}
+
+// Als Fensterart im Fensterstapel (eingabe/fenster.js); ein Klick auf eine Zeile gibt ein Stück dazu, ein Klick auf
+// einen Reiter ({ reiter: "zutaten" | "rezepte" }) wechselt die Liste
 fensterartAnmelden("brauen", {
   taste(zustand, taste, { spiel }) {
     return brauTaste(zustand, taste, spiel);
   },
   klick(zustand, ziel, { spiel }) {
-    const buchstabe = BUCHSTABEN[ziel.stelle];
-    return buchstabe ? brauTaste(zustand, { code: `Key${buchstabe.toUpperCase()}`, zeichen: buchstabe }, spiel) : { zustand };
+    if (ziel.reiter) return { zustand: ziel.reiter === zustand.liste ? zustand : listeWechseln(zustand, ziel.reiter) };
+    return ziel.stelle >= 0 ? zeileWirken(spiel, zustand, ziel.stelle, false) : { zustand };
   },
 });

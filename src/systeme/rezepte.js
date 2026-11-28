@@ -11,6 +11,13 @@
 // Baustein rezept_lernen { rezept }: trägt ein gefundenes Rezept ein (Meldung rezept_gelernt oder rezept_bekannt).
 // Hausrezept: ein freier Sud, der trifft, nicht verdirbt und dessen Mitte im Zielgebiet liegt, wird Hausrezept seines
 //   Zielgebiets, wenn es dort keines gibt oder die Güte seiner Mitte höher ist (Meldung hausrezept bzw. hausrezept_besser).
+// Rezepte des Absuds (systeme/absud.js) nennen richtung und pol statt zielgebiet, kultur, verfahren und schule:
+//   im Buch { art, richtung, pol, portionen, zutaten, gelungen }, ein Hausrezept dazu staerke und gelingt (Chance in
+//   Prozent), Schlüssel "haus:absud:<richtung>:<pol>". Nach Rezept ist ein Absud ohne Kultur mit der Absicht des Pols
+//   und den Zutaten im Verhältnis; der Kniff { absicht?, misslingen?, staerke?, effekt? } wirkt in der Rechnung, der
+//   Effekt beim Trinken und Werfen eines gelungenen. Hausrezept: ein gelungener freier Absud, wenn es für Richtung und
+//   Pol keines gibt oder er stärker ist, bei gleicher Stärke mit besserer Chance (Meldung hausrezept_absud bzw.
+//   hausrezept_absud_besser mit was, dem Getränk).
 
 import { anmelden } from "../kern/register.js";
 import { melden, bezugAuf } from "../kern/ereignisse.js";
@@ -18,6 +25,7 @@ import { bausteinAnmelden } from "../kern/bausteine.js";
 import { wissenVon } from "./wissen.js";
 import { freieEpGeben } from "./lernen.js";
 import { profilBerechnen, profilRunden, imZielgebiet, gueteImZielgebiet } from "./sud.js";
+import { getraenkFuer, absudRechnen, wahreBeitraege } from "./absud.js";
 
 const zielgebietBezug = (spiel, name) => ({ name, text: spiel.daten.zielgebiete[name].text });
 
@@ -49,9 +57,21 @@ export function zutatenNachArt(zutaten) {
   return [...mengen].map(([typ, menge]) => ({ typ, menge }));
 }
 
-// Passt eine Eingabe { zutaten, verfahren, kultur, portionen } zu einem Rezept
+// Ein Rezept des Absuds (in den Daten oder im Buch) nennt eine Richtung statt eines Zielgebiets
+export const istAbsudRezept = (rezept) => rezept.richtung !== undefined;
+
+// Passt eine Eingabe { zutaten, verfahren, kultur, portionen } zu einem Rezept des Biers
 export function nachRezept(rezept, eingabe) {
+  if (istAbsudRezept(rezept)) return false;
   if (rezept.kultur !== eingabe.kultur || (rezept.schule ?? null) !== (eingabe.schule ?? null) || rezept.verfahren.maische !== eingabe.verfahren.maische || rezept.verfahren.gewuerz !== eingabe.verfahren.gewuerz) return false;
+  return zutatenImVerhaeltnis(rezept, eingabe);
+}
+
+// Passt eine Eingabe des Absuds { zutaten, portionen, absicht } zu einem Rezept des Absuds
+export const nachAbsudRezept = (rezept, eingabe) => istAbsudRezept(rezept) && rezept.pol === eingabe.absicht && zutatenImVerhaeltnis(rezept, eingabe);
+
+// Dieselben Zutatenarten, je Menge x Rezeptportionen = Rezeptmenge x Portionen
+function zutatenImVerhaeltnis(rezept, eingabe) {
   const zutaten = zutatenNachArt(eingabe.zutaten);
   if (zutaten.length !== rezept.zutaten.length) return false;
   return rezept.zutaten.every(({ typ, menge }) => {
@@ -60,11 +80,12 @@ export function nachRezept(rezept, eingabe) {
   });
 }
 
-// Schlüssel des Rezepts im Buch, nach dem die Eingabe gebraut wird, oder null; gefundene zuerst
-export function rezeptFinden(spiel, eingabe) {
+// Schlüssel des Rezepts im Buch, nach dem die Eingabe gebraut wird, oder null; gefundene zuerst; passt ist nachRezept
+// (Bier) oder nachAbsudRezept
+export function rezeptFinden(spiel, eingabe, passt = nachRezept) {
   const buch = Object.entries(spiel.zustand.rezepte ?? {});
   for (const art of ["gefunden", "haus"]) {
-    const treffer = buch.find(([, rezept]) => rezept.art === art && nachRezept(rezept, eingabe));
+    const treffer = buch.find(([, rezept]) => rezept.art === art && passt(rezept, eingabe));
     if (treffer) return treffer[0];
   }
   return null;
@@ -76,6 +97,9 @@ export function rezeptFuerTrockenbier(spiel, eingabe) {
   const treffer = Object.entries(spiel.zustand.rezepte ?? {}).find(([, rezept]) => rezept.art === "gefunden" && nachRezept(rezept, { ...eingabe, kultur: rezept.kultur }));
   return treffer ? treffer[0] : null;
 }
+
+// Kniff des Rezepts im Buch mit diesem Schlüssel: nur gefundene haben einen
+export const kniffVon = (spiel, schluessel) => (spiel.zustand.rezepte?.[schluessel]?.art === "gefunden" ? spiel.daten.rezepte[schluessel].kniff ?? {} : {});
 
 // Punkt und Güte eines Rezepts: die gerundete Mitte und ihre Güte im Zielgebiet (0, wenn sie nicht darin liegt)
 function punktUndGuete(spiel, rezept, vertraegt) {
@@ -90,6 +114,10 @@ export function rezeptEintragen(spiel, name) {
   const daten = spiel.daten.rezepte[name];
   const buch = (spiel.zustand.rezepte ??= {});
   if (buch[name]) return false;
+  if (istAbsudRezept(daten)) {
+    buch[name] = { art: "gefunden", richtung: daten.richtung, pol: daten.pol, portionen: daten.portionen, zutaten: structuredClone(daten.zutaten), gelungen: false };
+    return true;
+  }
   const rezept = { art: "gefunden", zielgebiet: daten.zielgebiet, portionen: daten.portionen, zutaten: structuredClone(daten.zutaten), verfahren: { ...daten.verfahren }, kultur: daten.kultur, ...(daten.schule && { schule: daten.schule }) };
   buch[name] = { ...rezept, ...punktUndGuete(spiel, rezept), gelungen: false };
   return true;
@@ -103,6 +131,10 @@ export function rezeptLernen(spiel, wesen, name) {
     melden(spiel, "rezept_bekannt", { wer: bezugAuf(wesen), rezept: bezug });
     return false;
   }
+  if (istAbsudRezept(daten)) {
+    melden(spiel, "rezept_gelernt", { wer: bezugAuf(wesen), rezept: bezug });
+    return true;
+  }
   melden(spiel, "rezept_gelernt", { wer: bezugAuf(wesen), rezept: bezug, zielgebiet: zielgebietBezug(spiel, daten.zielgebiet) });
   zielgebietAufdecken(spiel, wesen, daten.zielgebiet, "rezept");
   return true;
@@ -113,17 +145,22 @@ bausteinAnmelden("rezept_lernen", { rezept: "rezept" }, (spiel, kontext, paramet
   if (wesen) rezeptLernen(spiel, wesen, parameter.rezept);
 }, { brauchtZiel: true });
 
-// Nach einem gelungenen Sud (systeme/brauen.js): Zielgebiet aufdecken, erstes Gelingen eines gefundenen Rezepts
-// (freie EP aus daten.rezepte.<name>.ep), Hausrezept anlegen oder verbessern
+// Erstes Gelingen eines gefundenen Rezepts: einmal die freien EP aus daten.rezepte.<name>.ep
+function erstesGelingen(spiel, schluessel) {
+  const nach = spiel.zustand.rezepte[schluessel];
+  if (nach.art !== "gefunden" || nach.gelungen) return;
+  nach.gelungen = true;
+  const daten = spiel.daten.rezepte[schluessel];
+  freieEpGeben(spiel, "rezept", daten.ep ?? 0, { text: daten.text });
+}
+
+// Nach einem gelungenen Sud (systeme/brauen.js): Zielgebiet aufdecken, erstes Gelingen eines gefundenen Rezepts,
+// Hausrezept anlegen oder verbessern
 export function nachDemSud(spiel, wesen, vorbereitet, zielgebiet) {
   zielgebietAufdecken(spiel, wesen, zielgebiet, "getroffen");
   const buch = (spiel.zustand.rezepte ??= {});
   const nach = vorbereitet.rezept ? buch[vorbereitet.rezept] : null;
-  if (nach?.art === "gefunden" && nach.zielgebiet === zielgebiet && !nach.gelungen) {
-    nach.gelungen = true;
-    const daten = spiel.daten.rezepte[vorbereitet.rezept];
-    freieEpGeben(spiel, "rezept", daten.ep ?? 0, { text: daten.text });
-  }
+  if (nach?.zielgebiet === zielgebiet) erstesGelingen(spiel, vorbereitet.rezept);
   if (nach || wesen.id !== spiel.zustand.spielerinId) return;
   const eingabe = vorbereitet.eingabe;
   const rezept = { art: "haus", zielgebiet, portionen: eingabe.portionen, zutaten: zutatenNachArt(eingabe.zutaten), verfahren: { ...eingabe.verfahren }, kultur: eingabe.kultur, ...(eingabe.schule && { schule: eingabe.schule }) };
@@ -132,4 +169,27 @@ export function nachDemSud(spiel, wesen, vorbereitet, zielgebiet) {
   if (guete === 0 || (bisher && bisher.guete >= guete)) return;
   buch[schluessel] = { ...rezept, punkt, guete, gelungen: true };
   melden(spiel, bisher ? "hausrezept_besser" : "hausrezept", { wer: bezugAuf(wesen), zielgebiet: zielgebietBezug(spiel, zielgebiet) });
+}
+
+// Nach einem gelungenen Absud (systeme/brauen.js): erstes Gelingen eines gefundenen Rezepts, Hausrezept je Richtung
+// und Pol anlegen oder verbessern (siehe Kopf)
+export function nachDemAbsud(spiel, wesen, vorbereitet) {
+  const buch = (spiel.zustand.rezepte ??= {});
+  if (vorbereitet.rezept) erstesGelingen(spiel, vorbereitet.rezept);
+  if (vorbereitet.rezept || wesen.id !== spiel.zustand.spielerinId) return;
+  const { wahr, eingabe } = vorbereitet;
+  const schluessel = `haus:absud:${wahr.fuehrend}:${eingabe.absicht}`, bisher = buch[schluessel];
+  const besser = !bisher || wahr.staerke > bisher.staerke || (wahr.staerke === bisher.staerke && wahr.chancen.gelungen > bisher.gelingt);
+  if (!besser) return;
+  buch[schluessel] = { art: "haus", richtung: wahr.fuehrend, pol: eingabe.absicht, portionen: eingabe.portionen, zutaten: zutatenNachArt(eingabe.zutaten), staerke: wahr.staerke, gelingt: wahr.chancen.gelungen, gelungen: true };
+  const typ = getraenkFuer(spiel.daten, wahr.fuehrend, eingabe.absicht);
+  melden(spiel, bisher ? "hausrezept_absud_besser" : "hausrezept_absud", { wer: bezugAuf(wesen), was: { typ, text: spiel.daten.gegenstaende[typ].text } });
+}
+
+// Rechnung eines Rezepts des Absuds im Buch für ein Wesen heute: mit den wahren Beiträgen und dem Kniff eines
+// gefundenen (systeme/absud.js absudRechnen), für Rezeptbuch und Rezeptliste
+export function absudRezeptRechnen(spiel, wesen, schluessel) {
+  const rezept = spiel.zustand.rezepte[schluessel];
+  const eingabe = { zutaten: rezept.zutaten, portionen: rezept.portionen, absicht: rezept.pol };
+  return absudRechnen(spiel, wesen, eingabe, (typ) => wahreBeitraege(spiel, typ), kniffVon(spiel, schluessel));
 }

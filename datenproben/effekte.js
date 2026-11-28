@@ -104,6 +104,10 @@ export default {
   rezept_dunkles_bier: {
     schritte: [{ baustein: "rezept_lernen", rezept: "dunkles_bier" }],
   },
+  // ebenso das Rezept des Absuds saeureschutz
+  rezept_saeureschutz: {
+    schritte: [{ baustein: "rezept_lernen", rezept: "saeureschutz" }],
+  },
   brauschule_sumerische_tradition: {
     schritte: [{ baustein: "brauschule_lernen", brauschule: "sumerische_tradition" }],
   },

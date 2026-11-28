@@ -6,14 +6,15 @@
 //   gewählt:  Enter oder derselbe Buchstabe noch einmal wirkt (schließt und gibt die Auswahl für den Zielmodus zurück,
 //             eingabe/zielmodus.js), eine Ziffer legt sie auf diesen Platz der aktiven Leiste, Entf nimmt sie von
 //             allen Leisten (ergebnis.leiste, eingabe/schnellleiste.js), Esc zurück zur Auswahl bzw. schließt
+//   Pfeile hoch und runter wählen die nächste Fähigkeit (rundum, eingabe/liste.js), Leertaste wirkt wie Enter
 
 import { gesteuerteEntitaet } from "../kern/zustand.js";
 import { faehigkeitenVon } from "../systeme/faehigkeiten.js";
 import { BUCHSTABEN, buchstabeDerTaste } from "./inventar.js";
 import { fensterartAnmelden } from "./fenster.js";
 import { platzDerTaste } from "./aktionskatalog.js";
+import { BESTAETIGEN, LEERTASTE, richtungDerTaste, stelleVerschieben } from "./liste.js";
 
-const BESTAETIGEN = ["Enter", "NumpadEnter"];
 const ENTFERNEN = ["Delete", "Backspace"];
 
 // Name der Fähigkeit an einer Stelle der Liste oder null
@@ -28,7 +29,13 @@ const auswahlVon = (name) => ({ zweck: "faehigkeit", faehigkeit: name });
 export function faehigkeitenTaste(fenster, tastencode, spiel, zeichen, belegung) {
   const gewaehlt = fenster.gewaehlt ?? null;
   if (tastencode === "Escape") return { fenster: gewaehlt ? { gewaehlt: null } : null };
-  if (gewaehlt && BESTAETIGEN.includes(tastencode)) return { fenster: null, auswahl: auswahlVon(gewaehlt) };
+  const richtung = richtungDerTaste({ code: tastencode });
+  if (richtung === "hoch" || richtung === "runter") {
+    const namen = faehigkeitenVon(spiel, gesteuerteEntitaet(spiel.zustand));
+    const stelle = stelleVerschieben(gewaehlt === null ? null : namen.indexOf(gewaehlt), namen.length, richtung);
+    return { fenster: stelle === null ? fenster : { gewaehlt: namen[stelle] } };
+  }
+  if (gewaehlt && (BESTAETIGEN.includes(tastencode) || tastencode === LEERTASTE)) return { fenster: null, auswahl: auswahlVon(gewaehlt) };
   if (gewaehlt && ENTFERNEN.includes(tastencode)) return { fenster, leiste: { entfernen: { art: "faehigkeit", faehigkeit: gewaehlt } } };
   const stelle = gewaehlt && belegung ? platzDerTaste(belegung, tastencode) : null;
   if (stelle !== null) return { fenster, leiste: { belegen: { stelle, platz: { art: "faehigkeit", faehigkeit: gewaehlt } } } };

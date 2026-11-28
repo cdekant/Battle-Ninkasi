@@ -1393,20 +1393,12 @@ function pruefeKessel(kessel, ort, fehler) {
   if (!gueltig) fehler.push(`${ort}: kessel muss { portionen > 0, verderben?, unschaerfe?, stueckeJePortion? > 0 } sein`);
 }
 
-// Gefundenes Rezept: { text, zielgebiet, portionen, zutaten: [{ typ, menge }], verfahren, kultur, kniff?, ep }
+// Gefundenes Rezept: { text, zielgebiet, portionen, zutaten: [{ typ, menge }], verfahren, kultur, kniff?, ep }, eines
+// des Absuds mit richtung und pol statt zielgebiet, verfahren, kultur und schule (pruefeAbsudRezept)
 function pruefeRezept(daten, regeln, sprache, name, rezept, fehler) {
   const ort = `rezepte.${name}`;
   pruefeText(sprache.texte, rezept.text, ort, fehler);
-  if (!daten.zielgebiete?.[rezept.zielgebiet]) fehler.push(`${ort}: Zielgebiet "${rezept.zielgebiet}" gibt es nicht`);
-  else {
-    // ein Zielgebiet nur für andere Rezepte erreicht dieses nie
-    const nurFuer = daten.zielgebiete[rezept.zielgebiet].bedingungen?.rezept;
-    if (Array.isArray(nurFuer) && !nurFuer.includes(name)) fehler.push(`${ort}: Zielgebiet "${rezept.zielgebiet}" ist nur nach ${nurFuer.join(", ")} erreichbar`);
-  }
-  if (!daten.kulturen?.[rezept.kultur] && rezept.kultur !== "spontan") fehler.push(`${ort}: Kultur "${rezept.kultur}" gibt es nicht`);
-  if (rezept.schule !== undefined && !daten.brauschulen?.[rezept.schule]) fehler.push(`${ort}: Brauschule "${rezept.schule}" gibt es nicht`);
   if (!istGanzzahl(rezept.portionen) || rezept.portionen < 1) fehler.push(`${ort}: portionen muss eine ganze Zahl >= 1 sein`);
-  if (!regeln.maische?.[rezept.verfahren?.maische] || !regeln.gewuerz?.[rezept.verfahren?.gewuerz]) fehler.push(`${ort}: verfahren muss eine Maische und eine Gewürzgabe aus regeln.brauen nennen`);
   const zutaten = Array.isArray(rezept.zutaten) ? rezept.zutaten : [];
   if (!zutaten.length) fehler.push(`${ort}: zutaten muss mindestens eine Zutat nennen`);
   const typen = new Set();
@@ -1417,11 +1409,47 @@ function pruefeRezept(daten, regeln, sprache, name, rezept, fehler) {
     typen.add(zutat?.typ);
   }
   if (!istZahlAbNull(rezept.ep)) fehler.push(`${ort}: ep muss eine ganze Zahl >= 0 sein`);
+  if (rezept.richtung !== undefined) return pruefeAbsudRezept(daten, rezept, ort, fehler);
+  if (!daten.zielgebiete?.[rezept.zielgebiet]) fehler.push(`${ort}: Zielgebiet "${rezept.zielgebiet}" gibt es nicht`);
+  else {
+    // ein Zielgebiet nur für andere Rezepte erreicht dieses nie
+    const nurFuer = daten.zielgebiete[rezept.zielgebiet].bedingungen?.rezept;
+    if (Array.isArray(nurFuer) && !nurFuer.includes(name)) fehler.push(`${ort}: Zielgebiet "${rezept.zielgebiet}" ist nur nach ${nurFuer.join(", ")} erreichbar`);
+  }
+  if (!daten.kulturen?.[rezept.kultur] && rezept.kultur !== "spontan") fehler.push(`${ort}: Kultur "${rezept.kultur}" gibt es nicht`);
+  if (rezept.schule !== undefined && !daten.brauschulen?.[rezept.schule]) fehler.push(`${ort}: Brauschule "${rezept.schule}" gibt es nicht`);
+  if (!istGanzzahl(rezept.portionen) || rezept.portionen < 1) fehler.push(`${ort}: portionen muss eine ganze Zahl >= 1 sein`);
+  if (!regeln.maische?.[rezept.verfahren?.maische] || !regeln.gewuerz?.[rezept.verfahren?.gewuerz]) fehler.push(`${ort}: verfahren muss eine Maische und eine Gewürzgabe aus regeln.brauen nennen`);
   const kniff = rezept.kniff;
   if (kniff !== undefined) {
-    if (!istObjekt(kniff) || (kniff.bonus !== undefined && !istZahlAbNull(kniff.bonus))) fehler.push(`${ort}: kniff muss { bonus?, effekt? } sein`);
+    const felder = istObjekt(kniff) ? Object.keys(kniff) : [];
+    if (!istObjekt(kniff) || felder.some((feld) => !["bonus", "effekt"].includes(feld)) || (kniff.bonus !== undefined && !istZahlAbNull(kniff.bonus))) fehler.push(`${ort}: kniff muss { bonus?, effekt? } sein`);
     else if (kniff.effekt !== undefined) pruefeEffektVerweis(daten, kniff.effekt, `${ort}.kniff`, fehler);
   }
+}
+
+// Rezept des Absuds (systeme/rezepte.js): { richtung, pol, kniff?: { absicht?, misslingen?, staerke?, effekt? } } und
+// die gemeinsamen Felder; seine Zutaten müssen zu seiner Richtung führen (systeme/absud.js absudRechnen)
+function pruefeAbsudRezept(daten, rezept, ort, fehler) {
+  for (const feld of ["zielgebiet", "verfahren", "kultur", "schule"]) if (rezept[feld] !== undefined) fehler.push(`${ort}: ein Rezept des Absuds nennt kein ${feld}`);
+  if (!daten.absudrichtungen?.[rezept.richtung]) fehler.push(`${ort}: Richtung "${rezept.richtung}" gibt es nicht`);
+  if (!POLE.includes(rezept.pol)) fehler.push(`${ort}: pol muss ${POLE.join(" oder ")} sein`);
+  const kniff = rezept.kniff;
+  if (kniff !== undefined) {
+    const felder = istObjekt(kniff) ? Object.keys(kniff) : [];
+    const gueltig = istObjekt(kniff) && felder.every((feld) => ["absicht", "misslingen", "staerke", "effekt"].includes(feld))
+      && ["absicht", "misslingen"].every((feld) => kniff[feld] === undefined || istGanzzahl(kniff[feld])) && (kniff.staerke === undefined || istZahlAbNull(kniff.staerke));
+    if (!gueltig) fehler.push(`${ort}: kniff muss { absicht?, misslingen?, staerke? >= 0, effekt? } mit ganzen Zahlen sein`);
+    else if (kniff.effekt !== undefined) pruefeEffektVerweis(daten, kniff.effekt, `${ort}.kniff`, fehler);
+  }
+  // die führende Richtung der Zutaten, bei Gleichstand die erste der Daten
+  const summen = {};
+  for (const { typ, menge } of Array.isArray(rezept.zutaten) ? rezept.zutaten : []) {
+    for (const [richtung, punkte] of Object.entries(daten.gegenstaende[typ]?.zutat?.richtungen ?? {})) summen[richtung] = (summen[richtung] ?? 0) + punkte * (menge ?? 0);
+  }
+  let fuehrend = null;
+  for (const richtung of Object.keys(daten.absudrichtungen ?? {})) if (summen[richtung] > 0 && (fuehrend === null || summen[richtung] > summen[fuehrend])) fuehrend = richtung;
+  if (daten.absudrichtungen?.[rezept.richtung] && fuehrend !== rezept.richtung) fehler.push(`${ort}: die Zutaten führen ${fuehrend ? `zur Richtung "${fuehrend}"` : "zu keiner Richtung"}, nicht zu "${rezept.richtung}"`);
 }
 
 // Bedingungen eines Zielgebiets (systeme/sud.js bedingungenVerfehlt): { schule?, kultur?, gaerungsart?, nurZutaten?,
@@ -1435,7 +1463,7 @@ function pruefeBedingungenDesZielgebiets(daten, regeln, bedingungen, ort, fehler
     kultur: (name) => name === "spontan" || Boolean(daten.kulturen?.[name]),
     gaerungsart: (name) => (regeln.gaerungsarten ?? []).includes(name),
     nurZutaten: () => true,
-    rezept: (name) => Boolean(daten.rezepte?.[name]),
+    rezept: (name) => Boolean(daten.rezepte?.[name]) && daten.rezepte[name].richtung === undefined,
   };
   for (const [art, liste] of Object.entries(bedingungen)) {
     if (!BEDINGUNGSARTEN.includes(art)) { fehler.push(`${ort}: Bedingung "${art}" gibt es nicht`); continue; }

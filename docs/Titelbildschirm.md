@@ -101,7 +101,7 @@ Damit die Ideen später ohne Umbau dazukommen:
 ## Titel und Plätze
 
 + Titel als unterste Fensterart `titel` (`src/eingabe/titel.js`, Anzeige `src/anzeige/titel.js`) in der eigenen Ebene `#titel`; Esc und ein Klick daneben schließen ihn nicht; Fenster darüber stehen mittig im ganzen Fenster
-+ Menü: Fortsetzen (zuletzt gespielter Lauf, nur mit spielbarem Platz), Neues Spiel, Testkammer, Arena, Läufe (ab zwei belegten Plätzen), Einstellungen, Hilfe, Mitwirkende, Beenden; Pfeile, j/k, Enter, Klick; die Buchstaben stehen nicht davor, wirken aber weiter, weil der Klick über sie läuft ("Klick ist Taste"); unten links nur die Version, den Bedienhinweis nennt die Hilfe in ihrer Fußzeile
++ Menü: Fortsetzen (zuletzt gespielter Lauf, nur mit spielbarem Platz), Neues Spiel, Testkammer, Arena, Läufe (ab zwei belegten Plätzen), Einstellungen, Hilfe, Mitwirkende, Beenden; Pfeile, j/k, Enter, Klick; die Buchstaben stehen nicht davor, wirken aber weiter, weil der Klick über sie läuft ("Klick ist Taste"); unten links nur die Version, ohne Bedienhinweis
 + Rechte Spalte: die drei Plätze ("Platz 1: Tiefe 2, Zug 340, 21.11.2026", frei, veraltet), ein Klick setzt fort oder beginnt auf einem freien Platz; darunter der Spruch
 + Neues Spiel nimmt den ersten leeren Platz, sonst einen veralteten; sind alle spielbar belegt, öffnet sich `laeufe` zum Ersetzen mit Nachfrage; `laeufe` setzt fort, beginnt auf freien Plätzen neu, fragt bei veralteten nach und löscht mit Entf nach Nachfrage
 + Spielmenü mit Zum Titel; nach dem Tod öffnet sich `ende` (Neuer Lauf auf demselben Platz, Zum Titel, Verlauf)

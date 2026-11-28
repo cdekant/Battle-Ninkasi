@@ -13,6 +13,8 @@
 //                       lesen, anlegen und ablegen lassen das Fenster offen und den Gegenstand gewählt, trinken und
 //                       fallen lassen schließen es; liegt der gewählte Gegenstand nicht mehr im Gepäck (die letzte
 //                       Rolle ist gelesen), gilt nichts als gewählt
+// Pfeile hoch und runter wählen den nächsten Gegenstand (rundum, eingabe/liste.js), Leertaste wirkt wie Enter; mit Absicht
+//   wählen die Pfeile nur, Enter oder Leertaste lassen den gewählten fallen bzw. werfen ihn, Buchstaben wirken gleich
 // Maus (klick mit { stelle }): wählt die Zeile; mit Absicht wirkt sie gleich; die schon gewählte Zeile wirkt wie Enter
 // Buchstaben gelten nach dem Zeichen der Taste (KeyboardEvent.key), so passen sie zu jeder Tastaturbelegung;
 // ohne Zeichen (Tests, Bot) nach dem Tastencode der US-Belegung.
@@ -22,6 +24,7 @@ import { istAngelegt } from "../systeme/ausruestung.js";
 import { fensterartAnmelden } from "./fenster.js";
 import { platzDerTaste } from "./aktionskatalog.js";
 import { anruehrenOeffnen } from "./anruehren.js";
+import { BESTAETIGEN, LEERTASTE, richtungDerTaste, stelleVerschieben } from "./liste.js";
 
 export const ABSICHTEN = ["fallenlassen", "werfen"];
 
@@ -59,9 +62,16 @@ function auswahlBereinigt(fenster, spiel) {
 // gibt { fenster, befehl?, auswahl?, leiste? } zurück
 export function inventarTaste(fensterVorher, tastencode, spiel, zeichen, belegung) {
   const fenster = auswahlBereinigt(fensterVorher, spiel);
-  if (tastencode === "Escape" || tastencode === "KeyI") return { fenster: fenster.gewaehlt !== null ? { gewaehlt: null } : null };
-  if (fenster.gewaehlt !== null && (tastencode === "Enter" || tastencode === "NumpadEnter")) return standardhandlung(fenster, spiel);
-  if (fenster.gewaehlt !== null) {
+  if (tastencode === "Escape" || tastencode === "KeyI") return { fenster: fenster.gewaehlt !== null ? { ...fenster, gewaehlt: null } : null };
+  const richtung = richtungDerTaste({ code: tastencode });
+  if (richtung === "hoch" || richtung === "runter") {
+    const inventar = gesteuerteEntitaet(spiel.zustand).inventar || [];
+    const stelle = stelleVerschieben(fenster.gewaehlt === null ? null : inventar.indexOf(fenster.gewaehlt), inventar.length, richtung);
+    return { fenster: stelle === null ? fenster : { ...fenster, gewaehlt: inventar[stelle] } };
+  }
+  const wirken = BESTAETIGEN.includes(tastencode) || tastencode === LEERTASTE;
+  if (fenster.gewaehlt !== null && wirken) return fenster.absicht ? absichtAusfuehren(fenster.absicht, fenster.gewaehlt) : standardhandlung(fenster, spiel);
+  if (fenster.gewaehlt !== null && !fenster.absicht) {
     const typ = entitaetMitId(spiel.zustand, fenster.gewaehlt)?.typ;
     if (typ && (tastencode === "Delete" || tastencode === "Backspace")) return { fenster, leiste: { entfernen: { art: "gegenstand", typ } } };
     const stelle = typ && belegung ? platzDerTaste(belegung, tastencode) : null;
@@ -69,11 +79,10 @@ export function inventarTaste(fensterVorher, tastencode, spiel, zeichen, belegun
   }
   const buchstabe = buchstabeDerTaste(tastencode, zeichen);
   if (!buchstabe) return { fenster };
-  if (fenster.gewaehlt === null) {
+  if (fenster.gewaehlt === null || fenster.absicht) {
     const gegenstand = gegenstandAnStelle(spiel, BUCHSTABEN.indexOf(buchstabe));
     if (!gegenstand) return { fenster };
-    if (fenster.absicht === "werfen") return { fenster: null, auswahl: { zweck: "werfen", gegenstandId: gegenstand.id } };
-    if (fenster.absicht === "fallenlassen") return { fenster: null, befehl: { art: "fallenlassen", gegenstandId: gegenstand.id } };
+    if (fenster.absicht) return absichtAusfuehren(fenster.absicht, gegenstand.id);
     return { fenster: { gewaehlt: gegenstand.id } };
   }
   const gesteuerte = gesteuerteEntitaet(spiel.zustand);
@@ -87,6 +96,12 @@ export function inventarTaste(fensterVorher, tastencode, spiel, zeichen, belegun
     return { fenster, befehl: { art, gegenstandId: fenster.gewaehlt } };
   }
   return { fenster };
+}
+
+// Mit Absicht: den Gegenstand werfen (Zielmodus) oder fallen lassen; schließt das Fenster
+function absichtAusfuehren(absicht, gegenstandId) {
+  if (absicht === "werfen") return { fenster: null, auswahl: { zweck: "werfen", gegenstandId } };
+  return { fenster: null, befehl: { art: "fallenlassen", gegenstandId } };
 }
 
 // Enter auf einem gewählten Gegenstand: trinken, wenn trinkbar, lesen, wenn lesbar, sonst anlegen oder ablegen
@@ -110,7 +125,7 @@ export function inventarKlick(fensterVorher, ziel, spiel, belegung) {
   if (!gegenstand) return { fenster };
   if (fenster.gewaehlt === gegenstand.id) return standardhandlung(fenster, spiel);
   const buchstabe = BUCHSTABEN[ziel.stelle];
-  if (fenster.gewaehlt === null && buchstabe) return inventarTaste(fenster, `Key${buchstabe.toUpperCase()}`, spiel, buchstabe, belegung);
+  if ((fenster.gewaehlt === null || fenster.absicht) && buchstabe) return inventarTaste(fenster, `Key${buchstabe.toUpperCase()}`, spiel, buchstabe, belegung);
   return { fenster: { ...fenster, gewaehlt: gegenstand.id } };
 }
 

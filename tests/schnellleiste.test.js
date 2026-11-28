@@ -9,6 +9,7 @@ import { akteurEinreihen } from "../src/kern/zeit.js";
 import { werteAusDaten } from "../src/kern/werte.js";
 import { ANZAHL_LEISTEN, neueLeisten, leistenNachfuehren, leistenGueltig, aktivePlaetze, platzZustand, platzAusloesen, platzBelegen, platzLeeren, plaetzeTauschen, leisteWechseln, stellenVon } from "../src/eingabe/schnellleiste.js";
 import { faehigkeitenTaste } from "../src/eingabe/faehigkeiten.js";
+import { faehigkeitenVon } from "../src/systeme/faehigkeiten.js";
 import { inventarTaste } from "../src/eingabe/inventar.js";
 import { zielmodusBeginnen, zielmodusTaste, zielvorgabeVon } from "../src/eingabe/zielmodus.js";
 import belegung from "../src/eingabe/belegung.js";
@@ -108,6 +109,9 @@ test("Fenster: Ziffer legt das Gewählte auf die Leiste, Entf nimmt es herunter,
   const bier = gegenstandTragen(spiel, ninkasi, { typ: "bier", trinkbar: true });
   assert.deepEqual(faehigkeitenTaste({ gewaehlt: "pflege" }, "Digit3", spiel, "3", belegung).leiste, { belegen: { stelle: 2, platz: { art: "faehigkeit", faehigkeit: "pflege" } } });
   assert.deepEqual(faehigkeitenTaste({ gewaehlt: "pflege" }, "Delete", spiel, "Delete", belegung).leiste, { entfernen: { art: "faehigkeit", faehigkeit: "pflege" } });
+  const faehigkeiten = faehigkeitenVon(spiel, ninkasi);
+  assert.deepEqual(faehigkeitenTaste({ gewaehlt: null }, "ArrowDown", spiel).fenster, { gewaehlt: faehigkeiten[0] }, "Pfeil runter wählt die erste");
+  assert.deepEqual(faehigkeitenTaste({ gewaehlt: faehigkeiten[0] }, "Space", spiel).auswahl, { zweck: "faehigkeit", faehigkeit: faehigkeiten[0] }, "Leertaste wirkt wie Enter");
   assert.deepEqual(inventarTaste({ gewaehlt: bier.id }, "Digit0", spiel, "0", belegung).leiste, { belegen: { stelle: 9, platz: { art: "gegenstand", typ: "bier" } } });
   assert.deepEqual(inventarTaste({ gewaehlt: null, absicht: "fallenlassen" }, "KeyA", spiel, "a", belegung), { fenster: null, befehl: { art: "fallenlassen", gegenstandId: bier.id } });
   assert.deepEqual(inventarTaste({ gewaehlt: null, absicht: "werfen" }, "KeyA", spiel, "a", belegung), { fenster: null, auswahl: { zweck: "werfen", gegenstandId: bier.id } });

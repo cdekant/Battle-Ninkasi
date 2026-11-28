@@ -4,7 +4,7 @@
 //   Pfeil hoch und runter wählen, Bild auf und ab blättern um eine Seite (26), A bis Z wählt auf der Seite;
 //   Ziffern tippen eine Zahl EP, Rücktaste löscht die letzte;
 //   Enter verteilt die getippte Zahl, ohne Zahl bis zur nächsten Stufe, Umschalt+Enter bis Stufe 5, jeweils höchstens
-//   die freien EP (Befehl lernen, ohne Spielzeit); Esc löscht erst die Zahl, dann schließt es.
+//   die freien EP (Befehl lernen, ohne Spielzeit), die Leertaste wie Enter; Esc löscht erst die Zahl, dann schließt es.
 // Was Enter täte, zeigt das Fenster vorher (geplanteEp, lernvorschau in systeme/skills.js).
 
 import { spielerin } from "../kern/zustand.js";
@@ -14,7 +14,7 @@ import { fensterartAnmelden } from "./fenster.js";
 
 export const SEITENLAENGE = BUCHSTABEN.length;
 const HOECHSTE_ZIFFERN = 6;
-const TASTEN_BESTAETIGEN = ["Enter", "NumpadEnter"];
+const TASTEN_BESTAETIGEN = ["Enter", "NumpadEnter", "Space"];
 
 export function charakterfensterOeffnen() {
   return { gewaehlt: 0, eingabe: "" };

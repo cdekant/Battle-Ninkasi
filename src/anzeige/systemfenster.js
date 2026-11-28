@@ -2,7 +2,7 @@
 // eingabe/karte.js) nach der Grammatik aus anzeige/fenster.js. Liest den Zustand nur.
 // umgebung zusätzlich: { logzeilen, einstellungen, version } (src/main.js)
 
-import { fensterinhaltAnmelden, buchstabeHtml, buchstabeAttribut } from "./fenster.js";
+import { fensterinhaltAnmelden, buchstabeHtml, buchstabeAttribut, zielAttribut } from "./fenster.js";
 import { logzeileHtml } from "./log.js";
 import { MENUE_EINTRAEGE, endeEintraege } from "../eingabe/menue.js";
 import { spielerin } from "../kern/zustand.js";
@@ -14,18 +14,18 @@ import "../eingabe/karte.js"; // meldet die Fensterart "karte" an
 
 fensterinhaltAnmelden("menue", ({ spiel, texte, version }, zustand) => {
   const { text } = texte;
-  const zeilen = MENUE_EINTRAEGE.map((eintrag, stelle) => `<li${stelle === zustand.gewaehlt ? ' class="gewaehlt"' : ""}${buchstabeAttribut(stelle)}>${buchstabeHtml(stelle)}${text(`menue.${eintrag}`)}</li>`);
+  // ohne Buchstaben: gewählt wird mit Pfeilen oder Klick (eingabe/menue.js)
+  const zeilen = MENUE_EINTRAEGE.map((eintrag, stelle) => `<li${stelle === zustand.gewaehlt ? ' class="gewaehlt"' : ""}${zielAttribut({ stelle })}>${text(`menue.${eintrag}`)}</li>`);
   return {
     titel: text("menue.titel"),
     liste: `<ul>${zeilen.join("")}</ul>`,
-    fuss: `${text("menue.fuss")}<div class="leise">${text("ui.startwert")}: ${spiel.zustand.startwert} · ${text("ui.version")}: ${version}</div>`,
+    fuss: `<div class="leise">${text("ui.startwert")}: ${spiel.zustand.startwert} · ${text("ui.version")}: ${version}</div>`,
   };
 });
 
 fensterinhaltAnmelden("bestaetigung", ({ texte }, zustand) => ({
   titel: texte.text("bestaetigung.titel"),
   liste: `<p>${texte.text(zustand.frage, zustand.werte ?? {})}</p>`,
-  fuss: texte.text("bestaetigung.fuss"),
   knoepfe: [{ taste: { code: "KeyJ", zeichen: "j" }, text: texte.text("ui.knopf.ja") }, { taste: { code: "KeyN", zeichen: "n" }, text: texte.text("ui.knopf.nein") }],
 }));
 
@@ -42,7 +42,6 @@ fensterinhaltAnmelden("ende", ({ spiel, texte }, zustand) => {
   return {
     titel: text(spiel.zustand.ergebnis === "sieg" ? "ende.titel_sieg" : "ende.titel"),
     liste: `<p>${bilanz}</p><ul>${zeilen.join("")}</ul>`,
-    fuss: text("ende.fuss"),
   };
 });
 
@@ -60,7 +59,7 @@ fensterinhaltAnmelden("verlauf", ({ texte, logzeilen }, zustand) => {
     kopf: `<div class="verlauf-filter">${filter}</div>${zustand.sucheAktiv || zustand.suche
       ? `<div class="eingabezeile">/${escapeHtml(zustand.suche ?? "")}${zustand.sucheAktiv ? '<span class="schreibmarke">▏</span>' : ""}</div>` : ""}`,
     liste: `<div class="verlauf">${zeilenHtml || `<div class="leise">${text("ui.leer")}</div>`}</div>`,
-    fuss: text("verlauf.fuss", { von: Math.max(0, ende - sichtbar.length) + (sichtbar.length ? 1 : 0), bis: ende, alle: passend.length }),
+    fuss: text("verlauf.zeilen", { von: Math.max(0, ende - sichtbar.length) + (sichtbar.length ? 1 : 0), bis: ende, alle: passend.length }),
     knoepfe: zustand.sucheAktiv ? [] : [{ taste: { code: "Slash", zeichen: "/" }, text: text("ui.knopf.suchen") }],
   };
 });
@@ -73,6 +72,5 @@ fensterinhaltAnmelden("karte", ({ texte }) => {
     titel: text("aktion.karte"),
     breit: true,
     liste: `<canvas class="uebersichtskarte"></canvas><div class="legende leise">${legende}</div>`,
-    fuss: text("karte.fuss"),
   };
 });

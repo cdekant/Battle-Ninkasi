@@ -1,13 +1,15 @@
 // Anzeige des Fensterstapels (eingabe/fenster.js) über der Karte, nach der Grammatik aus docs/Oberflaeche.md:
 // Titel mit dem Weg durch den Stapel, darunter wahlweise ein Kopf, links die Liste, rechts die Einzelheiten des
-// Gewählten, unten die Fußzeile mit den gültigen Tasten. Gezeigt wird nur das oberste Fenster. Liest den Zustand nur.
+// Gewählten, unten die Fußzeile mit Knöpfen und Angaben zum Fenster (keine Erklärung der Tasten). Gezeigt wird nur das
+// oberste Fenster. Liest den Zustand nur.
 // Jede Fensterart meldet hier ihren Inhalt an:
-//   (umgebung, zustand) => { titel, kopf?, liste, details?, fuss, knoepfe?, hilfewerte?, breit?, ohneSchliessen? }
+//   (umgebung, zustand) => { titel, kopf?, liste, details?, fuss?, knoepfe?, hilfewerte?, breit?, ohneSchliessen? }
+//   fuss: Angaben zum Fenster (z.B. Startwert und Version, Zeilen des Verlaufs), nie eine Erklärung der Tasten
 //   breit: auch ohne Einzelheiten in voller Breite (Verlauf)
 //   knoepfe: [{ taste, text }] klickbare Knöpfe in der Fußzeile, jeder mit seiner Taste
 //   ohneSchliessen: kein × in der Titelzeile (Charaktererstellung)
 //   ebene: eigene Ebene statt Fenster (Titelbildschirm, anzeige/titel.js): erscheint nicht im Weg durch den Stapel und
-//     wird hier nicht gezeichnet, liefert aber fuss und hilfewerte für die Hilfe darüber
+//     wird hier nicht gezeichnet, liefert aber hilfewerte für die Hilfe darüber
 // Maus (seit 0.31.0, "Klick ist Taste"): klickbare Elemente tragen data-taste (tasteAttribut) mit dem Tastendruck, für
 // den sie stehen, oder data-ziel (zielAttribut) für Ziele ohne eigene Taste, die die klick-Funktion der Fensterart
 // auswertet (eingabe/fenster.js fensterKlick); src/main.js gibt beides weiter. Das × trägt Esc.
@@ -56,7 +58,7 @@ export function fensterHtml(umgebung, stapel) {
   const titel = [];
   let oben = null;
   for (const eintrag of stapel) {
-    // jedes Fenster kennt den Inhalt des Fensters darunter (die Hilfe zum Fenster nennt dessen Tasten)
+    // jedes Fenster kennt den Inhalt des Fensters darunter (die Hilfe zum Fenster liest dessen hilfewerte)
     oben = inhalte.get(eintrag.art)({ ...umgebung, darunter: oben }, eintrag.zustand);
     if (!oben.ebene) titel.push(oben.titel);
   }
@@ -69,7 +71,7 @@ export function fensterHtml(umgebung, stapel) {
     <h1>${titel.join(" › ")}${schliessen}</h1>
     ${oben.kopf ? `<div class="fenster-kopf">${oben.kopf}</div>` : ""}
     <div class="fenster-inhalt"><div class="fenster-liste">${oben.liste}</div>${details}</div>
-    <div class="fenster-fuss">${knoepfe}${oben.fuss}</div>
+    ${knoepfe || oben.fuss ? `<div class="fenster-fuss">${knoepfe}${oben.fuss ?? ""}</div>` : ""}
   </div>`;
 }
 
@@ -142,8 +144,6 @@ fensterinhaltAnmelden("inventar", ({ spiel, texte, leisten }, zustand) => {
         <li class="leise">${platzText(texte, leisten, `gegenstand:${gewaehlt.typ}`)}</li>
       </ul>`
     : "";
-  const hinweis = !gegenstaende.length ? "ui.inventar_leer" : gewaehlt ? "ui.inventar_handeln"
-    : zustand.absicht ? `ui.inventar_absicht.${zustand.absicht}` : "ui.inventar_waehlen";
   const knoepfe = [];
   if (gewaehlt) {
     if (gewaehlt.trinkbar) knoepfe.push({ taste: { code: "KeyT", zeichen: "t" }, text: text("ui.knopf.trinken") });
@@ -158,7 +158,6 @@ fensterinhaltAnmelden("inventar", ({ spiel, texte, leisten }, zustand) => {
     kopf: `<div class="leise">${lastText(spiel, texte, gesteuerte)}</div>`,
     liste: `<ul>${zeilen.length ? zeilen.join("") : `<li class="leise">${text("ui.leer")}</li>`}</ul>`,
     details,
-    fuss: text(hinweis),
   };
 });
 
@@ -234,14 +233,12 @@ fensterinhaltAnmelden("faehigkeiten", ({ spiel, texte, leisten }, zustand) => {
       <li class="leise">${platzText(texte, leisten, `faehigkeit:${gewaehlt}`)}</li>
     </ul>`;
   }
-  const hinweis = !namen.length ? "ui.faehigkeiten_keine" : gewaehlt ? "ui.faehigkeiten_handeln" : "ui.faehigkeiten_waehlen";
   const knoepfe = gewaehlt ? [{ taste: { code: "Enter" }, text: text("ui.knopf.wirken") }, { taste: { code: "Delete" }, text: text("ui.knopf.herunter") }] : [];
   return {
     knoepfe,
     titel: text("ui.faehigkeiten"),
-    liste: `<ul>${zeilen.join("")}</ul>`,
+    liste: zeilen.length ? `<ul>${zeilen.join("")}</ul>` : `<p class="leise">${text("ui.faehigkeiten_keine")}</p>`,
     details,
-    fuss: text(hinweis),
   };
 });
 
@@ -262,19 +259,17 @@ export function tastenname(texte, taste) {
   return ziffernblock ? `Num ${ziffernblock}` : taste.code;
 }
 
-// Zwei Arten der Hilfe: aus einem Fenster (Zustand { thema }) nur der Text zu diesem Fenster und seine Tasten, die
-// Fußzeile des Fensters darunter (umgebung.darunter); im Spiel ohne Fenster die allgemeine Hilfe mit allen Tasten
+// Zwei Arten der Hilfe: aus einem Fenster (Zustand { thema }) nur der Text zu diesem Fenster (mit den hilfewerte des
+// Fensters darunter, umgebung.darunter); im Spiel ohne Fenster die allgemeine Hilfe mit allen Tasten
 function fensterhilfe(texte, thema, darunter) {
   const { text, hatSchluessel } = texte;
   const themaSchluessel = `hilfe.thema.${thema}`;
   const erklaerung = hatSchluessel(themaSchluessel)
     ? `<p class="thema">${text(themaSchluessel, darunter?.hilfewerte ?? {})}</p>`
     : `<p>${text("hilfe.fenster")}</p>`;
-  const tasten = darunter?.fuss ? `<h2>${text("hilfe.fenster_tasten")}</h2><p>${darunter.fuss}</p>` : "";
   return {
     titel: text("aktion.hilfe"),
-    liste: `${erklaerung}${tasten}<p class="leise">${text("hilfe.alle_tasten")}</p>`,
-    fuss: text("hilfe.schliessen"),
+    liste: `${erklaerung}<p class="leise">${text("hilfe.alle_tasten")}</p>`,
   };
 }
 
@@ -290,6 +285,5 @@ fensterinhaltAnmelden("hilfe", ({ texte, belegung, darunter }, zustand) => {
     details: `<h2>${text("hilfe.fenster_titel")}</h2><p>${text("hilfe.fenster")}</p>
       <h2>${text("hilfe.zielmodus_titel")}</h2><p>${text("hilfe.zielmodus")}</p>
       <h2>${text("hilfe.maus_titel")}</h2><p>${text("hilfe.maus")}</p>`,
-    fuss: text("hilfe.schliessen"),
   };
 });

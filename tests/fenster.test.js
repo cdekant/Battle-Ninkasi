@@ -189,7 +189,7 @@ test("Anzeige: jedes Fenster entsteht mit dem Spielinhalt ohne fehlende Texte", 
   assert.match(hilfeZurErstellung, /class="thema"/, "der Text zum Fenster");
   assert.match(hilfeZurErstellung, new RegExp(`du verteilst ${daten.regeln.lernen.eigenschaftPunkte} Punkte`), "die Punkte aus den Regeln, nicht fest im Text");
   assert.doesNotMatch(hilfeZurErstellung, /\{(start|punkte|hoechstens)\}/, "alle Platzhalter gefüllt");
-  assert.ok(hilfeZurErstellung.includes(texteDe["ui.erstellung_hinweis"]), "die Tasten des Fensters darunter");
+  assert.doesNotMatch(hilfeZurErstellung, /fenster-fuss/, "ohne Fußzeile, ohne Erklärung der Tasten");
   assert.doesNotMatch(hilfeZurErstellung, /Charakter und Skills/, "nicht die ganze Belegung");
   assert.match(hilfeZurErstellung, /fenster-rahmen schmal/);
   const hilfeZumInventar = fensterHtml(umgebung, fensterOeffnen(fensterOeffnen([], "inventar", { gewaehlt: null }), "hilfe", { thema: "inventar" }));
@@ -211,12 +211,12 @@ test("Anzeige: jedes Fenster entsteht mit dem Spielinhalt ohne fehlende Texte", 
   spiel.zustand.wissen.zielgebiete = ["gefiltertes_bier", "dunkles_bier"];
   const nurWasser = zeigen("brauen", braufensterOeffnen(spiel).zustand);
   assert.match(nurWasser, /<svg class="spinnennetz"/, "das Netz auch ohne Zutaten");
-  assert.match(nurWasser, /netz-umriss/, "ohne Zutaten mit den Umrissen der aufgedeckten Zielgebiete");
-  assert.doesNotMatch(nurWasser, /netz-band|netz-profil|hervorgehoben/, "ohne Zutaten ohne Vorschau und ohne Hervorhebung");
+  assert.doesNotMatch(nurWasser, /netz-band|netz-profil|netz-umriss/, "ohne Zutaten ohne Vorschau und ohne Umriss");
   assert.match(nurWasser, /<\/svg><p class="leise">Ohne Zutaten wird das nur heißes Wasser/, "unter dem Netz der Grund");
   const braufenster = zeigen("brauen", { ...braufensterOeffnen(spiel).zustand, mengen: { [malz.id]: 2 } });
   assert.match(braufenster, /<svg class="spinnennetz"/, "die Vorschau als Spinnennetz");
-  assert.match(braufenster, /netz-umriss/, "mit den Umrissen der aufgedeckten Zielgebiete");
+  assert.match(braufenster, /netz-umriss hervorgehoben/, "mit dem Umriss des Zielgebiets im Blick");
+  assert.doesNotMatch(braufenster, /netz-umriss"/, "nur dieser eine Umriss");
   assert.match(braufenster, /frei gebraut/);
   assert.match(zeigen("brauen", { ...braufensterOeffnen(spiel).zustand, liste: "rezepte" }), /Noch keine Rezepte im Buch/);
   assert.match(braufenster, /Restzucker/);

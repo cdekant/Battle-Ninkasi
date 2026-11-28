@@ -110,7 +110,6 @@ fensterinhaltAnmelden("charakter", ({ spiel, texte }, zustand) => {
       <div class="freie-ep">${text("ui.freie_ep")}: <b>${ninkasi.freieEp ?? 0}</b>${eingabe}${seitenText}</div>`,
     liste: `<ul class="skills">${zeilen.length ? zeilen.join("") : `<li class="leise">${text("ui.skills_keine")}</li>`}</ul>`,
     details: gewaehlt ? skillDetails(spiel, texte, ninkasi, gewaehlt, zustand.eingabe) : "",
-    fuss: text("ui.charakter_hinweis"),
     knoepfe: [
       { taste: { code: "Enter" }, text: text("ui.knopf.naechste_stufe") },
       { taste: { code: "Enter", umschalt: true }, text: text("ui.knopf.hoechste_stufe") },
@@ -136,7 +135,6 @@ fensterinhaltAnmelden("erstellung", ({ daten, texte }, zustand) => {
     kopf: `<div class="freie-ep">${text("ui.restpunkte")}: <b class="${rest === 0 ? "gut" : "schlimm"}">${rest}</b></div>`,
     liste: `<ul class="erstellung">${zeilen.join("")}</ul>`,
     hilfewerte: erstellungHilfewerte(daten),
-    fuss: text("ui.erstellung_hinweis"),
     ohneSchliessen: true,
     knoepfe: [{ taste: { code: "KeyA", zeichen: "a" }, text: text("ui.knopf.vorgabe") }, { taste: { code: "Enter" }, text: text("ui.knopf.start") }],
   };

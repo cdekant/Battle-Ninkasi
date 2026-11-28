@@ -222,16 +222,18 @@ Regeln:
 Daten:
 
 + `rezepte` (gefundene Rezepte): `{ text, zielgebiet, portionen, zutaten: [{ typ, menge }], verfahren: { maische, gewuerz }, kultur, schule?, kniff?: { bonus?, effekt? }, ep }`; die Mengen gelten für `portionen` Portionen, `bonus` sind Prozentpunkte auf das Budget, `ep` freie EP beim ersten Gelingen
++ Rezepte des Absuds in derselben Tabelle: `{ text, richtung, pol, portionen, zutaten, kniff?: { absicht?, misslingen?, staerke?, effekt? }, ep }` ohne `zielgebiet`, `verfahren`, `kultur` und `schule`; `absicht` und `misslingen` sind Punkte auf deren Grund, `staerke` Stufen auf die Stärke (siehe Absud)
 + `regeln.brauen.rezeptUnschaerfe` (Prozent der Unschärfe nach Rezept)
-+ Im Zustand: `zustand.wissen.zielgebiete: [name]` (aufgedeckt, in der Reihenfolge des Findens) und das Rezeptbuch `zustand.rezepte: { <schluessel>: { art: "gefunden" | "haus", zielgebiet, portionen, zutaten, verfahren, kultur, schule?, punkt, guete, gelungen } }`, Schlüssel der Name des gefundenen Rezepts oder `haus:<zielgebiet>`; `punkt` ist die gerundete Mitte des Profils, `guete` ihre Güte im Zielgebiet (0 außerhalb)
++ Im Zustand: `zustand.wissen.zielgebiete: [name]` (aufgedeckt, in der Reihenfolge des Findens) und das Rezeptbuch `zustand.rezepte: { <schluessel>: { art: "gefunden" | "haus", zielgebiet, portionen, zutaten, verfahren, kultur, schule?, punkt, guete, gelungen } }`, Schlüssel der Name des gefundenen Rezepts oder `haus:<zielgebiet>`; `punkt` ist die gerundete Mitte des Profils, `guete` ihre Güte im Zielgebiet (0 außerhalb); ein Rezept des Absuds steht dort als `{ art, richtung, pol, portionen, zutaten, gelungen }`, ein Hausrezept des Absuds dazu mit `staerke` und `gelingt` (Chance in Prozent) unter `haus:absud:<richtung>:<pol>`
 + Startoption `optionen.vorwissen.zielgebiete` (siehe [Architektur.md](Architektur.md), Speichern)
 
 Schnittstellen (`src/systeme/rezepte.js`):
 
 + `aufgedeckteZielgebiete(spiel)`, `zielgebietAufdecken(spiel, wesen, name, wie)` (`wie` "getroffen" oder "rezept"; Meldung `zielgebiet_entdeckt` mit `wer`, `zielgebiet`, `wie`, nur beim ersten Mal)
-+ `nachRezept(rezept, eingabe)`, `rezeptFinden(spiel, eingabe)` (Schlüssel oder null), `zutatenNachArt(zutaten)`
++ `nachRezept(rezept, eingabe)`, `nachAbsudRezept(rezept, eingabe)`, `istAbsudRezept(rezept)`, `rezeptFinden(spiel, eingabe, passt?)` (Schlüssel oder null; `passt` ist `nachRezept`, Vorgabe, oder `nachAbsudRezept`), `kniffVon(spiel, schluessel)` (nur gefundene haben einen), `absudRezeptRechnen(spiel, wesen, schluessel)` (die Rechnung des Absuds für das Wesen heute, für Rezeptbuch und Rezeptliste), `zutatenNachArt(zutaten)`
 + `rezeptEintragen(spiel, name)` trägt ein gefundenes Rezept still ins Buch (ohne Meldung, ohne Aufdecken; false, wenn es dort steht), `rezeptLernen(spiel, wesen, name)` und der Baustein `rezept_lernen { rezept }` (Parameterart `rezept`); Meldungen `rezept_gelernt` (mit `rezept` und `zielgebiet`) und `rezept_bekannt`
 + `nachDemSud(spiel, wesen, vorbereitet, zielgebiet)`, aufgerufen vom Befehl `brauen` nach jedem Treffer; Meldungen `hausrezept` und `hausrezept_besser` (mit `zielgebiet`); freie EP mit der Quelle `rezept`
++ `nachDemAbsud(spiel, wesen, vorbereitet)`, aufgerufen nach jedem gelungenen Absud; Meldungen `hausrezept_absud` und `hausrezept_absud_besser` (mit `was`, dem Getränk)
 + Register `laufbeginn`: das Vorwissen
 
 Regeln:
@@ -244,6 +246,9 @@ Regeln:
 + Ein Rezept, dessen Zielgebiet die Bedingung `rezept` ohne es selbst trägt, ist ein Fehler der Datenprüfung
 + Das erste Gelingen eines gefundenen Rezepts (Treffer seines Zielgebiets nach Rezept) gibt einmal `ep` als freie EP; gebunden erst mit den Brauskills (siehe [Systemausbau.md](Systemausbau.md), Punkt 23)
 + Hausrezept: ein Treffer ohne Rezept, nicht verdorben, dessen Mitte im Zielgebiet liegt, wird Hausrezept seines Zielgebiets, wenn es dort keines gibt oder die Güte seiner Mitte höher ist; verglichen wird die Mitte, nicht der Wurf; Hausrezepte haben keinen Kniff und bringen keine EP
++ Ein Rezept des Absuds deckt kein Zielgebiet auf; nach ihm ist ein Absud (ohne Kultur), dessen Absicht sein Pol ist und dessen Zutaten im Verhältnis wie beim Bier stimmen; das gefundene geht dem Hausrezept vor
++ Hausrezept des Absuds: ein gelungener Absud ohne Rezept wird Hausrezept seiner Richtung und seines Pols, wenn es dort keines gibt, er stärker ist oder bei gleicher Stärke eine höhere Chance zu gelingen hat; umgeschlagen oder misslungen gibt keines
++ Die Datenprüfung verlangt von einem Rezept des Absuds eine Richtung der Daten, einen Pol, keine Felder des Biers und Zutaten, deren führende Richtung (wie in der Rechnung, bei Gleichstand die erste der Daten) seine ist; ein Zielgebiet kann es nicht als Bedingung nennen
 + Das Rezeptbuch gilt nur im Lauf; über Läufe hinweg bleiben nur die aufgedeckten Zielgebiete (Zähler `entdeckt.<name>` der Chronik, siehe [Architektur.md](Architektur.md), Speichern)
 
 ## Absud
@@ -252,16 +257,16 @@ Daten:
 
 + `absudrichtungen`: `{ text, elixier: { stufen }, gift: { stufen } }`, `stufen: [{ ab, zustand, misslingen? }]` mit steigendem `ab`, die erste ab 1; die Reihenfolge der Daten entscheidet bei Gleichstand; alle Richtungen gleich, ob Schadensart oder anderes Feld der Wirkung (Spieldesign in [Brauen.md](Brauen.md), Absud)
 + Zutat: `zutat.richtungen: { <richtung>: punkte }` je Stück, `neigung` (Punkte je Stück, plus zum Elixier, minus zum Gift), `misslingen` (Punkte, je Zutatenart einmal), `schwierigkeit` (das Kraut ist zu Beginn unbekannt)
-+ Getränk: `absud: { richtung, pol, staerke }` am Gegenstand, je Richtung und Pol genau ein Typ (gefundene mit Stärke 1), trinkbar mit dem Effekt `absud_trinken`, geworfen `absud_zerspringt` (Kreis mit Radius 1, `daten/effekte.js`); die trübe Brühe `bruehe` (`regeln.brauen.absud.misslungen`, `daten/sude.js`) setzt getrunken oder geworfen den Zustand `unwohl`
++ Getränk: `absud: { richtung, pol, staerke, rezept? }` am Gegenstand (`rezept` ein gefundenes Rezept, nach dem er gelang; so stapelt er nur mit Portionen desselben Rezepts), je Richtung und Pol genau ein Typ (gefundene mit Stärke 1), trinkbar mit dem Effekt `absud_trinken`, geworfen `absud_zerspringt` (Kreis mit Radius 1, `daten/effekte.js`); die trübe Brühe `bruehe` (`regeln.brauen.absud.misslungen`, `daten/sude.js`) setzt getrunken oder geworfen den Zustand `unwohl`
 + `regeln.brauen.absud: { maechtigkeitProzent, staerkeJe, hoechstStaerke, dauer, absicht: { grund, mindestens, hoechstens }, misslingen, misslungen, adjektive: { <stärke>: adjektiv }, vermutung: { grund } }`
 + Kampfwert `kraeuterkunde` (siehe [Wesen.md](Wesen.md), Kampfwerte); im Zustand `zustand.wissen.kraeuter: [typ]`; Startoption `optionen.vorwissen.kraeuter` (siehe [Architektur.md](Architektur.md), Speichern)
 
 Schnittstellen (`src/systeme/absud.js`):
 
-+ `absudVorbereiten(spiel, wesen, { zutaten, portionen, absicht })` gibt `{ wahr, vermutet, unbekannt }`, je Rechnung (`absudRechnen`) `{ punkte, fuehrend, maechtigkeit, staerke, absicht, stufe, chancen: { gelungen, umgeschlagen, misslungen } }`; `sudVorbereiten` gibt ohne Kultur `{ art: "absud", kessel, eingabe, wahr, vermutet, unbekannt, fuellung, fassen, portionen, gefaesse, rezept: null }` (siehe Befehl)
++ `absudVorbereiten(spiel, wesen, { zutaten, portionen, absicht }, { kniff?, nachRezept? })` gibt `{ wahr, vermutet, unbekannt }`, je Rechnung (`absudRechnen(spiel, wesen, eingabe, beitragVon, kniff?)`, `wahreBeitraege(spiel, typ)`) `{ punkte, fuehrend, maechtigkeit, staerke, absicht, stufe, chancen: { gelungen, umgeschlagen, misslungen } }`; `sudVorbereiten` gibt ohne Kultur `{ art: "absud", kessel, eingabe, wahr, vermutet, unbekannt, fuellung, fassen, portionen, gefaesse, rezept }` mit dem Schlüssel eines Rezepts des Absuds im Buch oder null (siehe Befehl)
 + `zutatImAbsud(spiel, wesen, typ)` (die Beiträge, wie Ninkasi sie sieht, mit `vermutet`), `krautUnbekannt`, `krautKennenlernen` (Meldung `kraut_erkannt` mit `wer` und `was`), `stufeDesPols`, `getraenkFuer`, `ausgangWuerfeln`, `POLE`, `gegenpol`, `kraeuterkundeVon`
 + Befehl `brauen` mit `kultur: null` und `absicht` (`"elixier"`, Vorgabe, oder `"gift"`, sonst `ungueltig`); Meldungen `absud_gelungen`, `absud_umgeschlagen`, `absud_misslungen` mit `wer`, `was` und `anzahl`
-+ Baustein `absud_wirken` (ohne Parameter) liest `kontext.werte.absud`, die Trinken und Werfen setzen (siehe [Gegenstaende.md](Gegenstaende.md), Inventar); Haken `gegenstand_benutzt`: wer einen Absud wirft, erkennt die Sorte; Register `laufbeginn`: das Vorwissen der Kräuter
++ Baustein `absud_wirken` (ohne Parameter) liest `kontext.werte.absud` und wirkt nach einem gefundenen Rezept auch den Effekt seines Kniffs, die Trinken und Werfen setzen (siehe [Gegenstaende.md](Gegenstaende.md), Inventar); Haken `gegenstand_benutzt`: wer einen Absud wirft, erkennt die Sorte; Register `laufbeginn`: das Vorwissen der Kräuter
 
 Regeln:
 
@@ -269,8 +274,10 @@ Regeln:
 + Mächtigkeit = Extrakt aller Zutaten durch die Portionen mal `maechtigkeitProzent`, mit Modifikatoren auf `brauen.maechtigkeit`; Stärke = Mächtigkeit durch `staerkeJe`, zwischen 1 und `hoechstStaerke`
 + Chance der Absicht = `absicht.grund` plus die mittlere Neigung je Stück (beim Gift minus), mit Modifikatoren auf `brauen.absicht`, zwischen `mindestens` und `hoechstens`
 + Misslingen = `misslingen` plus `misslingen` jeder Zutatenart plus das der erreichten Stufe des gewählten Pols, mit Modifikatoren auf `brauen.misslingen`, zwischen 0 und 100; ohne Richtung 100
++ Nach einem gefundenen Rezept kommt sein Kniff dazu: `staerke` auf die Stärke (vor der Grenze `hoechstStaerke` und vor der Wahl der Stufe), `absicht` auf den Grund der Absicht, `misslingen` auf den des Misslingens; nach jedem Rezept, auch einem Hausrezept, rechnet die Vorschau mit den wahren Beiträgen der Kräuter, kennen lernt Ninkasi sie trotzdem erst beim Brauen
 + Der Wurf `absud` (1 bis 100): bis zum Misslingen misslungen, bis dazu plus (100 - Misslingen) x Absicht / 100 gelungen, sonst umgeschlagen ins Gegenteil derselben Richtung und Stärke
 + Kein Wurf auf Verderben, kein Reifen, kein Verderber; Zutaten und je Portion ein Gefäß sind verbraucht wie beim Sud; die Portionen tragen `absud` und das Adjektiv ihrer Stärke aus `adjektive`
++ Gelingt ein Absud nach einem gefundenen Rezept, tragen die Portionen `absud.rezept`, und das erste Gelingen gibt einmal `ep` als freie EP; schlägt er um oder misslingt er, wirkt kein Kniff am Getränk und das Rezept gilt nicht als gelungen
 + Wirkung: der Zustand der höchsten Stufe des Pols, deren `ab` die Stärke erreicht, mit der Stärke als Stärke des Zustands und `dauer` als Dauer; geworfen auf jedes Wesen im Kreis um den Aufschlag, auch auf die Werferin; kein Pegel
 + Wissen: eine Zutat mit `schwierigkeit` ist unbekannt, bis Ninkasi mit ihr braut, als Absud, Sud oder Trockenbier am Kessel; zu Beginn das Vorwissen, in der Spielart "allmaechtig" alle; die Chronik zählt `kraut.<typ>`
 + Vermutung: für ein unbekanntes Kraut ein fester Wurf von 1 bis 100 je Lauf und Kraut (Zufall `vermutung:<typ>` aus dem Startwert, nicht der Spielzufall); ist er höchstens 100 x (`vermutung.grund` + Kräuterkunde) / (`vermutung.grund` + Kräuterkunde + Schwierigkeit), zeigt die Vorschau die wahren Beiträge, sonst liegen die Punkte auf je einer anderen Richtung (ebenso fest gewürfelt), die Neigung ist umgekehrt und das Misslingen 0; die Vorschau rechnet mit der Vermutung, der Befehl mit der Wahrheit
@@ -287,6 +294,7 @@ Regeln:
 + `tests/wirkung.test.js` (Rechnung mit Prozenten von Brauerin und Trinkerin, Schule nur mit ihrem Tag, eigene Modifikatoren, Kultur und Merkmal, Zutaten verdünnt, Tags des Umfelds und Vorschau ohne Zielgebiet, Trinken, Trockenbier, Anzeige in Vorschau und Inventar, Datenprüfung)
 + `tests/zusaetze.test.js` (Gehalt verdünnt und zusammengezählt, Stärke nach Schwellen, Aufheben verschiedener Zustände, die Schule erlaubt zwei, Dauer mit Modifikator, Trinken mit Stärke und Dauer, Schwächung durch die Stufe, Trockenbier, Vorschau mit unbekanntem Kraut und Warnung, Inventar, Datenprüfung)
 + `tests/rezeptbuch.test.js` (eigenes Zielgebiet nur nach Rezept, verborgen ohne Hinweis, aufgedeckt mit, Kniff und Gelingen, Trockenbier nur mit der Kultur des Rezepts, Kräuter im Sud kennenlernen, Fenster Rezeptbuch mit Tasten und Inhalt, Marke im Spinnennetz und im Braufenster, Datenprüfung)
++ `tests/absudrezepte.test.js` (Lernen ohne Zielgebiet, Erkennen nach Pol und Verhältnis, Kniff in der Rechnung, wahre Vorschau nach Rezept, Gelingen mit EP und Effekt beim Trinken, kein Kniff beim Umschlagen, Hausrezepte je Richtung und Pol, Rezeptbuch und Braufenster mit dem Probeinhalt, Datenprüfung)
 + `tests/rezepte.test.js` (Vorwissen und Nebel, Zählregel, Rezept lernen über die Tontafel, Erkennen nach dem Verhältnis, enge Vorschau, Kniff nur beim Treffer, EP beim ersten Gelingen, Hausrezepte, Rezeptliste im Braufenster, Datenprüfung)
 
 ## Verweise

@@ -14,8 +14,8 @@ import { bezugAuf } from "../src/kern/ereignisse.js";
 import { zeilenAusMeldung, seiteVon, ARTEN, ZAHLENSPALTEN } from "../src/anzeige/logzeilen.js";
 import { Log, logzeileHtml, logkopfHtml } from "../src/anzeige/log.js";
 import { escSchritt } from "../src/eingabe/esckette.js";
-import { fensterOeffnen, fensterTaste } from "../src/eingabe/fenster.js";
-import { menueOeffnen, menueTaste, bestaetigungTaste, MENUE_EINTRAEGE } from "../src/eingabe/menue.js";
+import { fensterOeffnen, fensterTaste, fensterKlick } from "../src/eingabe/fenster.js";
+import { menueOeffnen, menueTaste, menueKlick, bestaetigungTaste, MENUE_EINTRAEGE } from "../src/eingabe/menue.js";
 import { verlaufOeffnen, verlaufTaste, passtZumFilter, VERLAUF_FILTER } from "../src/eingabe/verlauf.js";
 import { fensterHtml } from "../src/anzeige/fenster.js";
 import "../src/anzeige/systemfenster.js";
@@ -116,25 +116,28 @@ test("Esc-Kette: Zielmodus, Fenster, Ablauf, sonst Spielmenü", () => {
   assert.equal(escSchritt({ zielModus: null, fensterStapel: [], laufenderAblauf: null }), "menue");
 });
 
-test("Spielmenü: Buchstabe, Pfeile, Enter; Neustart fragt nach, Hilfe und Einstellungen legen sich darüber", () => {
+test("Spielmenü: Pfeile, j/k, Enter, Leertaste und Klick, keine Buchstaben; Neustart fragt nach, Hilfe und Einstellungen legen sich darüber", () => {
   const zustand = menueOeffnen();
   assert.equal(menueTaste(zustand, { code: "ArrowUp" }).zustand.gewaehlt, MENUE_EINTRAEGE.length - 1, "läuft rund");
   assert.deepEqual(menueTaste(zustand, { code: "Enter" }), { zustand: null }, "Fortsetzen schließt");
   assert.equal(menueTaste(zustand, { code: "Escape" }).zustand, null);
+  assert.equal(menueTaste(zustand, { code: "KeyJ", zeichen: "j" }).zustand.gewaehlt, 1, "j bewegt");
+  assert.deepEqual(menueTaste(zustand, { code: "Space" }), { zustand: null }, "Leertaste wie Enter");
+  assert.deepEqual(menueTaste(zustand, { code: "KeyD", zeichen: "d" }), { zustand: { gewaehlt: 0 } }, "Buchstaben wählen nichts");
   const stapel = fensterOeffnen([], "menue", zustand);
-  const neustart = fensterTaste(stapel, { code: "KeyD", zeichen: "d" }, {});
+  const neustart = fensterKlick(stapel, { stelle: MENUE_EINTRAEGE.indexOf("neustart") }, {});
   assert.deepEqual(neustart.stapel.map(({ art }) => art), ["menue", "bestaetigung"]);
   const bestaetigt = fensterTaste(neustart.stapel, { code: "KeyJ", zeichen: "j" }, {});
   assert.equal(bestaetigt.aktion, "neustart");
   assert.deepEqual(bestaetigt.stapel.map(({ art }) => art), ["menue"]);
   assert.equal(fensterTaste(neustart.stapel, { code: "KeyN", zeichen: "n" }, {}).aktion, undefined, "nein tut nichts");
-  assert.deepEqual(fensterTaste(stapel, { code: "KeyB", zeichen: "b" }, {}).stapel.map(({ art }) => art), ["menue", "hilfe"]);
-  const einstellungen = fensterTaste(stapel, { code: "KeyC", zeichen: "c" }, {});
+  assert.deepEqual(fensterKlick(stapel, { stelle: MENUE_EINTRAEGE.indexOf("hilfe") }, {}).stapel.map(({ art }) => art), ["menue", "hilfe"]);
+  const einstellungen = fensterKlick(stapel, { stelle: MENUE_EINTRAEGE.indexOf("einstellungen") }, {});
   assert.deepEqual(einstellungen.stapel.map(({ art }) => art), ["menue", "einstellungen"], "Einstellungen legen sich über das Menü");
-  assert.deepEqual(menueTaste(zustand, { code: "KeyD", zeichen: "d" }, { einstellungen: { neustartNachfragen: false } }), { zustand: null, aktion: "neustart" }, "ohne Nachfrage");
-  assert.deepEqual(menueTaste(zustand, { code: "KeyE", zeichen: "e" }), { zustand: null, aktion: "zum_titel" });
-  assert.deepEqual(menueTaste(zustand, { code: "KeyF", zeichen: "f" }), { zustand: null, aktion: "beenden" });
-  assert.deepEqual(menueTaste(zustand, { code: "KeyZ", zeichen: "z" }), { zustand }, "an z liegt nichts");
+  assert.deepEqual(menueKlick(zustand, { stelle: MENUE_EINTRAEGE.indexOf("neustart") }, { einstellungen: { neustartNachfragen: false } }), { zustand: null, aktion: "neustart" }, "ohne Nachfrage");
+  assert.deepEqual(menueKlick(zustand, { stelle: MENUE_EINTRAEGE.indexOf("zum_titel") }), { zustand: null, aktion: "zum_titel" });
+  assert.deepEqual(menueKlick(zustand, { stelle: MENUE_EINTRAEGE.indexOf("beenden") }), { zustand: null, aktion: "beenden" });
+  assert.deepEqual(menueKlick(zustand, { stelle: 99 }), { zustand }, "dort liegt nichts");
   assert.deepEqual(bestaetigungTaste({ frage: "x", aktion: "a" }, { code: "Enter" }), { zustand: null, aktion: "a" });
 });
 

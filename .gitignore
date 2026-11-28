@@ -12,3 +12,6 @@ Artwork/*/privat/
 
 # Arbeitsordner von ComfyAI (Bilderzeugung), nicht im Repo
 Artwork/ComfyAI/
+
+# Bildschirmfotos zur Fehlersuche, nach Behebung löschen (siehe docs/Entwicklung.md)
+bildschirmfotos/

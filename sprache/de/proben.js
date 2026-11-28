@@ -347,6 +347,7 @@ export default {
     mehrzahl: { nom: "Tontafeln", gen: "Tontafeln", dat: "Tontafeln", akk: "Tontafeln" },
   },
   "rezept.dunkles_bier": "Dunkles Bier nach Art des Tempels",
+  "rezept.saeureschutz": "Sauerhonig gegen Säure",
   "brauschule.sumerische_tradition": "Sumerische Tradition",
   "brauschule.reinheitsgebot": "Reinheitsgebot",
   "zielgebiet.reines_bier": {

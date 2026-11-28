@@ -191,6 +191,10 @@ test("Bedienung: Taste 5 im Braufenster füllt als Trockenbier ab; r im Inventar
   assert.deepEqual(anruehrenTaste({ gegenstandId: stueck.id }, { code: "KeyB", zeichen: "b" }, spiel), { zustand: null, befehl: { art: "anruehren", gegenstandId: stueck.id, kultur: "schwach" } });
   assert.deepEqual(anruehrenTaste({ gegenstandId: stueck.id }, { code: "KeyZ", zeichen: "z" }, spiel).zustand, { gegenstandId: stueck.id }, "ohne Kultur dort nichts");
   assert.equal(anruehrenTaste({ gegenstandId: stueck.id }, { code: "Escape" }, spiel).zustand, null);
+  const markiert = anruehrenTaste({ gegenstandId: stueck.id }, { code: "ArrowDown" }, spiel).zustand;
+  assert.deepEqual(markiert, { gegenstandId: stueck.id, markiert: 1 }, "Pfeil runter markiert die nächste Kultur");
+  assert.equal(anruehrenTaste(markiert, { code: "Space" }, spiel).befehl.kultur, "schwach", "Leertaste wählt die markierte");
+  assert.equal(anruehrenTaste({ gegenstandId: stueck.id }, { code: "Enter" }, spiel).befehl.kultur, "hefe", "Enter ebenso, ohne Markierung die erste");
 });
 
 test("Datenprüfung: Regeln des Trockenbiers, schnellsud der Kultur, hitze am Gelände", () => {

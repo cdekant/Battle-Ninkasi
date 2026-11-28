@@ -97,6 +97,7 @@ Die Regeln im Einzelnen stehen in [docs/Dokumentation.md](docs/Dokumentation.md)
 
 + Öffentliches Repo: https://github.com/cdekant/Battle-Ninkasi, grundsätzlich auf Hauptbranch `main` arbeiten
 + Starten: `starten.bat` (Windows) bzw. `./starten.py` (Debian) startet Server und eigene Firefox-Instanz mit Profil `.firefox-profil/` (nicht im Repo) als Fenster ohne Leisten (`--mit-leisten` für die gewohnte Oberfläche), Schließen des Fensters beendet den Server; von Hand: `python -m http.server`, dann `http://localhost:8000/`, Ende mit Strg+C; Test der Logik: `node --test` (Unittests in `tests/`) und `node werkzeuge/bot.js`
++ `bildschirmfotos/` (ignoriert): Fotos zur Fehlersuche, nach Behebung löschen; siehe [docs/Entwicklung.md](docs/Entwicklung.md).
 + Zeilenenden im Repo durchgängig LF, festgelegt in `.gitattributes`.
 + Versionen nach Schema Ära.Feature.Fix, Nummer in `src/version.js`, jede Version mit annotiertem Git-Tag; Ablauf in [docs/Entwicklung.md](docs/Entwicklung.md).
 + `Artwork/` enthält Konzeptbilder als JPG (Qualität 85) in Themenordnern (`kampf/`, `titel/`, `tempel/`, `brauerei/`, `ninkasi/`); öffentliche Bilder liegen direkt im Themenordner (im Repo), die private Sammlung in `<thema>/privat/` (ignoriert, selbst sichern); veröffentlichen heißt eine Ebene nach oben schieben; ein neues Thema bekommt `.gitkeep` und `privat/`; Dateinamen klein, mit Bindestrichen, ohne Umlaute und Leerzeichen, Varianten nummeriert (`-01`); `Artwork/ComfyAI/` (Arbeitsordner der Bilderzeugung) ist ignoriert.

@@ -152,9 +152,10 @@ Umsetzung: teilweise, siehe [Sude.md](Sude.md), Kulturen (Gewinn neben dem Wesen
 + Gefundene Elixiere und Gifte sind unbekannt (siehe [Gegenstaende.md](Gegenstaende.md), Unbekanntes), bis Ninkasi die Sorte selbst gebraut oder benutzt hat
 + Was Ninkasi über Kräuter weiß, bleibt über Läufe hinweg (Wissen, nicht Stärke, siehe [Grundlagen.md](Grundlagen.md), Spiel); die Richtungen der Kräuter stehen fest und werden nicht je Lauf gewürfelt; vorläufig, das Wissen lässt sich noch auf den Lauf beschränken
 + Elixiere und Gifte heben den Pegel nicht; so stützt der Absud die Magierin, die bei leichtem Pegel am besten wirkt
-+ Rezepte braucht der Absud nicht: frei gebraut ist jede Richtung erreichbar; gefundene Rezepte bringen wie beim Bier einen Kniff (bessere Chance, mehr Stärke, besondere Wirkungen wie den Säureschutz zum Auftragen)
++ Rezepte braucht der Absud nicht: frei gebraut ist jede Richtung erreichbar; gefundene Rezepte bringen wie beim Bier einen Kniff (bessere Chance, mehr Stärke, besondere Wirkungen wie den Säureschutz zum Auftragen), nur wenn der Absud gelingt, nicht wenn er umschlägt
++ Ein gelungener freier Absud wird Hausrezept seiner Richtung und seines Pols; ein stärkerer ersetzt es
 
-Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 23
+Umsetzung: teilweise, siehe [Sude.md](Sude.md), Absud und Nebel und Rezepte; offen: Säureschutz zum Auftragen mit dem Bestreichen ([Systemausbau.md](Systemausbau.md), Punkt 8), Güte der Zutaten und Magie als Quellen der Mächtigkeit (Punkt 23)
 
 ## Bestreichen
 
@@ -201,7 +202,7 @@ Umsetzung: teilweise, siehe [Gegenstaende.md](Gegenstaende.md), Verschleiß, und
 + Gefundene Rezepte bleiben wertvoll, auch wenn alle Zielgebiete aufgedeckt sind: sie bringen ihren Kniff, die EP beim ersten Gelingen und manche ein eigenes kleines Zielgebiet, das nur mit ihrem Kniff erreichbar ist
 + Das Rezeptbuch hält beide, nur für den Lauf; über Läufe hinweg bleiben allein die aufgedeckten Zielgebiete (siehe Zielgebiete, Nebel)
 
-Umsetzung: teilweise, siehe [Sude.md](Sude.md), Nebel und Rezepte (eigene Zielgebiete über die Bedingung Rezept) und [Bedienung.md](Bedienung.md), Fenster (Rezeptbuch); offen: gebundene EP beim ersten Gelingen (heute frei), Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 23
+Umsetzung: teilweise, siehe [Sude.md](Sude.md), Nebel und Rezepte (eigene Zielgebiete über die Bedingung Rezept, Rezepte des Absuds) und [Bedienung.md](Bedienung.md), Fenster (Rezeptbuch); offen: gebundene EP beim ersten Gelingen (heute frei), Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 23
 
 ## Kessel
 

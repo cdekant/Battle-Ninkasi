@@ -61,7 +61,7 @@ function bildangabeHtml(texte, titelbild, literatur) {
 }
 
 // Als Fensterinhalt nur für den Stapel (Hilfe darüber nennt die Tasten); gezeichnet wird er von titelHtml
-fensterinhaltAnmelden("titel", ({ texte }) => ({ ebene: true, titel: texte.text("titel.name"), liste: "", fuss: texte.text("titel.fuss") }));
+fensterinhaltAnmelden("titel", ({ texte }) => ({ ebene: true, titel: texte.text("titel.name"), liste: "" }));
 
 // HTML der Titelebene, wenn der Titel unten im Stapel liegt, sonst ""
 export function titelHtml(umgebung, stapel) {
@@ -94,7 +94,6 @@ fensterinhaltAnmelden("laeufe", ({ texte, plaetze = [] }, zustand) => {
   return {
     titel: text(zustand.zweck === "ersetzen" ? "laeufe.titel_ersetzen" : "laeufe.titel"),
     liste: `${zustand.zweck === "ersetzen" ? `<p>${text("laeufe.alle_belegt")}</p>` : ""}<ul>${zeilen.join("")}</ul>`,
-    fuss: text("laeufe.fuss"),
     knoepfe,
   };
 });
@@ -118,7 +117,6 @@ fensterinhaltAnmelden("arenawahl", ({ texte, daten }, zustand) => {
   return {
     titel: text("arenawahl.titel"),
     liste: `<ul>${zeilen.join("") || `<li class="leise">${text("ui.leer")}</li>`}</ul><p>${escapeHtml(modus)}</p>`,
-    fuss: text("arenawahl.fuss"),
     knoepfe: [
       { taste: { code: "Space" }, text: text(zustand.automatisch ? "arenawahl.knopf_hand" : "arenawahl.knopf_automatisch") },
       ...(zustand.automatisch ? [{ taste: { code: "Tab" }, text: text("arenawahl.knopf_taktik") }] : []),

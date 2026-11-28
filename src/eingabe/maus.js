@@ -1,10 +1,11 @@
 // Maus: Umrechnung von Pixeln in Felder und Deutung eines Klicks.
 // Ein Klick wird über eine geordnete Regelliste gedeutet, die erste passende Regel greift.
 // Weitere Regeln (mit Händlern reden) kommen einfach in die Liste.
-// Ergebnis einer Regel: { befehl }, { aktion } (eine Aktion des Katalogs, z.B. brauen) oder { reise: feld }.
+// Ergebnis einer Regel: { befehl }, { aktion } (eine Aktion des Katalogs, z.B. brauen) oder { reise: feld, neben?, danach? }
+// (Optionen der Reise, eingabe/reise.js).
 
 import { gesteuerteEntitaet, entitaetenAuf } from "../kern/zustand.js";
-import { abstand, aufDerKarte } from "../welt/karte.js";
+import { abstand, aufDerKarte, bekanntesGelaendeAuf } from "../welt/karte.js";
 import { feindlich } from "../systeme/kampf.js";
 import { istSichtbar } from "../systeme/sicht.js";
 import { kesselBei } from "../systeme/brauen.js";
@@ -32,6 +33,12 @@ export const KLICKREGELN = [
     name: "brauen",
     passt: (spiel, feld, gesteuerte) => abstand(feld, gesteuerte.position) <= 1 && Boolean(kesselBei(spiel, gesteuerte, feld)),
     aktion: () => ({ aktion: "brauen" }),
+  },
+  {
+    name: "zum_kessel",
+    // ein bekannter Kessel weiter weg: hinlaufen bis daneben, bei der Ankunft das Braufenster
+    passt: (spiel, feld) => Boolean(bekanntesGelaendeAuf(spiel, feld.x, feld.y)?.kessel),
+    aktion: (spiel, feld) => ({ reise: feld, neben: true, danach: "brauen" }),
   },
   {
     name: "reisen",
