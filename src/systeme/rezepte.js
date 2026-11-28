@@ -155,20 +155,21 @@ function erstesGelingen(spiel, schluessel) {
 }
 
 // Nach einem gelungenen Sud (systeme/brauen.js): Zielgebiet aufdecken, erstes Gelingen eines gefundenen Rezepts,
-// Hausrezept anlegen oder verbessern
+// Hausrezept anlegen oder verbessern; gibt den Schlüssel des Hausrezepts, wenn der Sud eines wurde, sonst null
 export function nachDemSud(spiel, wesen, vorbereitet, zielgebiet) {
   zielgebietAufdecken(spiel, wesen, zielgebiet, "getroffen");
   const buch = (spiel.zustand.rezepte ??= {});
   const nach = vorbereitet.rezept ? buch[vorbereitet.rezept] : null;
   if (nach?.zielgebiet === zielgebiet) erstesGelingen(spiel, vorbereitet.rezept);
-  if (nach || wesen.id !== spiel.zustand.spielerinId) return;
+  if (nach || wesen.id !== spiel.zustand.spielerinId) return null;
   const eingabe = vorbereitet.eingabe;
   const rezept = { art: "haus", zielgebiet, portionen: eingabe.portionen, zutaten: zutatenNachArt(eingabe.zutaten), verfahren: { ...eingabe.verfahren }, kultur: eingabe.kultur, ...(eingabe.schule && { schule: eingabe.schule }) };
   const { punkt, guete } = punktUndGuete(spiel, rezept, eingabe.vertraegt);
   const schluessel = `haus:${zielgebiet}`, bisher = buch[schluessel];
-  if (guete === 0 || (bisher && bisher.guete >= guete)) return;
+  if (guete === 0 || (bisher && bisher.guete >= guete)) return null;
   buch[schluessel] = { ...rezept, punkt, guete, gelungen: true };
   melden(spiel, bisher ? "hausrezept_besser" : "hausrezept", { wer: bezugAuf(wesen), zielgebiet: zielgebietBezug(spiel, zielgebiet) });
+  return schluessel;
 }
 
 // Nach einem gelungenen Absud (systeme/brauen.js): erstes Gelingen eines gefundenen Rezepts, Hausrezept je Richtung

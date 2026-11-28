@@ -59,6 +59,15 @@ test("Nur wirklich Gleiches stapelt sich: andere Komponenten bleiben getrennt", 
   assert.deepEqual(imGepaeck(spiel, ninkasi), [["testbier", 1], ["testbier", 1]]);
 });
 
+test("Gleiches stapelt auch, wenn seine Felder in anderer Reihenfolge gesetzt wurden", () => {
+  const { spiel, ninkasi } = aufstellen();
+  hinlegen(spiel, 1, 1, "testbier", { sud: { guete: 90, stufe: "frisch", rezept: "haus:helles" } });
+  hinlegen(spiel, 1, 1, "testbier", { sud: { guete: 90, rezept: "haus:helles", stufe: "frisch" } });
+  befehlGeben(spiel, { art: "aufheben" });
+  befehlGeben(spiel, { art: "aufheben" });
+  assert.deepEqual(imGepaeck(spiel, ninkasi), [["testbier", 2]]);
+});
+
 test("Ladungen: das Fass gibt 20 Schlucke, wird mit jedem leichter, danach bleibt das leere Fass", () => {
   const { spiel, ninkasi } = aufstellen();
   hinlegen(spiel, 1, 1, "testfass");

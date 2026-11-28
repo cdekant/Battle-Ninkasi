@@ -1,6 +1,6 @@
 # Battle Ninkasi - Brauen
 
-Stand: 2026-11-27
+Stand: 2026-11-28
 
 Mitprüfen bei Änderungen: [Grundlagen.md](Grundlagen.md), [Skills.md](Skills.md), [Spielverlauf.md](Spielverlauf.md), [Ausblick.md](Ausblick.md), [Texte.md](Texte.md), [Gegenstaende.md](Gegenstaende.md), [Sude.md](Sude.md), [Bedienung.md](Bedienung.md)
 
@@ -244,7 +244,7 @@ Umsetzung: offen
 + Gestapelt wird nur Gleiches: die Portionen eines Suds, Sude mit gleichem Rezept, gleichen gerundeten Stufen, gleicher Güte und gleicher Stufe des Verderbens; freie Sude ohne Rezept sind Einzelstücke, bis sie Hausrezept werden
 + Ein Fass hält viele Portionen eines Suds als Ladungen
 
-Umsetzung: teilweise, siehe [Gegenstaende.md](Gegenstaende.md), Inventar, und [Sude.md](Sude.md), Befehl (gleiche Sude stapeln nach gerundetem Profil und gefundenem Rezept); offen: Reiter für Getränke und Kulturen, freie Sude als Einzelstücke, Stufe des Verderbens
+Umsetzung: teilweise, siehe [Gegenstaende.md](Gegenstaende.md), Inventar, und [Sude.md](Sude.md), Befehl (gleiche Sude stapeln nach gerundetem Profil, Rezept und Stufe des Verderbens, freie Sude nur mit ihren eigenen Portionen); offen: Reiter für Getränke und Kulturen
 
 ## Brauschulen
 

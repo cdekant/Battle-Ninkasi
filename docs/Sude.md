@@ -1,6 +1,6 @@
 # Battle Ninkasi - Sude
 
-Stand: 2026-11-27
+Stand: 2026-11-28
 
 Zuständig für: `src/systeme/sud.js`, `src/systeme/brauen.js`, `src/systeme/trockenbier.js`, `src/systeme/kulturen.js`, `src/systeme/absud.js`, `src/systeme/rezepte.js`, `src/systeme/reifen.js`, `src/systeme/flora.js`, `src/systeme/brauschulen.js`, `daten/sude.js`
 
@@ -101,7 +101,7 @@ Regeln:
 + Spontan gegoren ist die Unschärfe zusätzlich mal `regeln.brauen.spontan.unschaerfe` Prozent
 + Ein verdorbener Sud wird `verdorben.getraenk`, seine Achse `verdorben.achse` steigt um `plus`, er hat die Güte `verdorben.guete`, kein Zielgebiet und beginnt seine Stufen bei `verdorben.stufe`; mit `verderber.chance` entsteht über den Baustein `beschwoeren` ein Verderber auf einem freien Feld neben dem Kessel (`verderberWuerfeln` in `src/systeme/reifen.js`)
 + Zutaten und je Portion ein Gefäß sind verbraucht, in der Reihenfolge des Gepäcks
-+ Jede Portion ist ein Gegenstand aus `regeln.brauen.getraenk` mit dem gerundeten Profil in `sud: { profil, zielgebiet, guete, rezept? }` (`rezept`, wenn ein gefundenes Rezept sein Zielgebiet traf), dem Text des getroffenen Zielgebiets, `wirdZu` ihres Gefäßes und dem Gewicht des Gefäßes plus `gewichtJePortion`; gleiche Portionen stapeln, weil sie in allen Komponenten gleich sind (siehe [Gegenstaende.md](Gegenstaende.md), Inventar)
++ Jede Portion ist ein Gegenstand aus `regeln.brauen.getraenk` mit dem gerundeten Profil in `sud: { profil, zielgebiet, guete, rezept?, charge? }` (`rezept`, wenn ein gefundenes Rezept oder ein Hausrezept sein Zielgebiet traf, sonst `charge`, siehe Nebel und Rezepte), dem Text des getroffenen Zielgebiets, `wirdZu` ihres Gefäßes und dem Gewicht des Gefäßes plus `gewichtJePortion`; gleiche Portionen stapeln, weil sie in allen Komponenten gleich sind (siehe [Gegenstaende.md](Gegenstaende.md), Inventar)
 + Ein Sud kostet `aktionen.brauen`, gebraut wird nur außerhalb des Kampfes (`imKampf`, siehe [Wesen.md](Wesen.md), Kampfzustand)
 
 ## Wirkung
@@ -232,7 +232,7 @@ Schnittstellen (`src/systeme/rezepte.js`):
 + `aufgedeckteZielgebiete(spiel)`, `zielgebietAufdecken(spiel, wesen, name, wie)` (`wie` "getroffen" oder "rezept"; Meldung `zielgebiet_entdeckt` mit `wer`, `zielgebiet`, `wie`, nur beim ersten Mal)
 + `nachRezept(rezept, eingabe)`, `nachAbsudRezept(rezept, eingabe)`, `istAbsudRezept(rezept)`, `rezeptFinden(spiel, eingabe, passt?)` (Schlüssel oder null; `passt` ist `nachRezept`, Vorgabe, oder `nachAbsudRezept`), `kniffVon(spiel, schluessel)` (nur gefundene haben einen), `absudRezeptRechnen(spiel, wesen, schluessel)` (die Rechnung des Absuds für das Wesen heute, für Rezeptbuch und Rezeptliste), `zutatenNachArt(zutaten)`
 + `rezeptEintragen(spiel, name)` trägt ein gefundenes Rezept still ins Buch (ohne Meldung, ohne Aufdecken; false, wenn es dort steht), `rezeptLernen(spiel, wesen, name)` und der Baustein `rezept_lernen { rezept }` (Parameterart `rezept`); Meldungen `rezept_gelernt` (mit `rezept` und `zielgebiet`) und `rezept_bekannt`
-+ `nachDemSud(spiel, wesen, vorbereitet, zielgebiet)`, aufgerufen vom Befehl `brauen` nach jedem Treffer; Meldungen `hausrezept` und `hausrezept_besser` (mit `zielgebiet`); freie EP mit der Quelle `rezept`
++ `nachDemSud(spiel, wesen, vorbereitet, zielgebiet)`, aufgerufen vom Befehl `brauen` nach jedem Treffer, gibt den Schlüssel des Hausrezepts, wenn der Sud eines wurde, sonst null; Meldungen `hausrezept` und `hausrezept_besser` (mit `zielgebiet`); freie EP mit der Quelle `rezept`
 + `nachDemAbsud(spiel, wesen, vorbereitet)`, aufgerufen nach jedem gelungenen Absud; Meldungen `hausrezept_absud` und `hausrezept_absud_besser` (mit `was`, dem Getränk)
 + Register `laufbeginn`: das Vorwissen
 
@@ -242,7 +242,8 @@ Regeln:
 + Ein Treffer beim Brauen deckt sein Zielgebiet auf, ein gelerntes Rezept das seine; nur für Ninkasi
 + Die Bedingungen eines Zielgebiets teilen seinen Nebel: wer es aufgedeckt hat, durch einen Treffer (der sie erfüllt) oder ein Rezept (das sie nennt), kennt sie, auch als Vorwissen in späteren Läufen; ein eigenes Wissen über Bedingungen gibt es nicht
 + Nach Rezept ist ein Sud, wenn Kultur, Schule (ohne Angabe keine), Maische und Gewürzgabe gleich sind, dieselben Zutatenarten drin sind (Stapel derselben Art zählen zusammen) und für jede Zutat Menge x Rezeptportionen = Rezeptmenge x Portionen gilt; das gefundene Rezept geht dem Hausrezept vor
-+ Der Kniff eines gefundenen Rezepts wirkt nur, wenn der Sud dessen Zielgebiet trifft; dann trägt jede Portion `sud.rezept` und stapelt nur mit Portionen desselben Rezepts
++ Trifft ein Sud nach Rezept dessen Zielgebiet, trägt jede Portion `sud.rezept` und stapelt nur mit Portionen desselben Rezepts; der Kniff wirkt nur bei einem gefundenen
++ Ein freier Sud (ohne Rezept, nach einem Rezept daneben, verdorben, angerührtes Trockenbier ebenso) trägt statt dessen `sud.charge`, die Nummer seines Brauvorgangs aus dem Zähler `zustand.letzteCharge` (ab 1), und stapelt nur mit seinen eigenen Portionen; wird er Hausrezept, trägt sein Stapel danach dessen Schlüssel statt der Charge
 + Ein Rezept, dessen Zielgebiet die Bedingung `rezept` ohne es selbst trägt, ist ein Fehler der Datenprüfung
 + Das erste Gelingen eines gefundenen Rezepts (Treffer seines Zielgebiets nach Rezept) gibt einmal `ep` als freie EP; gebunden erst mit den Brauskills (siehe [Systemausbau.md](Systemausbau.md), Punkt 23)
 + Hausrezept: ein Treffer ohne Rezept, nicht verdorben, dessen Mitte im Zielgebiet liegt, wird Hausrezept seines Zielgebiets, wenn es dort keines gibt oder die Güte seiner Mitte höher ist; verglichen wird die Mitte, nicht der Wurf; Hausrezepte haben keinen Kniff und bringen keine EP
@@ -295,7 +296,7 @@ Regeln:
 + `tests/zusaetze.test.js` (Gehalt verdünnt und zusammengezählt, Stärke nach Schwellen, Aufheben verschiedener Zustände, die Schule erlaubt zwei, Dauer mit Modifikator, Trinken mit Stärke und Dauer, Schwächung durch die Stufe, Trockenbier, Vorschau mit unbekanntem Kraut und Warnung, Inventar, Datenprüfung)
 + `tests/rezeptbuch.test.js` (eigenes Zielgebiet nur nach Rezept, verborgen ohne Hinweis, aufgedeckt mit, Kniff und Gelingen, Trockenbier nur mit der Kultur des Rezepts, Kräuter im Sud kennenlernen, Fenster Rezeptbuch mit Tasten und Inhalt, Marke im Spinnennetz und im Braufenster, Datenprüfung)
 + `tests/absudrezepte.test.js` (Lernen ohne Zielgebiet, Erkennen nach Pol und Verhältnis, Kniff in der Rechnung, wahre Vorschau nach Rezept, Gelingen mit EP und Effekt beim Trinken, kein Kniff beim Umschlagen, Hausrezepte je Richtung und Pol, Rezeptbuch und Braufenster mit dem Probeinhalt, Datenprüfung)
-+ `tests/rezepte.test.js` (Vorwissen und Nebel, Zählregel, Rezept lernen über die Tontafel, Erkennen nach dem Verhältnis, enge Vorschau, Kniff nur beim Treffer, EP beim ersten Gelingen, Hausrezepte, Rezeptliste im Braufenster, Datenprüfung)
++ `tests/rezepte.test.js` (Vorwissen und Nebel, Zählregel, Rezept lernen über die Tontafel, Erkennen nach dem Verhältnis, enge Vorschau, Kniff nur beim Treffer, EP beim ersten Gelingen, Hausrezepte, Stapeln nach Charge und Rezept, Rezeptliste im Braufenster, Datenprüfung)
 
 ## Verweise
 

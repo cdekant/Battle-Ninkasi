@@ -164,6 +164,27 @@ test("Hausrezept: ein freier Treffer kommt ins Buch, ein besserer ersetzt ihn, e
   assert.equal(sudVorbereiten(spiel, ninkasi, { zutaten: [{ gegenstandId: tragen(spiel, ninkasi, "malz", 4).id, menge: 4 }], kultur: "hefe", verfahren: WARM, portionen: 2 }).rezept, "haus:helles", "nach Hausrezept");
 });
 
+test("Stapeln: freie Sude sind Einzelstücke mit ihrer Charge, nach Rezept und als Hausrezept stapeln sie", () => {
+  const { spiel, ninkasi } = spielBauen();
+  tragen(spiel, ninkasi, "flasche", 6);
+  const malzUndKraut = (faktor = 1) => {
+    const malz = tragen(spiel, ninkasi, "malz", 2 * faktor), kraut = tragen(spiel, ninkasi, "kraut", faktor);
+    return [{ gegenstandId: malz.id, menge: 2 * faktor }, { gegenstandId: kraut.id, menge: faktor }];
+  };
+  const nurMalz = () => [{ gegenstandId: tragen(spiel, ninkasi, "malz", 2).id, menge: 2 }];
+  brauen(spiel, malzUndKraut(), { portionen: 1 });
+  const [erstes] = getraenke(spiel, ninkasi);
+  assert.deepEqual([erstes.sud.rezept, erstes.sud.charge], ["haus:helles", undefined], "der Sud, der Hausrezept wird, trägt dessen Schlüssel");
+  brauen(spiel, nurMalz(), { portionen: 1 });
+  brauen(spiel, malzUndKraut(2), { portionen: 2 });
+  brauen(spiel, malzUndKraut(), { portionen: 1 });
+  brauen(spiel, nurMalz(), { portionen: 1 });
+  const stapel = getraenke(spiel, ninkasi);
+  assert.deepEqual(stapel.map((gegenstand) => [gegenstand.anzahl ?? 1, gegenstand.sud.rezept ?? null]),
+    [[1, "haus:helles"], [2, "haus:helles"], [2, null], [1, null]], "nach Hausrezept stapelt mit dem Sud, der es wurde; freie nur mit ihren eigenen Portionen");
+  assert.deepEqual([stapel[2].sud.charge, stapel[3].sud.charge], [3, 4], "jeder freie Sud hat seine eigene Charge, auch die zwei, die Hausrezept wurden, zogen eine");
+});
+
 test("Braufenster: Pfeil rechts zeigt die Rezepte, ein Buchstabe verteilt die Zutaten für passende Portionen", () => {
   const { spiel, ninkasi } = spielBauen();
   const malz = tragen(spiel, ninkasi, "malz", 5);

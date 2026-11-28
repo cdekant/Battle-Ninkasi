@@ -276,8 +276,9 @@ function ergebnisBestimmen(spiel, wesen, vorbereitet) {
 
 // Ergebnis aus dem Punkt eines Suds, gemeinsam für Kessel und Anrühren (systeme/trockenbier.js): der Wurf "verderben"
 // (1 bis 100) bis zur Chance verderben verdirbt (oder mit verdorben: true ohne Wurf), bis dazu plus sauer hebt die
-// Säure, sonst gelingt er; rezept ist der Schlüssel eines Rezepts im Buch, dessen Kniff wirkt, wenn es ein gefundenes
-// ist und sein Zielgebiet trifft; umfeld (systeme/sud.js umfeldDesSuds) prüft die Bedingungen der Zielgebiete. Gibt
+// Säure, sonst gelingt er; rezept ist der Schlüssel eines Rezepts im Buch: trifft der Sud dessen Zielgebiet, trägt er
+// sud.rezept (der Kniff wirkt nur bei einem gefundenen), sonst ist er frei und trägt sud.charge, die Nummer seines
+// Brauvorgangs, so stapeln nur seine eigenen Portionen; umfeld (systeme/sud.js umfeldDesSuds) prüft die Bedingungen der Zielgebiete. Gibt
 // { typ, sud, text?, verdorben, verfehlt } mit den Zielgebieten, deren Bedingungen der Punkt verfehlt (nicht verdorben)
 export function ergebnisAusPunkt(spiel, punkt, { verderben, sauer, rezept: rezeptSchluessel = null, verdorben = false, umfeld = {} }) {
   const daten = spiel.daten, regeln = brauregeln(daten);
@@ -285,7 +286,7 @@ export function ergebnisAusPunkt(spiel, punkt, { verderben, sauer, rezept: rezep
   if (verdorben || wurf <= verderben) {
     const { achse, plus, guete, getraenk } = regeln.verdorben;
     punkt[achse] = Math.min(regeln.achsen[achse].hoechstens, punkt[achse] + plus);
-    return { typ: getraenk, sud: { profil: profilRunden(daten, punkt), zielgebiet: null, guete }, verdorben: true, verfehlt: [] };
+    return { typ: getraenk, sud: { profil: profilRunden(daten, punkt), zielgebiet: null, guete, charge: neueCharge(spiel) }, verdorben: true, verfehlt: [] };
   }
   // ein schwacher Wurf schiebt den Sud Richtung Säure, vor der Suche nach dem Zielgebiet
   if (wurf <= verderben + sauer) {
@@ -294,10 +295,27 @@ export function ergebnisAusPunkt(spiel, punkt, { verderben, sauer, rezept: rezep
   }
   const treffer = zielgebietFinden(daten, punkt, umfeld);
   const sud = { profil: profilRunden(daten, punkt), zielgebiet: treffer?.name ?? null, guete: treffer ? gueteRunden(daten, treffer.guete) : regeln.gueteFrei };
-  // nach einem gefundenen Rezept, das sein Zielgebiet trifft: der Kniff wirkt (systeme/sud.js wirkungBerechnen)
+  // nach einem Rezept, das sein Zielgebiet trifft; der Kniff eines gefundenen wirkt (systeme/sud.js wirkungBerechnen)
   const rezept = rezeptSchluessel ? spiel.zustand.rezepte?.[rezeptSchluessel] : null;
-  if (rezept?.art === "gefunden" && rezept.zielgebiet === treffer?.name) sud.rezept = rezeptSchluessel;
+  if (rezept && rezept.zielgebiet === treffer?.name) sud.rezept = rezeptSchluessel;
+  else sud.charge = neueCharge(spiel);
   return { typ: regeln.getraenk, sud, ...(treffer && { text: daten.zielgebiete[treffer.name].text }), verfehlt: verfehlteZielgebiete(daten, punkt, umfeld) };
+}
+
+// Nummer eines neuen Brauvorgangs ohne Rezept (zustand.letzteCharge, laufend ab 1)
+function neueCharge(spiel) {
+  spiel.zustand.letzteCharge = (spiel.zustand.letzteCharge ?? 0) + 1;
+  return spiel.zustand.letzteCharge;
+}
+
+// Der Stapel eines Suds, der eben Hausrezept wurde, trägt fortan dessen Schlüssel statt seiner Charge und stapelt mit
+// späteren Suden nach diesem Rezept
+function zumHausrezept(spiel, akteur, stapel, schluessel) {
+  delete stapel.sud.charge;
+  stapel.sud.rezept = schluessel;
+  ausDemInventarNehmen(akteur, stapel.id);
+  delete stapel.getragenVon;
+  insInventar(spiel, akteur, stapel);
 }
 
 anmelden("befehle", "brauen", {
@@ -327,7 +345,8 @@ anmelden("befehle", "brauen", {
     });
     const art = ergebnis.typ !== brauregeln(spiel.daten).getraenk ? "gebraut_verdorben" : ergebnis.sud.zielgebiet ? "gebraut_getroffen" : "gebraut";
     melden(spiel, art, { wer: bezugAuf(akteur), was: { ...bezugAuf(portion), anzahl: vorbereitet.portionen }, anzahl: vorbereitet.portionen, zielgebiet: ergebnis.sud.zielgebiet });
-    if (art === "gebraut_getroffen") nachDemSud(spiel, akteur, vorbereitet, ergebnis.sud.zielgebiet);
+    const hausrezept = art === "gebraut_getroffen" ? nachDemSud(spiel, akteur, vorbereitet, ergebnis.sud.zielgebiet) : null;
+    if (hausrezept) zumHausrezept(spiel, akteur, portion, hausrezept);
     bedingungHinweisMelden(spiel, akteur, ergebnis.verfehlt);
     if (ergebnis.verdorben) verderberWuerfeln(spiel, vorbereitet.kessel, kulturdatenVon(spiel.daten, vorbereitet.eingabe.kultur, vorbereitet.eingabe.flora));
     return "brauen";

@@ -90,10 +90,12 @@ export function lastZuschlag(spiel, traegerin) {
 }
 
 // Komponenten, in denen zwei Gegenstände gleich sein müssen, um einen Stapel zu bilden; der Zeitpunkt des Verderbens
-// zählt nicht, er wird gemittelt
+// zählt nicht, er wird gemittelt; die Reihenfolge der Schlüssel zählt nicht (ein Feld kann später gesetzt worden sein)
 function stapelkennung(gegenstand) {
   const { id, anzahl, getragenVon, position, verdirbtUm, ...rest } = gegenstand;
-  return JSON.stringify(rest);
+  return JSON.stringify(rest, (schluessel, wert) => (wert && typeof wert === "object" && !Array.isArray(wert)
+    ? Object.fromEntries(Object.keys(wert).sort().map((name) => [name, wert[name]]))
+    : wert));
 }
 
 // Gewichteter Durchschnitt der Zeitpunkte des Verderbens, abgerundet; die Restzeit aller Stücke bleibt so in Summe gleich
