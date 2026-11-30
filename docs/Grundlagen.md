@@ -7,15 +7,15 @@ Mitprüfen bei Änderungen: [Charakter.md](Charakter.md), [Architektur.md](Archi
 ## Spiel
 
 + Dungeon-Crawler/Roguelike, rundenbasiert
-+ Permadeath: dafür wird das Spiel entwickelt; daneben eine weiche Spielart, die den Stand im Hub sichert (siehe [Spielverlauf.md](Spielverlauf.md), Hub)
++ Permadeath: die Spielart, um die das Spiel entwickelt wird; daneben eine weiche Spielart, die den Stand im Hub sichert (siehe [Spielverlauf.md](Spielverlauf.md), Hub)
 + Dauerhafter Fortschritt zwischen den Läufen höchstens als Wissen (Rezepte, Bestiarium, Glossar) und als freischaltbare Titelbilder (für Wesen, Bosse, Ereignisse und Erfolge, siehe [Titelbildschirm.md](Titelbildschirm.md), Entscheidungen), nie als stärkere Werte (entschieden 2026-11-22, Ideen in [Ausblick.md](Ausblick.md))
 + Dauerhaften Fortschritt bringen nur die Spielarten des echten Spiels, die mit Permadeath und die weiche; Spielarten zum Prüfen oder Erleichtern (Testkammer, Arena, später etwa ein friedlicher Modus) schalten nichts frei
 + Gesteuert wird nur Ninkasi; Begleiter handeln selbst und nehmen von ihr Vorrangbefehle an (entschieden 2026-11-22, siehe Begleiter und Befehle in [Ausblick.md](Ausblick.md))
 + Zufällig erzeugte Dungeons
 + Offene Tiefe in Kapiteln, jedes mit eigenen Ebenenbildern, Gegnern und einem Boss; zwei Läufe unterscheiden sich vor allem durch den klassenlosen Build und die Fundstücke (siehe [Spielverlauf.md](Spielverlauf.md))
 + Hub: fester Ort zwischen den Kapiteln mit Diensten (Händler u.a.), der im Lauf mit jedem Kapitel reicher wird (siehe [Spielverlauf.md](Spielverlauf.md), Hub); ähnliche Dienste unterwegs durch wandernde Händler und Nebengottheiten
-+ Zielgruppe: zunächst nur privat; eine Veröffentlichung ist sehr fern gedacht, dann auf itch.io, wo Spiele im Browser verbreitet sind
-+ Open Source: Code unter GPL-3.0-or-later, Texte, Grafik und Klang unter CC BY-NC-SA 4.0, siehe [LIZENZEN.md](../LIZENZEN.md)
++ Zielgruppe: zunächst nur privat; eine Veröffentlichung auf itch.io ist sehr fern gedacht
++ Open Source: Code unter GPL-3.0-or-later, Texte, Grafik und Klang unter CC BY-SA 4.0, siehe [LIZENZEN.md](../LIZENZEN.md)
 
 Umsetzung: teilweise, siehe [Welt.md](Welt.md), Ebenen und [Architektur.md](Architektur.md), Spielarten; offen: Kapitel, Dienste des Hubs, weiche Spielart, wandernde Händler und Nebengottheiten
 
