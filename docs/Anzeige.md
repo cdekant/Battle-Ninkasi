@@ -2,13 +2,13 @@
 
 Stand: 2026-11-30
 
-Zuständig für: `src/anzeige/renderer.js`, `src/anzeige/kamera.js`, `src/anzeige/oberflaeche.js`, `src/anzeige/log.js`, `src/anzeige/logzeilen.js`, `src/anzeige/ankuendigungen.js`, `src/anzeige/animation.js`, `src/anzeige/pegelanzeige.js`, `src/anzeige/minikarte.js`, `src/anzeige/bedienzeile.js`, `src/anzeige/beschreibung.js`, `src/anzeige/symbole.js`, `src/anzeige/stil.css`, `src/systeme/wahrnehmbar.js`
+Zuständig für: `src/anzeige/renderer.js`, `src/anzeige/kamera.js`, `src/anzeige/oberflaeche.js`, `src/anzeige/log.js`, `src/anzeige/logzeilen.js`, `src/anzeige/ankuendigungen.js`, `src/anzeige/animation.js`, `src/anzeige/pegelanzeige.js`, `src/anzeige/minikarte.js`, `src/anzeige/bedienzeile.js`, `src/anzeige/beschreibung.js`, `src/anzeige/symbole.js`, `src/anzeige/stil.css`, `src/systeme/wahrnehmbar.js`, `src/anzeige/klangplan.js`, `src/anzeige/klangspieler.js`, `klang/*`
 
 Mitprüfen bei Änderungen: [Bedienung.md](Bedienung.md), [Oberflaeche.md](Oberflaeche.md), [Tileset.md](Tileset.md), [Animationen.md](Animationen.md), [Klang.md](Klang.md), [Texte.md](Texte.md), [Welt.md](Welt.md), [Entwicklung.md](Entwicklung.md)
 
 ## Zweck
 
-Technik der Anzeige: Renderer und Tiles auf der Karte, Markierungen, Wahrnehmbarkeit der Meldungen, Layout und Seitenleiste, Minikarte, Bedienzeile, Kamera und Log. Das Schema der Oberfläche steht in [Oberflaeche.md](Oberflaeche.md), die Tiles selbst in [Tileset.md](Tileset.md), die Eingabe in [Bedienung.md](Bedienung.md). Die Anzeige liest den Zustand nur und hört auf Meldungen; alles hier lässt sich ändern, ohne die Logik zu berühren. Jeder Abschnitt nennt, soweit vorhanden, Daten, Schnittstellen und Regeln.
+Technik der Anzeige: Renderer und Tiles auf der Karte, Markierungen, Wahrnehmbarkeit der Meldungen, Layout und Seitenleiste, Minikarte, Bedienzeile, Kamera, Log und Klang. Das Schema der Oberfläche steht in [Oberflaeche.md](Oberflaeche.md), die Tiles selbst in [Tileset.md](Tileset.md), die Eingabe in [Bedienung.md](Bedienung.md). Die Anzeige liest den Zustand nur und hört auf Meldungen; alles hier lässt sich ändern, ohne die Logik zu berühren. Jeder Abschnitt nennt, soweit vorhanden, Daten, Schnittstellen und Regeln.
 
 ## Anzeige
 
@@ -119,13 +119,37 @@ Schnittstellen:
 + Merkmale: `{ feld: wert }` mit Zahl, Text, Wahrheitswert oder Liste von Texten; Wesen (Fraktion, Werte, EP, Angriffe, Fähigkeiten, Kampfwerte, Widerstände, Immunität, Sicht, Bewegung, Verhalten, Ausstattung, Tags, Vorkommen), Gegenstände (Gewicht, Platz, Angriffe, Modifikatoren, Trinken, Wurf, Zweck, Stapel, Ladungen, Haltbarkeit, wird zu, Verderben, Tags) und Effekte (Schritte) eigens, alle übrigen Arten mit allen Feldern, Verschachteltes als kurzes JSON; leere Merkmale fehlen
 + Kurzformen: `angriffKurz` ("biss 70 % → biss_klein", Kosten nur abweichend von 100), `modifikatorKurz` ("ruestung +2", "regeneration.lp +20 %", Bedingungen in Klammern), `schrittKurz` ("schaden art=saeure wuerfel=1W4"), `vorkommenVon(daten, typ)` (Populationen mit Tiefe wie "keller 1–3", Arenen als "arena name")
 
+## Klang
+
+Reine Anzeige wie das Log: Klänge hängen an Meldungen, die Ninkasi wahrnimmt (`meldungWahrnehmbar`), und berühren weder Zustand noch Spiel-Zufall; das Spieldesign steht in [Klang.md](Klang.md).
+
+Daten:
+
++ Katalog `klang/klaenge.js`: `klaenge` je Name mit `dateien` (Ogg-Dateien in `klang/` als Varianten, Namen klein mit Bindestrichen), `kanal` (`KANAELE`, bisher nur `effekte`), `lautstaerke` (Prozent, 0 bis 200), `vorrang` (0 bis 100), `einsatz` (Millisekunden, die der Klang den Takt mindestens aufhält) und `quellenangabe` (siehe [Texte.md](Texte.md), Quellenangabe); `zuordnung` als Liste `{ bei, klang }`, `bei` ein Muster über die Felder der Meldung, Punkte führen in Bezüge (`"was.typ"`), es gewinnt das passende Muster mit den meisten Feldern
++ Dateien: Mono, 48 kHz, Ogg Vorbis, Lautheit angeglichen; aus einer Rohaufnahme in `privat/klang/` (siehe [Entwicklung.md](Entwicklung.md), Privates Material) mit `ffmpeg -i privat/klang/<name>.wav -ac 1 -ar 48000 -af "loudnorm=I=-16:TP=-1.5:LRA=11" -c:a libvorbis -q:a 4 klang/<name>.ogg`; vorher in der Rohaufnahme schneiden, der Anschlag gleich am Anfang
++ Einstellungen (Reiter Klang): `klang` (an oder aus), `lautstaerkeGesamt` und je Kanal `lautstaerkeEffekte` in Prozent
+
+Schnittstellen:
+
++ Abspielplan `src/anzeige/klangplan.js`, ohne DOM und Audio: `neuerKlangplan()` gibt `{ taktBis, stimmen, naechsteId }`; `klangEinplanen(plan, katalog, meldung, jetzt, zufallszahl)` gibt einen Auftrag `{ stimmeId, datei, start, kanal, lautstaerke, ausblenden }` oder `null`; `stimmeBeendet`, `klangFinden`, `klangdateien`, `klangkatalogFehler`
++ Abspieler `src/anzeige/klangspieler.js` (Klasse `Klangspieler`) über die Web Audio API: `wecken` (legt den AudioContext an bzw. setzt ihn fort), `bereit`, `jetzt` (Millisekunden auf seiner Uhr), `lautstaerkenSetzen`, `vorladen`, `abspielen(auftrag)`, `ausblenden`, `alleStoppen`; je Kanal ein Regler, darüber der Gesamtregler; meldet jede verklungene oder entfallene Stimme zurück an den Plan
++ `src/main.js` meldet den Hörer `klangGemeldet` an jedem Spiel an und weckt den Abspieler bei jeder Taste und jedem Klick, weil der Browser Ton erst nach einer Handlung erlaubt
+
+Regeln:
+
++ Takt: ein Klang startet frühestens, wenn der Einsatz des vorigen vorbei ist, und klingt danach frei aus; was mehr als `HOECHSTER_VERZUG` (1500 ms) hinter jetzt einsetzen würde, entfällt, das dünnt Reise, Rasten und dichte Kaskaden aus, ohne sie zu bremsen; den Takt der Animationen übernimmt später das Gerüst für Effekte (siehe [Animationen.md](Animationen.md))
++ Zusammenfassen: derselbe Klang zur selben Spielzeit erklingt nur einmal
++ Übergänge: eine neue Stimme blendet ab ihrem Start den Nachhall desselben Urhebers (erster Bezug aus `wer`, `quelle`, `was`) und desselben Klangs in 80 ms aus
++ Stimmen: höchstens `HOECHSTE_STIMMEN` (8); sonst weicht die mit dem kleinsten Vorrang, und eine neue mit noch kleinerem Vorrang entfällt
++ Varianten wählt der kosmetische Zufall (`Math.random`); eine Datei, die bis 250 ms nach dem geplanten Start nicht geladen ist, entfällt
+
 ## Tests
 
-+ `tests/oberflaeche.test.js` (Seite, Logzeilen, Log, Anzeige von Menü, Seitenleiste und Bedienzeile, Minikarte), `tests/pegelanzeige.test.js`, `tests/untersuchen.test.js` (Wahrnehmbarkeit der Meldungen), `tests/tilebilder.test.js` und `tests/tiles-ableiten.test.js` (siehe [Tileset.md](Tileset.md)), `tests/kompendium.test.js` (Steckbriefe und Lücken)
++ `tests/oberflaeche.test.js` (Seite, Logzeilen, Log, Anzeige von Menü, Seitenleiste und Bedienzeile, Minikarte), `tests/pegelanzeige.test.js`, `tests/untersuchen.test.js` (Wahrnehmbarkeit der Meldungen), `tests/tilebilder.test.js` und `tests/tiles-ableiten.test.js` (siehe [Tileset.md](Tileset.md)), `tests/kompendium.test.js` (Steckbriefe und Lücken), `tests/klangplan.test.js` (Katalog gegen die Meldungen der Logik und die Dateien, Muster, Takt, Ausdünnen, Übergänge, Stimmen); den Abspieler prüft nur das Ohr im Browser
 
 ## Verweise
 
-+ Schema der Oberfläche: [Oberflaeche.md](Oberflaeche.md); Effektschicht, Kampfanimation und weiches Scrollen: [Animationen.md](Animationen.md)
-+ Offene Reste in [Systemausbau.md](Systemausbau.md), Punkt 12 (Oberfläche) und Punkt 13 (Darstellung)
++ Schema der Oberfläche: [Oberflaeche.md](Oberflaeche.md); Effektschicht, Kampfanimation und weiches Scrollen: [Animationen.md](Animationen.md); Klang: [Klang.md](Klang.md)
++ Offene Reste in [Systemausbau.md](Systemausbau.md), Punkt 12 (Oberfläche), Punkt 13 (Darstellung) und Punkt 24 (Klang)
 
 Pflege: Dieses Dokument folgt [Dokumentation.md](Dokumentation.md), Pflichten bei jeder Änderung.

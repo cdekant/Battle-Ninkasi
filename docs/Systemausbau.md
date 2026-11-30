@@ -21,7 +21,7 @@ Stand 2026-11-25, vor dem Inhalt in dieser Folge, die Systemlücken nach ihrer W
 3. Anleitungen, Werkzeuge und Grundgerüst (Punkt 11)
 4. Danach der Inhalt (Punkt 14)
 
-Daneben, ohne festen Platz: Skills für Anhänger (Punkt 21, Umbaurisiko gering, umgesetzt mit den Begleitern bzw. den Geistern früherer Läufe), kleinere Reste der Systeme mit dem ersten Bedarf (Punkt 8), Oberfläche (Punkt 12), Korpustexte aus dem Gilgamesch-Epos (Punkt 18), Auszeichnung in Texten (Punkt 19, spätestens mit dem Fenster des Glossars); zurückgestellt: Darstellung (Punkt 13) und mit ihr Klang (Punkt 24). Erledigt sind Punkt 1 (Probeinhalt auslagern), Punkt 2 (Probedurchstich), Punkt 3 (Licht, Wahrnehmungsarten, Spüren und Duft), Punkt 4 (Ersatzwirkungen), Punkt 5 (gewährte und gelehrte Fähigkeiten), Punkt 6 (Teilung und Wachstum), Punkt 7 (KI: Unterstützung und Umherziehen), Punkt 9 (Englisch, Mehrzahl und Glossar), Punkt 15 (Reste des Effektsystems), Punkt 17 (Bierstile), Punkt 22 (Fernwaffen) und der Entwurf des Skillkatalogs in [Skills.md](Skills.md) (Grundlage von Punkt 20), die Nummern der übrigen bleiben.
+Daneben, ohne festen Platz: Skills für Anhänger (Punkt 21, Umbaurisiko gering, umgesetzt mit den Begleitern bzw. den Geistern früherer Läufe), kleinere Reste der Systeme mit dem ersten Bedarf (Punkt 8), Oberfläche (Punkt 12), Korpustexte aus dem Gilgamesch-Epos (Punkt 18), Auszeichnung in Texten (Punkt 19, spätestens mit dem Fenster des Glossars); zurückgestellt: Darstellung (Punkt 13), mit ihr der Rest des Klangs (Punkt 24). Erledigt sind Punkt 1 (Probeinhalt auslagern), Punkt 2 (Probedurchstich), Punkt 3 (Licht, Wahrnehmungsarten, Spüren und Duft), Punkt 4 (Ersatzwirkungen), Punkt 5 (gewährte und gelehrte Fähigkeiten), Punkt 6 (Teilung und Wachstum), Punkt 7 (KI: Unterstützung und Umherziehen), Punkt 9 (Englisch, Mehrzahl und Glossar), Punkt 15 (Reste des Effektsystems), Punkt 17 (Bierstile), Punkt 22 (Fernwaffen) und der Entwurf des Skillkatalogs in [Skills.md](Skills.md) (Grundlage von Punkt 20), die Nummern der übrigen bleiben.
 
 Die Proben des Probedurchstichs stehen in `tests/probedurchstich.test.js`; jede Lücke dort ist ein Test mit `todo` und dem Punkt, der sie schließt, mit einem Entwurf der Daten (siehe [Entwicklung.md](Entwicklung.md), Tests und Balancing). Wer einen Punkt umsetzt, nimmt dort das `todo` weg.
 
@@ -225,9 +225,9 @@ Schnitt der Versionen: begrenzt auf die Grundsysteme, auf denen der Inhalt aufba
 
 ## 24. Klang
 
-Status: zurückgestellt mit der Darstellung (Punkt 13), Entwurf in [Klang.md](Klang.md); reine Anzeige ohne Einfluss auf die Logik; entsteht zusammen mit dem Gerüst für Effekte, weil beide dieselbe Zeitleiste brauchen
+Status: in Arbeit; der Prototyp steht in [Anzeige.md](Anzeige.md), Klang (Katalog mit Mustern über die Meldungen, Takt über den Einsatz, Nachhall, Ausdünnen, Übergänge, Stimmen nach Vorrang, Kanal Effekte, Reiter Klang in den Einstellungen, Klänge bei den Mitwirkenden), Spieldesign in [Klang.md](Klang.md); der Rest kommt mit der Darstellung (Punkt 13) und dem Inhalt
 
-+ Klänge zu den Meldungen auf der Zeitleiste des Gerüsts: Start mit dem Schritt, Nachhall über den Schritt hinaus, Einsatzpunkt als Mindestdauer eines Schritts
-+ Übergänge (Ausblenden des eigenen Nachhalls), Höchstzahl der Stimmen, Zusammenfassen gleicher Klänge, Vorrang
-+ Gehörter Lärm gedämpft und aus seiner Richtung, Lautstärke nach Entfernung; Umgebungsklänge im Bildtakt
-+ Katalog der Klänge als Daten, Kanäle mit Reglern in den Einstellungen, Format der Dateien, Probeklänge mit Eintrag in `LIZENZEN.md`; Rohaufnahmen liegen in `privat/klang/`
++ Mit dem Gerüst für Effekte: Schritte der Kaskade nach dem Takt der Animation, der Einsatz nur noch als Mindestdauer; Schalter für Reise, Rasten und Erkunden
++ Gehörter Lärm gedämpft und aus seiner Richtung, Lautstärke nach Entfernung, schwankende Tonhöhe; Umgebungsklänge im Bildtakt mit eigenem Kanal; gleiche Klänge staffeln
++ Kanal Oberfläche, wenn es die ersten Klänge dafür gibt; Musik siehe [Klang.md](Klang.md), Offen
++ Klänge für den Probeinhalt nach Bedarf (Rohaufnahmen in `privat/klang/`)

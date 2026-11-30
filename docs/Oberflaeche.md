@@ -287,13 +287,14 @@ Umsetzung: offen
 ## Einstellungen
 
 + Anzeige: Zoom, Größe der Oberfläche, Schriftgröße, Vollbild, Layout (Variante A, B, kompakt), Seitenleiste links oder rechts, Log oben oder unten und seine Zeilen, Minikarte an oder aus, Verzögerung des Tooltips
++ Klang: an oder aus, Gesamtlautstärke, je Kanal ein Regler (siehe [Klang.md](Klang.md), Katalog, Kanäle und Dateien)
 + Spiel: Reisetempo, Haltegründe, Bestätigungen, Animationen und Geschossbahn, "sofort auslösen" der Schnellleiste
 + Tasten: Belegung jeder Aktion mit Erkennung von Konflikten, Vorgabe wiederherstellen
 + Barrierefreiheit: Kontrast, Palette für Farbenblinde, Bewegung reduzieren (schaltet alle bewegten Effekte ab), jeder Metaeffekt einzeln an oder aus, Stärke der Metaeffekte
-+ Später: Ton mit einem Regler je Kanal (siehe [Klang.md](Klang.md), Katalog, Kanäle und Dateien), Gamepad
++ Später: Gamepad
 + Gespeichert wird wie bisher nur die Abweichung von der Vorgabe (`src/eingabe/einstellungen.js`)
 
-Umsetzung: teilweise, siehe [Bedienung.md](Bedienung.md), Einstellungen; offen: Ton, Gamepad, Metaeffekte, Seitenleiste links, Log oben, Verzögerung des Tooltips, Schnellleiste an oder aus, Bestätigungen außer beim Neustart
+Umsetzung: teilweise, siehe [Bedienung.md](Bedienung.md), Einstellungen; offen: weitere Kanäle des Klangs, Gamepad, Metaeffekte, Seitenleiste links, Log oben, Verzögerung des Tooltips, Schnellleiste an oder aus, Bestätigungen außer beim Neustart
 
 ## Mechaniken, die noch kommen, und ihr Platz
 

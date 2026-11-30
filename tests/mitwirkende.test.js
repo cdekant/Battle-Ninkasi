@@ -1,4 +1,4 @@
-// Mitwirkende: Abschnitte aus Impressum, Rollen, Vorbildern, Titelbildern, Tiles, Korpustexten, Literatur und
+// Mitwirkende: Abschnitte aus Impressum, Rollen, Vorbildern, Titelbildern, Tiles, Klängen, Korpustexten, Literatur und
 // Bibliotheken; Tiles nach gleicher Quellenangabe gruppiert; Abschnitte ohne Daten fallen weg; Fenster aus dem Titel
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -7,6 +7,7 @@ import { rohdaten, texte as texteJeSprache } from "../src/inhalt.js";
 import grammatikDe from "../sprache/de/grammatik.js";
 import korpuslisteDe from "../sprache/de/korpus/index.js";
 import tileset from "../grafik/tileset.js";
+import klangkatalog from "../klang/klaenge.js";
 import { datenLaden } from "../src/kern/spiel.js";
 import { korpustextZerlegen } from "../src/anzeige/korpus.js";
 import { erstelleTexte } from "../src/anzeige/texte.js";
@@ -59,7 +60,15 @@ test("Mitwirkende: Tiles nach Quellenangabe gruppiert, mit Namen aus den Texten;
   assert.deepEqual(zeilen, [{ was: "Bier (4 px), unbekannt", text: "mit KI erstellt: Claude" }, { was: "Bier (2 px)", text: "chd" }]);
 });
 
-test("Mitwirkende: ohne Tiles, Korpus und Literatur fallen nur diese Abschnitte weg", () => {
+test("Mitwirkende: Klänge mit Namen aus den Texten und wer sie gespielt hat, nach den Tiles", () => {
+  const abschnitte = mitwirkendeSammeln(texte, { daten, tileset, klangkatalog });
+  const namen = abschnitte.map(({ abschnitt }) => abschnitt);
+  assert.equal(namen.indexOf("klaenge"), namen.indexOf("tiles") + 1);
+  const zeilen = abschnitte.find(({ abschnitt }) => abschnitt === "klaenge").zeilen;
+  assert.deepEqual(zeilen.find(({ was }) => was === "Klappergeschirr"), { was: "Klappergeschirr", text: "chd · gespielt von dpd (Horn)" });
+});
+
+test("Mitwirkende: ohne Tiles, Klänge, Korpus und Literatur fallen nur diese Abschnitte weg", () => {
   const abschnitte = mitwirkendeSammeln(texte, {});
   assert.deepEqual(abschnitte.map(({ abschnitt }) => abschnitt), ["impressum", "spiel", "vorbilder", "titelbilder", "bibliotheken"]);
 });

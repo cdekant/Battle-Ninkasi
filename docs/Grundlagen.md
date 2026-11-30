@@ -1,6 +1,6 @@
 # Battle Ninkasi - Grundlagen
 
-Stand: 2026-11-26
+Stand: 2026-11-30
 
 Mitprüfen bei Änderungen: [Charakter.md](Charakter.md), [Architektur.md](Architektur.md), [Wesen.md](Wesen.md), [Wirkungen.md](Wirkungen.md), [Welt.md](Welt.md), [Gegenstaende.md](Gegenstaende.md), [Tileset.md](Tileset.md), [Entwicklung.md](Entwicklung.md), [Ausblick.md](Ausblick.md), [Spielverlauf.md](Spielverlauf.md), [Fundus.md](Fundus.md), [Brauen.md](Brauen.md)
 
@@ -15,7 +15,7 @@ Mitprüfen bei Änderungen: [Charakter.md](Charakter.md), [Architektur.md](Archi
 + Offene Tiefe in Kapiteln, jedes mit eigenen Ebenenbildern, Gegnern und einem Boss; zwei Läufe unterscheiden sich vor allem durch den klassenlosen Build und die Fundstücke (siehe [Spielverlauf.md](Spielverlauf.md))
 + Hub: fester Ort zwischen den Kapiteln mit Diensten (Händler u.a.), der im Lauf mit jedem Kapitel reicher wird (siehe [Spielverlauf.md](Spielverlauf.md), Hub); ähnliche Dienste unterwegs durch wandernde Händler und Nebengottheiten
 + Zielgruppe: zunächst nur privat; eine Veröffentlichung ist sehr fern gedacht, dann auf itch.io, wo Spiele im Browser verbreitet sind
-+ Open Source: Code unter GPL-3.0-or-later, Texte und Grafik unter CC BY-NC-SA 4.0, siehe [LIZENZEN.md](../LIZENZEN.md)
++ Open Source: Code unter GPL-3.0-or-later, Texte, Grafik und Klang unter CC BY-NC-SA 4.0, siehe [LIZENZEN.md](../LIZENZEN.md)
 
 Umsetzung: teilweise, siehe [Welt.md](Welt.md), Ebenen und [Architektur.md](Architektur.md), Spielarten; offen: Kapitel, Dienste des Hubs, weiche Spielart, wandernde Händler und Nebengottheiten
 

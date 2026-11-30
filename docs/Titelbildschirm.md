@@ -127,6 +127,7 @@ Damit die Ideen später ohne Umbau dazukommen:
   + Vorbilder: die Spiele, von denen Ideen kommen, nur die Titel (`VORBILDER`)
   + Titelbilder: alle, auch nicht freigeschaltete, nur als "Titelbild 1" usw., damit kein Motiv verraten wird
   + Tiles: nach gleicher Quellenangabe gruppiert, mit den Namen aus den Texten von Gelände, Wesen, Gegenständen und Fallen gleichen Schlüssels; weicht die Angabe eines Tiles zwischen den Sätzen ab, steht es je Satz mit Größe da (siehe [Tileset.md](Tileset.md), Ablage und Lizenz)
+  + Klänge: je Klang aus `klang/klaenge.js` mit seiner Quellenangabe und dem Namen aus den Texten wie bei den Tiles, darin wer ihn mit welchem Instrument gespielt hat (siehe [Anzeige.md](Anzeige.md), Klang)
   + Texte: jeder Korpustext der gewählten Sprache mit Titel und Quellenangabe aus dem Kopf
   + Literatur: das ganze Verzeichnis `sprache/literatur.json` als volle Angabe (`literaturangabe`), alphabetisch
   + Bibliotheken und Lizenzen: die Bibliotheken in `lib/` mit Urheber und Lizenz (`BIBLIOTHEKEN`), dazu der Verweis auf `LIZENZEN.md`

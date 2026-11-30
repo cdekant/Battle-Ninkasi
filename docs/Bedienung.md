@@ -1,6 +1,6 @@
 # Battle Ninkasi - Bedienung
 
-Stand: 2026-11-28
+Stand: 2026-11-30
 
 Zuständig für: `src/eingabe/aktionskatalog.js`, `src/eingabe/anstossen.js`, `src/eingabe/befehlszeile.js`, `src/eingabe/belegung.js`, `src/eingabe/belegunganpassen.js`, `src/eingabe/charakter.js`, `src/eingabe/brauen.js`, `src/eingabe/anruehren.js`, `src/eingabe/rezeptbuch.js`, `src/eingabe/eingabe.js`, `src/eingabe/einstellungen.js`, `src/eingabe/einstellungsfenster.js`, `src/eingabe/einstellungskatalog.js`, `src/eingabe/erkunden.js`, `src/eingabe/arenakampf.js`, `src/eingabe/erstellung.js`, `src/eingabe/esckette.js`, `src/eingabe/faehigkeiten.js`, `src/eingabe/fenster.js`, `src/eingabe/fernangriff.js`, `src/eingabe/hilfe.js`, `src/eingabe/inventar.js`, `src/eingabe/karte.js`, `src/eingabe/laufen.js`, `src/eingabe/liste.js`, `src/eingabe/maus.js`, `src/eingabe/menue.js`, `src/eingabe/rasten.js`, `src/eingabe/reise.js`, `src/eingabe/schnellleiste.js`, `src/eingabe/texteingabe.js`, `src/eingabe/verlauf.js`, `src/eingabe/zielmodus.js`, `src/anzeige/fenster.js`, `src/anzeige/charakterfenster.js`, `src/anzeige/braufenster.js`, `src/anzeige/spinnennetz.js`, `src/anzeige/systemfenster.js`, `src/anzeige/einstellungsanzeige.js`, `src/systeme/vorschau.js`, `src/systeme/untersuchen.js`
 
@@ -222,7 +222,7 @@ Daten:
 
 + Vorgaben (`src/eingabe/einstellungen.js`): `sprache` ("browser", "de", "en"), `layout` ("a", "b", "kompakt"), `oberflaecheGroesse` (15), `logZeilen` (8), `minikarte`, `zoom` (16) mit `zoomstufen` (16, 32, 48, 64), `reisePause` und `geschossPause` (je 30 ms), `fuehrungPause` (300 ms), `gefuehrteZuegeBestaetigen`, `reiseTrotzFeinden`, `reiseHalt`, `rastenBis`, `rastenTrotzFeinden`, `rastenHalt`, `rastenHoechstens`, `sofortAusloesen`, `neustartNachfragen`, `bewegungReduzieren`, `hoherKontrast`, `farbenblind`
 + Gespeichert werden nur Abweichungen, unter `battle-ninkasi.einstellungen`; Einstellungen sind keine Befehle und kommen nicht in den Spielstand
-+ Einstellungskatalog (`EINSTELLUNGEN` in `src/eingabe/einstellungskatalog.js`): jede Einstellung einmal mit Reiter (`REITER`: anzeige, spiel, tasten, barrierefreiheit) und Art: `schalter`, `auswahl` (feste Werte), `zahl` (min, max, schritt, einheit), `listenschalter` (ein Eintrag einer Liste, z.B. `gegenstand` in `reiseHalt`), `knopf` (Aktion ohne gespeicherten Wert, z.B. Vollbild)
++ Einstellungskatalog (`EINSTELLUNGEN` in `src/eingabe/einstellungskatalog.js`): jede Einstellung einmal mit Reiter (`REITER`: anzeige, klang, spiel, tasten, barrierefreiheit) und Art: `schalter`, `auswahl` (feste Werte), `zahl` (min, max, schritt, einheit), `listenschalter` (ein Eintrag einer Liste, z.B. `gegenstand` in `reiseHalt`), `knopf` (Aktion ohne gespeicherten Wert, z.B. Vollbild)
 + Texte `einstellung.<id>` und `.erklaerung`, Werte einer Auswahl `einstellung.<id>.wert.<wert>`, die Null einer Zahl darf eigenen Text haben (`.null`, z.B. "aus")
 + Zustand des Einstellungsfensters (`src/eingabe/einstellungsfenster.js`, Inhalt `src/anzeige/einstellungsanzeige.js`): `{ reiter, gewaehlt, tastenStelle, aufnahme, konflikt, hinweis }`
 

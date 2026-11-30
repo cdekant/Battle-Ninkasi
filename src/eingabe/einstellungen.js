@@ -9,6 +9,9 @@ export default {
   minikarte: true,
   zoom: 16,
   zoomstufen: [16, 32, 48, 64],
+  klang: true,                // Klänge an oder aus (nur Anzeige, docs/Anzeige.md, Klang)
+  lautstaerkeGesamt: 80,      // Prozent, über allen Kanälen
+  lautstaerkeEffekte: 100,    // Prozent, Kanal "effekte" (Klänge zu Aktionen und Fallen)
   reisePause: 30,             // Millisekunden zwischen zwei Schritten einer Reise (nur Anzeige)
   geschossPause: 30,          // Millisekunden je Feld einer Geschossbahn (nur Anzeige), 0 zeigt keine Bahn
   // Züge der gesteuerten Entität unter einer KI (Filmriss, Furcht, Kontrolle): Pause dazwischen in Millisekunden, 0 ohne

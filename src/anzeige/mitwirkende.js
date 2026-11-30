@@ -1,8 +1,8 @@
 // Mitwirkende (siehe docs/Titelbildschirm.md, Mitwirkende): wer das Spiel gemacht hat und wer an welchem Inhalt
-// beteiligt war, gesammelt aus den Quellenangaben (anzeige/quellenangabe.js) von Titelbildern, Tiles und Korpustexten,
+// beteiligt war, gesammelt aus den Quellenangaben (anzeige/quellenangabe.js) von Titelbildern, Tiles, Klängen und Korpustexten,
 // dazu das Literaturverzeichnis und die Bibliotheken. Die Fensterart steht in eingabe/mitwirkende.js; mitwirkendeSammeln
 // ist ohne DOM und wird getestet. Liest nur.
-// umgebung zusätzlich: { tileset, korpustexte, literatur } (src/main.js); fehlt etwas, entfällt nur sein Abschnitt.
+// umgebung zusätzlich: { tileset, klangkatalog, korpustexte, literatur } (src/main.js); fehlt etwas, entfällt nur sein Abschnitt.
 
 import { fensterinhaltAnmelden } from "./fenster.js";
 import { quellenangabeText, quellenangabeAusKopf, literaturangabe } from "./quellenangabe.js";
@@ -25,7 +25,7 @@ export const VORBILDER = ["EVE Online", "Skyrim", "Caves of Qud", "Brogue", "Dun
 // Bibliotheken in lib/ mit Urheber und Lizenz (Lizenzdatei im Ordner der Bibliothek, LIZENZEN.md)
 export const BIBLIOTHEKEN = [{ name: "rot.js", urheber: "Ondřej Žára", lizenz: "BSD-3-Clause" }];
 
-// Name eines Tiles aus den Texten von Gelände, Wesen, Gegenstand oder Falle gleichen Schlüssels, sonst der Schlüssel
+// Name eines Tiles oder Klangs aus den Texten von Gelände, Wesen, Gegenstand oder Falle gleichen Schlüssels, sonst der Schlüssel
 function tileName(texte, daten, name) {
   const eintrag = daten?.gelaende?.[name] ?? daten?.wesen?.[name] ?? daten?.gegenstaende?.[name] ?? daten?.fallen?.[name];
   return eintrag?.text && texte.hatSchluessel(eintrag.text) ? texte.nomenForm({ text: eintrag.text }, "nom", "ohne") : name;
@@ -53,7 +53,7 @@ function tileGruppen(texte, daten, tileset) {
 }
 
 // Abschnitte des Fensters: [{ abschnitt, zeilen: [{ was, text?, link? }] }]; Abschnitte ohne Zeilen fallen weg
-export function mitwirkendeSammeln(texte, { daten = null, tileset = null, korpustexte = [], literatur = [], titelbilder = TITELBILDER } = {}) {
+export function mitwirkendeSammeln(texte, { daten = null, tileset = null, klangkatalog = null, korpustexte = [], literatur = [], titelbilder = TITELBILDER } = {}) {
   const { text } = texte;
   const angabe = (quellenangabe) => quellenangabeText(texte, quellenangabe, literatur);
   const abschnitte = [
@@ -65,6 +65,7 @@ export function mitwirkendeSammeln(texte, { daten = null, tileset = null, korpus
     { abschnitt: "vorbilder", zeilen: [{ was: VORBILDER.join(", ") }] },
     { abschnitt: "titelbilder", zeilen: titelbilder.map((bild, stelle) => ({ was: text("mitwirkende.titelbild", { nummer: stelle + 1 }), text: angabe(bild.quellenangabe) })) },
     { abschnitt: "tiles", zeilen: tileset ? tileGruppen(texte, daten, tileset).map(({ was, angabe: tileAngabe }) => ({ was, text: angabe(tileAngabe) })) : [] },
+    { abschnitt: "klaenge", zeilen: klangkatalog ? Object.entries(klangkatalog.klaenge).map(([name, klang]) => ({ was: tileName(texte, daten, name), text: angabe(klang.quellenangabe) })) : [] },
     { abschnitt: "texte", zeilen: korpustexte.map(({ name, kopf }) => ({ was: kopf.titel ?? name, text: angabe(quellenangabeAusKopf(kopf)) })) },
     { abschnitt: "literatur", zeilen: literatur.map((eintrag) => ({ was: literaturangabe(texte, eintrag) }))
       .sort((erste, zweite) => erste.was.localeCompare(zweite.was, text("sprache.code"))) },
@@ -83,9 +84,9 @@ function zeileHtml({ was, text, link }) {
   return `<li>${wasHtml}${text ? ` <span class="leise">${escapeHtml(text)}</span>` : ""}</li>`;
 }
 
-fensterinhaltAnmelden("mitwirkende", ({ texte, daten, tileset, korpustexte, literatur }) => {
+fensterinhaltAnmelden("mitwirkende", ({ texte, daten, tileset, klangkatalog, korpustexte, literatur }) => {
   const { text } = texte;
-  const abschnitte = mitwirkendeSammeln(texte, { daten, tileset, korpustexte, literatur });
+  const abschnitte = mitwirkendeSammeln(texte, { daten, tileset, klangkatalog, korpustexte, literatur });
   return {
     titel: text("mitwirkende.titel"),
     liste: abschnitte.map(({ abschnitt, zeilen }) => `<h2>${text(`mitwirkende.abschnitt.${abschnitt}`)}</h2><ul class="mitwirkende">${zeilen.map(zeileHtml).join("")}</ul>`).join(""),

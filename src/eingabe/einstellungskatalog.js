@@ -8,7 +8,7 @@
 //   art "knopf":         aktion für src/main.js (z.B. Vollbild); kein gespeicherter Wert
 // Der Reiter "tasten" hat keine Einträge hier, er zeigt die Belegung (eingabe/belegunganpassen.js).
 
-export const REITER = ["anzeige", "spiel", "tasten", "barrierefreiheit"];
+export const REITER = ["anzeige", "klang", "spiel", "tasten", "barrierefreiheit"];
 
 // Sprachen mit Texten (sprache/<code>/, geladen in src/inhalt.js)
 export const SPRACHEN = ["de", "en"];
@@ -21,6 +21,9 @@ export const EINSTELLUNGEN = {
   minikarte: { reiter: "anzeige", art: "schalter" },
   vollbild: { reiter: "anzeige", art: "knopf", aktion: "vollbild" },
   sprache: { reiter: "anzeige", art: "auswahl", werte: ["browser", ...SPRACHEN] },
+  klang: { reiter: "klang", art: "schalter" },
+  lautstaerkeGesamt: { reiter: "klang", art: "zahl", min: 0, max: 100, schritt: 10, einheit: "einheit.prozent" },
+  lautstaerkeEffekte: { reiter: "klang", art: "zahl", min: 0, max: 100, schritt: 10, einheit: "einheit.prozent" },
   reisePause: { reiter: "spiel", art: "zahl", min: 0, max: 200, schritt: 10, einheit: "einheit.ms" },
   geschossPause: { reiter: "spiel", art: "zahl", min: 0, max: 100, schritt: 10, einheit: "einheit.ms" },
   fuehrungPause: { reiter: "spiel", art: "zahl", min: 0, max: 1000, schritt: 50, einheit: "einheit.ms" },

@@ -74,6 +74,10 @@ import { zielmodusBeginnen, zielmodusTaste, zielmodusVorschau, zielmodusBestaeti
 import { fernangriffAuswahl, geworfeneWurfwaffe } from "./eingabe/fernangriff.js";
 import { istSichtbar } from "./systeme/sicht.js";
 import { neueAnimation, geschossEinreihen, laeuftAnimation, aktuellesGeschoss, animationWeiter, animationLeeren } from "./anzeige/animation.js";
+import klangkatalog from "../klang/klaenge.js";
+import { neuerKlangplan, klangEinplanen, stimmeBeendet, klangdateien } from "./anzeige/klangplan.js";
+import { Klangspieler } from "./anzeige/klangspieler.js";
+import { meldungWahrnehmbar } from "./systeme/wahrnehmbar.js";
 
 const SPEICHERSCHLUESSEL_EINSTELLUNGEN = "battle-ninkasi.einstellungen";
 const SPEICHERSCHLUESSEL_EIGENSCHAFTEN = "battle-ninkasi.eigenschaften"; // letzte Verteilung der Charaktererstellung
@@ -220,6 +224,25 @@ const minikartenCanvas = document.getElementById("minikarte");
 // Variante B steht die Minikarte links über dem Log, sonst in der Seitenleiste unter dem Kopf), Logzeilen in A,
 // Größe der Oberfläche als Schriftgröße von :root, Minikarte, Kontrast und Palette als data-Attribute an <html>
 const LAYOUTS = ["a", "b", "kompakt"];
+// Klänge aus den Meldungen, die Ninkasi wahrnimmt (anzeige/klangplan.js plant, anzeige/klangspieler.js spielt)
+const klangplan = neuerKlangplan();
+const klangspieler = new Klangspieler("klang/", (stimmeId) => stimmeBeendet(klangplan, stimmeId));
+
+function klangGemeldet(meldung) {
+  if (!einstellungen.klang || !klangspieler.bereit() || !meldungWahrnehmbar(spiel, meldung)) return;
+  const auftrag = klangEinplanen(klangplan, klangkatalog, meldung, klangspieler.jetzt(), Math.random);
+  if (auftrag) klangspieler.abspielen(auftrag);
+}
+
+// Der Browser erlaubt Ton erst nach einer Handlung der Spielerin; jede Taste und jeder Klick weckt den Abspieler
+function klangWecken() {
+  if (!einstellungen.klang) return;
+  klangspieler.wecken();
+  klangspieler.vorladen(klangdateien(klangkatalog));
+}
+window.addEventListener("keydown", klangWecken, { capture: true });
+window.addEventListener("pointerdown", klangWecken, { capture: true });
+
 function einstellungenAnwenden() {
   if (!LAYOUTS.includes(einstellungen.layout)) einstellungen.layout = LAYOUTS[0];
   if (!einstellungen.zoomstufen.includes(einstellungen.zoom)) einstellungen.zoom = einstellungen.zoomstufen[0];
@@ -233,6 +256,8 @@ function einstellungenAnwenden() {
   wurzel.dataset.palette = einstellungen.farbenblind ? "farbenblind" : "normal";
   minikartenCanvas.hidden = !einstellungen.minikarte;
   document.getElementById("minikarte-links").hidden = !einstellungen.minikarte;
+  klangspieler.lautstaerkenSetzen({ gesamt: einstellungen.lautstaerkeGesamt, kanaele: { effekte: einstellungen.lautstaerkeEffekte } });
+  if (!einstellungen.klang) klangspieler.alleStoppen();
 }
 einstellungenAnwenden();
 
@@ -368,7 +393,7 @@ function spielZeichnen() {
 
 // Was Fenster zum Zeichnen und für ihre Tasten bekommen (anzeige/fenster.js, eingabe/fenster.js)
 function fensterumgebung() {
-  return { spiel, daten, texte, belegung, belegungsVorgabe, abweichungen: belegungsabweichungen, leisten, logzeilen: log.zeilen, einstellungen, vorgaben, version: VERSION, plaetze, titelbild, spruch, literatur, korpustexte, tileset, symbole };
+  return { spiel, daten, texte, belegung, belegungsVorgabe, abweichungen: belegungsabweichungen, leisten, logzeilen: log.zeilen, einstellungen, vorgaben, version: VERSION, plaetze, titelbild, spruch, literatur, korpustexte, tileset, klangkatalog, symbole };
 }
 
 // ID des sichtbaren Wesens auf einem Feld oder null
@@ -598,7 +623,7 @@ function laufBeginnen(startwert, optionen) {
   zeichnen();
 }
 
-// Ein Spiel wird das laufende: Anzeige-Zustand zurücksetzen, Hörer anmelden (Log, Geschosse, Chronik);
+// Ein Spiel wird das laufende: Anzeige-Zustand zurücksetzen, Hörer anmelden (Log, Geschosse, Klang, Chronik);
 // gesehen: schon gezählte Wesenarten dieses Laufs (aus dem Speicherstand)
 function spielEinsetzen(neuesSpielObjekt, neueLeistenStand, gesehen = []) {
   if (laufenderAblauf) ablaufBeenden(null);
@@ -615,6 +640,7 @@ function spielEinsetzen(neuesSpielObjekt, neueLeistenStand, gesehen = []) {
   log.leeren(spiel);
   hoererAnmelden(spiel, log.melden);
   hoererAnmelden(spiel, geschossGemeldet);
+  hoererAnmelden(spiel, klangGemeldet);
   hoererAnmelden(spiel, chronikMelden);
   leisten = leistenNachfuehren(spiel, neueLeistenStand);
   // gezählt wird erst nach dem ersten Befehl, sonst zählte die Vorschau der Charaktererstellung mit

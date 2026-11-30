@@ -14,7 +14,7 @@ const doku = join(hauptverzeichnis, "docs");
 const HOECHSTE_LAENGE_CLAUDE = 12000;
 
 // Ordner und Dateien, die ein zuständiges Dokument brauchen; nicht im Repo liegende Teile bleiben außen vor
-const ZUGEORDNETE_ORDNER = ["src", "daten", "datenproben", "sprache", "grafik", "lib", "werkzeuge", "tests"];
+const ZUGEORDNETE_ORDNER = ["src", "daten", "datenproben", "sprache", "grafik", "klang", "lib", "werkzeuge", "tests"];
 const ZUGEORDNETE_DATEIEN = ["index.html", "package.json", "starten.py", "starten.bat", "CLAUDE.md"];
 const AUSGENOMMEN = ["__pycache__/", "werkzeuge/pixelorama/", "werkzeuge/Pixelorama-"];
 
@@ -53,7 +53,7 @@ function abschnittVorhanden(datei, textDahinter) {
 function quellenMitVerweisen() {
   const quellen = [{ pfad: join(hauptverzeichnis, "CLAUDE.md"), text: claudeText }];
   for (const name of dokumente) quellen.push({ pfad: join(doku, name), text: dokumenttexte[name] });
-  for (const ordner of ["src", "daten", "datenproben", "werkzeuge", "tests"]) {
+  for (const ordner of ["src", "daten", "datenproben", "klang", "werkzeuge", "tests"]) {
     for (const pfad of dateienUnter(join(hauptverzeichnis, ordner))) {
       if (pfad.endsWith(".js") || pfad.endsWith(".css")) quellen.push({ pfad, text: lesen(pfad) });
     }

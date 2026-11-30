@@ -58,6 +58,15 @@ test("Quellenangabe als Zeile: Vorlage, vgl. und KI je nach Angabe; Anteile je W
   assert.equal(quellenangabeText(texte, undefined), "");
 });
 
+test("Quellenangabe: gespielt von mehreren, je Name einmal mit seinen Instrumenten; Fehler ohne wer oder Instrument", () => {
+  const angabe = { art: "chd", gespielt: [{ wer: "dpd", instrument: "horn" }, { wer: "chd", instrument: "horn" }] };
+  assert.equal(quellenangabeText(texte, angabe), "chd · gespielt von dpd (Horn), chd (Horn)");
+  assert.deepEqual(quellenangabeFehler(angabe, { texte: texteJeSprache.de }), []);
+  assert.deepEqual(quellenangabeFehler(angabe, { texte: texteJeSprache.en }), []);
+  const fehler = quellenangabeFehler({ art: "chd", gespielt: [{ instrument: "horn" }, { wer: "x" }, { wer: "y", instrument: "laute" }] }, { texte: texteJeSprache.de });
+  assert.deepEqual(fehler, ["gespielt ohne wer", "gespielt ohne instrument", 'Instrument "laute" ohne Text']);
+});
+
 test("Literaturangabe: Autorschaft, Jahr, Titel, Sammelwerk mit Herausgebern, Ort und Verlag", () => {
   const eintrag = (id) => literatur.find((kandidat) => kandidat.id === id);
   assert.equal(literaturangabe(texte, eintrag("sallaberger2020ninkasi")),

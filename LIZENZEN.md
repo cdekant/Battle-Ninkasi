@@ -8,9 +8,9 @@ Battle Ninkasi besteht aus Teilen unter verschiedenen Lizenzen.
 + Lizenz: GNU General Public License, Version 3 oder später (GPL-3.0-or-later)
 + Volltext: [LICENSE](LICENSE)
 
-## Texte und Grafik
+## Texte, Grafik und Klang
 
-+ Gilt für: Texte in `sprache/`, Tiles und Palette in `grafik/` (auch wenn sie als JS-Datendateien vorliegen; ausgenommen die Vorschauseite `grafik/vorschau.html`, die Code ist, und die Titelbilder in `grafik/titel/`), Grafiken und weitere Medien, soweit nicht gemeinfrei und nicht anders angegeben
++ Gilt für: Texte in `sprache/`, Klänge in `klang/` (die Ogg-Dateien; der Katalog `klang/klaenge.js` ist Inhaltsdaten), Tiles und Palette in `grafik/` (auch wenn sie als JS-Datendateien vorliegen; ausgenommen die Vorschauseite `grafik/vorschau.html`, die Code ist, und die Titelbilder in `grafik/titel/`), Grafiken und weitere Medien, soweit nicht gemeinfrei und nicht anders angegeben
 + Lizenz: Creative Commons Namensnennung - Nicht kommerziell - Weitergabe unter gleichen Bedingungen 4.0 International (CC BY-NC-SA 4.0)
 + Volltext: [LICENSES/CC-BY-NC-SA-4.0.txt](LICENSES/CC-BY-NC-SA-4.0.txt)
 

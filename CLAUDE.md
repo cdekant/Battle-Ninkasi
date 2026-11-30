@@ -37,7 +37,7 @@ Taste → `eingabe/eingabe.js` (Belegung → Aktion aus dem Aktionskatalog) → 
 + `src/anzeige/`: Renderer, Tilebilder, Kamera, Seitenleiste, Log, Fensterinhalte, Titel, Texte und Grammatik, `stil.css`
 + `daten/`: Grundgerüst und echter Inhalt als JS-Daten, gesammelt in `daten/index.js`; Regelwerte für das Balancing in `daten/regeln.js`
 + `datenproben/`: Probeinhalt zum Ausprobieren der Systeme, bis echter Inhalt entsteht; was geladen wird, entscheidet `src/inhalt.js`
-+ `sprache/`: Texte, Grammatik und Korpus je Sprache; `grafik/`: Palette und Tiles als Pixeldaten, Titelbilder; `lib/`: rot.js mit Lizenz
++ `sprache/`: Texte, Grammatik und Korpus je Sprache; `grafik/`: Palette und Tiles als Pixeldaten, Titelbilder; `klang/`: Klänge als Ogg mit Katalog; `lib/`: rot.js mit Lizenz
 + `tests/`: Unittests, `tests/hilfen.js` baut kleine Testspiele; `werkzeuge/`: Bot, Messung, Arena-Simulation, Kompendium mit Lücken, Ableiten der Tiles
 + `konzeptbilder/`: Konzeptbilder nach Thema; `privat/` (ignoriert): eigenes privates Repo für Rohmaterial, siehe [docs/Entwicklung.md](docs/Entwicklung.md)
 
@@ -101,5 +101,5 @@ Die Regeln im Einzelnen stehen in [docs/Dokumentation.md](docs/Dokumentation.md)
 + `bildschirmfotos/` (ignoriert): Fotos zur Fehlersuche, nach Behebung löschen; siehe [docs/Entwicklung.md](docs/Entwicklung.md).
 + Zeilenenden im Repo durchgängig LF, festgelegt in `.gitattributes`.
 + Versionen nach Schema Ära.Feature.Fix, Nummer in `src/version.js`, jede Version mit annotiertem Git-Tag; Ablauf in [docs/Entwicklung.md](docs/Entwicklung.md).
-+ Ordner, die das Spiel lädt, sind je Medium klein und deutsch (`grafik/`, `sprache/`); Rohmaterial liegt in `privat/` (eigenes privates Repo, gegliedert wie die Medienordner), veröffentlichen heißt von dort in den Medienordner übernehmen; Regeln für Dateinamen und Konzeptbilder in [docs/Entwicklung.md](docs/Entwicklung.md).
-+ Lizenzen: Code GPL-3.0-or-later (`LICENSE`), Texte und Grafik CC BY-NC-SA 4.0, Titel- und Konzeptbilder CC0; Übersicht in `LIZENZEN.md`, Volltexte in `LICENSES/`. Neue Bibliotheken bringen ihre Lizenzdatei mit, neue Bilder, Klänge und Korpustexte werden in `LIZENZEN.md` eingeordnet.
++ Ordner, die das Spiel lädt, sind je Medium klein und deutsch (`grafik/`, `klang/`, `sprache/`); Rohmaterial liegt in `privat/` (eigenes privates Repo, gegliedert wie die Medienordner), veröffentlichen heißt von dort in den Medienordner übernehmen; Regeln für Dateinamen und Konzeptbilder in [docs/Entwicklung.md](docs/Entwicklung.md).
++ Lizenzen: Code GPL-3.0-or-later (`LICENSE`), Texte, Grafik und Klang CC BY-NC-SA 4.0, Titel- und Konzeptbilder CC0; Übersicht in `LIZENZEN.md`, Volltexte in `LICENSES/`. Neue Bibliotheken bringen ihre Lizenzdatei mit, neue Bilder, Klänge und Korpustexte werden in `LIZENZEN.md` eingeordnet.
