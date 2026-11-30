@@ -15,3 +15,7 @@ Artwork/ComfyAI/
 
 # Bildschirmfotos zur Fehlersuche, nach Behebung löschen (siehe docs/Entwicklung.md)
 bildschirmfotos/
+
+# Pixelorama (Pixelart-Editor), lokal entpackt, nicht im Repo (siehe docs/Tileset.md)
+werkzeuge/pixelorama/
+werkzeuge/Pixelorama-*.tar.gz

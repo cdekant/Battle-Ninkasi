@@ -1,8 +1,8 @@
 # Battle Ninkasi - Tileset
 
-Stand: 2026-11-27
+Stand: 2026-11-30
 
-Zuständig für: `grafik/*`, `src/anzeige/tilebilder.js`, `daten/zeichen.js`, `werkzeuge/tiles-ableiten.js`
+Zuständig für: `grafik/*`, `src/anzeige/tilebilder.js`, `daten/zeichen.js`, `werkzeuge/tiles-ableiten.js`, `werkzeuge/palette-exportieren.js`, `werkzeuge/png.js`, `werkzeuge/png-einlesen.js`, `werkzeuge/png-ausgeben.js`
 
 Mitprüfen bei Änderungen: [Anzeige.md](Anzeige.md), [Grundlagen.md](Grundlagen.md)
 
@@ -77,6 +77,11 @@ Verbindliche Regeln für jedes Tile, damit das Tileset wie aus einem Guss wirkt;
 + Claude Design (Artifact-Typ "Design") arbeitet mit HTML, CSS und SVG statt mit einem Pixelraster und taugt deshalb nicht für die Tiles selbst; höchstens für Stimmungsentwürfe vorab
 + Das Werkzeug DesignSync gleicht nur UI-Komponenten eines Design-Systems ab und kommt nicht in Frage
 + Eine direkte Verbindung zwischen Repo und Claude Design gibt es nicht; Claude überträgt Dateien bei Bedarf von Hand
++ Zum Zeichnen von Hand dient Pixelorama (MIT-Lizenz), lokal entpackt in `werkzeuge/pixelorama/` und wie sein Archiv `werkzeuge/Pixelorama-*.tar.gz` nicht im Repo (`.gitignore`, ausgenommen in `tests/doku.test.js`); Start mit `./werkzeuge/pixelorama/Pixelorama.x86_64`; neu einrichten oder aktualisieren: `Pixelorama-Linux-64bit.tar.gz` von https://github.com/Orama-Interactive/Pixelorama/releases mit `tar -xzf <Archiv> -C werkzeuge/pixelorama --strip-components=1` entpacken
++ `node werkzeuge/palette-exportieren.js [Zieldatei]` schreibt die Palette als GIMP-Palette, ohne Zieldatei nach `werkzeuge/pixelorama/battle-ninkasi.gpl` (nicht im Repo, nach jeder Änderung der Palette neu erzeugen); Farben in der Reihenfolge der Palette, benannt "Zeichen Rampe Stufe"; Durchsichtig ist keine Farbe der Datei, im Malprogramm wird radiert; bricht ab, wenn zwei Zeichen denselben Hexwert tragen, weil sich aus einem Bild dann das Zeichen nicht bestimmen ließe; in Pixelorama über das Palettenfeld importieren und als Palette wählen
++ `node werkzeuge/png-ausgeben.js [--satz 64] [--ueberschreiben] [tilename ...]` gibt Tiles als PNG (RGBA, 8 Bit) nach `werkzeuge/pixelorama/bilder/<Größe>/<tilename>.png` aus, ohne `--satz` den Satz 64, ohne Namen alle Tiles des Satzes; ein vorhandenes PNG bleibt ohne `--ueberschreiben` unberührt, weil es schon bemalt sein kann; jedes Zeichen in seiner Palettenfarbe, Durchsichtig mit Deckkraft 0
++ `node werkzeuge/png-einlesen.js <bild.png> <tilename> [--ueberschreiben]` schreibt aus einem PNG die Datendatei `grafik/tiles/<Größe>/<tilename>.js`; die Kantenlänge des quadratischen Bildes bestimmt den Satz (64, 48, 32 oder 16); Deckkraft 0 wird Durchsichtig, Deckkraft 255 das Zeichen mit genau diesem RGB-Wert; Teildeckung (Kantenglättung) und Farben außerhalb der Palette brechen ab, die Meldung nennt die ersten zehn Pixel mit der nächsten Palettenfarbe; ohne `--ueberschreiben` bleibt eine vorhandene Datei unberührt; das Tile bekommt immer die Quellenangabe `{ art: "chd" }`, auch beim Überschreiben eines Tiles von Claude; der Kopfkommentar einer vorhandenen Datei bleibt, ein neues Tile bekommt einen Platzhalter zum Nachtragen, die Sätze 48, 32 und 16 tragen darin "nicht überschreiben"; danach `node werkzeuge/tiles-ableiten.js <tilename>`, das fehlende Sätze ableitet und `grafik/tileset.js` schreibt (vorhandene kleine Sätze erst mit `--ueberschreiben` neu)
++ `werkzeuge/png.js` liest und schreibt PNG ohne Abhängigkeiten (nur `node:zlib`): lesen in 8 Bit je Kanal aller Farbarten mit allen Zeilenfiltern und tRNS, ohne Interlace; schreiben immer RGBA ohne Zeilenfilter; ein Bild ist `{ breite, hoehe, rgba }`
 + `werkzeuge/tiles-ableiten.js` leitet aus dem Satz 64 die Sätze 48, 32 und 16 ab und schreibt `grafik/tileset.js` neu; Aufruf `node werkzeuge/tiles-ableiten.js [--ueberschreiben] [tilename ...]`
 + Verfahren je Zielpixel über die Fläche der Vorlage (auch beim krummen Faktor 64 zu 48):
   + Umriss der Vorlage ausblenden; zu wenig Deckung ergibt Durchsichtigkeit
@@ -88,7 +93,7 @@ Verbindliche Regeln für jedes Tile, damit das Tileset wie aus einem Guss wirkt;
 + Ohne Warnung genügt ein kurzer Blick in die Tilewerkstatt; was kein Werkzeug beurteilen kann, ist die Wirkung, etwa ob ein Gesicht klein noch stimmt
 + Ohne `--ueberschreiben` bleiben vorhandene Dateien unberührt, damit Handnacharbeit erhalten bleibt; nachgearbeitete Dateien tragen im Kopfkommentar "nicht überschreiben"
 + Bisher von Hand: nur die Augen des Essigbakteriums in 48, 32 und 16 px getrennt (die Vorrangregel ließ die eng stehenden Augen zu einem Fleck verschmelzen); Gelände braucht seit der Fugenregel keine Nacharbeit mehr
-+ Ablauf für ein neues Tile: in 64 px zeichnen, `node werkzeuge/tiles-ableiten.js <tilename>` aufrufen, Warnungen nacharbeiten, in der Tilewerkstatt ansehen; stammt es nicht von Claude, bekommt die Vorlage ihre eigene Quellenangabe (siehe Ablage und Lizenz), die das Werkzeug in die abgeleiteten Sätze übernimmt
++ Ablauf für ein neues Tile: in 64 px zeichnen (Claude direkt in der Datendatei, von Hand in Pixelorama mit der exportierten Palette und `png-einlesen.js`), `node werkzeuge/tiles-ableiten.js <tilename>` aufrufen, Warnungen nacharbeiten, in der Tilewerkstatt ansehen; stammt es nicht von Claude, bekommt die Vorlage ihre eigene Quellenangabe (siehe Ablage und Lizenz), die das Werkzeug in die abgeleiteten Sätze übernimmt
 + Warum nicht zur Laufzeit verkleinern: ohne Glättung verschwinden einzelne Pixel (Umriss, Augen) und bei 48 px werden Pixel ungleich breit; mit Glättung wird alles weich und verlässt die Palette
 
 ## Pixeldaten
@@ -107,7 +112,7 @@ Verbindliche Regeln für jedes Tile, damit das Tileset wie aus einem Guss wirkt;
 + Erste Entwürfe darf Claude mit einem Hilfsskript vorzeichnen (Fugen, Rauschen) und dann von Hand nacharbeiten; maßgeblich ist allein die Datendatei, das Hilfsskript kommt nicht ins Repo
 + Der Renderer baut die Bilder beim Start aus den Pixeldaten (Offscreen-Canvas); kein Build-Schritt, keine PNG-Dateien im Repo
 + Vorteile: Änderungen sind im Git-Diff lesbar, Claude kann jedes Pixel gezielt ändern, Palettenwechsel färbt alle Tiles zugleich um
-+ Export als PNG (z. B. für Screenshots oder spätere Werkzeuge) bleibt möglich, ist aber vorerst nicht nötig
++ PNG gibt es nur als Arbeitsform beim Malen von Hand, außerhalb des Repos (siehe Werkzeuge)
 
 ## Wände von vorn
 

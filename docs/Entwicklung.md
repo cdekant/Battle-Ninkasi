@@ -1,6 +1,6 @@
 # Battle Ninkasi - Entwicklung
 
-Stand: 2026-11-27
+Stand: 2026-11-30
 
 Zuständig für: `starten.py`, `starten.bat`, `tests/*`, `werkzeuge/bot.js`, `werkzeuge/messung.js`, `werkzeuge/arena.js`, `werkzeuge/normierung.js`, `werkzeuge/raeumen.js`, `werkzeuge/kompendium.js`, `werkzeuge/kompendium.html`, `werkzeuge/luecken.js`, `werkzeuge/namensbuch.js`, `datenproben/*`
 
@@ -64,6 +64,8 @@ Schnittstellen:
 + `node werkzeuge/normierung.js`: rechnet ohne zu würfeln für jedes Wesen den Standardangriff gegen Ninkasi zu Beginn aus (Trefferchance, Treffer und Zeit bis zum Tod in beide Richtungen, EP), ordnet es einer Stärke zu und nennt Abweichungen von deren Zielen; darunter eine Tabelle der Waffen (Nahkampf, Wurf, Schuss) mit Schaden und Zeit je Treffer über den ganzen Zyklus (siehe [Wesen.md](Wesen.md), Normierung); wie die Kämpfe ausgehen, misst `node werkzeuge/arena.js normwesen` bzw. `normwesen_drei`
 + `node werkzeuge/namensbuch.js`: führt `daten/namensbuch.js` nach, neue Namen kommen nach `vorlaeufig`, vorläufige, die es nicht mehr gibt, fallen weg, feste bleiben immer stehen; danach nennt es die übrigen Fehler (Rückgabewert 1); exportiert `NAMENSBUCH_ARTEN`, `namenDerDaten`, `namensbuchFehler`, `namensbuchNachgefuehrt`, `namensbuchText` für `tests/namensbuch.test.js` (Regel siehe [Architektur.md](Architektur.md), Inhalte als Daten)
 + `node werkzeuge/tiles-ableiten.js`: leitet die kleinen Tile-Sätze ab und schreibt `grafik/tileset.js` (siehe [Tileset.md](Tileset.md))
++ `node werkzeuge/palette-exportieren.js`: schreibt die Palette als GIMP-Palette für Pixelorama (siehe [Tileset.md](Tileset.md), Werkzeuge)
++ `node werkzeuge/png-ausgeben.js` und `node werkzeuge/png-einlesen.js`: Tiles als PNG ausgeben und gemalte PNG als Tile einlesen (siehe [Tileset.md](Tileset.md), Werkzeuge)
 
 Regeln:
 

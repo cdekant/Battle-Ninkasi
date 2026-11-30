@@ -5,32 +5,52 @@ import palette from "./palette.js";
 import quellenangabe from "./quellenangabe.js";
 import bier64 from "./tiles/64/bier.js";
 import boden64 from "./tiles/64/boden.js";
+import braukessel64 from "./tiles/64/braukessel.js";
 import essigbakterium64 from "./tiles/64/essigbakterium.js";
+import holzkessel64 from "./tiles/64/holzkessel.js";
+import klappergeschirr64 from "./tiles/64/klappergeschirr.js";
+import kupferkessel64 from "./tiles/64/kupferkessel.js";
 import ninkasi64 from "./tiles/64/ninkasi.js";
+import tonkessel64 from "./tiles/64/tonkessel.js";
 import wand64 from "./tiles/64/wand.js";
 import bier48 from "./tiles/48/bier.js";
 import boden48 from "./tiles/48/boden.js";
+import braukessel48 from "./tiles/48/braukessel.js";
 import essigbakterium48 from "./tiles/48/essigbakterium.js";
+import holzkessel48 from "./tiles/48/holzkessel.js";
+import klappergeschirr48 from "./tiles/48/klappergeschirr.js";
+import kupferkessel48 from "./tiles/48/kupferkessel.js";
 import ninkasi48 from "./tiles/48/ninkasi.js";
+import tonkessel48 from "./tiles/48/tonkessel.js";
 import wand48 from "./tiles/48/wand.js";
 import bier32 from "./tiles/32/bier.js";
 import boden32 from "./tiles/32/boden.js";
+import braukessel32 from "./tiles/32/braukessel.js";
 import essigbakterium32 from "./tiles/32/essigbakterium.js";
+import holzkessel32 from "./tiles/32/holzkessel.js";
+import klappergeschirr32 from "./tiles/32/klappergeschirr.js";
+import kupferkessel32 from "./tiles/32/kupferkessel.js";
 import ninkasi32 from "./tiles/32/ninkasi.js";
+import tonkessel32 from "./tiles/32/tonkessel.js";
 import wand32 from "./tiles/32/wand.js";
 import bier16 from "./tiles/16/bier.js";
 import boden16 from "./tiles/16/boden.js";
+import braukessel16 from "./tiles/16/braukessel.js";
 import essigbakterium16 from "./tiles/16/essigbakterium.js";
+import holzkessel16 from "./tiles/16/holzkessel.js";
+import klappergeschirr16 from "./tiles/16/klappergeschirr.js";
+import kupferkessel16 from "./tiles/16/kupferkessel.js";
 import ninkasi16 from "./tiles/16/ninkasi.js";
+import tonkessel16 from "./tiles/16/tonkessel.js";
 import wand16 from "./tiles/16/wand.js";
 
 export default {
   palette,
   quellenangabe,
   saetze: {
-    64: { bier: bier64, boden: boden64, essigbakterium: essigbakterium64, ninkasi: ninkasi64, wand: wand64 },
-    48: { bier: bier48, boden: boden48, essigbakterium: essigbakterium48, ninkasi: ninkasi48, wand: wand48 },
-    32: { bier: bier32, boden: boden32, essigbakterium: essigbakterium32, ninkasi: ninkasi32, wand: wand32 },
-    16: { bier: bier16, boden: boden16, essigbakterium: essigbakterium16, ninkasi: ninkasi16, wand: wand16 },
+    64: { bier: bier64, boden: boden64, braukessel: braukessel64, essigbakterium: essigbakterium64, holzkessel: holzkessel64, klappergeschirr: klappergeschirr64, kupferkessel: kupferkessel64, ninkasi: ninkasi64, tonkessel: tonkessel64, wand: wand64 },
+    48: { bier: bier48, boden: boden48, braukessel: braukessel48, essigbakterium: essigbakterium48, holzkessel: holzkessel48, klappergeschirr: klappergeschirr48, kupferkessel: kupferkessel48, ninkasi: ninkasi48, tonkessel: tonkessel48, wand: wand48 },
+    32: { bier: bier32, boden: boden32, braukessel: braukessel32, essigbakterium: essigbakterium32, holzkessel: holzkessel32, klappergeschirr: klappergeschirr32, kupferkessel: kupferkessel32, ninkasi: ninkasi32, tonkessel: tonkessel32, wand: wand32 },
+    16: { bier: bier16, boden: boden16, braukessel: braukessel16, essigbakterium: essigbakterium16, holzkessel: holzkessel16, klappergeschirr: klappergeschirr16, kupferkessel: kupferkessel16, ninkasi: ninkasi16, tonkessel: tonkessel16, wand: wand16 },
   },
 };

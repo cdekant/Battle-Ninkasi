@@ -71,6 +71,7 @@ test("das Tileset in grafik/ ist fehlerfrei, jedes Tile mit Quellenangabe", () =
 test("jedes Tile hat einen Eintrag in den Zeichen als Ersatz", () => {
   const zeichenNamen = new Set([
     ...Object.keys(zeichensatz.gelaende), ...Object.keys(zeichensatz.wesen), ...Object.keys(zeichensatz.gegenstaende),
+    ...Object.keys(zeichensatz.fallen ?? {}),
   ]);
   for (const satz of Object.values(tileset.saetze)) {
     for (const name of Object.keys(satz)) assert.ok(zeichenNamen.has(name), `${name} fehlt in den Zeichen`);

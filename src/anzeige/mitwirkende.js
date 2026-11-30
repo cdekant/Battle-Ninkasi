@@ -25,9 +25,9 @@ export const VORBILDER = ["EVE Online", "Skyrim", "Caves of Qud", "Brogue", "Dun
 // Bibliotheken in lib/ mit Urheber und Lizenz (Lizenzdatei im Ordner der Bibliothek, LIZENZEN.md)
 export const BIBLIOTHEKEN = [{ name: "rot.js", urheber: "Ondřej Žára", lizenz: "BSD-3-Clause" }];
 
-// Name eines Tiles aus den Texten von Gelände, Wesen oder Gegenstand gleichen Schlüssels, sonst der Schlüssel
+// Name eines Tiles aus den Texten von Gelände, Wesen, Gegenstand oder Falle gleichen Schlüssels, sonst der Schlüssel
 function tileName(texte, daten, name) {
-  const eintrag = daten?.gelaende?.[name] ?? daten?.wesen?.[name] ?? daten?.gegenstaende?.[name];
+  const eintrag = daten?.gelaende?.[name] ?? daten?.wesen?.[name] ?? daten?.gegenstaende?.[name] ?? daten?.fallen?.[name];
   return eintrag?.text && texte.hatSchluessel(eintrag.text) ? texte.nomenForm({ text: eintrag.text }, "nom", "ohne") : name;
 }
 

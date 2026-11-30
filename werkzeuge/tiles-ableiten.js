@@ -30,13 +30,13 @@ export const VORRANG_RAMPEN = ["blut", "saeure", "gift", "lauge", "psi", "magie"
 
 const NACHBARN = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
-function hexZuRgb(hex) {
+export function hexZuRgb(hex) {
   const zahl = parseInt(hex.slice(1), 16);
   return [(zahl >> 16) & 255, (zahl >> 8) & 255, zahl & 255];
 }
 
 // Farbabstand nach "redmean", nah an der Wahrnehmung und ohne Umrechnung
-function farbabstand([rot1, gruen1, blau1], [rot2, gruen2, blau2]) {
+export function farbabstand([rot1, gruen1, blau1], [rot2, gruen2, blau2]) {
   const rotMittel = (rot1 + rot2) / 2;
   const deltaRot = rot1 - rot2, deltaGruen = gruen1 - gruen2, deltaBlau = blau1 - blau2;
   return (2 + rotMittel / 256) * deltaRot ** 2 + 4 * deltaGruen ** 2 + (2 + (255 - rotMittel) / 256) * deltaBlau ** 2;

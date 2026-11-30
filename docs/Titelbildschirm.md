@@ -1,6 +1,6 @@
 # Battle Ninkasi - Titelbildschirm
 
-Stand: 2026-11-26
+Stand: 2026-11-30
 
 Zuständig für: `src/eingabe/titel.js`, `src/eingabe/arenawahl.js`, `src/eingabe/chronik.js`, `src/eingabe/mitwirkende.js`, `src/anzeige/titel.js`, `src/anzeige/titelbilder.js`, `src/anzeige/titeleffekte.js`, `src/anzeige/mitwirkende.js`
 
@@ -126,7 +126,7 @@ Damit die Ideen später ohne Umbau dazukommen:
   + Spiel: die Rollen am Spiel selbst (`ROLLEN`), je mit Quellenangabe: Idee und Spieldesign `chd`, Ausarbeitung von Design und Regeln `chd` mit Claude (Ausarbeitung), Code `generiert` mit Claude
   + Vorbilder: die Spiele, von denen Ideen kommen, nur die Titel (`VORBILDER`)
   + Titelbilder: alle, auch nicht freigeschaltete, nur als "Titelbild 1" usw., damit kein Motiv verraten wird
-  + Tiles: nach gleicher Quellenangabe gruppiert, mit den Namen aus den Texten von Gelände, Wesen und Gegenständen gleichen Schlüssels; weicht die Angabe eines Tiles zwischen den Sätzen ab, steht es je Satz mit Größe da (siehe [Tileset.md](Tileset.md), Ablage und Lizenz)
+  + Tiles: nach gleicher Quellenangabe gruppiert, mit den Namen aus den Texten von Gelände, Wesen, Gegenständen und Fallen gleichen Schlüssels; weicht die Angabe eines Tiles zwischen den Sätzen ab, steht es je Satz mit Größe da (siehe [Tileset.md](Tileset.md), Ablage und Lizenz)
   + Texte: jeder Korpustext der gewählten Sprache mit Titel und Quellenangabe aus dem Kopf
   + Literatur: das ganze Verzeichnis `sprache/literatur.json` als volle Angabe (`literaturangabe`), alphabetisch
   + Bibliotheken und Lizenzen: die Bibliotheken in `lib/` mit Urheber und Lizenz (`BIBLIOTHEKEN`), dazu der Verweis auf `LIZENZEN.md`
