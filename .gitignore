@@ -1,17 +1,11 @@
 # Firefox-Entwicklungsprofil, legt starten.py bei Bedarf an
 .firefox-profil/
 
-# Originale und Rohtexte zur Literatur, nur zur Quellenerfassung, nicht frei
-sprache/Literatur/
+# Privates Material (Rohaufnahmen, Quellen, Originale), eigenes privates Repo (siehe docs/Entwicklung.md)
+privat/
 
 # Zwischenspeicher von Python (starten.py)
 __pycache__/
-
-# Private Sammlung der Konzeptbilder, nicht im Repo (siehe CLAUDE.md)
-Artwork/*/privat/
-
-# Arbeitsordner von ComfyAI (Bilderzeugung), nicht im Repo
-Artwork/ComfyAI/
 
 # Bildschirmfotos zur Fehlersuche, nach Behebung löschen (siehe docs/Entwicklung.md)
 bildschirmfotos/

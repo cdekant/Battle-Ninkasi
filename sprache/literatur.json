@@ -148,7 +148,7 @@
     "URL": "https://www.ebl.lmu.de/corpus/L/1/8",
     "language": "en",
     "keyword": "akkadisch, Ištar, Unterwelt, Mythos",
-    "note": "Nur Fachquelle: Edition und englische Übersetzung unter CC BY-NC-SA 4.0 (nicht kommerziell), daher kein Wortlaut; nachgedichtet aus der akkadischen Fassung. Grundlage von sprache/de/korpus/istar-unterwelt.md. Rohtext in sprache/Literatur/ebl/. Gemeinfreie deutsche Übersetzung zum Abgleich: Jensen 1900, Assyrisch-Babylonische Mythen und Epen (Keilinschriftliche Bibliothek 6/1), S. 80-91."
+    "note": "Nur Fachquelle: Edition und englische Übersetzung unter CC BY-NC-SA 4.0 (nicht kommerziell), daher kein Wortlaut; nachgedichtet aus der akkadischen Fassung. Grundlage von sprache/de/korpus/istar-unterwelt.md. Rohtext in privat/literatur/ebl/. Gemeinfreie deutsche Übersetzung zum Abgleich: Jensen 1900, Assyrisch-Babylonische Mythen und Epen (Keilinschriftliche Bibliothek 6/1), S. 80-91."
   },
   {
     "id": "george2022gilgamesch",
@@ -170,7 +170,7 @@
     "URL": "https://www.ebl.lmu.de/corpus/L/1/4",
     "language": "en",
     "keyword": "akkadisch, Gilgamesch, Epos",
-    "note": "Nur Fachquelle: Edition und englische Übersetzung unter CC BY-NC-SA 4.0 (nicht kommerziell), daher kein Wortlaut; jungbabylonische Fassung Tafel I-XII und altbabylonische Stücke, Grundlage der Nachdichtungen sprache/de/korpus/gilgamesch-tafel-01.md bis -12.md, Lücken aus den altbabylonischen Stücken. Rohtext in sprache/Literatur/ebl/."
+    "note": "Nur Fachquelle: Edition und englische Übersetzung unter CC BY-NC-SA 4.0 (nicht kommerziell), daher kein Wortlaut; jungbabylonische Fassung Tafel I-XII und altbabylonische Stücke, Grundlage der Nachdichtungen sprache/de/korpus/gilgamesch-tafel-01.md bis -12.md, Lücken aus den altbabylonischen Stücken. Rohtext in privat/literatur/ebl/."
   },
   {
     "id": "abusch2024maqlu",
@@ -190,7 +190,7 @@
     "URL": "https://www.ebl.lmu.de/corpus/Mag/1/1",
     "language": "en",
     "keyword": "akkadisch, Beschwörung, Hexe, Zauber",
-    "note": "Nur Fachquelle: englische Übersetzung von Abusch auch als Buch erschienen, Lizenz für das Korpus nicht eindeutig, daher kein Wortlaut; nachgedichtet aus der akkadischen Fassung, 24 ausgewählte Beschwörungen in sprache/de/korpus/maqlu-01-goetter-der-nacht.md bis maqlu-24-als-die-hexe-den-fluss-ueberquerte.md. Rohtext in sprache/Literatur/ebl/."
+    "note": "Nur Fachquelle: englische Übersetzung von Abusch auch als Buch erschienen, Lizenz für das Korpus nicht eindeutig, daher kein Wortlaut; nachgedichtet aus der akkadischen Fassung, 24 ausgewählte Beschwörungen in sprache/de/korpus/maqlu-01-goetter-der-nacht.md bis maqlu-24-als-die-hexe-den-fluss-ueberquerte.md. Rohtext in privat/literatur/ebl/."
   },
   {
     "id": "jimenez2021palmeundrebe",
@@ -208,7 +208,7 @@
     "URL": "https://www.ebl.lmu.de/corpus/L/2/12",
     "language": "en",
     "keyword": "akkadisch, Streitgespräch, Bier, Wein, Dattelpalme",
-    "note": "Nur Fachquelle: Edition und englische Übersetzung unter CC BY-NC-SA 4.0 (nicht kommerziell), daher kein Wortlaut; nachgedichtet aus der akkadischen Fassung. Grundlage von sprache/de/korpus/palme-und-rebe.md. Rohtext in sprache/Literatur/ebl/."
+    "note": "Nur Fachquelle: Edition und englische Übersetzung unter CC BY-NC-SA 4.0 (nicht kommerziell), daher kein Wortlaut; nachgedichtet aus der akkadischen Fassung. Grundlage von sprache/de/korpus/palme-und-rebe.md. Rohtext in privat/literatur/ebl/."
   },
   {
     "id": "mittermayer2021summaalu",
@@ -225,6 +225,6 @@
     "URL": "https://www.ebl.lmu.de/corpus/D/2/6",
     "language": "en",
     "keyword": "akkadisch, Omen, Divination, Schenke, Bier",
-    "note": "Nur Fachquelle: Edition und englische Übersetzung unter CC BY-NC-SA 4.0 (nicht kommerziell), daher kein Wortlaut; Jahr nach dem Ende der Projektlaufzeit (2017-2021), die Kapitel nennen keine einzelnen Bearbeiter. Vorbild der eigenen Omen in sprache/de/korpus/omen-der-schenke.md. Rohtext in sprache/Literatur/ebl/."
+    "note": "Nur Fachquelle: Edition und englische Übersetzung unter CC BY-NC-SA 4.0 (nicht kommerziell), daher kein Wortlaut; Jahr nach dem Ende der Projektlaufzeit (2017-2021), die Kapitel nennen keine einzelnen Bearbeiter. Vorbild der eigenen Omen in sprache/de/korpus/omen-der-schenke.md. Rohtext in privat/literatur/ebl/."
   }
 ]

@@ -1,6 +1,5 @@
-// Titelbilder (siehe docs/Titelbildschirm.md): je Start eines aus den freigeschalteten. Die Bilder liegen als
-// öffentliche Konzeptbilder in Artwork/titel/ (CC0, LIZENZEN.md) und werden von dort geladen, nicht kopiert; ein Test
-// prüft, dass jede Datei existiert.
+// Titelbilder (siehe docs/Titelbildschirm.md): je Start eines aus den freigeschalteten. Die Bilder liegen in
+// grafik/titel/ (CC0, LIZENZEN.md); ein Test prüft, dass jede Datei existiert.
 //   datei: Pfad relativ zu index.html
 //   schutzbereich: { links, oben, rechts, unten } in Prozent des Bildes, der beim Beschneiden sichtbar bleibt; das Bild
 //     füllt die Höhe des Fensters und die freie Mitte zwischen den Spalten, und der Schutzbereich rückt in diese Mitte
@@ -29,7 +28,7 @@
 import { freigeschaltet } from "../eingabe/chronik.js";
 
 // Jedes Titelbild bringt seine eigenen Effekte mit; Masken und Sprites tragen den Namen ihres Bildes
-const BILD_03 = "Artwork/titel/cover-ninkasi-bierschlaechterin-03";
+const BILD_03 = "grafik/titel/cover-ninkasi-bierschlaechterin-03";
 
 export const TITELBILDER = [
   {

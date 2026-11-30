@@ -159,7 +159,7 @@ Status: offen, in eigenen Sitzungen; das Spieldesign steht in [Spielverlauf.md](
 
 Status: in Arbeit; das Epos ist ganz nachgedichtet (siehe [Texte.md](Texte.md), Korpus)
 
-+ `ungnad1911gilgamesch` (gemeinfrei) aus `sprache/Literatur/` einlesen und an ausgewählten Stellen Varianten (`-b`) mit seiner Lesart gewinnen, in beiden Sprachen
++ `ungnad1911gilgamesch` (gemeinfrei) aus `privat/literatur/` einlesen und an ausgewählten Stellen Varianten (`-b`) mit seiner Lesart gewinnen, in beiden Sprachen
 + Weitere Werke aus dem eBL-Korpus nach Bedarf (umgesetzt: Ištar, Gilgamesch, Dattelpalme und Weinstock, Maqlû, Omen der Schenke; siehe [Texte.md](Texte.md), Korpus)
 
 ## 19. Auszeichnung in Texten
@@ -230,4 +230,4 @@ Status: zurückgestellt mit der Darstellung (Punkt 13), Entwurf in [Klang.md](Kl
 + Klänge zu den Meldungen auf der Zeitleiste des Gerüsts: Start mit dem Schritt, Nachhall über den Schritt hinaus, Einsatzpunkt als Mindestdauer eines Schritts
 + Übergänge (Ausblenden des eigenen Nachhalls), Höchstzahl der Stimmen, Zusammenfassen gleicher Klänge, Vorrang
 + Gehörter Lärm gedämpft und aus seiner Richtung, Lautstärke nach Entfernung; Umgebungsklänge im Bildtakt
-+ Katalog der Klänge als Daten, Kanäle mit Reglern in den Einstellungen, Format der Dateien, Probeklänge mit Eintrag in `LIZENZEN.md`
++ Katalog der Klänge als Daten, Kanäle mit Reglern in den Einstellungen, Format der Dateien, Probeklänge mit Eintrag in `LIZENZEN.md`; Rohaufnahmen liegen in `privat/klang/`

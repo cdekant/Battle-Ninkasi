@@ -2,7 +2,7 @@
 
 Stand: 2026-11-30
 
-Zuständig für: `src/eingabe/titel.js`, `src/eingabe/arenawahl.js`, `src/eingabe/chronik.js`, `src/eingabe/mitwirkende.js`, `src/anzeige/titel.js`, `src/anzeige/titelbilder.js`, `src/anzeige/titeleffekte.js`, `src/anzeige/mitwirkende.js`
+Zuständig für: `src/eingabe/titel.js`, `src/eingabe/arenawahl.js`, `src/eingabe/chronik.js`, `src/eingabe/mitwirkende.js`, `src/anzeige/titel.js`, `src/anzeige/titelbilder.js`, `src/anzeige/titeleffekte.js`, `src/anzeige/mitwirkende.js`, `grafik/titel/*`
 
 Mitprüfen bei Änderungen: [Oberflaeche.md](Oberflaeche.md), [Bedienung.md](Bedienung.md), [Architektur.md](Architektur.md)
 
@@ -29,7 +29,7 @@ Was ein Titel in anderen Spielen leistet (aus Kenntnis der Spiele, nicht im Einz
 + Kein "Drücke eine Taste": die Seite öffnet direkt das Hauptmenü mit Titelbild; der erste Klick oder Tastendruck im Menü ist die Geste, die der Browser später für Ton verlangt
 + Weiche mit Vorwahl: Fortsetzen ist vorgewählt, wenn ein Lauf gespeichert ist, sonst Neues Spiel; Pfeile, Enter und Klick genügen, die Seite kommt ohne Bedienhinweis und ohne sichtbare Buchstaben aus
 + Drei Spalten: links das Menü, in der Mitte das Bild, rechts Vorschau des Laufs, später Ruhmeshalle und Statistik
-+ Titelbild quadratisch `Artwork/titel/cover-ninkasi-bierschlaechterin-03.jpg` (2000x2000, ohne eingemalte Schrift, CC0, öffentliches Konzeptbild), gemalt ohne Dampf und Blitze, die als Animation darüberliegen; einziges Titelbild, bis freischaltbare hinzukommen
++ Titelbild quadratisch `grafik/titel/cover-ninkasi-bierschlaechterin-03.jpg` (2000x2000, ohne eingemalte Schrift, CC0), gemalt ohne Dampf und Blitze, die als Animation darüberliegen; einziges Titelbild, bis freischaltbare hinzukommen
 + Der Ausschnitt folgt der Fenstergröße: so viel vom Bild wie möglich, beschnitten nur, was über die Höhe des Fensters und die freie Mitte zwischen den Spalten hinausgeht; ein Schutzbereich je Bild hält Ninkasi vom Weizen bis zu den Stiefeln im Blick und in der freien Mitte
 + "Battle Ninkasi – Die Rückkehr der Bierschlächterin" steht in der linken Spalte
 + Drei Speicherplätze für nebeneinander laufende Läufe
@@ -105,7 +105,7 @@ Damit die Ideen später ohne Umbau dazukommen:
 + Rechte Spalte: die drei Plätze ("Platz 1: Tiefe 2, Zug 340, 21.11.2026", frei, veraltet), ein Klick setzt fort oder beginnt auf einem freien Platz; darunter der Spruch
 + Neues Spiel nimmt den ersten leeren Platz, sonst einen veralteten; sind alle spielbar belegt, öffnet sich `laeufe` zum Ersetzen mit Nachfrage; `laeufe` setzt fort, beginnt auf freien Plätzen neu, fragt bei veralteten nach und löscht mit Entf nach Nachfrage
 + Spielmenü mit Zum Titel; nach dem Tod öffnet sich `ende` (Neuer Lauf auf demselben Platz, Zum Titel, Verlauf)
-+ Titelbilder in `src/anzeige/titelbilder.js` (Datei, Schutzbereich, Freischaltung, Quellenangabe, wahlweise Effekte), geladen direkt aus `Artwork/titel/` ohne Kopie; je Start eines aus den freigeschalteten; ein Test prüft die Dateien
++ Titelbilder in `src/anzeige/titelbilder.js` (Datei, Schutzbereich, Freischaltung, Quellenangabe, wahlweise Effekte), geladen aus `grafik/titel/`; je Start eines aus den freigeschalteten; ein Test prüft die Dateien
 + Quellenangabe je Titelbild als Pflicht (siehe [Texte.md](Texte.md), Quellenangabe), sie gilt für das Bild samt Masken und Sprites; das jetzige Bild: `generiert` mit ChatGPT (Motiv), Grok (Dampf, Masken, Format) und Claude (Animation); die Bildunterschrift steht leise unten in der freien Mitte, in schmalen Fenstern unter den Spalten
 + Effekte gehören zu genau einem Titelbild: weitere Bilder bekommen eigene Effekte, Masken und Sprites (benannt nach ihrem Bild) oder keine; das Modul liefert nur die Arten (Dampf, Stoß, Nebel, Blitze, Aura, Feuerwerk, Augen)
 + Effekte eines Titelbilds (`src/anzeige/titeleffekte.js`) als Daten: Masken als Schwarzweiß-PNG in Bildgröße neben dem Bild (`-maske-frau`, `-maske-gegner`, `-maske-anlagen`; weiß ist die Figur), Sprites des Dampfs (`-dampf-schwade-*`, `-dampf-stoss-*`, `-dampf-nebel-*`: weiß auf Schwarz, die Helligkeit wird Deckkraft, eingefärbt im Code), Quellen des Dampfs (hinten oder vorn), Ventile der Dampfstöße mit Richtung, Band des Bodennebels, Quellen, Ziele und Überschläge der Blitze, Augen je Wesen (Farbe, Größe, Punkte), alle Punkte in Prozent des Bildes; ein Test prüft Masken und Punkte

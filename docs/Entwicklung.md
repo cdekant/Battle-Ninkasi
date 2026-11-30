@@ -26,12 +26,22 @@ Regeln:
 + Module laden nicht über `file://`, deshalb immer über einen Webserver
 + Bildschirmfotos zur Fehlersuche liegen in `bildschirmfotos/` (in `.gitignore`); ist das gezeigte Problem behoben und abgenommen, wird das Foto gelöscht
 
+## Privates Material
+
+Regeln:
+
++ Rohmaterial, das nicht ins öffentliche Repo gehört (Rohaufnahmen, Quellen der Tiles, Originale der Literatur, private Konzeptbilder), liegt in `privat/`; der Ordner steht in `.gitignore` und ist ein eigenes, privates Git-Repo, in jedem Klon des Spiels nach `privat/` geklont; Commit und Push dort für sich, kein Submodul, damit seine Adresse nicht im öffentlichen Repo steht
++ `privat/` ist gegliedert wie die Medienordner: `klang/` (Rohaufnahmen), `grafik/<Größe>/` (Quellen und PNG der Tiles, Ziel von `werkzeuge/png-ausgeben.js`), `literatur/` (Originale und Rohtexte, benannt nach dem Schlüssel in `sprache/literatur.json`), `konzeptbilder/<thema>/` (private Sammlung), `comfyai/` (Arbeitsordner der Bilderzeugung)
++ Veröffentlichen heißt aus `privat/<medium>/` in den Medienordner des Spiels übernehmen, wo nötig umgewandelt (eine Aufnahme wird zum fertigen Klang), und in `LIZENZEN.md` einordnen
++ Konzeptbilder: öffentliche in `konzeptbilder/<thema>/` (CC0), als JPG mit Qualität 85; ein neues Thema bekommt dort `.gitkeep`; Titelbilder, die das Spiel lädt, liegen in `grafik/titel/` (siehe [Titelbildschirm.md](Titelbildschirm.md))
++ Dateinamen im Repo klein, mit Bindestrichen, ohne Umlaute und Leerzeichen, Varianten nummeriert (`-01`)
+
 ## Tests und Balancing
 
 Daten:
 
 + Unittests mit dem in Node eingebauten `node:test` und `node:assert`, ohne Abhängigkeiten; Dateien in `tests/`, benannt nach dem geprüften Modul mit Endung `.test.js` (z. B. `tests/wege.test.js`); welche Tests zu welchem System gehören, nennt jedes technische Dokument unter "Tests"
-+ `tests/doku.test.js` prüft die Dokumentation: Markdown-Links auf vorhandene Dokumente, Verweise mit Abschnitt (im Code `docs/<Datei>.md, <Abschnitt>`, in Markdown "siehe" mit Link auf das Dokument, danach Komma und Abschnitt, für die Arbeitsliste auch `Punkt N`) auf vorhandene Überschriften, genau ein zuständiges Dokument je Datei in `src/`, `daten/`, `datenproben/`, `sprache/`, `grafik/`, `lib/`, `werkzeuge/`, `tests/`, je Startskript und für CLAUDE.md (`sprache/Literatur/` ausgenommen), jedes Dokument in CLAUDE.md, CLAUDE.md unter 12000 Zeichen, "Mitprüfen" in jedem Kopf und gegenseitig (die Arbeitsliste ausgenommen), in Design-Dokumenten (ohne "Zuständig für") je Abschnitt genau eine Zeile "Umsetzung:", deren Dokumente unter "Mitprüfen" stehen (ausgenommen Abschnitte wie Offen, Quellen, Vorbilder, Entscheidungen, Stand der Umsetzung); Text klein hinter einem Verweis (z.B. ein Pfad) gilt nicht als Abschnitt
++ `tests/doku.test.js` prüft die Dokumentation: Markdown-Links auf vorhandene Dokumente, Verweise mit Abschnitt (im Code `docs/<Datei>.md, <Abschnitt>`, in Markdown "siehe" mit Link auf das Dokument, danach Komma und Abschnitt, für die Arbeitsliste auch `Punkt N`) auf vorhandene Überschriften, genau ein zuständiges Dokument je Datei in `src/`, `daten/`, `datenproben/`, `sprache/`, `grafik/`, `lib/`, `werkzeuge/`, `tests/`, je Startskript und für CLAUDE.md (ausgenommen das lokal entpackte Pixelorama in `werkzeuge/`), jedes Dokument in CLAUDE.md, CLAUDE.md unter 12000 Zeichen, "Mitprüfen" in jedem Kopf und gegenseitig (die Arbeitsliste ausgenommen), in Design-Dokumenten (ohne "Zuständig für") je Abschnitt genau eine Zeile "Umsetzung:", deren Dokumente unter "Mitprüfen" stehen (ausgenommen Abschnitte wie Offen, Quellen, Vorbilder, Entscheidungen, Stand der Umsetzung); Text klein hinter einem Verweis (z.B. ein Pfad) gilt nicht als Abschnitt
 + `tests/probedurchstich.test.js`: typische Inhalte nur aus Daten (Teilung mit Obergrenze der Art und der Linie, Teilung beim Treffer, Myzel mit Sporen, Zerfall, Bossphase, Zauber über die Zeit, Psi, Ersatzwirkung, gewährte und gelehrte Fähigkeit, Heiler, Krankheit in Stufen, Kontrolleur mit Licht), die Daten stehen in der Datei, nicht in `datenproben/`; was Code verlangt, ist ein Test mit `todo` und dem Punkt der Arbeitsliste (siehe [Systemausbau.md](Systemausbau.md), Reihenfolge); ein `todo`-Test läuft mit, macht `node --test` aber nicht rot
 + `tests/hilfen.js` baut kleine Spiele aus Testkarten (ohne Dungeon-Erzeugung) mit Testeffekten, Schadensarten und Regelwerten (Grundverteidigung dort 0, damit Genauigkeit 100 ohne Ausweichen sicher trifft), samt Wesen, Spielerin und getragenen Gegenständen, macht auf Wunsch die ganze Karte sichtbar, lässt die Welt (Weltuhr, Zeitereignisse) bis zu einem Zeitpunkt laufen, schneidet Meldungen mit und meldet Haken nur für die Dauer eines Tests an; `rohdatenMitTesteintraegen` liefert die Spieldaten samt Testeinträgen (alle mit "test" im Namen)
 
@@ -138,6 +148,7 @@ Gemessene Zahlen an einer Stelle, je mit Stand; neue Messungen ersetzen alte.
 + Logik ohne `Math.random()`, Uhrzeit und Winkelfunktionen (siehe [Architektur.md](Architektur.md), Zufall und Wiederholbarkeit), Kampfrechnung ohne `Math.exp` und `Math.pow` (siehe [Wesen.md](Wesen.md), Kampfwerte)
 + Neue Würfe im Spiel nie mit `spiel.zustand.zufallszustand`, sondern über `src/kern/wurf.js` mit einem Namen, sonst schlägt `tests/wurf.test.js` fehl (siehe [Architektur.md](Architektur.md), Zufall und Wiederholbarkeit)
 + Die Kartengeneratoren von rot.js brechen ohne `timeLimit: Infinity` nach Uhrzeit ab (siehe [Architektur.md](Architektur.md), Zufall und Wiederholbarkeit)
++ Läuft das Spiel über `starten.py`, bricht `node --test` im Hauptverzeichnis ab (`Could not find '.firefox-profil/lock'`): Firefox legt im Profil eine Sperre als Verweis ins Leere an, über die die Suche nach Testdateien stolpert; dann `node --test tests/` aufrufen
 
 ## Grundgerüst
 

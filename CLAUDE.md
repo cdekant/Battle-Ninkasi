@@ -37,9 +37,9 @@ Taste → `eingabe/eingabe.js` (Belegung → Aktion aus dem Aktionskatalog) → 
 + `src/anzeige/`: Renderer, Tilebilder, Kamera, Seitenleiste, Log, Fensterinhalte, Titel, Texte und Grammatik, `stil.css`
 + `daten/`: Grundgerüst und echter Inhalt als JS-Daten, gesammelt in `daten/index.js`; Regelwerte für das Balancing in `daten/regeln.js`
 + `datenproben/`: Probeinhalt zum Ausprobieren der Systeme, bis echter Inhalt entsteht; was geladen wird, entscheidet `src/inhalt.js`
-+ `sprache/`: Texte, Grammatik und Korpus je Sprache; `grafik/`: Palette und Tiles als Pixeldaten; `lib/`: rot.js mit Lizenz
++ `sprache/`: Texte, Grammatik und Korpus je Sprache; `grafik/`: Palette und Tiles als Pixeldaten, Titelbilder; `lib/`: rot.js mit Lizenz
 + `tests/`: Unittests, `tests/hilfen.js` baut kleine Testspiele; `werkzeuge/`: Bot, Messung, Arena-Simulation, Kompendium mit Lücken, Ableiten der Tiles
-+ `Artwork/`: Konzeptbilder (siehe unten)
++ `konzeptbilder/`: Konzeptbilder nach Thema; `privat/` (ignoriert): eigenes privates Repo für Rohmaterial, siehe [docs/Entwicklung.md](docs/Entwicklung.md)
 
 ## Grundbegriffe
 
@@ -63,7 +63,7 @@ Spieldesign:
 + [docs/Titelbildschirm.md](docs/Titelbildschirm.md): Titel, Speicherplätze, Chronik, Ideen für später
 + [docs/Animationen.md](docs/Animationen.md): Effektschicht, Kampfanimation, Kamera (zurückgestellt)
 + [docs/Klang.md](docs/Klang.md): Klänge in der Kaskade, Übergänge, Umgebung, Kanäle (zurückgestellt)
-+ [docs/Texte.md](docs/Texte.md): Sprachdateien, Textkorpus, Literaturverzeichnis (`sprache/literatur.json`, Originale in `sprache/Literatur/` nicht im Repo)
++ [docs/Texte.md](docs/Texte.md): Sprachdateien, Textkorpus, Literaturverzeichnis (`sprache/literatur.json`)
 + [docs/Tileset.md](docs/Tileset.md): Artstyle-Fibel, Pixeldaten, Varianten; neue Tiles folgen der Fibel
 + [docs/Fundus.md](docs/Fundus.md): Namen, Berufe, Götter, Tiere, Pflanzen und Orte aus dem babylonischen Korpus als Stoff für Inhalte
 + [docs/Ausblick.md](docs/Ausblick.md): Ideen ohne Entscheidung, ihre Folgen für den Kern und Vorkehrungen, Recherche
@@ -101,5 +101,5 @@ Die Regeln im Einzelnen stehen in [docs/Dokumentation.md](docs/Dokumentation.md)
 + `bildschirmfotos/` (ignoriert): Fotos zur Fehlersuche, nach Behebung löschen; siehe [docs/Entwicklung.md](docs/Entwicklung.md).
 + Zeilenenden im Repo durchgängig LF, festgelegt in `.gitattributes`.
 + Versionen nach Schema Ära.Feature.Fix, Nummer in `src/version.js`, jede Version mit annotiertem Git-Tag; Ablauf in [docs/Entwicklung.md](docs/Entwicklung.md).
-+ `Artwork/` enthält Konzeptbilder als JPG (Qualität 85) in Themenordnern (`kampf/`, `titel/`, `tempel/`, `brauerei/`, `ninkasi/`); öffentliche Bilder liegen direkt im Themenordner (im Repo), die private Sammlung in `<thema>/privat/` (ignoriert, selbst sichern); veröffentlichen heißt eine Ebene nach oben schieben; ein neues Thema bekommt `.gitkeep` und `privat/`; Dateinamen klein, mit Bindestrichen, ohne Umlaute und Leerzeichen, Varianten nummeriert (`-01`); `Artwork/ComfyAI/` (Arbeitsordner der Bilderzeugung) ist ignoriert.
-+ Lizenzen: Code GPL-3.0-or-later (`LICENSE`), Texte und Grafik CC BY-NC-SA 4.0, öffentliche Konzeptbilder CC0; Übersicht in `LIZENZEN.md`, Volltexte in `LICENSES/`. Neue Bibliotheken bringen ihre Lizenzdatei mit, neue Bilder und Korpustexte werden in `LIZENZEN.md` eingeordnet.
++ Ordner, die das Spiel lädt, sind je Medium klein und deutsch (`grafik/`, `sprache/`); Rohmaterial liegt in `privat/` (eigenes privates Repo, gegliedert wie die Medienordner), veröffentlichen heißt von dort in den Medienordner übernehmen; Regeln für Dateinamen und Konzeptbilder in [docs/Entwicklung.md](docs/Entwicklung.md).
++ Lizenzen: Code GPL-3.0-or-later (`LICENSE`), Texte und Grafik CC BY-NC-SA 4.0, Titel- und Konzeptbilder CC0; Übersicht in `LIZENZEN.md`, Volltexte in `LICENSES/`. Neue Bibliotheken bringen ihre Lizenzdatei mit, neue Bilder, Klänge und Korpustexte werden in `LIZENZEN.md` eingeordnet.

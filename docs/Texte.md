@@ -1,6 +1,6 @@
 # Battle Ninkasi - Texte und Textkorpus
 
-Stand: 2026-11-26
+Stand: 2026-11-30
 
 Zuständig für: `sprache/*`, `src/anzeige/texte.js`, `src/anzeige/grammatik.js`, `src/anzeige/korpus.js`, `src/anzeige/quellenangabe.js`, `src/anzeige/glossar.js`, `daten/glossar.js`, `daten/bierstile.js`
 
@@ -109,12 +109,12 @@ Vorbild: Caves of Qud füllt Bücher aus einem Textkorpus.
 + Übersetzungen unter nicht kommerzieller Lizenz (CC BY-NC-SA, etwa das eBL-Korpus) gelten ebenso nur als Fachquelle, damit das Spiel verkäuflich bleibt; die Quelle wird trotzdem angegeben
 + Eine Nachdichtung geht vom Original aus (Umschrift oder Normalisierung), die moderne Übersetzung dient dem Verständnis; eigene Wortwahl, eigene Bilder und wo möglich eine eigene Lesart, damit sie keine Bearbeitung der Übersetzung ist; gemeinfreie alte Übersetzungen dürfen zum Abgleich dienen
 + Gilgamesch-Epos in der gemeinfreien Übersetzung `ungnad1911gilgamesch`, einzulesen mit [Systemausbau.md](Systemausbau.md), Punkt 18
-+ eBL-Korpus (electronic Babylonian Library, LMU München, `https://www.ebl.lmu.de/corpus`): akkadische Literatur (L), Magie (Mag) und Divination (D) mit Normalisierung und englischer Übersetzung; lokal als Rohtext in `sprache/Literatur/ebl/` (`text/` je Kapitel eine Zeile mit Nummer, Akkadisch und Englisch, `json/` die Antworten der Schnittstelle `https://www.ebl.lmu.de/api/texts`, `treffer-<gruppe>.txt` Fundstellen je Suchbegriff); ein Werk bekommt seinen Eintrag im Literaturverzeichnis, sobald daraus nachgedichtet wird oder es als Kandidat feststeht
++ eBL-Korpus (electronic Babylonian Library, LMU München, `https://www.ebl.lmu.de/corpus`): akkadische Literatur (L), Magie (Mag) und Divination (D) mit Normalisierung und englischer Übersetzung; lokal als Rohtext in `privat/literatur/ebl/` (`text/` je Kapitel eine Zeile mit Nummer, Akkadisch und Englisch, `json/` die Antworten der Schnittstelle `https://www.ebl.lmu.de/api/texts`, `treffer-<gruppe>.txt` Fundstellen je Suchbegriff); ein Werk bekommt seinen Eintrag im Literaturverzeichnis, sobald daraus nachgedichtet wird oder es als Kandidat feststeht
 + Gilgamesch-Epos ganz nachgedichtet aus der eBL-Fassung (`george2022gilgamesch`), eine Datei je Tafel (`gilgamesch-tafel-<nn>.md`, Tafel I bis XII); Lücken der jungbabylonischen Fassung sind aus den altbabylonischen Stücken ergänzt, reine Bruchstücke ausgelassen, wörtliche Wiederholungen der Vorlage stehen beim ersten Mal ganz und danach in Kurzform, weil sie Titelsprüche und Markow-Ketten gleichförmig machen; jede Abweichung von der Vorlage steht im Kopf unter `vorlage`
 + Aus Maqlû (`abusch2024maqlu`) sind 24 der stärksten Beschwörungen gegen Hexen ausgewählt, je eine Datei `maqlu-<nn>-<kurzname>.md` mit Tafel und Anfangsvers unter `vorlage`; lange, gleichförmige Anrufungen (etwa Tafel II, "Girra, vollkommener Herr", und Tafel IV, "Brenne, lodere") fehlen bewusst
 + Omen der Schenke (`omen-der-schenke.md`): eigene Omen über Bier, Schenke und Brauen im Bau von Šumma ālu (`mittermayer2021summaalu`), "Wenn …: …" mit der Lösung "Damit es nicht naht: …"; weitere Omen für Spielinhalte (Fundstücke, Vorzeichen auf einer Ebene) folgen demselben Bau
-+ Namen, Berufe, Tiere, Pflanzen und Orte aus dem Korpus als Stoff für Inhalte: siehe [Fundus.md](Fundus.md); die Rohliste mit Fundstellen je Werk liegt in `sprache/Literatur/ebl/fundus.txt`
-+ Kandidaten aus dem eBL-Korpus: keine offen; weitere Werke nach Bedarf aus `sprache/Literatur/ebl/`
++ Namen, Berufe, Tiere, Pflanzen und Orte aus dem Korpus als Stoff für Inhalte: siehe [Fundus.md](Fundus.md); die Rohliste mit Fundstellen je Werk liegt in `privat/literatur/ebl/fundus.txt`
++ Kandidaten aus dem eBL-Korpus: keine offen; weitere Werke nach Bedarf aus `privat/literatur/ebl/`
 + Weitere Kandidaten, zu prüfen: weitere alte Übersetzungen des Gilgamesch-Epos, mittelalterliche Brauanleitungen, Brauordnungen, Bibelstellen und antike Autoren zu Bier und Wein
 
 ### Ablage und Format
@@ -123,7 +123,7 @@ Vorbild: Caves of Qud füllt Bücher aus einem Textkorpus.
 + YAML-Kopf im Pandoc-Stil mit `titel`, `art`, `vorlage` (gemeinfreies Original, ausführlich mit allen Abweichungen), `nach`, `quelle`, `beteiligt` (fehlt, wenn keine KI beteiligt war) und `lizenz`; `art`, `nach`, `quelle` und `beteiligt` sind die Quellenangabe des Texts (siehe Quellenangabe), `beteiligt` als Text `Wer (anteil, anteil); Wer`; den Kopf prüft das Kompendium (siehe [Entwicklung.md](Entwicklung.md), Kompendium), für die Korpustexte im Repo auch `tests/quellenangabe.test.js`
 + Literaturverzeichnis: `sprache/literatur.json` im Format CSL-JSON, für alle Sprachen gemeinsam; das Spiel lädt es beim Start für die Herkunft des Spruchs im Titel (siehe [Titelbildschirm.md](Titelbildschirm.md)), Pandoc mit `--citeproc --bibliography`, für biber per `pandoc sprache/literatur.json -t biblatex` umwandeln
 + Schlüssel (`id`) nach dem Schema `autorJahrKurztitel`: klein, ohne Umlaute und Leerzeichen, z.B. `sallaberger2020ninkasi`; ein "siehe auch" im Spiel verweist nur über diesen Schlüssel, die Anzeige liefert die Sprachdatei
-+ Originale und Rohtexte liegen in `sprache/Literatur/` (in `.gitignore`, nicht im Repo), benannt nach dem Schlüssel: `<schluessel>.pdf`, `<schluessel>-rohtext.txt`
++ Originale und Rohtexte liegen in `privat/literatur/` (nicht im Repo, siehe [Entwicklung.md](Entwicklung.md), Privates Material), benannt nach dem Schlüssel: `<schluessel>.pdf`, `<schluessel>-rohtext.txt`
 + Hinweise zur Nutzung einer Quelle (etwa "nur Fachquelle") stehen im CSL-Feld `note`
 
 ### Korpustexte

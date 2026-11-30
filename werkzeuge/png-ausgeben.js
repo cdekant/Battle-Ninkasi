@@ -2,7 +2,7 @@
 // Aufruf: node werkzeuge/png-ausgeben.js [--satz 64] [--ueberschreiben] [tilename ...]
 //   ohne --satz der Satz 64 px, ohne Tilenamen alle Tiles des Satzes
 //   ohne --ueberschreiben bleibt ein vorhandenes PNG unberührt (es könnte schon bemalt sein)
-//   Ziel ist werkzeuge/pixelorama/bilder/<Größe>/<tilename>.png (nicht im Repo, siehe docs/Tileset.md, Werkzeuge)
+//   Ziel ist privat/grafik/<Größe>/<tilename>.png (nicht im Repo, siehe docs/Entwicklung.md, Privates Material)
 // Jedes Zeichen wird zu seiner Palettenfarbe mit voller Deckkraft, Durchsichtig zu Deckkraft 0;
 // png-einlesen.js liest das Bild unverändert zurück.
 
@@ -67,10 +67,10 @@ async function hauptprogramm() {
   for (const name of gewuenschteNamen.length > 0 ? gewuenschteNamen : vorhandeneNamen) {
     tilesNachName[name] = (await import(pathToFileURL(path.join(quellOrdner, `${name}.js`)))).default.pixel;
   }
-  const zielOrdner = fileURLToPath(new URL(`./pixelorama/bilder/${satz}/`, import.meta.url));
+  const zielOrdner = fileURLToPath(new URL(`../privat/grafik/${satz}/`, import.meta.url));
   const { geschrieben, uebersprungen } = pngDateienSchreiben(tilesNachName, zielOrdner, palette, { ueberschreiben });
-  for (const name of geschrieben) console.log(`geschrieben: werkzeuge/pixelorama/bilder/${satz}/${name}.png`);
-  for (const name of uebersprungen) console.log(`übersprungen (vorhanden): werkzeuge/pixelorama/bilder/${satz}/${name}.png`);
+  for (const name of geschrieben) console.log(`geschrieben: privat/grafik/${satz}/${name}.png`);
+  for (const name of uebersprungen) console.log(`übersprungen (vorhanden): privat/grafik/${satz}/${name}.png`);
   if (uebersprungen.length > 0) console.log("  vorhandene Bilder mit --ueberschreiben ersetzen (Bemaltes geht verloren)");
 }
 
