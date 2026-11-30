@@ -1,6 +1,6 @@
 # Battle Ninkasi - Dokumentation
 
-Stand: 2026-11-25
+Stand: 2026-11-30
 
 Zuständig für: `CLAUDE.md`
 
@@ -17,7 +17,7 @@ Die Dokumente bilden eine Kaskade von allgemein nach speziell; jede Stufe verwei
 1. CLAUDE.md: Axiome, Designprinzipien, Ordner, Grundbegriffe als Wegweiser, Liste der Dokumente
 2. Dokumentation.md: Regeln für alle Dokumente (dieses Dokument)
 3. Grundlagen.md: das Spiel im Ganzen, Spielkern, offene Fragen des Spieldesigns
-4. Design-Dokumente je Thema: Charakter, Skills, Brauen, Spielverlauf, Oberflaeche, Titelbildschirm, Animationen, Fundus (Stoff aus dem Korpus), Ausblick (Ideen)
+4. Design-Dokumente je Thema: Charakter, Skills, Brauen, Spielverlauf, Oberflaeche, Titelbildschirm, Animationen, Klang, Fundus (Stoff aus dem Korpus), Ausblick (Ideen)
 5. Technische Dokumente je System: Architektur (Kern), dann Wirkungen, Wesen, Welt, Gegenstaende, Anzeige, Bedienung, Texte, Tileset, Entwicklung
 6. Kommentare im Code: was die Datei tut, mit Verweis auf ihren Abschnitt im technischen Dokument
 
@@ -82,7 +82,7 @@ Regeln:
 
 + Automatisch (`tests/doku.test.js`, siehe [Entwicklung.md](Entwicklung.md), Tests und Balancing): Links und Verweise mit Abschnitt, genau ein zuständiges Dokument je Datei, jedes Dokument in CLAUDE.md, Länge von CLAUDE.md, Kopf mit "Mitprüfen" und gegenseitig, die Zeilen "Umsetzung"
 + Von Hand, weil kein Test es findet: Doppeltes, inhaltliche Widersprüche, Zahlen in Design-Dokumenten, Versionsmarken, Aussagen am falschen Ort; bei jeder Version für die berührten Dokumente und ihr "Mitprüfen"
-+ Gründlich vor jedem neuen Abschnitt der Reihenfolge in der Arbeitsliste, spätestens alle zehn Feature-Versionen: alle Dokumente in Gruppen (Kern: Architektur, Wirkungen, Wesen; Welt: Welt, Gegenstaende; Oberfläche: Oberflaeche, Bedienung, Anzeige, Titelbildschirm; Design: Grundlagen, Charakter, Ausblick, Texte, Tileset, Animationen, Entwicklung), je Gruppe eine Fundliste zur Entscheidung
++ Gründlich vor jedem neuen Abschnitt der Reihenfolge in der Arbeitsliste, spätestens alle zehn Feature-Versionen: alle Dokumente in Gruppen (Kern: Architektur, Wirkungen, Wesen; Welt: Welt, Gegenstaende; Oberfläche: Oberflaeche, Bedienung, Anzeige, Titelbildschirm; Design: Grundlagen, Charakter, Ausblick, Texte, Tileset, Animationen, Klang, Entwicklung), je Gruppe eine Fundliste zur Entscheidung
 
 ## Verweise
 

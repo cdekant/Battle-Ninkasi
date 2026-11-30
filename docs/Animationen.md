@@ -1,10 +1,10 @@
 # Battle Ninkasi - Animationen
 
-Stand: 2026-11-24, Entwurf, zurückgestellt
+Stand: 2026-11-30, Entwurf, zurückgestellt
 
-Mitprüfen bei Änderungen: [Anzeige.md](Anzeige.md), [Oberflaeche.md](Oberflaeche.md), [Bedienung.md](Bedienung.md)
+Mitprüfen bei Änderungen: [Anzeige.md](Anzeige.md), [Oberflaeche.md](Oberflaeche.md), [Bedienung.md](Bedienung.md), [Klang.md](Klang.md)
 
-Konzept für Bewegung und Effekte in der Anzeige: Effektschicht, Kampfanimation, Kamera. Alles hier ist reine Anzeige und berührt weder den Spielzustand noch den Spiel-Zufall; die Logik liefert über ihre Meldungen schon alles Nötige. Grafik (Varianten von Boden und Wand, bewegte Tiles) steht in [Tileset.md](Tileset.md), die Arbeitsliste in Punkt 13 von [Systemausbau.md](Systemausbau.md), Licht in [Welt.md](Welt.md) (Licht), [Wesen.md](Wesen.md) (Wahrnehmung).
+Konzept für Bewegung und Effekte in der Anzeige: Effektschicht, Kampfanimation, Kamera. Alles hier ist reine Anzeige und berührt weder den Spielzustand noch den Spiel-Zufall; die Logik liefert über ihre Meldungen schon alles Nötige. Grafik (Varianten von Boden und Wand, bewegte Tiles) steht in [Tileset.md](Tileset.md), die Arbeitsliste in Punkt 13 von [Systemausbau.md](Systemausbau.md), Licht in [Welt.md](Welt.md) (Licht), [Wesen.md](Wesen.md) (Wahrnehmung); Klänge folgen dem Takt der Animationen (siehe [Klang.md](Klang.md), Takt in der Kaskade).
 
 ## Stand
 

@@ -1,6 +1,6 @@
 # Battle Ninkasi - Systemausbau
 
-Stand: 2026-11-28
+Stand: 2026-11-30
 
 Mitprüfen bei Änderungen: alle Dokumente, deren Punkte hier umgesetzt werden
 
@@ -21,7 +21,7 @@ Stand 2026-11-25, vor dem Inhalt in dieser Folge, die Systemlücken nach ihrer W
 3. Anleitungen, Werkzeuge und Grundgerüst (Punkt 11)
 4. Danach der Inhalt (Punkt 14)
 
-Daneben, ohne festen Platz: Skills für Anhänger (Punkt 21, Umbaurisiko gering, umgesetzt mit den Begleitern bzw. den Geistern früherer Läufe), kleinere Reste der Systeme mit dem ersten Bedarf (Punkt 8), Oberfläche (Punkt 12), Korpustexte aus dem Gilgamesch-Epos (Punkt 18), Auszeichnung in Texten (Punkt 19, spätestens mit dem Fenster des Glossars); zurückgestellt: Darstellung (Punkt 13). Erledigt sind Punkt 1 (Probeinhalt auslagern), Punkt 2 (Probedurchstich), Punkt 3 (Licht, Wahrnehmungsarten, Spüren und Duft), Punkt 4 (Ersatzwirkungen), Punkt 5 (gewährte und gelehrte Fähigkeiten), Punkt 6 (Teilung und Wachstum), Punkt 7 (KI: Unterstützung und Umherziehen), Punkt 9 (Englisch, Mehrzahl und Glossar), Punkt 15 (Reste des Effektsystems), Punkt 17 (Bierstile), Punkt 22 (Fernwaffen) und der Entwurf des Skillkatalogs in [Skills.md](Skills.md) (Grundlage von Punkt 20), die Nummern der übrigen bleiben.
+Daneben, ohne festen Platz: Skills für Anhänger (Punkt 21, Umbaurisiko gering, umgesetzt mit den Begleitern bzw. den Geistern früherer Läufe), kleinere Reste der Systeme mit dem ersten Bedarf (Punkt 8), Oberfläche (Punkt 12), Korpustexte aus dem Gilgamesch-Epos (Punkt 18), Auszeichnung in Texten (Punkt 19, spätestens mit dem Fenster des Glossars); zurückgestellt: Darstellung (Punkt 13) und mit ihr Klang (Punkt 24). Erledigt sind Punkt 1 (Probeinhalt auslagern), Punkt 2 (Probedurchstich), Punkt 3 (Licht, Wahrnehmungsarten, Spüren und Duft), Punkt 4 (Ersatzwirkungen), Punkt 5 (gewährte und gelehrte Fähigkeiten), Punkt 6 (Teilung und Wachstum), Punkt 7 (KI: Unterstützung und Umherziehen), Punkt 9 (Englisch, Mehrzahl und Glossar), Punkt 15 (Reste des Effektsystems), Punkt 17 (Bierstile), Punkt 22 (Fernwaffen) und der Entwurf des Skillkatalogs in [Skills.md](Skills.md) (Grundlage von Punkt 20), die Nummern der übrigen bleiben.
 
 Die Proben des Probedurchstichs stehen in `tests/probedurchstich.test.js`; jede Lücke dort ist ein Test mit `todo` und dem Punkt, der sie schließt, mit einem Entwurf der Daten (siehe [Entwicklung.md](Entwicklung.md), Tests und Balancing). Wer einen Punkt umsetzt, nimmt dort das `todo` weg.
 
@@ -222,3 +222,12 @@ Schnitt der Versionen: begrenzt auf die Grundsysteme, auf denen der Inhalt aufba
 + Mit den Skills (Punkt 20): die EP beim ersten Gelingen eines gefundenen Rezepts gebunden statt frei, mit den Tags der Rezepte und den Brauskills; Hygiene als Einfluss auf die Chance des Verderbens, Skills auf `brauen.haltbarkeit`; die Tiers des Schnellsuds
 + Mit der Machtkurve (Punkt 10): die Zahlen der Stufen, des Reifens, des schwachen Wurfs, des Verderbers und der Schwellen der Zusätze nachregeln
 + Später, nicht vor dem Inhalt: die Brennblase für Brand (ein eigener Gegenstand mit eigenem Fenster, wenn die Epoche es verlangt); zum Absud Güte der Zutaten und Magie als Quellen der Mächtigkeit, ob der Absud MP kostet (siehe [Brauen.md](Brauen.md), Offen); zum Trockenbier der Feldsud, eine Fackel in der Hand als Hitze, das geworfene Trockenbier (siehe [Brauen.md](Brauen.md), Trockenbier und Sud im Kampf); Eigenheiten der Kesselmaterialien (Holz mit heißen Steinen gibt Röst und Karamell, Ton ohne Feuer); Kessel und Brauräume als feste Strukturen auf den Ebenen mit dem Ebenenbau (Punkt 16)
+
+## 24. Klang
+
+Status: zurückgestellt mit der Darstellung (Punkt 13), Entwurf in [Klang.md](Klang.md); reine Anzeige ohne Einfluss auf die Logik; entsteht zusammen mit dem Gerüst für Effekte, weil beide dieselbe Zeitleiste brauchen
+
++ Klänge zu den Meldungen auf der Zeitleiste des Gerüsts: Start mit dem Schritt, Nachhall über den Schritt hinaus, Einsatzpunkt als Mindestdauer eines Schritts
++ Übergänge (Ausblenden des eigenen Nachhalls), Höchstzahl der Stimmen, Zusammenfassen gleicher Klänge, Vorrang
++ Gehörter Lärm gedämpft und aus seiner Richtung, Lautstärke nach Entfernung; Umgebungsklänge im Bildtakt
++ Katalog der Klänge als Daten, Kanäle mit Reglern in den Einstellungen, Format der Dateien, Probeklänge mit Eintrag in `LIZENZEN.md`

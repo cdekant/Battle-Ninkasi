@@ -1,8 +1,8 @@
 # Battle Ninkasi - Oberfläche
 
-Stand: 2026-11-28, teilweise umgesetzt (siehe die Zeilen "Umsetzung")
+Stand: 2026-11-30, teilweise umgesetzt (siehe die Zeilen "Umsetzung")
 
-Mitprüfen bei Änderungen: [Anzeige.md](Anzeige.md), [Bedienung.md](Bedienung.md), [Animationen.md](Animationen.md), [Titelbildschirm.md](Titelbildschirm.md)
+Mitprüfen bei Änderungen: [Anzeige.md](Anzeige.md), [Bedienung.md](Bedienung.md), [Animationen.md](Animationen.md), [Klang.md](Klang.md), [Titelbildschirm.md](Titelbildschirm.md)
 
 Schema der Oberfläche: Prinzipien, Layout, Leisten, Log, Fenster, Tastatur, Einstellungen. Alles hier ist Anzeige und Eingabe; die Logik kennt weder Fenster noch Leisten und bekommt nur gewöhnliche Befehle. Was heute umgesetzt ist, beschreibt [Anzeige.md](Anzeige.md) (Anzeige, Oberfläche), [Bedienung.md](Bedienung.md) (Eingabe, Zielmodus, Untersuchen); Bewegung und Effekte stehen in [Animationen.md](Animationen.md), die offene Arbeit in Punkt 12 von [Systemausbau.md](Systemausbau.md).
 
@@ -290,7 +290,7 @@ Umsetzung: offen
 + Spiel: Reisetempo, Haltegründe, Bestätigungen, Animationen und Geschossbahn, "sofort auslösen" der Schnellleiste
 + Tasten: Belegung jeder Aktion mit Erkennung von Konflikten, Vorgabe wiederherstellen
 + Barrierefreiheit: Kontrast, Palette für Farbenblinde, Bewegung reduzieren (schaltet alle bewegten Effekte ab), jeder Metaeffekt einzeln an oder aus, Stärke der Metaeffekte
-+ Später: Ton, Gamepad
++ Später: Ton mit einem Regler je Kanal (siehe [Klang.md](Klang.md), Katalog, Kanäle und Dateien), Gamepad
 + Gespeichert wird wie bisher nur die Abweichung von der Vorgabe (`src/eingabe/einstellungen.js`)
 
 Umsetzung: teilweise, siehe [Bedienung.md](Bedienung.md), Einstellungen; offen: Ton, Gamepad, Metaeffekte, Seitenleiste links, Log oben, Verzögerung des Tooltips, Schnellleiste an oder aus, Bestätigungen außer beim Neustart
