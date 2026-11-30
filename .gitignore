@@ -4,6 +4,9 @@
 # Privates Material (Rohaufnahmen, Quellen, Originale), eigenes privates Repo (siehe docs/Entwicklung.md)
 privat/
 
+# Bildschirmfotos zur Entwicklung und für Bugfixes
+bildschrimfotos/
+
 # Zwischenspeicher von Python (starten.py)
 __pycache__/
 
