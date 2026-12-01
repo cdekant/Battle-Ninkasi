@@ -30,7 +30,7 @@ import grammatikDe from "../sprache/de/grammatik.js";
 
 const RAUM = ["########", "#..u...#", "#......#", "########"];
 const absudGetraenk = (text, richtung, pol) => ({
-  text, aufhebbar: true, stapelbar: true, gewicht: 900, absud: { richtung, pol, staerke: 1 },
+  text, aufhebbar: true, stapelbar: true, gewicht: 900, absud: { richtung, pol, grad: 1 },
   trinkbar: { effekt: "absud_trinken" }, wurf: { effekt: "absud_zerspringt" }, unbekannt: { gruppe: "absude", schwierigkeit: 50 },
 });
 const GEGENSTAENDE = {
@@ -47,13 +47,13 @@ const GEGENSTAENDE = {
   sichtgift: absudGetraenk("g.sichtgift", "sicht", "gift"),
 };
 const RICHTUNGEN = {
-  feuer: { text: "r.feuer", elixier: { stufen: [{ ab: 1, zustand: "schutz" }] }, gift: { stufen: [{ ab: 1, zustand: "brand" }] } },
-  sicht: { text: "r.sicht", elixier: { stufen: [{ ab: 1, zustand: "klar" }] }, gift: { stufen: [{ ab: 1, zustand: "trug" }] } },
+  feuer: { text: "r.feuer", elixier: { abstufungen: [{ ab: 1, zustand: "schutz" }] }, gift: { abstufungen: [{ ab: 1, zustand: "brand" }] } },
+  sicht: { text: "r.sicht", elixier: { abstufungen: [{ ab: 1, zustand: "klar" }] }, gift: { abstufungen: [{ ab: 1, zustand: "trug" }] } },
 };
 const ZUSTAENDE = { ...zustaende, schutz: { text: "z.schutz" }, brand: { text: "z.brand" }, klar: { text: "z.klar" }, trug: { text: "z.trug" }, kniffig: { text: "z.kniffig" } };
 const REZEPTE = {
   // zwei Malz und ein Senf auf eine Portion: Extrakt 160, Stärke 2, mit dem Kniff 3
-  feuerschutz: { text: "r.feuerschutz", richtung: "feuer", pol: "elixier", portionen: 1, zutaten: [{ typ: "malz", menge: 2 }, { typ: "senf", menge: 1 }], kniff: { absicht: 20, misslingen: -5, staerke: 1, effekt: "kniff_wirkt" }, ep: 40 },
+  feuerschutz: { text: "r.feuerschutz", richtung: "feuer", pol: "elixier", portionen: 1, zutaten: [{ typ: "malz", menge: 2 }, { typ: "senf", menge: 1 }], kniff: { absicht: 20, misslingen: -5, grad: 1, effekt: "kniff_wirkt" }, ep: 40 },
   sichtrezept: { text: "r.sicht", richtung: "sicht", pol: "elixier", portionen: 1, zutaten: [{ typ: "bilsen", menge: 1 }], ep: 0 },
 };
 const TEST_EFFEKTE = {
@@ -107,8 +107,8 @@ test("Nach Rezept: Pol als Absicht und die Zutaten im Verhältnis; ein Rezept de
   assert.equal(nachAbsudRezept(rezept, eingabe(6, 3, 3)), true);
   assert.equal(nachAbsudRezept(rezept, eingabe(2, 1, 1, "gift")), false, "die Absicht muss der Pol sein");
   assert.equal(nachAbsudRezept(rezept, eingabe(3, 1, 1)), false);
-  assert.equal(nachRezept(rezept, { ...eingabe(2, 1, 1), verfahren: { maische: "warm", gewuerz: "frueh" }, kultur: null }), false);
-  const bier = { zielgebiet: "x", portionen: 1, zutaten: [{ typ: "malz", menge: 2 }], verfahren: { maische: "warm", gewuerz: "frueh" }, kultur: "hefe" };
+  assert.equal(nachRezept(rezept, { ...eingabe(2, 1, 1), verfahren: { gewuerz: "frueh" }, kultur: null }), false);
+  const bier = { zielgebiet: "x", portionen: 1, zutaten: [{ typ: "malz", menge: 2 }], verfahren: { gewuerz: "frueh" }, kultur: "hefe" };
   assert.equal(nachAbsudRezept(bier, { zutaten: [{ typ: "malz", menge: 2 }], portionen: 1, absicht: "elixier" }), false);
 });
 
@@ -122,9 +122,10 @@ test("Kniff in der Rechnung: Stärke, Absicht und Misslingen eines gefundenen Re
   lernen(spiel, ninkasi, "lerne_feuerschutz");
   const nach = vorschau(spiel, ninkasi, zutaten);
   assert.equal(nach.rezept, "feuerschutz");
-  assert.equal(nach.wahr.staerke, frei.wahr.staerke + 1);
+  assert.equal(nach.wahr.grad, frei.wahr.grad + 1);
   assert.equal(nach.wahr.absicht, Math.min(regeln.brauen.absud.absicht.hoechstens, frei.wahr.absicht + 20));
-  assert.equal(nach.wahr.chancen.misslungen, frei.wahr.chancen.misslungen - 5);
+  // der Kniff senkt das Misslingen um 5, der um einen Grad höhere Absud hebt es um 5 (misslingenJeGrad)
+  assert.equal(nach.wahr.chancen.misslungen, frei.wahr.chancen.misslungen);
   assert.equal(vorschau(spiel, ninkasi, zutaten, { absicht: "gift" }).rezept, null, "als Gift nicht nach diesem Rezept");
 
   // das unbekannte Bilsenkraut: frei vermutet beim Feuer, nach Rezept die wahre Richtung
@@ -144,7 +145,7 @@ test("Gelungen nach Rezept: die Portion trägt das Rezept, EP nur beim ersten Ge
   lernen(spiel, ninkasi, "lerne_feuerschutz");
   assert.equal(brauen(spiel, [{ gegenstandId: malz.id, menge: 2 }, { gegenstandId: senf.id, menge: 1 }]).ok, true);
   const [elixier] = imGepaeck(spiel, ninkasi, "feuerelixier");
-  assert.deepEqual(elixier.absud, { richtung: "feuer", pol: "elixier", staerke: 3, rezept: "feuerschutz" });
+  assert.deepEqual(elixier.absud, { richtung: "feuer", pol: "elixier", grad: 3, rezept: "feuerschutz" });
   assert.equal(spiel.zustand.rezepte.feuerschutz.gelungen, true);
   assert.equal(rezeptEp(meldungen), 40);
   assert.equal(brauen(spiel, [{ gegenstandId: malz.id, menge: 2 }, { gegenstandId: senf.id, menge: 1 }]).ok, true);
@@ -166,7 +167,7 @@ test("Umgeschlagen nach Rezept: kein Kniff an der Portion, kein Gelingen, keine 
   assert.ok(meldungen.some((meldung) => meldung.art === "absud_umgeschlagen"));
   const [gift] = imGepaeck(spiel, ninkasi, "feuergift");
   assert.equal(gift.absud.rezept, undefined);
-  assert.equal(gift.absud.staerke, 3, "die Stärke des Kniffs bleibt, sie stand vor dem Wurf fest");
+  assert.equal(gift.absud.grad, 3, "die Stärke des Kniffs bleibt, sie stand vor dem Wurf fest");
   assert.equal(spiel.zustand.rezepte.feuerschutz.gelungen, false);
   assert.equal(rezeptEp(meldungen), 0);
 });
@@ -178,20 +179,20 @@ test("Hausrezept des Absuds: je Richtung und Pol, ersetzt nur durch einen stärk
   const haus = () => spiel.zustand.rezepte?.["haus:absud:feuer:elixier"];
   // ein Malz und ein Senf: Stärke 1
   brauen(spiel, [{ gegenstandId: malz.id, menge: 1 }, { gegenstandId: senf.id, menge: 1 }]);
-  assert.deepEqual(haus(), { art: "haus", richtung: "feuer", pol: "elixier", portionen: 1, zutaten: [{ typ: "malz", menge: 1 }, { typ: "senf", menge: 1 }], staerke: 1, gelingt: 100, gelungen: true });
+  assert.deepEqual(haus(), { art: "haus", richtung: "feuer", pol: "elixier", portionen: 1, zutaten: [{ typ: "malz", menge: 1 }, { typ: "senf", menge: 1 }], grad: 1, gelingt: 100, gelungen: true });
   assert.equal(meldungen.filter((meldung) => meldung.art === "hausrezept_absud").length, 1);
   assert.equal(meldungen.find((meldung) => meldung.art === "hausrezept_absud").was.typ, "feuerelixier");
   // schwächer: zwei Portionen mit einem Malz und einem Senf je Flasche wäre dasselbe Verhältnis, also nach Hausrezept
   const nachHaus = vorschau(spiel, ninkasi, [{ gegenstandId: malz.id, menge: 2 }, { gegenstandId: senf.id, menge: 2 }], { portionen: 2 });
   assert.equal(nachHaus.rezept, "haus:absud:feuer:elixier");
-  assert.equal(nachHaus.wahr.staerke, 1, "ein Hausrezept hat keinen Kniff");
+  assert.equal(nachHaus.wahr.grad, 1, "ein Hausrezept hat keinen Kniff");
   // stärker: drei Malz und ein Senf, Stärke 4
   brauen(spiel, [{ gegenstandId: malz.id, menge: 3 }, { gegenstandId: senf.id, menge: 1 }]);
-  assert.equal(haus().staerke, 4);
+  assert.equal(haus().grad, 4);
   assert.ok(meldungen.some((meldung) => meldung.art === "hausrezept_absud_besser"));
   // schwächer frei gebraut: bleibt
   brauen(spiel, [{ gegenstandId: malz.id, menge: 2 }, { gegenstandId: senf.id, menge: 1 }]);
-  assert.equal(haus().staerke, 4);
+  assert.equal(haus().grad, 4);
 });
 
 test("Umgeschlagen oder misslungen frei gebraut: kein Hausrezept", () => {
@@ -207,7 +208,7 @@ test("Umgeschlagen oder misslungen frei gebraut: kein Hausrezept", () => {
   assert.deepEqual(daneben.spiel.zustand.rezepte ?? {}, {});
 });
 
-test("Probeinhalt: die Tontafel lehrt den Sauerhonig; Rezeptbuch mit Balken, Stärke und Kniff; im Braufenster verteilt das Rezept die Zutaten", () => {
+test("Probeinhalt: die Tontafel lehrt den Sauerhonig; Rezeptbuch mit Balken, Grad und Kniff; im Braufenster verteilt das Rezept die Zutaten", () => {
   const grammatik = erstelleGrammatik(grammatikDe);
   const texte = erstelleTexte(texteDe, grammatik);
   const daten = datenLaden(rohdaten, { texte: texteDe, nomenPruefen: grammatik.pruefen });
@@ -219,9 +220,9 @@ test("Probeinhalt: die Tontafel lehrt den Sauerhonig; Rezeptbuch mit Balken, St�
   assert.equal(spiel.zustand.rezepte.saeureschutz.richtung, "saeure");
 
   const buch = fensterHtml({ spiel, daten, texte, version: "test" }, fensterOeffnen([], "rezeptbuch", rezeptbuchOeffnen()));
-  assert.match(buch, /Sauerhonig gegen Säure, 1 P\., Stärke \d+/);
+  assert.match(buch, /Sauerhonig gegen Säure, 1 P\., Grad \d+/);
   assert.match(buch, /brau-absud/, "Balken je Richtung statt des Spinnennetzes");
-  assert.match(buch, /Kniff: Stärke \+1/);
+  assert.match(buch, /Kniff: Grad \+1/);
   assert.match(buch, /Kniff: gelingt eher wie gewollt/);
   assert.match(buch, /noch nicht gelungen/);
 
@@ -235,7 +236,7 @@ test("Probeinhalt: die Tontafel lehrt den Sauerhonig; Rezeptbuch mit Balken, St�
   const stelle = rezepteImBuch(spiel).findIndex(([schluessel]) => schluessel === "saeureschutz");
   const buchstabe = "abcdefghijklmnopqrstuvwxyz"[stelle];
   zustand = brauTaste(zustand, { code: `Key${buchstabe.toUpperCase()}`, zeichen: buchstabe }, spiel).zustand;
-  assert.deepEqual([zustand.kultur, zustand.absicht, zustand.abfuellen, zustand.portionen], [null, "elixier", "gefaesse", 1]);
+  assert.deepEqual([zustand.kultur, zustand.absicht, zustand.portionen], [null, "elixier", 1]);
   assert.deepEqual(zustand.mengen, { [essig.id]: 2, [honig.id]: 1 });
   const fenster = fensterHtml({ spiel, daten, texte, version: "test" }, fensterOeffnen([], "brauen", zustand));
   assert.match(fenster, /nach Rezept: Sauerhonig gegen Säure/);
@@ -255,10 +256,10 @@ test("Datenprüfung: Richtung, Pol, keine Felder des Biers, Kniff, Zutaten führ
   assert.ok(fehlerMit((roh) => { roh.rezepte.saeureschutz.pol = "trank"; }, `${ort}: pol`));
   assert.ok(fehlerMit((roh) => { roh.rezepte.saeureschutz.kultur = "wilde_hefe"; }, `${ort}: ein Rezept des Absuds nennt kein kultur`));
   assert.ok(fehlerMit((roh) => { roh.rezepte.saeureschutz.kniff = { bonus: 10 }; }, `${ort}: kniff`));
-  assert.ok(fehlerMit((roh) => { roh.rezepte.saeureschutz.kniff = { staerke: -1 }; }, `${ort}: kniff`));
+  assert.ok(fehlerMit((roh) => { roh.rezepte.saeureschutz.kniff = { grad: -1 }; }, `${ort}: kniff`));
   assert.ok(fehlerMit((roh) => { roh.rezepte.saeureschutz.kniff = { effekt: "gibt_es_nicht" }; }, `${ort}.kniff`));
   assert.ok(fehlerMit((roh) => { roh.rezepte.saeureschutz.zutaten = [{ typ: "honig", menge: 1 }]; }, `${ort}: die Zutaten führen zu keiner Richtung`));
   assert.ok(fehlerMit((roh) => { roh.rezepte.saeureschutz.richtung = "feuer"; }, `${ort}: die Zutaten führen zur Richtung "saeure", nicht zu "feuer"`));
   assert.ok(fehlerMit((roh) => { roh.zielgebiete.dattelbier.bedingungen = { rezept: ["saeureschutz"] }; }, 'zielgebiete.dattelbier.bedingungen.rezept: "saeureschutz"'));
-  assert.ok(fehlerMit((roh) => { roh.rezepte.dunkles_bier.kniff = { staerke: 1 }; }, "rezepte.dunkles_bier: kniff"));
+  assert.ok(fehlerMit((roh) => { roh.rezepte.dunkles_bier.kniff = { grad: 1 }; }, "rezepte.dunkles_bier: kniff"));
 });

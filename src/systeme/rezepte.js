@@ -12,9 +12,9 @@
 // Hausrezept: ein freier Sud, der trifft, nicht verdirbt und dessen Mitte im Zielgebiet liegt, wird Hausrezept seines
 //   Zielgebiets, wenn es dort keines gibt oder die Güte seiner Mitte höher ist (Meldung hausrezept bzw. hausrezept_besser).
 // Rezepte des Absuds (systeme/absud.js) nennen richtung und pol statt zielgebiet, kultur, verfahren und schule:
-//   im Buch { art, richtung, pol, portionen, zutaten, gelungen }, ein Hausrezept dazu staerke und gelingt (Chance in
+//   im Buch { art, richtung, pol, portionen, zutaten, gelungen }, ein Hausrezept dazu grad und gelingt (Chance in
 //   Prozent), Schlüssel "haus:absud:<richtung>:<pol>". Nach Rezept ist ein Absud ohne Kultur mit der Absicht des Pols
-//   und den Zutaten im Verhältnis; der Kniff { absicht?, misslingen?, staerke?, effekt? } wirkt in der Rechnung, der
+//   und den Zutaten im Verhältnis; der Kniff { absicht?, misslingen?, grad?, effekt? } wirkt in der Rechnung, der
 //   Effekt beim Trinken und Werfen eines gelungenen. Hausrezept: ein gelungener freier Absud, wenn es für Richtung und
 //   Pol keines gibt oder er stärker ist, bei gleicher Stärke mit besserer Chance (Meldung hausrezept_absud bzw.
 //   hausrezept_absud_besser mit was, dem Getränk).
@@ -63,7 +63,7 @@ export const istAbsudRezept = (rezept) => rezept.richtung !== undefined;
 // Passt eine Eingabe { zutaten, verfahren, kultur, portionen } zu einem Rezept des Biers
 export function nachRezept(rezept, eingabe) {
   if (istAbsudRezept(rezept)) return false;
-  if (rezept.kultur !== eingabe.kultur || (rezept.schule ?? null) !== (eingabe.schule ?? null) || rezept.verfahren.maische !== eingabe.verfahren.maische || rezept.verfahren.gewuerz !== eingabe.verfahren.gewuerz) return false;
+  if (rezept.kultur !== eingabe.kultur || (rezept.schule ?? null) !== (eingabe.schule ?? null) || rezept.verfahren.gewuerz !== eingabe.verfahren.gewuerz) return false;
   return zutatenImVerhaeltnis(rezept, eingabe);
 }
 
@@ -89,13 +89,6 @@ export function rezeptFinden(spiel, eingabe, passt = nachRezept) {
     if (treffer) return treffer[0];
   }
   return null;
-}
-
-// Schlüssel des gefundenen Rezepts, nach dem ein Trockenbier abgefüllt wird (alles wie im Rezept bis auf die Kultur,
-// die erst beim Anrühren dazukommt, systeme/trockenbier.js), oder null; Hausrezepte zählen nicht
-export function rezeptFuerTrockenbier(spiel, eingabe) {
-  const treffer = Object.entries(spiel.zustand.rezepte ?? {}).find(([, rezept]) => rezept.art === "gefunden" && nachRezept(rezept, { ...eingabe, kultur: rezept.kultur }));
-  return treffer ? treffer[0] : null;
 }
 
 // Kniff des Rezepts im Buch mit diesem Schlüssel: nur gefundene haben einen
@@ -180,9 +173,9 @@ export function nachDemAbsud(spiel, wesen, vorbereitet) {
   if (vorbereitet.rezept || wesen.id !== spiel.zustand.spielerinId) return;
   const { wahr, eingabe } = vorbereitet;
   const schluessel = `haus:absud:${wahr.fuehrend}:${eingabe.absicht}`, bisher = buch[schluessel];
-  const besser = !bisher || wahr.staerke > bisher.staerke || (wahr.staerke === bisher.staerke && wahr.chancen.gelungen > bisher.gelingt);
+  const besser = !bisher || wahr.grad > bisher.grad || (wahr.grad === bisher.grad && wahr.chancen.gelungen > bisher.gelingt);
   if (!besser) return;
-  buch[schluessel] = { art: "haus", richtung: wahr.fuehrend, pol: eingabe.absicht, portionen: eingabe.portionen, zutaten: zutatenNachArt(eingabe.zutaten), staerke: wahr.staerke, gelingt: wahr.chancen.gelungen, gelungen: true };
+  buch[schluessel] = { art: "haus", richtung: wahr.fuehrend, pol: eingabe.absicht, portionen: eingabe.portionen, zutaten: zutatenNachArt(eingabe.zutaten), grad: wahr.grad, gelingt: wahr.chancen.gelungen, gelungen: true };
   const typ = getraenkFuer(spiel.daten, wahr.fuehrend, eingabe.absicht);
   melden(spiel, bisher ? "hausrezept_absud_besser" : "hausrezept_absud", { wer: bezugAuf(wesen), was: { typ, text: spiel.daten.gegenstaende[typ].text } });
 }

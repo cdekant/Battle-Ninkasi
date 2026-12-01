@@ -3,9 +3,11 @@
 // Gewählten, unten die Fußzeile mit Knöpfen und Angaben zum Fenster (keine Erklärung der Tasten). Gezeigt wird nur das
 // oberste Fenster. Liest den Zustand nur.
 // Jede Fensterart meldet hier ihren Inhalt an:
-//   (umgebung, zustand) => { titel, kopf?, liste, details?, fuss?, knoepfe?, hilfewerte?, breit?, ohneSchliessen? }
+//   (umgebung, zustand) => { titel, titelZusatz?, kopf?, liste, details?, fuss?, knoepfe?, hilfewerte?, breit?, fest?, ohneSchliessen? }
+//   titelZusatz: kurze Angabe rechts in der Titelzeile vor dem ×, nur vom obersten Fenster (Last im Inventar)
 //   fuss: Angaben zum Fenster (z.B. Startwert und Version, Zeilen des Verlaufs), nie eine Erklärung der Tasten
 //   breit: auch ohne Einzelheiten in voller Breite (Verlauf)
+//   fest: feste Größe, breit und gleich hoch, die rechte Spalte auch leer da; Reiter und Auswahl ändern das Fenster nicht
 //   knoepfe: [{ taste, text }] klickbare Knöpfe in der Fußzeile, jeder mit seiner Taste
 //   ohneSchliessen: kein × in der Titelzeile (Charaktererstellung)
 //   ebene: eigene Ebene statt Fenster (Titelbildschirm, anzeige/titel.js): erscheint nicht im Weg durch den Stapel und
@@ -22,7 +24,7 @@
 import { gesteuerteEntitaet, entitaetMitId } from "../kern/zustand.js";
 import { istAngelegt, haltbarkeitProzent, wechselzeit, verlangsamungDes, belegungDerPlaetze } from "../systeme/ausruestung.js";
 import { zeitkosten } from "../kern/spiel.js";
-import { anzahlVon, ladungenVon, lastVon, tragkraftVon, lastZuschlag } from "../systeme/inventar.js";
+import { anzahlVon, ladungenVon, lastVon, tragkraftVon, lastZuschlag, laststufeVon } from "../systeme/inventar.js";
 import { stueckeJePortionIm, wirkungDerTrinkerin } from "../systeme/brauen.js";
 import { wirkungBerechnen, kulturBezug, kulturdatenVon } from "../systeme/sud.js";
 import { faehigkeitFuer, faehigkeitenVon, herkunftDer, verbrauchVon, zeitBisBereit } from "../systeme/faehigkeiten.js";
@@ -64,12 +66,14 @@ export function fensterHtml(umgebung, stapel) {
     if (!oben.ebene) titel.push(oben.titel);
   }
   if (oben.ebene) return "";
-  const details = oben.details ? `<div class="fenster-details">${oben.details}</div>` : "";
+  const details = oben.details || oben.fest ? `<div class="fenster-details">${oben.details ?? ""}</div>` : "";
   // ohne Einzelheiten ist das Fenster schmal, sonst stünde eine kurze Liste allein in der Breite
   const schliessen = oben.ohneSchliessen ? "" : `<button class="schliessen" tabindex="-1" title="${umgebung.texte.text("ui.schliessen")}"${tasteAttribut({ code: "Escape" })}>×</button>`;
   const knoepfe = oben.knoepfe?.length ? `<div class="fenster-knoepfe">${oben.knoepfe.map((knopf) => knopfHtml(umgebung.texte, knopf)).join("")}</div>` : "";
-  return `<div class="fenster-rahmen${oben.details || oben.breit ? "" : " schmal"}">
-    <h1>${titel.join(" › ")}${schliessen}</h1>
+  const groesse = oben.fest ? " fest" : oben.details || oben.breit ? "" : " schmal";
+  const rechts = oben.titelZusatz || schliessen ? `<span class="titel-rechts">${oben.titelZusatz ?? ""}${schliessen}</span>` : "";
+  return `<div class="fenster-rahmen${groesse}">
+    <h1>${titel.join(" › ")}${rechts}</h1>
     ${oben.kopf ? `<div class="fenster-kopf">${oben.kopf}</div>` : ""}
     <div class="fenster-inhalt"><div class="fenster-liste">${oben.liste}</div>${details}</div>
     ${knoepfe || oben.fuss ? `<div class="fenster-fuss">${knoepfe}${oben.fuss ?? ""}</div>` : ""}
@@ -96,6 +100,13 @@ export function verschleissText(texte, gegenstand) {
 }
 
 const kilo = (gramm) => (gramm / 1000).toFixed(1).replace(".", ",");
+
+// Last für die Titelzeile des Inventars, ohne Wort: leise, ab der ersten Stufe der Überladung gelb, ab der letzten rot
+function lastTitelHtml(spiel, texte, gesteuerte) {
+  const laststufe = laststufeVon(spiel, gesteuerte);
+  const klasse = !laststufe ? "leise" : laststufe < spiel.daten.regeln.tragen.stufen.length ? "warnung" : "schlimm";
+  return `<span class="last ${klasse}" title="${texte.text("ui.last")}">${kilo(lastVon(spiel, gesteuerte))} / ${kilo(tragkraftVon(spiel, gesteuerte))} kg</span>`;
+}
 
 export function lastText(spiel, texte, gesteuerte) {
   const ueberladen = lastZuschlag(spiel, gesteuerte) ? ` <span class="schlimm">${texte.text("ui.ueberladen")}</span>` : "";
@@ -126,18 +137,20 @@ fensterinhaltAnmelden("inventar", (umgebung, zustand) => {
   const reiterleiste = `<div class="reiterleiste">${REITER.filter((name) => !zustand.absicht || name !== "kulturen")
     .map((name) => `<span class="reiter${name === reiter ? " gewaehlt" : ""}"${zielAttribut({ reiter: name })}>${text(`ui.inventar_reiter.${name}`)}</span>`).join("")}</div>`;
   const titel = zustand.absicht ? text(`ui.inventar_titel.${zustand.absicht}`) : text("ui.inventar");
-  const kopf = `${reiterleiste}<div class="leise">${lastText(spiel, texte, gesteuerte)}</div>`;
-  if (reiter === "kulturen") return { titel, kopf, ...kulturenInhalt(spiel, texte, zustand) };
+  const kopf = reiterleiste;
+  // feste Größe: Reiter und Auswahl lassen das Fenster stehen, rechts ohne Auswahl leer
+  const rahmen = { titel, titelZusatz: lastTitelHtml(spiel, texte, gesteuerte), kopf, fest: true };
+  if (reiter === "kulturen") return { ...rahmen, ...kulturenInhalt(spiel, texte, zustand) };
   const gegenstaende = gegenstaendeImReiter(spiel, zustand);
   const zeilen = gegenstaende.map((gegenstand, stelle) => {
-    const angelegt = istAngelegt(gesteuerte, gegenstand.id) ? ` <span class="leise">(${text("ui.angelegt")})</span>` : "";
+    const angelegt = istAngelegt(gesteuerte, gegenstand.id) ? ` <span class="angelegt" title="${text("ui.angelegt")}">•</span>` : "";
     const gewaehlt = zustand.gewaehlt === gegenstand.id ? ' class="gewaehlt"' : "";
     const ladungen = gegenstand.ladungen ? ` (${ladungenVon(gegenstand)}/${gegenstand.ladungen.hoechstens})` : "";
     return `<li${gewaehlt}${zielAttribut({ stelle })}${ziehbar(`gegenstand:${gegenstand.typ}`)}>${buchstabeHtml(stelle)}${symbolHtml(spiel.daten, umgebung.symbole, gegenstand)} ${nomenForm(gegenstand, "nom", "zahl")}${ladungen}${verschleissText(texte, gegenstand)}${angelegt}</li>`;
   });
   const liste = `<ul>${zeilen.length ? zeilen.join("") : `<li class="leise">${text("ui.leer")}</li>`}</ul>`;
   const gewaehlt = gewaehlterGegenstand(zustand, spiel);
-  const details = gewaehlt
+  const einzelheiten = gewaehlt
     ? `<h2>${nomenForm({ ...gewaehlt, anzahl: 1 }, "nom", "ohne")}</h2>${gewaehlt.sud ? sudNetzHtml(spiel, text, gewaehlt.sud) : ""}<ul>
         ${gewaehlt.sud ? `<li>${text("ui.guete")}: ${gewaehlt.sud.guete} %</li>` : ""}
         ${gewaehlt.sud ? `<li>${sudWirkungText(spiel, text, gesteuerte, gewaehlt.sud)}</li>` : ""}
@@ -162,8 +175,9 @@ fensterinhaltAnmelden("inventar", (umgebung, zustand) => {
     knoepfe.push({ taste: { code: "Delete" }, text: text("ui.knopf.herunter") });
   }
   if (reiter === "getraenke") knoepfe.push({ taste: { code: "KeyS", zeichen: "S", umschalt: true }, text: text("ui.sortierung", { wie: text(`ui.sortierung.${zustand.sortierung ?? "gepaeck"}`) }) });
+  // im Reiter Alles rechts oben das Schema der Ausrüstung, darunter das Gewählte
   const schema = reiter === "alles" ? ausruestungsschemaHtml(umgebung, gesteuerte, zustand) : "";
-  return { knoepfe, titel, kopf, liste: `${schema}${liste}`, details };
+  return { ...rahmen, knoepfe, liste, details: `${schema}${einzelheiten}` };
 });
 
 // Reihen des Schemas der Ausrüstung (docs/Oberflaeche.md, Fenster): Hände, Rüstung, Schmuck; Plätze, die hier fehlen,

@@ -1,13 +1,13 @@
 // Brauen (siehe docs/Sude.md, Befehl und Wirkung; Spieldesign in docs/Brauen.md): ein Sud am Kessel aus Zutaten im
 // Gepäck, abgefüllt in leere Gefäße; die Rechnung steht in systeme/sud.js.
-// Befehl: { art: "brauen", kessel?: { x, y }, portionen?, zutaten: [{ gegenstandId, menge }], verfahren?: { maische, gewuerz },
+// Befehl: { art: "brauen", kessel?: { x, y }, portionen?, zutaten: [{ gegenstandId, menge }], verfahren?: { gewuerz },
 //           kultur? }
 //   kessel:    ein Feld mit Kessel neben oder unter der Brauerin, als Gelände oder als Gegenstand am Boden (nicht im
 //              Gepäck); ohne Angabe der erste in fester Reihenfolge
 //   portionen: wie viele Gefäße der Sud füllt, sein Volumen; höchstens portionen des Kessels, Vorgabe so viele, wie
 //              Kessel und leere Gefäße erlauben; je Portion höchstens stueckeJePortion des Kessels Stück Zutaten
 //              (Vorgabe regeln.brauen.stueckeJePortion)
-//   verfahren: Schlüssel aus regeln.brauen.maische und regeln.brauen.gewuerz, Vorgabe regeln.brauen.verfahren
+//   verfahren: Schlüssel aus regeln.brauen.gewuerz, Vorgabe regeln.brauen.verfahren
 //   kultur:    eine Kultur der Brauerin (wesen.kulturen) oder "spontan" (die Flora der Ebene, systeme/flora.js); ohne
 //              Kultur wird der Sud ein Absud (systeme/absud.js)
 //   absicht:   nur für den Absud: "elixier" (Vorgabe) oder "gift"
@@ -24,7 +24,7 @@
 // Meldungen: gebraut (ohne Zielgebiet), gebraut_getroffen (mit zielgebiet), gebraut_verdorben, je mit wer, was, anzahl;
 // danach bedingung_verfehlt, wenn der Punkt in einem Zielgebiet liegt, dessen Bedingungen der Sud verfehlt
 // (systeme/brauschulen.js)
-// Unbekannte Kräuter lernt Ninkasi mit jedem Sud, Trockenbier und Absud kennen (systeme/absud.js krautKennenlernen).
+// Unbekannte Kräuter lernt Ninkasi mit jedem Sud und Absud kennen (systeme/absud.js krautKennenlernen).
 // Nach einem gefundenen Rezept trägt die Eingabe eingabe.rezept, das für die Bedingungen der Zielgebiete zählt.
 // Absud: der Wurf "absud" (1 bis 100) wählt zwischen misslungen, gelungen und umgeschlagen (systeme/absud.js); die Kräuter
 // darin lernt Ninkasi kennen, die Sorte erkennt sie; Meldungen absud_gelungen, absud_umgeschlagen, absud_misslungen mit
@@ -36,7 +36,7 @@
 // Trinken kommen die Modifikatoren der Trinkerin auf trinken.wirkung und trinken.wirkung.<name> dazu.
 // Zusätze (siehe docs/Sude.md, Wirkung): die Kräuter mit zutat.zusatz geben je Zustand einen Gehalt (systeme/sud.js
 // zusatzGehalte); trägt der Sud mehr Zustände als brauen.zusaetze erlaubt (Vorgabe regeln.brauen.zusatz.hoechstens,
-// Modifikatoren der Brauerin, etwa einer Schule), heben sie sich auf; sonst schreibt er
+// Modifikatoren der Brauerin, etwa einer Schule), bleiben nur die stärksten; sonst schreibt er
 // sud.zusaetze: { <zustand>: { gehalt, dauer } } fest, die Dauer des Zustands mal brauen.zusatzdauer Prozent.
 // Baustein sud_wirken: wirkt beim Trinken den Sud aus der Ablage (kontext.werte.sud, gesetzt von trinken in
 // systeme/inventar.js): Heilung je Wert, Zustände über die Zeit, Pegel, Effekt des Zielgebiets, Zustände der Zusätze.
@@ -55,8 +55,7 @@ import { gelaendeAuf } from "../welt/karte.js";
 import { imKampf } from "./kampfzustand.js";
 import { insInventar, anzahlVon } from "./inventar.js";
 import { zutatGebucht } from "./wissen.js";
-import { aufgedeckteZielgebiete, rezeptFinden, rezeptFuerTrockenbier, nachDemSud, nachDemAbsud, nachAbsudRezept, kniffVon } from "./rezepte.js";
-import { trockenbierAbfuellen } from "./trockenbier.js";
+import { aufgedeckteZielgebiete, rezeptFinden, nachDemSud, nachDemAbsud, nachAbsudRezept, kniffVon } from "./rezepte.js";
 import { stufenBeginnen, verderberWuerfeln } from "./reifen.js";
 import { POLE, gegenpol, absudregeln, absudVorbereiten, ausgangWuerfeln, getraenkFuer, krautKennenlernen } from "./absud.js";
 import { erkennen } from "./kennen.js";
@@ -101,7 +100,7 @@ const anzahlGefaesse = (spiel, wesen) => gefaesseIm(spiel, wesen).reduce((summe,
 // erreichbar, fuellung, fassen, portionen, gefaesse, rezept, wirkung, zusatz, gehalte, zusaetze }; erreichbar nennt nur aufgedeckte Zielgebiete, rezept ist
 // der Schlüssel des Rezepts im Buch, nach dem gebraut wird (systeme/rezepte.js), oder null; wirkung die Prozente der
 // Brauerin ohne Zielgebiet (siehe Kopf, Wirkung), zusatz die Modifikatoren von Kultur und Zutaten darauf; gehalte die
-// Gehalte der Zusätze je Zustand, zusaetze was die Brauerin davon festschreiben würde (leer, wenn sie sich aufheben). Die Vorschau prüft weder den Kampf noch die Gefäße, damit das
+// Gehalte der Zusätze je Zustand, zusaetze was die Brauerin davon festschreiben würde (nur die stärksten). Die Vorschau prüft weder den Kampf noch die Gefäße, damit das
 // Fenster auch dann rechnet; fassen ist die höchste Füllung für diese Portionen. Ohne Kultur ein Absud: { art: "absud",
 // kessel, eingabe: { zutaten, portionen, absicht }, wahr, vermutet, unbekannt, fuellung, fassen, portionen, gefaesse,
 // rezept } (systeme/absud.js absudVorbereiten), rezept der Schlüssel eines Rezepts des Absuds im Buch oder null.
@@ -110,10 +109,8 @@ export function sudVorbereiten(spiel, wesen, befehl) {
   const kessel = kesselBei(spiel, wesen, befehl.kessel ?? null);
   if (!kessel) return { grund: "kein_kessel" };
   const verfahren = { ...regeln.verfahren, ...befehl.verfahren };
-  if (!regeln.maische[verfahren.maische] || !regeln.gewuerz[verfahren.gewuerz]) return { grund: "ungueltig" };
+  if (!regeln.gewuerz[verfahren.gewuerz]) return { grund: "ungueltig" };
   const kultur = befehl.kultur ?? null;
-  const trocken = befehl.abfuellen === "trocken";
-  if ((befehl.abfuellen !== undefined && !ABFUELLEN.includes(befehl.abfuellen)) || (trocken && kultur !== null)) return { grund: "ungueltig" };
   const absicht = befehl.absicht ?? POLE[0];
   if (kultur === null && !POLE.includes(absicht)) return { grund: "ungueltig" };
   const flora = spiel.zustand.ebene?.flora ?? null;
@@ -139,7 +136,6 @@ export function sudVorbereiten(spiel, wesen, befehl) {
   if (portionen > kessel.kessel.portionen) return { grund: "zu_viele_portionen" };
   const fassen = portionen * stueckeJePortionIm(spiel.daten, kessel.kessel);
   if (fuellung > fassen) return { grund: "kessel_voll" };
-  if (trocken) return trockenbierVorbereiten(spiel, wesen, { kessel, zutaten, verfahren, portionen, fuellung, fassen, gefaesse, schule });
   if (kultur === null) {
     const eingabe = { zutaten, portionen, absicht };
     const rezept = rezeptFinden(spiel, eingabe, nachAbsudRezept);
@@ -188,13 +184,15 @@ export function wirkungDerBrauerin(spiel, wesen, { zusatz = [], ...umfeld }) {
 // Wirkung der Trinkerin auf einen Sud (siehe Kopf), mit Name und Familie seines Zielgebiets als Tags
 export const wirkungDerTrinkerin = (spiel, wesen, sud) => wirkungsprozente(spiel, wesen, WIRKUNG_TRINKEN, { tags: zielgebietTags(spiel.daten, sud.zielgebiet) });
 
-// Zusätze, die eine Brauerin festschreibt (siehe Kopf): { <zustand>: { gehalt, dauer } }, leer, wenn mehr Zustände als
-// brauen.zusaetze sich aufheben; umfeld wie bei wirkungDerBrauerin, gehalte aus systeme/sud.js zusatzGehalte
+// Zusätze, die eine Brauerin festschreibt (siehe Kopf): { <zustand>: { gehalt, dauer } }. Trägt der Sud mehr Zustände als
+// brauen.zusaetze erlaubt, bleiben die stärksten (höchster Gehalt, bei Gleichstand der in den Daten zuerst stehende);
+// umfeld wie bei wirkungDerBrauerin, gehalte aus systeme/sud.js zusatzGehalte
 export function zusaetzeDerBrauerin(spiel, wesen, { gehalte = {}, ...umfeld }) {
-  const zustaende = Object.keys(gehalte);
-  if (!zustaende.length) return {};
   const umstaende = { tags: wirkungsTagsBeimBrauen(spiel.daten, umfeld) };
-  if (zustaende.length > modifiziert(spiel, wesen, "brauen.zusaetze", brauregeln(spiel.daten).zusatz.hoechstens, umstaende)) return {};
+  const erlaubt = modifiziert(spiel, wesen, "brauen.zusaetze", brauregeln(spiel.daten).zusatz.hoechstens, umstaende);
+  const zustaende = Object.keys(spiel.daten.zustaende).filter((zustand) => gehalte[zustand] !== undefined)
+    .sort((a, b) => gehalte[b] - gehalte[a]).slice(0, erlaubt);
+  if (!zustaende.length) return {};
   const prozent = Math.max(0, modifiziert(spiel, wesen, "brauen.zusatzdauer", 100, umstaende));
   return Object.fromEntries(zustaende.map((zustand) => [zustand, { gehalt: gehalte[zustand], dauer: Math.floor((spiel.daten.zustaende[zustand].dauer * prozent) / 100) }]));
 }
@@ -214,22 +212,6 @@ function streuungAmKessel(spiel, wesen, kessel, mitte, nachRezept, spontan, schu
   const grundUnschaerfe = Math.floor(((kessel.kessel.unschaerfe ?? 100) * (nachRezept ? regeln.rezeptUnschaerfe : 100) * (spontan ? regeln.spontan.unschaerfe : 100)) / 10000);
   const unschaerfe = unschaerfeBerechnen(spiel.daten, modifiziert(spiel, wesen, "brauen.unschaerfe", grundUnschaerfe, schulumstaende(schule)));
   return { unschaerfe, bereich: bereichBerechnen(spiel.daten, mitte, unschaerfe) };
-}
-
-// Wie abgefüllt wird: in Gefäße (Vorgabe) oder als Trockenbier (systeme/trockenbier.js)
-export const ABFUELLEN = ["gefaesse", "trocken"];
-
-// Vorschau eines Trockenbiers: die Würze ohne Gärung, ohne Alkohol; { art: "trockenbier", kessel, eingabe, mitte,
-// unschaerfe, bereich, fuellung, fassen, portionen, gefaesse, rezept }; rezept ist ein gefundenes Rezept, dem nur die
-// Kultur fehlt (systeme/rezepte.js rezeptFuerTrockenbier), es macht die Vorschau eng wie am Kessel
-function trockenbierVorbereiten(spiel, wesen, { kessel, zutaten, verfahren, portionen, fuellung, fassen, gefaesse, schule }) {
-  const eingabe = { zutaten, verfahren, kultur: null, portionen, ...(schule && { schule }) };
-  const { profil: mitte } = sudRechnen(spiel.daten, eingabe);
-  const rezept = rezeptFuerTrockenbier(spiel, eingabe);
-  const { unschaerfe, bereich } = streuungAmKessel(spiel, wesen, kessel, mitte, Boolean(rezept), false, schule);
-  // ohne Gärung kein Alkohol, auch nicht im Bereich
-  bereich.alkohol = [0, 0];
-  return { art: "trockenbier", kessel, eingabe, mitte, unschaerfe, bereich, fuellung, fassen, portionen, gefaesse, rezept };
 }
 
 // Chance in Prozent, dass ein Sud verdirbt: Regelwert plus Kessel plus Kultur (oder Flora), mit Modifikatoren auf
@@ -274,7 +256,7 @@ function ergebnisBestimmen(spiel, wesen, vorbereitet) {
   return ergebnis;
 }
 
-// Ergebnis aus dem Punkt eines Suds, gemeinsam für Kessel und Anrühren (systeme/trockenbier.js): der Wurf "verderben"
+// Ergebnis aus dem Punkt eines Suds, für den Kessel: der Wurf "verderben"
 // (1 bis 100) bis zur Chance verderben verdirbt (oder mit verdorben: true ohne Wurf), bis dazu plus sauer hebt die
 // Säure, sonst gelingt er; rezept ist der Schlüssel eines Rezepts im Buch: trifft der Sud dessen Zielgebiet, trägt er
 // sud.rezept (der Kniff wirkt nur bei einem gefundenen), sonst ist er frei und trägt sud.charge, die Nummer seines
@@ -323,18 +305,11 @@ anmelden("befehle", "brauen", {
     if (imKampf(spiel, akteur)) return "im_kampf";
     const vorbereitet = sudVorbereiten(spiel, akteur, befehl);
     if (vorbereitet.grund) return vorbereitet.grund;
-    return vorbereitet.art === "trockenbier" || vorbereitet.gefaesse >= vorbereitet.portionen ? null : "keine_gefaesse";
+    return vorbereitet.gefaesse >= vorbereitet.portionen ? null : "keine_gefaesse";
   },
   ausfuehren(spiel, akteur, befehl) {
     const vorbereitet = sudVorbereiten(spiel, akteur, befehl);
     if (vorbereitet.art === "absud") return absudAbfuellen(spiel, akteur, befehl, vorbereitet);
-    if (vorbereitet.art === "trockenbier") {
-      const wuerze = punktWuerfeln(spiel, vorbereitet);
-      for (const { gegenstandId, menge } of befehl.zutaten) mengeVerbrauchen(spiel, akteur, entitaetMitId(spiel.zustand, gegenstandId), menge);
-      trockenbierAbfuellen(spiel, akteur, vorbereitet, wuerze);
-      kraeuterKennenlernen(spiel, akteur, vorbereitet.eingabe.zutaten);
-      return "brauen";
-    }
     const ergebnis = ergebnisBestimmen(spiel, akteur, vorbereitet);
     for (const { gegenstandId, menge } of befehl.zutaten) mengeVerbrauchen(spiel, akteur, entitaetMitId(spiel.zustand, gegenstandId), menge);
     kraeuterKennenlernen(spiel, akteur, vorbereitet.eingabe.zutaten);
@@ -353,7 +328,7 @@ anmelden("befehle", "brauen", {
   },
 });
 
-// Unbekannte Kräuter eines Suds oder Trockenbiers lernt die Brauerin kennen wie im Absud (systeme/absud.js)
+// Unbekannte Kräuter eines Suds lernt die Brauerin kennen wie im Absud (systeme/absud.js)
 const kraeuterKennenlernen = (spiel, wesen, zutaten) => new Set(zutaten.map(({ typ }) => typ)).forEach((typ) => krautKennenlernen(spiel, wesen, typ));
 
 // Füllt so viele Portionen eines Gegenstands typ ab, je Portion ein Gefäß in der Reihenfolge des Gepäcks; das Getränk
@@ -387,10 +362,10 @@ function absudAbfuellen(spiel, akteur, befehl, vorbereitet) {
   erkennen(spiel, akteur, typ);
   const portion = portionenAbfuellen(spiel, akteur, vorbereitet.portionen, typ, (getraenk) => {
     if (ausgang === "misslungen") return;
-    getraenk.absud = { richtung: wahr.fuehrend, pol, staerke: wahr.staerke };
+    getraenk.absud = { richtung: wahr.fuehrend, pol, grad: wahr.grad };
     // nach einem gefundenen Rezept trägt der gelungene seinen Kniff (systeme/absud.js absud_wirken)
     if (ausgang === "gelungen" && vorbereitet.rezept && spiel.zustand.rezepte[vorbereitet.rezept].art === "gefunden") getraenk.absud.rezept = vorbereitet.rezept;
-    const adjektiv = regeln.adjektive?.[wahr.staerke];
+    const adjektiv = regeln.adjektive?.[wahr.grad];
     if (adjektiv) getraenk.adjektive = [adjektiv];
   });
   melden(spiel, `absud_${ausgang}`, { wer: bezugAuf(akteur), was: { ...bezugAuf(portion), anzahl: vorbereitet.portionen }, anzahl: vorbereitet.portionen });

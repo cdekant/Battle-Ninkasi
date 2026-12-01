@@ -15,7 +15,6 @@ import effekte from "../daten/effekte.js";
 import zustaende from "../daten/zustaende.js";
 import { wirkungBerechnen, wirkungsnamenVon, zutatenModifikatoren, kulturdatenAufloesen, wirkungsTagsBeimBrauen } from "../src/systeme/sud.js";
 import { sudVorbereiten, wirkungDerTrinkerin } from "../src/systeme/brauen.js";
-import { trockenbierIm } from "../src/systeme/trockenbier.js";
 import { neuesSpiel, datenLaden } from "../src/kern/spiel.js";
 import { texteDe } from "../src/inhalt.js";
 import { spielerin } from "../src/kern/zustand.js";
@@ -49,13 +48,12 @@ const KULTUREN = {
 const ZIELGEBIETE = { voll: { text: "z.voll", familie: "probe", spannen: { malz: [80, 100] } } };
 const SCHULEN = { heil: { text: "s.heil", modifikatoren: [{ ziel: "brauen.wirkung.lp", art: "prozent", betrag: 50 }] } };
 const MERKMALE = { kraeftig: { text: "z.kraeftig", adjektiv: "a.kraeftig", kulturmerkmal: [{ art: "modifikator", modifikator: { ziel: "brauen.wirkung", art: "prozent", betrag: 10 } }] } };
-const TROCKENBIER = { gegenstand: "trockenbier", haltbarkeit: 500, muffig: "adjektiv.muffig", anruehren: { imKampfAb: 2, imKampf: { 2: 200, 3: 100 }, hitzeProzent: 75 } };
 
 function spielBauen() {
   const gelaende = { kessel: { text: "g.kessel", kennung: "u", passierbar: false, durchsichtig: true, kessel: { portionen: 4, unschaerfe: 0 } } };
   const spiel = miniSpiel(RAUM, {
     gelaende, effekte, zustaende: { ...zustaende, ...MERKMALE }, gegenstaende: GEGENSTAENDE, kulturen: KULTUREN, zielgebiete: ZIELGEBIETE, brauschulen: SCHULEN,
-    regeln: { brauen: { verderben: 0, schwach: { chance: 0, plus: 20 }, trockenbier: TROCKENBIER } },
+    regeln: { brauen: { verderben: 0, schwach: { chance: 0, plus: 20 } } },
   });
   const ninkasi = wesen(spiel, 2, 1, "ninkasi", 100, {
     werte: werteAusDaten({ lp: { grundwert: 500, anfangswert: 1 }, mp: { grundwert: 100, anfangswert: 0 }, pegel: { anfangswert: 0 } }),
@@ -147,17 +145,6 @@ test("Trinkerin: Modifikatoren auf trinken.wirkung beim Trinken, mit den Tags de
   assert.equal(ninkasi.werte.lp.aktuell - lpVorher, grund * 2);
 });
 
-test("Trockenbier: die Zutaten verdünnt beim Abfüllen, Kultur und Anrührerin beim Anrühren", () => {
-  const { spiel, ninkasi } = spielBauen();
-  const malz = tragen(spiel, ninkasi, "malz", 4), kraut = tragen(spiel, ninkasi, "kraut", 1);
-  tragen(spiel, ninkasi, "flasche", 1);
-  const zutaten = [{ gegenstandId: malz.id, menge: 4 }, { gegenstandId: kraut.id, menge: 1 }];
-  assert.equal(befehlGeben(spiel, { art: "brauen", zutaten, portionen: 2, kultur: null, abfuellen: "trocken" }).ok, true);
-  const [stueck] = trockenbierIm(spiel, ninkasi);
-  assert.deepEqual(stueck.trockenbier.modifikatoren, [{ ziel: "brauen.wirkung.lp", art: "prozent", betrag: 15, quelle: "zutat:kraut" }]);
-  assert.equal(befehlGeben(spiel, { art: "anruehren", gegenstandId: stueck.id, kultur: "stark" }).ok, true);
-  assert.deepEqual(getraenkIm(spiel, ninkasi).sud.wirkung, { lp: 230 }, "(100 + 15) % mal 2");
-});
 
 test("Anzeige: die Vorschau nennt die Prozente der Brauerin, das Inventar, was der Sud der Trinkerin gibt", () => {
   const grammatik = erstelleGrammatik(grammatikDe);

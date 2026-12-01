@@ -80,13 +80,17 @@ export function tragkraftVon(spiel, traegerin) {
   return Math.max(0, modifiziert(spiel, traegerin, "tragkraft", traegerin.tragkraft ?? spiel.daten.regeln.tragen.tragkraft));
 }
 
-// Zuschlag aufs Bewegen in Prozent nach der höchsten erreichten Stufe der Überladung (0 ohne)
-export function lastZuschlag(spiel, traegerin) {
+// Erreichte Stufen der Überladung (regeln.tragen.stufen), 0 ohne Überladung; die Anzeige färbt die Last danach
+export function laststufeVon(spiel, traegerin) {
   if (!traegerin.inventar?.length) return 0;
   const last = lastVon(spiel, traegerin), tragkraft = tragkraftVon(spiel, traegerin);
-  let zuschlag = 0;
-  for (const stufe of spiel.daten.regeln.tragen.stufen) if (last * 100 >= tragkraft * stufe.ab) zuschlag = stufe.kosten;
-  return zuschlag;
+  return spiel.daten.regeln.tragen.stufen.filter((stufe) => last * 100 >= tragkraft * stufe.ab).length;
+}
+
+// Zuschlag aufs Bewegen in Prozent nach der höchsten erreichten Stufe der Überladung (0 ohne)
+export function lastZuschlag(spiel, traegerin) {
+  const laststufe = laststufeVon(spiel, traegerin);
+  return laststufe ? spiel.daten.regeln.tragen.stufen[laststufe - 1].kosten : 0;
 }
 
 // Komponenten, in denen zwei Gegenstände gleich sein müssen, um einen Stapel zu bilden; der Zeitpunkt des Verderbens

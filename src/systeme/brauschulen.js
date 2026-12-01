@@ -2,7 +2,7 @@
 // Brauerin am Kessel unter denen, die sie kennt (wesen.brauschulen: [name]); ohne Schule braut sie frei.
 // Daten: brauschulen: { <name>: { text, aromen?, modifikatoren? } }; aromen verschieben das Profil wie die einer Kultur
 //   (systeme/sud.js sudRechnen), modifikatoren wirken mit dem Namen der Schule als Tag, also nur beim Brauen mit ihr
-//   (Abfragen mit schulumstaende, systeme/brauen.js und systeme/trockenbier.js); Skills können später Modifikatoren
+//   (Abfragen mit schulumstaende, systeme/brauen.js); Skills können später Modifikatoren
 //   mit demselben Tag beisteuern.
 // Baustein brauschule_lernen { brauschule }: die Schule kommt zu wesen.brauschulen (Meldung brauschule_gelernt oder
 //   brauschule_bekannt).

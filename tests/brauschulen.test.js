@@ -20,7 +20,6 @@ import { erstelleGrammatik } from "../src/anzeige/grammatik.js";
 import { bedingungenVerfehlt, zielgebietFinden, verfehlteZielgebiete, umfeldDesSuds, gaerungsartVon } from "../src/systeme/sud.js";
 import { sudVorbereiten } from "../src/systeme/brauen.js";
 import { rezeptFinden } from "../src/systeme/rezepte.js";
-import { trockenbierIm } from "../src/systeme/trockenbier.js";
 import { braufensterOeffnen, brauTaste, braubefehl } from "../src/eingabe/brauen.js";
 import { bedingungHinweisText } from "../src/anzeige/logzeilen.js";
 
@@ -50,13 +49,12 @@ const SCHULEN = {
   andere: { text: "s.andere", modifikatoren: [{ ziel: "brauen.unschaerfe", art: "prozent", betrag: 100 }] },
 };
 const TESTEFFEKTE = { ...effekte, schule_lernen: { schritte: [{ baustein: "brauschule_lernen", brauschule: "rein" }] } };
-const TROCKENBIER = { gegenstand: "trockenbier", haltbarkeit: 500, muffig: "adjektiv.muffig", anruehren: { imKampfAb: 2, imKampf: { 2: 200, 3: 100 }, hitzeProzent: 75 } };
 
 function spielBauen({ unschaerfe = 0 } = {}) {
   const gelaende = { kessel: { text: "g.kessel", kennung: "u", passierbar: false, durchsichtig: true, kessel: { portionen: 4, unschaerfe } } };
   const spiel = miniSpiel(RAUM, {
     gelaende, effekte: TESTEFFEKTE, zustaende, gegenstaende: GEGENSTAENDE, kulturen: KULTUREN, zielgebiete: ZIELGEBIETE, brauschulen: SCHULEN,
-    regeln: { brauen: { verderben: 0, schwach: { chance: 0, plus: 20 }, trockenbier: TROCKENBIER } },
+    regeln: { brauen: { verderben: 0, schwach: { chance: 0, plus: 20 } } },
   });
   const ninkasi = wesen(spiel, 2, 1, "ninkasi", 100, {
     werte: werteAusDaten({ lp: { grundwert: 100, anfangswert: 50 }, mp: { grundwert: 100, anfangswert: 50 }, pegel: { anfangswert: 0 } }),
@@ -128,22 +126,11 @@ test("Sud: mit Schule das bedingte Gebiet, ohne der Rückfall mit Hinweis; verbo
   assert.equal(getraenkIm(spiel, ninkasi).sud.zielgebiet, "rein");
   assert.ok(!meldungen.slice(vorher).some((meldung) => meldung.art === "bedingung_verfehlt"), "erfüllt: kein Hinweis");
   assert.equal(spiel.zustand.rezepte["haus:rein"].schule, "rein");
-  const eingabe = { zutaten: [{ typ: "malz", menge: 2 }], verfahren: { maische: "warm", gewuerz: "frueh" }, kultur: "hefe", portionen: 1 };
+  const eingabe = { zutaten: [{ typ: "malz", menge: 2 }], verfahren: { gewuerz: "frueh" }, kultur: "hefe", portionen: 1 };
   assert.equal(rezeptFinden(spiel, { ...eingabe, schule: "rein" }), "haus:rein");
   assert.equal(rezeptFinden(spiel, eingabe), "haus:frei", "ohne Schule nach dem Hausrezept ohne Schule");
 });
 
-test("Trockenbier: merkt sich Schule und Zutatenarten, beim Anrühren zählen sie für die Bedingungen", () => {
-  const { spiel, ninkasi } = spielBauen();
-  const malz = tragen(spiel, ninkasi, "malz", 2);
-  tragen(spiel, ninkasi, "flasche", 1);
-  assert.equal(befehlGeben(spiel, { art: "brauen", zutaten: [{ gegenstandId: malz.id, menge: 2 }], portionen: 1, kultur: null, abfuellen: "trocken", schule: "rein" }).ok, true);
-  const [stueck] = trockenbierIm(spiel, ninkasi);
-  assert.equal(stueck.trockenbier.schule, "rein");
-  assert.deepEqual(stueck.trockenbier.zutaten, ["malz"]);
-  assert.equal(befehlGeben(spiel, { art: "anruehren", gegenstandId: stueck.id, kultur: "hefe" }).ok, true);
-  assert.equal(getraenkIm(spiel, ninkasi).sud.zielgebiet, "rein");
-});
 
 test("Braufenster: 6 wechselt die Schule unter den gelernten, der Befehl trägt sie, beim Absud nicht", () => {
   const { spiel, ninkasi } = spielBauen();
@@ -151,12 +138,11 @@ test("Braufenster: 6 wechselt die Schule unter den gelernten, der Befehl trägt 
   let { zustand } = braufensterOeffnen(spiel);
   assert.equal(zustand.schule, null);
   const schulen = [];
-  for (let i = 0; i < 3; i++) { zustand = brauTaste(zustand, { code: "Digit6" }, spiel).zustand; schulen.push(zustand.schule); }
+  for (let i = 0; i < 3; i++) { zustand = brauTaste(zustand, { code: "Digit4" }, spiel).zustand; schulen.push(zustand.schule); }
   assert.deepEqual(schulen, ["rein", "andere", null]);
-  zustand = brauTaste(zustand, { code: "Digit6" }, spiel).zustand;
+  zustand = brauTaste(zustand, { code: "Digit4" }, spiel).zustand;
   assert.equal(braubefehl(spiel, zustand).schule, "rein");
   assert.equal(braubefehl(spiel, { ...zustand, kultur: null }).schule, undefined, "der Absud kennt keine Schule");
-  assert.equal(braubefehl(spiel, { ...zustand, kultur: null, abfuellen: "trocken" }).schule, "rein");
 });
 
 test("Lernen: der Baustein brauschule_lernen trägt die Schule ein, ein zweites Mal ist sie bekannt", () => {

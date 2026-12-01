@@ -1,20 +1,19 @@
 // Inventarfenster (siehe docs/Bedienung.md, Eingabe): reine Tastenlogik ohne DOM, damit sie testbar ist.
 // Fenster-Zustand der Anzeige (nicht im Spielzustand): null (zu) oder
 //   { gewaehlt: null | gegenstandId, absicht?, reiter?, sortierung?, kultur? }
-//   reiter:     "alles" (Vorgabe), "getraenke" (trinkbar oder Trockenbier) oder "kulturen" (die Kulturen der gesteuerten
+//   reiter:     "alles" (Vorgabe), "getraenke" (trinkbar) oder "kulturen" (die Kulturen der gesteuerten
 //               Entität, nur zum Lesen, kultur ist die gewählte); Pfeile links und rechts wechseln, mit Absicht ohne
 //               Kulturen; Buchstaben, Pfeile und Klicks zählen in der Liste des Reiters
-//   sortierung: der Getränke, "gepaeck" (Vorgabe), "wirkung" (nach der stärksten Wirkung gruppiert) oder "staerke"
+//   sortierung: der Getränke, "gepaeck" (Vorgabe), "wirkung" (nach der stärksten Wirkung gruppiert) oder "menge"
 //               (absteigend); Umschalt+S wechselt im Reiter Getränke
 //   zu:                 Taste i öffnet; d und w öffnen mit absicht "fallenlassen" bzw. "werfen"
 //   offen, nichts gewählt: a bis z wählt den Gegenstand an dieser Stelle des Gepäcks, Esc oder i schließt;
 //                       mit absicht lässt der Buchstabe den Gegenstand gleich fallen bzw. wirft ihn
 //   offen, gewählt:     t trinken, l lesen, a anlegen oder ablegen (je nachdem), f fallen lassen (der ganze Stapel),
-//                       r anrühren (Trockenbier: öffnet die Wahl der Kultur darüber, eingabe/anruehren.js),
 //                       w werfen (schließt und gibt die Auswahl für den Zielmodus zurück, eingabe/zielmodus.js),
 //                       eine Ziffer legt die Art auf diesen Platz der aktiven Leiste, Entf nimmt sie von allen Leisten
 //                       (ergebnis.leiste, eingabe/schnellleiste.js), Enter die Standardhandlung (trinken, wenn trinkbar,
-//                       lesen, wenn lesbar, anrühren, wenn Trockenbier, sonst anlegen oder ablegen, wenn ausrüstbar),
+//                       lesen, wenn lesbar, sonst anlegen oder ablegen, wenn ausrüstbar),
 //                       Esc zurück zur Auswahl;
 //                       lesen, anlegen und ablegen lassen das Fenster offen und den Gegenstand gewählt, trinken und
 //                       fallen lassen schließen es; liegt der gewählte Gegenstand nicht mehr im Gepäck (die letzte
@@ -31,14 +30,13 @@ import { wirkungBerechnen } from "../systeme/sud.js";
 import { istAngelegt } from "../systeme/ausruestung.js";
 import { fensterartAnmelden } from "./fenster.js";
 import { platzDerTaste } from "./aktionskatalog.js";
-import { anruehrenOeffnen } from "./anruehren.js";
 import { BESTAETIGEN, LEERTASTE, richtungDerTaste, stelleVerschieben } from "./liste.js";
 
 export const ABSICHTEN = ["fallenlassen", "werfen"];
 
 export const REITER = ["alles", "getraenke", "kulturen"];
 
-export const SORTIERUNGEN = ["gepaeck", "wirkung", "staerke"];
+export const SORTIERUNGEN = ["gepaeck", "wirkung", "menge"];
 
 export const BUCHSTABEN = "abcdefghijklmnopqrstuvwxyz";
 
@@ -53,27 +51,27 @@ export function buchstabeDerTaste(tastencode, zeichen) {
 
 const reiterVon = (fenster) => fenster.reiter ?? "alles";
 
-const istGetraenk = (gegenstand) => Boolean(gegenstand.trinkbar || gegenstand.trockenbier);
+const istGetraenk = (gegenstand) => Boolean(gegenstand.trinkbar);
 
 // Stärkste Wirkung und Summe der Wirkungen eines Getränks für die Sortierung: ein Sud nach seinen Mengen
 // (systeme/sud.js), ein Absud nach Richtung, Pol und Stärke, alles andere ohne
 function wirkungZumSortieren(spiel, gegenstand) {
-  if (gegenstand.absud) return { art: `absud:${gegenstand.absud.richtung}:${gegenstand.absud.pol}`, staerke: gegenstand.absud.staerke };
-  if (!gegenstand.sud) return { art: null, staerke: 0 };
+  if (gegenstand.absud) return { art: `absud:${gegenstand.absud.richtung}:${gegenstand.absud.pol}`, menge: gegenstand.absud.grad };
+  if (!gegenstand.sud) return { art: null, menge: 0 };
   const wirkung = wirkungBerechnen(spiel.daten, gegenstand.sud);
   const mengen = [...Object.entries(wirkung.mengen), ...wirkung.zustaende.map(({ zustand, menge }) => [zustand, menge])];
   const staerkste = mengen.reduce((beste, eintrag) => (!beste || eintrag[1] > beste[1] ? eintrag : beste), null);
-  return { art: staerkste?.[0] ?? null, staerke: mengen.reduce((summe, [, menge]) => summe + menge, 0) };
+  return { art: staerkste?.[0] ?? null, menge: mengen.reduce((summe, [, menge]) => summe + menge, 0) };
 }
 
 // Getränke in der gewählten Sortierung; bei Gleichstand bleibt die Reihenfolge des Gepäcks
 function getraenkeSortiert(spiel, gegenstaende, sortierung) {
-  if (sortierung !== "wirkung" && sortierung !== "staerke") return gegenstaende;
+  if (sortierung !== "wirkung" && sortierung !== "menge") return gegenstaende;
   const mitWirkung = gegenstaende.map((gegenstand) => ({ gegenstand, ...wirkungZumSortieren(spiel, gegenstand) }));
-  const nachStaerke = (a, b) => b.staerke - a.staerke;
+  const nachMenge = (a, b) => b.menge - a.menge;
   // nach Wirkung: gruppiert nach der stärksten, Getränke ohne Wirkung zuletzt, in der Gruppe die stärksten zuerst
-  const nachWirkung = (a, b) => (a.art === b.art ? nachStaerke(a, b) : a.art === null ? 1 : b.art === null ? -1 : a.art < b.art ? -1 : 1);
-  return mitWirkung.sort(sortierung === "wirkung" ? nachWirkung : nachStaerke).map(({ gegenstand }) => gegenstand);
+  const nachWirkung = (a, b) => (a.art === b.art ? nachMenge(a, b) : a.art === null ? 1 : b.art === null ? -1 : a.art < b.art ? -1 : 1);
+  return mitWirkung.sort(sortierung === "wirkung" ? nachWirkung : nachMenge).map(({ gegenstand }) => gegenstand);
 }
 
 // Gegenstände in der Liste des Reiters, in der Reihenfolge der Anzeige (im Reiter Kulturen keine)
@@ -141,7 +139,6 @@ export function inventarTaste(fensterVorher, tastencode, spiel, zeichen, belegun
   if (buchstabe === "l") return { fenster, befehl: { art: "lesen", gegenstandId: fenster.gewaehlt } };
   if (buchstabe === "w") return { fenster: null, auswahl: { zweck: "werfen", gegenstandId: fenster.gewaehlt } };
   if (buchstabe === "f") return { fenster: null, befehl: { art: "fallenlassen", gegenstandId: fenster.gewaehlt } };
-  if (buchstabe === "r") return { fenster, oeffnen: anruehrenOeffnen(fenster.gewaehlt) };
   if (buchstabe === "a") {
     const art = istAngelegt(gesteuerte, fenster.gewaehlt) ? "ablegen" : "anlegen";
     return { fenster, befehl: { art, gegenstandId: fenster.gewaehlt } };
@@ -197,7 +194,6 @@ function standardhandlung(fenster, spiel) {
   if (!gegenstand) return { fenster };
   if (gegenstand.trinkbar) return { fenster: null, befehl: { art: "trinken", gegenstandId: gegenstand.id } };
   if (gegenstand.lesbar) return { fenster, befehl: { art: "lesen", gegenstandId: gegenstand.id } };
-  if (gegenstand.trockenbier) return { fenster, oeffnen: anruehrenOeffnen(gegenstand.id) };
   if (gegenstand.ausruestung) {
     const art = istAngelegt(gesteuerteEntitaet(spiel.zustand), gegenstand.id) ? "ablegen" : "anlegen";
     return { fenster, befehl: { art, gegenstandId: gegenstand.id } };

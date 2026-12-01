@@ -62,8 +62,8 @@ test("Formen: Schlüssel mit sortierten Merkmalen, die Änderungen wirken in Rei
   assert.deepEqual([form.vergaerung, form.vertraegt, form.aromen], [100, 100, { frucht: 10, saeure: 25 }], "vergaerung bleibt höchstens 100");
   assert.deepEqual(KULTUREN.hefe.aromen, { frucht: 10 }, "die Daten bleiben unberührt");
   assert.deepEqual(kulturBezug(spiel.daten, "hefe~sauer~stark"), { name: "hefe~sauer~stark", text: "k.hefe", adjektive: ["a.sauer", "a.stark"] });
-  const gaerung = gaerungBerechnen(spiel.daten, { stammwuerze: 120, verfahren: { maische: "warm", gewuerz: "frueh" }, kultur: "hefe~stark" });
-  const schwach = gaerungBerechnen(spiel.daten, { stammwuerze: 120, verfahren: { maische: "warm", gewuerz: "frueh" }, kultur: "hefe" });
+  const gaerung = gaerungBerechnen(spiel.daten, { stammwuerze: 120, verfahren: { gewuerz: "frueh" }, kultur: "hefe~stark" });
+  const schwach = gaerungBerechnen(spiel.daten, { stammwuerze: 120, verfahren: { gewuerz: "frueh" }, kultur: "hefe" });
   assert.ok(gaerung.alkohol > schwach.alkohol, "die Form gärt stärker");
   const hefe = hefeStellen(spiel, 4, 1);
   zustandSetzen(spiel, hefe, "stark", {});

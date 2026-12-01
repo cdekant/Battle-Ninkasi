@@ -66,32 +66,31 @@ function spielBauen({ regeln = {}, kessel = KESSEL, x = 2, y = 1, karte = RAUM }
 const tragen = (spiel, ninkasi, typ, anzahl = 1) => gegenstandTragen(spiel, ninkasi, { typ, ...structuredClone(GEGENSTAENDE[typ]), ...(anzahl > 1 && { anzahl }) });
 const brauen = (spiel, zutaten, zusatz = {}) => befehlGeben(spiel, { art: "brauen", zutaten, kultur: "hefe", ...zusatz });
 const daten = () => spielBauen().spiel.daten;
-const VERFAHREN_WARM = { maische: "warm", gewuerz: "frueh" };
+const VERFAHREN_WARM = { gewuerz: "frueh" };
 
-test("Profil: Kennzahlen je Portion, Aromen nach Menge gemittelt, Kultur und Maische kommen dazu", () => {
+test("Profil: Kennzahlen je Portion, Aromen nach Menge gemittelt, Kultur kommt dazu", () => {
   const profil = profilBerechnen(daten(), { zutaten: [{ typ: "malz", menge: 8 }], verfahren: VERFAHREN_WARM, kultur: "hefe", portionen: 4 });
-  // Vergärung 75 - 10 (warm) = 65 %, Alkohol 160 x 65 % x 50 % = 52; Süße 20 + 10 (warm), Frucht aus der Hefe
-  assert.deepEqual(profil, { stammwuerze: 160, alkohol: 52, bittere: 0, farbe: 8, malz: 80, roest: 0, frucht: 10, kraeuter: 0, saeure: 0, suesse: 30 });
+  // Vergärung 75 %, Alkohol 160 x 75 % x 50 % = 60; Süße 20 aus dem Malz, Frucht aus der Hefe
+  assert.deepEqual(profil, { stammwuerze: 160, alkohol: 60, bittere: 0, farbe: 8, malz: 80, roest: 0, frucht: 10, kraeuter: 0, saeure: 0, suesse: 20 });
   const halb = profilBerechnen(daten(), { zutaten: [{ typ: "malz", menge: 4 }], verfahren: VERFAHREN_WARM, kultur: "hefe", portionen: 4 });
   assert.equal(halb.stammwuerze, 80, "halb so viel auf dieselben Portionen, halb so stark");
 });
 
-test("Profil: ohne Kultur kein Alkohol; Gewürz früh bitter, spät Aroma; kühl gemaischt trockener", () => {
-  const eingabe = (gewuerz) => ({ zutaten: [{ typ: "malz", menge: 4 }, { typ: "kraut", menge: 2 }], verfahren: { maische: "kuehl", gewuerz }, kultur: null, portionen: 4 });
+test("Profil: ohne Kultur kein Alkohol; Gewürz früh bitter, spät Aroma", () => {
+  const eingabe = (gewuerz) => ({ zutaten: [{ typ: "malz", menge: 4 }, { typ: "kraut", menge: 2 }], verfahren: { gewuerz }, kultur: null, portionen: 4 });
   const frueh = profilBerechnen(daten(), eingabe("frueh")), spaet = profilBerechnen(daten(), eingabe("spaet"));
   assert.equal(frueh.alkohol, 0);
   assert.deepEqual([frueh.bittere, frueh.kraeuter], [10, 16]);
   assert.deepEqual([spaet.bittere, spaet.kraeuter], [3, 33]);
-  assert.equal(frueh.suesse, 3, "13 aus dem Malz, 10 weniger durch die kühle Maische");
 });
 
 test("Gärung: weniger Portionen geben einen stärkeren Sud; was die Kultur nicht verträgt, bleibt als Restzucker und wird süß", () => {
   const stark = profilBerechnen(daten(), { zutaten: [{ typ: "malz", menge: 8 }], verfahren: VERFAHREN_WARM, kultur: "schwach", portionen: 2 });
   // 8 x 80 / 2 = 320, begrenzt auf 250; vergärbar 320 x 50 % = 160, die Kultur verträgt 4 %, also vergoren 80
-  assert.deepEqual(gaerungBerechnen(daten(), { stammwuerze: 320, verfahren: VERFAHREN_WARM, kultur: "schwach" }), { vergaerung: 50, vergoren: 80, restzucker: 80, alkohol: 40 });
-  assert.deepEqual([stark.stammwuerze, stark.alkohol, stark.suesse], [250, 40, 70], "Süße 20 aus dem Malz, 10 aus der Maische, 40 aus dem Restzucker");
+  assert.deepEqual(gaerungBerechnen(daten(), { stammwuerze: 320, verfahren: VERFAHREN_WARM, kultur: "schwach" }), { vergaerung: 60, vergoren: 80, restzucker: 112, alkohol: 40 });
+  assert.deepEqual([stark.stammwuerze, stark.alkohol, stark.suesse], [250, 40, 76], "Süße 20 aus dem Malz, dazu aus dem Restzucker");
   const mehr = gaerungBerechnen(daten(), { stammwuerze: 320, verfahren: VERFAHREN_WARM, kultur: "schwach", vertraegt: 80 });
-  assert.deepEqual([mehr.alkohol, mehr.restzucker], [80, 0], "verträgt sie mehr (Modifikator brauen.vertraegt), gärt alles");
+  assert.deepEqual([mehr.alkohol, mehr.restzucker], [80, 32], "verträgt sie mehr (Modifikator brauen.vertraegt), gärt mehr, der Rest bleibt süß");
   assert.deepEqual(gaerungBerechnen(daten(), { stammwuerze: 320, verfahren: VERFAHREN_WARM, kultur: null }), { vergaerung: 0, vergoren: 0, restzucker: 0, alkohol: 0 });
 });
 
@@ -121,17 +120,17 @@ test("Brauen am Kessel: Zutaten und Gefäße verbraucht, Portionen stapeln mit N
   assert.equal(gepaeck.length, 1, "Malz und Flaschen sind fort");
   const [bier] = gepaeck;
   assert.deepEqual([bier.typ, bier.anzahl, bier.text, bier.wirdZu, bier.gewicht], ["sud", 3, "z.helles", "flasche", 900]);
-  assert.deepEqual([bier.sud.zielgebiet, bier.sud.guete, bier.sud.profil.alkohol], ["helles", 90, 50]);
+  assert.deepEqual([bier.sud.zielgebiet, bier.sud.guete, bier.sud.profil.alkohol], ["helles", 90, 60]);
   const meldung = meldungen.find((eintrag) => eintrag.art === "gebraut_getroffen");
   assert.deepEqual([meldung.anzahl, meldung.zielgebiet], [3, "helles"]);
   assert.equal(spiel.zustand.warteschlange.find((eintrag) => eintrag.akteurId === ninkasi.id).zeit, 100, "ein Sud kostet eine Aktion");
 
   assert.equal(befehlGeben(spiel, { art: "trinken", gegenstandId: bier.id }).ok, true);
-  assert.deepEqual([ninkasi.werte.lp.aktuell, ninkasi.werte.mp.aktuell, ninkasi.werte.pegel.aktuell], [78, 53, 50], "Malz heilt sofort");
+  assert.deepEqual([ninkasi.werte.lp.aktuell, ninkasi.werte.mp.aktuell, ninkasi.werte.pegel.aktuell], [81, 53, 60], "Malz heilt sofort");
   const [gestaerkt] = ninkasi.zustaende;
-  assert.deepEqual([gestaerkt.name, gestaerkt.ende - spiel.zustand.zeit], ["gestaerkt", 1501], "Süße 15 Weltticks lang");
+  assert.deepEqual([gestaerkt.name, gestaerkt.ende - spiel.zustand.zeit], ["gestaerkt", 1001], "Süße 10 Weltticks lang");
   weltLaufenLassen(spiel, spiel.zustand.zeit + 2000);
-  assert.equal(ninkasi.werte.lp.aktuell, 93, "je Welttick 1 LP, zusammen 15");
+  assert.equal(ninkasi.werte.lp.aktuell, 91, "je Welttick 1 LP, zusammen 10");
   const typen = ninkasi.inventar.map((id) => entitaetMitId(spiel.zustand, id).typ);
   assert.deepEqual(typen, ["sud", "flasche"], "die Flasche kommt zurück");
 });
@@ -171,7 +170,7 @@ test("Brauen: Ablehnungen", () => {
   assert.equal(grund([{ gegenstandId: malz.id, menge: 9 }]), "kessel_voll");
   assert.equal(grund([{ gegenstandId: malz.id, menge: 1 }, { gegenstandId: malz.id, menge: 1 }]), "ungueltig");
   assert.equal(grund([{ gegenstandId: malz.id, menge: 0 }]), "ungueltig");
-  assert.equal(grund(alles, { verfahren: { maische: "lauwarm" } }), "ungueltig");
+  assert.equal(grund(alles, { verfahren: { gewuerz: "lauwarm" } }), "ungueltig");
   assert.equal(grund(alles, { kultur: "fremd" }), "kultur_unbekannt");
   assert.equal(grund(alles, { kessel: { x: 1, y: 1 } }), "kein_kessel");
   ninkasi.kampfZuletzt = spiel.zustand.zeit;
@@ -196,7 +195,7 @@ test("Datenprüfung: Regeln, Kulturen, Zielgebiete, Zutaten, Kessel an Gelände 
   };
   assert.ok(!fehlerMit(() => {}, "brauen"), "der Inhalt ist gültig");
   assert.ok(!fehlerMit(() => {}, "zielgebiete"));
-  assert.ok(fehlerMit((roh) => { roh.regeln.brauen.verfahren.maische = "lauwarm"; }, "regeln.brauen.verfahren"));
+  assert.ok(fehlerMit((roh) => { roh.regeln.brauen.verfahren.gewuerz = "lauwarm"; }, "regeln.brauen.verfahren"));
   assert.ok(fehlerMit((roh) => { delete roh.regeln.brauen.achsen.farbe; }, "Kennzahl farbe fehlt"));
   assert.ok(fehlerMit((roh) => { roh.regeln.brauen.getraenk = "dolch"; }, "regeln.brauen.getraenk"));
   assert.ok(fehlerMit((roh) => { roh.kulturen.bierhefe.vergaerung = 120; }, "kulturen.bierhefe: vergaerung"));
@@ -245,7 +244,7 @@ test("Braufenster: öffnet nur am Kessel, Portionen nach Flaschen und Kessel, Bu
   tragen(spiel, ninkasi, "kraut", 1);
   tragen(spiel, ninkasi, "flasche", 1);
   let { zustand } = braufensterOeffnen(spiel);
-  assert.deepEqual(zustand, { kessel: { x: 3, y: 1 }, portionen: 1, mengen: {}, maische: "warm", gewuerz: "frueh", kultur: "hefe", absicht: "elixier", abfuellen: "gefaesse", schule: null, liste: "zutaten", markiert: 0 }, "so viele Portionen wie Flaschen");
+  assert.deepEqual(zustand, { kessel: { x: 3, y: 1 }, portionen: 1, mengen: {}, gewuerz: "frueh", kultur: "hefe", absicht: "elixier", schule: null, liste: "zutaten", markiert: 0 }, "so viele Portionen wie Flaschen");
   const taste = (code, zusatz = {}) => (zustand = brauTaste(zustand, { code, ...zusatz }, spiel).zustand);
   for (let i = 0; i < 5; i++) taste("NumpadAdd");
   assert.equal(zustand.portionen, 4, "höchstens die Portionen des Kessels");
@@ -255,15 +254,15 @@ test("Braufenster: öffnet nur am Kessel, Portionen nach Flaschen und Kessel, Bu
   assert.equal(zustand.mengen[malz.id], 2, "nicht mehr, als Ninkasi trägt");
   taste("KeyA", { zeichen: "A", umschalt: true });
   assert.equal(zustand.mengen[malz.id], 1);
-  taste("Digit1"); taste("Digit2"); taste("Digit3");
-  assert.deepEqual([zustand.maische, zustand.gewuerz, zustand.kultur], ["kuehl", "spaet", null]);
-  taste("Digit4");
-  assert.equal(zustand.absicht, "gift", "4 wechselt die Absicht");
-  taste("Digit4");
+  taste("Digit1"); taste("Digit2");
+  assert.deepEqual([zustand.gewuerz, zustand.kultur], ["spaet", null]);
   taste("Digit3");
+  assert.equal(zustand.absicht, "gift", "3 wechselt die Absicht");
+  taste("Digit3");
+  taste("Digit2");
   const ende = brauTaste(zustand, { code: "Enter" }, spiel);
   assert.equal(ende.zustand, null);
-  assert.deepEqual(ende.befehl, { art: "brauen", kessel: { x: 3, y: 1 }, portionen: 1, zutaten: [{ gegenstandId: malz.id, menge: 1 }], verfahren: { maische: "kuehl", gewuerz: "spaet" }, kultur: "hefe", absicht: "elixier" });
+  assert.deepEqual(ende.befehl, { art: "brauen", kessel: { x: 3, y: 1 }, portionen: 1, zutaten: [{ gegenstandId: malz.id, menge: 1 }], verfahren: { gewuerz: "spaet" }, kultur: "hefe", absicht: "elixier" });
   assert.equal(befehlGeben(spiel, ende.befehl).ok, true);
   assert.deepEqual(klickDeuten(spiel, { x: 3, y: 1 }), { aktion: "brauen" }, "ein Klick auf den Kessel daneben öffnet das Fenster");
 

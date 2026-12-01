@@ -16,7 +16,7 @@ import sude from "../daten/sude.js";
 import effekte from "../daten/effekte.js";
 import zustaende from "../daten/zustaende.js";
 import { sudVorbereiten } from "../src/systeme/brauen.js";
-import { zutatImAbsud, krautUnbekannt, stufeDesPols } from "../src/systeme/absud.js";
+import { zutatImAbsud, krautUnbekannt, abstufungDesPols } from "../src/systeme/absud.js";
 import { etikettenZuordnen, istUnbekannt } from "../src/systeme/kennen.js";
 import { neueChronik, meldungZaehlen, vorwissenAusChronik } from "../src/eingabe/chronik.js";
 import { braufensterOeffnen, brauTaste } from "../src/eingabe/brauen.js";
@@ -39,7 +39,7 @@ const RAUM = [
 ];
 
 const absudGetraenk = (text, richtung, pol) => ({
-  text, aufhebbar: true, stapelbar: true, gewicht: 900, absud: { richtung, pol, staerke: 1 },
+  text, aufhebbar: true, stapelbar: true, gewicht: 900, absud: { richtung, pol, grad: 1 },
   trinkbar: { effekt: "absud_trinken" }, wurf: { effekt: "absud_zerspringt" }, unbekannt: { gruppe: "absude", schwierigkeit: 50 },
 });
 const GEGENSTAENDE = {
@@ -55,8 +55,8 @@ const GEGENSTAENDE = {
   sichtgift: absudGetraenk("g.sichtgift", "sicht", "gift"),
 };
 const RICHTUNGEN = {
-  feuer: { text: "r.feuer", elixier: { stufen: [{ ab: 1, zustand: "schutz" }, { ab: 3, zustand: "fest", misslingen: 25 }] }, gift: { stufen: [{ ab: 1, zustand: "brand" }] } },
-  sicht: { text: "r.sicht", elixier: { stufen: [{ ab: 1, zustand: "klar" }] }, gift: { stufen: [{ ab: 1, zustand: "trug" }] } },
+  feuer: { text: "r.feuer", elixier: { abstufungen: [{ ab: 1, zustand: "schutz" }, { ab: 3, zustand: "fest" }] }, gift: { abstufungen: [{ ab: 1, zustand: "brand" }] } },
+  sicht: { text: "r.sicht", elixier: { abstufungen: [{ ab: 1, zustand: "klar" }] }, gift: { abstufungen: [{ ab: 1, zustand: "trug" }] } },
 };
 const ZUSTAENDE = {
   ...zustaende,
@@ -104,13 +104,13 @@ test("Rechnung: die stärkste Richtung führt, Mächtigkeit aus Extrakt je Porti
   assert.deepEqual(gleichstand.wahr.chancen, { misslungen: 15, gelungen: Math.floor((85 * 55) / 100), umgeschlagen: 85 - Math.floor((85 * 55) / 100) });
   assert.equal(vorschau([{ gegenstandId: senf.id, menge: 2 }, { gegenstandId: bilsen.id, menge: 2 }], { portionen: 1, absicht: "gift" }).wahr.absicht, 85, "das Gift folgt der Neigung");
   // 4 Malz auf 1 Portion: Extrakt 320, Stärke 320 / 60 = 5; auf 4 Portionen 80, Stärke 1
-  assert.equal(vorschau([{ gegenstandId: malz.id, menge: 4 }, { gegenstandId: senf.id, menge: 1 }], { portionen: 1 }).wahr.staerke, 5);
-  assert.equal(vorschau([{ gegenstandId: malz.id, menge: 4 }, { gegenstandId: senf.id, menge: 1 }], { portionen: 4 }).wahr.staerke, 1);
-  // Stärke 5 erreicht die anspruchsvolle Stufe "fest", die das Misslingen um 25 hebt
+  assert.equal(vorschau([{ gegenstandId: malz.id, menge: 4 }, { gegenstandId: senf.id, menge: 1 }], { portionen: 1 }).wahr.grad, 5);
+  assert.equal(vorschau([{ gegenstandId: malz.id, menge: 4 }, { gegenstandId: senf.id, menge: 1 }], { portionen: 4 }).wahr.grad, 1);
+  // Grad 5 erreicht die Abstufung "fest" und hebt das Misslingen um 4 mal 5 (je Grad über dem ersten)
   const stark = vorschau([{ gegenstandId: malz.id, menge: 4 }, { gegenstandId: senf.id, menge: 1 }], { portionen: 1 });
-  assert.equal(stark.wahr.stufe.zustand, "fest");
-  assert.equal(stark.wahr.chancen.misslungen, 35);
-  assert.equal(stufeDesPols(spiel.daten, "feuer", "elixier", 2).zustand, "schutz");
+  assert.equal(stark.wahr.abstufung.zustand, "fest");
+  assert.equal(stark.wahr.chancen.misslungen, 30);
+  assert.equal(abstufungDesPols(spiel.daten, "feuer", "elixier", 2).zustand, "schutz");
   const ohneRichtung = vorschau([{ gegenstandId: malz.id, menge: 1 }]);
   assert.equal(ohneRichtung.wahr.fuehrend, null);
   assert.equal(ohneRichtung.wahr.chancen.misslungen, 100, "ohne Richtung misslingt der Absud immer");
@@ -123,7 +123,7 @@ test("Befehl: gelungen in die Absicht, kein Alkohol, kein Verderben; Trinken set
   tragen(spiel, ninkasi, "flasche", 2);
   assert.equal(brauen(spiel, [{ gegenstandId: malz.id, menge: 2 }, { gegenstandId: senf.id, menge: 1 }], { portionen: 1 }).ok, true);
   const [elixier] = imGepaeck(spiel, ninkasi, "feuerelixier");
-  assert.deepEqual(elixier.absud, { richtung: "feuer", pol: "elixier", staerke: 2 }, "160 Extrakt auf eine Portion, Stärke 2");
+  assert.deepEqual(elixier.absud, { richtung: "feuer", pol: "elixier", grad: 2 }, "160 Extrakt auf eine Portion, Stärke 2");
   assert.equal(elixier.verdirbtUm, undefined, "ein Absud verdirbt nicht");
   assert.equal(elixier.etikett, undefined, "was Ninkasi braut, kennt sie");
   assert.equal(imGepaeck(spiel, ninkasi, "flasche")[0].anzahl ?? 1, 1);
@@ -158,7 +158,7 @@ test("Werfen: der Absud zerspringt und wirkt auf jedes Wesen um den Aufschlag; d
   const { spiel, ninkasi, meldungen } = spielBauen();
   allesSichtbar(spiel);
   const gift = tragen(spiel, ninkasi, "feuergift", 1);
-  gift.absud = { richtung: "feuer", pol: "gift", staerke: 3 };
+  gift.absud = { richtung: "feuer", pol: "gift", grad: 3 };
   assert.ok(istUnbekannt(spiel.zustand, "feuergift"));
   const a = wesen(spiel, 5, 1, "feinde", 20), b = wesen(spiel, 5, 2, "feinde", 20), fern = wesen(spiel, 1, 2, "feinde", 20);
   const ergebnis = befehlGeben(spiel, { art: "werfen", gegenstandId: gift.id, ziel: { id: a.id } });
@@ -203,7 +203,7 @@ test("Kräuter: Vermutung nach Kräuterkunde und Schwierigkeit, fest je Lauf; Br
   assert.ok(neuesSpiel(daten, 3, { spielart: "allmaechtig" }).zustand.wissen.kraeuter.includes("senfsaat"));
 });
 
-test("Braufenster: ohne Kultur Balken je Richtung, Mächtigkeit und Chancen, unbekannte Kräuter mit Fragezeichen; 4 wechselt die Absicht", () => {
+test("Braufenster: ohne Kultur Balken je Richtung, Mächtigkeit und Chancen, unbekannte Kräuter mit Fragezeichen; 3 wechselt die Absicht", () => {
   const grammatik = erstelleGrammatik(grammatikDe);
   const texte = erstelleTexte(texteDe, grammatik);
   const daten = datenLaden(rohdaten, { texte: texteDe, nomenPruefen: grammatik.pruefen });
@@ -224,7 +224,7 @@ test("Braufenster: ohne Kultur Balken je Richtung, Mächtigkeit und Chancen, unb
   assert.match(html, /Bilsenkraut <span class="leise">\?<\/span>/, "das unbekannte Kraut mit Fragezeichen");
   assert.match(html, /Gelingt mit \d+ %/);
   assert.match(html, /Vermutung/);
-  zustand = brauTaste(zustand, { code: "Digit4" }, spiel).zustand;
+  zustand = brauTaste(zustand, { code: "Digit3" }, spiel).zustand;
   const ende = brauTaste(zustand, { code: "Enter" }, spiel);
   assert.equal(ende.befehl.absicht, "gift");
   assert.equal(ende.befehl.kultur, null);
@@ -237,11 +237,11 @@ test("Datenprüfung: Regeln des Absuds, Richtungen mit Stufen und je Pol genau e
     return vorbereiten(roh).fehler.some((meldung) => meldung.includes(teil));
   };
   assert.ok(!fehlerMit(() => {}, "absud"), "der Inhalt ist gültig");
-  assert.ok(fehlerMit((roh) => { roh.regeln.brauen.absud.staerkeJe = 0; }, "regeln.brauen.absud.staerkeJe"));
+  assert.ok(fehlerMit((roh) => { roh.regeln.brauen.absud.gradJe = 0; }, "regeln.brauen.absud.gradJe"));
   assert.ok(fehlerMit((roh) => { roh.regeln.brauen.absud.misslungen = "dolch"; }, "regeln.brauen.absud.misslungen"));
   assert.ok(fehlerMit((roh) => { roh.regeln.brauen.absud.absicht.mindestens = 99; }, "regeln.brauen.absud.absicht"));
-  assert.ok(fehlerMit((roh) => { roh.absudrichtungen.feuer.elixier.stufen[0].ab = 2; }, "die erste Stufe gilt ab Stärke 1"));
-  assert.ok(fehlerMit((roh) => { roh.absudrichtungen.feuer.gift.stufen[0].zustand = "gibt_es_nicht"; }, "Zustand \"gibt_es_nicht\""));
+  assert.ok(fehlerMit((roh) => { roh.absudrichtungen.feuer.elixier.abstufungen[0].ab = 2; }, "die erste Abstufung gilt ab Grad 1"));
+  assert.ok(fehlerMit((roh) => { roh.absudrichtungen.feuer.gift.abstufungen[0].zustand = "gibt_es_nicht"; }, "Zustand \"gibt_es_nicht\""));
   assert.ok(fehlerMit((roh) => { delete roh.gegenstaende.feuergift; }, "absudrichtungen.feuer.gift: genau ein Gegenstand"));
   assert.ok(fehlerMit((roh) => { roh.gegenstaende.senfsaat.zutat.richtungen = { wasser: 10 }; }, "Richtung \"wasser\""));
   assert.ok(fehlerMit((roh) => { roh.gegenstaende.kamille.zutat.neigung = "viel"; }, "zutat.neigung"));

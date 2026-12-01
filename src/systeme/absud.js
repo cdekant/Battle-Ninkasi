@@ -2,19 +2,19 @@
 // lenkt. Hier stehen die Rechnung, das Wissen über Kräuter mit der Vermutung und das Wirken; den Befehl am Kessel führt
 // systeme/brauen.js aus.
 // Daten:
-//   absudrichtungen: { <name>: { text, elixier: { stufen }, gift: { stufen } } }, stufen [{ ab, zustand, misslingen? }]
+//   absudrichtungen: { <name>: { text, elixier: { abstufungen }, gift: { abstufungen } } }, abstufungen [{ ab, zustand, misslingen? }]
 //   Zutat: zutat.richtungen { <richtung>: punkte je Stück }, zutat.neigung (Punkte je Stück zum Elixier, minus zum Gift),
 //          zutat.misslingen (Punkte auf das Misslingen, je Zutatenart einmal), zutat.schwierigkeit (unbekannt zu Beginn)
-//   Getränk: absud: { richtung, pol, staerke, rezept? } am Gegenstand, je Richtung und Pol genau ein Typ; rezept ein
+//   Getränk: absud: { richtung, pol, grad, rezept? } am Gegenstand, je Richtung und Pol genau ein Typ; rezept ein
 //            gefundenes Rezept, nach dem er gelang (stapelt nur mit seinesgleichen)
 //   regeln.brauen.absud (daten/regeln.js)
 // Rechnung (absudRechnen): Punkte je Richtung = Summe der Punkte mal Menge; es führt die mit den meisten, bei Gleichstand
 //   die erste der Daten. Mächtigkeit = Extrakt je Portion x maechtigkeitProzent (Modifikator brauen.maechtigkeit),
-//   Stärke = Mächtigkeit / staerkeJe, zwischen 1 und hoechstStaerke. Chance der Absicht = absicht.grund plus die mittlere
+//   Grad = Mächtigkeit / gradJe, zwischen 1 und hoechstGrad. Chance der Absicht = absicht.grund plus die mittlere
 //   Neigung (beim Gift minus), Modifikator brauen.absicht, zwischen mindestens und hoechstens. Misslingen = misslingen
-//   plus die Kräuter plus die Stufe des gewählten Pols (Modifikator brauen.misslingen), ohne Richtung immer.
+//   plus die Kräuter plus misslingenJeGrad mal (Grad - 1) (Modifikator brauen.misslingen), ohne Richtung immer.
 //   Chancen der drei Ausgänge: misslungen, gelungen = (100 - misslungen) x Absicht / 100, umgeschlagen der Rest.
-//   Nach einem gefundenen Rezept (systeme/rezepte.js) kommt sein Kniff dazu: staerke Stufen auf die Stärke, absicht
+//   Nach einem gefundenen Rezept (systeme/rezepte.js) kommt sein Kniff dazu: grad Stufen auf den Grad, absicht
 //   und misslingen Punkte auf deren Grund; nach jedem Rezept zeigt die Vorschau die wahren Beiträge.
 // Wissen über Kräuter: zustand.wissen.kraeuter [typ]; ein Kraut mit schwierigkeit ist unbekannt, bis Ninkasi mit ihm braut
 //   (Meldung kraut_erkannt); zu Beginn das Vorwissen optionen.vorwissen.kraeuter, in der Spielart "allmaechtig" alle.
@@ -22,7 +22,7 @@
 //   100, aus dem Startwert) höchstens 100 x (grund + Kräuterkunde) / (grund + Kräuterkunde + Schwierigkeit) ist; sonst
 //   liegen seine Punkte auf anderen Richtungen (ebenso fest gewürfelt), die Neigung ist umgekehrt, kein Misslingen.
 //   Kräuterkunde ist ein Kampfwert (Vorgabe 0, Modifikator kraeuterkunde); mit ihr kippt die Vermutung zur Wahrheit.
-// Baustein absud_wirken: setzt den Zustand der Stufe für den Absud aus der Ablage (kontext.werte.absud) mit seiner Stärke
+// Baustein absud_wirken: setzt den Zustand der Abstufung für den Absud aus der Ablage (kontext.werte.absud) mit seinem Grad
 //   und regeln.brauen.absud.dauer, dazu den Effekt aus dem Kniff des Rezepts (absud.rezept). Geworfen erkennt Ninkasi die Sorte wie beim Trinken (Haken gegenstand_benutzt).
 
 import { anmelden, holen } from "../kern/register.js";
@@ -40,10 +40,10 @@ export const gegenpol = (pol) => (pol === "elixier" ? "gift" : "elixier");
 export const absudregeln = (daten) => daten.regeln.brauen.absud;
 const begrenzt = (wert, unten, oben) => Math.max(unten, Math.min(oben, wert));
 
-// Die Stufe eines Pols für eine Stärke: die höchste, deren ab erreicht ist
-export function stufeDesPols(daten, richtung, pol, staerke) {
-  const stufen = daten.absudrichtungen[richtung][pol].stufen;
-  return stufen.filter((stufe) => stufe.ab <= staerke).at(-1) ?? stufen[0];
+// Die Abstufung eines Pols für einen Grad: die höchste, deren ab erreicht ist
+export function abstufungDesPols(daten, richtung, pol, grad) {
+  const abstufungen = daten.absudrichtungen[richtung][pol].abstufungen;
+  return abstufungen.filter((abstufung) => abstufung.ab <= grad).at(-1) ?? abstufungen[0];
 }
 
 // Der Gegenstand eines Pols einer Richtung
@@ -102,8 +102,8 @@ export function zutatImAbsud(spiel, wesen, typ) {
 }
 
 // Rechnung eines Absuds aus { zutaten: [{ typ, menge }], portionen, absicht }; beitragVon(typ) gibt die Beiträge einer
-// Zutat (die wahren oder die vermuteten), kniff { staerke?, absicht?, misslingen? } den eines Rezepts. Gibt
-// { punkte, fuehrend, maechtigkeit, staerke, absicht, stufe, chancen }.
+// Zutat (die wahren oder die vermuteten), kniff { grad?, absicht?, misslingen? } den eines Rezepts. Gibt
+// { punkte, fuehrend, maechtigkeit, grad, absicht, abstufung, chancen }.
 export function absudRechnen(spiel, wesen, eingabe, beitragVon, kniff = {}) {
   const daten = spiel.daten, regeln = absudregeln(daten);
   const summen = {};
@@ -128,13 +128,13 @@ export function absudRechnen(spiel, wesen, eingabe, beitragVon, kniff = {}) {
     if (fuehrend === null || summen[richtung] > punkte[fuehrend]) fuehrend = richtung;
   }
   const maechtigkeit = Math.max(0, modifiziert(spiel, wesen, "brauen.maechtigkeit", Math.floor((Math.floor(nahrung / eingabe.portionen) * regeln.maechtigkeitProzent) / 100)));
-  const staerke = begrenzt(Math.floor(maechtigkeit / regeln.staerkeJe) + (kniff.staerke ?? 0), 1, regeln.hoechstStaerke);
+  const grad = begrenzt(Math.floor(maechtigkeit / regeln.gradJe) + (kniff.grad ?? 0), 1, regeln.hoechstGrad);
   const mittel = stuecke ? Math.trunc(neigung / stuecke) : 0;
   const absicht = begrenzt(modifiziert(spiel, wesen, "brauen.absicht", regeln.absicht.grund + (kniff.absicht ?? 0) + (eingabe.absicht === "elixier" ? mittel : -mittel)), regeln.absicht.mindestens, regeln.absicht.hoechstens);
-  const stufe = fuehrend ? stufeDesPols(daten, fuehrend, eingabe.absicht, staerke) : null;
-  const misslungen = fuehrend ? begrenzt(modifiziert(spiel, wesen, "brauen.misslingen", regeln.misslingen + (kniff.misslingen ?? 0) + kraeuter + (stufe.misslingen ?? 0)), 0, 100) : 100;
+  const abstufung = fuehrend ? abstufungDesPols(daten, fuehrend, eingabe.absicht, grad) : null;
+  const misslungen = fuehrend ? begrenzt(modifiziert(spiel, wesen, "brauen.misslingen", regeln.misslingen + (kniff.misslingen ?? 0) + kraeuter + (grad - 1) * regeln.misslingenJeGrad), 0, 100) : 100;
   const gelungen = Math.floor(((100 - misslungen) * absicht) / 100);
-  return { punkte, fuehrend, maechtigkeit, staerke, absicht, stufe, chancen: { gelungen, umgeschlagen: 100 - misslungen - gelungen, misslungen } };
+  return { punkte, fuehrend, maechtigkeit, grad, absicht, abstufung, chancen: { gelungen, umgeschlagen: 100 - misslungen - gelungen, misslungen } };
 }
 
 // Vorschau eines Absuds: die wahre Rechnung für den Befehl, die vermutete für die Anzeige (nach Rezept die wahre), dazu
@@ -155,8 +155,8 @@ export function ausgangWuerfeln(wurf, chancen) {
 bausteinAnmelden("absud_wirken", {}, (spiel, kontext) => {
   const absud = kontext.werte.absud;
   if (!absud || !spiel.daten.absudrichtungen?.[absud.richtung]) return;
-  const stufe = stufeDesPols(spiel.daten, absud.richtung, absud.pol, absud.staerke);
-  holen("bausteine", "zustand_setzen")(spiel, kontext, { zustand: stufe.zustand, dauer: absudregeln(spiel.daten).dauer, staerke: absud.staerke });
+  const abstufung = abstufungDesPols(spiel.daten, absud.richtung, absud.pol, absud.grad);
+  holen("bausteine", "zustand_setzen")(spiel, kontext, { zustand: abstufung.zustand, dauer: absudregeln(spiel.daten).dauer, staerke: absud.grad });
   const effekt = absud.rezept ? spiel.daten.rezepte?.[absud.rezept]?.kniff?.effekt : null;
   if (effekt) effektAnwenden(spiel, effekt, kontext);
 }, { brauchtZiel: true });

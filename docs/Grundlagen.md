@@ -15,7 +15,7 @@ Mitprüfen bei Änderungen: [Charakter.md](Charakter.md), [Architektur.md](Archi
 + Offene Tiefe in Kapiteln, jedes mit eigenen Ebenenbildern, Gegnern und einem Boss; zwei Läufe unterscheiden sich vor allem durch den klassenlosen Build und die Fundstücke (siehe [Spielverlauf.md](Spielverlauf.md))
 + Hub: fester Ort zwischen den Kapiteln mit Diensten (Händler u.a.), der im Lauf mit jedem Kapitel reicher wird (siehe [Spielverlauf.md](Spielverlauf.md), Hub); ähnliche Dienste unterwegs durch wandernde Händler und Nebengottheiten
 + Zielgruppe: zunächst nur privat; eine Veröffentlichung auf itch.io ist sehr fern gedacht
-+ Open Source: Code unter GPL-3.0-or-later, Texte, Grafik und Klang unter CC BY-SA 4.0, siehe [LIZENZEN.md](../LIZENZEN.md)
++ Open Source: Code unter GPL-3.0-or-later, Texte, Grafik und Klang unter CC BY-NC-SA 4.0, siehe [LIZENZEN.md](../LIZENZEN.md)
 
 Umsetzung: teilweise, siehe [Welt.md](Welt.md), Ebenen und [Architektur.md](Architektur.md), Spielarten; offen: Kapitel, Dienste des Hubs, weiche Spielart, wandernde Händler und Nebengottheiten
 
@@ -162,8 +162,12 @@ Umsetzung: siehe [Tileset.md](Tileset.md), Pixeldaten
 + Farbwelt: Biertöne, Edelstahl, Kupfer, Stein
 + Dazu eine eigene Palette Signalfarben
 + Palette der Tiles festgelegt: `grafik/palette.js`, siehe [Tileset.md](Tileset.md)
++ Schriften: Alte Schwabacher nur für das Titelbild und große Überschriften, mit der deutschen Anmutung alter Bierkrüge und Kneipenschilder; ihre gebrochenen Formen sind für Fließtext zu schwer und werden dort nie verwendet
++ Korpustexte und Chronik in IBM Plex Serif, damit lange Lektüre ruhig bleibt
++ Oberfläche in IBM Plex Sans, Eingabe und Zahlen in IBM Plex Mono; alle drei aus derselben Familie, damit das Schriftbild einheitlich wirkt
++ Mehr Schriften sind nicht vorgesehen
 
-Umsetzung: teilweise, siehe [Tileset.md](Tileset.md), Artstyle-Fibel; offen: Signalfarben
+Umsetzung: teilweise, siehe [Tileset.md](Tileset.md), Artstyle-Fibel; offen: Signalfarben, Schriften
 
 ## Offen
 

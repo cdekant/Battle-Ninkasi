@@ -1,6 +1,6 @@
 // Rechnung des Suds (siehe docs/Sude.md, Profil, Zielgebiete und Wirkung): reine Logik ohne Zustand, liest nur die
 // Daten; Vorschau und Befehl (systeme/brauen.js) rechnen hiermit dasselbe. Nur ganze Zahlen, abgerundet.
-// Eingabe: { zutaten: [{ typ, menge }], verfahren: { maische, gewuerz }, kultur: name | null, portionen, vertraegt?, schule? }
+// Eingabe: { zutaten: [{ typ, menge }], verfahren: { gewuerz }, kultur: name | null, portionen, vertraegt?, schule? }
 //   typ:       Gegenstand mit zutat: { art: "grundstoff" | "gewuerz", extrakt?, farbe?, bitter?, aromen? }; extrakt,
 //              farbe und bitter gelten für ein Stück auf eine Portion
 //   portionen: das Volumen des Suds; dieselben Zutaten auf weniger Portionen geben einen stärkeren Sud
@@ -64,11 +64,11 @@ export const kulturdatenVon = (daten, kultur, flora = null) => (kultur === SPONT
 // Gärung nach Balling, vereinfacht: die Kultur vergärt ihren Anteil der Stammwürze, höchstens bis sie vertraegt; was
 // sie vergären könnte, aber nicht mehr verträgt, bleibt als Restzucker (Zehntel °Plato). Ohne Kultur gärt nichts.
 // Gibt { vergaerung, vergoren, restzucker, alkohol }
-export function gaerungBerechnen(daten, { stammwuerze, verfahren, kultur, vertraegt, flora }) {
+export function gaerungBerechnen(daten, { stammwuerze, kultur, vertraegt, flora }) {
   const regeln = brauregeln(daten);
   const kulturdaten = kulturdatenVon(daten, kultur, flora);
   if (!kulturdaten) return { vergaerung: 0, vergoren: 0, restzucker: 0, alkohol: 0 };
-  const vergaerung = begrenzt(kulturdaten.vergaerung + regeln.maische[verfahren.maische].vergaerung, 0, 100);
+  const vergaerung = begrenzt(kulturdaten.vergaerung, 0, 100);
   const vergaerbar = Math.floor((stammwuerze * vergaerung) / 100);
   const hoechstensVergoren = regeln.alkoholJeStammwuerze > 0 ? Math.floor(((vertraegt ?? kulturdaten.vertraegt) * 100) / regeln.alkoholJeStammwuerze) : Infinity;
   const vergoren = Math.min(vergaerbar, hoechstensVergoren);
@@ -82,7 +82,7 @@ export const profilBerechnen = (daten, eingabe) => sudRechnen(daten, eingabe).pr
 export function sudRechnen(daten, eingabe) {
   const { zutaten, verfahren, kultur, portionen } = eingabe;
   const regeln = brauregeln(daten);
-  const maische = regeln.maische[verfahren.maische], gewuerz = regeln.gewuerz[verfahren.gewuerz];
+  const gewuerz = regeln.gewuerz[verfahren.gewuerz];
   const kulturdaten = kulturdatenVon(daten, kultur, eingabe.flora);
   const schuldaten = eingabe.schule ? daten.brauschulen?.[eingabe.schule] : null;
   const summen = { stammwuerze: 0, bittere: 0, farbe: 0 };
@@ -101,7 +101,7 @@ export function sudRechnen(daten, eingabe) {
   }
   const profil = {};
   const stammwuerze = Math.floor(summen.stammwuerze / portionen);
-  const gaerung = gaerungBerechnen(daten, { stammwuerze, verfahren, kultur, vertraegt: eingabe.vertraegt, flora: eingabe.flora });
+  const gaerung = gaerungBerechnen(daten, { stammwuerze, kultur, vertraegt: eingabe.vertraegt, flora: eingabe.flora });
   const kennzahlen = { stammwuerze, alkohol: gaerung.alkohol, bittere: Math.floor(summen.bittere / portionen), farbe: Math.floor(summen.farbe / portionen) };
   // der Restzucker macht den Sud süß (regeln.brauen.suesseJeRestzucker Prozent: Punkte der Süße je Zehntel °Plato)
   const ausRestzucker = { suesse: Math.floor((gaerung.restzucker * regeln.suesseJeRestzucker) / 100) };
@@ -109,29 +109,9 @@ export function sudRechnen(daten, eingabe) {
     if (KENNZAHLEN.includes(achse)) profil[achse] = begrenzt(kennzahlen[achse], 0, beschreibung.hoechstens);
     else {
       const mittel = einheiten ? Math.floor(aromasummen[achse] / einheiten) : 0;
-      const zusatz = (kulturdaten?.aromen?.[achse] ?? 0) + (schuldaten?.aromen?.[achse] ?? 0) + (maische.aromen?.[achse] ?? 0) + (ausRestzucker[achse] ?? 0);
+      const zusatz = (kulturdaten?.aromen?.[achse] ?? 0) + (schuldaten?.aromen?.[achse] ?? 0) + (ausRestzucker[achse] ?? 0);
       profil[achse] = begrenzt(mittel + zusatz, 0, beschreibung.hoechstens);
     }
-  }
-  return { profil, gaerung };
-}
-
-// Vergärt eine Würze (Profil ohne Gärung, das Trockenbier, systeme/trockenbier.js) mit einer Kultur, ohne Wurf: Alkohol
-// und Restzucker nach gaerungBerechnen, dazu die Aromen der Kultur und die Süße aus dem Restzucker; die Aromen der
-// Maische stecken schon in der Würze. Gibt { profil, gaerung }
-export function wuerzeVergaeren(daten, wuerze, { maische, kultur, vertraegt, flora }) {
-  const regeln = brauregeln(daten);
-  const kulturdaten = kulturdatenVon(daten, kultur, flora);
-  const gaerung = gaerungBerechnen(daten, { stammwuerze: wuerze.stammwuerze, verfahren: { maische }, kultur, vertraegt, flora });
-  const profil = {};
-  for (const [achse, beschreibung] of Object.entries(regeln.achsen)) {
-    let wert = wuerze[achse] ?? 0;
-    if (achse === "alkohol") wert = gaerung.alkohol;
-    else if (!KENNZAHLEN.includes(achse)) {
-      wert += kulturdaten?.aromen?.[achse] ?? 0;
-      if (achse === "suesse") wert += Math.floor((gaerung.restzucker * regeln.suesseJeRestzucker) / 100);
-    }
-    profil[achse] = begrenzt(wert, 0, beschreibung.hoechstens);
   }
   return { profil, gaerung };
 }
@@ -283,8 +263,8 @@ export function zusatzGehalte(daten, zutaten, portionen) {
   return gehalte;
 }
 
-// Stärke eines Zusatzes aus seinem Gehalt: so viele Schwellen aus regeln.brauen.zusatz.stufen, wie er erreicht; 0 wirkt nicht
-export const zusatzStaerke = (daten, gehalt) => brauregeln(daten).zusatz.stufen.filter((schwelle) => gehalt >= schwelle).length;
+// Gehaltsstufe eines Zusatzes aus seinem Gehalt: so viele Schwellen aus regeln.brauen.zusatz.stufen, wie er erreicht; 0 wirkt nicht
+export const zusatzGehaltsstufe = (daten, gehalt) => brauregeln(daten).zusatz.stufen.filter((schwelle) => gehalt >= schwelle).length;
 
 // Tags der Abfragen beim Brauen auf die Wirkung: die Schule, die Kultur ohne Merkmale ihrer Form (oder "spontan"), die
 // Tags der Zutaten, dazu Name und Familie des getroffenen Zielgebiets
@@ -308,7 +288,7 @@ export const zielgebietTags = (daten, zielgebiet) => (zielgebiet && daten.zielge
 //   wirkung: { <name>: prozent } beim Brauen festgeschrieben (Modifikatoren auf brauen.wirkung, systeme/brauen.js),
 //   trinken: { <name>: prozent } der Trinkerin (Modifikatoren auf trinken.wirkung); fehlt ein Name, sind es 100
 //   zusaetze: { <zustand>: { gehalt, dauer } } beim Brauen festgeschrieben (systeme/brauen.js zusaetzeDerBrauerin); der
-//   Gehalt mal wirkung der Stufe gibt die Stärke (zusatzStaerke), ohne Stärke fällt der Zusatz weg
+//   Gehalt mal wirkung der Stufe gibt die Gehaltsstufe (zusatzGehaltsstufe), ohne Gehaltsstufe fällt der Zusatz weg
 //   Budget = Stammwürze x budgetProzent x Güte (x Bonus des Zielgebiets plus Bonus des Kniffs), verteilt anteilig auf die Aromaachsen mit einer
 //   Wirkung in regeln.brauen.wirkungen; ohne Aroma geht es ganz an regeln.brauen.wirkungOhneAroma
 //   Eine Wirkung ist ein Wertname (sofort) oder { zustand, prozent }: der Anteil mal prozent wird die Menge des Zustands
@@ -341,7 +321,7 @@ export function wirkungBerechnen(daten, sud, trinken = {}) {
   const zustaende = Object.entries(ueberZeit).map(([zustand, menge]) => ({ zustand, menge: verstaerkt(zustand, menge) })).filter(({ menge }) => menge > 0);
   const effekte = [zielgebiet?.effekt, kniff.effekt].filter(Boolean);
   const zusaetze = Object.entries(sud.zusaetze ?? {})
-    .map(([zustand, { gehalt, dauer }]) => ({ zustand, staerke: zusatzStaerke(daten, Math.floor((gehalt * (stufe?.wirkung ?? 100)) / 100)), dauer }))
+    .map(([zustand, { gehalt, dauer }]) => ({ zustand, staerke: zusatzGehaltsstufe(daten, Math.floor((gehalt * (stufe?.wirkung ?? 100)) / 100)), dauer }))
     .filter(({ staerke }) => staerke > 0);
   return { mengen, zustaende, pegel: Math.floor((sud.profil.alkohol * regeln.pegelProzent) / 100), effekte, zusaetze };
 }

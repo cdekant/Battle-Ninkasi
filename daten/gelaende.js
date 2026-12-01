@@ -9,7 +9,6 @@
 // Feldschichten (src/systeme/schichten.js): gasdurchlaessig (Vorgabe wie passierbar), quelle: { gas, menge } je Welttick,
 // brennbar in Prozent, brenndauer, verbrenntZu: Gelände nach dem Feuer.
 // Brauen: kessel: { portionen, verderben?, unschaerfe?, stueckeJePortion? } (src/systeme/brauen.js, docs/Sude.md, Befehl),
-// hitze: true wärmt das Anrühren von Trockenbier (src/systeme/trockenbier.js).
 // text: Name für Untersuchen und Tooltip (sprache/de/texte.js, gelaende.<name>).
 export default {
   wand: { text: "gelaende.wand", kennung: "#", passierbar: false, durchsichtig: false, laermdaempfung: 8 }, // Kosten für Lärm, ohne Angabe undurchlässig

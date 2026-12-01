@@ -1,5 +1,5 @@
 // Inventarfenster mit Reitern (src/eingabe/inventar.js, src/anzeige/fenster.js): Reiter Alles, Getränke und Kulturen,
-// Sortierung der Getränke, Kulturen zum Lesen, Schema der Ausrüstung mit Klick, Belegung der Plätze
+// Sortierung der Getränke, Kulturen zum Lesen, Schema der Ausrüstung mit Klick, feste Größe mit der Last im Titel, Belegung der Plätze
 // (src/systeme/ausruestung.js belegungDerPlaetze) und die Zeile der Ausrüstung in der Seitenleiste.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -46,13 +46,12 @@ test("Belegung der Plätze: Stellen in der Reihenfolge des Anlegens, ein Zweihä
   assert.deepEqual(belegung.hand.map((gegenstand) => gegenstand.id), [zweihaender.id, zweihaender.id], "der Zweihänder belegt beide Hände");
 });
 
-test("Reiter: links und rechts wechseln rundum, Getränke zeigt nur Trinkbares und Trockenbier, Buchstaben zählen im Reiter", () => {
+test("Reiter: links und rechts wechseln rundum, Getränke zeigt nur Trinkbares, Buchstaben zählen im Reiter", () => {
   const { spiel, tragen } = aufstellen();
-  const elixier = tragen("dolch", { trinkbar: { effekt: "absud_trinken" }, absud: { richtung: "lp", pol: "elixier", staerke: 1 } });
-  const trocken = tragen("dolch", { trockenbier: { wuerze: {} } });
-  const rechts = inventarTaste({ gewaehlt: null }, "ArrowRight", spiel).fenster;
+  const elixier = tragen("dolch", { trinkbar: { effekt: "absud_trinken" }, absud: { richtung: "lp", pol: "elixier", grad: 1 } });
+    const rechts = inventarTaste({ gewaehlt: null }, "ArrowRight", spiel).fenster;
   assert.deepEqual(rechts, { gewaehlt: null, reiter: "getraenke" });
-  assert.deepEqual(gegenstaendeImReiter(spiel, rechts).map(({ id }) => id), [elixier.id, trocken.id]);
+  assert.deepEqual(gegenstaendeImReiter(spiel, rechts).map(({ id }) => id), [elixier.id]);
   assert.deepEqual(inventarTaste(rechts, "KeyA", spiel, "a").fenster, { gewaehlt: elixier.id, reiter: "getraenke" }, "a ist das erste Getränk");
   assert.equal(inventarTaste(rechts, "ArrowRight", spiel).fenster.reiter, "kulturen");
   assert.equal(inventarTaste({ gewaehlt: null }, "ArrowLeft", spiel).fenster.reiter, "kulturen", "rundum");
@@ -61,12 +60,12 @@ test("Reiter: links und rechts wechseln rundum, Getränke zeigt nur Trinkbares u
   assert.deepEqual(inventarKlick({ gewaehlt: elixier.id }, { reiter: "getraenke" }, spiel).fenster, { gewaehlt: null, reiter: "getraenke" }, "ein Klick auf den Reiter");
 });
 
-test("Sortierung der Getränke: Umschalt+S wechselt, nach Wirkung gruppiert, nach Stärke absteigend, ohne Wirkung zuletzt", () => {
+test("Sortierung der Getränke: Umschalt+S wechselt, nach Wirkung gruppiert, nach Menge absteigend, ohne Wirkung zuletzt", () => {
   const { spiel, tragen } = aufstellen();
   const ohne = tragen("dolch", { trinkbar: { effekt: "absud_trinken" } });
-  const lpSchwach = tragen("dolch", { trinkbar: { effekt: "absud_trinken" }, absud: { richtung: "lp", pol: "elixier", staerke: 1 } });
-  const giftStark = tragen("dolch", { trinkbar: { effekt: "absud_trinken" }, absud: { richtung: "gift", pol: "elixier", staerke: 3 } });
-  const lpStark = tragen("dolch", { trinkbar: { effekt: "absud_trinken" }, absud: { richtung: "lp", pol: "elixier", staerke: 4 } });
+  const lpSchwach = tragen("dolch", { trinkbar: { effekt: "absud_trinken" }, absud: { richtung: "lp", pol: "elixier", grad: 1 } });
+  const giftStark = tragen("dolch", { trinkbar: { effekt: "absud_trinken" }, absud: { richtung: "gift", pol: "elixier", grad: 3 } });
+  const lpStark = tragen("dolch", { trinkbar: { effekt: "absud_trinken" }, absud: { richtung: "lp", pol: "elixier", grad: 4 } });
   const reihe = (fenster) => gegenstaendeImReiter(spiel, fenster).map(({ id }) => id);
   let fenster = { gewaehlt: null, reiter: "getraenke" };
   assert.deepEqual(reihe(fenster), [ohne.id, lpSchwach.id, giftStark.id, lpStark.id], "wie im Gepäck");
@@ -75,11 +74,11 @@ test("Sortierung der Getränke: Umschalt+S wechselt, nach Wirkung gruppiert, nac
   assert.deepEqual(reihe(fenster), [giftStark.id, lpStark.id, lpSchwach.id, ohne.id], "Gruppen nach Name, in der Gruppe die stärkste zuerst");
   fenster = inventarTaste(fenster, "KeyS", spiel, "S").fenster;
   assert.deepEqual(reihe(fenster), [lpStark.id, giftStark.id, lpSchwach.id, ohne.id]);
-  assert.equal(fenster.sortierung, "staerke");
+  assert.equal(fenster.sortierung, "menge");
   assert.equal(inventarTaste(fenster, "KeyS", spiel, "S").fenster.sortierung, "gepaeck", "rundum");
   assert.equal(inventarTaste({ gewaehlt: null }, "KeyS", spiel, "S").fenster.sortierung, undefined, "nur im Reiter Getränke");
   const html = fensterHtml({ spiel, daten, texte, belegung }, fensterOeffnen([], "inventar", fenster));
-  assert.match(html, /Sortiert: nach Stärke/, "der Knopf nennt die Sortierung");
+  assert.match(html, /Sortiert: nach Menge/, "der Knopf nennt die Sortierung");
 });
 
 test("Kulturen: nur zum Lesen, Buchstaben und Pfeile wählen, Esc nimmt die Wahl zurück, die Einzelheiten nennen die Werte", () => {
@@ -116,6 +115,22 @@ test("Schema der Ausrüstung: im Reiter Alles, Hände, Rüstung und Schmuck, lee
   assert.deepEqual(inventarKlick({ gewaehlt: null }, { gegenstandId: dolch.id }, spiel).fenster, { gewaehlt: dolch.id });
   assert.deepEqual(inventarKlick({ gewaehlt: dolch.id }, { gegenstandId: dolch.id }, spiel).befehl, { art: "ablegen", gegenstandId: dolch.id }, "noch ein Klick wirkt wie Enter");
   assert.equal(ninkasi.ausgeruestet.includes(dolch.id), true);
+});
+
+test("Inventar in fester Größe: Schema rechts, Angelegtes mit Zeichen, die Last in der Titelzeile, gefärbt nach Stufe", () => {
+  const { spiel, ninkasi } = aufstellen();
+  const umgebung = { spiel, daten, texte, belegung };
+  const zeigen = (zustand) => fensterHtml(umgebung, fensterOeffnen([], "inventar", zustand));
+  const html = zeigen({ gewaehlt: null });
+  assert.match(html, /fenster-rahmen fest/);
+  assert.match(html, /<div class="fenster-details"><div class="ausruestungsschema">/, "das Schema steht rechts");
+  assert.match(html, /<li[^>]*>.*?Dolch <span class="angelegt" title="angelegt">•<\/span><\/li>/, "Angelegtes mit Zeichen statt Wort");
+  assert.match(html, /<h1>.*<span class="titel-rechts"><span class="last leise" title="Last">[\d,]+ \/ 20,0 kg<\/span><button class="schliessen"/s);
+  for (const reiter of ["getraenke", "kulturen"]) {
+    assert.match(zeigen({ gewaehlt: null, reiter }), /fenster-rahmen fest.*<div class="fenster-details"><\/div>/s, `${reiter}: rechts leer, gleich groß`);
+  }
+  ninkasi.tragkraft = 1;
+  assert.match(zeigen({ gewaehlt: null }), /class="last schlimm"/, "ab der letzten Stufe rot");
 });
 
 test("Seitenleiste: die angelegten Stücke als Zeile von Bildern, ohne Tiles als Zeichen; ohne Ausrüstung keine Zeile", () => {

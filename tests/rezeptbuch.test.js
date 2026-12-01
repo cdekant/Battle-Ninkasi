@@ -14,7 +14,6 @@ import sude from "../daten/sude.js";
 import effekte from "../daten/effekte.js";
 import zustaende from "../daten/zustaende.js";
 import { aufgedeckteZielgebiete } from "../src/systeme/rezepte.js";
-import { trockenbierIm } from "../src/systeme/trockenbier.js";
 import { gelaendeSetzen } from "../src/systeme/gelaende.js";
 import { rezeptbuchOeffnen, rezeptbuchTaste } from "../src/eingabe/rezeptbuch.js";
 import { braufensterOeffnen } from "../src/eingabe/brauen.js";
@@ -41,16 +40,15 @@ const ZIELGEBIETE = {
   helles: { text: "z.helles", familie: "test", spannen: { farbe: [0, 20], malz: [50, 100] } },
   eigenes: { text: "z.eigenes", familie: "test", spannen: { farbe: [0, 20], malz: [50, 100] }, bonus: 150, bedingungen: { rezept: ["eigenes_rezept"] } },
 };
-const WARM = { maische: "warm", gewuerz: "frueh" };
+const WARM = { gewuerz: "frueh" };
 const REZEPTE = { eigenes_rezept: { text: "r.eigenes", zielgebiet: "eigenes", portionen: 1, zutaten: [{ typ: "malz", menge: 2 }], verfahren: WARM, kultur: "hefe", kniff: { bonus: 20 }, ep: 50 } };
-const TROCKENBIER = { gegenstand: "trockenbier", haltbarkeit: 500, muffig: "adjektiv.muffig", anruehren: { imKampfAb: 2, imKampf: { 2: 200, 3: 100 }, hitzeProzent: 75 } };
 
 function spielBauen() {
   const kessel = { kessel: { text: "g.kessel", kennung: "u", passierbar: false, durchsichtig: true, kessel: { portionen: 4, unschaerfe: 0 } } };
   const spiel = miniSpiel(RAUM, {
     gelaende: kessel, effekte: { ...effekte, lerne_eigenes: { schritte: [{ baustein: "rezept_lernen", rezept: "eigenes_rezept" }] } }, zustaende, gegenstaende: GEGENSTAENDE, zielgebiete: ZIELGEBIETE,
     kulturen: { hefe: { text: "k.hefe", vergaerung: 75, vertraegt: 90 }, andere: { text: "k.andere", vergaerung: 75, vertraegt: 90 } },
-    regeln: { brauen: { verderben: 0, schwach: { chance: 0, plus: 20 }, trockenbier: TROCKENBIER } },
+    regeln: { brauen: { verderben: 0, schwach: { chance: 0, plus: 20 } } },
   });
   spiel.daten.rezepte = REZEPTE;
   const ninkasi = lernendeSpielerin(spiel, 2, 1);
@@ -82,19 +80,6 @@ test("Eigenes Zielgebiet: frei der Stil darum herum ohne Hinweis, nach dem Rezep
   assert.deepEqual([hinweis.zielgebiet.name, hinweis.fehlt], ["eigenes", { art: "rezept", verlangt: ["eigenes_rezept"] }]);
 });
 
-test("Trockenbier: nach dem Rezept abgefüllt trifft es sein Gebiet nur mit der Kultur des Rezepts", () => {
-  const { spiel, ninkasi } = spielBauen();
-  befehlGeben(spiel, { art: "lesen", gegenstandId: tragen(spiel, ninkasi, "tafel").id });
-  const malz = tragen(spiel, ninkasi, "malz", 4);
-  tragen(spiel, ninkasi, "flasche", 2);
-  assert.equal(befehlGeben(spiel, { art: "brauen", zutaten: [{ gegenstandId: malz.id, menge: 4 }], portionen: 2, kultur: null, verfahren: WARM, abfuellen: "trocken" }).ok, true);
-  const [stueck] = trockenbierIm(spiel, ninkasi);
-  assert.equal(stueck.trockenbier.rezept, "eigenes_rezept");
-  assert.equal(befehlGeben(spiel, { art: "anruehren", gegenstandId: stueck.id, kultur: "andere" }).ok, true);
-  assert.equal(getraenkIm(spiel, ninkasi).sud.zielgebiet, "helles");
-  assert.equal(befehlGeben(spiel, { art: "anruehren", gegenstandId: trockenbierIm(spiel, ninkasi)[0].id, kultur: "hefe" }).ok, true);
-  assert.equal(getraenkIm(spiel, ninkasi).sud.zielgebiet, "eigenes");
-});
 
 test("Kräuter: ein Sud am Kessel macht ein unbekanntes Kraut bekannt", () => {
   const { spiel, ninkasi, meldungen } = spielBauen();
@@ -140,7 +125,7 @@ test("Anzeige: Rezeptbuch und Braufenster nach Rezept mit Marke, Hinweis auf das
   const brot = tragenAus("bierbrot", 2), datteln = tragenAus("datteln");
   tragenAus("leere_flasche");
   const { zustand } = braufensterOeffnen(spiel);
-  const offen = fensterHtml({ spiel, daten, texte, version: "test" }, fensterOeffnen([], "brauen", { ...zustand, mengen: { [brot.id]: 2, [datteln.id]: 1 }, portionen: 1, kultur: "wilde_hefe", maische: "warm", gewuerz: "frueh" }));
+  const offen = fensterHtml({ spiel, daten, texte, version: "test" }, fensterOeffnen([], "brauen", { ...zustand, mengen: { [brot.id]: 2, [datteln.id]: 1 }, portionen: 1, kultur: "wilde_hefe", gewuerz: "frueh" }));
   assert.match(offen, /nach Rezept/i);
   assert.match(offen, /netz-marke/);
   const text = bedingungHinweisText(spiel, texte, { zielgebiet: { name: "dattelbier", text: daten.zielgebiete.dattelbier.text }, fehlt: { art: "rezept", verlangt: ["dunkles_bier"] } });

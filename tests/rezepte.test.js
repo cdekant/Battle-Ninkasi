@@ -31,7 +31,7 @@ const ZIELGEBIETE = {
   weit: { text: "z.weit", familie: "test", spannen: { malz: [0, 100] } },
   helles: { text: "z.helles", familie: "test", spannen: { farbe: [0, 20], malz: [50, 100] }, bonus: 150 },
 };
-const WARM = { maische: "warm", gewuerz: "frueh" };
+const WARM = { gewuerz: "frueh" };
 const REZEPTE = {
   helles_rezept: { text: "r.helles", zielgebiet: "helles", portionen: 2, zutaten: [{ typ: "malz", menge: 4 }], verfahren: WARM, kultur: "hefe", kniff: { bonus: 50 }, ep: 70 },
   // trifft mit Malz und Kraut das engere helle Bier, nicht sein eigenes Zielgebiet: kein Kniff
@@ -95,7 +95,7 @@ test("Nach Rezept: dasselbe Verhältnis zu den Portionen, gleiche Kultur und gle
   assert.equal(nachRezept(rezept, { ...eingabe(0, 3), zutaten: [{ typ: "malz", menge: 4 }, { typ: "malz", menge: 2 }] }), true, "zwei Stapel derselben Art zählen zusammen");
   assert.equal(nachRezept(rezept, eingabe(3, 1)), false);
   assert.equal(nachRezept(rezept, eingabe(2, 1, { kultur: null })), false);
-  assert.equal(nachRezept(rezept, eingabe(2, 1, { verfahren: { maische: "kuehl", gewuerz: "frueh" } })), false);
+  assert.equal(nachRezept(rezept, eingabe(2, 1, { verfahren: { gewuerz: "spaet" } })), false);
   assert.equal(nachRezept(rezept, { ...eingabe(2, 1), zutaten: [{ typ: "malz", menge: 2 }, { typ: "kraut", menge: 1 }] }), false);
 });
 
@@ -192,11 +192,11 @@ test("Braufenster: Pfeil rechts zeigt die Rezepte, ein Buchstabe verteilt die Zu
   lernen(spiel, ninkasi, "lerne_helles");
   let { zustand } = braufensterOeffnen(spiel);
   assert.equal(zustand.portionen, 3);
-  zustand = brauTaste({ ...zustand, kultur: null, maische: "kuehl" }, { code: "ArrowRight" }, spiel).zustand;
+  zustand = brauTaste({ ...zustand, kultur: null }, { code: "ArrowRight" }, spiel).zustand;
   assert.equal(zustand.liste, "rezepte");
   assert.deepEqual(rezepteImBuch(spiel).map(([schluessel]) => schluessel), ["helles_rezept"]);
   zustand = brauTaste(zustand, { code: "KeyA", zeichen: "a" }, spiel).zustand;
-  assert.deepEqual([zustand.liste, zustand.portionen, zustand.mengen[malz.id], zustand.kultur, zustand.maische], ["zutaten", 3, 5, "hefe", "warm"], "3 Portionen brauchen 6, da sind nur 5");
+  assert.deepEqual([zustand.liste, zustand.portionen, zustand.mengen[malz.id], zustand.kultur], ["zutaten", 3, 5, "hefe"], "3 Portionen brauchen 6, da sind nur 5");
   assert.equal(sudVorbereiten(spiel, ninkasi, { art: "brauen", ...zustandBefehl(zustand, malz) }).rezept, null, "mit 5 von 6 nicht nach Rezept");
   zustand = brauTaste({ ...zustand, portionen: 2, liste: "rezepte" }, { code: "KeyA", zeichen: "a" }, spiel).zustand;
   assert.deepEqual([zustand.portionen, zustand.mengen[malz.id]], [2, 4]);

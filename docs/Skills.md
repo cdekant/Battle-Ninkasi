@@ -1,6 +1,6 @@
 # Battle Ninkasi - Skills
 
-Stand: 2026-11-26, Entwurf; alle Kategorien entworfen ([Systemausbau.md](Systemausbau.md), Punkt 20)
+Stand: 2026-12-01, Entwurf; alle Kategorien entworfen ([Systemausbau.md](Systemausbau.md), Punkt 20)
 
 Mitprüfen bei Änderungen: [Charakter.md](Charakter.md), [Wesen.md](Wesen.md), [Welt.md](Welt.md), [Gegenstaende.md](Gegenstaende.md), [Wirkungen.md](Wirkungen.md), [Texte.md](Texte.md), [Brauen.md](Brauen.md)
 
@@ -477,18 +477,8 @@ Muster der Tiers: Grund Gelingen, Experte Ausbeute, Meister Güte; einzelne Sets
 + Grund: der Sud gelingt öfter
 + Experte: mehr Ausbeute
 + Meister: höhere Güte
-+ Voraussetzung für alle anderen Sets der Kategorie; Querlernen zum Schnellsud
++ Voraussetzung für alle anderen Sets der Kategorie
 
-### Schnellsud
-
-+ Eigenschaften: Braukunde, sekundär Gewandtheit
-+ Lernt aus: freien EP und quer von Brauen allgemein
-+ Gebraut wird sonst nur außerhalb eines Kampfes (siehe [Brauen.md](Brauen.md), Grundsätze); der Schnellsud verschiebt diese Grenze Tier für Tier
-+ Grund: Brauen auch, wenn Feinde in der Nähe sind, solange noch kein Kampf läuft
-+ Experte: Feldsud, im Kampf Trockenbier anrühren, langsamer als eine gewöhnliche Aktion (siehe [Brauen.md](Brauen.md), Trockenbier und Sud im Kampf)
-+ Meister: der Feldsud ist etwa so schnell wie ein Kampfzauber
-+ Göttlich: der Feldsud gibt die volle Menge und die volle Güte des Suds
-+ Kveik zählt den Schnellsud einen Tier höher, auch über den eigenen hinaus
 
 ### Hygiene
 
@@ -733,7 +723,7 @@ Muster: Grund Wirkung, Experte geringere Kosten, Meister Fläche und Reichweite,
 + Eigenschaften: Klugheit, sekundär Trinkfestigkeit
 + Lernt aus: Wirkung mit dem Tag `ritual`
 + Die zweite Art zu zaubern neben dem Kampfzauber, quer zu den Schulen: Rituale sind lange Aktionen, die nur außerhalb des Kampfes beginnen und dafür mächtig oder lange wirken (siehe [Grundlagen.md](Grundlagen.md), Zeit und Tempo)
-+ Tiers: kürzere Dauer, seltener unterbrochen, länger wirksam; das Gegenstück zum Schnellsud (siehe Brauen)
++ Tiers: kürzere Dauer, seltener unterbrochen, länger wirksam;
 
 ### Magieabwehr
 

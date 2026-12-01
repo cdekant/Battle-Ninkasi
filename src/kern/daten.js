@@ -1300,14 +1300,10 @@ function pruefeBrauregeln(daten, regeln, achsen, aromaachsen, fehler) {
     const gueltig = istObjekt(beschreibung) && istGanzzahl(beschreibung.hoechstens) && beschreibung.hoechstens > 0 && istGanzzahl(beschreibung.stufe) && beschreibung.stufe > 0 && istZahlAbNull(beschreibung.unschaerfe);
     if (!gueltig) fehler.push(`regeln.brauen.achsen.${achse} muss { hoechstens > 0, stufe > 0, unschaerfe >= 0 } sein`);
   }
-  for (const [name, maische] of Object.entries(istObjekt(regeln.maische) ? regeln.maische : {})) {
-    if (!istObjekt(maische) || !istGanzzahl(maische.vergaerung)) fehler.push(`regeln.brauen.maische.${name} muss { vergaerung, aromen? } sein`);
-    else pruefeAromen(maische.aromen, aromaachsen, `regeln.brauen.maische.${name}`, fehler, false);
-  }
   for (const [name, gewuerz] of Object.entries(istObjekt(regeln.gewuerz) ? regeln.gewuerz : {})) {
     if (!istObjekt(gewuerz) || !istZahlAbNull(gewuerz.bitter) || !istZahlAbNull(gewuerz.aroma)) fehler.push(`regeln.brauen.gewuerz.${name} muss { bitter, aroma } in Prozent sein`);
   }
-  if (!regeln.maische?.[regeln.verfahren?.maische] || !regeln.gewuerz?.[regeln.verfahren?.gewuerz]) fehler.push("regeln.brauen.verfahren muss eine Maische und eine Gewürzgabe aus regeln.brauen nennen");
+  if (!regeln.gewuerz?.[regeln.verfahren?.gewuerz]) fehler.push("regeln.brauen.verfahren muss eine Gewürzgabe aus regeln.brauen nennen");
   if (!istProzent(regeln.rezeptUnschaerfe)) fehler.push("regeln.brauen.rezeptUnschaerfe muss eine ganze Zahl von 0 bis 100 sein");
   if (!istGanzzahl(regeln.stueckeJePortion) || regeln.stueckeJePortion < 1) fehler.push("regeln.brauen.stueckeJePortion muss eine ganze Zahl >= 1 sein");
   for (const feld of ["alkoholJeStammwuerze", "suesseJeRestzucker", "budgetProzent", "pegelProzent", "gewichtJePortion"]) {
@@ -1419,7 +1415,7 @@ function pruefeRezept(daten, regeln, sprache, name, rezept, fehler) {
   if (!daten.kulturen?.[rezept.kultur] && rezept.kultur !== "spontan") fehler.push(`${ort}: Kultur "${rezept.kultur}" gibt es nicht`);
   if (rezept.schule !== undefined && !daten.brauschulen?.[rezept.schule]) fehler.push(`${ort}: Brauschule "${rezept.schule}" gibt es nicht`);
   if (!istGanzzahl(rezept.portionen) || rezept.portionen < 1) fehler.push(`${ort}: portionen muss eine ganze Zahl >= 1 sein`);
-  if (!regeln.maische?.[rezept.verfahren?.maische] || !regeln.gewuerz?.[rezept.verfahren?.gewuerz]) fehler.push(`${ort}: verfahren muss eine Maische und eine Gewürzgabe aus regeln.brauen nennen`);
+  if (!regeln.gewuerz?.[rezept.verfahren?.gewuerz]) fehler.push(`${ort}: verfahren muss eine Gewürzgabe aus regeln.brauen nennen`);
   const kniff = rezept.kniff;
   if (kniff !== undefined) {
     const felder = istObjekt(kniff) ? Object.keys(kniff) : [];
@@ -1428,7 +1424,7 @@ function pruefeRezept(daten, regeln, sprache, name, rezept, fehler) {
   }
 }
 
-// Rezept des Absuds (systeme/rezepte.js): { richtung, pol, kniff?: { absicht?, misslingen?, staerke?, effekt? } } und
+// Rezept des Absuds (systeme/rezepte.js): { richtung, pol, kniff?: { absicht?, misslingen?, grad?, effekt? } } und
 // die gemeinsamen Felder; seine Zutaten müssen zu seiner Richtung führen (systeme/absud.js absudRechnen)
 function pruefeAbsudRezept(daten, rezept, ort, fehler) {
   for (const feld of ["zielgebiet", "verfahren", "kultur", "schule"]) if (rezept[feld] !== undefined) fehler.push(`${ort}: ein Rezept des Absuds nennt kein ${feld}`);
@@ -1437,9 +1433,9 @@ function pruefeAbsudRezept(daten, rezept, ort, fehler) {
   const kniff = rezept.kniff;
   if (kniff !== undefined) {
     const felder = istObjekt(kniff) ? Object.keys(kniff) : [];
-    const gueltig = istObjekt(kniff) && felder.every((feld) => ["absicht", "misslingen", "staerke", "effekt"].includes(feld))
-      && ["absicht", "misslingen"].every((feld) => kniff[feld] === undefined || istGanzzahl(kniff[feld])) && (kniff.staerke === undefined || istZahlAbNull(kniff.staerke));
-    if (!gueltig) fehler.push(`${ort}: kniff muss { absicht?, misslingen?, staerke? >= 0, effekt? } mit ganzen Zahlen sein`);
+    const gueltig = istObjekt(kniff) && felder.every((feld) => ["absicht", "misslingen", "grad", "effekt"].includes(feld))
+      && ["absicht", "misslingen"].every((feld) => kniff[feld] === undefined || istGanzzahl(kniff[feld])) && (kniff.grad === undefined || istZahlAbNull(kniff.grad));
+    if (!gueltig) fehler.push(`${ort}: kniff muss { absicht?, misslingen?, grad? >= 0, effekt? } mit ganzen Zahlen sein`);
     else if (kniff.effekt !== undefined) pruefeEffektVerweis(daten, kniff.effekt, `${ort}.kniff`, fehler);
   }
   // die führende Richtung der Zutaten, bei Gleichstand die erste der Daten
@@ -1511,7 +1507,6 @@ function pruefeBrauen(daten, sprache, fehler) {
     if (name.includes(FORMTRENNER)) fehler.push(`${ort}: "${FORMTRENNER}" trennt im Schlüssel einer Form die Merkmale`);
     if (!istProzent(kultur.vergaerung) || !istZahlAbNull(kultur.vertraegt)) fehler.push(`${ort}: vergaerung (0 bis 100) und vertraegt (>= 0) müssen ganze Zahlen sein`);
     if (kultur.verderben !== undefined && !istGanzzahl(kultur.verderben)) fehler.push(`${ort}: verderben muss eine ganze Zahl sein`);
-    if (kultur.schnellsud !== undefined && !istZahlAbNull(kultur.schnellsud)) fehler.push(`${ort}: schnellsud muss eine ganze Zahl >= 0 sein`);
     if (name === "spontan") fehler.push(`${ort}: der Name "spontan" steht für die wilde Flora der Ebene`);
     if (kultur.verderber !== undefined && (!daten.wesen?.[kultur.verderber] || daten.wesen[kultur.verderber].abstrakt)) fehler.push(`${ort}: Verderber "${kultur.verderber}" gibt es nicht`);
     if (kultur.gaerungsart !== undefined && !(regeln.gaerungsarten ?? []).includes(kultur.gaerungsart)) fehler.push(`${ort}: gaerungsart muss eine aus regeln.brauen.gaerungsarten sein`);
@@ -1548,7 +1543,6 @@ function pruefeBrauen(daten, sprache, fehler) {
   }
   for (const [name, rezept] of Object.entries(daten.rezepte ?? {})) pruefeRezept(daten, regeln, sprache, name, rezept, fehler);
   for (const [name, gelaende] of Object.entries(daten.gelaende)) {
-    if (gelaende.hitze !== undefined && gelaende.hitze !== true) fehler.push(`gelaende.${name}: hitze muss true sein`);
     pruefeKessel(gelaende.kessel, `gelaende.${name}`, fehler);
   }
   for (const [name, gegenstand] of Object.entries(daten.gegenstaende)) pruefeKessel(gegenstand.kessel, `gegenstaende.${name}`, fehler);
@@ -1572,7 +1566,6 @@ function pruefeBrauen(daten, sprache, fehler) {
     if (schule.modifikatoren !== undefined) pruefeModifikatoren(daten, schule.modifikatoren, `${ort}.modifikatoren`, fehler);
   }
   if (regeln.rest !== undefined && regeln.rest !== null && !daten.gegenstaende[regeln.rest]) fehler.push(`regeln.brauen.rest: Gegenstand "${regeln.rest}" gibt es nicht`);
-  pruefeTrockenbier(daten, regeln.trockenbier, sprache, fehler);
   for (const [name, wesen] of Object.entries(daten.wesen)) {
     if (wesen.kultur !== undefined && !daten.kulturen?.[wesen.kultur]) fehler.push(`wesen.${name}: Kultur "${wesen.kultur}" gibt es nicht`);
     if (wesen.brauschulen !== undefined && (!istTextliste(wesen.brauschulen) || wesen.brauschulen.some((schule) => !daten.brauschulen?.[schule]))) fehler.push(`wesen.${name}: brauschulen muss eine Liste von Brauschulen sein`);
@@ -1582,43 +1575,25 @@ function pruefeBrauen(daten, sprache, fehler) {
   }
 }
 
-// Trockenbier (src/systeme/trockenbier.js, siehe docs/Sude.md, Trockenbier): Gegenstand, Haltbarkeit, Adjektiv und
-// die Zeiten des Anrührens
-function pruefeTrockenbier(daten, regeln, sprache, fehler) {
-  const ort = "regeln.brauen.trockenbier";
-  if (!istObjekt(regeln)) return fehler.push(`${ort} fehlt`);
-  const gegenstand = daten.gegenstaende[regeln.gegenstand];
-  if (!gegenstand?.stapelbar || gegenstand.trinkbar || gegenstand.verdirbt) fehler.push(`${ort}.gegenstand: "${regeln.gegenstand}" muss ein stapelbarer Gegenstand sein, nicht trinkbar und ohne verdirbt`);
-  if (!istGanzzahl(regeln.haltbarkeit) || regeln.haltbarkeit < 1) fehler.push(`${ort}.haltbarkeit muss eine ganze Zahl >= 1 sein`);
-  pruefeText(sprache.texte, regeln.muffig, `${ort}.muffig`, fehler);
-  const anruehren = regeln.anruehren;
-  if (!istObjekt(anruehren) || !istZahlAbNull(anruehren.imKampfAb) || !istProzent(anruehren.hitzeProzent) || !istObjekt(anruehren.imKampf)) {
-    return fehler.push(`${ort}.anruehren muss { imKampfAb >= 0, imKampf: { <schnellsud>: prozent }, hitzeProzent (0 bis 100) } sein`);
-  }
-  for (const [stufe, prozent] of Object.entries(anruehren.imKampf)) {
-    if (!istGanzzahl(Number(stufe)) || Number(stufe) < anruehren.imKampfAb || !istGanzzahl(prozent) || prozent < 1) fehler.push(`${ort}.anruehren.imKampf.${stufe}: Schnellsud ab imKampfAb, Prozent >= 1`);
-  }
-  if (!anruehren.imKampf[anruehren.imKampfAb]) fehler.push(`${ort}.anruehren.imKampf braucht einen Eintrag für imKampfAb`);
-}
-
-// Absud (src/systeme/absud.js, siehe docs/Sude.md, Absud): Regeln, Richtungen mit Polen und Stufen, Getränke je Pol
+// Absud (src/systeme/absud.js, siehe docs/Sude.md, Absud): Regeln, Richtungen mit Polen und Abstufungen, Getränke je Pol
 // und die Beiträge der Zutaten
 const POLE = ["elixier", "gift"];
 function pruefeAbsud(daten, sprache, fehler) {
   const regeln = daten.regeln?.brauen?.absud;
   if (!istObjekt(regeln)) return fehler.push("regeln.brauen.absud fehlt");
   for (const feld of ["maechtigkeitProzent", "dauer"]) if (!istZahlAbNull(regeln[feld])) fehler.push(`regeln.brauen.absud.${feld} muss eine ganze Zahl >= 0 sein`);
-  for (const feld of ["staerkeJe", "hoechstStaerke"]) if (!istGanzzahl(regeln[feld]) || regeln[feld] < 1) fehler.push(`regeln.brauen.absud.${feld} muss eine ganze Zahl >= 1 sein`);
+  for (const feld of ["gradJe", "hoechstGrad"]) if (!istGanzzahl(regeln[feld]) || regeln[feld] < 1) fehler.push(`regeln.brauen.absud.${feld} muss eine ganze Zahl >= 1 sein`);
   const absicht = regeln.absicht;
   if (!istObjekt(absicht) || !istProzent(absicht.grund) || !istProzent(absicht.mindestens) || !istProzent(absicht.hoechstens) || absicht.mindestens > absicht.hoechstens) {
     fehler.push("regeln.brauen.absud.absicht muss { grund, mindestens <= hoechstens } in Prozent sein");
   }
+  if (!istZahlAbNull(regeln.misslingenJeGrad)) fehler.push("regeln.brauen.absud.misslingenJeGrad muss eine ganze Zahl >= 0 sein");
   if (!istProzent(regeln.misslingen)) fehler.push("regeln.brauen.absud.misslingen muss eine ganze Zahl von 0 bis 100 sein");
   if (!daten.gegenstaende[regeln.misslungen]?.trinkbar) fehler.push(`regeln.brauen.absud.misslungen: "${regeln.misslungen}" muss ein trinkbarer Gegenstand sein`);
   if (!istObjekt(regeln.vermutung) || !istZahlAbNull(regeln.vermutung.grund)) fehler.push("regeln.brauen.absud.vermutung muss { grund >= 0 } sein");
-  for (const [staerke, adjektiv] of Object.entries(istObjekt(regeln.adjektive) ? regeln.adjektive : {})) {
-    if (!istGanzzahl(Number(staerke)) || Number(staerke) < 1) fehler.push(`regeln.brauen.absud.adjektive: Stärke "${staerke}" muss eine ganze Zahl >= 1 sein`);
-    pruefeText(sprache.texte, adjektiv, `regeln.brauen.absud.adjektive.${staerke}`, fehler);
+  for (const [grad, adjektiv] of Object.entries(istObjekt(regeln.adjektive) ? regeln.adjektive : {})) {
+    if (!istGanzzahl(Number(grad)) || Number(grad) < 1) fehler.push(`regeln.brauen.absud.adjektive: Grad "${grad}" muss eine ganze Zahl >= 1 sein`);
+    pruefeText(sprache.texte, adjektiv, `regeln.brauen.absud.adjektive.${grad}`, fehler);
   }
   const richtungen = daten.absudrichtungen ?? {};
   for (const [name, richtung] of Object.entries(richtungen)) {
@@ -1626,17 +1601,16 @@ function pruefeAbsud(daten, sprache, fehler) {
     if (!istObjekt(richtung)) { fehler.push(`${ort}: muss ein Objekt sein`); continue; }
     pruefeText(sprache.texte, richtung.text, ort, fehler);
     for (const pol of POLE) {
-      const stufen = richtung[pol]?.stufen;
-      if (!Array.isArray(stufen) || !stufen.length) { fehler.push(`${ort}.${pol}: stufen muss mindestens eine Stufe nennen`); continue; }
+      const abstufungen = richtung[pol]?.abstufungen;
+      if (!Array.isArray(abstufungen) || !abstufungen.length) { fehler.push(`${ort}.${pol}: abstufungen muss mindestens eine Abstufung nennen`); continue; }
       let vorher = 0;
-      for (const [stelle, stufe] of stufen.entries()) {
-        const stufenort = `${ort}.${pol}.stufen[${stelle}]`;
-        if (!istObjekt(stufe) || !istGanzzahl(stufe.ab) || stufe.ab <= vorher) fehler.push(`${stufenort}: ab muss eine ganze Zahl über der vorigen Stufe sein`);
-        else vorher = stufe.ab;
-        if (stelle === 0 && stufe?.ab !== 1) fehler.push(`${stufenort}: die erste Stufe gilt ab Stärke 1`);
-        if (!daten.zustaende?.[stufe?.zustand]) fehler.push(`${stufenort}: Zustand "${stufe?.zustand}" gibt es nicht`);
-        if (stufe?.misslingen !== undefined && !istZahlAbNull(stufe.misslingen)) fehler.push(`${stufenort}: misslingen muss eine ganze Zahl >= 0 sein`);
-      }
+      for (const [stelle, abstufung] of abstufungen.entries()) {
+        const abstufungort = `${ort}.${pol}.abstufungen[${stelle}]`;
+        if (!istObjekt(abstufung) || !istGanzzahl(abstufung.ab) || abstufung.ab <= vorher) fehler.push(`${abstufungort}: ab muss eine ganze Zahl über der vorigen Abstufung sein`);
+        else vorher = abstufung.ab;
+        if (stelle === 0 && abstufung?.ab !== 1) fehler.push(`${abstufungort}: die erste Abstufung gilt ab Grad 1`);
+        if (!daten.zustaende?.[abstufung?.zustand]) fehler.push(`${abstufungort}: Zustand "${abstufung?.zustand}" gibt es nicht`);
+              }
       const getraenke = Object.entries(daten.gegenstaende).filter(([, gegenstand]) => !gegenstand.abstrakt && gegenstand.absud?.richtung === name && gegenstand.absud?.pol === pol);
       if (getraenke.length !== 1) fehler.push(`${ort}.${pol}: genau ein Gegenstand muss absud: { richtung: "${name}", pol: "${pol}" } tragen, es sind ${getraenke.length}`);
     }
@@ -1645,8 +1619,8 @@ function pruefeAbsud(daten, sprache, fehler) {
     const ort = `gegenstaende.${name}`;
     const absud = gegenstand.absud;
     if (absud !== undefined) {
-      if (!istObjekt(absud) || !richtungen[absud.richtung] || !POLE.includes(absud.pol)) fehler.push(`${ort}: absud muss { richtung, pol: ${POLE.join(" | ")}, staerke } mit einer Richtung der Daten sein`);
-      else if (!istGanzzahl(absud.staerke) || absud.staerke < 1) fehler.push(`${ort}.absud: staerke muss eine ganze Zahl >= 1 sein`);
+      if (!istObjekt(absud) || !richtungen[absud.richtung] || !POLE.includes(absud.pol)) fehler.push(`${ort}: absud muss { richtung, pol: ${POLE.join(" | ")}, grad } mit einer Richtung der Daten sein`);
+      else if (!istGanzzahl(absud.grad) || absud.grad < 1) fehler.push(`${ort}.absud: grad muss eine ganze Zahl >= 1 sein`);
       if (!gegenstand.trinkbar) fehler.push(`${ort}: ein Absud muss trinkbar sein`);
     }
     const zutat = gegenstand.zutat;

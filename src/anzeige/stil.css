@@ -178,6 +178,12 @@ html, body {
 }
 .fenster-rahmen.schmal { width: min(100%, 600px); }
 .fenster-rahmen.breit { width: min(100%, 1100px); }
+/* feste Größe (Inventar): Reiter und Auswahl ändern das Fenster nicht */
+.fenster-rahmen.fest { width: min(100%, 1100px); height: min(100%, 42rem); }
+.fenster-rahmen .titel-rechts { display: flex; align-items: center; gap: 14px; }
+.fenster-rahmen h1 .last { font-size: 0.75em; font-weight: normal; letter-spacing: 0; }
+.fenster-rahmen .warnung { color: var(--bier); }
+.fenster-rahmen .angelegt { color: var(--bier); }
 .fenster-rahmen .verlauf { font-size: 0.95em; }
 .fenster-rahmen .verlauf-filter span { margin-right: 10px; }
 .fenster-rahmen .verlauf-filter span.gewaehlt { color: var(--bier); }
@@ -185,7 +191,8 @@ html, body {
 .fenster-rahmen .eingabezeile { margin-top: 6px; font-family: monospace; color: var(--hinweis); }
 .fenster-rahmen .schreibmarke { animation: blinken 1s steps(1) infinite; }
 @keyframes blinken { 50% { opacity: 0; } }
-.fenster-rahmen .reiterleiste .reiter { margin-right: 16px; padding: 2px 6px; color: var(--leise); }
+.fenster-rahmen .reiterleiste { margin-bottom: 4px; }
+.fenster-rahmen .reiterleiste .reiter { display: inline-block; margin-right: 16px; padding: 2px 6px; color: var(--leise); }
 .fenster-rahmen .reiterleiste .reiter.gewaehlt { color: var(--bier); border-bottom: 2px solid var(--bier); }
 
 /* Bilder von Gegenständen (anzeige/symbole.js): Tile pixelgenau oder das Zeichen der Karte in derselben Größe */

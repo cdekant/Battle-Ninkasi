@@ -144,13 +144,13 @@ test("Spontane Gärung: mit der Flora der Ebene, unschärfer; ohne Flora abgeleh
   spiel.zustand.ebene.flora = { vergaerung: 50, vertraegt: 30, verderben: 10, aromen: { saeure: 30 } };
   spiel.daten.gelaende.kessel.kessel.unschaerfe = 100;
   const vorschau = sudVorbereiten(spiel, ninkasi, befehl);
-  // Vergärung 50 - 10 (warm), 160 x 40 % = 64 vergärbar, die Flora verträgt 3 %, also 60 vergoren
-  assert.deepEqual([vorschau.mitte.alkohol, vorschau.gaerung.restzucker, vorschau.mitte.saeure], [30, 4, 30]);
+  // Vergärung 50 %, 160 x 50 % = 80 vergärbar, die Flora verträgt 30 (Zehntel), also 60 vergoren, 20 bleiben
+  assert.deepEqual([vorschau.mitte.alkohol, vorschau.gaerung.restzucker, vorschau.mitte.saeure], [30, 20, 30]);
   assert.deepEqual(vorschau.bereich.malz, [68, 92], "Unschärfe 8 x 150 % = 12");
   let { zustand } = braufensterOeffnen(spiel);
-  zustand = brauTaste(zustand, { code: "Digit3" }, spiel).zustand;
+  zustand = brauTaste(zustand, { code: "Digit2" }, spiel).zustand;
   assert.equal(zustand.kultur, null);
-  zustand = brauTaste(zustand, { code: "Digit3" }, spiel).zustand;
+  zustand = brauTaste(zustand, { code: "Digit2" }, spiel).zustand;
   assert.equal(zustand.kultur, "spontan");
   assert.equal(befehlGeben(spiel, { art: "brauen", ...befehl }).ok, true);
 });

@@ -14,9 +14,8 @@ import { spielerin } from "../src/kern/zustand.js";
 import sude from "../daten/sude.js";
 import effekte from "../daten/effekte.js";
 import zustaende from "../daten/zustaende.js";
-import { zusatzGehalte, zusatzStaerke, wirkungBerechnen } from "../src/systeme/sud.js";
+import { zusatzGehalte, zusatzGehaltsstufe, wirkungBerechnen } from "../src/systeme/sud.js";
 import { sudVorbereiten } from "../src/systeme/brauen.js";
-import { trockenbierIm } from "../src/systeme/trockenbier.js";
 import { gelaendeSetzen } from "../src/systeme/gelaende.js";
 import { braufensterOeffnen } from "../src/eingabe/brauen.js";
 import { fensterOeffnen } from "../src/eingabe/fenster.js";
@@ -48,13 +47,12 @@ const ZUSTAENDE = {
 };
 // die Schule Gruit lässt zwei Zustände nebeneinander wirken (docs/Brauen.md, Brauschulen)
 const SCHULEN = { gruit: { text: "s.gruit", modifikatoren: [{ ziel: "brauen.zusaetze", art: "plus", betrag: 1 }] } };
-const TROCKENBIER = { gegenstand: "trockenbier", haltbarkeit: 500, muffig: "adjektiv.muffig", anruehren: { imKampfAb: 2, imKampf: { 2: 200, 3: 100 }, hitzeProzent: 75 } };
 
 function spielBauen() {
   const gelaende = { kessel: { text: "g.kessel", kennung: "u", passierbar: false, durchsichtig: true, kessel: { portionen: 4, unschaerfe: 0 } } };
   const spiel = miniSpiel(RAUM, {
     gelaende, effekte, zustaende: { ...zustaende, ...ZUSTAENDE }, gegenstaende: GEGENSTAENDE, kulturen: { hefe: { text: "k.hefe", vergaerung: 0, vertraegt: 90 } }, brauschulen: SCHULEN,
-    regeln: { brauen: { verderben: 0, schwach: { chance: 0, plus: 20 }, trockenbier: TROCKENBIER } },
+    regeln: { brauen: { verderben: 0, schwach: { chance: 0, plus: 20 } } },
   });
   const ninkasi = wesen(spiel, 2, 1, "ninkasi", 100, {
     werte: werteAusDaten({ lp: { grundwert: 500, anfangswert: 1 }, mp: { grundwert: 100, anfangswert: 0 }, pegel: { anfangswert: 0 } }),
@@ -87,7 +85,7 @@ test("Rechnung: Gehalt je Zustand zusammengezählt und verdünnt, die Stärke na
   assert.deepEqual(zusatzGehalte(daten, [{ typ: "malz", menge: 2 }, { typ: "gagel", menge: 2 }, { typ: "porst", menge: 1 }], 1), { wut: 25 });
   assert.deepEqual(zusatzGehalte(daten, [{ typ: "gagel", menge: 1 }, { typ: "schafgarbe", menge: 3 }], 2), { wut: 5, ruhe: 15 });
   assert.deepEqual(zusatzGehalte(daten, [{ typ: "porst", menge: 1 }], 6), {}, "ohne Gehalt fällt der Zustand weg");
-  assert.deepEqual([9, 10, 19, 20, 30, 99].map((gehalt) => zusatzStaerke(daten, gehalt)), [0, 1, 1, 2, 3, 3]);
+  assert.deepEqual([9, 10, 19, 20, 30, 99].map((gehalt) => zusatzGehaltsstufe(daten, gehalt)), [0, 1, 1, 2, 3, 3]);
 });
 
 test("Brauen: ein Zustand wird festgeschrieben, verschiedene heben sich auf, die Schule erlaubt zwei", () => {
@@ -95,11 +93,11 @@ test("Brauen: ein Zustand wird festgeschrieben, verschiedene heben sich auf, die
   assert.equal(brauen(spiel, ninkasi).sud.zusaetze, undefined, "ohne Kräuter keine Zusätze");
   assert.deepEqual(brauen(spiel, ninkasi, [{ typ: "gagel", menge: 2 }]).sud.zusaetze, { wut: { gehalt: 20, dauer: 1000 } });
   assert.deepEqual(brauen(spiel, ninkasi, [{ typ: "gagel", menge: 1 }, { typ: "porst", menge: 1 }]).sud.zusaetze, { wut: { gehalt: 15, dauer: 1000 } }, "derselbe Zustand verstärkt sich");
-  assert.equal(brauen(spiel, ninkasi, [{ typ: "gagel", menge: 1 }, { typ: "schafgarbe", menge: 1 }]).sud.zusaetze, undefined, "verschiedene heben sich auf");
+  assert.deepEqual(Object.keys(brauen(spiel, ninkasi, [{ typ: "gagel", menge: 1 }, { typ: "schafgarbe", menge: 1 }]).sud.zusaetze), ["wut"], "verschiedene: nur der stärkste bleibt, bei Gleichstand der in den Daten zuerst");
   assert.deepEqual(brauen(spiel, ninkasi, [{ typ: "gagel", menge: 1 }, { typ: "schafgarbe", menge: 1 }], { schule: "gruit" }).sud.zusaetze, { wut: { gehalt: 10, dauer: 1000 }, ruhe: { gehalt: 10, dauer: 2000 } });
   // die Vorschau rechnet dasselbe
   const vorschau = sudVorbereiten(spiel, ninkasi, befehlMit(spiel, ninkasi, [{ typ: "gagel", menge: 1 }, { typ: "schafgarbe", menge: 1 }], 1));
-  assert.deepEqual([vorschau.gehalte, vorschau.zusaetze], [{ wut: 10, ruhe: 10 }, {}]);
+  assert.deepEqual([vorschau.gehalte, Object.keys(vorschau.zusaetze)], [{ wut: 10, ruhe: 10 }, ["wut"]]);
 });
 
 test("Dauer: Modifikatoren der Brauerin auf brauen.zusatzdauer werden festgeschrieben", () => {
@@ -122,20 +120,8 @@ test("Trinken: der Zustand mit seiner Stärke und Dauer; ein saurer Sud wirkt sc
   assert.ok(wut.beginn >= zeit);
 });
 
-test("Trockenbier: die Gehalte beim Abfüllen, die Anrührerin schreibt die Zusätze fest", () => {
-  const { spiel, ninkasi } = spielBauen();
-  const malz = tragen(spiel, ninkasi, "malz", 4), gagel = tragen(spiel, ninkasi, "gagel", 4);
-  tragen(spiel, ninkasi, "flasche", 1);
-  const zutaten = [{ gegenstandId: malz.id, menge: 4 }, { gegenstandId: gagel.id, menge: 4 }];
-  assert.equal(befehlGeben(spiel, { art: "brauen", zutaten, portionen: 2, kultur: null, abfuellen: "trocken" }).ok, true);
-  const [stueck] = trockenbierIm(spiel, ninkasi);
-  assert.deepEqual(stueck.trockenbier.gehalte, { wut: 20 });
-  modifikatorHinzufuegen(ninkasi, { ziel: "brauen.zusatzdauer", art: "prozent", betrag: 100, quelle: "probe" });
-  assert.equal(befehlGeben(spiel, { art: "anruehren", gegenstandId: stueck.id, kultur: "hefe" }).ok, true);
-  assert.deepEqual(getraenkIm(spiel, ninkasi).sud.zusaetze, { wut: { gehalt: 20, dauer: 2000 } });
-});
 
-test("Anzeige: die Vorschau zeigt den Zusatz, verbirgt ihn bei unbekanntem Kraut, warnt beim Aufheben; das Inventar nennt die Stärke", () => {
+test("Anzeige: die Vorschau zeigt den Zusatz, verbirgt ihn bei unbekanntem Kraut, warnt beim Aufheben; das Inventar nennt den Grad", () => {
   const grammatik = erstelleGrammatik(grammatikDe);
   const texte = erstelleTexte(texteDe, grammatik);
   const daten = datenLaden(rohdaten, { texte: texteDe, nomenPruefen: grammatik.pruefen });
@@ -151,8 +137,8 @@ test("Anzeige: die Vorschau zeigt den Zusatz, verbirgt ihn bei unbekanntem Kraut
   const vorschau = (mengen) => fensterHtml({ spiel, daten, texte, version: "test" }, fensterOeffnen([], "brauen", { ...zustand, mengen, portionen: 1 }));
   assert.match(vorschau({ [malz.id]: 2, [kamille.id]: 1 }), /Zusatz: \?/, "die Kamille ist noch unbekannt");
   spiel.zustand.wissen.kraeuter = ["kamille", "senfsaat"];
-  assert.match(vorschau({ [malz.id]: 2, [kamille.id]: 1 }), /Zusatz: Gelassen \(Stärke 1\)/);
-  assert.match(vorschau({ [malz.id]: 2, [kamille.id]: 1, [senfsaat.id]: 1 }), /Die Kräuter heben ihre Wirkungen auf/);
+  assert.match(vorschau({ [malz.id]: 2, [kamille.id]: 1 }), /Zusatz: Gelassen \(Gehaltsstufe 1\)/);
+  assert.match(vorschau({ [malz.id]: 2, [kamille.id]: 1, [senfsaat.id]: 1 }), /Nur der stärkste Zusatz bleibt/);
   const befehl = { art: "brauen", zutaten: [{ gegenstandId: malz.id, menge: 2 }, { gegenstandId: kamille.id, menge: 1 }], portionen: 1, kultur: "milchsaeure" };
   assert.equal(befehlGeben(spiel, befehl).ok, true);
   const bier = ninkasi.inventar.map((id) => spiel.zustand.entitaeten[id]).find((stueck) => stueck.sud);

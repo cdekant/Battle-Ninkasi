@@ -1,6 +1,6 @@
 # Battle Ninkasi - Brauen
 
-Stand: 2026-11-28
+Stand: 2026-12-01
 
 Mitprüfen bei Änderungen: [Grundlagen.md](Grundlagen.md), [Skills.md](Skills.md), [Spielverlauf.md](Spielverlauf.md), [Ausblick.md](Ausblick.md), [Texte.md](Texte.md), [Gegenstaende.md](Gegenstaende.md), [Sude.md](Sude.md), [Bedienung.md](Bedienung.md)
 
@@ -18,17 +18,17 @@ Das Brausystem ist der Kern des Spiels: Es bestimmt Zutaten, Gegenstände, Beute
 
 + Brauen ist ein Rätsel, keine Pflichtarbeit: das Erkunden eines neuen Suds darf Mühe machen, das Wiederholen eines bekannten nicht
 + Ein Sud kostet so viel Zeit wie eine gewöhnliche Aktion; Ninkasi steht nicht wartend am Kessel, eine Gärung über viele Züge gibt es nicht, und so auch keinen Sud, der durch Weggehen oder einen Treffer verdirbt
-+ Gebraut wird nur außerhalb des Kampfes; im Kampf wird höchstens Trockenbier angerührt, und das erst mit Skills und Kulturen (siehe Trockenbier und Sud im Kampf)
++ Gebraut wird nur außerhalb des Kampfes; im Kampf wird nicht gebraut
 + Gebraut wird nur am Kessel (siehe Kessel)
 + Gemischt wird nur beim Brauen: Lachen auf dem Boden mischen sich nicht, auf einem Feld liegt höchstens eine Flüssigkeit (siehe [Ausblick.md](Ausblick.md), Flüssigkeiten und Gase)
 + Durchschaubar: die Vorschau zeigt, wohin ein Sud geht, nicht wie gerechnet wird
 + Geschichte und Brauwirklichkeit sind Vorbild, nicht Vorschrift: das Spiel ist trashig, und längst nicht jedes alte Rezept und jede alte Praktik ist überliefert; Zutaten und Verfahren dürfen frei erfunden oder versetzt werden, wenn es dem Spiel dient
 
-Umsetzung: teilweise, siehe [Sude.md](Sude.md), Befehl und Trockenbier; offen: Sud im Kampf, Flüssigkeiten, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 23
+Umsetzung: teilweise, siehe [Sude.md](Sude.md), Befehl; offen: Flüssigkeiten, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 23
 
 ## Ablauf
 
-1. Zutaten wählen: am Kessel zuerst, wie viele Flaschen der Sud füllen soll, dann die Rohstoffe aus dem Gepäck, per Klick; was auf wenige Flaschen kommt, gibt einen starken Sud; dazu wenige Hebel: die Menge je Zutat, die Maischtemperatur (kühl gemaischt trocken und stärker, warm gemaischt süß und vollmundig), Gewürz früh (bitter) oder spät (Aroma), die Kultur
+1. Zutaten wählen: am Kessel zuerst, wie viele Flaschen der Sud füllen soll, dann die Rohstoffe aus dem Gepäck, per Klick; was auf wenige Flaschen kommt, gibt einen starken Sud; dazu wenige Hebel: die Menge je Zutat, Gewürz früh (bitter) oder spät (Aroma), die Kultur
 2. Vorschau: das Profil des Suds wandert mit jeder Wahl mit, als ungefährer Bereich statt als genauer Punkt
 3. Brauen: der Wurf setzt den genauen Punkt im Bereich und entscheidet über Gelingen und Verderben
 4. Ergebnis: der Sud wird in leere Gefäße aus dem Gepäck abgefüllt, so viele Portionen, wie Gefäße und Kessel erlauben
@@ -44,9 +44,9 @@ Umsetzung: teilweise, siehe [Sude.md](Sude.md), Befehl, Nebel und Rezepte und Ab
 
 Ein Sud hat ein Profil wie ein Aromaprofil der Verkostung, als Spinnennetz dargestellt: auf jeder Achse ein Wert, das Ziel als Spanne je Achse. Das gilt für Bier und alles, was eine Kultur oder die wilde Flora vergärt; der Absud zeigt sich anders (siehe Absud).
 
-+ Kennzahlen: Stärke (Stammwürze), Alkohol, Bittere, Farbe; berechnet nach vereinfachten Formeln der Brauwirklichkeit aus Schüttung je Volumen, Maischtemperatur, Gewürzgabe und Kultur
++ Kennzahlen: Stammwürze, Alkohol, Bittere, Farbe; berechnet nach vereinfachten Formeln der Brauwirklichkeit aus Schüttung je Volumen, Maischtemperatur, Gewürzgabe und Kultur; sie beschreiben den Sud und stehen als eigene Zeile unter dem Netz, verteilen aber kein Budget; die Stammwürze ist die Grundlage des Budgets der Wirkung
 + Jede Kultur verträgt nur so viel Alkohol; was sie darüber hinaus vergären könnte, bleibt als Zucker im Sud und macht ihn süß; so entstehen konzentrierte, süße Starkbiere, und Skills heben die Grenze der Kulturen später darüber hinaus
-+ Aromen: Malz, Röst, Frucht, Kräuter, Säure, Süße; jede Zutat trägt feste Anteile bei; welche Achsen es gibt, legen die Daten fest
++ Aromen: Malz, Röst, Frucht, Kräuter, Säure, Süße; jede Zutat trägt feste Anteile bei; sie sind die Richtungen des Netzes und die einzigen, die das Budget der Wirkung anteilig verteilen; welche es gibt, legen die Daten fest
 + Die Achsen sind für alle Getränke dieselben; ein Stil, eine Schule oder eine Kultur unterscheidet sich durch Modifikationen, nicht durch eigene Achsen
 + Eine neue Achse kommt erst, wenn etwas grundlegend Neues auftaucht, das sich in keine bestehende einordnen lässt; die Aromenräder der Getränke (siehe Achsen und Aromenräder) zeigen, dass die zehn Achsen die gewollten Familien tragen
 + Die Unschärfe der Vorschau ist der Spielraum des Wurfs; Rezeptur verkleinert sie, ein Rezept noch mehr
@@ -71,7 +71,7 @@ Die Familien der Aromenräder (Bier nach Meilgaard, Cider nach Long Ashton, Wein
 | oxidiert, schal, muffig, schweflig, ranzig, Diacetyl | keine Achse: Güte, Reifen und Verderben |
 
 + Mundgefühl (Körper, Kohlensäure, Adstringenz) ist keine Achse, es folgt aus Restzucker, Malz und Verfahren und kann als abgeleitete Angabe erscheinen
-+ Umami (Sake, Essig) geht vorerst in Malz auf; es ist der erste Kandidat für eine neue Achse, wenn die Getränke aus Koji kommen
++ Umami (Sake, Essig) geht vorerst in Malz auf; aufgeschoben: es ist der erste Kandidat für eine neue Achse, wenn die Getränke aus Koji kommen
 + Essig- und Milchsäure liegen beide auf Säure; den Unterschied (Kombucha gegen Kefir) macht die Kultur, nicht die Achse
 + Salzig (Gose) kommt über einen Zusatz mit eigener Wirkung
 
@@ -97,9 +97,9 @@ Umsetzung: teilweise, siehe [Sude.md](Sude.md), Zielgebiete und Nebel und Rezept
 ## Wirkung
 
 + Bier füllt vor allem die Vorräte (LP, MP, PP), mit wenigen Schutzwirkungen seiner Aromen; Zustände, also Stärkungen und Schwächungen, kommen aus dem Absud (siehe Absud)
-+ Die Achsen tragen Bedeutung, damit Wirkungen vorhersehbar bleiben: Stärke und Malz heilen LP, Frucht füllt MP, Kräuter stärken Psi und Rausch, Säure füllt MP, reinigt und schützt vor Gift und Krankheit, Röst härtet ab und schützt mit seinen rauchigen Noten vor Feuer, Süße heilt über die Zeit; die Zuordnung ist ein erster Entwurf
++ Die Achsen tragen Bedeutung, damit Wirkungen vorhersehbar bleiben: Stärke und Malz heilen LP, Frucht füllt MP, Kräuter stärken Psi und Rausch, Säure füllt MP, reinigt und schützt vor Gift und Krankheit, Röst schützt die Trinkerin über die Zeit vor Feuer (ein Zustand, dessen Name und Stärke mit dem Inhalt kommen), Süße heilt über die Zeit; die Zuordnung ist ein erster Entwurf
 + Säure ist zweischneidig: als gewollte Richtung füllt sie MP bei wenig Alkohol und ist so das Steuer der Magierin (siehe Brauen und Pegel), als Fehler eines schwachen Wurfs führt sie zu Schal und Essig (siehe Gelingen und Verderben); ein Gift der Säure ätzt als Wurf oder Bestreichen Rüstung und Panzer
-+ Budget statt Summe: die Stärke des Suds ist das Budget seiner Wirkung, es verteilt sich anteilig auf die Achsen; ein Sud aus wenigen Zutaten wirkt gebündelt und stark, ein vielschichtiger breit und je Achse schwächer
++ Budget statt Summe: die Stammwürze des Suds ist die Grundlage des Budgets seiner Wirkung, es verteilt sich anteilig auf die Achsen; ein Sud aus wenigen Zutaten wirkt gebündelt und stark, ein vielschichtiger breit und je Achse schwächer
 + Die Wirkung des Zielgebiets gibt es nur, wenn das ganze Profil getroffen ist; das lohnt die Vielschichtigkeit
 + Der Alkohol hebt den Pegel, wie jedes Getränk (siehe [Grundlagen.md](Grundlagen.md), Spielkern)
 + Weitere Wirkungen kommen von Zusätzen (Kräuter und andere Zutaten mit eigenem Effekt), Kulturen, gefundenen Rezepten und Fähigkeiten, die einem Sud Wirkungen geben oder Zielgebiete verstärken; Skills verstärken das Ganze (siehe [Skills.md](Skills.md), Brauen)
@@ -112,9 +112,9 @@ Umsetzung: teilweise, siehe [Sude.md](Sude.md), Wirkung (Süße über die Zeit; 
 + Grundstoffe liefern die Stärke: Malz, Brot (Bappir, Kwass), Reis und Mais, Honig, Frucht, Pflanzensaft, Milch, Tee mit Zucker; jeder bringt seine Aromen mit
 + Mälzen kommt nicht als eigenes System: Stärke liefern vermälzte Rohstoffe (Malzsorten, Bierbrot) und Zuckerhaltiges (Honig, Datteln, Frucht, Pflanzensaft), die Ninkasi findet, erbeutet oder kauft; den Röstgrad bringt die Malzsorte mit; unvermälztes Getreide gibt wenig Stärke und bleibt Beigabe, Koji verzuckert es als Kultur
 + Gewürze geben Bittere und Aroma, Hopfen ist eines unter vielen
-+ Kräuter bringen neben ihren Beiträgen zu den Achsen oft eine feste Wirkung mit, einen Zustand für die Trinkerin; ein Sud trägt höchstens eine solche Wirkung (Vorbild Breath of the Wild): Kräuter mit derselben Wirkung verstärken sich, verschiedene heben sich auf, und der Sud wirkt nur über sein Profil; das hält die Regel durchschaubar und passt zu Budget statt Summe
-+ Die Stärke der festen Wirkung wächst mit dem Anteil der Kräuter je Portion, unter einer Schwelle wirkt sie nicht; die Güte zählt nicht, damit die Vorschau vor dem Wurf stimmt, nur Schalwerden und Säure schwächen sie; die Dauer steht je Wirkung fest, verlängern kann sie erst die Spezialisierung (siehe [Skills.md](Skills.md), Magie, Alchemie)
-+ Die Vorschau zeigt die feste Wirkung, warnt, wenn sich Wirkungen aufheben, und verbirgt sie bei einem unbekannten Kraut
++ Kräuter bringen neben ihren Beiträgen zu den Achsen oft eine feste Wirkung mit, einen Zustand für die Trinkerin; ein Sud trägt höchstens eine solche Wirkung (Vorbild Breath of the Wild): Kräuter mit derselben Wirkung verstärken sich, verschiedene: nur die stärkste bleibt (bei Gleichstand die in den Daten zuerst steht), und der Sud wirkt nur über sein Profil; das hält die Regel durchschaubar und passt zu Budget statt Summe
++ Die Gehaltsstufe der festen Wirkung wächst mit dem Anteil der Kräuter je Portion, unter einer Schwelle wirkt sie nicht; die Güte zählt nicht, damit die Vorschau vor dem Wurf stimmt, nur Schalwerden und Säure schwächen sie; die Dauer steht je Wirkung fest, verlängern kann sie erst die Spezialisierung (siehe [Skills.md](Skills.md), Magie, Alchemie)
++ Die Vorschau zeigt die feste Wirkung, warnt, wenn ein Kraut gegen ein stärkeres verliert, und verbirgt sie bei einem unbekannten Kraut
 + Im Absud geben Kräuter und andere Zutaten die Richtung und die Neigung zu Elixier oder Gift (siehe Absud)
 + Kräuter dienen auch dem Kampf, etwa Schafgarbe gegen Blutung, Gagel für die Wut im Nahkampf, Augentrost für Sicht und Fernkampf, Baldrian für die Selbstbeherrschung bei Psi
 + Umfang: eine Handvoll Kräuter im ersten Kapitel, über alle Epochen zwei bis drei Dutzend
@@ -132,7 +132,7 @@ Umsetzung: teilweise, siehe [Sude.md](Sude.md), Profil, Wirkung (Zutaten verstä
 + Ninkasi trägt von jeder gewonnenen Kultur eine Probe ohne Gewicht; sie verbraucht sich nicht
 + Spontane Gärung braucht keine Probe: sie nimmt die wilde Flora der Ebene, die an jedem Ort anders ist
 + Kulturen verbessern sich durch Gebrauch (siehe [Skills.md](Skills.md), Brauen)
-+ Ideen für die Rollen: übervergärende Hefe (trocken, viel Alkohol, für den Pegel), Brettanomyces (weniger Alkohol, verstärkt die MP), untergärige Hefe (sauber, enge Vorschau), Kveik (gärt heiß und schnell, der Weg zum Sud im Kampf), Milchsäurebakterien (Säure ohne Alkohol), Essigbakterien (Essig), Koji (verzuckert Reis ohne Mälzen), Kefirknollen und Teepilz (Säure, wenig Alkohol, Kombucha senkt den Pegel), wilde Hefe
++ Ideen für die Rollen: übervergärende Hefe (trocken, viel Alkohol, für den Pegel), Brettanomyces (weniger Alkohol, verstärkt die MP), untergärige Hefe (sauber, enge Vorschau), Kveik (gärt heiß und schnell), Milchsäurebakterien (Säure ohne Alkohol), Essigbakterien (Essig), Koji (verzuckert Reis ohne Mälzen), Kefirknollen und Teepilz (Säure, wenig Alkohol, Kombucha senkt den Pegel), wilde Hefe
 
 Umsetzung: teilweise, siehe [Sude.md](Sude.md), Kulturen (Gewinn neben dem Wesen und am Rest, Formen mit Merkmalen, Proben zum Aufheben), Wirkung (eine Kultur verstärkt Werte ihrer Sude) und Spontane Gärung; offen: Fundorte (Punkt 16), Verbessern durch Gebrauch (Punkt 20), Arbeit in [Systemausbau.md](Systemausbau.md)
 
@@ -140,19 +140,20 @@ Umsetzung: teilweise, siehe [Sude.md](Sude.md), Kulturen (Gewinn neben dem Wesen
 
 + Ein Sud ohne Kultur ist ein Absud: die Magie Ninkasis lenkt seine spontane Gärung, statt Alkohol entsteht Wirkung; kein Alkohol, kein Pegel
 + Bier füllt die Vorräte, der Absud gibt Zustände: Elixiere stärken, Gifte schwächen und schaden über die Zeit, oft geworfen als Fläche; beide lassen sich auch auftragen (siehe Bestreichen)
++ Feuertränke, die ein Gebiet brennen lassen, sind Absude der Richtung Feuer mit dem Pol Gift, geworfen; Feuer wirkt so nur über den Absud, nicht über die Aromen eines Suds
 + Richtung: jede Zutat des Absuds trägt zu Richtungen bei; eine Richtung ist eine Schadensart (Feuer, Säure, Gift) oder ein anderes Feld der Wirkung (Sicht, Geist), alle gleich behandelt und gleich angezeigt; die am stärksten vertretene gibt die eine Wirkung des Absuds, bei Gleichstand die in den Daten zuerst stehende; mehr als eine Wirkung hat ein Absud nicht
 + Jede Richtung hat zwei Pole, Elixier und Gift: Feuer schützt als Elixier vor Brand und stärkt den eigenen Feuerschaden und brennt als Gift über die Zeit; Sicht gibt als Elixier Hellsicht und Fernsicht und als Gift Halluzination und Blindheit; ein Elixier einer Schadensart stärkt auch Zauber dieser Art
 + Mächtigkeit: Nahrung je Fläschchen (Zucker und Stärke gären stark), Güte der Zutaten und Magie; wenige Fläschchen geben einen mächtigen Absud, wie beim Bier
-+ Anspruchsvolle Wirkungen: ein mächtiger Absud erreicht eine stärkere Stufe seines Pols (Immunität statt eines Viertels Widerstand), misslingt aber leichter
++ Anspruchsvolle Wirkungen: ein mächtiger Absud erreicht einen höheren Grad seines Pols (Immunität statt eines Viertels Widerstand), misslingt aber leichter
 + Absicht: am Kessel wählt Ninkasi Elixier oder Gift; Zutaten neigen zu einem Pol (ein berauschendes Kraut zum Gift), gegen die Neigung ist die Chance schlechter, aber nicht null; Skills verschieben sie
-+ Der Wurf hat drei Ausgänge: die Absicht gelingt; sie schlägt um ins Gegenteil mit derselben Richtung und Mächtigkeit; oder der Absud misslingt ganz zu einer trüben Brühe, die eine milde Krankheit setzt, getrunken auf Ninkasi, geworfen auf den Gegner; die Chance des Misslingens ist klein, manche Kräuter und die anspruchsvollen Stufen heben sie
++ Der Wurf hat drei Ausgänge: die Absicht gelingt; sie schlägt um ins Gegenteil mit derselben Richtung und Mächtigkeit; oder der Absud misslingt ganz zu einer trüben Brühe, die eine milde Krankheit setzt, getrunken auf Ninkasi, geworfen auf den Gegner; die Chance des Misslingens ist klein, manche Kräuter heben sie, und jeder Grad über dem ersten hebt sie
 + Absude verderben nicht, weder am Kessel noch im Gepäck; ihr Wagnis ist allein der Wurf
 + Anzeige: kein Spinnennetz, weil keine Mischung zählt, sondern Balken je Richtung mit der führenden hervorgehoben, die Mächtigkeit als Balken mit Zahl und die Chancen der drei Ausgänge
 + Unbekannte Kräuter: Grundstoffe kennt Ninkasi als Göttin des Biers, viele Kräuter nicht; ein unbekanntes Kraut zeigt eine Vermutung, Balken in Richtungen, die auf seine wahre Wirkung hindeuten können oder nicht; mit der Kräuterkunde wird die Vermutung genauer, je nach Schwierigkeit des Krauts; braut Ninkasi mit dem Kraut, kennt sie es; was sie selbst braut, kennt sie immer, das Erkennen des eigenen Gebräus soll keine Pflichtarbeit sein
 + Gefundene Elixiere und Gifte sind unbekannt (siehe [Gegenstaende.md](Gegenstaende.md), Unbekanntes), bis Ninkasi die Sorte selbst gebraut oder benutzt hat
 + Was Ninkasi über Kräuter weiß, bleibt über Läufe hinweg (Wissen, nicht Stärke, siehe [Grundlagen.md](Grundlagen.md), Spiel); die Richtungen der Kräuter stehen fest und werden nicht je Lauf gewürfelt; vorläufig, das Wissen lässt sich noch auf den Lauf beschränken
 + Elixiere und Gifte heben den Pegel nicht; so stützt der Absud die Magierin, die bei leichtem Pegel am besten wirkt
-+ Rezepte braucht der Absud nicht: frei gebraut ist jede Richtung erreichbar; gefundene Rezepte bringen wie beim Bier einen Kniff (bessere Chance, mehr Stärke, besondere Wirkungen wie den Säureschutz zum Auftragen), nur wenn der Absud gelingt, nicht wenn er umschlägt
++ Rezepte braucht der Absud nicht: frei gebraut ist jede Richtung erreichbar; gefundene Rezepte bringen wie beim Bier einen Kniff (bessere Chance, mehr Grad, besondere Wirkungen wie den Säureschutz zum Auftragen), nur wenn der Absud gelingt, nicht wenn er umschlägt
 + Ein gelungener freier Absud wird Hausrezept seiner Richtung und seines Pols; ein stärkerer ersetzt es
 
 Umsetzung: teilweise, siehe [Sude.md](Sude.md), Absud und Nebel und Rezepte; offen: Säureschutz zum Auftragen mit dem Bestreichen ([Systemausbau.md](Systemausbau.md), Punkt 8), Güte der Zutaten und Magie als Quellen der Mächtigkeit (Punkt 23)
@@ -166,19 +167,6 @@ Umsetzung: teilweise, siehe [Sude.md](Sude.md), Absud und Nebel und Rezepte; off
 
 Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 8
 
-## Trockenbier und Sud im Kampf
-
-Vorbild ist das sumerische Trockenbier (dida): ein krümeliger Extrakt aus dem Treber einer ersten Gärung, der gelagert und auf Reisen mitgenommen wurde und sich jederzeit zu frischem Bier anrühren ließ (nach `sallaberger2012bierbrauen`).
-
-+ Ein Sud lässt sich statt in Gefäße als Trockenbier abfüllen: leicht, ohne Gefäß, verdirbt langsam, aber noch nicht trinkbar
-+ Anrühren macht daraus ein Getränk mit dem Profil seines Suds: ein leeres Gefäß und eine Kultur, kein Kessel; Wasser zählt nicht als Zutat, so wenig wie am Kessel
-+ Erst beim Anrühren gärt das Trockenbier, mit der gewählten Kultur; Zielgebiet und Verderben entscheiden sich dann, die Mischung der Zutaten stand schon am Kessel fest
-+ Mit der Zeit wird Trockenbier muffig und gibt dann nur noch einen umgeschlagenen Sud
-+ Außerhalb des Kampfes kostet das Anrühren eine gewöhnliche Aktion, im Kampf erst mit dem Schnellsud (siehe [Skills.md](Skills.md), Brauen); das Rätsel des Suds bleibt so außerhalb des Kampfes, im Kampf fällt nur die Wahl, welches Trockenbier mit welcher Kultur
-+ Kveik gärt heiß und schnell: mit Kveik zählt der Schnellsud einen Tier höher; Hitze in der Nähe (Feuer, Glut, Fackel) beschleunigt das Anrühren
-+ Idee, noch nicht bestätigt: ein frisch angerührtes Trockenbier geworfen schäumt auf dem Feld, verlangsamt, berauscht oder lockt Mikroorganismen an
-
-Umsetzung: teilweise, siehe [Sude.md](Sude.md), Trockenbier; offen: die Tiers des Schnellsuds als Skill (Punkt 20), der Feldsud, das geworfene Trockenbier, Arbeit in [Systemausbau.md](Systemausbau.md)
 
 ## Gelingen und Verderben
 
@@ -221,7 +209,6 @@ Gebräue der Welt und wie sie sich einordnen; Stoff für Zielgebiete und Rezepte
 | Gebräu | Grundstoff und Kultur | Profil | Idee für die Wirkung |
 |:---|:---|:---|:---|
 | Kwass, Bappir-Bier | Brot, Hefe | wenig Alkohol, Malz, Säure | Sättigung, LP |
-| Trockenbier (dida) | getrockneter Treber einer ersten Gärung | wie der Sud, aus dem es stammt | Vorrat für die Reise, im Kampf angerührt |
 | Chicha, Makgeolli, Sake | Mais oder Reis, Hefe oder Koji | Stärke ohne Malz | LP, Widerstand |
 | Gruit-Ale | Malz, Kräuter | Kräuter statt Bitter | Rausch und Psi |
 | Sahti | Roggen, Wacholder | Kräuter, Rauch | Wärme, Schutz vor Feuer |
@@ -244,7 +231,7 @@ Umsetzung: offen
 + Gestapelt wird nur Gleiches: die Portionen eines Suds, Sude mit gleichem Rezept, gleichen gerundeten Stufen, gleicher Güte und gleicher Stufe des Verderbens; freie Sude ohne Rezept sind Einzelstücke, bis sie Hausrezept werden
 + Ein Fass hält viele Portionen eines Suds als Ladungen
 
-Umsetzung: teilweise, siehe [Gegenstaende.md](Gegenstaende.md), Inventar, und [Sude.md](Sude.md), Befehl (gleiche Sude stapeln nach gerundetem Profil, Rezept und Stufe des Verderbens, freie Sude nur mit ihren eigenen Portionen), Reiter für Getränke und Kulturen in [Bedienung.md](Bedienung.md), Fenster (sortierbar nach Wirkung und Stärke); offen: Filtern nach Wirkung (mit der Suche in langen Listen, [Systemausbau.md](Systemausbau.md), Punkt 12)
+Umsetzung: teilweise, siehe [Gegenstaende.md](Gegenstaende.md), Inventar, und [Sude.md](Sude.md), Befehl (gleiche Sude stapeln nach gerundetem Profil, Rezept und Stufe des Verderbens, freie Sude nur mit ihren eigenen Portionen), Reiter für Getränke und Kulturen in [Bedienung.md](Bedienung.md), Fenster (sortierbar nach Wirkung und Menge); offen: Filtern nach Wirkung (mit der Suche in langen Listen, [Systemausbau.md](Systemausbau.md), Punkt 12)
 
 ## Brauschulen
 
@@ -272,12 +259,15 @@ Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkte 20 und 23
 
 + Kessel: Bauen und Pflege (Anlagen und Fallen), Tiers über Edelstahl hinaus
 + Ob der Absud MP kostet und wie die Magie seine Mächtigkeit hebt
-+ Welche Richtungen der Absud kennt und welche Zustände ihre Pole und Stufen ergeben
++ Welche Richtungen der Absud kennt und welche Zustände ihre Pole und Abstufungen ergeben
 + Ob Ninkasi eine Kultur von selbst neben dem Wesen gewinnt oder über einen Befehl "Probe nehmen" mit Zeitkosten, was spannender ist; im Spiel zu prüfen
 + Flüssigkeiten und Lachen in einer eigenen Sitzung (siehe [Systemausbau.md](Systemausbau.md), Punkt 10)
 + Weitere Familien von Zielgebieten nach den antiken: ägyptisch, mittelalterlich, und ihre Zuordnung zu den Epochen
 + Die Zuordnung der Achsen zu Wirkungen, mit dem Inhalt
 + Kumys braucht noch eine Quelle
++ Brand als Wurf an der Brennblase (ein Wurftrank aus Brand statt eines Absuds): zurückgestellt
++ Ob ein Feuertrank das Gelände entzündet oder nur die Wesen im Kreis trifft
++ Umami als eigene Achse, aufgeschoben bis Koji als Inhalt kommt
 
 ## Recherche
 

@@ -229,17 +229,12 @@ export default {
       saeure: { hoechstens: 100, stufe: 10, unschaerfe: 8 },
       suesse: { hoechstens: 100, stufe: 10, unschaerfe: 8 },
     },
-    // kühl gemaischt vergärt stärker und wird trocken, warm gemaischt bleibt süß und vollmundig (Punkte der Vergärung)
-    maische: {
-      kuehl: { vergaerung: 10, aromen: { suesse: -10 } },
-      warm: { vergaerung: -10, aromen: { suesse: 10 } },
-    },
     // Gewürz früh gekocht gibt Bittere, spät gegeben Aroma (Prozent der Beiträge eines Gewürzes)
     gewuerz: {
       frueh: { bitter: 100, aroma: 50 },
       spaet: { bitter: 30, aroma: 100 },
     },
-    verfahren: { maische: "warm", gewuerz: "frueh" }, // Vorgabe, wenn der Befehl nichts sagt
+    verfahren: { gewuerz: "frueh" }, // Vorgabe, wenn der Befehl nichts sagt
     alkoholJeStammwuerze: 50, // Alkohol = vergorene Stammwürze x so viele Prozent (nach Balling rund die Hälfte)
     suesseJeRestzucker: 50, // Punkte der Süße je Zehntel °Plato Restzucker, in Prozent
     stueckeJePortion: 4, // so viele Stück Zutaten nimmt der Kessel je Portion höchstens
@@ -288,31 +283,21 @@ export default {
     pegelProzent: 100, // Pegel in Promille-Hundertsteln je Zehntel Vol.-% Alkohol, wie das Bier des Probeinhalts
     gewichtJePortion: 500, // Gramm Inhalt je Portion, dazu das Gewicht des Gefäßes
     // Zusätze (src/systeme/sud.js zusatzGehalte): der Gehalt eines Krauts mal Stück durch Portionen gibt je Zustand
-    // die Stärke nach stufen (ab so viel Gehalt Stärke 1, 2, 3; darunter wirkt nichts); trägt ein Sud mehr Zustände als
+    // die Gehaltsstufe nach den Schwellen stufen (ab so viel Gehalt Gehaltsstufe 1, 2, 3; darunter wirkt nichts); trägt ein Sud mehr Zustände als
     // hoechstens (Modifikatoren auf brauen.zusaetze), heben sie sich auf
     zusatz: { stufen: [10, 20, 30], hoechstens: 1 },
-    // Trockenbier (src/systeme/trockenbier.js): die Würze eines Suds ohne Gärung, je Portion ein Stück dieses
-    // Gegenstands; nach haltbarkeit Zeiteinheiten wird es muffig (Adjektiv muffig) und gibt angerührt einen verdorbenen
-    // Sud. Anrühren: außerhalb des Kampfes aktionen.anruehren, im Kampf erst ab dem Schnellsud imKampfAb, dann so viele
-    // Prozent davon je Schnellsud (der höchste Eintrag bis zum eigenen gilt); Hitze daneben senkt die Zeit auf
-    // hitzeProzent
-    trockenbier: {
-      gegenstand: "trockenbier",
-      haltbarkeit: 120000,
-      muffig: "adjektiv.muffig",
-      anruehren: { imKampfAb: 2, imKampf: { 2: 200, 3: 100 }, hitzeProzent: 75 },
-    },
     // Absud: ein Sud ohne Kultur (src/systeme/absud.js); Richtungen und ihre Getränke bringt der Inhalt mit
     absud: {
       maechtigkeitProzent: 100, // Mächtigkeit = Extrakt je Portion (Zehntel °Plato) mal so viele Prozent
-      staerkeJe: 60, // so viel Mächtigkeit gibt eine Stärke, mindestens 1, höchstens hoechstStaerke
-      hoechstStaerke: 5,
+      gradJe: 60, // so viel Mächtigkeit gibt einen Grad, mindestens 1, höchstens hoechstGrad
+      hoechstGrad: 5,
       dauer: 3000, // Zeiteinheiten des Zustands, etwa 24 Züge Ninkasis
       // Chance der Absicht in Prozent: grund plus die mittlere Neigung der Zutaten (beim Gift minus), begrenzt
       absicht: { grund: 70, mindestens: 10, hoechstens: 95 },
-      misslingen: 10, // Chance in Prozent, dass der Absud ganz misslingt, vor Kräutern und Stufe
+      misslingen: 10, // Chance in Prozent, dass der Absud ganz misslingt, vor Kräutern und Grad
+      misslingenJeGrad: 5, // je Grad über dem ersten steigt die Chance des Misslingens um so viele Punkte
       misslungen: "bruehe", // der Gegenstand eines misslungenen Absuds
-      adjektive: { 1: "adjektiv.duenn", 4: "adjektiv.konzentriert", 5: "adjektiv.konzentriert" }, // Adjektiv je Stärke
+      adjektive: { 1: "adjektiv.duenn", 4: "adjektiv.konzentriert", 5: "adjektiv.konzentriert" }, // Adjektiv je Grad
       // Vermutung über unbekannte Kräuter: richtig mit (grund + Kräuterkunde) / (grund + Kräuterkunde + Schwierigkeit)
       vermutung: { grund: 20 },
     },

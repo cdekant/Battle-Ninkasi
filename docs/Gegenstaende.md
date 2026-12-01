@@ -1,6 +1,6 @@
 # Battle Ninkasi - Gegenstände
 
-Stand: 2026-11-28
+Stand: 2026-12-01
 
 Zuständig für: `src/systeme/inventar.js`, `src/systeme/ausruestung.js`, `src/systeme/verschleiss.js`, `src/systeme/kennen.js`
 
@@ -27,7 +27,7 @@ Daten:
 Schnittstellen (`src/systeme/inventar.js`):
 
 + Befehle `aufheben`, `trinken { gegenstandId }`, `lesen { gegenstandId }` (Ablehnungen `nicht_im_gepaeck`, `nicht_lesbar`, Meldung `gelesen`, Zeitkosten `aktionen.lesen`), `fallenlassen { gegenstandId }` (der ganze Stapel aufs eigene Feld, Angelegtes wird dabei abgelegt, Meldung `fallengelassen`, Zeitkosten `aktionen.fallenlassen`)
-+ `insInventar` (fließt in einen gleichen Stapel), `einenAbnehmen` (spaltet einen ab), `einStueckVerbrauchen` (ein Stück oder eine Ladung, danach `wirdZu`; Trinken und Ersatzwirkungen), `anzahlVon`, `ladungenVon`, `einzelgewicht`, `lastVon`, `tragkraftVon`, `lastZuschlag` (wirkt in `zeitkosten`, siehe [Architektur.md](Architektur.md), Befehle), `erstesGetraenk`, `verderbenEinplanen`
++ `insInventar` (fließt in einen gleichen Stapel), `einenAbnehmen` (spaltet einen ab), `einStueckVerbrauchen` (ein Stück oder eine Ladung, danach `wirdZu`; Trinken und Ersatzwirkungen), `anzahlVon`, `ladungenVon`, `einzelgewicht`, `lastVon`, `tragkraftVon`, `laststufeVon` (erreichte Stufen der Überladung), `lastZuschlag` (wirkt in `zeitkosten`, siehe [Architektur.md](Architektur.md), Befehle), `erstesGetraenk`, `verderbenEinplanen`
 + `ausDemInventarNehmen` in `src/kern/zustand.js` nimmt einen Gegenstand aus Inventar und Ausrüstung
 + Handler `ausstattung` im Register `ausDaten` (siehe [Architektur.md](Architektur.md), Entitäten und Komponenten); Nutzung `trinken` im Register `nutzungen` (siehe [Wesen.md](Wesen.md), KI)
 
@@ -35,13 +35,13 @@ Regeln:
 
 + Beim Aufheben fließt ein Gegenstand in einen Stapel, der in allen übrigen Komponenten gleich ist, so stapeln sich z.B. Sauerbier und Bier nicht; nur der Zeitpunkt des Verderbens zählt nicht, er wird gemittelt (siehe Verschleiß), und auch nicht die Reihenfolge, in der die Felder gesetzt wurden; auf dem Boden fließt nichts zusammen
 + Lesen wendet `lesbar.effekt` auf die Leserin an (Ursache `lesen`) und erkennt den Gegenstand vorher wie das Trinken; ohne `bleibt` ist ein Stück verbraucht, mit `bleibt: true` bleibt er; was er tut, sagt allein der Effekt: lehren mit `faehigkeit_lehren` (siehe [Wirkungen.md](Wirkungen.md), Fähigkeiten) oder einmal wirken wie ein Verbrauchsgegenstand
-+ Trinken wendet `trinkbar.effekt` auf die Trinkerin an (Ursache `trinken`); ein gebrautes Getränk gibt dabei sein Profil in die Ablage des Effekts (`werte.sud`, siehe [Sude.md](Sude.md), Wirkung), ein Absud Richtung, Pol und Stärke (`werte.absud`, siehe [Sude.md](Sude.md), Absud); `ablageDesGetraenks(gegenstand)` baut die Ablage, auch für den Wurf
++ Trinken wendet `trinkbar.effekt` auf die Trinkerin an (Ursache `trinken`); ein gebrautes Getränk gibt dabei sein Profil in die Ablage des Effekts (`werte.sud`, siehe [Sude.md](Sude.md), Wirkung), ein Absud Richtung, Pol und Grad (`werte.absud`, siehe [Sude.md](Sude.md), Absud); `ablageDesGetraenks(gegenstand)` baut die Ablage, auch für den Wurf
 + Trinken, Lesen, Werfen, Schießen ohne Magazin und Material für Fähigkeiten nehmen ein Stück, Nachladen so viele, wie ins Magazin passen, Fallenlassen den ganzen Stapel; Trinken nimmt bei Ladungen eine Ladung; ein Gegenstand mit Ladungen stapelt sich nicht
 + Ausstattung geht über `insInventar`, stapelbare fließen also zu einem Stapel zusammen; ein Wesen lässt sie beim Tod fallen wie alles im Gepäck (siehe [Wirkungen.md](Wirkungen.md), Tod und Zustandsprüfung)
 + Nach dem letzten Gebrauch kommt `wirdZu` ins Gepäck (Bier zu leerer Flasche, Bierfass zu Fass), Grundlage für das Brauen; der Ballast ist gewollt
 + Gewicht mit Ladungen zuzüglich `gewichtJe` je Ladung, eine Fernwaffe zuzüglich `geladen.gewichtJe` je Schuss im Magazin; die Last ist die Summe über das Gepäck, Angelegtes eingeschlossen, dieses mit seinem gefühlten Gewicht (siehe Ausrüstung)
 + Tragkraft mit Modifikatoren auf `tragkraft` (Skills folgen); verboten ist nichts, Überladung verteuert nur das Bewegen, nach allen Modifikatoren
-+ Anzeige: das Inventarfenster zeigt Stapel (x 3), Ladungen (19/20), Angelegtes und die Last (Last 3,2 / 20 kg, rot "überladen"), die Seitenleiste nur die Last; an einem Kessel seine Portionen, Stück je Portion, Punkte aufs Verderben, Streuung und den Hinweis, ihn zum Brauen abzustellen
++ Anzeige: das Inventarfenster zeigt Stapel (x 3), Ladungen (19/20), Angelegtes und die Last in der Titelzeile (3,2 / 20,0 kg, leise, ab der ersten Stufe der Überladung gelb, ab der letzten rot, `laststufeVon`), die Seitenleiste nur die Last (Last 3,2 / 20,0 kg, rot "überladen"); an einem Kessel seine Portionen, Stück je Portion, Punkte aufs Verderben, Streuung und den Hinweis, ihn zum Brauen abzustellen
 
 ## Ausrüstung
 

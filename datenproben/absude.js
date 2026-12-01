@@ -3,7 +3,7 @@
 // Ninkasi die Sorte braut, trinkt oder wirft (src/systeme/kennen.js). Zahlen vorläufig.
 const absud = (text, richtung, pol) => ({
   text, aufhebbar: true, stapelbar: true, gewicht: 900,
-  absud: { richtung, pol, staerke: 1 },
+  absud: { richtung, pol, grad: 1 },
   trinkbar: { effekt: "absud_trinken" },
   wurf: { effekt: "absud_zerspringt", ...(pol === "gift" && { zweck: ["angriff"] }) },
   unbekannt: { gruppe: "absude", schwierigkeit: 50 },

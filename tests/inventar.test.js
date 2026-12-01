@@ -7,7 +7,7 @@ import { befehlGeben, zeitkosten } from "../src/kern/spiel.js";
 import { akteurEinreihen } from "../src/kern/zeit.js";
 import { entitaetErzeugen, entitaetenAuf, alleEntitaeten } from "../src/kern/zustand.js";
 import { modifikatorHinzufuegen } from "../src/kern/werte.js";
-import { lastVon, lastZuschlag, einzelgewicht } from "../src/systeme/inventar.js";
+import { lastVon, lastZuschlag, laststufeVon, einzelgewicht } from "../src/systeme/inventar.js";
 import { inventarTaste, gewaehlterGegenstand } from "../src/eingabe/inventar.js";
 import { vorbereiten } from "../src/kern/daten.js";
 
@@ -120,12 +120,15 @@ test("Überladung verteuert das Bewegen in Stufen; mehr Tragkraft hebt sie auf",
   const fass = entitaetErzeugen(spiel.zustand, { ...structuredClone(GEGENSTAENDE.testfass), typ: "testfass", getragenVon: ninkasi.id });
   ninkasi.inventar.push(fass.id);
   assert.equal(lastZuschlag(spiel, ninkasi), 25, "12 kg bei 10 kg Tragkraft");
+  assert.equal(laststufeVon(spiel, ninkasi), 1);
   assert.equal(zeitkosten(spiel, ninkasi, "bewegen"), 125);
   assert.equal(zeitkosten(spiel, ninkasi, "warten"), 100, "nur das Bewegen wird teurer");
   ninkasi.tragkraft = 8000;
   assert.equal(zeitkosten(spiel, ninkasi, "bewegen"), 200, "ab 150 %");
+  assert.equal(laststufeVon(spiel, ninkasi), 2);
   modifikatorHinzufuegen(ninkasi, { ziel: "tragkraft", art: "plus", betrag: 6000, quelle: "test" });
   assert.equal(lastZuschlag(spiel, ninkasi), 0);
+  assert.equal(laststufeVon(spiel, ninkasi), 0);
 });
 
 test("Material für Fähigkeiten kommt auch aus Stapeln", () => {
