@@ -1,6 +1,7 @@
-// Inhalt des Braufensters (Tastenlogik in eingabe/brauen.js, siehe docs/Bedienung.md, Fenster): oben Portionen,
-// Füllung, Gewürz, Kultur und ob nach Rezept gebraut wird, links die Zutaten im Gepäck mit der Menge im Kessel
-// oder die Rezepte im Buch (Reiter), rechts die Vorschau als Spinnennetz (anzeige/spinnennetz.js) mit dem Umriss des
+// Inhalt des Braufensters (Tastenlogik in eingabe/brauen.js, siehe docs/Bedienung.md, Fenster): feste Größe, in der
+// Titelzeile der Kessel mit Portionen, Stück, Verderben und Streuung, links die Zutaten im Gepäck mit der Menge im
+// Kessel oder die Rezepte im Buch (Reiter), in der Mitte die vier Schalter Gewürz, Kultur, Absicht, Schule mit ihrem
+// Wert und unter dem offenen seine Auswahl, rechts die Vorschau als Spinnennetz (anzeige/spinnennetz.js) mit dem Umriss des
 // Zielgebiets im Blick und nach Rezept dessen Punkt, darunter je Achse der Bereich als Zahl, die Wirkung, die Zusätze, der Restzucker, die Chance des Verderbens und die
 // erreichbaren Zielgebiete; kann noch nicht gebraut werden, steht das Netz leer da, darunter der Grund.
 // Ohne Kultur ein Absud (systeme/absud.js): rechts Balken je Richtung mit der führenden hervorgehoben, die Mächtigkeit
@@ -17,7 +18,7 @@ import { KENNZAHLEN, zielgebietFinden, SPONTAN, kulturBezug, umfeldDesSuds, bedi
 import { bedingungHinweisText } from "./logzeilen.js";
 import { aufgedeckteZielgebiete, istAbsudRezept, absudRezeptRechnen, kniffVon } from "../systeme/rezepte.js";
 import { absudregeln, krautUnbekannt, POLE, getraenkFuer } from "../systeme/absud.js";
-import { braubefehl, rezepteImBuch } from "../eingabe/brauen.js";
+import { braubefehl, rezepteImBuch, auswahlVon, wertVon, SCHALTER } from "../eingabe/brauen.js";
 import { bedingungHinweis } from "../systeme/brauschulen.js";
 import { fensterinhaltAnmelden, buchstabeHtml, zielAttribut, wirkungsnameText, zusatzText } from "./fenster.js";
 import { spinnennetzSvg, achsenBeschriftungen } from "./spinnennetz.js";
@@ -67,9 +68,9 @@ function vorschauHtml(spiel, texte, ninkasi, vorbereitet) {
   // das Netz steht immer, damit das Fenster mit der ersten Zutat nicht springt; ohne Vorschau ohne Band, Punkt und Umriss
   // nach Rezept steht sein Punkt im Netz (systeme/rezepte.js)
   const marke = vorbereitet.rezept ? spiel.zustand.rezepte[vorbereitet.rezept].punkt : null;
-  const netz = spinnennetzSvg(achsen, {
+  const netz = `<div class="brau-netz">${spinnennetzSvg(achsen, {
     bereich: vorbereitet.bereich ?? null, punkt: vorbereitet.mitte ?? null, marke, umrisse, beschriftungen: achsenBeschriftungen(achsen, text), titel: text("ui.brauen.vorschau"),
-  });
+  })}</div>`;
   if (vorbereitet.grund) return `<h2>${text("ui.brauen.vorschau")}</h2>${netz}<p class="leise">${text(`log.abgelehnt.${vorbereitet.grund}`)}</p>`;
   const zeilen = Object.entries(vorbereitet.bereich).map(([achse, [unten, oben]]) => {
     const bereich = unten === oben ? achsenwertText(achse, unten) : `${achsenwertText(achse, unten)} – ${achsenwertText(achse, oben)}`;
@@ -243,39 +244,88 @@ function kesselName(spiel, texte, kessel) {
   return gegenstand ? texte.nomenForm({ ...gegenstand, anzahl: 1 }, "nom", "ohne") : texte.text("ui.kessel");
 }
 
+// Titelzeile: der Kessel mit Portionen (gewählt und höchstens), Stück (im Kessel und höchstens für diese Portionen),
+// Verderben und Streuung, wo sie nicht 0 bzw. 100 sind (wie die Angaben am Kessel im Inventar)
+function kesselTitelHtml(spiel, texte, kessel, zustand, fuellung, fassen) {
+  const { text } = texte;
+  const daten = kessel?.kessel;
+  const teile = [
+    kesselName(spiel, texte, kessel),
+    text("ui.brauen.portionen_von", { anzahl: zustand.portionen, hoechstens: daten?.portionen ?? zustand.portionen }),
+    text("ui.brauen.stueck_von", { menge: fuellung, fassen }),
+  ];
+  if (daten?.verderben) teile.push(text("ui.kessel_verderben", { punkte: `${daten.verderben > 0 ? "+" : ""}${daten.verderben}` }));
+  if (daten?.unschaerfe !== undefined && daten.unschaerfe !== 100) teile.push(text("ui.kessel_streuung", { prozent: daten.unschaerfe }));
+  return teile.join(" · ");
+}
+
+// Name je Schalter der Mitte, und ob er für die Art des Suds gilt: Gewürz und Schule nicht beim Absud (ohne Kultur),
+// Absicht nur dort; Kultur gilt immer, sie wählt die Art
+const SCHALTER_NAME = { gewuerz: "ui.brauen.gewuerz", kultur: "ui.brauen.kultur", absicht: "ui.brauen.absicht", schule: "ui.brauen.schule" };
+const schalterGilt = (schalter, zustand) => (schalter === "absicht" ? zustand.kultur === null : schalter === "kultur" ? true : zustand.kultur !== null);
+
+// Text des Wertes eines Schalters
+function schalterWertText(spiel, texte, schalter, wert) {
+  if (schalter === "gewuerz") return texte.text(`gewuerz.${wert}`);
+  if (schalter === "kultur") return kulturName(spiel, texte, wert);
+  if (schalter === "absicht") return texte.text(`pol.${wert}`);
+  return wert ? texte.text(spiel.daten.brauschulen[wert].text) : texte.text("ui.brauen.ohne_schule");
+}
+
+// Mitte: vier Blöcke in fester Reihenfolge (Kultur, Absicht, Schule, Gewürz). Jeder Block ist eine Überschrift mit
+// ihrem Namen und darunter ein Feld, das nur der offene Schalter mit seiner Auswahl füllt; so bewegt sich
+// nichts, und die Auswahl steht direkt unter ihrer Überschrift. Die Höhe jedes Feldes folgt der Zahl der bekannten Wahlen
+// dieses Schalters (nicht des offenen), sie ändert sich nur, wenn Ninkasi etwas lernt. Unbekannte Wahlen bleiben ungezeigt.
+// Ein Schalter, der nicht gilt, ist ausgegraut und hat keine Auswahl. Darunter, ob nach Rezept oder frei gebraut wird.
+function mitteHtml(spiel, texte, zustand, stand) {
+  const offen = zustand.schalter ?? "gewuerz";
+  const bloecke = SCHALTER.map((schalter) => {
+    const gilt = schalterGilt(schalter, zustand);
+    const aktuell = wertVon(zustand, schalter);
+    const kopf = `<div class="schalter${schalter === offen ? " gewaehlt" : ""}${gilt ? "" : " leise"}"${gilt ? zielAttribut({ schalter }) : ""}>`
+      + `<span class="schalter-name">${texte.text(SCHALTER_NAME[schalter])}</span></div>`;
+    // Höhe vor dem Zeichnen aus der Zahl der bekannten Wahlen: eine Zeile je Wahl, mindestens eine
+    const zeilen = Math.max(1, auswahlVon(spiel, schalter).length);
+    let inhalt = "";
+    if (schalter === offen && gilt) {
+      // offen: die Liste, die gewählte Wahl hervorgehoben; sonst bleibt nur der gewählte Wert stehen
+      const liste = auswahlVon(spiel, schalter).map((wert) => `<li${wert === aktuell ? ' class="gewaehlt"' : ""}${zielAttribut({ schalter, wert })}>${schalterWertText(spiel, texte, schalter, wert)}</li>`);
+      inhalt = `<ul class="schalter-werte">${liste.join("")}</ul>`;
+    } else if (gilt) {
+      inhalt = `<div class="schalter-wert gewaehlt">${schalterWertText(spiel, texte, schalter, aktuell)}</div>`;
+    }
+    return `${kopf}<div class="schalter-auswahl" style="height: ${zeilen * 1.5}em">${inhalt}</div>`;
+  });
+  return `${bloecke.join("")}<p class="brau-stand">${stand}</p>`;
+}
+
 fensterinhaltAnmelden("brauen", ({ spiel, texte }, zustand) => {
-  const { text, textNachZahl } = texte;
+  const { text } = texte;
   const ninkasi = gesteuerteEntitaet(spiel.zustand);
   const kessel = kesselBei(spiel, ninkasi, zustand.kessel);
   const fassen = zustand.portionen * (kessel ? stueckeJePortionIm(spiel.daten, kessel.kessel) : spiel.daten.regeln.brauen.stueckeJePortion);
   const fuellung = zutatenIm(spiel, ninkasi).reduce((summe, zutat) => summe + (zustand.mengen[zutat.id] ?? 0), 0);
   const vorbereitet = sudVorbereiten(spiel, ninkasi, braubefehl(spiel, zustand));
-  const kultur = kulturName(spiel, texte, zustand.kultur);
   const rezept = vorbereitet.rezept ? spiel.zustand.rezepte[vorbereitet.rezept] : null;
-  const kopf = [
-    textNachZahl("ui.brauen.portionen", zustand.portionen, { anzahl: zustand.portionen }),
-    text("ui.brauen.fuellung", { kessel: kesselName(spiel, texte, kessel), menge: fuellung, fassen }),
-    `${text("ui.brauen.gewuerz")}: ${text(`gewuerz.${zustand.gewuerz}`)}`,
-    `${text("ui.brauen.kultur")}: ${kultur}`,
-    ...(zustand.kultur === null ? [`${text("ui.brauen.absicht")}: ${text(`pol.${zustand.absicht ?? POLE[0]}`)}`] : []),
-    ...(zustand.kultur !== null ? [`${text("ui.brauen.schule")}: ${zustand.schule ? text(spiel.daten.brauschulen[zustand.schule].text) : text("ui.brauen.ohne_schule")}`] : []),
-    rezept ? `<span class="gut">${text("ui.brauen.nach_rezept", { rezept: rezeptName(spiel, texte, vorbereitet.rezept, rezept) })}</span>` : text("ui.brauen.frei"),
-  ].join(" · ");
+  const stand = rezept ? `<span class="gut">${text("ui.brauen.nach_rezept", { rezept: rezeptName(spiel, texte, vorbereitet.rezept, rezept) })}</span>` : text("ui.brauen.frei");
   const details = zustand.kultur === null ? absudHtml(spiel, texte, vorbereitet) : vorschauHtml(spiel, texte, ninkasi, vorbereitet);
   return {
     titel: text("ui.brauen"),
-    kopf,
+    titelZusatz: kesselTitelHtml(spiel, texte, kessel, zustand, fuellung, fassen),
     liste: listeHtml(spiel, texte, ninkasi, zustand),
+    mitte: mitteHtml(spiel, texte, zustand, stand),
     details,
+    fest: true,
     knoepfe: [
       { taste: { code: "Enter" }, text: text("ui.knopf.brauen") },
       { taste: { code: "NumpadAdd", zeichen: "+" }, text: text("ui.brauen.mehr") },
       { taste: { code: "NumpadSubtract", zeichen: "-" }, text: text("ui.brauen.weniger") },
-      { taste: { code: "Digit1" }, text: text("ui.brauen.gewuerz") },
-      { taste: { code: "Digit2" }, text: text("ui.brauen.kultur") },
-      { taste: { code: "Digit3" }, text: text("ui.brauen.absicht") },
-      { taste: { code: "Digit4" }, text: text("ui.brauen.schule") },
+      { taste: { code: "Digit1" }, text: text("ui.brauen.kultur") },
+      { taste: { code: "Digit2" }, text: text("ui.brauen.absicht") },
+      { taste: { code: "Digit3" }, text: text("ui.brauen.schule") },
+      { taste: { code: "Digit4" }, text: text("ui.brauen.gewuerz") },
       { taste: { code: "Backspace" }, text: text("ui.knopf.leeren") },
     ],
   };
 });
+

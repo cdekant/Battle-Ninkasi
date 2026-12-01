@@ -244,7 +244,7 @@ test("Braufenster: öffnet nur am Kessel, Portionen nach Flaschen und Kessel, Bu
   tragen(spiel, ninkasi, "kraut", 1);
   tragen(spiel, ninkasi, "flasche", 1);
   let { zustand } = braufensterOeffnen(spiel);
-  assert.deepEqual(zustand, { kessel: { x: 3, y: 1 }, portionen: 1, mengen: {}, gewuerz: "frueh", kultur: "hefe", absicht: "elixier", schule: null, liste: "zutaten", markiert: 0 }, "so viele Portionen wie Flaschen");
+  assert.deepEqual(zustand, { kessel: { x: 3, y: 1 }, portionen: 1, mengen: {}, gewuerz: "frueh", kultur: "hefe", absicht: "elixier", schule: null, liste: "zutaten", markiert: 0, schalter: "gewuerz" }, "so viele Portionen wie Flaschen");
   const taste = (code, zusatz = {}) => (zustand = brauTaste(zustand, { code, ...zusatz }, spiel).zustand);
   for (let i = 0; i < 5; i++) taste("NumpadAdd");
   assert.equal(zustand.portionen, 4, "höchstens die Portionen des Kessels");
@@ -254,12 +254,12 @@ test("Braufenster: öffnet nur am Kessel, Portionen nach Flaschen und Kessel, Bu
   assert.equal(zustand.mengen[malz.id], 2, "nicht mehr, als Ninkasi trägt");
   taste("KeyA", { zeichen: "A", umschalt: true });
   assert.equal(zustand.mengen[malz.id], 1);
-  taste("Digit1"); taste("Digit2");
+  taste("Digit4"); taste("Digit1");
   assert.deepEqual([zustand.gewuerz, zustand.kultur], ["spaet", null]);
-  taste("Digit3");
-  assert.equal(zustand.absicht, "gift", "3 wechselt die Absicht");
-  taste("Digit3");
   taste("Digit2");
+  assert.equal(zustand.absicht, "gift", "2 wechselt die Absicht");
+  taste("Digit2");
+  taste("Digit1");
   const ende = brauTaste(zustand, { code: "Enter" }, spiel);
   assert.equal(ende.zustand, null);
   assert.deepEqual(ende.befehl, { art: "brauen", kessel: { x: 3, y: 1 }, portionen: 1, zutaten: [{ gegenstandId: malz.id, menge: 1 }], verfahren: { gewuerz: "spaet" }, kultur: "hefe", absicht: "elixier" });

@@ -27,7 +27,7 @@ Die Proben des Probedurchstichs stehen in `tests/probedurchstich.test.js`; jede 
 
 ## Bekannte Fehler
 
-+ Derzeit keine
++ Braufenster zeigt nur den ersten Kessel neben Ninkasi (`kesselBei`); ob ein zweiter Kessel daneben, etwa der Kupferkessel neben dem Holzkessel der Testkammer, dadurch verdeckt wird, ist im Browser noch nicht nachgestellt
 
 ## 8. Kleinere Reste der Systeme
 
@@ -111,6 +111,7 @@ Status: offen, ohne festen Platz in der Reihenfolge
 + Farbpalette des Spiels festlegen: die Farben der Oberfläche (heute verstreute Variablen in `stil.css`, Farben von Gelände und Schichten in `daten/zeichen.js`, Minikarte, Effekte des Titels in `src/anzeige/titeleffekte.js`) als eine benannte Liste mit Bedeutung, abgestimmt auf die Pixel-Palette (`grafik/palette.js`, [Tileset.md](Tileset.md)) und die Signalfarben, dazu die Palette für Farbenblinde; dokumentiert an einer Stelle in [Anzeige.md](Anzeige.md)
 + Titelbilder als Fortschritt (siehe [Titelbildschirm.md](Titelbildschirm.md), Entscheidungen): die Chronik zählt nur in den Spielarten, die freischalten dürfen, als Liste der zählenden statt `SPIELARTEN_OHNE_ZAEHLER`, damit eine neue Spielart von selbst nichts freischaltet; ein neu freigeschaltetes Bild zuerst zeigen und im Fenster `ende` melden; die Bilder selbst entstehen mit dem Inhalt
 + Ablage: die Zugriffe auf `localStorage` in `src/main.js` hinter eine Schnittstelle (lesen, schreiben, löschen je Schlüssel), damit später Dateien darunter liegen können (siehe [Ausblick.md](Ausblick.md), Spielstände als Dateien); dauerhaften Speicher anfordern (`navigator.storage.persist()`); im Titel Läufe und Chronik als Datei sichern und wieder laden (Wechsel des Browsers, Sicherung von Hand); im Spielmenü "Speichern und zum Titel"
++ Braufenster, Modifikationsschritt: neben jeder Wahl in der Mitte ein kleiner Hinweis, was sie an der Vorschau ändert (etwa „Bittere +12 IBU“), und ein Satz, der den nächsten sinnvollen Schritt nennt (etwa „Zutaten fehlen“, „Kultur wählen“); dafür braucht die Vorschau eine Rechnung je Wahl (siehe [Bedienung.md](Bedienung.md), Fenster)
 + Offenes aus dem Schema in [Oberflaeche.md](Oberflaeche.md) und [Titelbildschirm.md](Titelbildschirm.md), Ideen für später
 
 ## 13. Darstellung

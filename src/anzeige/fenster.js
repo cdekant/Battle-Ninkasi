@@ -3,7 +3,8 @@
 // Gewählten, unten die Fußzeile mit Knöpfen und Angaben zum Fenster (keine Erklärung der Tasten). Gezeigt wird nur das
 // oberste Fenster. Liest den Zustand nur.
 // Jede Fensterart meldet hier ihren Inhalt an:
-//   (umgebung, zustand) => { titel, titelZusatz?, kopf?, liste, details?, fuss?, knoepfe?, hilfewerte?, breit?, fest?, ohneSchliessen? }
+//   (umgebung, zustand) => { titel, titelZusatz?, kopf?, liste, mitte?, details?, fuss?, knoepfe?, hilfewerte?, breit?, fest?, ohneSchliessen? }
+//   mitte: Spalte zwischen Liste und Einzelheiten (nur Braufenster), macht drei Spalten
 //   titelZusatz: kurze Angabe rechts in der Titelzeile vor dem ×, nur vom obersten Fenster (Last im Inventar)
 //   fuss: Angaben zum Fenster (z.B. Startwert und Version, Zeilen des Verlaufs), nie eine Erklärung der Tasten
 //   breit: auch ohne Einzelheiten in voller Breite (Verlauf)
@@ -55,6 +56,15 @@ function knopfHtml(texte, { taste, text }) {
   return `<button class="fensterknopf" tabindex="-1"${tasteAttribut(taste)}><span class="knopf-taste">${tastenname(texte, taste)}</span> ${text}</button>`;
 }
 
+// Nach dem Zeichnen: die gewählte Zeile jeder Auswahl im Fenster (Klasse schalter-auswahl) rückt ins Sichtfeld, falls
+// die Auswahl länger ist als ihr Feld (Braufenster)
+export function fensterNachZeichnen(element) {
+  for (const auswahl of element.querySelectorAll(".schalter-auswahl")) {
+    const gewaehlt = auswahl.querySelector(".gewaehlt");
+    if (gewaehlt) auswahl.scrollTop = Math.max(0, gewaehlt.offsetTop - auswahl.clientHeight / 2);
+  }
+}
+
 // HTML des obersten Fensters oder "" bei leerem Stapel
 export function fensterHtml(umgebung, stapel) {
   if (!stapel.length) return "";
@@ -72,10 +82,12 @@ export function fensterHtml(umgebung, stapel) {
   const knoepfe = oben.knoepfe?.length ? `<div class="fenster-knoepfe">${oben.knoepfe.map((knopf) => knopfHtml(umgebung.texte, knopf)).join("")}</div>` : "";
   const groesse = oben.fest ? " fest" : oben.details || oben.breit ? "" : " schmal";
   const rechts = oben.titelZusatz || schliessen ? `<span class="titel-rechts">${oben.titelZusatz ?? ""}${schliessen}</span>` : "";
+  // eine mittlere Spalte (Braufenster) steht zwischen Liste und Einzelheiten
+  const mitte = oben.mitte ? `<div class="fenster-mitte">${oben.mitte}</div>` : "";
   return `<div class="fenster-rahmen${groesse}">
     <h1>${titel.join(" › ")}${rechts}</h1>
     ${oben.kopf ? `<div class="fenster-kopf">${oben.kopf}</div>` : ""}
-    <div class="fenster-inhalt"><div class="fenster-liste">${oben.liste}</div>${details}</div>
+    <div class="fenster-inhalt${oben.mitte ? " dreispaltig" : ""}"><div class="fenster-liste">${oben.liste}</div>${mitte}${details}</div>
     ${knoepfe || oben.fuss ? `<div class="fenster-fuss">${knoepfe}${oben.fuss ?? ""}</div>` : ""}
   </div>`;
 }

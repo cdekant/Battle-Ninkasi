@@ -212,7 +212,7 @@ test("Anzeige: jedes Fenster entsteht mit dem Spielinhalt ohne fehlende Texte", 
   const nurWasser = zeigen("brauen", braufensterOeffnen(spiel).zustand);
   assert.match(nurWasser, /<svg class="spinnennetz"/, "das Netz auch ohne Zutaten");
   assert.doesNotMatch(nurWasser, /netz-band|netz-profil|netz-umriss/, "ohne Zutaten ohne Vorschau und ohne Umriss");
-  assert.match(nurWasser, /<\/svg><p class="leise">Ohne Zutaten wird das nur heißes Wasser/, "unter dem Netz der Grund");
+  assert.match(nurWasser, /<\/svg><\/div><p class="leise">Ohne Zutaten wird das nur heißes Wasser/, "unter dem Netz der Grund");
   const braufenster = zeigen("brauen", { ...braufensterOeffnen(spiel).zustand, mengen: { [malz.id]: 2 } });
   assert.match(braufenster, /<svg class="spinnennetz"/, "die Vorschau als Spinnennetz");
   assert.match(braufenster, /netz-umriss hervorgehoben/, "mit dem Umriss des Zielgebiets im Blick");
@@ -220,7 +220,10 @@ test("Anzeige: jedes Fenster entsteht mit dem Spielinhalt ohne fehlende Texte", 
   assert.match(braufenster, /frei gebraut/);
   assert.match(zeigen("brauen", { ...braufensterOeffnen(spiel).zustand, liste: "rezepte" }), /Noch keine Rezepte im Buch/);
   assert.match(braufenster, /Restzucker/);
-  assert.match(braufenster, /1 Portion · Tonkessel 2\/4/);
+  assert.match(braufenster, /Tonkessel · 1\/4 Portionen · 2\/4 Stück/, "die Titelzeile nennt Kessel, Portionen und Stück");
+  assert.match(braufenster, /<div class="fenster-mitte">.*schalter.*Gewürz/s, "in der Mitte die Schalter");
+  assert.match(braufenster, /class="fenster-inhalt dreispaltig"/, "drei Spalten");
+  assert.match(braufenster, /class="fenster-rahmen fest"/, "feste Größe");
   befehlGeben(spiel, { art: "brauen", zutaten: [{ gegenstandId: malz.id, menge: 2 }], kultur: "wilde_hefe" });
   const sud = ninkasi.inventar.map((id) => spiel.zustand.entitaeten[id]).find((gegenstand) => gegenstand.sud);
   const imInventar = zeigen("inventar", { gewaehlt: sud.id });

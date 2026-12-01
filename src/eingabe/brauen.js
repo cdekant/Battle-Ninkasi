@@ -1,14 +1,16 @@
 // Braufenster (siehe docs/Bedienung.md, Fenster, und docs/Sude.md, Befehl): reine Tastenlogik ohne DOM, wie
 // eingabe/inventar.js. Fenster-Zustand der Anzeige (nicht im Spielzustand):
 //   { kessel: { x, y }, portionen, mengen: { <gegenstandId>: menge }, gewuerz, kultur: name | null,
-//     absicht: "elixier" | "gift", schule: name | null, liste: "zutaten" | "rezepte", markiert: Stelle in der Liste }
+//     absicht: "elixier" | "gift", schule: name | null, liste: "zutaten" | "rezepte", markiert: Stelle in der Liste,
+//     schalter: "gewuerz" | "kultur" | "absicht" | "schule" (der Schalter der Mitte, dessen Auswahl offen steht) }
 //   Taste p öffnet am Kessel neben oder unter Ninkasi (braufensterOeffnen), ein Klick auf den Kessel ebenso; die
 //   Portionen stehen zu Beginn auf so vielen, wie Kessel und leere Gefäße erlauben (mindestens 1)
 //   + und - ändern die Portionen zwischen 1 und dem, was der Kessel hergibt
 //   a bis z gibt ein Stück der Zutat an dieser Stelle in den Kessel, mit Umschalt nimmt sie eines heraus
-//   1 wechselt die Gabe des Gewürzes, 2 die Kultur (ohne, spontan, wo die Ebene eine Flora hat, dann die Kulturen
-//   Ninkasis), 3 die Absicht des Absuds (Elixier oder Gift, nur ohne Kultur von Belang), 4 die Brauschule (ohne, dann
-//   die Schulen Ninkasis, systeme/brauschulen.js; beim Absud ohne Belang)
+//   1 bis 4 wählen einen Schalter (Gewürz, Kultur, Absicht, Schule) und schalten ihn weiter (auswahlVon); ein Klick auf
+//   einen Schalter wählt ihn, ein Klick auf einen Wert der offenen Auswahl setzt ihn
+//   Kultur: ohne, spontan (wo die Ebene eine Flora hat), dann die Kulturen Ninkasis; Absicht: Elixier oder Gift, nur
+//   ohne Kultur von Belang; Schule: ohne, dann die Schulen Ninkasis (systeme/brauschulen.js), beim Absud ohne Belang
 //   Pfeile links und rechts wechseln die Liste zwischen Zutaten und Rezepten (rezepteImBuch, ein Klick auf den Reiter
 //   ebenso), hoch und runter bewegen die Markierung (eingabe/liste.js), die Leertaste wirkt auf die markierte Zeile wie
 //   ihr Buchstabe, mit Umschalt nimmt sie heraus; in den Rezepten wählt a bis z ein Rezept:
@@ -38,8 +40,26 @@ export function braufensterOeffnen(spiel) {
   const { gewuerz } = spiel.daten.regeln.brauen.verfahren;
   const gefaesse = gefaesseIm(spiel, ninkasi).reduce((summe, gefaess) => summe + anzahlVon(gefaess), 0);
   const portionen = Math.max(1, Math.min(kessel.kessel.portionen, gefaesse));
-  return { zustand: { kessel: { x: kessel.x, y: kessel.y }, portionen, mengen: {}, gewuerz, kultur: (ninkasi.kulturen || [])[0] ?? null, absicht: POLE[0], schule: null, liste: "zutaten", markiert: 0 } };
+  return { zustand: { kessel: { x: kessel.x, y: kessel.y }, portionen, mengen: {}, gewuerz, kultur: (ninkasi.kulturen || [])[0] ?? null, absicht: POLE[0], schule: null, liste: "zutaten", markiert: 0, schalter: "gewuerz" } };
 }
+
+// Die Schalter der Mitte in ihrer festen Reihenfolge von oben nach unten (die Tasten 1 bis 4 bleiben bei ihren Schaltern);
+// jeder trägt sein Feld im Zustand unter demselben Namen
+export const SCHALTER = ["kultur", "absicht", "schule", "gewuerz"];
+const SCHALTER_TASTEN = { Digit1: "kultur", Digit2: "absicht", Digit3: "schule", Digit4: "gewuerz" };
+
+// Die wählbaren Werte eines Schalters: Gewürzgaben, Kulturen (ohne, spontan wo eine Flora ist, die Kulturen Ninkasis),
+// Pole der Absicht, Schulen (ohne, dann die Schulen Ninkasis)
+export function auswahlVon(spiel, schalter) {
+  const ninkasi = gesteuerteEntitaet(spiel.zustand);
+  if (schalter === "gewuerz") return Object.keys(spiel.daten.regeln.brauen.gewuerz);
+  if (schalter === "kultur") return [null, ...(spiel.zustand.ebene?.flora ? [SPONTAN] : []), ...(ninkasi.kulturen || [])];
+  if (schalter === "absicht") return POLE;
+  return [null, ...(ninkasi.brauschulen || [])];
+}
+
+// Der Wert eines Schalters im Zustand; ohne Angabe der erste der Auswahl (Absicht, Schule)
+export const wertVon = (zustand, schalter) => (schalter === "absicht" ? zustand.absicht ?? POLE[0] : schalter === "schule" ? zustand.schule ?? null : zustand[schalter]);
 
 // Rezepte im Buch des Laufs als [schluessel, rezept], gefundene vor den Hausrezepten (systeme/rezepte.js)
 export function rezepteImBuch(spiel) {
@@ -87,6 +107,12 @@ export function braubefehl(spiel, zustand) {
 // Nächster Eintrag einer Liste nach dem jetzigen, am Ende wieder der erste
 const naechster = (liste, jetzt) => liste[(liste.indexOf(jetzt) + 1) % liste.length];
 
+// Schalter wählen und zum nächsten Wert weiterschalten (Taste 1 bis 4)
+const schalterWeiter = (spiel, zustand, schalter) => ({ ...zustand, schalter, [schalter]: naechster(auswahlVon(spiel, schalter), wertVon(zustand, schalter)) });
+
+// Wert setzen, wenn er in der Auswahl des Schalters steht (Klick auf einen Wert der offenen Auswahl)
+const wertSetzen = (spiel, zustand, schalter, wert) => (auswahlVon(spiel, schalter).includes(wert) ? { ...zustand, schalter, [schalter]: wert } : zustand);
+
 // Verarbeitet eine Taste; gibt { zustand, befehl? } zurück (zustand null schließt)
 export function brauTaste(zustand, taste, spiel) {
   if (taste.code === "Escape") return { zustand: null };
@@ -101,13 +127,7 @@ export function brauTaste(zustand, taste, spiel) {
     const portionen = Math.max(1, Math.min(hoechstens, zustand.portionen + (passt(taste, MEHR) ? 1 : -1)));
     return { zustand: { ...zustand, portionen } };
   }
-  if (taste.code === "Digit1") return { zustand: { ...zustand, gewuerz: naechster(Object.keys(spiel.daten.regeln.brauen.gewuerz), zustand.gewuerz) } };
-  if (taste.code === "Digit2") {
-    const kulturen = [null, ...(spiel.zustand.ebene?.flora ? [SPONTAN] : []), ...(gesteuerteEntitaet(spiel.zustand).kulturen || [])];
-    return { zustand: { ...zustand, kultur: naechster(kulturen, zustand.kultur) } };
-  }
-  if (taste.code === "Digit3") return { zustand: { ...zustand, absicht: naechster(POLE, zustand.absicht ?? POLE[0]) } };
-  if (taste.code === "Digit4") return { zustand: { ...zustand, schule: naechster([null, ...(gesteuerteEntitaet(spiel.zustand).brauschulen || [])], zustand.schule ?? null) } };
+  if (SCHALTER_TASTEN[taste.code]) return { zustand: schalterWeiter(spiel, zustand, SCHALTER_TASTEN[taste.code]) };
   const buchstabe = buchstabeDerTaste(taste.code, taste.zeichen);
   if (!buchstabe) return { zustand };
   const herausnehmen = taste.umschalt || (typeof taste.zeichen === "string" && taste.zeichen !== taste.zeichen.toLowerCase());
@@ -134,13 +154,16 @@ function zeileWirken(spiel, zustand, stelle, herausnehmen) {
 }
 
 // Als Fensterart im Fensterstapel (eingabe/fenster.js); ein Klick auf eine Zeile gibt ein Stück dazu, ein Klick auf
-// einen Reiter ({ reiter: "zutaten" | "rezepte" }) wechselt die Liste
+// einen Reiter ({ reiter: "zutaten" | "rezepte" }) wechselt die Liste, ein Klick auf einen Schalter ({ schalter }) wählt
+// ihn, ein Klick auf einen Wert der Auswahl ({ schalter, wert }) setzt ihn
 fensterartAnmelden("brauen", {
   taste(zustand, taste, { spiel }) {
     return brauTaste(zustand, taste, spiel);
   },
   klick(zustand, ziel, { spiel }) {
     if (ziel.reiter) return { zustand: ziel.reiter === zustand.liste ? zustand : listeWechseln(zustand, ziel.reiter) };
+    if ("wert" in ziel) return { zustand: wertSetzen(spiel, zustand, ziel.schalter, ziel.wert) };
+    if (ziel.schalter) return { zustand: { ...zustand, schalter: ziel.schalter } };
     return ziel.stelle >= 0 ? zeileWirken(spiel, zustand, ziel.stelle, false) : { zustand };
   },
 });

@@ -138,9 +138,9 @@ test("Braufenster: 6 wechselt die Schule unter den gelernten, der Befehl trägt 
   let { zustand } = braufensterOeffnen(spiel);
   assert.equal(zustand.schule, null);
   const schulen = [];
-  for (let i = 0; i < 3; i++) { zustand = brauTaste(zustand, { code: "Digit4" }, spiel).zustand; schulen.push(zustand.schule); }
+  for (let i = 0; i < 3; i++) { zustand = brauTaste(zustand, { code: "Digit3" }, spiel).zustand; schulen.push(zustand.schule); }
   assert.deepEqual(schulen, ["rein", "andere", null]);
-  zustand = brauTaste(zustand, { code: "Digit4" }, spiel).zustand;
+  zustand = brauTaste(zustand, { code: "Digit3" }, spiel).zustand;
   assert.equal(braubefehl(spiel, zustand).schule, "rein");
   assert.equal(braubefehl(spiel, { ...zustand, kultur: null }).schule, undefined, "der Absud kennt keine Schule");
 });

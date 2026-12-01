@@ -148,9 +148,9 @@ test("Spontane Gärung: mit der Flora der Ebene, unschärfer; ohne Flora abgeleh
   assert.deepEqual([vorschau.mitte.alkohol, vorschau.gaerung.restzucker, vorschau.mitte.saeure], [30, 20, 30]);
   assert.deepEqual(vorschau.bereich.malz, [68, 92], "Unschärfe 8 x 150 % = 12");
   let { zustand } = braufensterOeffnen(spiel);
-  zustand = brauTaste(zustand, { code: "Digit2" }, spiel).zustand;
+  zustand = brauTaste(zustand, { code: "Digit1" }, spiel).zustand;
   assert.equal(zustand.kultur, null);
-  zustand = brauTaste(zustand, { code: "Digit2" }, spiel).zustand;
+  zustand = brauTaste(zustand, { code: "Digit1" }, spiel).zustand;
   assert.equal(zustand.kultur, "spontan");
   assert.equal(befehlGeben(spiel, { art: "brauen", ...befehl }).ok, true);
 });

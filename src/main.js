@@ -64,7 +64,7 @@ import { rezeptbuchOeffnen } from "./eingabe/rezeptbuch.js";
 import { erstellungOeffnen } from "./eingabe/erstellung.js";
 import { fensterOeffnen, fensterTaste, fensterKlick, oberstesFenster } from "./eingabe/fenster.js";
 import { AKTIONEN, aktionDerTaste } from "./eingabe/aktionskatalog.js";
-import { fensterHtml } from "./anzeige/fenster.js";
+import { fensterHtml, fensterNachZeichnen } from "./anzeige/fenster.js";
 import "./anzeige/charakterfenster.js";
 import "./anzeige/braufenster.js";
 import "./anzeige/systemfenster.js";
@@ -354,6 +354,7 @@ function zeichnen() {
   const fensterInhalt = fensterHtml(fensterumgebung(), fensterStapel);
   fensterElement.hidden = !fensterInhalt;
   fensterElement.innerHTML = fensterInhalt;
+  fensterNachZeichnen(fensterElement);
   if (spiel && !titelOffen) {
     uebersichtskarteZeichnen();
     tooltipZeigen();

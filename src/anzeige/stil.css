@@ -245,6 +245,24 @@ html, body {
 .brau-absud tr.fuehrend td { color: var(--gut); }
 .brau-balken { display: block; }
 .brau-balken .fuellung { display: block; background: var(--kupfer); }
+/* Braufenster: drei Spalten (Zutaten, Schalter, Vorschau), das Netz füllt seine Spalte bis zu 42rem */
+.fenster-inhalt.dreispaltig .fenster-liste { flex: 3 1 0; }
+.fenster-inhalt.dreispaltig .fenster-details { flex: 5 1 0; }
+.fenster-mitte { flex: 0 0 15rem; overflow-y: auto; border-left: 1px solid var(--linie); padding-left: 14px; }
+.fenster-mitte .schalter { margin-bottom: 4px; }
+.fenster-mitte .schalter-name { text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.85em; color: var(--leise); }
+.fenster-mitte .schalter.gewaehlt .schalter-name { color: var(--bier); }
+/* feste Höhen: die vier Schalter und die Auswahl bewegen sich nicht, wie viele Zeilen es gibt */
+.fenster-mitte .schalter { height: 1.6em; line-height: 1.6em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fenster-mitte .schalter-auswahl { overflow-y: auto; margin: 2px 0 8px; position: relative; }
+.fenster-mitte .schalter-auswahl li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; height: 1.5em; line-height: 1.5em; }
+.fenster-mitte .schalter-werte { margin: 0; }
+/* die gewählte Wahl: heller Balken mit dunkler Schrift, auch wenn die Liste zu ist (dann nur der Wert) */
+.fenster-mitte .schalter-auswahl li.gewaehlt,
+.fenster-mitte .schalter-auswahl .schalter-wert.gewaehlt { background: var(--bier); color: var(--grund); font-weight: bold; }
+.fenster-mitte .schalter-auswahl .schalter-wert.gewaehlt { padding: 0 4px; display: inline-block; }
+.fenster-mitte .brau-stand { margin-top: 12px; }
+.brau-netz .spinnennetz { max-width: 42rem; }
 /* Spinnennetz (anzeige/spinnennetz.js): Ringe und Speichen leise, das Band der Vorschau grün, das Profil in Bierfarbe,
    Umrisse der Zielgebiete in Kupfer, das hervorgehobene hell, der Punkt eines Rezepts gestrichelt */
 .spinnennetz { display: block; width: 100%; max-width: 35rem; margin: 0 auto 0.4rem; }

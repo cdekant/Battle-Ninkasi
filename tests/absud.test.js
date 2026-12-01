@@ -224,7 +224,7 @@ test("Braufenster: ohne Kultur Balken je Richtung, Mächtigkeit und Chancen, unb
   assert.match(html, /Bilsenkraut <span class="leise">\?<\/span>/, "das unbekannte Kraut mit Fragezeichen");
   assert.match(html, /Gelingt mit \d+ %/);
   assert.match(html, /Vermutung/);
-  zustand = brauTaste(zustand, { code: "Digit3" }, spiel).zustand;
+  zustand = brauTaste(zustand, { code: "Digit2" }, spiel).zustand;
   const ende = brauTaste(zustand, { code: "Enter" }, spiel);
   assert.equal(ende.befehl.absicht, "gift");
   assert.equal(ende.befehl.kultur, null);
