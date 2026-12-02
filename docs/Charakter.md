@@ -1,8 +1,8 @@
 # Battle Ninkasi - Charakter und Lernen
 
-Stand: 2026-11-26
+Stand: 2026-12-02
 
-Mitprüfen bei Änderungen: [Wesen.md](Wesen.md), [Bedienung.md](Bedienung.md), [Grundlagen.md](Grundlagen.md), [Entwicklung.md](Entwicklung.md), [Ausblick.md](Ausblick.md), [Spielverlauf.md](Spielverlauf.md), [Skills.md](Skills.md)
+Mitprüfen bei Änderungen: [Wesen.md](Wesen.md), [Bedienung.md](Bedienung.md), [Grundlagen.md](Grundlagen.md), [Entwicklung.md](Entwicklung.md), [Ausblick.md](Ausblick.md), [Spielverlauf.md](Spielverlauf.md), [Skills.md](Skills.md), [Stoffwechsel.md](Stoffwechsel.md)
 
 Vorbilder: EVE Online als primäres Vorbild (Rang als Kostenfaktor, primäre und sekundäre Eigenschaft, Skillpunkte unabhängig vom späteren Lerntempo, Skills geben keine Fähigkeiten, sondern erlauben und verbessern, was aus Gegenständen kommt), Skyrim (klassenlos, Skills öffnen Perks, der Sprint ist angeboren), D&D und andere Tabletops (Talente und Merkmale), DCSS (EP fließen in die benutzten Skills, Kosten anzeigen statt Formel), Caves of Qud (Eigenschaften dauerhaft und vorübergehend veränderbar), Tales of Maj'Eyal und Path of Exile (Skills wirken über Tags auch auf künftige Fähigkeiten). Die Mechanik ist umgesetzt und mit ihren vorläufigen Zahlen in [Wesen.md](Wesen.md) (Skills und Lernen) beschrieben; offen sind Skillkatalog (Entwurf in [Skills.md](Skills.md), Punkt 20 in [Systemausbau.md](Systemausbau.md)), Makel und Vorzüge (Punkt 14).
 
@@ -15,11 +15,12 @@ Vorbilder: EVE Online als primäres Vorbild (Rang als Kostenfaktor, primäre und
 + Idee, noch nicht bestätigt: Vorzüge als Gegenstück, Vorteil gegen Punkte
 + Idee, noch nicht bestätigt: Makel und Vorzüge werden vor der Punkteverteilung gewählt, die zu verteilenden Punkte ergeben sich daraus (Grundpunkte + Makel - Vorzüge); die Oberfläche rechnet sie an einer Stelle (`punkteZuVerteilen` in `src/eingabe/erstellung.js`), der Hilfetext nennt sie über Platzhalter statt einer festen Zahl
 + Beispiele für Makel: Blindheit (Sichtweite stark eingeschränkt), dysfunktionale Alkoholdehydrogenase
-+ Weitere Makel, auszuarbeiten: Aldehyd-Dehydrogenase-Mangel (Acetaldehyd, Flush, Katerschaden), Zöliakie (Gerste und Weizen schaden), Gicht (Purine im Bier lösen Anfälle aus)
++ Aldehyd-Dehydrogenase-Mangel: der Pegel baut sich nicht von selbst ab, nur durch Fähigkeiten und Getränke, die ihn senken; drängt früh zu einem Build aus Psi und macht den Anfang schwer, erster Makel als Probe
++ Weitere Makel, auszuarbeiten: Zöliakie (Gerste und Weizen schaden), Gicht (Purine im Bier lösen Anfälle aus)
 + Vorschlag, noch nicht bestätigt: Makel dürfen zweischneidig sein, Nachteil mit verstecktem Vorteil
 + Vorschlag, noch nicht bestätigt: Makel geben wahlweise Eigenschaftspunkte oder EP und dürfen Eigenschaften auch unter 10 senken, für schärfere Profile
 
-Umsetzung: teilweise, siehe [Bedienung.md](Bedienung.md), Fenster; siehe [Wesen.md](Wesen.md), Skills und Lernen; offen: Makel und Vorzüge
+Umsetzung: teilweise, siehe [Bedienung.md](Bedienung.md), Fenster; siehe [Wesen.md](Wesen.md), Skills und Lernen (Makel als Daten mit einem Zustand, der Aldehyd-Dehydrogenase-Mangel als Probe); offen: Katalog der Makel, Vorzüge
 
 ## Startwerte
 
@@ -64,7 +65,7 @@ Umsetzung: teilweise, siehe [Entwicklung.md](Entwicklung.md), Grundgerüst und P
 + Klugheit: Anlagen, Prozesse, Fallen entschärfen, Rätsel, Zauber als erlernte Formel
 + Braukunde: die Weisheit dieser Welt, Brauen ist heiliges Wissen; Brauen, Alchemie, Mikroorganismen, Kreaturen verstehen, göttliche Gaben
 + Sinnlichkeit ist die schwerste Eigenschaft, Ausgleich über das Balancing
-+ Vorräte und Eigenschaften: LP zu Körperlichkeit, MP zu Klugheit und Braukunde, PP zu Sinnlichkeit, Pegel zu Trinkfestigkeit, Ausdauer (Option) zu Gewandtheit oder Körperlichkeit
++ Vorräte und Eigenschaften: LP zu Körperlichkeit, MP zu Klugheit und Braukunde, PP zu Sinnlichkeit, Pegel zu Trinkfestigkeit
 + Kennerschaft (Unbekanntes erkennen) als Skill mit Sinnlichkeit und Braukunde
 + Skills, Schriftrollen und Items wirken auf Regeneration und Schwund über Modifikatoren, siehe Stoffwechsel in [Wesen.md](Wesen.md)
 

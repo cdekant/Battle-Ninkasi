@@ -149,7 +149,9 @@ test("Charaktererstellung: Grenzen, Restpunkte, ausgewogene Vorgabe, Start nur o
   assert.equal(start.zustand, null);
   assert.equal(eigenschaftenPruefen(daten, start.start.eigenschaften), null);
   assert.equal(erstellungTaste(zustand, taste("ArrowUp"), daten).zustand.gewaehlt, 0);
-  assert.equal(erstellungTaste({ ...zustand, gewaehlt: 0 }, taste("ArrowUp"), daten).zustand.gewaehlt, 5, "rundherum");
+  // rundherum auf die letzte Zeile, unter den sechs Eigenschaften die Makel (tests/makel.test.js)
+  const zeilen = Object.keys(daten.eigenschaften).length + Object.keys(daten.makel).length;
+  assert.equal(erstellungTaste({ ...zustand, gewaehlt: 0 }, taste("ArrowUp"), daten).zustand.gewaehlt, zeilen - 1, "rundherum");
   const zurueck = erstellungTaste(zustand, taste("KeyA", "a"), daten).zustand;
   assert.deepEqual(zurueck.eigenschaften, vorgabeEigenschaften(daten));
   const unten = { eigenschaften: { ...zustand.eigenschaften, gewandtheit: 10 }, gewaehlt: 2 };

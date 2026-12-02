@@ -178,7 +178,7 @@ export default {
     verbrauch: { zauber: { mp: 10 }, psi: { pp: 10 } },
     // Weltticks von leer bis voll außerhalb des Kampfes für Ninkasi zu Beginn (tests/stoffwechsel.test.js): nüchtern,
     // im Optimum der Kurve und im Rausch bei pegelRausch (12 ‰, Ninkasis Stufe im_rausch); das Optimum der MP liegt
-    // bei leichtem Pegel (docs/Grundlagen.md, Spielkern)
+    // bei leichtem Pegel (docs/Stoffwechsel.md, Regeneration)
     regeneration: { pegelRausch: 1200, lp: { nuechtern: 400, optimum: 150, rausch: 400 }, mp: { nuechtern: 200, optimum: 150 } },
   },
   // Tempo in Worten beim Untersuchen (src/systeme/untersuchen.js): stufen [bis Zeiteinheiten, Stufe] aufsteigend, darüber

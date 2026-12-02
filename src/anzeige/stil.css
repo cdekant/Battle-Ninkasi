@@ -5,7 +5,24 @@
    Die Variante steht als data-layout an #spiel (src/main.js, Einstellung layout).
    Stil getrennt vom Layout: Farben als Variablen, vorläufig Biertöne, Kupfer, Stein, dazu Signalfarben. */
 
+/* Schriften (docs/Grundlagen.md, Design; Dateien und Lizenzen in schrift/): IBM Plex Sans für die Oberfläche, Plex Mono
+   für Eingabe, Tasten und Zahlen, Plex Serif für Korpustexte, eine Fraktur nur für den Spielnamen im Titel; nur der
+   Zeichensatz latin, was fehlt (etwa ☑), kommt aus den Rückfallschriften */
+@font-face { font-family: "IBM Plex Sans"; src: url("../../schrift/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans"; src: url("../../schrift/ibm-plex-sans-latin-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans"; src: url("../../schrift/ibm-plex-sans-latin-600-normal.woff2") format("woff2"); font-weight: 600 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Serif"; src: url("../../schrift/ibm-plex-serif-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Serif"; src: url("../../schrift/ibm-plex-serif-latin-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "IBM Plex Serif"; src: url("../../schrift/ibm-plex-serif-latin-600-normal.woff2") format("woff2"); font-weight: 600 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("../../schrift/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("../../schrift/ibm-plex-mono-latin-600-normal.woff2") format("woff2"); font-weight: 600 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "UnifrakturMaguntia"; src: url("../../schrift/unifrakturmaguntia-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+
 :root {
+  --schrift-oberflaeche: "IBM Plex Sans", "DejaVu Sans", system-ui, sans-serif;
+  --schrift-zahlen: "IBM Plex Mono", "DejaVu Sans Mono", monospace;
+  --schrift-lesen: "IBM Plex Serif", "DejaVu Serif", serif;
+  --schrift-zier: "UnifrakturMaguntia", "IBM Plex Serif", serif;
   --grund: #0d0b09;
   --flaeche: #1a1510;
   --linie: #3a2f24;
@@ -41,7 +58,7 @@
   --gegner-ankuendigung: #f2d64b;
   --gegner-magisch: #b77cf0;
   --neutral: #9a9a9a;
-  font-family: "Segoe UI", "DejaVu Sans", system-ui, sans-serif;
+  font-family: var(--schrift-oberflaeche);
   font-size: 15px;
 }
 
@@ -188,7 +205,7 @@ html, body {
 .fenster-rahmen .verlauf-filter span { margin-right: 10px; }
 .fenster-rahmen .verlauf-filter span.gewaehlt { color: var(--bier); }
 /* Eingabezeile (Befehlszeile, Suche im Verlauf) und Einstellungsfenster */
-.fenster-rahmen .eingabezeile { margin-top: 6px; font-family: monospace; color: var(--hinweis); }
+.fenster-rahmen .eingabezeile { margin-top: 6px; font-family: var(--schrift-zahlen); color: var(--hinweis); }
 .fenster-rahmen .schreibmarke { animation: blinken 1s steps(1) infinite; }
 @keyframes blinken { 50% { opacity: 0; } }
 .fenster-rahmen .reiterleiste { margin-bottom: 4px; }
@@ -196,7 +213,7 @@ html, body {
 .fenster-rahmen .reiterleiste .reiter.gewaehlt { color: var(--bier); border-bottom: 2px solid var(--bier); }
 
 /* Bilder von Gegenständen (anzeige/symbole.js): Tile pixelgenau oder das Zeichen der Karte in derselben Größe */
-.symbol { display: inline-block; width: 1.25em; height: 1.25em; line-height: 1.25em; text-align: center; vertical-align: middle; image-rendering: pixelated; font-family: monospace; }
+.symbol { display: inline-block; width: 1.25em; height: 1.25em; line-height: 1.25em; text-align: center; vertical-align: middle; image-rendering: pixelated; font-family: var(--schrift-zahlen); }
 /* Schema der Ausrüstung im Inventar: Reihen Hände, Rüstung, Schmuck */
 .ausruestungsschema { margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--linie); }
 .schemareihe { display: flex; gap: 6px; margin-bottom: 4px; }
@@ -215,7 +232,7 @@ html, body {
 .fenster-rahmen .wert-rechts .schrittplatz { text-align: center; }
 .fenster-rahmen ul.tastenbelegung li { display: flex; gap: 6px; align-items: baseline; padding: 1px 4px; }
 .fenster-rahmen ul.tastenbelegung .aktion { flex: 1; }
-.fenster-rahmen ul.tastenbelegung .taste { font-family: monospace; color: var(--kupfer); border: 1px solid var(--linie); padding: 0 4px; }
+.fenster-rahmen ul.tastenbelegung .taste { font-family: var(--schrift-zahlen); color: var(--kupfer); border: 1px solid var(--linie); padding: 0 4px; }
 .fenster-rahmen ul.tastenbelegung .taste.frei { color: var(--leise); }
 .fenster-rahmen ul.tastenbelegung .taste.gewaehlt { border-color: var(--bier); color: var(--bier); }
 .fenster-rahmen p.thema { margin: 4px 0; max-width: 70em; }
@@ -231,7 +248,7 @@ html, body {
 .fenster-liste { flex: 1 1 50%; overflow-y: auto; }
 .fenster-details { flex: 1 1 50%; overflow-y: auto; border-left: 1px solid var(--linie); padding-left: 20px; }
 .fenster-fuss { padding: 6px 16px; border-top: 1px solid var(--linie); color: var(--hinweis); font-size: 0.85em; }
-.fenster-rahmen .buchstabe { color: var(--kupfer); font-family: monospace; }
+.fenster-rahmen .buchstabe { color: var(--kupfer); font-family: var(--schrift-zahlen); }
 .fenster-rahmen .leise { color: var(--leise); }
 .fenster-rahmen .gut { color: var(--gut); }
 .fenster-rahmen .schlimm { color: var(--schlimm); }
@@ -284,12 +301,13 @@ html, body {
 .fenster-rahmen ul.eigenschaften { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px 24px; margin-bottom: 6px; }
 .fenster-rahmen ul.eigenschaften li { display: flex; justify-content: space-between; }
 .fenster-rahmen ul.hilfe li { display: flex; gap: 12px; }
-.fenster-rahmen ul.hilfe .tasten { min-width: 9em; color: var(--kupfer); font-family: monospace; }
+.fenster-rahmen ul.hilfe .tasten { min-width: 9em; color: var(--kupfer); font-family: var(--schrift-zahlen); }
 /* Mitwirkende (anzeige/mitwirkende.js): je Zeile was, dahinter leise die Quellenangabe */
 .fenster-rahmen ul.mitwirkende { margin-bottom: 12px; }
 .fenster-rahmen ul.mitwirkende li { margin: 4px 0; line-height: 1.4; }
 .fenster-rahmen ul.mitwirkende a { color: var(--kupfer); }
 .fenster-rahmen ul.erstellung li { display: grid; grid-template-columns: 10em 1fr 2.5em; gap: 12px; align-items: center; padding: 2px 4px; }
+.fenster-rahmen ul.erstellung li.makel { grid-template-columns: minmax(10em, auto) 1fr auto; cursor: pointer; }
 .fenster-rahmen ul.erstellung .balken { height: 8px; margin: 0; }
 .fenster-rahmen ul.erstellung .balken .fuellung { display: block; background: var(--kupfer); }
 .fenster-rahmen .wert-zahl { font-variant-numeric: tabular-nums; text-align: right; }
@@ -321,7 +339,7 @@ html, body {
 #seitenleiste ul.offen { outline: 1px solid var(--hinweis); outline-offset: 4px; }
 #seitenleiste .chance { color: var(--bier); float: right; }
 #seitenleiste li.hinweis { color: var(--hinweis); font-size: 0.85em; margin-top: 6px; }
-#seitenleiste .buchstabe { color: var(--kupfer); font-family: monospace; }
+#seitenleiste .buchstabe { color: var(--kupfer); font-family: var(--schrift-zahlen); }
 #seitenleiste .schlimm { color: var(--schlimm); }
 #seitenleiste li.einzug { padding-left: 1em; font-size: 0.9em; }
 #seitenleiste .zusatz { font-size: 0.8em; margin-top: -2px; }
@@ -355,7 +373,9 @@ html, body {
   min-height: 0;
   background: var(--flaeche);
   border-top: 1px solid var(--linie);
+  font-family: var(--schrift-zahlen);
   font-size: 0.9em;
+  letter-spacing: -0.08em; /* Plex Mono läuft breit, so passt mehr Text in die Zeile */
   line-height: var(--log-zeile);
 }
 #spiel[data-layout="b"] #log { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; border-top: none; border-right: 1px solid var(--linie); }
@@ -421,13 +441,13 @@ html, body {
 .platz.leer { opacity: 0.35; cursor: default; }
 .platz.grau { color: var(--leise); }
 .platz.abklingend .platz-name { opacity: 0.5; }
-.platz-taste { color: var(--kupfer); font-family: monospace; }
+.platz-taste { color: var(--kupfer); font-family: var(--schrift-zahlen); }
 .platz-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
 .platz-zahl { font-variant-numeric: tabular-nums; }
 .platz-zahl.abklingzeit { color: var(--schlimm); font-weight: bold; }
 .knoepfe { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: 1fr 1fr; gap: 3px; padding: 3px 8px; border-left: 1px solid var(--linie); }
 #bedienzeile .knopf { font-size: 0.75em; padding: 0 4px; white-space: nowrap; overflow: hidden; }
-.knopf-taste { color: var(--kupfer); font-family: monospace; }
+.knopf-taste { color: var(--kupfer); font-family: var(--schrift-zahlen); }
 
 #fehler {
   position: fixed;
@@ -467,7 +487,7 @@ html, body {
 .titel-spalte { position: relative; display: flex; flex-direction: column; padding: 3rem 2.2rem; min-height: 0; }
 .titel-links { grid-column: 1; background: linear-gradient(to right, var(--titel-verlauf) 55%, transparent); }
 .titel-rechts { grid-column: 3; background: linear-gradient(to left, var(--titel-verlauf) 55%, transparent); }
-.titel-name { margin: 0; font-size: 2.6em; line-height: 1.1; color: var(--bier); letter-spacing: 0.03em; text-shadow: 0 2px 8px #000; }
+.titel-name { margin: 0; font-family: var(--schrift-zier); font-weight: normal; font-size: 3em; line-height: 1.1; color: var(--bier); text-shadow: 0 2px 8px #000; }
 .titel-untertitel { margin: 0.3rem 0 2.4rem; color: var(--kupfer); font-size: 1.1em; text-shadow: 0 1px 6px #000; }
 .titel-menue { list-style: none; margin: 0; padding: 0; font-size: 1.25em; }
 .titel-menue li { padding: 0.25rem 0.5rem; cursor: pointer; text-shadow: 0 1px 4px #000; }
@@ -480,7 +500,7 @@ html, body {
 .titel-plaetze li { padding: 0.3rem 0.5rem; cursor: pointer; text-shadow: 0 1px 4px #000; }
 .titel-plaetze li:hover { background: rgba(200, 117, 51, 0.15); }
 .titel-plaetze li.leer, .titel-plaetze li.veraltet { color: var(--leise); }
-.titel-spruch { margin: auto 0 0; font-style: italic; line-height: 1.5; text-shadow: 0 1px 4px #000; }
+.titel-spruch { margin: auto 0 0; font-family: var(--schrift-lesen); font-style: italic; line-height: 1.5; text-shadow: 0 1px 4px #000; }
 .titel-spruch cite { display: block; margin-top: 0.5rem; font-style: normal; color: var(--leise); font-size: 0.85em; }
 .titel-spruch-angabe { display: block; margin-top: 0.15rem; font-size: 0.9em; opacity: 0.8; }
 .titel-bildangabe { position: relative; grid-column: 2; grid-row: 1; align-self: end; justify-self: center; margin: 0 1rem 1rem; color: var(--leise); font-size: 0.8em; text-align: center; text-shadow: 0 1px 4px #000; pointer-events: none; }

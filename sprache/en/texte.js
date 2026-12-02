@@ -538,6 +538,8 @@ export default {
   "ui.skill_vorschau": "{ep} XP, then level {stufe}, {frei} free XP left",
   "ui.erstellung": "Character creation",
   "ui.restpunkte": "Left to spend",
+  "ui.makel": "Flaws",
+  "ui.makel_punkte": "+{punkte} points",
   "hilfe.thema.erstellung": "Every attribute starts at {start}, and you spend {punkte} points. No attribute can be higher than {hoechstens} at the start of a run. Attributes do not make Ninkasi stronger; they decide how fast she learns different skills and which equipment she can use without a penalty.",
   "aktion.bewegen_nw": "up and left",
   "aktion.bewegen_n": "up",

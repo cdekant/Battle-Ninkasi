@@ -14,7 +14,7 @@ const doku = join(hauptverzeichnis, "docs");
 const HOECHSTE_LAENGE_CLAUDE = 12000;
 
 // Ordner und Dateien, die ein zuständiges Dokument brauchen; nicht im Repo liegende Teile bleiben außen vor
-const ZUGEORDNETE_ORDNER = ["src", "daten", "datenproben", "sprache", "grafik", "klang", "lib", "werkzeuge", "tests"];
+const ZUGEORDNETE_ORDNER = ["src", "daten", "datenproben", "sprache", "grafik", "klang", "schrift", "lib", "werkzeuge", "tests"];
 const ZUGEORDNETE_DATEIEN = ["index.html", "package.json", "starten.py", "starten.bat", "CLAUDE.md"];
 const AUSGENOMMEN = ["__pycache__/", "werkzeuge/pixelorama/", "werkzeuge/Pixelorama-"];
 

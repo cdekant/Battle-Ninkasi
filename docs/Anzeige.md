@@ -1,10 +1,10 @@
 # Battle Ninkasi - Anzeige
 
-Stand: 2026-11-30
+Stand: 2026-12-02
 
-Zuständig für: `src/anzeige/renderer.js`, `src/anzeige/kamera.js`, `src/anzeige/oberflaeche.js`, `src/anzeige/log.js`, `src/anzeige/logzeilen.js`, `src/anzeige/ankuendigungen.js`, `src/anzeige/animation.js`, `src/anzeige/pegelanzeige.js`, `src/anzeige/minikarte.js`, `src/anzeige/bedienzeile.js`, `src/anzeige/beschreibung.js`, `src/anzeige/symbole.js`, `src/anzeige/stil.css`, `src/systeme/wahrnehmbar.js`, `src/anzeige/klangplan.js`, `src/anzeige/klangspieler.js`, `klang/*`
+Zuständig für: `schrift/*`, `src/anzeige/renderer.js`, `src/anzeige/kamera.js`, `src/anzeige/oberflaeche.js`, `src/anzeige/log.js`, `src/anzeige/logzeilen.js`, `src/anzeige/ankuendigungen.js`, `src/anzeige/animation.js`, `src/anzeige/pegelanzeige.js`, `src/anzeige/minikarte.js`, `src/anzeige/bedienzeile.js`, `src/anzeige/beschreibung.js`, `src/anzeige/symbole.js`, `src/anzeige/stil.css`, `src/systeme/wahrnehmbar.js`, `src/anzeige/klangplan.js`, `src/anzeige/klangspieler.js`, `klang/*`
 
-Mitprüfen bei Änderungen: [Bedienung.md](Bedienung.md), [Oberflaeche.md](Oberflaeche.md), [Tileset.md](Tileset.md), [Animationen.md](Animationen.md), [Klang.md](Klang.md), [Texte.md](Texte.md), [Welt.md](Welt.md), [Entwicklung.md](Entwicklung.md)
+Mitprüfen bei Änderungen: [Bedienung.md](Bedienung.md), [Oberflaeche.md](Oberflaeche.md), [Tileset.md](Tileset.md), [Animationen.md](Animationen.md), [Klang.md](Klang.md), [Texte.md](Texte.md), [Welt.md](Welt.md), [Entwicklung.md](Entwicklung.md), [Grundlagen.md](Grundlagen.md)
 
 ## Zweck
 
@@ -47,6 +47,7 @@ Daten:
 + Zonen als CSS-Grid (`src/anzeige/stil.css`), Maße als Variablen in `rem` (`--breite-seite`, `--hoehe-log`, `--hoehe-bedienzeile`), Farben als Variablen, getrennt vom Layout; Layout als `data-layout` an `#spiel` (Einstellung `layout`: "a", "b", "kompakt")
 + Elemente: Karte, Seitenleiste (`#seitenkopf`, `#minikarte`, `#seiteninhalt`), Log, Bedienzeile; über der Karte eine noch leere Effektschicht (`#effektschicht`, für die Metaeffekte, siehe [Oberflaeche.md](Oberflaeche.md), Klassen der Elemente), der Tooltip (`#tooltip`) und die Fenster; der Titel in `#titel`
 + Punktfarben der Minikarte (`PUNKTFARBEN`): Feind rot, Gefährte blau, neutral grau, Ninkasi weiß
++ Schriften in `schrift/` als woff2, nur der Zeichensatz latin (aus Fontsource 5.3.0), mit ihren Lizenzen (`OFL-IBM-Plex.txt`, `OFL-UnifrakturMaguntia.txt`); eingebunden über `@font-face` in `stil.css` und vier Variablen: `--schrift-oberflaeche` (IBM Plex Sans 400, kursiv 400, 600), `--schrift-zahlen` (IBM Plex Mono 400, 600; Log mit enger Laufweite, Eingabezeile, Tasten, Buchstaben, Symbole), `--schrift-lesen` (IBM Plex Serif 400, kursiv 400, 600; der Spruch im Titel), `--schrift-zier` (UnifrakturMaguntia; nur der Spielname im Titel), je mit Rückfallschriften für fehlende Zeichen; die Karte auf dem Canvas zeichnet Zeichen weiter in einer Monoschrift des Systems (`SCHRIFT` in `src/anzeige/renderer.js`)
 
 Schnittstellen:
 

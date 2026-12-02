@@ -35,6 +35,8 @@ export default {
   populationen: {},
   etiketten: {},
   eigenschaften,
+  // Makel der Charaktererstellung (src/systeme/makel.js) bringt der Inhalt mit
+  makel: {},
   skills: {},
   arenen: {},
   taktiken,

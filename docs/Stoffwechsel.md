@@ -1,0 +1,68 @@
+# Battle Ninkasi - Stoffwechsel
+
+Stand: 2026-12-02
+
+Mitprüfen bei Änderungen: [Grundlagen.md](Grundlagen.md), [Wesen.md](Wesen.md), [Brauen.md](Brauen.md), [Skills.md](Skills.md), [Charakter.md](Charakter.md), [Ausblick.md](Ausblick.md), [Sude.md](Sude.md), [Wirkungen.md](Wirkungen.md)
+
+Der Pegel ist die Achse, um die sich Ninkasis Vorräte, ihre Strafen und ihr Risiko drehen: wie schnell LP, MP und PP zurückkommen, wann sie torkelt und wie gefährlich Psi wird, entscheidet sich an ihm. Dieses Dokument sagt, wie der Pegel sich anfühlt und was aus ihm folgt; die Vorräte selbst und die Trennung von Magie und Psi stehen in [Grundlagen.md](Grundlagen.md), Spielkern, die Getränke, die ihn heben, in [Brauen.md](Brauen.md), die Skills dazu in [Skills.md](Skills.md), Stoffwechsel und Pegel.
+
+## Vorbilder
+
++ World of Warcraft: die Wut des Kriegers, gewonnen im Kampf mit jedem Treffer, ausgeteilt wie erlitten, nach Treffern statt nach Schaden; Vorbild der PP
++ Caves of Qud: der Glimmer, der mit jeder Psi-Fähigkeit wächst und Jäger anlockt
+
+## Pegel
+
++ Der Pegel wird in Promille gemessen und ist nach oben offen; in der Oberfläche als ‰, in Text und Doku "Pegel"
++ Ninkasis Pegel misst sich nicht an Sterblichen: wo Sterbliche längst tot wären, dreht sie erst richtig auf, und bis zu einem Pegel, der Sterbliche schwer berauscht, ist sie nüchtern
++ Jedes Getränk hebt den Pegel nach seinem Alkoholgehalt, wie bei Sterblichen: ein gewöhnliches Bier bringt ihr wenig, stärkere Gebräue aus dem Brausystem bringen sie schneller voran, Brand am schnellsten
++ Der Pegel klingt über die Zeit von selbst ab, gleichmäßig, so dass ein hoher Pegel lange anhält; Skills beschleunigen den Abbau, ein Makel kann ihn ganz verhindern (siehe [Charakter.md](Charakter.md), Charaktererstellung); wie schnell er sein soll, ist eine Frage der Balance und sehr empfindlich
++ Daneben senken Fähigkeiten und manche Getränke den Pegel unmittelbar
+
+Umsetzung: siehe [Wesen.md](Wesen.md), Stoffwechsel
+
+## Getränke und Vorräte
+
++ Ninkasi braut Bier; was es füllt, folgt aus seinem Profil (siehe [Brauen.md](Brauen.md), Wirkung)
++ Wein, Brand und andere Getränke findet sie nur, gebraut werden sie nicht (siehe [Brauen.md](Brauen.md), Getränke); sie nützen vor allem Builds aus Psi
++ Brand füllt PP unmittelbar; so geht Ninkasi mit PP in einen Kampf, die sie sonst erst darin gewinnt
++ Wein füllt MP sofort, bremst über den Pegel aber die Regeneration der MP
+
+Umsetzung: teilweise, siehe [Sude.md](Sude.md), Wirkung; offen: Wein und Brand als Fundstücke mit dem Inhalt
+
+## Regeneration
+
++ Jeder Vorrat regeneriert mit eigenem Verlauf über den Pegel, LP und MP außerhalb des Kampfes, die PP im Kampf
++ LP regenerieren außerhalb des Kampfes langsam; ohne Pegel etwas langsamer, am schnellsten bei einem optimalen Pegel weit über dem von Normalsterblichen, darüber wieder abnehmend; im Kampf ruhen sie, ein Skill lässt sie später auch dort fließen (siehe [Skills.md](Skills.md), Rauschheilung); im Kampf heilt das Bier, außerhalb die Zeit
++ MP regenerieren außerhalb des Kampfes, am schnellsten bei leichtem Pegel, nüchtern etwas langsamer, darüber immer langsamer; im Kampf ruhen sie
++ PP sind der Kampfespegel: Ninkasi gewinnt sie im Kampf mit jedem Treffer, ausgeteilt wie erlitten, je höher der Pegel, desto mehr, unter einer niedrigen Schwelle gar nicht; außerhalb des Kampfes schwinden sie langsam, bei hohem Pegel kaum; je Treffer statt nach der Höhe des Schadens, damit der Gewinn nicht mit der Tiefe wächst; schnelle Waffen treffen öfter und gewinnen so mehr
++ Regeneration und Schwund sind für jeden Vorrat möglich; Skills, Schriftrollen, Items und Zustände passen Rate, Schwund, Gewinn im Kampf und Lage der Verläufe an
++ Wie lange die Leisten bis voll brauchen, gibt eine Norm vor (nüchtern, im Optimum, im Rausch), siehe [Wesen.md](Wesen.md), Normierung
++ Raten, Lage der Optima und Form der Verläufe (etwa ob die LP bei sehr hohem Pegel schwinden oder die MP auf null fallen) sind Balance und werden in Tests geregelt, nicht im Design
+
+Umsetzung: siehe [Wesen.md](Wesen.md), Stoffwechsel; offen: Regeneration der LP im Kampf über einen Skill, Brand füllt PP
+
+## Stufen und Strafen des Rauschs
+
++ Stufen mit Namen: nüchtern, angeheitert, beschwipst, berauscht, im Rausch, sturzbetrunken, Vollrausch; das Optimum der LP-Regeneration und das sicherste Psi liegen in den Stufen ohne Strafen
++ Strafen, mit jeder Stufe stärker: ab berauscht Fehlschläge (Nah- und Fernkampf treffen schlechter, Magie und feine Arbeit misslingen öfter); im Rausch Torkeln (ein Schritt geht auf ein anderes Feld) und Danebenschlagen (der Schlag trifft ein Feld daneben, leer, mit einem Verbündeten oder einem anderen Feind); im Vollrausch der Filmriss: nur außerhalb des Kampfes ein Zeitsprung, in dem Ninkasi nicht handelt, danach ist die Karte der Ebene vergessen bis auf das, was sie gerade sieht
++ Bestimmte Aktionen sind nur mit einem bestimmten Pegel durchführbar
++ Skills mildern die Strafen, ohne die Schwellen zu verschieben (Standfestigkeit, Selbstbeherrschung, Abschirmen, siehe [Skills.md](Skills.md))
+
+Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Stoffwechsel; offen: Fehlschläge der feinen Arbeit außer Magie (mit Lesen, Fallen und Brauen), Aktionen mit Mindestpegel
+
+## Psi und Pegel
+
++ Wirksamkeit und Risiko der Psi steigen mit dem Pegel: nüchtern Fehlschläge, im Rausch der Rückschlag (Psi-Schaden an Ninkasi), sturzbetrunken dazu der Kontrollverlust (für eine Weile verwirrt, auch gegen Verbündete)
++ Glimmer: jede Psi-Fähigkeit hebt ihn, umso mehr, je höher der Pegel; er bleibt für den ganzen Lauf, die Gefahr steigt also mit der Zeit; über Schwellen des Glimmers erscheinen Psi-Jägerinnen, gewürfelt beim Betreten einer Ebene (sie trifft zu einer zufälligen Zeit ein) und bei jeder Psi-Fähigkeit (dann meist mitten im Kampf); sie wissen, wo Ninkasi ist; ihr Auftreten senkt den Glimmer wieder ein Stück, ohne dass er von selbst schwindet; sie geben EP wie andere Gegner; wer die Mechaniken kennt, besiegt sie irgendwann verlässlich; später werden die Geister früherer Läufe zu den Jägerinnen (siehe [Ausblick.md](Ausblick.md), Geister früherer Läufe)
+
+Umsetzung: siehe [Wesen.md](Wesen.md), Glimmer, und [Wirkungen.md](Wirkungen.md), Fähigkeiten
+
+## Folgen für Builds
+
++ Magie wirkt und regeneriert am besten bei leichtem Pegel, ein schmales Fenster, das saure Biere halten (siehe [Brauen.md](Brauen.md), Brauen und Pegel)
++ Psi braucht für Gewinn und Wirksamkeit einen möglichst hohen Pegel und den Nahkampf, bei dem das Risiko steigt; daraus Berserker-Builds aus Psi und Nahkampf, deren Form die Ekstase ist (siehe [Skills.md](Skills.md), Psi)
++ Mischbuilds müssen ihren Rausch planen
++ Schriftrollen schreiben nur nüchtern; Meditieren am besten bei leichtem Pegel, nüchtern etwas schwächer, darüber immer schwächer (siehe [Skills.md](Skills.md), Magie)
+
+Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Stoffwechsel; offen: Schriftrollen und Meditieren mit dem Skillkatalog ([Systemausbau.md](Systemausbau.md), Punkt 20)

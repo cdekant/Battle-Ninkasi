@@ -31,6 +31,7 @@ import { melden, bezugAuf } from "../kern/ereignisse.js";
 import { RANG_RUESTUNG } from "../kern/hakenkatalog.js";
 import { eigenschaftenPruefen, epAufSkill } from "./skills.js";
 import { ausgeruestete } from "./ausruestung.js";
+import { makelPruefen, makelPunkte } from "./makel.js";
 
 const lernregeln = (spiel) => spiel.daten.regeln.lernen;
 
@@ -39,8 +40,12 @@ for (const name of LERNANLAESSE) anmelden("lernanlaesse", name, {});
 
 // Gibt Ninkasi, was sie zum Lernen braucht; eigenschaften (freiwillig) ersetzt die Vorgabe aus den Daten
 export function lernenEinrichten(spiel, ninkasi, eigenschaften) {
+  const makel = spiel.optionen?.makel ?? [];
+  const makelGrund = makelPruefen(spiel.daten, makel);
+  if (makelGrund) throw new Error(`Makel ungültig: ${makelGrund}`);
   if (eigenschaften !== undefined) {
-    const grund = eigenschaftenPruefen(spiel.daten, eigenschaften);
+    // Makel geben Punkte dazu (systeme/makel.js)
+    const grund = eigenschaftenPruefen(spiel.daten, eigenschaften, makelPunkte(spiel.daten, makel));
     if (grund) throw new Error(`Eigenschaften ungültig: ${grund}`);
     ninkasi.eigenschaften = { ...eigenschaften };
   }

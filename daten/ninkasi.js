@@ -25,7 +25,7 @@ export default {
     plaetze: { hand: 2, kopf: 1, brust: 1, beine: 1, hals: 1, finger: 2 },
     // Stoffwechsel, siehe src/systeme/stoffwechsel.js; alle Zahlen vorläufig, LP und MP nach regeln.normierung.regeneration.
     // Kurven: [Pegel in Hundertstel Promille, Hundertstel je Welttick], negativ ist Schwund.
-    // Ninkasis Skala liegt viermal so hoch wie die der Sterblichen: bis 2 ‰ ist sie nüchtern (docs/Grundlagen.md, Spielkern).
+    // Ninkasis Skala liegt viermal so hoch wie die der Sterblichen: bis 2 ‰ ist sie nüchtern (docs/Stoffwechsel.md, Pegel).
     stoffwechsel: {
       abbauHundertstel: 200, // 0,02 ‰ je Welttick
       stufen: [

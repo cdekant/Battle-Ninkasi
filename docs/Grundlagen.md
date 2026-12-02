@@ -1,8 +1,8 @@
 # Battle Ninkasi - Grundlagen
 
-Stand: 2026-11-30
+Stand: 2026-12-02
 
-Mitprüfen bei Änderungen: [Charakter.md](Charakter.md), [Architektur.md](Architektur.md), [Wesen.md](Wesen.md), [Wirkungen.md](Wirkungen.md), [Welt.md](Welt.md), [Gegenstaende.md](Gegenstaende.md), [Tileset.md](Tileset.md), [Entwicklung.md](Entwicklung.md), [Ausblick.md](Ausblick.md), [Spielverlauf.md](Spielverlauf.md), [Fundus.md](Fundus.md), [Brauen.md](Brauen.md)
+Mitprüfen bei Änderungen: [Charakter.md](Charakter.md), [Architektur.md](Architektur.md), [Wesen.md](Wesen.md), [Wirkungen.md](Wirkungen.md), [Welt.md](Welt.md), [Gegenstaende.md](Gegenstaende.md), [Tileset.md](Tileset.md), [Entwicklung.md](Entwicklung.md), [Ausblick.md](Ausblick.md), [Spielverlauf.md](Spielverlauf.md), [Fundus.md](Fundus.md), [Brauen.md](Brauen.md), [Stoffwechsel.md](Stoffwechsel.md), [Anzeige.md](Anzeige.md)
 
 ## Spiel
 
@@ -22,51 +22,25 @@ Umsetzung: teilweise, siehe [Welt.md](Welt.md), Ebenen und [Architektur.md](Arch
 ## Spielkern
 
 + Ninkasi ist die Inkarnation der mesopotamischen Göttin des Bieres, alkoholaffin
-+ Alkohol ist Ressource: Bier, Wein und Brand
++ Alkohol ist Ressource: Bier braut Ninkasi selbst, Wein und Brand findet sie nur (siehe [Brauen.md](Brauen.md), Getränke)
 + Drei Vorräte: Lebenspunkte (LP), Magiepunkte (MP), Psi-Punkte (PP)
 + Dazu der Pegel, gemessen in Promille, nach oben offen; in der Oberfläche als ‰, in Text und Doku "Pegel"
 + Magie und Psi sind getrennte Systeme mit eigenem Vorrat
 + Magie: gebunden an Ritual, Schrift und Alchemie, kostet neben MP auch Zeit und Material; langsamer, wirkt über die Zeit, etwas mehr in Richtung Crowd Control
 + Psi: sofort und rein geistig, hohes Risiko, hoher Ertrag; wirkt auf Einzelziele (Gedanken, Furcht, Kontrolle, Teleport, Vorahnung); Wirksamkeit und Risiko steigen mit dem Pegel; jede Ninkasi kann durch Zeitblinzeln einen Zug zurückgehen, der Zufall fällt dabei nicht neu aus (siehe [Skills.md](Skills.md), Psi)
-+ Jeder Vorrat regeneriert mit eigenem Verlauf über den Pegel, LP und MP außerhalb des Kampfes, die PP im Kampf:
-  + LP regenerieren außerhalb des Kampfes langsam; ohne Pegel etwas langsamer, am schnellsten bei einem optimalen Pegel weit über dem von Normalsterblichen, darüber wieder abnehmend; im Kampf ruhen sie, ein Skill lässt sie später auch dort fließen (siehe [Skills.md](Skills.md), Rauschheilung); im Kampf heilt das Bier, außerhalb die Zeit
-  + MP regenerieren außerhalb des Kampfes, am schnellsten bei leichtem Pegel, nüchtern etwas langsamer, darüber immer langsamer; im Kampf ruhen sie
-  + PP sind der Kampfespegel (Vorbild: die Wut des Kriegers in World of Warcraft): Ninkasi gewinnt sie im Kampf mit jedem Treffer, ausgeteilt wie erlitten, je höher der Pegel, desto mehr, unter einer niedrigen Schwelle gar nicht; außerhalb des Kampfes schwinden sie langsam, bei hohem Pegel kaum; je Treffer statt nach der Höhe des Schadens, damit der Gewinn nicht mit der Tiefe wächst; schnelle Waffen treffen öfter und gewinnen so mehr
-  + Regeneration und Schwund sind für jeden Vorrat möglich; Skills, Schriftrollen, Items und Zustände passen Rate, Schwund, Gewinn im Kampf und Lage der Verläufe an, siehe Stoffwechsel in [Wesen.md](Wesen.md)
-  + Wie lange die Leisten bis voll brauchen, gibt eine Norm vor (nüchtern, im Optimum, im Rausch), siehe [Wesen.md](Wesen.md), Normierung
-+ Folge: Magie wirkt und regeneriert am besten bei leichtem Pegel, ein schmales Fenster, das saure Getränke halten (siehe [Brauen.md](Brauen.md), Brauen und Pegel); Psi braucht für Gewinn und Wirksamkeit einen möglichst hohen Pegel und den Nahkampf, bei dem das Risiko steigt; daraus Berserker-Builds aus Psi und Nahkampf, deren Form die Ekstase ist (siehe [Skills.md](Skills.md), Psi); Mischbuilds müssen ihren Rausch planen
-+ Schriftrollen schreiben nur nüchtern; Meditieren am besten bei leichtem Pegel, nüchtern etwas schwächer, darüber immer schwächer (siehe [Skills.md](Skills.md), Magie)
++ Der Pegel ist die Achse des Spielkerns: jeder Vorrat regeneriert mit eigenem Verlauf über ihm, LP und MP außerhalb des Kampfes, die PP als Kampfespegel im Kampf; die Stufen des Rauschs bringen Strafen, Psi Risiko und Glimmer; Magie lebt von leichtem Pegel, Psi von hohem, Mischbuilds müssen ihren Rausch planen; im Einzelnen in [Stoffwechsel.md](Stoffwechsel.md)
 + Waffen und Rüstung verlieren nur unter Umständen an Haltbarkeit, durch besondere Wirkungen wie Säure: einfache Treffer nutzen Rüstung nie ab, gewöhnlicher Gebrauch Waffen nur in seltensten Fällen, denn Pflege als Pflichtarbeit soll es nicht geben (anders als in Brogue); Säure trifft sie nur mäßig, Leder ist gegen sie unempfindlich, und Säureschutz ist leicht zu bekommen (siehe [Brauen.md](Brauen.md), Absud); ein Stück kann mehrere Verzauberungen und Anstriche zugleich tragen; gegen den Verschleiß gibt es wirksame Gegenmaßnahmen, die weder schwer noch teuer sind (Pflege über Kennerschaft, siehe [Skills.md](Skills.md), Wahrnehmung, und Reparatur über das Handwerk, siehe [Skills.md](Skills.md), Anlagen und Fallen)
 + Gegenstände wirken nur angelegt, das Gepäck ist Vorrat: Waffen, Rüstung, Schmuck und Zauberstäbe geben ihre Werte und Fähigkeiten erst in der Hand oder am Körper, ein Wechsel kostet Zeit; aus dem Gepäck wird nur getrunken, gelesen, geworfen und verbraucht; Ausnahmen sind passive Wirkungen wie ein Bier, das einmal vor dem Tod bewahrt
 + Rüstung gehört immer zu einer von zwei Familien, leicht oder schwer; das Gewicht ist davon unabhängig ein eigener Wert des Stücks
 + Ein Zauberstab, in der Spielwelt ein verzaubertes Braupaddel, bezahlt seine Fähigkeit mit eigenen Ladungen statt mit den Vorräten der Trägerin; trägt sie zwei gleiche, wird zuerst der zuerst angelegte geleert
 + Fähigkeiten aus Fundstücken: ein angelegter Gegenstand gewährt sie, solange er angelegt ist; ein Lehrstück (Schriftrolle, HACCP-Aushang) lehrt sie dauerhaft, gelernt ist gelernt; daneben gibt es Verbrauchsgegenstände, die einmal wirken
-+ Brand füllt PP direkt; so geht Ninkasi mit PP in einen Kampf, die sie sonst erst darin gewinnt
-+ Vorschlag, noch nicht bestätigt: Bier füllt LP, Wein füllt MP; jedes Getränk hebt den Pegel nach seinem Alkoholgehalt
-+ Brand hebt den Pegel schneller als Wein und Bier
-+ Wein füllt MP sofort, bremst über den Pegel aber die MP-Regeneration
-+ Pegel klingt über die Zeit ab
-+ Vorschlag, noch nicht bestätigt: linearer Abbau mit dem Tempo der Wirklichkeit, Trinkfestigkeit beschleunigt ihn; ein hoher Pegel hält so lange an
-+ Option, zurückgestellt (2026-11-24): Ausdauer als vierter Vorrat; der Sprint kommt ohne sie aus (siehe Zeit und Tempo)
-  + Kosten nur für körperliche Sonderaktionen (Kopfstoß, Bierfontäne, Ringen, Werfen), nie für Bewegen und normales Angreifen
-  + Regeneriert schnell und unabhängig vom Pegel, der einzige Vorrat, der auch nüchtern verlässlich zurückkommt
-  + Name vielleicht "Puste"
-  + Kater: Sinkt der Pegel nach einem Rausch, sinkt vorübergehend die höchste Ausdauer; Ansatzpunkt für den Makel Aldehyd-Dehydrogenase-Mangel
-+ Bestimmte Aktionen sind nur mit einem bestimmten Pegel durchführbar
-+ Pegel bringt Risiko
 + Brausystem mit Zutaten, Kulturen und Rezepten, im Einzelnen in [Brauen.md](Brauen.md)
-+ Brauen ist die einzige Herstellung von Getränken, Elixieren und Giften; Elixiere und Gifte entstehen als Absud, dessen Gärung die Magie lenkt (siehe [Brauen.md](Brauen.md), Absud); Bauen und Reparieren gehören zum Handwerk; Brauen kann jede Ninkasi von Anfang an (siehe [Skills.md](Skills.md), Brauen)
++ Brauen ist die einzige Herstellung von Bier, Elixieren und Giften; Elixiere und Gifte entstehen als Absud, dessen Gärung die Magie lenkt (siehe [Brauen.md](Brauen.md), Absud); Bauen und Reparieren gehören zum Handwerk; Brauen kann jede Ninkasi von Anfang an (siehe [Skills.md](Skills.md), Brauen)
 + Gebraut wird an festen Altären (Braukessel) oder in mobilen Kesseln
 + Brauen ist ein Rätsel ohne Pflichtarbeit: ein Sud kostet so viel Zeit wie eine gewöhnliche Aktion und beginnt nur außerhalb des Kampfes, Ninkasi steht nicht wartend am Kessel
 + Kessel in Tiers nach Material, von Holz mit heißen Steinen bis Edelstahl (siehe [Brauen.md](Brauen.md), Kessel)
-+ Ninkasis Pegel misst sich nicht an Sterblichen: wo Sterbliche längst tot wären, dreht sie erst richtig auf, und bis zu einem Pegel, der Sterbliche schwer berauscht, ist sie nüchtern; Getränke wirken nach ihrem Alkoholgehalt wie bei Sterblichen, ein gewöhnliches Bier bringt ihr wenig, stärkere Gebräue aus dem Brausystem bringen sie schneller voran
-+ Stufen des Rauschs mit Namen: nüchtern, angeheitert, beschwipst, berauscht, im Rausch, sturzbetrunken, Vollrausch; das Optimum der LP-Regeneration und das sicherste Psi liegen in den Stufen ohne Strafen
-+ Strafen des Rauschs, mit jeder Stufe stärker: ab berauscht Fehlschläge (Nah- und Fernkampf treffen schlechter, Magie und feine Arbeit misslingen öfter); im Rausch Torkeln (ein Schritt geht auf ein anderes Feld) und Danebenschlagen (der Schlag trifft ein Feld daneben, leer, mit einem Verbündeten oder einem anderen Feind); im Vollrausch der Filmriss: nur außerhalb des Kampfes ein Zeitsprung, in dem Ninkasi nicht handelt, danach ist die Karte der Ebene vergessen bis auf das, was sie gerade sieht
-+ Risiko der Psi über den Pegel: nüchtern Fehlschläge, im Rausch der Rückschlag (Psi-Schaden an Ninkasi), sturzbetrunken dazu der Kontrollverlust (für eine Weile verwirrt, auch gegen Verbündete)
-+ Glimmer (Vorbild: Caves of Qud): jede Psi-Fähigkeit hebt ihn, umso mehr, je höher der Pegel; er bleibt für den ganzen Lauf, die Gefahr steigt also mit der Zeit; über Schwellen des Glimmers erscheinen Psi-Jägerinnen, gewürfelt beim Betreten einer Ebene (sie trifft zu einer zufälligen Zeit ein) und bei jeder Psi-Fähigkeit (dann meist mitten im Kampf); sie wissen, wo Ninkasi ist; ihr Auftreten senkt den Glimmer wieder ein Stück, ohne dass er von selbst schwindet; sie geben EP wie andere Gegner; wer die Mechaniken kennt, besiegt sie irgendwann verlässlich; später werden die Geister früherer Läufe zu den Jägerinnen (siehe [Ausblick.md](Ausblick.md), Geister früherer Läufe)
-+ Skills mildern die Strafen, ohne die Schwellen zu verschieben (Standfestigkeit, Selbstbeherrschung, Abschirmen, siehe [Skills.md](Skills.md))
 
-Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Stoffwechsel und Glimmer; siehe [Wirkungen.md](Wirkungen.md), Fähigkeiten; siehe [Gegenstaende.md](Gegenstaende.md), Inventar; offen: Brausystem, Ausdauer, Fehlschläge der feinen Arbeit außer Magie (mit Lesen, Fallen und Brauen), Brand füllt PP (mit dem Brausystem), Regeneration im Kampf über einen Skill, Ladungen der Zauberstäbe, Lesen mit Ziel, Reparatur
+Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Stoffwechsel; siehe [Wirkungen.md](Wirkungen.md), Fähigkeiten; siehe [Gegenstaende.md](Gegenstaende.md), Inventar, das Brausystem über [Brauen.md](Brauen.md); offen: Rest des Brausystems, Ladungen der Zauberstäbe, Lesen mit Ziel, Reparatur
 
 ## Zeit und Tempo
 
@@ -74,7 +48,7 @@ Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Stoffwechsel und Glimmer; sieh
 + Jedes Wesen hat ein eigenes Tempo für Bewegen und für Kampfaktionen; daran hängt, wer wem davonlaufen kann
 + Ninkasi ist zu Beginn zu Fuß etwa ein Fünftel langsamer als ein normal schnelles Wesen und im Kampf gleich schnell: Einem normal schnellen Gegner kann sie anfangs nicht davonlaufen, einem sehr langsamen schon; Skills machen sie schneller, bis sie spät auch normal schnellen Wesen davonläuft
 + Die Waffe bestimmt das Tempo des Angriffs: schnelle wie die Fäuste brauchen etwa die halbe Zeit, Zweihänder die Norm; mehr Schläge heißt mehr Würfe und mehr Wirkungen beim Treffer, ein einzelner Schlag wiegt dafür weniger
-+ Sprint: Jede Ninkasi hat ihn von Anfang an als angeborene Fähigkeit (siehe [Charakter.md](Charakter.md), Skills); er beginnt ohne Zeit, macht für eine Weile das Bewegen schneller und hat eine Abklingzeit; solange er wirkt, steigt der Stoffwechsel, eine Ausdauer braucht er nicht; er hilft gegen viele Gegner, nicht gegen alle
++ Sprint: Jede Ninkasi hat ihn von Anfang an als angeborene Fähigkeit (siehe [Charakter.md](Charakter.md), Skills); er beginnt ohne Zeit, macht für eine Weile das Bewegen schneller und hat eine Abklingzeit; solange er wirkt, steigt der Stoffwechsel; er hilft gegen viele Gegner, nicht gegen alle
 + Der Sprint ist vorerst die einzige Aktion ohne Zeit; zwischen zwei Aktionen mit Zeit gibt es höchstens eine ohne
 + Alle anderen Aktionen kosten Zeit: Trinken und Werfen etwa die Norm, der Waffenwechsel nach den Stücken, die ab- und angelegt werden (vom Tausch zweier Dolche bis zum Wechsel vom Zweihänder auf Schwert und Schild), eine Tür etwas mehr als der Schritt; diagonale Schritte kosten so viel wie gerade, das ist taktisch nutzbar
 + Manche Aktionen beginnen nur außerhalb eines Kampfes
@@ -104,7 +78,6 @@ Umsetzung: siehe [Wesen.md](Wesen.md), Skills und Lernen
 + Stoff für Bosse, Figuren und lästige Kleingegner aus der babylonischen Literatur (Ḫumbaba, Skorpionmenschen, Dämonen, Ungeziefer im Keller): siehe [Fundus.md](Fundus.md)
 + Vorschlag, noch nicht bestätigt: Hefen ambivalent, Milchsäurebakterien, Essigbakterien und Schimmel als Verderber
 + Idee, noch nicht bestätigt: Mikroorganismen teilen sich, ausgehend von einer Mutterzelle
-+ Ideen, auszuarbeiten: jede Gruppe der Mikroorganismen mit eigener Mechanik
 + Bakterien: Zweiteilung in zwei gleiche Zellen, schnelles Wachstum (Milchsäure, Essig, Fäulnis)
 + Hefen: Sprossung, die Mutterzelle bleibt und sprosst weiter; Kulturhefe als möglicher Verbündeter, wilde Hefe (Brettanomyces) als Verderber
 + Schimmel: kaum beweglich, Myzel wächst Feld für Feld, setzt beim Tod Sporen frei (Vorbild: Flechte in Brogue)
@@ -162,23 +135,17 @@ Umsetzung: siehe [Tileset.md](Tileset.md), Pixeldaten
 + Farbwelt: Biertöne, Edelstahl, Kupfer, Stein
 + Dazu eine eigene Palette Signalfarben
 + Palette der Tiles festgelegt: `grafik/palette.js`, siehe [Tileset.md](Tileset.md)
-+ Schriften: Alte Schwabacher nur für das Titelbild und große Überschriften, mit der deutschen Anmutung alter Bierkrüge und Kneipenschilder; ihre gebrochenen Formen sind für Fließtext zu schwer und werden dort nie verwendet
++ Schriften: eine Schwabacher nur für das Titelbild und große Überschriften, mit der deutschen Anmutung alter Bierkrüge und Kneipenschilder; ihre gebrochenen Formen sind für Fließtext zu schwer und werden dort nie verwendet; jede Schrift steht unter einer freien Lizenz, bis eine Schwabacher gewählt ist, steht die Fraktur UnifrakturMaguntia an ihrer Stelle
 + Korpustexte und Chronik in IBM Plex Serif, damit lange Lektüre ruhig bleibt
-+ Oberfläche in IBM Plex Sans, Eingabe und Zahlen in IBM Plex Mono; alle drei aus derselben Familie, damit das Schriftbild einheitlich wirkt
++ Oberfläche in IBM Plex Sans, Log, Eingabe und Zahlen in IBM Plex Mono; alle drei aus derselben Familie, damit das Schriftbild einheitlich wirkt
 + Mehr Schriften sind nicht vorgesehen
 
-Umsetzung: teilweise, siehe [Tileset.md](Tileset.md), Artstyle-Fibel; offen: Signalfarben, Schriften
+Umsetzung: teilweise, siehe [Tileset.md](Tileset.md), Artstyle-Fibel, und [Anzeige.md](Anzeige.md), Oberfläche (Schriften); offen: Signalfarben, die Schwabacher, große Überschriften außerhalb des Titels
 
 ## Offen
 
-+ Regeneration im Detail: Raten und Form der Verläufe
-+ Wo das Optimum der LP-Regeneration liegt und ob Trinkfestigkeit es nach oben verschiebt
-+ Ob die LP-Regeneration bei sehr hohem Pegel negativ wird (Alkoholvergiftung), als natürliche Grenze des offenen Pegels
-+ Ob die MP-Regeneration bei hohem Pegel auf null sinkt oder nur immer langsamer wird
-+ Ab welcher Schwelle "nüchtern" für Schriftrollen gilt und wo das Optimum des Meditierens liegt
 + Magie im Detail: welche Wirkungen über die Zeit (Schaden, Flächen, Segen und Fluch, Beschwörung)
-+ Aktionen mit Mindestpegel
-+ Ausdauer: ob überhaupt, Zuordnung zu Gewandtheit oder Körperlichkeit, Verhältnis zu einer Nahrungsuhr
++ Welche Aktionen einen Mindestpegel verlangen
 + Unterschiede der Mikroorganismen ausarbeiten (Hefen, Bakterien, Schimmel, weitere Gruppen)
 + Dienste des Hubs im Detail
 + Ob der Pegel beeinflusst, wie weit Ninkasi im Dunkeln sieht

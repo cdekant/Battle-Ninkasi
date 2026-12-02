@@ -1,10 +1,10 @@
 # Battle Ninkasi - Wesen
 
-Stand: 2026-12-01
+Stand: 2026-12-02
 
-Zuständig für: `src/systeme/kampf.js`, `src/systeme/kampfzustand.js`, `src/systeme/fraktionen.js`, `src/systeme/wahrnehmung.js`, `src/systeme/sinne.js`, `src/systeme/bewegung.js`, `src/systeme/verschieben.js`, `src/systeme/werfen.js`, `src/systeme/fernkampf.js`, `src/systeme/skills.js`, `src/systeme/lernen.js`, `src/systeme/wissen.js`, `src/systeme/stoffwechsel.js`, `src/systeme/glimmer.js`, `src/ki/*`, `daten/ninkasi.js`, `daten/fraktionen.js`, `daten/schadensarten.js`, `daten/eigenschaften.js`, `daten/taktiken.js`
+Zuständig für: `src/systeme/kampf.js`, `src/systeme/kampfzustand.js`, `src/systeme/fraktionen.js`, `src/systeme/wahrnehmung.js`, `src/systeme/sinne.js`, `src/systeme/bewegung.js`, `src/systeme/verschieben.js`, `src/systeme/werfen.js`, `src/systeme/fernkampf.js`, `src/systeme/skills.js`, `src/systeme/lernen.js`, `src/systeme/makel.js`, `src/systeme/wissen.js`, `src/systeme/stoffwechsel.js`, `src/systeme/glimmer.js`, `src/ki/*`, `daten/ninkasi.js`, `daten/fraktionen.js`, `daten/schadensarten.js`, `daten/eigenschaften.js`, `daten/taktiken.js`
 
-Mitprüfen bei Änderungen: [Wirkungen.md](Wirkungen.md), [Welt.md](Welt.md), [Charakter.md](Charakter.md), [Grundlagen.md](Grundlagen.md), [Ausblick.md](Ausblick.md), [Gegenstaende.md](Gegenstaende.md), [Skills.md](Skills.md), [Sude.md](Sude.md)
+Mitprüfen bei Änderungen: [Wirkungen.md](Wirkungen.md), [Welt.md](Welt.md), [Charakter.md](Charakter.md), [Grundlagen.md](Grundlagen.md), [Ausblick.md](Ausblick.md), [Gegenstaende.md](Gegenstaende.md), [Skills.md](Skills.md), [Sude.md](Sude.md), [Stoffwechsel.md](Stoffwechsel.md)
 
 ## Zweck
 
@@ -288,7 +288,7 @@ Daten:
 + Komponente `stoffwechsel` (`src/systeme/stoffwechsel.js`, `src/systeme/glimmer.js`, Werte für Ninkasi in `daten/ninkasi.js`): Abbau des Pegels, Stufen und Strafen des Rauschs und je Wert eine Kurve der Regeneration über dem Pegel (Hundertstel je Welttick, Kurven siehe [Architektur.md](Architektur.md), Entitäten und Komponenten); `imKampf: { <wert>: prozent }` Anteil der Rate im Kampf (0 bis 100, fehlt ein Wert: 100, nur für Werte mit Kurve); `kampfgewinn: { <wert>: { jeTreffer, kurve } }` Gewinn je Treffer in Hundertsteln mal Prozent der Kurve über dem Pegel (Kampfespegel)
 + `stufen: [{ name, ab }]` aufsteigend, darunter gilt `nuechtern`; Texte `rausch.<name>` in den Sprachdateien
 + `rausch: { befehle?, modifikatoren? }`: `befehle: [{ veraenderer, chance: kurve, ...parameter }]` Befehlsveränderer (siehe [Wirkungen.md](Wirkungen.md), Zustände) mit der Chance in Prozent nach der Kurve über dem Pegel; `modifikatoren` gelten immer, mit der Quelle `rausch`, Schwellen über `pegel_ab`
-+ Ninkasis Skala liegt viermal so hoch wie die der Sterblichen (Entscheidung in [Grundlagen.md](Grundlagen.md), Spielkern); die Getränke heben den Pegel mit Werten für Sterbliche
++ Ninkasis Skala liegt viermal so hoch wie die der Sterblichen (Entscheidung in [Stoffwechsel.md](Stoffwechsel.md), Pegel); die Getränke heben den Pegel mit Werten für Sterbliche
 + Ninkasi (vorläufig): Abbau 0,02 ‰ je Welttick; Stufen angeheitert ab 2 ‰, beschwipst ab 4, berauscht ab 8, `im_rausch` ab 12, sturzbetrunken ab 20, Vollrausch ab 32 ‰; LP `[[0, 25], [600, 67], [1200, 25], [3200, 0]]`, MP `[[0, 50], [400, 25], [1200, 0]]` nach der Norm `regeln.normierung.regeneration` (siehe Normierung); PP außerhalb des Kampfes nur Schwund `[[0, -30], [600, -10], [1600, 0]]`; im Kampf ruhen alle drei (`imKampf` je 0); `kampfgewinn.pp` 200 je Treffer mal `[[200, 0], [600, 100], [1600, 200]]`, also nichts unter 2 ‰, 2 PP bei 6 ‰ und 4 PP ab 16 ‰; ein gewöhnlicher Kampf (rund 3 Treffer ausgeteilt, 1 bis 2 erlitten) reicht bei 6 ‰ für eine Psi-Fähigkeit nach der Norm `verbrauch.psi`
 + Strafen des Rauschs für Ninkasi (vorläufig): ab 8 ‰ Genauigkeit -5 je Schwelle bei 8, 12, 20 und 32 ‰; ab 12 ‰ `abweichen` (Torkeln) und `daneben_schlagen` mit je 5 %, 15 % bei 20 ‰ und 30 % ab 32 ‰
 + `filmriss: { alleTicks, chance: kurve, effekt }`: alle `alleTicks` Weltticks außerhalb des Kampfes ein Wurf (`filmriss`) mit der Chance in Prozent nach der Kurve über dem Pegel, der Effekt wirkt auf die Trägerin
@@ -306,12 +306,12 @@ Schnittstellen:
 Regeln:
 
 + Negative Kurvenwerte sind Schwund, für jeden Wert möglich; Schwund der LP kann töten (Ursache `schwund.<wert>`); der Anteil im Kampf gilt für Regeneration wie Schwund
-+ Gewinn nur aus Treffern mit Trefferwurf (Angriffe und der Baustein `trefferwurf`), nicht aus Schaden ohne Wurf, Fallen oder Treffern an sich selbst; je Treffer statt nach dem Schaden (Vorbild: die Wut in World of Warcraft seit 8.0.1, siehe [Grundlagen.md](Grundlagen.md), Spielkern)
++ Gewinn nur aus Treffern mit Trefferwurf (Angriffe und der Baustein `trefferwurf`), nicht aus Schaden ohne Wurf, Fallen oder Treffern an sich selbst; je Treffer statt nach dem Schaden (Vorbild: die Wut in World of Warcraft seit 8.0.1, siehe [Stoffwechsel.md](Stoffwechsel.md), Regeneration)
 + Bruchteile laufen über Speicher in Hundertsteln (siehe [Architektur.md](Architektur.md), Zeitmodell)
 
 ## Glimmer
 
-Spieldesign in [Grundlagen.md](Grundlagen.md), Spielkern; Vorbild Caves of Qud. Alle Zahlen vorläufig.
+Spieldesign in [Stoffwechsel.md](Stoffwechsel.md), Psi und Pegel; Vorbild Caves of Qud. Alle Zahlen vorläufig.
 
 Daten:
 
@@ -348,14 +348,15 @@ Schnittstellen:
 
 + `src/systeme/skills.js`: Eigenschaften (`eigenschaftWirksam`), Stufen, Modifikatorquellen `skills` und `anforderungen`, Auslöserquelle `skills`, Bedingungen `skill_ab`, `eigenschaft_ab`, `eigenschaft_unter`, Befehl `lernen`, Bausteine `eigenschaft_aendern { eigenschaft, wuerfel|menge }` und `skill_freischalten { skill }`; Lesefunktionen für das Charakterfenster siehe [Bedienung.md](Bedienung.md), Fenster
 + `src/systeme/lernen.js`: `lernenEinrichten` (beim Spielbeginn, prüft die Eigenschaften der Startoption, setzt `tiefsteTiefe`), `freieEpGeben(spiel, quelle, ep, was?)` (Meldung `ep_frei { wer, quelle, ep, was }`, nur in der Spielart normal), `beitragEintragen`, `epAufteilen`, `topfVon`; Lernanlässe im Register `lernanlaesse` (`LERNANLAESSE`: `wirkung`, `ausgewichen`, `geblockt`, `ruestung`, `schaden_erlitten`)
-+ Startoption: `neuesSpiel(daten, startwert, { eigenschaften })` ersetzt die Vorgabe; die Optionen gehören zum Spielstand
++ Startoption: `neuesSpiel(daten, startwert, { eigenschaften, makel })` ersetzt die Vorgabe der Eigenschaften und wählt Makel; die Optionen gehören zum Spielstand
++ `src/systeme/makel.js`: Makel als Sammlung `makel` (`datenproben/makel.js`) `{ text, beschreibung, punkte, zustand }`; `makelPruefen(daten, makel)` (Liste bekannter Namen, jeder einmal), `makelPunkte(daten, makel)`; Handler `laufbeginn` `makel`: je gewähltem Makel sein Zustand an Ninkasi, ohne Dauer; was ein Makel tut, steht allein in seinem Zustand, ein neuer Makel braucht keinen Code; die Datenprüfung verlangt Texte, `punkte` > 0 und einen vorhandenen Zustand
 + Befehl `lernen { skill, ep }` ohne Zeitkosten (`ohneZeit`); Ablehnungen `ungueltig`, `unbekannter_skill`, `nicht_freigeschaltet`, `skill_voraussetzung`, `hoechststufe`, `zu_wenig_ep`
 + Meldungen `gelernt`, `skillstufe`, `skill_freigeschaltet`, `eigenschaft_geaendert`, `ep_erhalten { wer, opfer, ep, skills: [{ skill, ep }], frei }`; das Log zeigt nur, was Ninkasi lernt
 
 Regeln:
 
 + Vorübergehende Änderungen der Eigenschaften sind Modifikatoren auf `eigenschaft.<name>`; das Lerntempo rechnet mit dem Grundwert, Anforderungen und Bedingungen mit dem wirksamen Wert; `eigenschaft_aendern` ändert den Grundwert dauerhaft (mindestens 1, nach oben offen)
-+ Die Startoption wird gegen `eigenschaftStart`, `eigenschaftPunkte` und `eigenschaftHoechstens` geprüft
++ Die Startoption wird gegen `eigenschaftStart`, `eigenschaftPunkte` plus die Punkte der gewählten Makel und `eigenschaftHoechstens` geprüft (`eigenschaftenPruefen(daten, eigenschaften, zusatzpunkte)`), die Makel vorher mit `makelPruefen`
 + Ohne Lernkomponenten (Unittests mit eigener Ninkasi) bleibt das Lernen still
 + Umrechnung beim Eingang: Lernpunkte = EP x (2 x primär + sekundär) / `bezugswert`, ganzzahlig mit `rest`; Stufen 1 bis 5 bei den aufsummierten Schwellen aus `stufen` x Rang; Stufen gehen nie verloren
 + Voraussetzungen: die der Tiers aus `tierVoraussetzungen` im selben Set und die eigenen; die Datenprüfung verbietet Kreise; ein gesperrter, nicht freigeschalteter oder vollendeter Skill nimmt keine EP auf, auch keine gebundenen
@@ -377,7 +378,7 @@ Regeln:
 
 ## Tests
 
-+ `tests/kampf.test.js` (Trefferwurf, Blocken, Krit, Schadensrechnung, Profile), `tests/fernkampf.test.js` (Schuss aus Gepäck und Magazin, Nachladen, Auffüllen, Salve, Strahl, Munition, KI, Reichweite nach Gewicht, Streuung, Datenprüfung), `tests/zeitskala.test.js` (wehrlos, Kampfzustand als Bedingung), `tests/normierung.test.js` (Normwesen, Einordnung, Datenprüfung), `tests/fraktionen.test.js` (Beziehungen, Zorn, Ruf, Kampfzustand, Beistand), `tests/wahrnehmung.test.js` (Wachzustand, Bemerken, Lärm, Hinterhalt), `tests/sinne.test.js` (Arten der Wahrnehmung, Spüren entlang offener Felder, Bemerken und Jagen nach Gespürtem), `tests/faehigkeitenwahl.test.js`, `tests/verhalten.test.js`, `tests/handlungen.test.js` (auch Ziele unter Verbündeten), `tests/nutzen.test.js` und `tests/arena.test.js` (KI, Taktik), `tests/umherziehen.test.js` (Wegpunkte, Wachzustand der Population, Umherziehen, Rudel, Abstandskarte), `tests/verschieben.test.js` (Bewegungsarten, Stoßen, Ziehen, Tauschen, Teleportieren, Lage, Werfen), `tests/wege.test.js`, `tests/stoffwechsel.test.js`, `tests/rausch.test.js` (Strafen des Rauschs, Danebenschlagen, Schlag ins Leere, `risiko.<ausgang>`, Ninkasis Skala), `tests/glimmer.test.js` (Glimmer, Psi-Jägerin, Filmriss, geführte Züge), `tests/skills.test.js` und `tests/lernen.test.js`
++ `tests/kampf.test.js` (Trefferwurf, Blocken, Krit, Schadensrechnung, Profile), `tests/fernkampf.test.js` (Schuss aus Gepäck und Magazin, Nachladen, Auffüllen, Salve, Strahl, Munition, KI, Reichweite nach Gewicht, Streuung, Datenprüfung), `tests/zeitskala.test.js` (wehrlos, Kampfzustand als Bedingung), `tests/normierung.test.js` (Normwesen, Einordnung, Datenprüfung), `tests/fraktionen.test.js` (Beziehungen, Zorn, Ruf, Kampfzustand, Beistand), `tests/wahrnehmung.test.js` (Wachzustand, Bemerken, Lärm, Hinterhalt), `tests/sinne.test.js` (Arten der Wahrnehmung, Spüren entlang offener Felder, Bemerken und Jagen nach Gespürtem), `tests/faehigkeitenwahl.test.js`, `tests/verhalten.test.js`, `tests/handlungen.test.js` (auch Ziele unter Verbündeten), `tests/nutzen.test.js` und `tests/arena.test.js` (KI, Taktik), `tests/umherziehen.test.js` (Wegpunkte, Wachzustand der Population, Umherziehen, Rudel, Abstandskarte), `tests/verschieben.test.js` (Bewegungsarten, Stoßen, Ziehen, Tauschen, Teleportieren, Lage, Werfen), `tests/wege.test.js`, `tests/stoffwechsel.test.js`, `tests/rausch.test.js` (Strafen des Rauschs, Danebenschlagen, Schlag ins Leere, `risiko.<ausgang>`, Ninkasis Skala), `tests/glimmer.test.js` (Glimmer, Psi-Jägerin, Filmriss, geführte Züge), `tests/skills.test.js`, `tests/lernen.test.js` und `tests/makel.test.js` (Makel beim Laufbeginn, Punkte, Prüfung, Zeilen der Erstellung)
 
 ## Verweise
 

@@ -45,7 +45,7 @@ import { warteschlangeGueltig } from "../src/kern/zeit.js";
 import { feldBeschreiben, werteAufschluesseln } from "../src/systeme/untersuchen.js";
 import { meldungWahrnehmbar, geraeuschGehoert } from "../src/systeme/wahrnehmbar.js";
 import { charakterfensterOeffnen, charakterTaste } from "../src/eingabe/charakter.js";
-import { erstellungOeffnen, erstellungTaste } from "../src/eingabe/erstellung.js";
+import { erstellungOeffnen, erstellungTaste, restpunkte } from "../src/eingabe/erstellung.js";
 import { fensterOeffnen, fensterTaste, fensterKlick } from "../src/eingabe/fenster.js";
 import { inventarTaste } from "../src/eingabe/inventar.js";
 import "../src/eingabe/faehigkeiten.js";
@@ -357,16 +357,18 @@ function lernenUeberSkillfenster(botZufall, spiel) {
   return ergebnis.befehl;
 }
 
-// Eigenschaften wie im Browser über die Charaktererstellung (eingabe/erstellung.js): zufällige Pfeiltasten, dann Enter;
-// bleiben Punkte übrig, werden sie reihum vergeben
-function eigenschaftenUeberErstellung(botZufall) {
+// Startoptionen { eigenschaften, makel } wie im Browser über die Charaktererstellung (eingabe/erstellung.js): zufällige
+// Pfeiltasten (sie nehmen auch Makel an und ab), dann Enter; bleiben Punkte übrig, werden sie reihum vergeben
+function wahlUeberErstellung(botZufall) {
   let zustand = erstellungOeffnen(daten, null);
   const tasten = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
   for (let schritt = 0; schritt < 40; schritt++) zustand = erstellungTaste(zustand, { code: tasten[zufallsGanzzahl(botZufall, 0, 3)] }, daten).zustand;
   for (let versuch = 0; versuch < 60; versuch++) {
     const ergebnis = erstellungTaste(zustand, { code: "Enter" }, daten);
-    if (ergebnis.start) return ergebnis.start.eigenschaften;
-    zustand = erstellungTaste(erstellungTaste(zustand, { code: "ArrowDown" }, daten).zustand, { code: "ArrowRight" }, daten).zustand;
+    if (ergebnis.start) return ergebnis.start;
+    // zu viele Punkte vergeben (ein Makel abgewählt): reihum wieder wegnehmen
+    const richtung = restpunkte(daten, zustand.eigenschaften, zustand.makel) < 0 ? "ArrowLeft" : "ArrowRight";
+    zustand = erstellungTaste(erstellungTaste(zustand, { code: "ArrowDown" }, daten).zustand, { code: richtung }, daten).zustand;
   }
   throw new Error("Charaktererstellung kommt nicht zum Start");
 }
@@ -503,11 +505,11 @@ console.log("Startwert  Befehle  Zeit     LP   MP   PP  Pegel  Getötet  Biere  
 for (let startwert = ersterStartwert; startwert < ersterStartwert + anzahlLaeufe; startwert++) {
   try {
     // jeder zweite Lauf mit eigener Verteilung der Eigenschaften (Startoption, gehört zum Spielstand)
-    // jeder vierte über die Tasten der Charaktererstellung
-    const verteilung = startwert % 4 === 0 ? eigenschaftenUeberErstellung(zufallErzeugen(startwert + 2_000_000)) : zufallsEigenschaften(zufallErzeugen(startwert + 1_000_000));
+    // jeder vierte über die Tasten der Charaktererstellung, dann auch mit Makeln
+    const wahl = startwert % 4 === 0 ? wahlUeberErstellung(zufallErzeugen(startwert + 2_000_000)) : { eigenschaften: zufallsEigenschaften(zufallErzeugen(startwert + 1_000_000)) };
     const arenen = Object.keys(daten.arenen);
     const arena = startwert % 5 === 4 ? { spielart: "arena", arena: aufstellungAus(daten, arenen[Math.floor(startwert / 5) % arenen.length]) } : {};
-    const optionen = { ...(startwert % 2 === 0 ? { eigenschaften: verteilung } : {}), ...(startwert % 5 === 3 ? { spielart: "allmaechtig" } : {}), ...arena };
+    const optionen = { ...(startwert % 2 === 0 ? wahl : {}), ...(startwert % 5 === 3 ? { spielart: "allmaechtig" } : {}), ...arena };
     const spiel = neuesSpiel(daten, startwert, optionen);
     botLog = new Log(ohneDom(), anzeigetexte);
     botLeisten = leistenNachfuehren(spiel, neueLeisten());

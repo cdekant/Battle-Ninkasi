@@ -1,6 +1,6 @@
 # Battle Ninkasi - Oberfläche
 
-Stand: 2026-11-30, teilweise umgesetzt (siehe die Zeilen "Umsetzung")
+Stand: 2026-12-02
 
 Mitprüfen bei Änderungen: [Anzeige.md](Anzeige.md), [Bedienung.md](Bedienung.md), [Animationen.md](Animationen.md), [Klang.md](Klang.md), [Titelbildschirm.md](Titelbildschirm.md)
 
@@ -140,7 +140,7 @@ Umsetzung: siehe [Anzeige.md](Anzeige.md), Oberfläche
 
 + Kopf: Ort und Zeit (Tiefe, Ebene, Zug)
 + Minikarte (Variante A, in B oben in der linken Spalte): bekannte Felder, Ninkasi, Treppen, bekannte Wesen; Klick reist dorthin; die große Übersichtskarte (Taste m) zeichnet derselbe Renderer
-+ Ninkasi: LP, MP, PP als Balken, Platz für einen vierten Vorrat (Ausdauer, falls sie kommt), Pegel logarithmisch mit Schwellen, Zustände mit Stärke und Restdauer, laufende Aktion, Heimlichkeit, Helligkeit des eigenen Feldes (Licht, nur wo es wirkt); ihre eigenen Kosten für Bewegen und Angriff, Restdauern und Abklingzeiten auf eine Zeiteinheit genau (siehe [Grundlagen.md](Grundlagen.md), Zeit und Tempo)
++ Ninkasi: LP, MP, PP als Balken, Pegel logarithmisch mit Schwellen, Zustände mit Stärke und Restdauer, laufende Aktion, Heimlichkeit, Helligkeit des eigenen Feldes (Licht, nur wo es wirkt); ihre eigenen Kosten für Bewegen und Angriff, Restdauern und Abklingzeiten auf eine Zeiteinheit genau (siehe [Grundlagen.md](Grundlagen.md), Zeit und Tempo)
 + Zielen und Untersuchen: nur sichtbar, solange der Zielmodus offen ist
 + In Sicht: Wesen nach Abstand mit Wachzustand und Zuständen, "wirkt etwas" bei laufender Aktion; darüber Gefährten (Beschworene, Verbündete) mit LP; Zustände, die Ninkasi einem Wesen zugefügt hat, mit Restdauer auf eine Zeiteinheit genau
 + Tempo anderer Wesen ohne Zahlen, in Worten in ihrer Beschreibung beim Untersuchen ("unglaublich flink, aber zerbrechlich"); kleine Kennzeichen in Sicht als Idee in [Ausblick.md](Ausblick.md), Kennzeichen in Sicht
@@ -148,7 +148,7 @@ Umsetzung: siehe [Anzeige.md](Anzeige.md), Oberfläche
 + Ausrüstung als schmale Zeile bei Ninkasi: die Bilder der angelegten Stücke, die Hände zuerst, ohne leere Plätze, der Name beim Darüberfahren; das volle Schema steht im Inventar
 + Gepäck und Fähigkeitenliste stehen nicht mehr in der Seitenleiste, sondern in Fenstern; die Schnellleiste zeigt das Wichtigste davon
 
-Umsetzung: teilweise, siehe [Anzeige.md](Anzeige.md), Oberfläche; offen: Ausdauer, Helligkeit des eigenen Feldes
+Umsetzung: teilweise, siehe [Anzeige.md](Anzeige.md), Oberfläche; offen: Helligkeit des eigenen Feldes
 
 ## Schnellleiste
 
@@ -304,7 +304,6 @@ Die Oberfläche lässt sich jetzt durchplanen; was noch fehlt, bekommt einen vor
 + Hub, Händler, Nebengottheiten: Fenster Handel und Gespräch, Klickregel für Händler (die für den Kessel ist vorhanden)
 + Magie mit Ritual, Schrift und Material: Fähigkeitenfenster und laufende Aktion, Fenster für Schriftrollen
 + Licht: Abdunklung der Karte (Renderer) und Helligkeit des eigenen Feldes in der Seitenleiste (vorhanden)
-+ Ausdauer, falls sie kommt: vierter Balken
 + Schwellen des Pegels: in der Pegelanzeige eingezeichnet (vorhanden), Mindestpegel an der Schnellleiste
 + Beschworene und Verbündete: Abschnitt Gefährten
 + Charaktererstellung, Titel, Tod mit Laufbericht, Bestenliste: eigene Bildschirme

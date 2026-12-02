@@ -27,6 +27,12 @@ Battle Ninkasi besteht aus Teilen unter verschiedenen Lizenzen.
 + Texte im Textkorpus aus gemeinfreien Quellen bleiben gemeinfrei; Quelle und Rechtsgrundlage werden je Text vermerkt
 + Nachdichtungen im Textkorpus (`sprache/de/korpus/`, `sprache/en/korpus/`) sind eigene Texte unter CC BY-NC-SA 4.0; ihre Vorlagen sind gemeinfreie Originale, moderne Übersetzungen dienen nur als Fachquelle (Liste in [docs/Texte.md](docs/Texte.md))
 
+## Schriften
+
++ Gilt für: die Schriften in `schrift/` (woff2 aus Fontsource 5.3.0, Zeichensatz latin)
++ IBM Plex Sans, IBM Plex Serif und IBM Plex Mono, Copyright IBM Corp., Lizenz SIL Open Font License 1.1, Lizenztext in [schrift/OFL-IBM-Plex.txt](schrift/OFL-IBM-Plex.txt)
++ UnifrakturMaguntia, Copyright j. 'mach' wust und Peter Wiegel, reservierter Name UnifrakturMaguntia, Lizenz SIL Open Font License 1.1, Lizenztext in [schrift/OFL-UnifrakturMaguntia.txt](schrift/OFL-UnifrakturMaguntia.txt)
+
 ## Bibliotheken
 
 + Jede Bibliothek in `lib/` behält ihre eigene Lizenz, die Lizenzdatei liegt im Ordner der Bibliothek

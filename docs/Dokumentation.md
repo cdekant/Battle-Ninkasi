@@ -1,6 +1,6 @@
 # Battle Ninkasi - Dokumentation
 
-Stand: 2026-11-30
+Stand: 2026-12-02
 
 Zuständig für: `CLAUDE.md`
 
@@ -17,7 +17,7 @@ Die Dokumente bilden eine Kaskade von allgemein nach speziell; jede Stufe verwei
 1. CLAUDE.md: Axiome, Designprinzipien, Ordner, Grundbegriffe als Wegweiser, Liste der Dokumente
 2. Dokumentation.md: Regeln für alle Dokumente (dieses Dokument)
 3. Grundlagen.md: das Spiel im Ganzen, Spielkern, offene Fragen des Spieldesigns
-4. Design-Dokumente je Thema: Charakter, Skills, Brauen, Spielverlauf, Oberflaeche, Titelbildschirm, Animationen, Klang, Fundus (Stoff aus dem Korpus), Ausblick (Ideen)
+4. Design-Dokumente je Thema: Charakter, Skills, Stoffwechsel, Brauen, Spielverlauf, Oberflaeche, Titelbildschirm, Animationen, Klang, Fundus (Stoff aus dem Korpus), Ausblick (Ideen)
 5. Technische Dokumente je System: Architektur (Kern), dann Wirkungen, Wesen, Welt, Gegenstaende, Anzeige, Bedienung, Texte, Tileset, Entwicklung
 6. Kommentare im Code: was die Datei tut, mit Verweis auf ihren Abschnitt im technischen Dokument
 
@@ -62,7 +62,7 @@ Regeln:
 ## Form
 
 + Kopf: "# Battle Ninkasi - <Thema>", "Stand: <Datum>", bei technischen Dokumenten "Zuständig für: …", dann "Mitprüfen bei Änderungen: …" (Nachbardokumente, gegenseitig; die Arbeitsliste nennt sie nicht)
-+ Jede Datei in `src/`, `daten/`, `datenproben/`, `sprache/`, `grafik/`, `lib/`, `werkzeuge/`, `tests/`, jedes Startskript und CLAUDE.md hat genau ein zuständiges Dokument; neue Dateien bekommen es sofort, neue Dokumente einen Eintrag in CLAUDE.md
++ Jede Datei in `src/`, `daten/`, `datenproben/`, `sprache/`, `grafik/`, `schrift/`, `lib/`, `werkzeuge/`, `tests/`, jedes Startskript und CLAUDE.md hat genau ein zuständiges Dokument; neue Dateien bekommen es sofort, neue Dokumente einen Eintrag in CLAUDE.md
 + Listen mit `+`, keine Trennlinien, gerade Anführungszeichen; Namen im Code und in Daten in Backticks
 + Keine Versionsmarken ("seit 0.x"), keine Rückblicke, keine überholten Entscheidungen; Daten nur dort, wo eine Einschätzung ihren Zeitpunkt braucht (Wichtigkeit im Ausblick, Stand der Messwerte und der Arbeitsliste)
 + Überschriften sind Anker für Verweise: wer eine umbenennt, führt alle Verweise nach, auch in Code-Kommentaren

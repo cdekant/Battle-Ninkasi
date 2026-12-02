@@ -3,7 +3,7 @@
 // es mehr Gegner gibt: Essigbakterien in Rudeln, Fernkämpfer werden nach unten häufiger.
 export default {
   keller: [
-    { typ: "essigbakterium", gewicht: 10, tiefe: [1, 3], rudel: [2, 5] },
+    { typ: "essigbakterium", gewicht: 11, tiefe: [1, 3], rudel: [2, 5] },
     // wilde Hefe (src/systeme/kulturen.js), tiefer auch mutierte Formen mit Merkmalen
     { typ: "wilde_hefe", gewicht: 4, tiefe: [1, 3], rudel: [1, 2] },
     { typ: "wilde_hefe", gewicht: 3, tiefe: [2, 3], affixe: [{ zustand: "uebervergaerend", chance: 50 }, { zustand: "sauer", chance: 50 }] },

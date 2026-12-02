@@ -1,6 +1,6 @@
 # Battle Ninkasi - Spielverlauf
 
-Stand: 2026-11-25
+Stand: 2026-12-02
 
 Mitprüfen bei Änderungen: [Grundlagen.md](Grundlagen.md), [Charakter.md](Charakter.md), [Ausblick.md](Ausblick.md), [Fundus.md](Fundus.md), [Brauen.md](Brauen.md)
 
@@ -48,7 +48,7 @@ Umsetzung: offen
 ## Epochen und Wertschöpfungskette
 
 + Je tiefer, desto moderner: Sumer, Ägypten, Rom, Mittelalter und Klöster, Industrialisierung, Steampunk, Motoren und Schusswaffen, Laser und Aliens bis zum Science-Fiction-Trash der tiefsten Level
-+ Verbunden mit der Wertschöpfungskette: Am Anfang lernt Ninkasi draußen die Rohstoffe kennen; Bier, Wein und Brand folgen grob der Zeit, das Bier steht in Sumer am Anfang, der Wein gehört zu Ägypten und Rom, der Brand kommt mit der Destillation
++ Verbunden mit der Wertschöpfungskette: Am Anfang lernt Ninkasi draußen die Rohstoffe kennen; gebraut wird nur Bier, das in Sumer am Anfang steht; Wein und Brand findet Ninkasi grob nach der Zeit, den Wein in Ägypten und Rom, den Brand mit der Destillation
 + Die Grundzüge einer Epoche dürfen wiederkehren, mit anderer Ausstattung und anderen Gegnern, damit es sich verschieden anfühlt
 
 Umsetzung: offen

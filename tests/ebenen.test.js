@@ -181,9 +181,10 @@ test("Datenprüfung: Abfolge, Starttiefe, feste Karte, Population und Tabellen",
 // Kamille auf die Wirkung (ohne sie blieben die Werte gleich); neu mit 0.85.0 für die Zusätze von Kamille und Senfsaat
 // und ihre Zustände (ohne sie blieben die Werte gleich); neu mit 0.87.0 für die Tontafel mit dem Rezept des Absuds im
 // Keller (ohne sie blieben die Werte gleich).
-// neu nach der Umbenennung von Stärke zu Grad im Absud (Feldnamen des Getränks, sonst dieselben Ebenen).
+// neu nach der Umbenennung von Stärke zu Grad im Absud (Feldnamen des Getränks, sonst dieselben Ebenen); neu für das
+// Gewicht 11 statt 10 der Essigbakterien in der Population (mit 10 blieben die Werte gleich).
 test("Erzeugung in Schritten: dieselben Ebenen wie vorher", () => {
-  const erwartet = { 1: "1c63a81fb788cdf2", 2: "2eca09264cfd8448", 3: "8b8222c06dc8c3c6", 42: "c2e8e30c47396b40", 4711: "1b6ead1f163677c2" };
+  const erwartet = { 1: "84c8f274bdb62bb1", 2: "a9c29219ca85561a", 3: "a37596ec304103ae", 42: "ccd1d6cb6d6fe89c", 4711: "af7cf79a9ea52450" };
   for (const [startwert, fingerabdruck] of Object.entries(erwartet)) {
     const spiel = neuesSpiel(DATEN, Number(startwert));
     for (const tiefe of [2, 3, 0]) ebeneWechseln(spiel, tiefe);

@@ -58,7 +58,7 @@ export function fehlendePunkte(spiel, wesen, anforderung = {}) {
 }
 
 // Prüft eine Verteilung bei der Erstellung; null oder der Grund als Text
-export function eigenschaftenPruefen(daten, eigenschaften) {
+export function eigenschaftenPruefen(daten, eigenschaften, zusatzpunkte = 0) {
   const { eigenschaftStart: start, eigenschaftPunkte: punkte, eigenschaftHoechstens: hoechstens } = daten.regeln.lernen;
   const namen = Object.keys(daten.eigenschaften || {});
   if (!eigenschaften || typeof eigenschaften !== "object" || Array.isArray(eigenschaften)) return "eigenschaften muss ein Objekt { name: wert } sein";
@@ -70,7 +70,7 @@ export function eigenschaftenPruefen(daten, eigenschaften) {
     if (!Number.isInteger(wert) || wert < start || wert > hoechstens) return `${name} muss eine ganze Zahl von ${start} bis ${hoechstens} sein`;
     summe += wert;
   }
-  const erwartet = start * namen.length + punkte;
+  const erwartet = start * namen.length + punkte + zusatzpunkte;
   return summe === erwartet ? null : `die Summe ist ${summe} statt ${erwartet}`;
 }
 

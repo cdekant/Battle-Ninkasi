@@ -1,8 +1,8 @@
 # Battle Ninkasi - Ausblick
 
-Stand: 2026-11-25
+Stand: 2026-12-02
 
-Mitprüfen bei Änderungen: [Dokumentation.md](Dokumentation.md), [Grundlagen.md](Grundlagen.md), [Architektur.md](Architektur.md), [Systemausbau.md](Systemausbau.md), [Wesen.md](Wesen.md), [Welt.md](Welt.md), [Charakter.md](Charakter.md), [Spielverlauf.md](Spielverlauf.md), [Brauen.md](Brauen.md)
+Mitprüfen bei Änderungen: [Dokumentation.md](Dokumentation.md), [Grundlagen.md](Grundlagen.md), [Architektur.md](Architektur.md), [Systemausbau.md](Systemausbau.md), [Wesen.md](Wesen.md), [Welt.md](Welt.md), [Charakter.md](Charakter.md), [Spielverlauf.md](Spielverlauf.md), [Brauen.md](Brauen.md), [Stoffwechsel.md](Stoffwechsel.md)
 
 Ideen für Mechaniken, über die noch nicht entschieden ist, mit dem, was sie dem Kern abverlangen. Zweck: früh erkennen, wo heutiger Code einer Idee den Weg verbaut, und dort rechtzeitig vorbauen, statt später schwer umzubauen.
 
@@ -215,7 +215,7 @@ Umsetzung: offen
 ## Filmriss
 
 + Wichtigkeit: ungeklärt
-+ Inhalt: Während des Filmrisses führt die KI Ninkasi, statt dass sie still steht; sie wacht woanders auf. Der Filmriss selbst ist entschieden (Zeitsprung ohne Handeln, die Karte der Ebene vergessen, siehe [Grundlagen.md](Grundlagen.md), Spielkern)
++ Inhalt: Während des Filmrisses führt die KI Ninkasi, statt dass sie still steht; sie wacht woanders auf. Der Filmriss selbst ist entschieden (Zeitsprung ohne Handeln, die Karte der Ebene vergessen, siehe [Stoffwechsel.md](Stoffwechsel.md), Stufen und Strafen des Rauschs)
 + Braucht: eine KI für Ninkasi im Rausch (wohin sie torkelt, ob sie trinkt oder kämpft)
 + Umbaurisiko: gering
 + Vorkehrung (erledigt): ein Zustand mit `ki` übernimmt bei Ninkasi die KI für seine Dauer (siehe [Wirkungen.md](Wirkungen.md), Zustände); `vergessen` löscht die Erinnerung an Felder, nicht `erkundet`, ein Wiedersehen bringt keine EP (siehe [Welt.md](Welt.md), Sicht und Erinnerung)
@@ -378,7 +378,7 @@ Umsetzung: offen
 + Wichtigkeit: hoch, "eine bisher in Spielen noch wenig aufgetauchte Mechanik" (2026-11-24)
 + Vorbilder: NetHack (Bones: die Ebene, auf der eine Figur starb, kann in einem späteren Spiel mit ihrem Geist und ihrer verfluchten Habe wieder auftauchen); Dungeon Crawl Stone Soup (Geister toter Figuren mit Name, Stufe und Zaubern aus Bones-Dateien); Middle-earth: Shadow of Mordor (Nemesis-System: Gegner erinnern sich an frühere Begegnungen); neu gegenüber diesen: die Geister jagen Psi und Rausch
 + Idee: Jeder Tod legt eine Geist-Ninkasi in eine wachsende Bibliothek, mit ihren Skills, Fähigkeiten und Gegenständen; in späteren Läufen erscheinen Geister als Psi-Jägerinnen, angelockt von hohem Pegel und vom Einsatz von Psi; die Bibliothek erzählt so die Geschichte der eigenen Läufe ("Ninkasi die Dritte, ertrunken im Gärbottich auf Level 7"); ein gleicher Startwert ist nicht nötig, weil nur der Geist mitkommt, nicht die Ebene
-+ Zusammenhang: entschieden ist, dass der Glimmer Psi-Jägerinnen anlockt (siehe [Grundlagen.md](Grundlagen.md), Spielkern); die Geister wären ihr Inhalt; heute kommt eine Jägerin aus dem Probeinhalt (siehe [Wesen.md](Wesen.md), Glimmer)
++ Zusammenhang: entschieden ist, dass der Glimmer Psi-Jägerinnen anlockt (siehe [Stoffwechsel.md](Stoffwechsel.md), Psi und Pegel); die Geister wären ihr Inhalt; heute kommt eine Jägerin aus dem Probeinhalt (siehe [Wesen.md](Wesen.md), Glimmer)
 + Braucht: beim Tod einen Eintrag in der Bibliothek außerhalb des Laufs (Name, Todestiefe und Ursache, Skillstufen, Fähigkeiten, Ausrüstung), nur aus Spielarten, die zählen, in der weichen Spielart erst beim Aufgeben (siehe [Spielverlauf.md](Spielverlauf.md), Hub); beim Start übernimmt die Oberfläche eine Auswahl als Startoption wie das Vorwissen (siehe [Architektur.md](Architektur.md), Speichern), so bleibt der Lauf wiederholbar; ein Auslöser über Pegel und Psi ruft einen Geist herbei; die KI des Geists handelt mit ihren Fähigkeiten nach der Taktik der gesteuerten Entität (siehe [Wesen.md](Wesen.md), KI)
 + Machtkurve: Es erscheinen nur Geister aus ähnlicher Tiefe oder mit ähnlichen EP wie Ninkasi; bis die Bibliothek gefüllt ist, wird ein Geist auf die heutige Tiefe skaliert
 + EP: Ein Geist gibt gebundene EP nach seiner Stärke wie jeder Gegner, eingeordnet über die Machtkurve

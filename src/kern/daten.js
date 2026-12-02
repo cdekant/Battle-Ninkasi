@@ -965,6 +965,18 @@ function pruefeEigenschaften(daten, sprache, fehler) {
   for (const [name, eigenschaft] of Object.entries(daten.eigenschaften)) pruefeText(sprache.texte, eigenschaft?.text, `eigenschaften.${name}`, fehler);
 }
 
+// Makel der Charaktererstellung (src/systeme/makel.js): Name, Beschreibung, Punkte > 0 und ein Zustand
+function pruefeMakel(daten, sprache, fehler) {
+  for (const [name, makel] of Object.entries(daten.makel ?? {})) {
+    const ort = `makel.${name}`;
+    if (!istObjekt(makel)) { fehler.push(`${ort} muss ein Objekt sein`); continue; }
+    pruefeText(sprache.texte, makel.text, ort, fehler);
+    pruefeText(sprache.texte, makel.beschreibung, `${ort}.beschreibung`, fehler);
+    if (!(istGanzzahl(makel.punkte) && makel.punkte > 0)) fehler.push(`${ort}: punkte muss eine ganze Zahl > 0 sein`);
+    if (!daten.zustaende[makel.zustand]) fehler.push(`${ort}: Zustand "${makel.zustand}" gibt es nicht`);
+  }
+}
+
 function pruefeLernregeln(daten, lernen, fehler) {
   if (!istObjekt(lernen)) return fehler.push("regeln.lernen fehlt");
   const ort = "regeln.lernen";
@@ -1855,6 +1867,7 @@ export function vorbereiten(rohdaten, sprache = {}) {
   for (const [name, zustand] of Object.entries(daten.zustaende)) pruefeZustand(daten, sprache, name, zustand, fehler);
   pruefeRisiken(daten, fehler);
   pruefeEigenschaften(daten, sprache, fehler);
+  pruefeMakel(daten, sprache, fehler);
   pruefeSkills(daten, sprache, fehler);
   for (const [name, faehigkeit] of Object.entries(daten.faehigkeiten || {})) pruefeFaehigkeit(daten, sprache, name, faehigkeit, fehler);
   for (const [name, wesen] of Object.entries(daten.wesen)) pruefeWesen(daten, sprache, name, wesen, fehler);

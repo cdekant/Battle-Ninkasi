@@ -556,6 +556,8 @@ export default {
   "ui.skill_vorschau": "{ep} EP, danach Stufe {stufe}, {frei} freie EP übrig",
   "ui.erstellung": "Charaktererstellung",
   "ui.restpunkte": "Noch zu verteilen",
+  "ui.makel": "Makel",
+  "ui.makel_punkte": "+{punkte} Punkte",
   "hilfe.thema.erstellung": "Eigenschaften haben einen Mindestwert von {start}, du verteilst {punkte} Punkte. {hoechstens} ist der maximale Wert einer Eigenschaft zu Beginn eines Laufs. Eigenschaften machen Ninkasi nicht stärker, sie bestimmen, wie schnell sie verschiedene Skills lernt, und welche Ausrüstung sie ohne Abzug verwenden kann.",
   "aktion.bewegen_nw": "nach links oben",
   "aktion.bewegen_n": "nach oben",

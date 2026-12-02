@@ -5,7 +5,7 @@
 import { spielerin } from "../kern/zustand.js";
 import { skillUebersicht, lernvorschau, ermoeglicht, skillVon, eigenschaftGrundwert, eigenschaftWirksam, HOECHSTE_STUFE } from "../systeme/skills.js";
 import { SEITENLAENGE, geplanteEp } from "../eingabe/charakter.js";
-import { namenDerEigenschaften, restpunkte, erstellungHilfewerte } from "../eingabe/erstellung.js";
+import { namenDerEigenschaften, namenDerMakel, restpunkte, erstellungHilfewerte } from "../eingabe/erstellung.js";
 import { fensterinhaltAnmelden, buchstabeHtml, zielAttribut } from "./fenster.js";
 
 const stufenpunkte = (stufe) => `<span class="stufe">${"●".repeat(stufe)}${"○".repeat(HOECHSTE_STUFE - stufe)}</span>`;
@@ -129,11 +129,23 @@ fensterinhaltAnmelden("erstellung", ({ daten, texte }, zustand) => {
       <span class="balken klein"><span class="fuellung" style="width:${anteil}%"></span></span>
       <span class="wert-zahl"><button class="schritt" tabindex="-1"${zielAttribut({ stelle, aendern: -1 })}>−</button> ${wert} <button class="schritt" tabindex="-1"${zielAttribut({ stelle, aendern: 1 })}>+</button></span></li>`;
   });
-  const rest = restpunkte(daten, zustand.eigenschaften);
+  // Makel unter den Eigenschaften, die Stellen zählen weiter (eingabe/erstellung.js); gewählt mit Haken
+  const anzahlEigenschaften = zeilen.length;
+  const makelzeilen = namenDerMakel(daten).map((name, nummer) => {
+    const stelle = anzahlEigenschaften + nummer;
+    const makel = daten.makel[name];
+    const an = zustand.makel.includes(name);
+    return `<li class="makel${stelle === zustand.gewaehlt ? " gewaehlt" : ""}"${zielAttribut({ stelle })}>
+      <span class="name">${an ? "☑" : "☐"} ${text(makel.text)}</span>
+      <span class="leise">${text(makel.beschreibung)}</span>
+      <span class="wert-zahl">${text("ui.makel_punkte", { punkte: makel.punkte })}</span></li>`;
+  });
+  const makelliste = makelzeilen.length ? `<div class="leise">${text("ui.makel")}</div><ul class="erstellung">${makelzeilen.join("")}</ul>` : "";
+  const rest = restpunkte(daten, zustand.eigenschaften, zustand.makel);
   return {
     titel: text("ui.erstellung"),
     kopf: `<div class="freie-ep">${text("ui.restpunkte")}: <b class="${rest === 0 ? "gut" : "schlimm"}">${rest}</b></div>`,
-    liste: `<ul class="erstellung">${zeilen.join("")}</ul>`,
+    liste: `<ul class="erstellung">${zeilen.join("")}</ul>${makelliste}`,
     hilfewerte: erstellungHilfewerte(daten),
     ohneSchliessen: true,
     knoepfe: [{ taste: { code: "KeyA", zeichen: "a" }, text: text("ui.knopf.vorgabe") }, { taste: { code: "Enter" }, text: text("ui.knopf.start") }],

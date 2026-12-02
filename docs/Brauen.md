@@ -1,8 +1,8 @@
 # Battle Ninkasi - Brauen
 
-Stand: 2026-12-01
+Stand: 2026-12-02
 
-Mitprüfen bei Änderungen: [Grundlagen.md](Grundlagen.md), [Skills.md](Skills.md), [Spielverlauf.md](Spielverlauf.md), [Ausblick.md](Ausblick.md), [Texte.md](Texte.md), [Gegenstaende.md](Gegenstaende.md), [Sude.md](Sude.md), [Bedienung.md](Bedienung.md)
+Mitprüfen bei Änderungen: [Grundlagen.md](Grundlagen.md), [Skills.md](Skills.md), [Spielverlauf.md](Spielverlauf.md), [Ausblick.md](Ausblick.md), [Texte.md](Texte.md), [Gegenstaende.md](Gegenstaende.md), [Sude.md](Sude.md), [Bedienung.md](Bedienung.md), [Stoffwechsel.md](Stoffwechsel.md)
 
 Das Brausystem ist der Kern des Spiels: Es bestimmt Zutaten, Gegenstände, Beute, Orte und Rezepte und ist neben den Skills die zweite Achse eines Builds (siehe [Spielverlauf.md](Spielverlauf.md), Was zwei Läufe unterscheidet). Dieses Dokument sagt, wie Brauen sich anfühlt und wie seine Teile zusammenhängen; die Skills dazu stehen in [Skills.md](Skills.md), Brauen, die Bierstile mit ihren Kennzahlen in [Texte.md](Texte.md), Bierstile.
 
@@ -72,7 +72,7 @@ Die Familien der Aromenräder (Bier nach Meilgaard, Cider nach Long Ashton, Wein
 
 + Mundgefühl (Körper, Kohlensäure, Adstringenz) ist keine Achse, es folgt aus Restzucker, Malz und Verfahren und kann als abgeleitete Angabe erscheinen
 + Umami (Sake, Essig) geht vorerst in Malz auf; aufgeschoben: es ist der erste Kandidat für eine neue Achse, wenn die Getränke aus Koji kommen
-+ Essig- und Milchsäure liegen beide auf Säure; den Unterschied (Kombucha gegen Kefir) macht die Kultur, nicht die Achse
++ Essig- und Milchsäure liegen beide auf Säure; den Unterschied (Essig gegen Sauerbier) macht die Kultur, nicht die Achse
 + Salzig (Gose) kommt über einen Zusatz mit eigener Wirkung
 
 Umsetzung: siehe [Sude.md](Sude.md), Profil (die zehn Achsen); Quellen unter Recherche
@@ -82,14 +82,13 @@ Umsetzung: siehe [Sude.md](Sude.md), Profil (die zehn Achsen); Quellen unter Rec
 + Ein Zielgebiet ist ein Stil oder ein Rezept: eine Spanne je Achse, ein Name und eine eigene Wirkung
 + Die modernen Bierstile bringen ihre Spannen aus den Kennzahlen mit (siehe [Texte.md](Texte.md), Bierstile); sie liegen fast alle zwischen Malz, Röst und Bitter
 + Darüber hinaus gibt es historische und erfundene Zielgebiete, vor allem auf den Achsen der Aromen: sumerische Biere, Kräuterbiere, Fruchtbiere, Sauerbiere
-+ Alle Getränke teilen sich dieses eine Schema: Wein liegt bei Frucht und Säure, Met bei Süße, Kombucha und Kefir bei Säure mit wenig Alkohol
 + Die Epoche begrenzt sich über die Zutaten, nicht über Regeln: ohne Hopfen bleiben viele moderne Stile außer Reichweite
 + Freie Sude bleiben etwas hinter gefundenen Rezepten zurück, die einen Kniff mitbringen (eine besondere Zutat, ein Verfahren)
 + Nebel: zu Beginn sind die Zielgebiete verborgen, ein Sud deckt eines auf, wenn er es trifft oder ein Rezept es zeigt; über Läufe hinweg bleibt nur, wo ein aufgedecktes Zielgebiet liegt und wie es heißt, als Umriss im Spinnennetz (Wissen, nicht Stärke, siehe [Grundlagen.md](Grundlagen.md), Spiel); den Weg dorthin findet Ninkasi in jedem Lauf mit dessen Zutaten neu
 + Die erste Familie sind die antiken Biere: ein Grundstoff (Malz, Bierbrot, Emmer, Datteln) mit spontaner Gärung oder einer Kultur, die Stellschraube ist vor allem die Säure; süß und malzig heilt schwach LP, sauer füllt schwach MP, dazwischen etwas von beidem; Gewürze geben hier keine Bierwirkung, sondern führen in den Absud
 + Zielgebiete verschiedener Familien dürfen dasselbe Gebiet im Spinnennetz belegen (ein antiker Stil und ein Bier nach dem Reinheitsgebot bis auf Details); welches der Sud trifft, entscheidet die Schule, die Ninkasi am Kessel wählt, und die Bedingungen der Zielgebiete (Kultur, Gärungsart, Schule, Zutaten); ein Gebiet ohne Bedingung ist der Rückfall
 + Bedingungen sind Wissen wie die Zielgebiete: zu Beginn verborgen, aufgedeckt durch einen Treffer oder ein Rezept, danach im Braufenster und im Rezeptbuch zu sehen und über Läufe hinweg Vorwissen in jeder Spielart; ein knapp verfehlter Treffer sagt, woran es lag (etwa an der Hefe), damit das Wissen im Spiel entsteht und nicht im Wiki
-+ Die Familien in der Folge der Epochen: antike Biere, mittelalterliche mit Grut, Reinheitsgebot, Craft, jenseits des Biers; daneben Essig (oft aus einem Fehlschlag, Grundstoff der Säure-Alchemie) und spontane Fermente (Kombucha, Kefir, Kvas), Sake und Pulque; sie alle sind Inhalt auf denselben Achsen
++ Die Familien in der Folge der Epochen: antike Biere, mittelalterliche mit Grut, Reinheitsgebot, Craft, die Biere der späten Epochen; daneben Biere außerhalb Europas (Kwass, Chicha, Sake, Hirsebier) und Essig (oft aus einem Fehlschlag, Grundstoff der Säure-Alchemie); sie alle sind Inhalt auf denselben Achsen
 + Die Namen der antiken Zielgebiete kommen von den sumerischen Biersorten: dunkles Bier, süßes dunkles Bier, rötliches Bier, gefiltertes Bier, starkes Bier (nach Powell 1994 bei `sallaberger2012bierbrauen`); ihre Profile sind Erfindung des Spiels
 
 Umsetzung: teilweise, siehe [Sude.md](Sude.md), Zielgebiete und Nebel und Rezepte; Schule am Kessel und Bedingungen siehe [Sude.md](Sude.md), Brauschulen; die weiteren Familien und modernen Stile in Punkt 14
@@ -101,7 +100,7 @@ Umsetzung: teilweise, siehe [Sude.md](Sude.md), Zielgebiete und Nebel und Rezept
 + Säure ist zweischneidig: als gewollte Richtung füllt sie MP bei wenig Alkohol und ist so das Steuer der Magierin (siehe Brauen und Pegel), als Fehler eines schwachen Wurfs führt sie zu Schal und Essig (siehe Gelingen und Verderben); ein Gift der Säure ätzt als Wurf oder Bestreichen Rüstung und Panzer
 + Budget statt Summe: die Stammwürze des Suds ist die Grundlage des Budgets seiner Wirkung, es verteilt sich anteilig auf die Achsen; ein Sud aus wenigen Zutaten wirkt gebündelt und stark, ein vielschichtiger breit und je Achse schwächer
 + Die Wirkung des Zielgebiets gibt es nur, wenn das ganze Profil getroffen ist; das lohnt die Vielschichtigkeit
-+ Der Alkohol hebt den Pegel, wie jedes Getränk (siehe [Grundlagen.md](Grundlagen.md), Spielkern)
++ Der Alkohol hebt den Pegel, wie jedes Getränk (siehe [Stoffwechsel.md](Stoffwechsel.md), Pegel)
 + Weitere Wirkungen kommen von Zusätzen (Kräuter und andere Zutaten mit eigenem Effekt), Kulturen, gefundenen Rezepten und Fähigkeiten, die einem Sud Wirkungen geben oder Zielgebiete verstärken; Skills verstärken das Ganze (siehe [Skills.md](Skills.md), Brauen)
 + Spezialbiere wie das Phönixbier sind Sude mit einem besonderen Zusatz
 
@@ -109,8 +108,8 @@ Umsetzung: teilweise, siehe [Sude.md](Sude.md), Wirkung (Süße über die Zeit; 
 
 ## Zutaten
 
-+ Grundstoffe liefern die Stärke: Malz, Brot (Bappir, Kwass), Reis und Mais, Honig, Frucht, Pflanzensaft, Milch, Tee mit Zucker; jeder bringt seine Aromen mit
-+ Mälzen kommt nicht als eigenes System: Stärke liefern vermälzte Rohstoffe (Malzsorten, Bierbrot) und Zuckerhaltiges (Honig, Datteln, Frucht, Pflanzensaft), die Ninkasi findet, erbeutet oder kauft; den Röstgrad bringt die Malzsorte mit; unvermälztes Getreide gibt wenig Stärke und bleibt Beigabe, Koji verzuckert es als Kultur
++ Grundstoffe liefern die Stärke: Malz, Brot (Bappir, Kwass), Reis, Mais und Hirse; Zuckerhaltiges (Honig, Datteln, Frucht) ergänzt das Getreide; jeder bringt seine Aromen mit
++ Mälzen kommt nicht als eigenes System: Stärke liefern vermälzte Rohstoffe (Malzsorten, Bierbrot) und Zuckerhaltiges (Honig, Datteln, Frucht), die Ninkasi findet, erbeutet oder kauft; den Röstgrad bringt die Malzsorte mit; unvermälztes Getreide gibt wenig Stärke und bleibt Beigabe, Koji verzuckert es als Kultur
 + Gewürze geben Bittere und Aroma, Hopfen ist eines unter vielen
 + Kräuter bringen neben ihren Beiträgen zu den Achsen oft eine feste Wirkung mit, einen Zustand für die Trinkerin; ein Sud trägt höchstens eine solche Wirkung (Vorbild Breath of the Wild): Kräuter mit derselben Wirkung verstärken sich, verschiedene: nur die stärkste bleibt (bei Gleichstand die in den Daten zuerst steht), und der Sud wirkt nur über sein Profil; das hält die Regel durchschaubar und passt zu Budget statt Summe
 + Die Gehaltsstufe der festen Wirkung wächst mit dem Anteil der Kräuter je Portion, unter einer Schwelle wirkt sie nicht; die Güte zählt nicht, damit die Vorschau vor dem Wurf stimmt, nur Schalwerden und Säure schwächen sie; die Dauer steht je Wirkung fest, verlängern kann sie erst die Spezialisierung (siehe [Skills.md](Skills.md), Magie, Alchemie)
@@ -132,7 +131,7 @@ Umsetzung: teilweise, siehe [Sude.md](Sude.md), Profil, Wirkung (Zutaten verstä
 + Ninkasi trägt von jeder gewonnenen Kultur eine Probe ohne Gewicht; sie verbraucht sich nicht
 + Spontane Gärung braucht keine Probe: sie nimmt die wilde Flora der Ebene, die an jedem Ort anders ist
 + Kulturen verbessern sich durch Gebrauch (siehe [Skills.md](Skills.md), Brauen)
-+ Ideen für die Rollen: übervergärende Hefe (trocken, viel Alkohol, für den Pegel), Brettanomyces (weniger Alkohol, verstärkt die MP), untergärige Hefe (sauber, enge Vorschau), Kveik (gärt heiß und schnell), Milchsäurebakterien (Säure ohne Alkohol), Essigbakterien (Essig), Koji (verzuckert Reis ohne Mälzen), Kefirknollen und Teepilz (Säure, wenig Alkohol, Kombucha senkt den Pegel), wilde Hefe
++ Ideen für die Rollen: übervergärende Hefe (trocken, viel Alkohol, für den Pegel), Brettanomyces (weniger Alkohol, verstärkt die MP), untergärige Hefe (sauber, enge Vorschau), Kveik (gärt heiß und schnell), Milchsäurebakterien (Säure ohne Alkohol), Essigbakterien (Essig), Koji (verzuckert Reis ohne Mälzen), wilde Hefe
 
 Umsetzung: teilweise, siehe [Sude.md](Sude.md), Kulturen (Gewinn neben dem Wesen und am Rest, Formen mit Merkmalen, Proben zum Aufheben), Wirkung (eine Kultur verstärkt Werte ihrer Sude) und Spontane Gärung; offen: Fundorte (Punkt 16), Verbessern durch Gebrauch (Punkt 20), Arbeit in [Systemausbau.md](Systemausbau.md)
 
@@ -198,31 +197,38 @@ Umsetzung: teilweise, siehe [Sude.md](Sude.md), Nebel und Rezepte (eigene Zielge
 + Tiers nach Material: Holz mit heißen Steinen (Steinbier), Ton (sumerische Tradition, kalt gemaischt und im offenen Gefäß vergoren, ohne Feuer), Kupfer, Bronze, Eisen, Edelstahl; darüber offen
 + Ein mobiler Kessel braut nur, wenn er am Boden steht, nicht im Gepäck: Abstellen und Einpacken kosten je einen Zug, das Gewicht trägt Ninkasi dazwischen
 + Ein besserer Kessel fasst mehr Zutaten und gibt mehr Portionen, verdirbt seltener und erreicht so fernere Zielgebiete
-+ Brand entsteht nicht im Kessel, sondern aus einem fertigen Getränk an der Brennblase, einem eigenen Gegenstand
 
-Umsetzung: teilweise, siehe [Sude.md](Sude.md), Befehl (Kessel als Gelände und als Gegenstand, der am Boden steht, mit eigenem Fassungsvermögen; der Braukessel im Hub); offen: Eigenheiten der Materialien (Steinbier im Holzkessel), Brennblase, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 23
+Umsetzung: teilweise, siehe [Sude.md](Sude.md), Befehl (Kessel als Gelände und als Gegenstand, der am Boden steht, mit eigenem Fassungsvermögen; der Braukessel im Hub); offen: Eigenheiten der Materialien (Steinbier im Holzkessel), Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 23
 
 ## Getränke
 
-Gebräue der Welt und wie sie sich einordnen; Stoff für Zielgebiete und Rezepte, die Wirkungen sind Ideen des Spiels, keine Aussagen über echte Heilkraft:
++ Gebraut wird nur Bier im engen Sinn: ein vergorener Sud aus Getreide oder Bierbrot, dessen Stärke Malz oder Koji verzuckert; Zuckerhaltiges, Kräuter und Gewürze dürfen hinein, die Grundlage bleibt Getreide; daneben entstehen am Kessel nur der Absud und, aus Verdorbenem, der Essig
++ Andere Getränke sprengten das Brausystem: Wein, Met, Brand und die Fermente aus Milch, Tee oder Pflanzensaft gibt es nur als Fundstücke, grob nach den Epochen (siehe [Spielverlauf.md](Spielverlauf.md), Epochen und Wertschöpfungskette); sie nützen vor allem Builds aus Psi, die einen hohen Pegel suchen (siehe [Stoffwechsel.md](Stoffwechsel.md), Getränke und Vorräte)
+
+Gebraut, Stoff für Zielgebiete und Rezepte; die Wirkungen sind Ideen des Spiels, keine Aussagen über echte Heilkraft:
 
 | Gebräu | Grundstoff und Kultur | Profil | Idee für die Wirkung |
 |:---|:---|:---|:---|
 | Kwass, Bappir-Bier | Brot, Hefe | wenig Alkohol, Malz, Säure | Sättigung, LP |
-| Chicha, Makgeolli, Sake | Mais oder Reis, Hefe oder Koji | Stärke ohne Malz | LP, Widerstand |
+| Chicha, Makgeolli, Sake, Hirsebier | Mais, Reis oder Hirse, Hefe oder Koji | Stärke ohne Malz | LP, Widerstand |
 | Gruit-Ale | Malz, Kräuter | Kräuter statt Bitter | Rausch und Psi |
 | Sahti | Roggen, Wacholder | Kräuter, Rauch | Wärme, Schutz vor Feuer |
-| Met, Tej | Honig, Hefe; Tej mit Gesho | Süße, viel Alkohol | Heilung über die Zeit |
-| Wein, Cider | Frucht, Weinhefe | Frucht, Säure | MP |
-| Pulque, Palmwein | Pflanzensaft, wild | spontan, Säure | MP, unberechenbar |
-| Kefir, Kumys | Milch, Knollen | Säure, wenig Alkohol | Regeneration, gegen Krankheit |
-| Kombucha | Tee, Zucker, Teepilz | Säure, kaum Alkohol | senkt den Pegel |
-| Posca | Essig, Wasser | Säure | gegen Gift, Ausdauer |
+| Posca | Essig, Wasser | Säure | gegen Gift |
 | Oxymel | Essig, Honig, Absud | Säure, Süße | Heilung, endet Zustände |
 | Aufguss, Absud | Nahrung und Kräuter, ohne Kultur | eine Richtung | Elixiere und Gifte |
-| Brand | ein Getränk an der Brennblase | viel Alkohol | PP (siehe [Grundlagen.md](Grundlagen.md), Spielkern) |
 
-Umsetzung: offen
+Gefunden, nicht gebraut:
+
+| Getränk | Idee für die Wirkung |
+|:---|:---|
+| Wein, Cider | MP |
+| Met, Tej | Heilung über die Zeit |
+| Pulque, Palmwein | MP, unberechenbar |
+| Kefir, Kumys | Regeneration, gegen Krankheit |
+| Kombucha | senkt den Pegel |
+| Brand | PP, hebt den Pegel am schnellsten (siehe [Stoffwechsel.md](Stoffwechsel.md), Getränke und Vorräte) |
+
+Umsetzung: teilweise, siehe [Sude.md](Sude.md), Zielgebiete; offen: die Getränke als Inhalt in [Systemausbau.md](Systemausbau.md), Punkt 14
 
 ## Inventar
 
@@ -239,19 +245,19 @@ Eine Schule wählt Ninkasi am Kessel unter denen, die sie gelernt hat; sie bring
 
 Die Schulen in [Skills.md](Skills.md), Brauen, Brauschulen sind Sumerische Tradition, Spontane Gärung, Reinheitsgebot und Hopfenstopfen. Weitere Kandidaten, je mit Grundstoff, Kultur und einem Kniff; eine Schule lohnt nur, wo ein eigener Kniff entsteht, was die Sets der Rohstoffe und Kulturen nicht schon leisten:
 
-+ Antike: Steinbier (Holzkessel mit heißen Steinen, Röst und Karamell ohne Darre), ägyptisch (Brot und Datteln), Weinbau, Essig und Arznei (Posca, Oxymel, Absude)
-+ Mittelalter: Klosterbrauerei (starke Ales, Reifung besser und schneller), Gruit (Kräuterwirkungen stärker, zwei feste Wirkungen nebeneinander statt einer), Zeidlerei (Met und Braggot)
-+ Neuzeit: Brennerei (Brennblase, Brand, Kräuterbitter), Lagerbier (Kälte, verdirbt langsamer), Reinzucht (Kulturen veredeln), Fassreifung (Holz als Aroma)
-+ Außerhalb Europas: Koji (Sake, Makgeolli), Andenraum (Chicha), Steppe (Kumys), äthiopisches Hochland (Tej), Hirsebier
++ Antike: Steinbier (Holzkessel mit heißen Steinen, Röst und Karamell ohne Darre), ägyptisch (Brot und Datteln), Essig und Arznei (Posca, Oxymel, Absude)
++ Mittelalter: Klosterbrauerei (starke Ales, Reifung besser und schneller), Gruit (Kräuterwirkungen stärker, zwei feste Wirkungen nebeneinander statt einer)
++ Neuzeit: Lagerbier (Kälte, verdirbt langsamer), Reinzucht (Kulturen veredeln), Fassreifung (Holz als Aroma)
++ Außerhalb Europas: Koji (Sake, Makgeolli), Andenraum (Chicha), Hirsebier
 
 Umsetzung: teilweise, siehe [Sude.md](Sude.md), Brauschulen (Wahl am Kessel, Profil, Modifikatoren mit dem Tag der Schule, auch auf die Wirkung, Bedingungen); offen: die Schulen als Skills und ihre Kniffe, Auswahl in [Skills.md](Skills.md), Brauen, Umsetzung in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Brauen und Pegel
 
-+ Wer auf hohen Pegel baut, findet ihn im Brauen: starke Sude aus übervergärenden Hefen, Met, Barley Wine, Eisbock (durch Ausfrieren, ohne Brennblase); Brand ist der schnellste Weg
-+ Kampftrinken macht das Trinken im Kampf schneller und wirksamer, Rauschkraft und Ekstase nutzen den Pegel, Kampfrausch hebt ihn im Kampf selbst (siehe [Skills.md](Skills.md), Stoffwechsel und Pegel); so schöpft eine Psi-Kämpferin ihren Pegel auch dann aus, wenn Brand vorhanden ist
++ Wer auf hohen Pegel baut, findet ihn im Brauen: starke Sude aus übervergärenden Hefen, Barley Wine, Eisbock (durch Ausfrieren); gefundener Brand ist der schnellste Weg
++ Kampftrinken macht das Trinken im Kampf schneller und wirksamer, Rauschkraft und Ekstase nutzen den Pegel, Kampfrausch hebt ihn im Kampf selbst (siehe [Skills.md](Skills.md), Stoffwechsel und Pegel); so schöpft eine Psi-Kämpferin ihren Pegel auch dann aus, wenn sie keinen Brand gefunden hat
 + Im ersten Kapitel gibt es noch keinen Brand: eine Psi-Berserkerin muss dort mit ihrem Pegel besser haushalten
-+ Die Magierin fährt im Gegensatz dazu ein schmales Fenster bei leichtem Pegel (siehe [Grundlagen.md](Grundlagen.md), Spielkern): saure Getränke füllen MP mit wenig Alkohol und halten sie darin, Elixiere aus dem Absud stärken ohne Pegel, Kombucha senkt den Pegel und ist der Schritt zurück
++ Die Magierin fährt im Gegensatz dazu ein schmales Fenster bei leichtem Pegel (siehe [Stoffwechsel.md](Stoffwechsel.md), Folgen für Builds): saure Biere füllen MP mit wenig Alkohol und halten sie darin, Elixiere aus dem Absud stärken ohne Pegel, gefundenes Kombucha senkt den Pegel und ist der Schritt zurück
 
 Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkte 20 und 23
 
@@ -264,10 +270,9 @@ Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkte 20 und 23
 + Flüssigkeiten und Lachen in einer eigenen Sitzung (siehe [Systemausbau.md](Systemausbau.md), Punkt 10)
 + Weitere Familien von Zielgebieten nach den antiken: ägyptisch, mittelalterlich, und ihre Zuordnung zu den Epochen
 + Die Zuordnung der Achsen zu Wirkungen, mit dem Inhalt
-+ Kumys braucht noch eine Quelle
-+ Brand als Wurf an der Brennblase (ein Wurftrank aus Brand statt eines Absuds): zurückgestellt
 + Ob ein Feuertrank das Gelände entzündet oder nur die Wesen im Kreis trifft
 + Umami als eigene Achse, aufgeschoben bis Koji als Inhalt kommt
++ Ob ein Sud ohne Getreide (nur Honig, Datteln oder Frucht) gar nicht erst gebraut werden kann oder nur kein Zielgebiet trifft
 
 ## Recherche
 
