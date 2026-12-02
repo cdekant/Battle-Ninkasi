@@ -415,6 +415,8 @@ export default {
   "ui.zielen": "Aim",
   "ui.angreifen_richtung": "Attack: which direction? (any other key cancels)",
   "ui.angreifen_abgebrochen": "No attack.",
+  "ui.brauen_richtung": "Brew: at which kettle? (direction, any other key cancels)",
+  "ui.brauen_abgebrochen": "There is no kettle there.",
   "ui.zielen_hinweis": "Numpad or mouse aims, Tab: next target, Enter or click: go, Esc: cancel.",
   "ui.werfen": "Throw",
   "ui.schiessen": "Shoot",

@@ -1,6 +1,6 @@
 # Battle Ninkasi - Systemausbau
 
-Stand: 2026-12-01
+Stand: 2026-12-02
 
 Mitprüfen bei Änderungen: alle Dokumente, deren Punkte hier umgesetzt werden
 
@@ -27,7 +27,7 @@ Die Proben des Probedurchstichs stehen in `tests/probedurchstich.test.js`; jede 
 
 ## Bekannte Fehler
 
-+ Braufenster zeigt nur den ersten Kessel neben Ninkasi (`kesselBei`); ob ein zweiter Kessel daneben, etwa der Kupferkessel neben dem Holzkessel der Testkammer, dadurch verdeckt wird, ist im Browser noch nicht nachgestellt
+Keine.
 
 ## 8. Kleinere Reste der Systeme
 

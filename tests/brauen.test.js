@@ -19,7 +19,7 @@ import { profilBerechnen, gaerungBerechnen, zielgebietFinden, profilRunden, wirk
 import { spinnennetzSvg } from "../src/anzeige/spinnennetz.js";
 import { sudVorbereiten, kesselBei, zutatenIm } from "../src/systeme/brauen.js";
 import { fensterKlick } from "../src/eingabe/fenster.js";
-import { braufensterOeffnen, brauTaste } from "../src/eingabe/brauen.js";
+import { braufensterOeffnen, brauTaste, brauenMitTaste, kesselInRichtung } from "../src/eingabe/brauen.js";
 import { klickDeuten } from "../src/eingabe/maus.js";
 import { anstossDeuten } from "../src/eingabe/anstossen.js";
 import { reiseBeginnen, naechsterReiseschritt } from "../src/eingabe/reise.js";
@@ -233,7 +233,7 @@ test("Kessel als Gegenstand: braut am Boden, nicht im Gepäck, mit eigenen Stüc
   const topf2 = tragen(ohneGelaende.spiel, ohneGelaende.ninkasi, "topf");
   befehlGeben(ohneGelaende.spiel, { art: "fallenlassen", gegenstandId: topf2.id });
   befehlGeben(ohneGelaende.spiel, { art: "bewegen", dx: 1, dy: 0 });
-  assert.deepEqual(klickDeuten(ohneGelaende.spiel, { x: 2, y: 1 }), { aktion: "brauen" }, "ein Klick auf den Kessel daneben öffnet das Fenster");
+  assert.deepEqual(klickDeuten(ohneGelaende.spiel, { x: 2, y: 1 }), { aktion: "brauen", feld: { x: 2, y: 1 } }, "ein Klick auf den Kessel daneben öffnet das Fenster");
   befehlGeben(ohneGelaende.spiel, { art: "bewegen", dx: 1, dy: 0 });
   assert.equal(kesselBei(ohneGelaende.spiel, ohneGelaende.ninkasi), null, "zu weit weg");
 });
@@ -264,7 +264,7 @@ test("Braufenster: öffnet nur am Kessel, Portionen nach Flaschen und Kessel, Bu
   assert.equal(ende.zustand, null);
   assert.deepEqual(ende.befehl, { art: "brauen", kessel: { x: 3, y: 1 }, portionen: 1, zutaten: [{ gegenstandId: malz.id, menge: 1 }], verfahren: { gewuerz: "spaet" }, kultur: "hefe", absicht: "elixier" });
   assert.equal(befehlGeben(spiel, ende.befehl).ok, true);
-  assert.deepEqual(klickDeuten(spiel, { x: 3, y: 1 }), { aktion: "brauen" }, "ein Klick auf den Kessel daneben öffnet das Fenster");
+  assert.deepEqual(klickDeuten(spiel, { x: 3, y: 1 }), { aktion: "brauen", feld: { x: 3, y: 1 } }, "ein Klick auf den Kessel daneben öffnet das Fenster");
 
   // Pfeile und Leertaste: hoch und runter markieren, Leertaste gibt die markierte Zutat dazu (mit Umschalt heraus),
   // links und rechts wechseln die Liste, Tab tut nichts mehr
@@ -284,13 +284,41 @@ test("Braufenster: öffnet nur am Kessel, Portionen nach Flaschen und Kessel, Bu
 
   const fern = spielBauen({ x: 1, y: 2 });
   assert.deepEqual(braufensterOeffnen(fern.spiel), { grund: "kein_kessel" });
-  assert.deepEqual(klickDeuten(fern.spiel, { x: 3, y: 1 }), { reise: { x: 3, y: 1 }, neben: true, danach: "brauen" }, "zu weit weg: hinlaufen, dann brauen");
+  assert.deepEqual(klickDeuten(fern.spiel, { x: 3, y: 1 }), { reise: { x: 3, y: 1 }, neben: true, danach: { aktion: "brauen", feld: { x: 3, y: 1 } } }, "zu weit weg: hinlaufen, dann brauen");
+});
+
+test("Zwei Kessel nebeneinander: Klick und Anstoßen öffnen das Fenster am angesteuerten, die Taste fragt nach der Richtung", () => {
+  const { spiel, ninkasi } = spielBauen();
+  const topf = tragen(spiel, ninkasi, "topf");
+  befehlGeben(spiel, { art: "fallenlassen", gegenstandId: topf.id });
+  befehlGeben(spiel, { art: "bewegen", dx: 0, dy: 1 });
+  assert.deepEqual(braufensterOeffnen(spiel).zustand.kessel, { x: 2, y: 1 }, "ohne Feld der erste: der Topf");
+  const geklickt = klickDeuten(spiel, { x: 3, y: 1 });
+  assert.deepEqual(geklickt, { aktion: "brauen", feld: { x: 3, y: 1 } });
+  assert.deepEqual(braufensterOeffnen(spiel, geklickt.feld).zustand.kessel, { x: 3, y: 1 }, "ein Klick auf den Kessel daneben");
+  const angestossen = anstossDeuten(spiel, { aktion: "schritt", befehl: { art: "bewegen", dx: 1, dy: -1 } });
+  assert.deepEqual(braufensterOeffnen(spiel, angestossen.feld).zustand.kessel, { x: 3, y: 1 }, "ein Schritt gegen den Kessel");
+  assert.deepEqual(braufensterOeffnen(spiel, klickDeuten(spiel, { x: 2, y: 1 }).feld).zustand.kessel, { x: 2, y: 1 }, "ein Klick auf den Topf");
+  assert.deepEqual(braufensterOeffnen(spiel, { x: 1, y: 3 }), { grund: "kein_kessel" }, "ein Feld ohne Kessel");
+  assert.deepEqual(brauenMitTaste(spiel), { richtungFragen: true }, "die Taste fragt bei zwei Kesseln");
+  const richtung = (befehl) => kesselInRichtung(spiel, { aktion: "x", befehl });
+  assert.deepEqual(richtung({ art: "bewegen", dx: 1, dy: -1 }), { x: 3, y: 1 }, "die Richtung wählt den Kessel");
+  assert.deepEqual(richtung({ art: "bewegen", dx: 0, dy: -1 }), { x: 2, y: 1 });
+  assert.equal(richtung({ art: "bewegen", dx: -1, dy: 0 }), null, "dort steht keiner");
+  assert.equal(richtung({ art: "warten" }), null, "warten meint das eigene Feld, dort steht keiner");
+  assert.equal(kesselInRichtung(spiel, { aktion: "inventar" }), null, "jede andere Taste bricht ab");
+  befehlGeben(spiel, { art: "bewegen", dx: 0, dy: -1 });
+  assert.deepEqual(kesselInRichtung(spiel, { aktion: "warten", befehl: { art: "warten" } }), { x: 2, y: 1 }, "auf dem Topf: warten wählt ihn");
+
+  const einer = spielBauen();
+  assert.deepEqual(brauenMitTaste(einer.spiel), { feld: { x: 3, y: 1 } }, "ein einziger Kessel ohne Frage");
+  assert.deepEqual(brauenMitTaste(spielBauen({ x: 1, y: 2 }).spiel), { grund: "kein_kessel" });
 });
 
 test("Kessel ohne Maus: ein Schritt dagegen öffnet das Braufenster, eine Reise führt daneben und trägt die Aktion für danach", () => {
   const { spiel, ninkasi } = spielBauen();
   const schritt = (dx, dy, zusatz = {}) => ({ aktion: "schritt", befehl: { art: "bewegen", dx, dy, ...zusatz } });
-  assert.deepEqual(anstossDeuten(spiel, schritt(1, 0)), { aktion: "brauen" }, "gegen den Kessel");
+  assert.deepEqual(anstossDeuten(spiel, schritt(1, 0)), { aktion: "brauen", feld: { x: 3, y: 1 } }, "gegen den Kessel");
   assert.deepEqual(anstossDeuten(spiel, schritt(0, 1)), schritt(0, 1), "daneben ein gewöhnlicher Schritt");
   assert.deepEqual(anstossDeuten(spiel, schritt(1, 0, { angreifen: true })), schritt(1, 0, { angreifen: true }), "ein Angriff stößt nicht an");
   assert.deepEqual(anstossDeuten(spiel, { aktion: "inventar" }), { aktion: "inventar" }, "andere Aktionen bleiben");
@@ -300,8 +328,8 @@ test("Kessel ohne Maus: ein Schritt dagegen öffnet das Braufenster, eine Reise 
   assert.deepEqual(anstossDeuten(spiel, schritt(0, -1)), schritt(0, -1), "über einen Kessel am Boden hinweg");
 
   const fern = spielBauen({ x: 1, y: 2 });
-  const { reise } = reiseBeginnen(fern.spiel, { x: 3, y: 1 }, vorgaben, { neben: true, danach: "brauen" });
-  assert.equal(reise.danach, "brauen");
+  const { reise } = reiseBeginnen(fern.spiel, { x: 3, y: 1 }, vorgaben, { neben: true, danach: { aktion: "brauen", feld: { x: 3, y: 1 } } });
+  assert.deepEqual(reise.danach, { aktion: "brauen", feld: { x: 3, y: 1 } });
   assert.equal(Math.max(Math.abs(reise.ziel.x - 3), Math.abs(reise.ziel.y - 1)), 1, "das Ziel liegt neben dem Kessel");
   let halt = null;
   for (let i = 0; i < 10 && !halt; i++) {

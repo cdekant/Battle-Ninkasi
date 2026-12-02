@@ -69,20 +69,28 @@ import {
 // Felder um die Brauerin in fester Reihenfolge, das eigene zuerst
 const NACHBARN = [[0, 0], [-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
 
-// Kessel { x, y, kessel, gelaende? | gegenstandId? } neben oder unter dem Wesen; mit feld nur dort, sonst der erste; null
-// ohne. Auf einem Feld zählt zuerst das Gelände, dann ein Kessel am Boden; einer im Gepäck hat keine Position und zählt nicht.
-export function kesselBei(spiel, wesen, feld = null) {
-  if (!wesen?.position) return null;
+// Alle Kessel { x, y, kessel, gelaende? | gegenstandId? } neben oder unter dem Wesen, je Feld einer, das eigene Feld
+// zuerst, dann zeilenweise von links oben. Auf einem Feld zählt zuerst das Gelände, dann ein Kessel am Boden; einer im
+// Gepäck hat keine Position und zählt nicht.
+export function kesselUm(spiel, wesen) {
+  if (!wesen?.position) return [];
+  const gefunden = [];
   for (const [dx, dy] of NACHBARN) {
     const x = wesen.position.x + dx, y = wesen.position.y + dy;
-    if (feld && (feld.x !== x || feld.y !== y)) continue;
     const gelaende = gelaendeAuf(spiel, x, y);
-    if (gelaende?.kessel) return { x, y, kessel: gelaende.kessel, gelaende };
+    if (gelaende?.kessel) {
+      gefunden.push({ x, y, kessel: gelaende.kessel, gelaende });
+      continue;
+    }
     const amBoden = entitaetenAuf(spiel.zustand, x, y).find((entitaet) => entitaet.kessel);
-    if (amBoden) return { x, y, kessel: amBoden.kessel, gegenstandId: amBoden.id };
+    if (amBoden) gefunden.push({ x, y, kessel: amBoden.kessel, gegenstandId: amBoden.id });
   }
-  return null;
+  return gefunden;
 }
+
+// Ein Kessel aus kesselUm: mit feld der dort, sonst der erste; null ohne
+export const kesselBei = (spiel, wesen, feld = null) =>
+  kesselUm(spiel, wesen).find((kessel) => !feld || (kessel.x === feld.x && kessel.y === feld.y)) ?? null;
 
 // Stück Zutaten, die ein Kessel je Portion höchstens nimmt: seine stueckeJePortion, sonst regeln.brauen.stueckeJePortion
 export const stueckeJePortionIm = (daten, kessel) => kessel.stueckeJePortion ?? brauregeln(daten).stueckeJePortion;

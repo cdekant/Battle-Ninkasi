@@ -441,6 +441,8 @@ export default {
   "ui.zielen": "Zielen",
   "ui.angreifen_richtung": "Angreifen: in welche Richtung? (jede andere Taste bricht ab)",
   "ui.angreifen_abgebrochen": "Kein Angriff.",
+  "ui.brauen_richtung": "Brauen: an welchem Kessel? (Richtung, jede andere Taste bricht ab)",
+  "ui.brauen_abgebrochen": "Dort steht kein Kessel.",
   "ui.zielen_hinweis": "Ziffernblock oder Maus zielt, Tab: nächstes Ziel, Enter oder Klick: los, Esc: abbrechen.",
   "ui.werfen": "Werfen",
   "ui.schiessen": "Schießen",

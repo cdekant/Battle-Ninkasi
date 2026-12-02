@@ -18,7 +18,7 @@ const wegOptionen = (spiel) => ({ nurBekannt: true, bewegung: bewegungVon(gesteu
 
 // Gibt { reise } oder { grund } zurück; grund: "kein_weg" | "feinde_in_sicht" | "vorbei".
 // neben: das Ziel selbst ist nicht betretbar (etwa ein Kessel), die Reise geht zum nächsten erreichbaren Feld daneben
-// (oder bleibt, wo sie ist, wenn sie schon daneben steht); danach: eine Aktion des Katalogs, die die Anzeige nur bei
+// (oder bleibt, wo sie ist, wenn sie schon daneben steht); danach: ein Ergebnis { aktion, feld? } wie aus den Klickregeln, das die Anzeige nur bei
 // der Ankunft ausführt, nicht nach einem Halt
 export function reiseBeginnen(spiel, ziel, einstellungen, { neben = false, danach = null } = {}) {
   const zustand = spiel.zustand;

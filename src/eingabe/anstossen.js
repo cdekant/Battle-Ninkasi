@@ -11,7 +11,7 @@ export const ANSTOSSREGELN = [
     name: "brauen",
     // nur ein Kessel als Gelände; über einen Kessel am Boden geht der Schritt hinweg
     passt: (spiel, feld, gesteuerte) => Boolean(kesselBei(spiel, gesteuerte, feld)?.gelaende),
-    aktion: () => ({ aktion: "brauen" }),
+    aktion: (spiel, feld) => ({ aktion: "brauen", feld }),
   },
 ];
 

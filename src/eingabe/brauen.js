@@ -20,7 +20,7 @@
 // Die Vorschau rechnet die Anzeige mit sudVorbereiten (systeme/brauen.js), dieselbe Rechnung wie der Befehl.
 
 import { gesteuerteEntitaet } from "../kern/zustand.js";
-import { kesselBei, zutatenIm, gefaesseIm } from "../systeme/brauen.js";
+import { kesselBei, kesselUm, zutatenIm, gefaesseIm } from "../systeme/brauen.js";
 import { SPONTAN } from "../systeme/sud.js";
 import { POLE } from "../systeme/absud.js";
 import { istAbsudRezept } from "../systeme/rezepte.js";
@@ -32,10 +32,30 @@ import { BESTAETIGEN, LEERTASTE, richtungDerTaste, stelleVerschieben } from "./l
 const MEHR = { codes: ["NumpadAdd"], zeichen: ["+"] }, WENIGER = { codes: ["NumpadSubtract"], zeichen: ["-"] };
 const passt = (taste, art) => art.codes.includes(taste.code) || art.zeichen.includes(taste.zeichen);
 
-// Zustand des Fensters am Kessel neben oder unter Ninkasi: { zustand } oder { grund }
-export function braufensterOeffnen(spiel) {
+// Taste p ohne Ziel: { feld } am einzigen Kessel neben oder unter Ninkasi, { richtungFragen: true } bei mehreren (die
+// nächste Taste wählt, kesselInRichtung), { grund: "kein_kessel" } ohne
+export function brauenMitTaste(spiel) {
+  const kessel = kesselUm(spiel, gesteuerteEntitaet(spiel.zustand));
+  if (!kessel.length) return { grund: "kein_kessel" };
+  if (kessel.length > 1) return { richtungFragen: true };
+  return { feld: { x: kessel[0].x, y: kessel[0].y } };
+}
+
+// Vorsatz "brauen": aus dem Ergebnis der nächsten Taste das Feld des Kessels in ihre Richtung (warten meint das eigene
+// Feld); null, wenn die Taste keine Richtung ist oder dort kein Kessel steht
+export function kesselInRichtung(spiel, ergebnis) {
+  const befehl = ergebnis?.befehl;
+  if (befehl?.art !== "bewegen" && befehl?.art !== "warten") return null;
   const ninkasi = gesteuerteEntitaet(spiel.zustand);
-  const kessel = kesselBei(spiel, ninkasi);
+  const feld = { x: ninkasi.position.x + (befehl.dx ?? 0), y: ninkasi.position.y + (befehl.dy ?? 0) };
+  return kesselBei(spiel, ninkasi, feld) ? feld : null;
+}
+
+// Zustand des Fensters am Kessel neben oder unter Ninkasi: { zustand } oder { grund }; mit feld (Klick, Anstoßen) der
+// Kessel dort, ohne (Taste) der erste nach kesselBei
+export function braufensterOeffnen(spiel, feld = null) {
+  const ninkasi = gesteuerteEntitaet(spiel.zustand);
+  const kessel = kesselBei(spiel, ninkasi, feld);
   if (!kessel) return { grund: "kein_kessel" };
   const { gewuerz } = spiel.daten.regeln.brauen.verfahren;
   const gefaesse = gefaesseIm(spiel, ninkasi).reduce((summe, gefaess) => summe + anzahlVon(gefaess), 0);

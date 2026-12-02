@@ -57,7 +57,7 @@ import korpuslisteEn from "../sprache/en/korpus/index.js";
 import { verlaufOeffnen } from "./eingabe/verlauf.js";
 import "./eingabe/inventar.js";
 import "./eingabe/faehigkeiten.js";
-import { braufensterOeffnen } from "./eingabe/brauen.js";
+import { braufensterOeffnen, brauenMitTaste, kesselInRichtung } from "./eingabe/brauen.js";
 import "./eingabe/hilfe.js";
 import { charakterfensterOeffnen } from "./eingabe/charakter.js";
 import { rezeptbuchOeffnen } from "./eingabe/rezeptbuch.js";
@@ -297,8 +297,9 @@ let feldUnterZeiger = null;
 // Laufender Ablauf aus Einzelbefehlen (Reise, Rasten, Erkunden): { zustand, naechsterSchritt }
 let laufenderAblauf = null;
 let ablaufZeitgeber = null;
-// Vorsatz "angreifen": die nächste Taste gibt die Richtung des Angriffs (eingabe/eingabe.js angriffInRichtung)
-let angriffVorgemerkt = false;
+// Vorsatz: die nächste Taste gibt eine Richtung, "angreifen" für den Angriff (eingabe/eingabe.js angriffInRichtung)
+// oder "brauen" für den Kessel unter mehreren (eingabe/brauen.js kesselInRichtung); null ohne
+let vorsatz = null;
 // hielt das letzte Erkunden wegen einer bekannten Gefahr, geht das nächste über sie hinweg (eingabe/erkunden.js)
 let gefahrGemeldet = false;
 // Geführte Züge (Filmriss, Furcht, Kontrolle): die Logik hält davor an (kern/spiel.js gefuehrterZugSteht), die Anzeige
@@ -593,7 +594,7 @@ function ablaufTakt() {
     // eine Aktion für danach (Reise zum Kessel) nur bei der Ankunft, nach einem Halt nicht
     const danach = schritt.halt === "angekommen" ? laufenderAblauf.zustand.danach : null;
     ablaufBeenden(schritt.halt);
-    if (danach) aktionAusfuehren({ aktion: danach });
+    if (danach) aktionAusfuehren(danach);
     return;
   }
   if (!befehlGeben(spiel, schritt.befehl).ok) return ablaufBeenden("abgelehnt");
@@ -911,12 +912,18 @@ window.addEventListener("keydown", (tastenereignis) => {
     return zielergebnisAnwenden(zielmodusTaste(spiel, zielModus, tastenereignis.code, belegung));
   }
   const ergebnis = uebersetzen(tastenereignis, belegung, spiel);
-  if (angriffVorgemerkt) {
+  if (vorsatz) {
     tastenereignis.preventDefault();
-    angriffVorgemerkt = false;
-    const angriff = angriffInRichtung(ergebnis);
-    if (angriff) return befehlGebenUndZeichnen(angriff.befehl);
-    log.zeile(texte.text("ui.angreifen_abgebrochen"), "hinweis");
+    const art = vorsatz;
+    vorsatz = null;
+    if (art === "angreifen") {
+      const angriff = angriffInRichtung(ergebnis);
+      if (angriff) return befehlGebenUndZeichnen(angriff.befehl);
+    } else {
+      const feld = kesselInRichtung(spiel, ergebnis);
+      if (feld) return aktionAusfuehren({ aktion: "brauen", feld });
+    }
+    log.zeile(texte.text(`ui.${art}_abgebrochen`), "hinweis");
     return zeichnen();
   }
   if (!ergebnis) return;
@@ -947,7 +954,7 @@ function aktionAusfuehren(ergebnis) {
   }
   if (aktion === "angreifen") {
     if (spiel.zustand.vorbei) return;
-    angriffVorgemerkt = true;
+    vorsatz = "angreifen";
     log.zeile(texte.text("ui.angreifen_richtung"), "hinweis");
     return zeichnen();
   }
@@ -962,7 +969,18 @@ function aktionAusfuehren(ergebnis) {
   if (aktion === "faehigkeiten") return fensterAuf("faehigkeiten", {});
   if (aktion === "brauen") {
     if (spiel.zustand.vorbei) return;
-    const offen = braufensterOeffnen(spiel);
+    // ohne Feld (Taste p, Befehlszeile): am einzigen Kessel, bei mehreren fragt die nächste Taste nach der Richtung
+    let feld = ergebnis.feld ?? null;
+    if (!feld) {
+      const mitTaste = brauenMitTaste(spiel);
+      if (mitTaste.richtungFragen) {
+        vorsatz = "brauen";
+        log.zeile(texte.text("ui.brauen_richtung"), "hinweis");
+        return zeichnen();
+      }
+      feld = mitTaste.feld ?? null;
+    }
+    const offen = braufensterOeffnen(spiel, feld);
     if (offen.grund) {
       ablehnungMelden(offen.grund);
       return zeichnen();
@@ -1156,7 +1174,7 @@ kartenCanvas.addEventListener("mousedown", (mausereignis) => {
   const ergebnis = klickDeuten(spiel, feldAnPixel(mausereignis.offsetX, mausereignis.offsetY, kamera, einstellungen.zoom));
   if (!ergebnis) return;
   if (ergebnis.befehl) befehlGebenUndZeichnen(ergebnis.befehl);
-  else if (ergebnis.aktion) aktionAusfuehren({ aktion: ergebnis.aktion });
+  else if (ergebnis.aktion) aktionAusfuehren(ergebnis);
   else if (ergebnis.reise) ablaufStarten(reiseBeginnen(spiel, ergebnis.reise, einstellungen, { neben: ergebnis.neben, danach: ergebnis.danach }), naechsterReiseschritt);
 });
 
