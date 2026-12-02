@@ -2,7 +2,7 @@
 
 Stand: 2026-12-02
 
-Mitprüfen bei Änderungen: [Grundlagen.md](Grundlagen.md), [Wesen.md](Wesen.md), [Brauen.md](Brauen.md), [Skills.md](Skills.md), [Charakter.md](Charakter.md), [Ausblick.md](Ausblick.md), [Sude.md](Sude.md), [Wirkungen.md](Wirkungen.md)
+Mitprüfen bei Änderungen: [Grundlagen.md](Grundlagen.md), [Spielverlauf.md](Spielverlauf.md), [Wesen.md](Wesen.md), [Brauen.md](Brauen.md), [Skills.md](Skills.md), [Charakter.md](Charakter.md), [Ausblick.md](Ausblick.md), [Sude.md](Sude.md), [Wirkungen.md](Wirkungen.md)
 
 Der Pegel ist die Achse, um die sich Ninkasis Vorräte, ihre Strafen und ihr Risiko drehen: wie schnell LP, MP und PP zurückkommen, wann sie torkelt und wie gefährlich Psi wird, entscheidet sich an ihm. Dieses Dokument sagt, wie der Pegel sich anfühlt und was aus ihm folgt; die Vorräte selbst und die Trennung von Magie und Psi stehen in [Grundlagen.md](Grundlagen.md), Spielkern, die Getränke, die ihn heben, in [Brauen.md](Brauen.md), die Skills dazu in [Skills.md](Skills.md), Stoffwechsel und Pegel.
 
@@ -10,13 +10,15 @@ Der Pegel ist die Achse, um die sich Ninkasis Vorräte, ihre Strafen und ihr Ris
 
 + World of Warcraft: die Wut des Kriegers, gewonnen im Kampf mit jedem Treffer, ausgeteilt wie erlitten, nach Treffern statt nach Schaden; Vorbild der PP
 + Caves of Qud: der Glimmer, der mit jeder Psi-Fähigkeit wächst und Jäger anlockt
++ Brogue: die Nahrung als großzügige Uhr; eine Ration genügt, aber Rationen sind endlich; Vorbild des Dursts
++ Torchbearer: Zustände in Stufen, die mit der Zeit kommen
 
 ## Pegel
 
 + Der Pegel wird in Promille gemessen und ist nach oben offen; in der Oberfläche als ‰, in Text und Doku "Pegel"
 + Ninkasis Pegel misst sich nicht an Sterblichen: wo Sterbliche längst tot wären, dreht sie erst richtig auf, und bis zu einem Pegel, der Sterbliche schwer berauscht, ist sie nüchtern
 + Jedes Getränk hebt den Pegel nach seinem Alkoholgehalt, wie bei Sterblichen: ein gewöhnliches Bier bringt ihr wenig, stärkere Gebräue aus dem Brausystem bringen sie schneller voran, Brand am schnellsten
-+ Der Pegel klingt über die Zeit von selbst ab, gleichmäßig, so dass ein hoher Pegel lange anhält; Skills beschleunigen den Abbau, ein Makel kann ihn ganz verhindern (siehe [Charakter.md](Charakter.md), Charaktererstellung); wie schnell er sein soll, ist eine Frage der Balance und sehr empfindlich
++ Der Pegel klingt über die Zeit von selbst ab, gleichmäßig, so dass ein hoher Pegel lange anhält; Skills beschleunigen den Abbau, eine Eigenheit kann ihn ganz verhindern (siehe [Charakter.md](Charakter.md), Charaktererstellung); wie schnell er sein soll, ist eine Frage der Balance und sehr empfindlich
 + Daneben senken Fähigkeiten und manche Getränke den Pegel unmittelbar
 
 Umsetzung: siehe [Wesen.md](Wesen.md), Stoffwechsel
@@ -33,14 +35,26 @@ Umsetzung: teilweise, siehe [Sude.md](Sude.md), Wirkung; offen: Wein und Brand a
 ## Regeneration
 
 + Jeder Vorrat regeneriert mit eigenem Verlauf über den Pegel, LP und MP außerhalb des Kampfes, die PP im Kampf
-+ LP regenerieren außerhalb des Kampfes langsam; ohne Pegel etwas langsamer, am schnellsten bei einem optimalen Pegel weit über dem von Normalsterblichen, darüber wieder abnehmend; im Kampf ruhen sie, ein Skill lässt sie später auch dort fließen (siehe [Skills.md](Skills.md), Rauschheilung); im Kampf heilt das Bier, außerhalb die Zeit
++ LP regenerieren außerhalb des Kampfes sehr langsam; ohne Pegel etwas langsamer, am schnellsten bei einem optimalen Pegel weit über dem von Normalsterblichen, darüber wieder abnehmend; im Kampf ruhen sie, ein Skill lässt sie später auch dort fließen (siehe [Skills.md](Skills.md), Rauschheilung); im Kampf heilt das Bier, außerhalb die Zeit
 + MP regenerieren außerhalb des Kampfes, am schnellsten bei leichtem Pegel, nüchtern etwas langsamer, darüber immer langsamer; im Kampf ruhen sie
-+ PP sind der Kampfespegel: Ninkasi gewinnt sie im Kampf mit jedem Treffer, ausgeteilt wie erlitten, je höher der Pegel, desto mehr, unter einer niedrigen Schwelle gar nicht; außerhalb des Kampfes schwinden sie langsam, bei hohem Pegel kaum; je Treffer statt nach der Höhe des Schadens, damit der Gewinn nicht mit der Tiefe wächst; schnelle Waffen treffen öfter und gewinnen so mehr
++ PP sind der Kampfespegel: Ninkasi gewinnt sie im Kampf mit jedem Treffer, ausgeteilt wie erlitten, je höher der Pegel, desto mehr, unter einer niedrigen Schwelle gar nicht; außerhalb des Kampfes schwinden sie langsam, bei hohem Pegel kaum; je Treffer statt nach der Höhe des Schadens, damit der Gewinn nicht mit der Tiefe wächst; jeder Treffer zählt nach der Dauer des Schlags, ein Zweihandhieb also mehr als ein Dolchstich, so gewinnen schnelle und schwere Waffen je Zeit gleich viel; erlittene Treffer zählen nach der Waffe der Angreiferin
 + Regeneration und Schwund sind für jeden Vorrat möglich; Skills, Schriftrollen, Items und Zustände passen Rate, Schwund, Gewinn im Kampf und Lage der Verläufe an
 + Wie lange die Leisten bis voll brauchen, gibt eine Norm vor (nüchtern, im Optimum, im Rausch), siehe [Wesen.md](Wesen.md), Normierung
 + Raten, Lage der Optima und Form der Verläufe (etwa ob die LP bei sehr hohem Pegel schwinden oder die MP auf null fallen) sind Balance und werden in Tests geregelt, nicht im Design
 
-Umsetzung: siehe [Wesen.md](Wesen.md), Stoffwechsel; offen: Regeneration der LP im Kampf über einen Skill, Brand füllt PP
+Umsetzung: siehe [Wesen.md](Wesen.md), Stoffwechsel; offen: Gewinn der PP nach der Dauer des Schlags (heute gleich je Treffer), Regeneration der LP im Kampf über einen Skill, Brand füllt PP
+
+## Durst
+
++ Die Biergöttin braucht Bier: bleibt Ninkasi zu lange nüchtern, dürstet sie; der Durst ist der Druck gegen endloses Rasten, ein mildes Zeitmanagement wie die Nahrung in Brogue
++ Der Durst wächst, solange Ninkasi nüchtern ist; das erste alkoholhaltige Getränk löscht ihn ganz, gleich wie stark, Wasser löscht ihn nicht; herauszukommen geht also schnell, ohne Fässer über Fässer
++ Stufen des Dursts bis ausgedorrt, mit steigenden Strafen: jede Aktion dauert länger, auf der letzten Stufe ein Vielfaches; der Durst tötet nie
++ Durstig regenerieren LP, MP und PP sehr schlecht: eine durstige Ninkasi rasten zu lassen macht sie nur durstiger
++ Die Uhr liegt im Nachschub: Rasten verbraucht Pegel, Pegel verbraucht Getränke, Getränke kommen aus dem Brauen, und die Zutaten sind je Ebene endlich; großzügig bemessen, wer zügig vorankommt, merkt sie kaum
++ Wessen Pegel nie fällt (Aldehyd-Dehydrogenase-Mangel, siehe [Charakter.md](Charakter.md), Charaktererstellung), dürstet nach dem ersten Trunk nicht mehr; der Preis ist der dauernd hohe Pegel mit seinen Strafen und seinem Glimmer
++ Die beiden Ränder des Pegels: unten drückt der Durst (Zeit), oben lockt der Glimmer mit den Psi-Jägerinnen (Risiko, siehe Psi und Pegel); dazwischen liegt das Band, das ein Build fährt
+
+Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 10
 
 ## Stufen und Strafen des Rauschs
 

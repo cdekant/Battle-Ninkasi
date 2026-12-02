@@ -32,7 +32,6 @@ Abgrenzung: [Systemausbau.md](Systemausbau.md) ist die Arbeitsliste beschlossene
 | Themenräume und Rätsel | mittel | gering bis mittel | erledigt (Erzeugung in Schritten) |
 | Todesbericht | hoch | gering | nein |
 | Schutz der Ablagen | ungeklärt | gering | teils erledigt (stabile Namen, Format der Chronik), Kandidaten in der Arbeitsliste |
-| Druck gegen endloses Rasten | ungeklärt | gering | nein |
 | Gunst der Nebengottheiten | ungeklärt | gering | nein |
 | Filmriss | ungeklärt | gering | erledigt (Erinnerung der Karte) |
 | Mechaniken aus Pen-and-Paper | teils | gering | nein |
@@ -191,17 +190,6 @@ Umsetzung: offen
 
 Umsetzung: teilweise, siehe [Architektur.md](Architektur.md), Speichern; offen: die Kandidaten
 
-## Druck gegen endloses Rasten
-
-+ Wichtigkeit: ungeklärt
-+ Vorbilder: Dungeon Crawl Stone Soup (Nahrung galt als schlecht gemachte Uhr und wurde durch die Zot-Uhr ersetzt: sehr locker, sie trifft nur grobes Trödeln, dann schnell); Cogmind (Alarmstufe ruft Trupps, Vernichtungstrupps kommen nach Zeit); Torchbearer (alle vier Runden ein Zustand in fester Folge: hungrig, erschöpft, wütend, krank, verletzt, verängstigt); Blades in the Dark (sichtbare Uhren mit Segmenten für drohendes Unheil)
-+ Vorhanden: Bier verdirbt; LP und MP regenerieren außerhalb des Kampfes immer, Pegelabbau und Psi-Schwund allein sind kein Druck
-+ Braucht: Zeit je Ebene im Zustand; Nachrücken der Population verlassener Ebenen (logistisch auf eine Tragfähigkeit, siehe [Systemausbau.md](Systemausbau.md), Punkt 14); sichtbare Uhr in der Anzeige (passt zu "durchschaubar statt geheim")
-+ Umbaurisiko: gering, Zeitereignisse und Weltuhr reichen
-+ Vorkehrung: keine; das Spieldesign gehört zur Ökonomie der Vorräte in [Systemausbau.md](Systemausbau.md), Punkt 10
-
-Umsetzung: offen
-
 ## Gunst der Nebengottheiten
 
 + Wichtigkeit: ungeklärt
@@ -232,7 +220,7 @@ Ideen aus Rollenspielen am Tisch; jede passt nach heutigem Stand in Daten, Regis
 + Fortschrittsuhren (Blades in the Dark): Kreise mit Segmenten für Mühen und drohendes Unheil; Anzeige für Alarm, Nachrücken
 + Stress statt Wunde (Blades in the Dark): Stress ausgeben, um eine Wunde zu mildern, voller Stress hinterlässt ein Trauma; denkbar mit PP oder dem Pegel
 + Reaktionswurf und Moral (Old-School-Regelwerke): nicht jede Begegnung ist feindlich, Moral entscheidet über Flucht; passt zu Fraktionen und dem Modul `fliehen`
-+ Mühle und Erschöpfung (Torchbearer, D&D 5e): Zustände in Stufen, die mit der Zeit kommen; ein Kandidat für den Druck gegen das Rasten
++ Mühle und Erschöpfung (Torchbearer, D&D 5e): Zustände in Stufen, die mit der Zeit kommen; aufgegriffen im Durst (siehe [Stoffwechsel.md](Stoffwechsel.md), Durst)
 + Bindung (D&D 5e): höchstens drei eingestimmte magische Gegenstände, damit sich Kombinationen nicht aufschaukeln; eine Höchstzahl in `daten/regeln.js` und ein Feld am Gegenstand
 + Wilde und quecksilbrige Magie (D&D 5e, Dungeon Crawl Classics): ein Zauber bekommt beim Lernen eine zufällige Eigenart je Lauf; Etiketten je Lauf gibt es schon für Unbekanntes
 + Spellburn (Dungeon Crawl Classics): Eigenschaften opfern für eine stärkere Wirkung, sie kehren langsam zurück; Eigenschaften sind bei uns nur Lerntempo, das wäre ein Bruch mit [Charakter.md](Charakter.md), Eigenschaften
@@ -319,7 +307,7 @@ Umsetzung: offen
 + Vorbilder: Caves of Qud (feste Quests der Hauptlinie neben erzeugten Quests von Dörfern, die zur Hauptlinie zurückführen; Schreine und gravierte Gegenstände geben erzeugte Quests, Stätten zu besuchen oder Reliquien zu holen; eine Story-Engine legt beim Betreten eines Gebiets Figuren, Gegenstände und Quests fest und gibt sie an die Erzeugung der Karte weiter); Shattered Pixel Dungeon (wenige entworfene Quests mit zufälliger Variante: der Geist will eine getrocknete Rose oder einen Rattenschädel, der Zauberstabmacher eine von drei Zutaten, der Schmied Erz oder eine Spitzhacke; Belohnung zur Wahl); Old-School-Regelwerke (Gerüchtetabellen)
 + Braucht: Quests als Daten (Vorlage mit Rollen wie Auftraggeber, Ziel, Gegenstand, Ort; Bedingungen für das Erscheinen nach Tiefe); erzeugte Quests aus Vorlagen mit Platzhaltern, die die Erzeugung aus dem Inhalt füllt; Ziele als Auslöser auf vorhandene Haken und Meldungen (töten, bringen, erreichen, brauen, sprechen, beschützen); Stand der Quests im Zustand; Belohnungen als Effekte (Gegenstände, EP als Lernanlass, Ruf, Wissen); Fensterart Journal; Annehmen und Abgeben über Gespräch
 + Berührt: Ebenenerzeugung (das Ziel einer Quest kann auf einer noch nicht erzeugten Ebene liegen: derselbe Plan des Laufs wie bei den Schatzräumen), Gespräch, Ruf, Lernen (gebundene EP nur für Bewältigtes, eine Quest ist Bewältigtes), Texte und Grammatik (Platzhalter in Aufträgen), Bestiarium und Rezeptbuch (Wissen als Belohnung)
-+ Regelfragen: was geschieht, wenn ein Questziel ohne Ninkasi verschwindet (ein anderer tötet den Gesuchten, Säure zerfrisst den Gegenstand); ob Quests scheitern können oder eine Frist haben (passt zum Druck gegen endloses Rasten)
++ Regelfragen: was geschieht, wenn ein Questziel ohne Ninkasi verschwindet (ein anderer tötet den Gesuchten, Säure zerfrisst den Gegenstand); ob Quests scheitern können oder eine Frist haben (passt zum Durst, siehe [Stoffwechsel.md](Stoffwechsel.md), Durst)
 + Umbaurisiko: gering bis mittel; der Plan des Laufs steht und nimmt Quests in `inhalte` auf
 + Vorkehrung: der Plan des Laufs ist erledigt (siehe [Welt.md](Welt.md), Plan des Laufs); weiter gilt: Meldungen und Haken tragen weiter Urheber, Art und Ort, damit Questziele nur Auslöser sind; Questgegenstände als Gegenstände mit einem Kennzeichen, das Verschleiß und Zerstören verhindert
 
@@ -330,9 +318,9 @@ Umsetzung: offen
 + Wichtigkeit: ungeklärt; angedacht ist ein fester Pool von Gegnern je Ebene, nachdenken erwünscht (2026-11-22)
 + Stand: [Charakter.md](Charakter.md), Erfahrungspunkte (EP) schließt nachrückende Gegner nicht aus, als eigenes System mit Rate, Obergrenze und EP-Faktor; verlassene Ebenen ruhen bisher, das logistische Nachholen steht in [Systemausbau.md](Systemausbau.md), Punkt 14
 + Vorbilder: Brogue (Horden erscheinen von Zeit zu Zeit, nie in Sicht, nie näher als 15 Felder, nie in Themenräumen, nie unbewegliche Wesen); Cogmind (Trupps nach Alarmstufe und nach Zeit); Dungeon Crawl Stone Soup (langsames Nachrücken, später die Zot-Uhr)
-+ Abwägung: ein fester Pool macht jede Ebene berechenbar und das Rasten sicher; Nachrücken ist zugleich der einfachste Druck gegen endloses Rasten; Farmen verhindern schon der EP-Faktor und der Topf je Abstammungslinie
++ Abwägung: ein fester Pool macht jede Ebene berechenbar und das Rasten sicher; Nachrücken wäre neben dem Durst (siehe [Stoffwechsel.md](Stoffwechsel.md), Durst) eine zweite Schicht gegen das Trödeln, etwa als Spielraum je Ebene; Farmen verhindern schon der EP-Faktor und der Topf je Abstammungslinie
 + Braucht: ein System am Welttick oder als Zeitereignis je Ebene; Regeln für den Ort (außer Sicht, Mindestabstand, nicht in Themenräumen); Werte in `daten/regeln.js` und an der Ebene (Rate, Obergrenze, EP-Faktor, Tabelle der Population); die Obergrenze der Population (500) gilt weiter
-+ Berührt: Population nach Tiefe (siehe [Welt.md](Welt.md), Ebenen), Lernen (EP-Faktor), Druck gegen endloses Rasten, Questsystem (nachrückende Gegner als Ziel)
++ Berührt: Population nach Tiefe (siehe [Welt.md](Welt.md), Ebenen), Lernen (EP-Faktor), Durst, Questsystem (nachrückende Gegner als Ziel)
 + Umbaurisiko: gering, Register `welttick` und Zeitereignisse reichen
 + Vorkehrung: keine; die Erzeugung der Population für eine Ebene als Funktion halten, die auch später einzelne Horden setzen kann
 
@@ -343,7 +331,7 @@ Umsetzung: offen
 + Wichtigkeit: ungeklärt; gegen einen Lichtzyklus entschieden am 2026-11-23, die Ebenen sind fest hell oder dunkel (siehe [Grundlagen.md](Grundlagen.md), Licht und Wahrnehmung)
 + Ideen: helle Räume und dunkle Gänge auf derselben Ebene (NetHack, Angband); ein Wechsel von Tag und Nacht für Ebenen an der Oberfläche oder den Hub; die Taschenlampe als Lichtkegel in Blickrichtung statt als runder Schein
 + Braucht: einen Ebenenschritt, der Räume erhellt (Helligkeit je Raum statt je Ebene); für den Zyklus eine Grundhelligkeit aus der Weltuhr; für den Kegel eine Blickrichtung am Wesen
-+ Berührt: `grundhelligkeit` und `lichtquellenNahe` (`src/systeme/licht.js`), Erzeugung der Ebenen, Druck gegen endloses Rasten (ein Zyklus lädt zum Warten ein)
++ Berührt: `grundhelligkeit` und `lichtquellenNahe` (`src/systeme/licht.js`), Erzeugung der Ebenen, Durst (ein Zyklus lädt zum Warten ein)
 + Umbaurisiko: gering
 + Vorkehrung (erledigt): Licht ist eine Abfrage aus dem Zustand ohne gespeicherte Karte, jede dieser Ideen ändert nur, woraus sie rechnet
 

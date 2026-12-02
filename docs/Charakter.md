@@ -11,16 +11,14 @@ Vorbilder: EVE Online als primäres Vorbild (Rang als Kostenfaktor, primäre und
 + Alle sechs Eigenschaften starten gleich, die Spielerin verteilt eine feste Zahl von Punkten, mit einer Obergrenze je Eigenschaft (Werte in [Wesen.md](Wesen.md), Skills und Lernen)
 + Die Charaktererstellung erscheint vor jedem Lauf als Fenster über der Karte, vorbelegt mit der letzten Verteilung (siehe Fenster in [Bedienung.md](Bedienung.md))
 + Keine festen Startskills: Ninkasi beginnt mit einem Startguthaben freier EP und verteilt es selbst
-+ Makel gehören zur Charaktererstellung: Nachteil gegen zusätzliche Punkte
-+ Idee, noch nicht bestätigt: Vorzüge als Gegenstück, Vorteil gegen Punkte
++ Makel und Vorzüge gehören zur Charaktererstellung: ein Makel bringt zusätzliche Punkte für die Eigenschaften, ein Vorzug kostet welche; beide dürfen zweischneidig sein, als Eigenheit mit Preis
 + Idee, noch nicht bestätigt: Makel und Vorzüge werden vor der Punkteverteilung gewählt, die zu verteilenden Punkte ergeben sich daraus (Grundpunkte + Makel - Vorzüge); die Oberfläche rechnet sie an einer Stelle (`punkteZuVerteilen` in `src/eingabe/erstellung.js`), der Hilfetext nennt sie über Platzhalter statt einer festen Zahl
 + Beispiele für Makel: Blindheit (Sichtweite stark eingeschränkt), dysfunktionale Alkoholdehydrogenase
-+ Aldehyd-Dehydrogenase-Mangel: der Pegel baut sich nicht von selbst ab, nur durch Fähigkeiten und Getränke, die ihn senken; drängt früh zu einem Build aus Psi und macht den Anfang schwer, erster Makel als Probe
++ Aldehyd-Dehydrogenase-Mangel: der Pegel baut sich nicht von selbst ab, nur durch Fähigkeiten und Getränke, die ihn senken; damit fällt der Durst weg (siehe [Stoffwechsel.md](Stoffwechsel.md), Durst), dafür hängt Ninkasi früh im hohen Pegel, mit den Strafen des Rauschs und mehr Glimmer; für Psi ein Geschenk, für Magie fast unspielbar; eher ein Vorzug mit Preis, der Punkte kostet, den Wert zeigt das Balancing; erste Eigenheit als Probe
 + Weitere Makel, auszuarbeiten: Zöliakie (Gerste und Weizen schaden), Gicht (Purine im Bier lösen Anfälle aus)
-+ Vorschlag, noch nicht bestätigt: Makel dürfen zweischneidig sein, Nachteil mit verstecktem Vorteil
 + Vorschlag, noch nicht bestätigt: Makel geben wahlweise Eigenschaftspunkte oder EP und dürfen Eigenschaften auch unter 10 senken, für schärfere Profile
 
-Umsetzung: teilweise, siehe [Bedienung.md](Bedienung.md), Fenster; siehe [Wesen.md](Wesen.md), Skills und Lernen (Makel als Daten mit einem Zustand, der Aldehyd-Dehydrogenase-Mangel als Probe); offen: Katalog der Makel, Vorzüge
+Umsetzung: teilweise, siehe [Bedienung.md](Bedienung.md), Fenster; siehe [Wesen.md](Wesen.md), Skills und Lernen (Makel als Daten mit einem Zustand, der Aldehyd-Dehydrogenase-Mangel als Probe); offen: Vorzüge mit Punkten, die sie kosten, Katalog der Makel und Vorzüge
 
 ## Startwerte
 
@@ -193,6 +191,6 @@ Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Skills und Lernen; offen: Wiss
 + Idee, noch nicht bestätigt: Zielstufe je Skill wie in DCSS, eingehende freie EP fließen von selbst dorthin (Mechanik, nicht Oberfläche)
 + Skillkatalog: alle Skills mit Set, Tier, Rang, primärer und sekundärer Eigenschaft, Wirkung, Lernanlässen und Abhängigkeiten, als eigene Sitzung; Entwurf in [Skills.md](Skills.md)
 + Höhe des Abzugs je fehlendem Punkt einer Anforderung (vorläufiger Wert in [Wesen.md](Wesen.md), Skills und Lernen)
-+ Katalog der Makel und ihr Punktwert
++ Katalog der Makel und Vorzüge und ihr Punktwert
 + Eingeschränkte Neuverteilung der Eigenschaften im Lauf
 + Affixe im Detail

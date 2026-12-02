@@ -2,7 +2,7 @@
 
 Stand: 2026-12-02
 
-Mitprüfen bei Änderungen: [Grundlagen.md](Grundlagen.md), [Charakter.md](Charakter.md), [Ausblick.md](Ausblick.md), [Fundus.md](Fundus.md), [Brauen.md](Brauen.md)
+Mitprüfen bei Änderungen: [Grundlagen.md](Grundlagen.md), [Charakter.md](Charakter.md), [Ausblick.md](Ausblick.md), [Fundus.md](Fundus.md), [Brauen.md](Brauen.md), [Stoffwechsel.md](Stoffwechsel.md), [Wesen.md](Wesen.md)
 
 Wie ein Lauf in die Tiefe verläuft und wie der Inhalt sich darauf verteilt: Kapitel, Hub, Epochen, Ebenenbilder, Bosse und was zwei Läufe unterscheidet. Das Spiel im Ganzen steht in [Grundlagen.md](Grundlagen.md), Breite und Spezialisierung der Skills in [Charakter.md](Charakter.md), Skills.
 
@@ -85,14 +85,27 @@ Umsetzung: offen; Bossphasen gehen aus Daten, siehe [Grundlagen.md](Grundlagen.m
 
 Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 10
 
+## Kreisläufe
+
+Das Spiel dreht sich auf drei Zeitskalen, die ineinandergreifen:
+
++ Zug: Kampf, Stellung und Tempo; Stellung kommt aus der Geometrie (Engpässe, Diagonalen zum gleichen Preis), aus Licht und Schleichen; zu Fuß kann Ninkasi anfangs nicht fliehen, der Sprint ist ihr Ventil; jeder Schluck im Kampf kostet einen Schlag (siehe [Grundlagen.md](Grundlagen.md), Zeit und Tempo)
++ Ebene: ankommen, erkunden, kämpfen, erholen, brauen, absteigen; ihr Kern ist, Zeit in Vorräte umzuwandeln
++ Rasten heilt an Ort und Stelle, sehr langsam; Brauen wandelt Zeit und Beute in Bier, das gespeicherte Rasten, das Ninkasi in den Kampf mitnimmt; doppelt gut ist es, wenn sie vor einem Kampf heilen muss und noch keinen Pegel hat, dann heilt es und hebt den Pegel
++ Gegen endloses Rasten drückt der Durst (siehe [Stoffwechsel.md](Stoffwechsel.md), Durst); nachrückende Gegner als Spielraum je Ebene sind eine offene zweite Schicht (siehe [Ausblick.md](Ausblick.md), Nachrückende Gegner)
++ Lauf: stärker werden gegen eine wachsende Bedrohung; die Bedrohung wächst mit der Stärke der Gegner je Tiefe, mit neuen Mechaniken der Epochen und mit selbst verschuldeter Gefahr (Glimmer, Durst)
++ Drei Regler der Stärke, die sich ergänzen statt ersetzen, jeder mit eigenem Budget in der Machtkurve: Skills (was Ninkasi kann, verlässlich und selbst gelenkt), Gegenstände (womit sie es tut, das Glück der Funde), Brauen (wie lange sie durchhält und womit sie auf eine Lage antwortet)
++ Ineinander: Kämpfe kosten Vorräte und Zeit und bringen Beute; die Ebene bereitet den Kampf vor (Pegel einstellen, Bier mitnehmen, Kampfplatz wählen); die Ebene bringt dem Lauf EP, Funde, Rezepte, Kulturen und Kessel; der Lauf bringt der Ebene neue Gegner und neue Antworten darauf
+
+Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Stoffwechsel; offen: Durst und Gewinn der PP nach der Dauer des Schlags, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 10
+
 ## Offen
 
-Die Ebenen des Spieldesigns, über die noch zu sprechen ist; der Rahmen (Länge und Ziel eines Laufs, was zwei Läufe unterscheidet) steht oben:
+Die Ebenen des Spieldesigns, über die noch zu sprechen ist; der Rahmen (Länge und Ziel eines Laufs, was zwei Läufe unterscheidet) und die Kreisläufe stehen oben:
 
-+ Kreisläufe auf drei Zeitskalen: im Zug Kampf, Stellung und Tempo, darin die Zeitskala, also wann etwas schnell oder langsam ist; auf der Ebene erkunden, Vorräte verbrauchen, rasten und weiterziehen; im Lauf stärker werden durch Skills, Ausrüstung und Brauen gegen eine wachsende Bedrohung
 + Spannungen: echte Entscheidungen statt einer offensichtlich besten Wahl; vor allem der Pegel (nüchtern vorbereiten für Magie oder Rausch für Psi), dazu Risiko gegen Ertrag, Rasten gegen Zeitdruck, Erkunden gegen Gefahr
-+ Ökonomie: für jede Ressource Quellen und Senken (LP, MP, PP, Pegel, EP, Zutaten, Gegenstände, Zeit); ein geschlossener Kreislauf, in dem das Brauen die Quelle ist und Skills als Hebel wirken, ohne etwas, das sich endlos anhäuft, etwa durch endloses Rasten
-+ Machtkurve: wie Ninkasis Stärke und die Bedrohung je Tiefe gegeneinander wachsen, bezogen auf ihre Grundausstattung auf der ersten Tiefe; daraus ein Budget je Tiefe für Gegner, Beute und Fähigkeiten; darin der Befund der Arena, dass Ausrüstung und Skills bisher wenig ändern, als Frage des Designs, nicht der Zahlen
++ Ökonomie: für jede Ressource Quellen und Senken (LP, MP, PP, Pegel, EP, Zutaten, Gegenstände, Zeit); ein geschlossener Kreislauf, in dem das Brauen die Quelle ist und Skills als Hebel wirken, ohne etwas, das sich endlos anhäuft; gegen endloses Rasten steht der Durst (siehe Kreisläufe)
++ Machtkurve: wie Ninkasis Stärke und die Bedrohung je Tiefe gegeneinander wachsen, bezogen auf ihre Grundausstattung auf der ersten Tiefe; daraus ein Budget je Tiefe für Gegner, Beute und Fähigkeiten, je Regler der Stärke eigens (siehe Kreisläufe); Ziel sind gleich tragfähige Spielweisen, gemessen in der Arena, sobald es genug Inhalt gibt
 + Inhaltsplan grob: Thema je Tiefe, Gegnerfamilien und ihre Rollen (z.B. Mikroorganismen mit eigener Mechanik), Bosse, Rolle des Hubs; nur die Gerüstpunkte, keine einzelnen Gegner
 
 Einzelfragen:
