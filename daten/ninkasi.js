@@ -9,6 +9,7 @@ export default {
       pp: { grundwert: 100, anfangswert: 0 }, // Psi-Punkte; Start- und Höchstwert vorläufig
       pegel: { anfangswert: 0 }, // in Hundertstel Promille (100 = 1 ‰), ohne Grundwert nach oben offen
       glimmer: { anfangswert: 0 }, // Psi lockt Jägerinnen an (src/systeme/glimmer.js), ohne Grundwert, sinkt nie von selbst
+      durst: { anfangswert: 0 }, // Weltticks nüchtern (src/systeme/durst.js), ohne Grundwert, ein Getränk löscht ihn
     },
     // Grundwerte der Eigenschaften (src/systeme/skills.js); vorläufige Verteilung, bis die Charaktererstellung sie wählt
     eigenschaften: { koerperlichkeit: 14, trinkfestigkeit: 14, gewandtheit: 13, sinnlichkeit: 13, klugheit: 13, braukunde: 13 },
@@ -33,7 +34,7 @@ export default {
         { name: "im_rausch", ab: 1200 }, { name: "sturzbetrunken", ab: 2000 }, { name: "vollrausch", ab: 3200 },
       ],
       regeneration: {
-        lp: [[0, 25], [600, 67], [1200, 25], [3200, 0]], // voll nüchtern in 400 Ticks, im Optimum bei 6 ‰ in 150, bei 12 ‰ in 400
+        lp: [[0, 13], [600, 34], [1200, 13], [3200, 0]], // voll nüchtern in 770 Ticks, im Optimum bei 6 ‰ in 295, bei 12 ‰ in 770
         mp: [[0, 50], [300, 67], [800, 25], [1200, 0]], // voll nüchtern in 200 Ticks, im Optimum bei 3 ‰ (angeheitert) in 150, bei 8 ‰ in 400
         pp: [[0, -30], [600, -10], [1600, 0]], // außerhalb des Kampfes nur Schwund, bei hohem Pegel kaum
       },
@@ -53,6 +54,18 @@ export default {
       },
       // Filmriss im Vollrausch: alle 100 Weltticks außerhalb des Kampfes 3 % ab 32 ‰, 10 % bei 48 ‰, 25 % ab 64 ‰
       filmriss: { alleTicks: 100, chance: [[3199, 0], [3200, 3], [4800, 10], [6400, 25]], effekt: "filmriss" },
+      // Durst (src/systeme/durst.js): ab so vielen Weltticks nüchtern; jede Stufe verlangsamt alle Aktionen und lässt LP und MP
+      // kaum noch regenerieren und kaum PP gewinnen (ein Viertel bis ein Achtel); vorläufig, die Zahlen kommen ins Balancing
+      durst: {
+        stufen: [["durstig", 1500, 10, -75], ["trocken", 2500, 25, -78], ["ausgetrocknet", 3500, 50, -81], ["verdorrt", 5000, 100, -84], ["ausgedorrt", 7000, 200, -88]]
+          .map(([name, ab, aufschlag, abzug]) => ({
+            name, ab,
+            modifikatoren: [
+              { ziel: "kosten.alle", art: "prozent", betrag: aufschlag },
+              ...["regeneration.lp", "regeneration.mp", "kampfgewinn.pp"].map((ziel) => ({ ziel, art: "prozent", betrag: abzug })),
+            ],
+          })),
+      },
     },
   },
 };

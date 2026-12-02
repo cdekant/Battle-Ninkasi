@@ -1,11 +1,12 @@
 // Rasten bis voll: Ninkasi wartet Schritt für Schritt, bis die Vorräte aus einstellungen.rastenBis voll sind.
 // Wie die Reise ohne Timer und ohne DOM, jeder Schritt ist ein gewöhnlicher Befehl "warten"; die Logik kennt kein Rasten.
-// Ablauf: { lage, schrittzahl }
+// Ablauf: { lage, schrittzahl, durst }; durst: Name der Stufe des Dursts beim Beginn (systeme/durst.js), sonst null
 
 import { gesteuerteEntitaet } from "../kern/zustand.js";
 import { hoechstwert, hatWert } from "../kern/werte.js";
 import { lageErfassen, wahrgenommeneFeinde } from "../systeme/gefahr.js";
 import { istHandlungsunfaehig } from "../systeme/zustaende.js";
+import { durststufe } from "../systeme/durst.js";
 import { unterwegsPruefen } from "./reise.js";
 
 function vollGerastet(spiel, einstellungen) {
@@ -19,16 +20,20 @@ export function rastenBeginnen(spiel, einstellungen) {
   if (spiel.zustand.vorbei) return { grund: "vorbei" };
   if (!einstellungen.rastenTrotzFeinden && wahrgenommeneFeinde(spiel).length) return { grund: "feinde_in_sicht" };
   if (vollGerastet(spiel, einstellungen)) return { grund: "schon_voll" };
-  return { ablauf: { lage: lageErfassen(spiel), schrittzahl: 0 } };
+  return { ablauf: { lage: lageErfassen(spiel), schrittzahl: 0, durst: stufeDesDursts(spiel) } };
 }
 
-// Gibt { befehl } oder { halt } zurück; halt: "voll", "vorbei", "handlungsunfaehig", "zu_lang" oder eine Gefahrenprüfung
+const stufeDesDursts = (spiel) => durststufe(gesteuerteEntitaet(spiel.zustand))?.name ?? null;
+
+// Gibt { befehl } oder { halt } zurück; halt: "voll", "vorbei", "handlungsunfaehig", "durst" (eine neue Stufe des Dursts
+// beginnt: Rasten macht nur durstiger), "zu_lang" oder eine Gefahrenprüfung
 export function naechsterRastschritt(spiel, ablauf, einstellungen) {
   if (spiel.zustand.vorbei) return { halt: "vorbei" };
   if (istHandlungsunfaehig(spiel, gesteuerteEntitaet(spiel.zustand))) return { halt: "handlungsunfaehig" };
   const halt = unterwegsPruefen(spiel, ablauf, einstellungen.rastenHalt);
   if (halt) return { halt };
   if (vollGerastet(spiel, einstellungen)) return { halt: "voll" };
+  if (stufeDesDursts(spiel) !== (ablauf.durst ?? null)) return { halt: "durst" };
   if (ablauf.schrittzahl >= einstellungen.rastenHoechstens) return { halt: "zu_lang" };
   ablauf.schrittzahl++;
   return { befehl: { art: "warten" } };

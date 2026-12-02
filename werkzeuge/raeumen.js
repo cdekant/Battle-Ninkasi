@@ -6,14 +6,16 @@
 // Vorgehen je Zug, in dieser Reihenfolge:
 //   1. ein Feind ist wahrgenommen: der Befehl der Taktik fernkampf (ki/taktik.js: trinkt unter 40 % LP, wirft auf
 //      Abstand, sonst Nahkampf); wartet sie mehrmals, weil der Weg nur über eine Gefahr führt, geht der Bot darüber
-//   2. kein Feind, LP unter --rasten Prozent (Vorgabe 60): Rasten, bis die LP voll sind (eingabe/rasten.js)
-//   3. kein Feind, ein Getränk oder eine Wurfwaffe liegt auf einem bekannten Feld: hingehen und aufheben
-//   4. sonst weiter erkunden (eingabe/erkunden.js); liegt das Unerkundete nur hinter einer bekannten Gefahr, gleich ein
+//   2. kein Feind, durstig (systeme/durst.js): ein Getränk mit dem Zweck durst trinken, wenn sie eines hat
+//   3. kein Feind, LP unter --rasten Prozent (Vorgabe 60): Rasten, bis die LP voll sind (eingabe/rasten.js); eine neue
+//      Stufe des Dursts hält es an
+//   4. kein Feind, ein Getränk oder eine Wurfwaffe liegt auf einem bekannten Feld: hingehen und aufheben
+//   5. sonst weiter erkunden (eingabe/erkunden.js); liegt das Unerkundete nur hinter einer bekannten Gefahr, gleich ein
 //      zweites Mal mit trotzGefahr, wie eine Spielerin, die das Risiko in Kauf nimmt
-//   5. noch Feinde auf der Ebene, aber nichts mehr zu erkunden oder das Erkunden kommt gerade nicht weiter: die Taktik
+//   6. noch Feinde auf der Ebene, aber nichts mehr zu erkunden oder das Erkunden kommt gerade nicht weiter: die Taktik
 //      jagt sie mit dem Wissen, wo sie stehen (ein Messwerkzeug, kein faires Spiel); was nach dem vollständigen
 //      Erkunden fällt, zählt als "erjagt"; nach GRENZE_STILLSTAND Zügen ohne Fortschritt gilt der Lauf als "fest"
-//   6. die Ebene ist leer: mit --ebenen weiter über die Treppe hinab, sonst Ende; dazu eine Obergrenze an Befehlen
+//   7. die Ebene ist leer: mit --ebenen weiter über die Treppe hinab, sonst Ende; dazu eine Obergrenze an Befehlen
 // Lernen: freie EP gehen sofort in die Skills nach LERNREIHENFOLGE, jeder bis Stufe 5; gebundene EP fließen von selbst.
 // Wiederholbar: jeder Lauf ist eine gewöhnliche Befehlsliste und wird nachgespielt und verglichen.
 
@@ -29,6 +31,8 @@ import { feindlich } from "../src/systeme/kampf.js";
 import { wahrgenommeneFeinde } from "../src/systeme/gefahr.js";
 import { epBisStufe, stufeVon } from "../src/systeme/skills.js";
 import { taktikbefehl } from "../src/ki/taktik.js";
+import { nutzbefehl } from "../src/ki/nutzen.js";
+import { durststufe } from "../src/systeme/durst.js";
 import { feldBekannt, bekanntesGelaendeAuf, passierbar } from "../src/welt/karte.js";
 import { reiseBeginnen, naechsterReiseschritt } from "../src/eingabe/reise.js";
 import { rastenBeginnen, naechsterRastschritt } from "../src/eingabe/rasten.js";
@@ -167,7 +171,12 @@ export function laufRaeumen(daten, startwert, { ebenen = 1, rastenAb = 60, proto
       if (!geben(befehl)) geben({ art: "warten" });
       continue;
     }
-    // 2. Rasten
+    // 2. Durst löschen
+    if (durststufe(ninkasi)) {
+      const befehl = nutzbefehl(spiel, ninkasi, "durst", ninkasi);
+      if (befehl && geben(befehl)) { protokoll?.("durst", JSON.stringify(befehl), zaehler.befehle); continue; }
+    }
+    // 3. Rasten
     if (lp * 100 < lpHoechst * rastenAb) {
       const vorher = spiel.zustand.zeit;
       const halt = ablaufLaufenLassen(spiel, rastenBeginnen(spiel, EINSTELLUNGEN), naechsterRastschritt, zaehler);
@@ -175,7 +184,7 @@ export function laufRaeumen(daten, startwert, { ebenen = 1, rastenAb = 60, proto
       zaehler.rastzeit += spiel.zustand.zeit - vorher;
       if (halt === "voll" || halt === "schon_voll" || halt === "zu_lang" || halt === "gegner_in_sicht" || halt === "schaden") continue;
     }
-    // 3. Aufheben
+    // 4. Aufheben
     const fund = naechsterFund(spiel, ninkasi, unerreichbar);
     if (fund) {
       const ziel = { x: fund.position.x, y: fund.position.y };
@@ -186,7 +195,7 @@ export function laufRaeumen(daten, startwert, { ebenen = 1, rastenAb = 60, proto
       else if (halt !== "gegner_in_sicht" && halt !== "schaden") unerreichbar.add(`${ziel.x},${ziel.y}`);
       continue;
     }
-    // 4. Erkunden, immer wieder: ein Wesen oder eine Gefahr im Weg hält es nur für den Moment auf
+    // 5. Erkunden, immer wieder: ein Wesen oder eine Gefahr im Weg hält es nur für den Moment auf
     const befehleVorher = zaehler.befehle;
     let halt = ablaufLaufenLassen(spiel, erkundenBeginnen(spiel, EINSTELLUNGEN), naechsterErkundungsschritt, zaehler);
     // liegt das Unerkundete nur hinter einer bekannten Gefahr, nimmt der Bot sie in Kauf wie eine Spielerin, die noch
@@ -195,7 +204,7 @@ export function laufRaeumen(daten, startwert, { ebenen = 1, rastenAb = 60, proto
     protokoll?.("erkunden", halt, zaehler.befehle);
     if (halt === "alles_erkundet") phase = "jagd";
     else if (zaehler.befehle > befehleVorher) { stillstand = 0; continue; }
-    // 5. Jagd auf die übrigen Feinde, auch solange das Erkunden nicht weiterkommt
+    // 6. Jagd auf die übrigen Feinde, auch solange das Erkunden nicht weiterkommt
     if (feindeDerEbene(spiel, ninkasi).length) {
       let befehl = taktikbefehl(spiel, taktik);
       if (befehl.art === "warten" && stillstand >= GRENZE_KAMPFWARTEN) befehl = schrittOhneMeiden(spiel, ninkasi, positionenVon(spiel, feindeDerEbene(spiel, ninkasi).map((feind) => feind.id))) ?? befehl;
@@ -211,7 +220,7 @@ export function laufRaeumen(daten, startwert, { ebenen = 1, rastenAb = 60, proto
       geben({ art: "warten" });
       continue;
     }
-    // 6. Ebene leer: auswerten, dann mit --ebenen über die Treppe hinab, ist der sichere Weg versperrt, auch über Gefahren
+    // 7. Ebene leer: auswerten, dann mit --ebenen über die Treppe hinab, ist der sichere Weg versperrt, auch über Gefahren
     if (!ebeneJetzt.ergebnis) ebeneAbschliessen("geraeumt");
     if (ebenenListe.length >= ebenen) { ergebnis = "geraeumt"; break; }
     const treppe = treppeHinab(spiel);

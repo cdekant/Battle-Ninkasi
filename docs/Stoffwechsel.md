@@ -54,7 +54,7 @@ Umsetzung: siehe [Wesen.md](Wesen.md), Stoffwechsel; offen: Regeneration der LP 
 + Wessen Pegel nie fällt (Aldehyd-Dehydrogenase-Mangel, siehe [Charakter.md](Charakter.md), Charaktererstellung), dürstet nach dem ersten Trunk nicht mehr; der Preis ist der dauernd hohe Pegel mit seinen Strafen und seinem Glimmer
 + Die beiden Ränder des Pegels: unten drückt der Durst (Zeit), oben lockt der Glimmer mit den Psi-Jägerinnen (Risiko, siehe Psi und Pegel); dazwischen liegt das Band, das ein Build fährt
 
-Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 10
+Umsetzung: siehe [Wesen.md](Wesen.md), Durst
 
 ## Stufen und Strafen des Rauschs
 

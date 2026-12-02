@@ -23,7 +23,7 @@ export default {
   // Grenze für Werkzeug und Bot (Befehle bis zum Patt)
   arena: { abstand: 5, wachzustand: "jagt", grenzeBefehle: 500 },
   ki: {
-    zwecke: ["heilen", "angriff"],
+    zwecke: ["heilen", "angriff", "durst"], // durst: ein alkoholhaltiges Getränk, das den Durst löscht (src/systeme/durst.js)
     kurven: {
       heilenNachLp: [[0, 1000], [20, 1000], [80, 0]], // LP in Prozent: dringend bis 20 %, ab 80 % gar nicht
     },
@@ -179,7 +179,7 @@ export default {
     // Weltticks von leer bis voll außerhalb des Kampfes für Ninkasi zu Beginn (tests/stoffwechsel.test.js): nüchtern,
     // im Optimum der Kurve und im Rausch bei pegelRausch (12 ‰, Ninkasis Stufe im_rausch); das Optimum der MP liegt
     // bei leichtem Pegel (docs/Stoffwechsel.md, Regeneration)
-    regeneration: { pegelRausch: 1200, lp: { nuechtern: 400, optimum: 150, rausch: 400 }, mp: { nuechtern: 200, optimum: 150 } },
+    regeneration: { pegelRausch: 1200, lp: { nuechtern: 770, optimum: 295, rausch: 770 }, mp: { nuechtern: 200, optimum: 150 } },
   },
   // Tempo in Worten beim Untersuchen (src/systeme/untersuchen.js): stufen [bis Zeiteinheiten, Stufe] aufsteigend, darüber
   // die Stufe darueber; Texte tempo.bewegen.<stufe> und tempo.angriff.<stufe>; Norm 100, Ninkasi bewegt sich anfangs mit 120

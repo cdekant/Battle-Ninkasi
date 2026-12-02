@@ -4,7 +4,7 @@
 export default {
   sud: {
     text: "gegenstand.sud", aufhebbar: true, stapelbar: true, gewicht: 900,
-    trinkbar: { effekt: "sud_trinken", zweck: ["heilen"] },
+    trinkbar: { effekt: "sud_trinken", zweck: ["heilen", "durst"] },
   },
   sud_verdorben: {
     text: "gegenstand.sud_verdorben", aufhebbar: true, stapelbar: true, gewicht: 900,

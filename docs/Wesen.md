@@ -2,7 +2,7 @@
 
 Stand: 2026-12-02
 
-Zuständig für: `src/systeme/kampf.js`, `src/systeme/kampfzustand.js`, `src/systeme/fraktionen.js`, `src/systeme/wahrnehmung.js`, `src/systeme/sinne.js`, `src/systeme/bewegung.js`, `src/systeme/verschieben.js`, `src/systeme/werfen.js`, `src/systeme/fernkampf.js`, `src/systeme/skills.js`, `src/systeme/lernen.js`, `src/systeme/eigenheiten.js`, `src/systeme/wissen.js`, `src/systeme/stoffwechsel.js`, `src/systeme/glimmer.js`, `src/ki/*`, `daten/ninkasi.js`, `daten/fraktionen.js`, `daten/schadensarten.js`, `daten/eigenschaften.js`, `daten/taktiken.js`
+Zuständig für: `src/systeme/kampf.js`, `src/systeme/kampfzustand.js`, `src/systeme/fraktionen.js`, `src/systeme/wahrnehmung.js`, `src/systeme/sinne.js`, `src/systeme/bewegung.js`, `src/systeme/verschieben.js`, `src/systeme/werfen.js`, `src/systeme/fernkampf.js`, `src/systeme/skills.js`, `src/systeme/lernen.js`, `src/systeme/eigenheiten.js`, `src/systeme/wissen.js`, `src/systeme/stoffwechsel.js`, `src/systeme/durst.js`, `src/systeme/glimmer.js`, `src/ki/*`, `daten/ninkasi.js`, `daten/fraktionen.js`, `daten/schadensarten.js`, `daten/eigenschaften.js`, `daten/taktiken.js`
 
 Mitprüfen bei Änderungen: [Wirkungen.md](Wirkungen.md), [Welt.md](Welt.md), [Charakter.md](Charakter.md), [Grundlagen.md](Grundlagen.md), [Ausblick.md](Ausblick.md), [Gegenstaende.md](Gegenstaende.md), [Skills.md](Skills.md), [Sude.md](Sude.md), [Stoffwechsel.md](Stoffwechsel.md), [Spielverlauf.md](Spielverlauf.md)
 
@@ -77,7 +77,7 @@ Daten:
 | 4 | gefährlich | 6 | 9 | 280 |
 | 5 | Elite, ein Duell | 8 | 6 | 560 |
 
-+ `regeneration`: Weltticks von leer bis voll außerhalb des Kampfes für Ninkasi zu Beginn, LP nüchtern 400, im Optimum der Kurve 150 und bei `pegelRausch` (12 ‰, Ninkasis Stufe `im_rausch`) 400, MP nüchtern 200 und im Optimum der Kurve 150, das bei leichterem Pegel liegt als das der LP (bei Ninkasi 3 ‰, angeheitert); `tests/stoffwechsel.test.js` prüft Ninkasis Kurven dagegen
++ `regeneration`: Weltticks von leer bis voll außerhalb des Kampfes für Ninkasi zu Beginn, LP sehr langsam, nüchtern 770, im Optimum der Kurve 295 und bei `pegelRausch` (12 ‰, Ninkasis Stufe `im_rausch`) 770, MP nüchtern 200 und im Optimum der Kurve 150, das bei leichterem Pegel liegt als das der LP (bei Ninkasi 3 ‰, angeheitert); `tests/stoffwechsel.test.js` prüft Ninkasis Kurven dagegen
 + Die EP der Stärken sind so bemessen, dass die erste Ebene das Ziel in [Charakter.md](Charakter.md), Anfangsbalance erreicht: rund 35 Wesen der Stärken 1 und 2 bringen geräumt rund 1300 EP, mit Startguthaben, Wissen und den Tiefen-EP beim Abstieg genug für zwei Grundskills auf Stufe 5
 + Weitere Normen, nach denen sich Inhalt richtet: `kontrolle` kurz 100, mittel 200, lang 400 Zeiteinheiten; `abklingzeit` kurz 300, mittel 1000, lang 3000; `verbrauch` Standardzauber 10 MP, Psi-Fähigkeit 10 PP; Bezug fürs Tragen ist `regeln.tragen.tragkraft` (20 kg)
 + Normwesen (`datenproben/gegner.js`, Vorlage `normwesen`, in keiner Population, Sichtweite 7): `normwesen_1` bis `normwesen_5` mit 15, 22, 30, 45 und 60 LP (die Treffer des Dolchs der Grundausstattung, Mittel 7,5), Genauigkeit 47, stumpfer Schlag mit 2W3, 1W6+2, 2W6+1, 2W8+2 und 3W8+3 (Mittel 4, 5,5, 8, 11, 16,5), Tempo 100; Arenen `normwesen` und `normwesen_drei` mit den Varianten `s1` bis `s5`
@@ -289,7 +289,7 @@ Daten:
 + `stufen: [{ name, ab }]` aufsteigend, darunter gilt `nuechtern`; Texte `rausch.<name>` in den Sprachdateien
 + `rausch: { befehle?, modifikatoren? }`: `befehle: [{ veraenderer, chance: kurve, ...parameter }]` Befehlsveränderer (siehe [Wirkungen.md](Wirkungen.md), Zustände) mit der Chance in Prozent nach der Kurve über dem Pegel; `modifikatoren` gelten immer, mit der Quelle `rausch`, Schwellen über `pegel_ab`
 + Ninkasis Skala liegt viermal so hoch wie die der Sterblichen (Entscheidung in [Stoffwechsel.md](Stoffwechsel.md), Pegel); die Getränke heben den Pegel mit Werten für Sterbliche
-+ Ninkasi (vorläufig): Abbau 0,02 ‰ je Welttick; Stufen angeheitert ab 2 ‰, beschwipst ab 4, berauscht ab 8, `im_rausch` ab 12, sturzbetrunken ab 20, Vollrausch ab 32 ‰; LP `[[0, 25], [600, 67], [1200, 25], [3200, 0]]`, MP `[[0, 50], [400, 25], [1200, 0]]` nach der Norm `regeln.normierung.regeneration` (siehe Normierung); PP außerhalb des Kampfes nur Schwund `[[0, -30], [600, -10], [1600, 0]]`; im Kampf ruhen alle drei (`imKampf` je 0); `kampfgewinn.pp` 200 je Treffer nach der Norm mal `[[200, 0], [600, 100], [1600, 200]]`, also nichts unter 2 ‰, 2 PP bei 6 ‰ und 4 PP ab 16 ‰ je Schlag von 100, ein Dolchstich (50) die Hälfte; ein gewöhnlicher Kampf (rund 3 Normschläge ausgeteilt, 1 bis 2 erlitten) reicht bei 6 ‰ für eine Psi-Fähigkeit nach der Norm `verbrauch.psi`
++ Ninkasi (vorläufig): Abbau 0,02 ‰ je Welttick; Stufen angeheitert ab 2 ‰, beschwipst ab 4, berauscht ab 8, `im_rausch` ab 12, sturzbetrunken ab 20, Vollrausch ab 32 ‰; LP `[[0, 13], [600, 34], [1200, 13], [3200, 0]]`, MP `[[0, 50], [400, 25], [1200, 0]]` nach der Norm `regeln.normierung.regeneration` (siehe Normierung); PP außerhalb des Kampfes nur Schwund `[[0, -30], [600, -10], [1600, 0]]`; im Kampf ruhen alle drei (`imKampf` je 0); `kampfgewinn.pp` 200 je Treffer nach der Norm mal `[[200, 0], [600, 100], [1600, 200]]`, also nichts unter 2 ‰, 2 PP bei 6 ‰ und 4 PP ab 16 ‰ je Schlag von 100, ein Dolchstich (50) die Hälfte; ein gewöhnlicher Kampf (rund 3 Normschläge ausgeteilt, 1 bis 2 erlitten) reicht bei 6 ‰ für eine Psi-Fähigkeit nach der Norm `verbrauch.psi`
 + Strafen des Rauschs für Ninkasi (vorläufig): ab 8 ‰ Genauigkeit -5 je Schwelle bei 8, 12, 20 und 32 ‰; ab 12 ‰ `abweichen` (Torkeln) und `daneben_schlagen` mit je 5 %, 15 % bei 20 ‰ und 30 % ab 32 ‰
 + `filmriss: { alleTicks, chance: kurve, effekt }`: alle `alleTicks` Weltticks außerhalb des Kampfes ein Wurf (`filmriss`) mit der Chance in Prozent nach der Kurve über dem Pegel, der Effekt wirkt auf die Trägerin
 + Filmriss für Ninkasi (vorläufig): alle 100 Weltticks 3 % ab 32 ‰, 10 % bei 48 ‰, 25 % ab 64 ‰; Effekt `filmriss` (`daten/effekte.js`): Baustein `vergessen` (siehe [Welt.md](Welt.md), Sicht und Erinnerung), dann der Zustand `filmriss` (`daten/zustaende.js`, 5000 Zeiteinheiten, `ki: { modul: "abwarten" }`), in dem die KI für sie wartet; miterleben lässt ihn die Anzeige (siehe [Bedienung.md](Bedienung.md), Geführte Züge)
@@ -308,6 +308,29 @@ Regeln:
 + Negative Kurvenwerte sind Schwund, für jeden Wert möglich; Schwund der LP kann töten (Ursache `schwund.<wert>`); der Anteil im Kampf gilt für Regeneration wie Schwund
 + Gewinn nur aus Treffern mit Trefferwurf (Angriffe und der Baustein `trefferwurf`), nicht aus Schaden ohne Wurf, Fallen oder Treffern an sich selbst; je Treffer statt nach dem Schaden, gewichtet nach der Dauer des Schlags, so gewinnen schnelle und schwere Waffen je Zeit gleich viel (Vorbild: die Wut in World of Warcraft, die automatische Angriffe nach dem Tempo der Waffe bemisst, siehe [Stoffwechsel.md](Stoffwechsel.md), Regeneration)
 + Bruchteile laufen über Speicher in Hundertsteln (siehe [Architektur.md](Architektur.md), Zeitmodell)
+
+## Durst
+
+Spieldesign in [Stoffwechsel.md](Stoffwechsel.md), Durst; Vorbild die Nahrung in Brogue. Alle Zahlen vorläufig.
+
+Daten:
+
++ Wert `durst` ohne Grundwert an Ninkasi (`daten/ninkasi.js`): die Weltticks, die sie nüchtern ist
++ `stoffwechsel.durst: { stufen: [{ name, ab, modifikatoren? }] }` aufsteigend nach `ab` (Weltticks nüchtern), Texte `durst.<name>`; die Modifikatoren der erreichten Stufe gelten mit der Quelle `durst`
++ Ninkasi: `durstig` ab 1500, `trocken` ab 2500, `ausgetrocknet` ab 3500, `verdorrt` ab 5000, `ausgedorrt` ab 7000 Weltticks; je Stufe `kosten.alle` +10, +25, +50, +100 und +200 % und `regeneration.lp`, `regeneration.mp` und `kampfgewinn.pp` -75, -78, -81, -84 und -88 % (ein Viertel bis ein Achtel)
++ Zweck `durst` (`regeln.ki.zwecke`) an Bier, Sauerbier, Bierfass und gebrautem Sud (`trinkbar.zweck`, siehe KI)
+
+Schnittstellen (`src/systeme/durst.js`):
+
++ Handler der Weltuhr (Register `welttick`): je Welttick +1, solange die Rauschstufe `nuechtern` ist (siehe Stoffwechsel); beim Erreichen einer Stufe die Meldung `durst_steigt { wer, stufe }`
++ Haken `nach_wertaenderung`: steigt der Pegel, fällt der Durst auf 0; war eine Stufe erreicht, die Meldung `durst_geloescht { wer }`
++ Modifikatorquelle `durst`; `durststufe(entitaet)` gibt die erreichte Stufe oder `null`, für Seitenleiste, Rasten (Grund `durst`, siehe [Bedienung.md](Bedienung.md), Maus, Reise, Laufen, Rasten und Erkunden) und den räumenden Bot
+
+Regeln:
+
++ Heute heben nur Getränke den Pegel, so löscht jedes alkoholhaltige Getränk den Durst, Wasser und Riechwasser nicht; was künftig den Pegel hebt (Kampfrausch), löscht ihn ebenso
++ Der Durst tötet nie, er macht langsam und nimmt die Regeneration
++ Wessen Pegel nie fällt (Aldehyd-Dehydrogenase-Mangel, siehe Skills und Lernen), dürstet nach dem ersten Trunk nicht mehr
 
 ## Glimmer
 
@@ -378,7 +401,7 @@ Regeln:
 
 ## Tests
 
-+ `tests/kampf.test.js` (Trefferwurf, Blocken, Krit, Schadensrechnung, Profile), `tests/fernkampf.test.js` (Schuss aus Gepäck und Magazin, Nachladen, Auffüllen, Salve, Strahl, Munition, KI, Reichweite nach Gewicht, Streuung, Datenprüfung), `tests/zeitskala.test.js` (wehrlos, Kampfzustand als Bedingung), `tests/normierung.test.js` (Normwesen, Einordnung, Datenprüfung), `tests/fraktionen.test.js` (Beziehungen, Zorn, Ruf, Kampfzustand, Beistand), `tests/wahrnehmung.test.js` (Wachzustand, Bemerken, Lärm, Hinterhalt), `tests/sinne.test.js` (Arten der Wahrnehmung, Spüren entlang offener Felder, Bemerken und Jagen nach Gespürtem), `tests/faehigkeitenwahl.test.js`, `tests/verhalten.test.js`, `tests/handlungen.test.js` (auch Ziele unter Verbündeten), `tests/nutzen.test.js` und `tests/arena.test.js` (KI, Taktik), `tests/umherziehen.test.js` (Wegpunkte, Wachzustand der Population, Umherziehen, Rudel, Abstandskarte), `tests/verschieben.test.js` (Bewegungsarten, Stoßen, Ziehen, Tauschen, Teleportieren, Lage, Werfen), `tests/wege.test.js`, `tests/stoffwechsel.test.js`, `tests/rausch.test.js` (Strafen des Rauschs, Danebenschlagen, Schlag ins Leere, `risiko.<ausgang>`, Ninkasis Skala), `tests/glimmer.test.js` (Glimmer, Psi-Jägerin, Filmriss, geführte Züge), `tests/skills.test.js`, `tests/lernen.test.js` und `tests/eigenheiten.test.js` (Eigenheiten beim Laufbeginn, Punkte von Makel und Vorzug, Prüfung, Zeilen der Erstellung)
++ `tests/kampf.test.js` (Trefferwurf, Blocken, Krit, Schadensrechnung, Profile), `tests/fernkampf.test.js` (Schuss aus Gepäck und Magazin, Nachladen, Auffüllen, Salve, Strahl, Munition, KI, Reichweite nach Gewicht, Streuung, Datenprüfung), `tests/zeitskala.test.js` (wehrlos, Kampfzustand als Bedingung), `tests/normierung.test.js` (Normwesen, Einordnung, Datenprüfung), `tests/fraktionen.test.js` (Beziehungen, Zorn, Ruf, Kampfzustand, Beistand), `tests/wahrnehmung.test.js` (Wachzustand, Bemerken, Lärm, Hinterhalt), `tests/sinne.test.js` (Arten der Wahrnehmung, Spüren entlang offener Felder, Bemerken und Jagen nach Gespürtem), `tests/faehigkeitenwahl.test.js`, `tests/verhalten.test.js`, `tests/handlungen.test.js` (auch Ziele unter Verbündeten), `tests/nutzen.test.js` und `tests/arena.test.js` (KI, Taktik), `tests/umherziehen.test.js` (Wegpunkte, Wachzustand der Population, Umherziehen, Rudel, Abstandskarte), `tests/verschieben.test.js` (Bewegungsarten, Stoßen, Ziehen, Tauschen, Teleportieren, Lage, Werfen), `tests/wege.test.js`, `tests/stoffwechsel.test.js`, `tests/rausch.test.js` (Strafen des Rauschs, Danebenschlagen, Schlag ins Leere, `risiko.<ausgang>`, Ninkasis Skala), `tests/glimmer.test.js` (Glimmer, Psi-Jägerin, Filmriss, geführte Züge), `tests/durst.test.js` (Wachsen nur nüchtern, Stufen, Löschen, Aldehyd-Dehydrogenase-Mangel, Rasten, Zweck, Datenprüfung), `tests/skills.test.js`, `tests/lernen.test.js` und `tests/eigenheiten.test.js` (Eigenheiten beim Laufbeginn, Punkte von Makel und Vorzug, Prüfung, Zeilen der Erstellung)
 
 ## Verweise
 

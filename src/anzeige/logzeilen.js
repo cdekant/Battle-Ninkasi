@@ -143,6 +143,10 @@ export function zeilenAusMeldung(kontext, meldung) {
       const platzhalter = { ...meldung, menge: vorzeichen + menge, wertName: text(`ui.${meldung.wertName}`) };
       return geschehen(text(`log.${meldung.art}`, platzhalter), meldung.wertName === "pegel" ? "pegel" : meldung.menge > 0 ? "heilung" : "gefahr");
     }
+    case "durst_steigt":
+      return geschehen(text("log.durst_steigt", { ...meldung, stufe: text(`durst.${meldung.stufe}`) }), "gefahr");
+    case "durst_geloescht":
+      return geschehen(text("log.durst_geloescht", meldung), "pegel");
     case "pegel_steigt":
     case "pegel_sinkt":
       return geschehen(text(`log.${meldung.art}`, { ...meldung, schwelle: promilleText(meldung.schwelle), stufe: text(`rausch.${meldung.stufe}`) }), "pegel");

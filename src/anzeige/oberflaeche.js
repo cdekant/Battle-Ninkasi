@@ -14,6 +14,7 @@ import { spielerin, gesteuerteEntitaet, entitaetMitId } from "../kern/zustand.js
 import { beziehungZwischen, urheberVon } from "../systeme/fraktionen.js";
 import { hoechstwert } from "../kern/werte.js";
 import { optimalerPegel, rauschstufe } from "../systeme/stoffwechsel.js";
+import { durststufe } from "../systeme/durst.js";
 import { promilleText, leistenanteil, TEILSTRICHE } from "./pegelanzeige.js";
 
 import { faehigkeitVon } from "../systeme/faehigkeiten.js";
@@ -317,6 +318,7 @@ export class Oberflaeche {
         ${balken(text("ui.pp"), werte.pp.aktuell, hoechstwert(spiel, gesteuerte, "pp"), "pp")}
         ${pegelLeiste(text("ui.promille"), werte.pegel.aktuell, (gesteuerte.stoffwechsel.stufen || []).map((stufe) => stufe.ab), optimalerPegel(spiel, gesteuerte, "lp"), text(`rausch.${rauschstufe(gesteuerte)}`))}
         ${(werte.glimmer?.aktuell ?? 0) > 0 ? `<div class="glimmer">${text("ui.glimmer")}: <b>${werte.glimmer.aktuell}</b></div>` : ""}
+        ${durststufe(gesteuerte) ? `<div class="durst schlimm">${text(`durst.${durststufe(gesteuerte).name}`)}</div>` : ""}
         <div class="freie-ep">${text("ui.freie_ep")}: <b>${spielerin(zustand).freieEp ?? 0}</b> <span class="leise">${text("ui.freie_ep_hinweis")}</span></div>
         ${this.lageHtml(spiel, gesteuerte)}
         <div class="leise last">${lastText(spiel, this.texte, gesteuerte)}</div>

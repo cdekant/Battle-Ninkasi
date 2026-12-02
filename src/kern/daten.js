@@ -413,6 +413,7 @@ function pruefeStoffwechsel(daten, sprache, wesen, ort, fehler) {
     if (!istGanzzahl(gewinn?.jeTreffer) || gewinn.jeTreffer < 0) fehler.push(`${ort}: stoffwechsel.kampfgewinn.${wertName}.jeTreffer muss eine ganze Zahl >= 0 sein`);
     fehler.push(...kurvenfehler(gewinn?.kurve, `${ort}.stoffwechsel.kampfgewinn.${wertName}.kurve`));
   }
+  if (stoffwechsel.durst !== undefined) pruefeDurst(daten, sprache, wesen, stoffwechsel.durst, `${ort}.stoffwechsel.durst`, fehler);
   // Filmriss: { alleTicks > 0, chance: kurve, effekt }
   const filmriss = stoffwechsel.filmriss;
   if (filmriss !== undefined) {
@@ -421,6 +422,20 @@ function pruefeStoffwechsel(daten, sprache, wesen, ort, fehler) {
       fehler.push(...kurvenfehler(filmriss.chance, `${ort}.stoffwechsel.filmriss.chance`));
       pruefeEffektVerweis(daten, filmriss.effekt, `${ort}.stoffwechsel.filmriss`, fehler);
     }
+  }
+}
+
+// Durst (systeme/durst.js): braucht den Wert durst; stufen [{ name, ab, modifikatoren? }] mit aufsteigendem ab > 0,
+// Texte durst.<name>
+function pruefeDurst(daten, sprache, wesen, durst, ort, fehler) {
+  if (!wesen.werte?.durst) fehler.push(`${ort}: braucht den Wert durst`);
+  const stufen = durst?.stufen;
+  const gueltig = Array.isArray(stufen) && stufen.length > 0 && stufen.every((stufe, nummer) => istObjekt(stufe) && typeof stufe.name === "string"
+    && istGanzzahl(stufe.ab) && stufe.ab > 0 && (nummer === 0 || stufe.ab > stufen[nummer - 1].ab));
+  if (!gueltig) return fehler.push(`${ort}.stufen muss eine Liste [{ name, ab, modifikatoren? }] mit aufsteigendem ab > 0 sein`);
+  for (const stufe of stufen) {
+    pruefeText(sprache.texte, `durst.${stufe.name}`, `${ort}.stufen`, fehler);
+    if (stufe.modifikatoren !== undefined) pruefeModifikatoren(daten, stufe.modifikatoren, `${ort}.stufen.${stufe.name}.modifikatoren`, fehler);
   }
 }
 

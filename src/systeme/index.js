@@ -10,6 +10,7 @@ import "./bewegung.js";
 import "./inventar.js";
 import "./ausruestung.js";
 import "./stoffwechsel.js";
+import "./durst.js";
 import "./gefahr.js";
 import "./tod.js";
 import "./ersatz.js";
