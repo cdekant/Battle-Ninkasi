@@ -179,7 +179,7 @@ Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Skills und Lernen; offen: Skil
 + EP pro Ebene weitgehend begrenzt, Ausnahme: Gegner, die durch Psi erscheinen, bringen EP
 + Keine verminderten EP für schwache oder wiederholte Gegner: Weil nur Bewältigtes EP bringt, ist Farmen ohnehin eingeschränkt; jeder Gegner bringt seinen festen Wert
 + Teilende Mikroorganismen: die ganze Abstammungslinie einer Mutterzelle teilt einen begrenzten Topf an EP; ist er leer, lohnt das Farmen nicht mehr (siehe [Wesen.md](Wesen.md), Skills und Lernen; die Teilung selbst siehe [Wirkungen.md](Wirkungen.md), Effektsystem)
-+ Nachrückende Gegner sind nicht ausgeschlossen, mit eigenem EP-Faktor (Idee in [Ausblick.md](Ausblick.md), Nachrückende Gegner)
++ Nachrückende Gegner bringen EP mit eigenem Faktor, damit sich das Warten auf sie nicht lohnt (siehe [Spielverlauf.md](Spielverlauf.md), Spannungen)
 + Vorschlag, noch nicht bestätigt: Varianten durch Affixe vervielfachen die Gegnertypen
 
 Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Skills und Lernen; offen: Wissens-EP für besondere Orte (mit dem Ebenenbau), gebundene EP für das erste Gelingen eines Rezepts (heute frei), Entkommen, Berauscht, Erspäht, Hinterhalt, Kritisch, erkannte Typen, entdeckte Fallen, nachrückende Gegner, Rätsel

@@ -75,9 +75,10 @@ Status: in Arbeit; jeweils zuerst in [Grundlagen.md](Grundlagen.md), [Charakter.
   + Die Norm der Regeneration (siehe [Wesen.md](Wesen.md), Normierung) und der Gewinn der PP im Kampf mit der Arena prüfen, sobald es Psi-Fähigkeiten gibt
   + Pegel und Regeneration als Balance in Tests, nicht im Design (siehe [Stoffwechsel.md](Stoffwechsel.md), Regeneration): Tempo des Abbaus (in ersten Spielen der Ebenen 1 bis 3 zu schnell; Skills können es heben), Lage der Optima und Form der Verläufe (ob die LP bei sehr hohem Pegel schwinden, ob die MP auf null fallen), wo das Optimum des Meditierens liegt
   + Durst und Regeneration als Balance (siehe [Wesen.md](Wesen.md), Durst): Schwellen und Strafen der Stufen mit Ninkasis Verbrauch je Ebene abstimmen, die halbierte Regeneration der LP mit dem räumenden Bot prüfen
+  + Nachrückende Gegner als Uhr je Ebene (siehe [Spielverlauf.md](Spielverlauf.md), Spannungen): ein System am Welttick oder als Zeitereignis je Ebene; Regeln für den Ort (außer Sicht, Mindestabstand, nicht in Themenräumen und Strukturen, keine unbeweglichen Wesen); Werte in `daten/regeln.js` und an der Ebene (Rate, Obergrenze, EP-Faktor, Tabelle der Population), die Obergrenze der Population gilt weiter; die Rate so, dass eine voll erkundete Ebene Platz hat; die Erzeugung der Population als Funktion, die auch einzelne Horden setzen kann
   + Messlatte für die Normierung: eine Abklingzeit länger als ein Kampf bewertet die Fähigkeit als einmal je Kampf (siehe [Grundlagen.md](Grundlagen.md), Zeit und Tempo)
 + Flüssigkeiten und Gase in einer eigenen Sitzung: tiefes Wasser, Strömung und Schwimmen, Fließen, Verdunsten zu Gas, Schwere des Gases (siehe [Ausblick.md](Ausblick.md), Flüssigkeiten und Gase); entschieden ist, dass Lachen sich nicht mischen (siehe [Brauen.md](Brauen.md), Grundsätze)
-+ Die Ebenen des Spieldesigns nach dem Rahmen, im Gespräch zu klären (siehe [Spielverlauf.md](Spielverlauf.md), Offen): Spannungen, Ökonomie, Machtkurve, Inhaltsplan grob (die Kreisläufe stehen in [Spielverlauf.md](Spielverlauf.md), Kreisläufe); die Unterpunkte dieses Punkts gehören dazu
++ Die Ebenen des Spieldesigns nach dem Rahmen, im Gespräch zu klären (siehe [Spielverlauf.md](Spielverlauf.md), Offen): Ökonomie, Machtkurve, Inhaltsplan grob (Kreisläufe und Spannungen stehen in [Spielverlauf.md](Spielverlauf.md)); die Unterpunkte dieses Punkts gehören dazu
 + Noch in [Spielverlauf.md](Spielverlauf.md) zu klären (dort unter Offen): welche Systeme tieferen Kapiteln vorbehalten bleiben; welche Figuren in den Hub ziehen, wodurch, und was eine Stufe des Hubs ausmacht; wann der Hopfen kommt (Freischaltung durch den ersten Fund oder hoch im Skillbaum); wie die Erzählung drinnen und draußen und die Reise durch die Zeit begründet; die Rohstoffe Sumers mit Quellen; die Kernskills der Archetypen (mit der Machtkurve); der Boss des ersten Kapitels (mit dem Inhaltsplan)
 + Inhaltsplan grob für das erste Kapitel: Systeme, die tieferen Kapiteln vorbehalten bleiben, Gegnerfamilien (Mikroorganismen mit eigener Mechanik, offen in [Grundlagen.md](Grundlagen.md), Gegner), der erste Boss, Rolle des Hubs, Rohstoffe Sumers (offen in [Spielverlauf.md](Spielverlauf.md), Offen); im Einzelnen zuletzt
 
@@ -144,7 +145,7 @@ Status: offen; was der Inhalt abdecken muss, damit keine Mechanik ungenutzt blei
 + Dienste des Hubs, Reparieren, Verwertung der Reste als Material, leere Flaschen werfen und befüllen
 + Verderben weiterer Dinge (Zutaten, Leichen), Leichen als gärende Hinterlassenschaft
 + Mehr Ebenenarten, Themenräume, Hebel mit Wirkung in der Ferne, verschlossene Türen mit Schlüssel (Ideen in [Ausblick.md](Ausblick.md), Themenräume und Rätsel)
-+ Abstraktes Nachholen verlassener Ebenen, falls die Machtkurve es verlangt (siehe [Ausblick.md](Ausblick.md), Nachrückende Gegner)
++ Abstraktes Nachholen verlassener Ebenen, falls die Machtkurve es verlangt (siehe [Spielverlauf.md](Spielverlauf.md), Spannungen)
 + Ruf bei ganzen Fraktionen: weitere Taten (siehe [Ausblick.md](Ausblick.md), Fraktionen: Ruf und Beistand)
 
 ## 16. Ebenenbau

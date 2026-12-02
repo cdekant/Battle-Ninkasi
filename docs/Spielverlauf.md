@@ -8,6 +8,7 @@ Wie ein Lauf in die Tiefe verläuft und wie der Inhalt sich darauf verteilt: Kap
 
 ## Vorbilder
 
++ Brogue: Horden rücken von Zeit zu Zeit nach (https://brogue.fandom.com/wiki/Level_Generation)
 + Brogue: das Ziel auf einer festen Tiefe, danach freiwillig weiter in tiefere Ebenen
 + Dungeon Crawl Stone Soup: Pandemonium als endloser Zweig neben einem Spiel mit Ende
 + EVE Online: wer viele Skills hat, ist vielseitiger, ohne dass eine Spitze begrenzt wird; Spezialisierung ist trotzdem merklich mächtiger, viele Skills erlauben mehr als eine Spezialisierung
@@ -92,19 +93,32 @@ Das Spiel dreht sich auf drei Zeitskalen, die ineinandergreifen:
 + Zug: Kampf, Stellung und Tempo; Stellung kommt aus der Geometrie (Engpässe, Diagonalen zum gleichen Preis), aus Licht und Schleichen; zu Fuß kann Ninkasi anfangs nicht fliehen, der Sprint ist ihr Ventil; jeder Schluck im Kampf kostet einen Schlag (siehe [Grundlagen.md](Grundlagen.md), Zeit und Tempo)
 + Ebene: ankommen, erkunden, kämpfen, erholen, brauen, absteigen; ihr Kern ist, Zeit in Vorräte umzuwandeln
 + Rasten heilt an Ort und Stelle, sehr langsam; Brauen wandelt Zeit und Beute in Bier, das gespeicherte Rasten, das Ninkasi in den Kampf mitnimmt; doppelt gut ist es, wenn sie vor einem Kampf heilen muss und noch keinen Pegel hat, dann heilt es und hebt den Pegel
-+ Gegen endloses Rasten drückt der Durst (siehe [Stoffwechsel.md](Stoffwechsel.md), Durst); nachrückende Gegner als Spielraum je Ebene sind eine offene zweite Schicht (siehe [Ausblick.md](Ausblick.md), Nachrückende Gegner)
++ Gegen endloses Rasten drücken der Durst (siehe [Stoffwechsel.md](Stoffwechsel.md), Durst) und als Uhr je Ebene die nachrückenden Gegner (siehe Spannungen)
 + Lauf: stärker werden gegen eine wachsende Bedrohung; die Bedrohung wächst mit der Stärke der Gegner je Tiefe, mit neuen Mechaniken der Epochen und mit selbst verschuldeter Gefahr (Glimmer, Durst)
 + Drei Regler der Stärke, die sich ergänzen statt ersetzen, jeder mit eigenem Budget in der Machtkurve: Skills (was Ninkasi kann, verlässlich und selbst gelenkt), Gegenstände (womit sie es tut, das Glück der Funde), Brauen (wie lange sie durchhält und womit sie auf eine Lage antwortet)
 + Ineinander: Kämpfe kosten Vorräte und Zeit und bringen Beute; die Ebene bereitet den Kampf vor (Pegel einstellen, Bier mitnehmen, Kampfplatz wählen); die Ebene bringt dem Lauf EP, Funde, Rezepte, Kulturen und Kessel; der Lauf bringt der Ebene neue Gegner und neue Antworten darauf
 
 Umsetzung: siehe [Wesen.md](Wesen.md), Stoffwechsel und Durst
 
+## Spannungen
+
+Jede Entscheidung soll zwei echte Seiten haben statt einer Wahl, die immer gewinnt; geordnet nach den Zeitskalen der Kreisläufe:
+
++ Zug: schnelle Waffe (mehr Würfe, mehr Wirkungen beim Treffer) gegen schwere (Durchschlag gegen Rüstung); im Kampf trinken (heilen, Pegel heben) gegen schlagen; der Sprint als Flucht gegen seine Abklingzeit; den Kampfplatz suchen gegen Zeit und Weg; die Waffe wechseln gegen die Zeit dafür; Fernkampf ohne Berührung gegen Munition, Nachladen und Gewicht; Psi stark und sofort gegen den Glimmer, der den ganzen Lauf bleibt; das Zeitblinzeln gegen Kosten und Abklingzeit
++ Ebene: erkunden gegen absteigen; rasten gegen Durst, sinkenden Pegel und nachrückende Gegner; den Pegel einstellen (das Optimum der LP, leicht für Magie, hoch für Psi) gegen Getränke, Strafen des Rauschs und Glimmer; ein Bier jetzt trinken oder für den Kampf aufheben; reifen lassen gegen Verderben; Licht tragen (weiter sehen) gegen gesehen werden; schleichen gegen Tempo; Unbekanntes ausprobieren gegen Gift und Fluch; tragen gegen die Last; Rüstung gegen Last und Verlangsamung
++ Lauf: spezialisieren gegen breit lernen; freie EP sparen gegen jetzt stärker sein; Eigenheiten, Punkte gegen Nachteil oder Preis; Magie, Psi oder gemischt, jede mit eigenem Band des Pegels; beim Brauen wenige starke Flaschen gegen viele, Rezept gegen freie Entdeckung, vielschichtig gegen gebündelt, die Brauschule und ihre Bedingungen, spontane Gärung gegen Verderben, ein mobiler Kessel gegen sein Gewicht
++ Gründlich erkunden ist die Norm: Beute, Wissen und EP lohnen es, und eine voll erkundete Ebene führt bei normalem Spiel nicht in Not mit Pegel und Durst; Eile ist die Antwort auf Not, nicht der bessere Weg; die Not kommt ab der zweiten Ebene über knappe Vorräte (siehe Offen, Ökonomie)
++ Nachrückende Gegner sind die allgemeine Uhr je Ebene: von Zeit zu Zeit erscheinen neue Gegner nach der Population der Tiefe, außer Sicht, mit Abstand zu Ninkasi, nicht in Themenräumen und festen Strukturen, nie unbewegliche Wesen (Vorbild Brogue); sie treffen jede Spielweise, auch eine, die nie dürstet; die Uhr läuft so mild, dass gründliches Erkunden in ihr Platz hat und nur Trödeln teuer wird; sie bringen EP mit eigenem Faktor (siehe [Charakter.md](Charakter.md), Erfahrungspunkte (EP))
++ Hoher Pegel auf Dauer: Builds dürfen ihn über Skills leichter halten, er bleibt aber nie ganz ohne Folgen; Eigenheiten, die eine Gegenkraft ausschalten (wie der Aldehyd-Dehydrogenase-Mangel den Durst), bekommen ihre Gegenkraft mit dem Katalog, wenn sie echter Inhalt werden (siehe [Charakter.md](Charakter.md), Charaktererstellung)
++ Fernkampf und Ausrüstung haben ihre Gegenkräfte im Design; ob sie greifen, ist Balance mit dem Inhalt (siehe [Entwicklung.md](Entwicklung.md), Messwerte)
+
+Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Stoffwechsel und Durst; offen: nachrückende Gegner, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 10
+
 ## Offen
 
-Die Ebenen des Spieldesigns, über die noch zu sprechen ist; der Rahmen (Länge und Ziel eines Laufs, was zwei Läufe unterscheidet) und die Kreisläufe stehen oben:
+Die Ebenen des Spieldesigns, über die noch zu sprechen ist; der Rahmen (Länge und Ziel eines Laufs, was zwei Läufe unterscheidet), die Kreisläufe und die Spannungen stehen oben:
 
-+ Spannungen: echte Entscheidungen statt einer offensichtlich besten Wahl; vor allem der Pegel (nüchtern vorbereiten für Magie oder Rausch für Psi), dazu Risiko gegen Ertrag, Rasten gegen Zeitdruck, Erkunden gegen Gefahr
-+ Ökonomie: für jede Ressource Quellen und Senken (LP, MP, PP, Pegel, EP, Zutaten, Gegenstände, Zeit); ein geschlossener Kreislauf, in dem das Brauen die Quelle ist und Skills als Hebel wirken, ohne etwas, das sich endlos anhäuft; gegen endloses Rasten steht der Durst (siehe Kreisläufe)
++ Ökonomie: für jede Ressource Quellen und Senken (LP, MP, PP, Pegel, EP, Zutaten, Gegenstände, Zeit); ein geschlossener Kreislauf, in dem das Brauen die Quelle ist und Skills als Hebel wirken, ohne etwas, das sich endlos anhäuft; gegen endloses Rasten stehen der Durst und die nachrückenden Gegner (siehe Kreisläufe); Getränke reichen für eine voll erkundete Ebene, ab der zweiten werden die Vorräte knapp (siehe Spannungen)
 + Machtkurve: wie Ninkasis Stärke und die Bedrohung je Tiefe gegeneinander wachsen, bezogen auf ihre Grundausstattung auf der ersten Tiefe; daraus ein Budget je Tiefe für Gegner, Beute und Fähigkeiten, je Regler der Stärke eigens (siehe Kreisläufe); Ziel sind gleich tragfähige Spielweisen, gemessen in der Arena, sobald es genug Inhalt gibt
 + Inhaltsplan grob: Thema je Tiefe, Gegnerfamilien und ihre Rollen (z.B. Mikroorganismen mit eigener Mechanik), Bosse, Rolle des Hubs; nur die Gerüstpunkte, keine einzelnen Gegner
 

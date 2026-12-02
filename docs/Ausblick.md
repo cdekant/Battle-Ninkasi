@@ -28,7 +28,6 @@ Abgrenzung: [Systemausbau.md](Systemausbau.md) ist die Arbeitsliste beschlossene
 | Krankheiten | ungeklärt | gering | nein |
 | Questsystem | hoch | gering bis mittel | teils erledigt (Plan des Laufs), offen: Ziele über Haken |
 | Feste Strukturen | ungeklärt | gering bis mittel | erledigt (Erzeugung in Schritten) |
-| Nachrückende Gegner | ungeklärt | gering | nein |
 | Themenräume und Rätsel | mittel | gering bis mittel | erledigt (Erzeugung in Schritten) |
 | Todesbericht | hoch | gering | nein |
 | Schutz der Ablagen | ungeklärt | gering | teils erledigt (stabile Namen, Format der Chronik), Kandidaten in der Arbeitsliste |
@@ -162,7 +161,7 @@ Umsetzung: offen
 + Vorbilder: Minecraft (Bauwerke aus Vorlagen: ein Startstück aus einem gewichteten Pool, Anschlusspunkte im Stück nennen den Pool für das nächste Stück, so wächst ein Dorf aus Häusern und Wegen; ein Ersatzpool schließt eine Kette sauber ab); Dungeon Crawl Stone Soup (Vaults als Text in `.des`-Dateien: Karte aus Zeichen, Zeichen als Platzhalter für Gegner, Gegenstände und Gelände aus Tabellen, Ersetzungen mit Zufall, Tiefe als Bedingung, frei platziert oder als ganze Ebene, Rand als Pflicht); Brogue (Machines, siehe Themenräume)
 + Vorhanden: feste Karten als Zeilen aus Kennungen, bisher nur für eine ganze Ebene (der Hub in `daten/ebenen.js`, Schritt `karte_fest`); jede Ebene entsteht in Schritten aus einem Register samt Prüfung der Erreichbarkeit und neuem Versuch (siehe [Welt.md](Welt.md), Ebenen)
 + Braucht: Strukturen als Daten im selben Format wie der Hub, dazu eine Legende für Platzhalter (Gegner aus einer Tabelle, Gegenstand, Falle, Gelände mit Zufall); Bedingungen (Tiefe, Ebenenart, höchstens einmal je Lauf) und Gewichte; einen Schritt der Erzeugung, der eine Struktur in die fertige Karte stempelt (Platz suchen, drehen oder spiegeln, Eingänge an Gänge anbinden), danach eine Prüfung, dass alles Begehbare erreichbar bleibt, sonst ein neuer Versuch mit abgeleitetem Zufall; später zusammengesetzte Strukturen aus Teilen nach Minecraft (Sudhalle, Lager, Gärkeller)
-+ Berührt: `src/welt/ebene.js`, Themenräume (eine Struktur kann einen Themenraum enthalten), Schatzräume und Questsystem (der Plan des Laufs legt fest, welche Tiefe welche Struktur bekommt), Population (in Strukturen eigene Regeln), Nachrückende Gegner (nicht in Strukturen), veränderbares Gelände (geschützte Wände)
++ Berührt: `src/welt/ebene.js`, Themenräume (eine Struktur kann einen Themenraum enthalten), Schatzräume und Questsystem (der Plan des Laufs legt fest, welche Tiefe welche Struktur bekommt), Population (in Strukturen eigene Regeln), nachrückende Gegner (nicht in Strukturen, siehe [Spielverlauf.md](Spielverlauf.md), Spannungen), veränderbares Gelände (geschützte Wände)
 + Umbaurisiko: gering bis mittel, auf die Ebenenerzeugung beschränkt; eine Struktur ist ein neuer Ebenenschritt zwischen Karte und `erreichbarkeit`
 + Vorkehrung: erledigt (Erzeugung in Schritten mit Register, Erreichbarkeit mit neuem Versuch); weiter gilt: das Kartenformat des Hubs als gemeinsames Format für Strukturen behalten
 
@@ -313,19 +312,6 @@ Umsetzung: offen
 
 Umsetzung: offen
 
-## Nachrückende Gegner
-
-+ Wichtigkeit: ungeklärt; angedacht ist ein fester Pool von Gegnern je Ebene, nachdenken erwünscht (2026-11-22)
-+ Stand: [Charakter.md](Charakter.md), Erfahrungspunkte (EP) schließt nachrückende Gegner nicht aus, als eigenes System mit Rate, Obergrenze und EP-Faktor; verlassene Ebenen ruhen bisher, das logistische Nachholen steht in [Systemausbau.md](Systemausbau.md), Punkt 14
-+ Vorbilder: Brogue (Horden erscheinen von Zeit zu Zeit, nie in Sicht, nie näher als 15 Felder, nie in Themenräumen, nie unbewegliche Wesen); Cogmind (Trupps nach Alarmstufe und nach Zeit); Dungeon Crawl Stone Soup (langsames Nachrücken, später die Zot-Uhr)
-+ Abwägung: ein fester Pool macht jede Ebene berechenbar und das Rasten sicher; Nachrücken wäre neben dem Durst (siehe [Stoffwechsel.md](Stoffwechsel.md), Durst) eine zweite Schicht gegen das Trödeln, etwa als Spielraum je Ebene; Farmen verhindern schon der EP-Faktor und der Topf je Abstammungslinie
-+ Braucht: ein System am Welttick oder als Zeitereignis je Ebene; Regeln für den Ort (außer Sicht, Mindestabstand, nicht in Themenräumen); Werte in `daten/regeln.js` und an der Ebene (Rate, Obergrenze, EP-Faktor, Tabelle der Population); die Obergrenze der Population (500) gilt weiter
-+ Berührt: Population nach Tiefe (siehe [Welt.md](Welt.md), Ebenen), Lernen (EP-Faktor), Durst, Questsystem (nachrückende Gegner als Ziel)
-+ Umbaurisiko: gering, Register `welttick` und Zeitereignisse reichen
-+ Vorkehrung: keine; die Erzeugung der Population für eine Ebene als Funktion halten, die auch später einzelne Horden setzen kann
-
-Umsetzung: offen
-
 ## Licht im Wandel
 
 + Wichtigkeit: ungeklärt; gegen einen Lichtzyklus entschieden am 2026-11-23, die Ebenen sind fest hell oder dunkel (siehe [Grundlagen.md](Grundlagen.md), Licht und Wahrnehmung)
@@ -423,7 +409,6 @@ Stand 2026-11-22; die Quellen sind teils Wikis und Foren, die Einzelheiten könn
 + Caves of Qud, Krankheiten: Illness (https://wiki.cavesofqud.com/wiki/Illness), Glotrot (https://wiki.cavesofqud.com/wiki/Glotrot), Ironshank (https://wiki.cavesofqud.com/wiki/Ironshank)
 + Caves of Qud, Quests: Prozedurale Erzeugung (https://www.gamedeveloper.com/design/tapping-into-the-potential-of-procedural-generation-in-caves-of-qud), Fahrplan (https://cavesofqud.com/roadmap/), Story-Engine (https://ceur-ws.org/Vol-3217/paper12.pdf)
 + Shattered Pixel Dungeon: Quests der Figuren (https://pixeldungeon.fandom.com/wiki/NPC)
-+ Brogue: Nachrücken der Horden (https://brogue.fandom.com/wiki/Level_Generation)
 + Automatisches Erkunden: Dijkstra-Karten mit allen unentdeckten Feldern als Ziel (https://groups.google.com/g/rec.games.roguelike.development/c/6yNIuhSerpM, https://drwjf.github.io/roc/notes/dijkstra.html), nächster Rand gegen Kosten und Nutzen (https://arxiv.org/abs/1711.03087v1), Erkunden in Brogue (https://brogue.fandom.com/wiki/Commands, https://raw.githubusercontent.com/tmewett/BrogueCE/master/CHANGELOG.md)
 + Minecraft: Bauwerke aus Vorlagen (https://learn.microsoft.com/en-us/minecraft/creator/documents/structures/introductiontojigsawstructures), Vorlagenpools (https://minecraft.fandom.com/wiki/Custom_world_generation/template_pool)
 + Dungeon Crawl Stone Soup: Vaults (https://sources.debian.org/src/crawl/2%3A0.34.1-1/docs/develop/levels/introduction.txt, https://sources.debian.org/src/crawl/2%3A0.34.1-1/docs/develop/levels/syntax.txt)
