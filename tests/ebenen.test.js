@@ -184,9 +184,9 @@ test("Datenprüfung: Abfolge, Starttiefe, feste Karte, Population und Tabellen",
 // neu nach der Umbenennung von Stärke zu Grad im Absud (Feldnamen des Getränks, sonst dieselben Ebenen); neu für das
 // Gewicht 11 statt 10 der Essigbakterien in der Population (mit 10 blieben die Werte gleich); neu mit 0.98.0 für den Durst
 // (Wert und Stufen an Ninkasi, Zweck durst der Getränke) und die halbierte Regeneration der LP (ohne sie blieben die
-// Werte gleich).
+// Werte gleich); neu für die kleinere Probeebene (90x38 statt 120x40, weniger Wesen, Biere, Fallen und Fackeln).
 test("Erzeugung in Schritten: dieselben Ebenen wie vorher", () => {
-  const erwartet = { 1: "fd99660466a5080b", 2: "4c3ecc6ce1b6e0b2", 3: "d3b3cd437dd70d95", 42: "9b1b77611b7f2db9", 4711: "c4b946dacb453204" };
+  const erwartet = { 1: "0e26416585043bd3", 2: "699757ab13bfb0ca", 3: "ce486e61d46b68c8", 42: "6e64dbbb31917a7f", 4711: "c724b4628ae30477" };
   for (const [startwert, fingerabdruck] of Object.entries(erwartet)) {
     const spiel = neuesSpiel(DATEN, Number(startwert));
     for (const tiefe of [2, 3, 0]) ebeneWechseln(spiel, tiefe);

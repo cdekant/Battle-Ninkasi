@@ -173,7 +173,7 @@ Vorbilder: Brogue (im Dunkeln halbiert sich die Heimlichkeitsweite), Sil und Net
 
 Daten:
 
-+ Grundhelligkeit je Ebene: `ebene.licht: { grundhelligkeit }` (0 bis 100) aus der Vorlage in `daten/ebenen.js`, Vorgabe 100; im Probeinhalt `keller_dunkel` mit 0 und 14 Wandfackeln
++ Grundhelligkeit je Ebene: `ebene.licht: { grundhelligkeit }` (0 bis 100) aus der Vorlage in `daten/ebenen.js`, Vorgabe 100; im Probeinhalt `keller_dunkel` mit 0 und 10 Wandfackeln
 + Lichtquelle: `licht: { reichweite, staerke, farbe? }` (Stärke 0 bis 100, Farbe nur für die Anzeige) an einer Entität (Wesen, Gegenstand), am Gelände (`daten/gelaende.js`, Probe: `wandfackel` mit Reichweite 5 und Stärke 80), an einer Art der Feldschichten (`daten/schichten.js`) und am Feuer (`regeln.feuer.licht`: Reichweite 4, Stärke 70)
 + Stufen `regeln.licht.stufen` aufsteigend `{ name, ab, heimlichkeit, sichtAnteil }` mit Text `licht.<name>`: `finster` ab 0 (Heimlichkeit 50 %, Sicht 0 %), `dunkel` ab 20 (50 %, 50 %), `daemmrig` ab 40 (70 %, 75 %), `hell` ab 60 (85 %, 100 %), `taghell` ab 80 (100 %, 100 %); `regeln.licht.imFinstern` 1; die Datenprüfung verlangt einen Anteil, der mit der Stufe nicht fällt, und für die oberste Stufe Heimlichkeit und Sicht 100 %; das alte `verbirgt` weist sie mit dem Ersatz ab
 + Nichts davon steht im Zustand außer der Grundhelligkeit; die Helligkeit wird bei jeder Frage aus den Quellen berechnet

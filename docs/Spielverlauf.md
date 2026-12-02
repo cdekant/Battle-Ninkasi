@@ -57,7 +57,12 @@ Umsetzung: offen
 ## Ebenenbilder und Übergänge
 
 + Ein Ebenenbild umfasst Bauweise, Wand- und Bodentiles, Ausstattung und Gegner
++ Jede Bauweise vermittelt ein eigenes Gefühl, die Bilder sollen sich deutlich unterscheiden: z.B. antike Ruinen unter freiem Himmel in der ersten Hälfte eines Abschnitts, darunter Katakomben in der zweiten; der Umriss der Ebene (eher quadratisch, rechteckig, rund wie die Horde einer Turmmälzerei), die Form der Räume (Rechtecke, organisch, im Raster wie Keimkästen) und vorgezeichnete Strukturen gehören zur Bauweise
++ Die Größe einer Ebene folgt dem Bild und streut, nicht der Tiefe: eine Ebene kann eng oder weit sein, im Mittel etwas größer als bei Brogue
++ Draußen ist kein Raum mit Gang dazwischen, aber gegliedert: Bäume, Mauerreste, Hecken und Gebäude begrenzen Sicht und Wege, und ein Rand im Bild (Klippe, Dickicht, Wasser) schließt die Ebene ab
++ Wesen haben Vorlieben für Orte ihrer Bauweise: Rudel auf offenen Flächen, Lauerer in Nischen, Wächter an Durchgängen
 + Bilder wechseln nicht schlagartig: Über zwei bis vier Level nehmen Wand und Boden nach und nach den Charakter des nächsten Bildes an, und die Bauweise geht über
++ Übergänge verbinden nur, was zusammenpasst (von Ruinen zu Katakomben über eingestürzte Keller, nicht vom Keimkasten ins freie Feld)
 + Beispiel von rechteckigen Räumen zu Höhlen: erst spärlicher Bewuchs, dann erste Unregelmäßigkeiten der Räume, dann deutliche Wellen und Ausbuchtungen der Wände, zuletzt nur noch vereinzelte Rechteckräume wie ein Schatzraum oder eine feste Struktur; danach ein reines Level, und darunter beginnt schon das nächste Bild
 + Feste Strukturen in den Ebenen: Idee in [Ausblick.md](Ausblick.md), Feste Strukturen
 
@@ -94,7 +99,7 @@ Das Spiel dreht sich auf drei Zeitskalen, die ineinandergreifen:
 + Ebene: ankommen, erkunden, kämpfen, erholen, brauen, absteigen; ihr Kern ist, Zeit in Vorräte umzuwandeln
 + Rasten heilt an Ort und Stelle, sehr langsam; Brauen wandelt Zeit und Beute in Bier, das gespeicherte Rasten, das Ninkasi in den Kampf mitnimmt; doppelt gut ist es, wenn sie vor einem Kampf heilen muss und noch keinen Pegel hat, dann heilt es und hebt den Pegel
 + Gegen endloses Rasten drücken der Durst (siehe [Stoffwechsel.md](Stoffwechsel.md), Durst) und als Uhr je Ebene die nachrückenden Gegner (siehe Spannungen)
-+ Lauf: stärker werden gegen eine wachsende Bedrohung; die Bedrohung wächst mit der Stärke der Gegner je Tiefe, mit neuen Mechaniken der Epochen und mit selbst verschuldeter Gefahr (Glimmer, Durst)
++ Lauf: stärker werden gegen eine wachsende Bedrohung; die Bedrohung wächst gleichmäßig je Tiefe, ohne Kanten, mit der Stärke der Gegner je Tiefe, mit neuen Mechaniken der Epochen und mit selbst verschuldeter Gefahr (Glimmer, Durst)
 + Drei Regler der Stärke, die sich ergänzen statt ersetzen, jeder mit eigenem Budget in der Machtkurve: Skills (was Ninkasi kann, verlässlich und selbst gelenkt), Gegenstände (womit sie es tut, das Glück der Funde), Brauen (wie lange sie durchhält und womit sie auf eine Lage antwortet)
 + Ineinander: Kämpfe kosten Vorräte und Zeit und bringen Beute; die Ebene bereitet den Kampf vor (Pegel einstellen, Bier mitnehmen, Kampfplatz wählen); die Ebene bringt dem Lauf EP, Funde, Rezepte, Kulturen und Kessel; der Lauf bringt der Ebene neue Gegner und neue Antworten darauf
 
@@ -134,7 +139,7 @@ Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Stoffwechsel und Durst; offen:
 
 Die Ebenen des Spieldesigns, über die noch zu sprechen ist; der Rahmen (Länge und Ziel eines Laufs, was zwei Läufe unterscheidet), die Kreisläufe, die Spannungen und die Ökonomie stehen oben:
 
-+ Machtkurve: wie Ninkasis Stärke und die Bedrohung je Tiefe gegeneinander wachsen, bezogen auf ihre Grundausstattung auf der ersten Tiefe; daraus ein Budget je Tiefe für Gegner, Beute und Fähigkeiten, je Regler der Stärke eigens (siehe Kreisläufe); Ziel sind gleich tragfähige Spielweisen, gemessen in der Arena, sobald es genug Inhalt gibt
++ Machtkurve: wie Ninkasis Stärke gegen die gleichmäßig wachsende Bedrohung (siehe Kreisläufe) je Tiefe wächst, bezogen auf ihre Grundausstattung auf der ersten Tiefe; daraus ein Budget je Tiefe für Gegner, Beute und Fähigkeiten, je Regler der Stärke eigens, als Summe je Tiefe und Stärke je Begegnung, die Dichte folgt aus der Größe der Ebene; Ziel sind gleich tragfähige Spielweisen; erprobt und ertastet wird sie mit dem Inhalt, weil sie von der Zahl der Skills und Gegner abhängt
 + Inhaltsplan grob: Thema je Tiefe, Gegnerfamilien und ihre Rollen (z.B. Mikroorganismen mit eigener Mechanik), Bosse, Rolle des Hubs; nur die Gerüstpunkte, keine einzelnen Gegner
 
 Einzelfragen:

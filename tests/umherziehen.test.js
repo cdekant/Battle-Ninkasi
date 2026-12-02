@@ -64,11 +64,12 @@ test("Population: ein Rudel schläft oder wacht gemeinsam, Mitglieder kennen ihr
       const anfuehrerin = spiel.zustand.entitaeten[entitaet.ki.anfuehrerinId];
       assert.equal(anfuehrerin.typ, entitaet.typ);
       assert.equal(anfuehrerin.ki.anfuehrerinId, undefined, "die Anführerin folgt niemandem");
-      assert.equal(entitaet.ki.wachzustand, anfuehrerin.ki.wachzustand, "das Rudel schläft oder wacht gemeinsam");
+      // wer Ninkasi schon beim Start sieht, jagt; zusammen gehört nur Schlafen oder Wachen
+      assert.equal(entitaet.ki.wachzustand === "schlaeft", anfuehrerin.ki.wachzustand === "schlaeft", "das Rudel schläft oder wacht gemeinsam");
     }
   }
   assert.ok(mitglieder > 0, "es gibt Rudel");
-  assert.deepEqual([...zustaende].sort(), ["schlaeft", "wach"]);
+  assert.ok(zustaende.has("schlaeft") && zustaende.has("wach"), "es gibt schlafende und wache Wesen");
 });
 
 test("Umherziehen: zum Wegpunkt, dann zum nächsten unbesuchten; sind alle besucht, beginnt es neu", () => {
