@@ -81,7 +81,7 @@ import { meldungWahrnehmbar } from "./systeme/wahrnehmbar.js";
 
 const SPEICHERSCHLUESSEL_EINSTELLUNGEN = "battle-ninkasi.einstellungen";
 const SPEICHERSCHLUESSEL_EIGENSCHAFTEN = "battle-ninkasi.eigenschaften"; // letzte Verteilung der Charaktererstellung
-const SPEICHERSCHLUESSEL_MAKEL = "battle-ninkasi.makel"; // zuletzt gewählte Makel der Charaktererstellung
+const SPEICHERSCHLUESSEL_EIGENHEITEN = "battle-ninkasi.eigenheiten"; // zuletzt gewählte Eigenheiten der Charaktererstellung
 const SPEICHERSCHLUESSEL_BELEGUNG = "battle-ninkasi.belegung"; // Abweichungen von der Tastenbelegung
 const RAD_PAUSE_MS = 150; // zwischen zwei Zoomschritten per Rad
 const SPEICHERN_NACH_MS = 300; // Speichern gesammelt, höchstens so oft; beim Verlassen der Seite sofort
@@ -146,16 +146,16 @@ function letzteEigenschaftenLaden() {
 function letzteEigenschaftenSpeichern(eigenschaften) {
   try { localStorage.setItem(SPEICHERSCHLUESSEL_EIGENSCHAFTEN, JSON.stringify(eigenschaften)); } catch { /* ohne Speicher weiter */ }
 }
-// Zuletzt gewählte Makel (geprüft in erstellungOeffnen)
-function letzteMakelLaden() {
+// Zuletzt gewählte Eigenheiten (geprüft in erstellungOeffnen)
+function letzteEigenheitenLaden() {
   try {
-    return JSON.parse(localStorage.getItem(SPEICHERSCHLUESSEL_MAKEL) || "[]");
+    return JSON.parse(localStorage.getItem(SPEICHERSCHLUESSEL_EIGENHEITEN) || "[]");
   } catch {
     return [];
   }
 }
-function letzteMakelSpeichern(makel) {
-  try { localStorage.setItem(SPEICHERSCHLUESSEL_MAKEL, JSON.stringify(makel)); } catch { /* ohne Speicher weiter */ }
+function letzteEigenheitenSpeichern(eigenheiten) {
+  try { localStorage.setItem(SPEICHERSCHLUESSEL_EIGENHEITEN, JSON.stringify(eigenheiten)); } catch { /* ohne Speicher weiter */ }
 }
 
 // Chronik über alle Läufe (eingabe/chronik.js); gespeichert mit den Läufen
@@ -715,7 +715,7 @@ function starten(stelle, startwert, wahl = "normal") {
     laufBeginnen(startwert, { spielart });
     return speichernJetzt();
   }
-  const erstellung = erstellungOeffnen(daten, letzteEigenschaftenLaden(), letzteMakelLaden());
+  const erstellung = erstellungOeffnen(daten, letzteEigenschaftenLaden(), letzteEigenheitenLaden());
   fensterStapel = fensterOeffnen([], "erstellung", erstellung);
   laufBeginnen(startwert, erstellungVorschau(daten, erstellung));
 }
@@ -723,7 +723,7 @@ function starten(stelle, startwert, wahl = "normal") {
 // Ergebnis der Charaktererstellung: derselbe Startwert mit der gewählten Verteilung
 function erstellungAbschliessen(startoptionen) {
   letzteEigenschaftenSpeichern(startoptionen.eigenschaften);
-  letzteMakelSpeichern(startoptionen.makel ?? []);
+  letzteEigenheitenSpeichern(startoptionen.eigenheiten ?? []);
   laufBeginnen(spiel.zustand.startwert, startoptionen);
   speichernJetzt();
 }

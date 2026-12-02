@@ -192,6 +192,7 @@ export default {
   "log.abgelehnt.hoechststufe": "She has already mastered that.",
   "log.abgelehnt.zu_wenig_ep": "Not enough free XP.",
   "log.abgelehnt.punkte_uebrig": "Spend all points first.",
+  "log.abgelehnt.zu_wenig_punkte": "Take points back from the attributes first.",
 
   // Eigenschaften und Skills
   "eigenschaft.koerperlichkeit": "Physique",
@@ -538,8 +539,8 @@ export default {
   "ui.skill_vorschau": "{ep} XP, then level {stufe}, {frei} free XP left",
   "ui.erstellung": "Character creation",
   "ui.restpunkte": "Left to spend",
-  "ui.makel": "Flaws",
-  "ui.makel_punkte": "+{punkte} points",
+  "ui.eigenheiten": "Flaws and merits",
+  "ui.eigenheit_punkte": "{punkte} points",
   "hilfe.thema.erstellung": "Every attribute starts at {start}, and you spend {punkte} points. No attribute can be higher than {hoechstens} at the start of a run. Attributes do not make Ninkasi stronger; they decide how fast she learns different skills and which equipment she can use without a penalty.",
   "aktion.bewegen_nw": "up and left",
   "aktion.bewegen_n": "up",

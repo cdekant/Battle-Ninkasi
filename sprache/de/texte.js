@@ -193,6 +193,7 @@ export default {
   "log.abgelehnt.hoechststufe": "Darin ist sie schon vollendet.",
   "log.abgelehnt.zu_wenig_ep": "Zu wenig freie EP.",
   "log.abgelehnt.punkte_uebrig": "Erst alle Punkte verteilen.",
+  "log.abgelehnt.zu_wenig_punkte": "Erst Punkte aus den Eigenschaften zurücknehmen.",
 
   // Eigenschaften und Skills (daten/eigenschaften.js; Skills bringt der Inhalt mit)
   "eigenschaft.koerperlichkeit": "Körperlichkeit",
@@ -556,8 +557,8 @@ export default {
   "ui.skill_vorschau": "{ep} EP, danach Stufe {stufe}, {frei} freie EP übrig",
   "ui.erstellung": "Charaktererstellung",
   "ui.restpunkte": "Noch zu verteilen",
-  "ui.makel": "Makel",
-  "ui.makel_punkte": "+{punkte} Punkte",
+  "ui.eigenheiten": "Makel und Vorzüge",
+  "ui.eigenheit_punkte": "{punkte} Punkte",
   "hilfe.thema.erstellung": "Eigenschaften haben einen Mindestwert von {start}, du verteilst {punkte} Punkte. {hoechstens} ist der maximale Wert einer Eigenschaft zu Beginn eines Laufs. Eigenschaften machen Ninkasi nicht stärker, sie bestimmen, wie schnell sie verschiedene Skills lernt, und welche Ausrüstung sie ohne Abzug verwenden kann.",
   "aktion.bewegen_nw": "nach links oben",
   "aktion.bewegen_n": "nach oben",

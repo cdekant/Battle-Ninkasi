@@ -357,8 +357,8 @@ function lernenUeberSkillfenster(botZufall, spiel) {
   return ergebnis.befehl;
 }
 
-// Startoptionen { eigenschaften, makel } wie im Browser über die Charaktererstellung (eingabe/erstellung.js): zufällige
-// Pfeiltasten (sie nehmen auch Makel an und ab), dann Enter; bleiben Punkte übrig, werden sie reihum vergeben
+// Startoptionen { eigenschaften, eigenheiten } wie im Browser über die Charaktererstellung (eingabe/erstellung.js): zufällige
+// Pfeiltasten (sie nehmen auch Eigenheiten an und ab), dann Enter; bleiben Punkte übrig, werden sie reihum vergeben
 function wahlUeberErstellung(botZufall) {
   let zustand = erstellungOeffnen(daten, null);
   const tasten = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
@@ -366,8 +366,8 @@ function wahlUeberErstellung(botZufall) {
   for (let versuch = 0; versuch < 60; versuch++) {
     const ergebnis = erstellungTaste(zustand, { code: "Enter" }, daten);
     if (ergebnis.start) return ergebnis.start;
-    // zu viele Punkte vergeben (ein Makel abgewählt): reihum wieder wegnehmen
-    const richtung = restpunkte(daten, zustand.eigenschaften, zustand.makel) < 0 ? "ArrowLeft" : "ArrowRight";
+    // zu viele Punkte vergeben (ein Makel abgewählt oder ein Vorzug gewählt): reihum wieder wegnehmen
+    const richtung = restpunkte(daten, zustand.eigenschaften, zustand.eigenheiten) < 0 ? "ArrowLeft" : "ArrowRight";
     zustand = erstellungTaste(erstellungTaste(zustand, { code: "ArrowDown" }, daten).zustand, { code: richtung }, daten).zustand;
   }
   throw new Error("Charaktererstellung kommt nicht zum Start");
@@ -505,7 +505,7 @@ console.log("Startwert  Befehle  Zeit     LP   MP   PP  Pegel  Getötet  Biere  
 for (let startwert = ersterStartwert; startwert < ersterStartwert + anzahlLaeufe; startwert++) {
   try {
     // jeder zweite Lauf mit eigener Verteilung der Eigenschaften (Startoption, gehört zum Spielstand)
-    // jeder vierte über die Tasten der Charaktererstellung, dann auch mit Makeln
+    // jeder vierte über die Tasten der Charaktererstellung, dann auch mit Eigenheiten
     const wahl = startwert % 4 === 0 ? wahlUeberErstellung(zufallErzeugen(startwert + 2_000_000)) : { eigenschaften: zufallsEigenschaften(zufallErzeugen(startwert + 1_000_000)) };
     const arenen = Object.keys(daten.arenen);
     const arena = startwert % 5 === 4 ? { spielart: "arena", arena: aufstellungAus(daten, arenen[Math.floor(startwert / 5) % arenen.length]) } : {};

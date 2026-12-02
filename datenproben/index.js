@@ -31,7 +31,7 @@ import absudrichtungen from "./absudrichtungen.js";
 import absude from "./absude.js";
 import kessel from "./kessel.js";
 import brauschulen from "./brauschulen.js";
-import makel from "./makel.js";
+import eigenheiten from "./eigenheiten.js";
 
 export default {
   eintraege: {
@@ -56,7 +56,7 @@ export default {
     rezepte,
     brauschulen,
     absudrichtungen,
-    makel,
+    eigenheiten,
   },
   // Ninkasi bekommt die vorläufige Fähigkeit für den Zielmodus, den Sprint und eine Psi-Fähigkeit, dazu die
   // Grundausstattung (docs/Charakter.md, Startwerte): den Dolch angelegt und Wurfmesser im Gepäck; Kulturen gewinnt sie

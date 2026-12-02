@@ -307,7 +307,7 @@ html, body {
 .fenster-rahmen ul.mitwirkende li { margin: 4px 0; line-height: 1.4; }
 .fenster-rahmen ul.mitwirkende a { color: var(--kupfer); }
 .fenster-rahmen ul.erstellung li { display: grid; grid-template-columns: 10em 1fr 2.5em; gap: 12px; align-items: center; padding: 2px 4px; }
-.fenster-rahmen ul.erstellung li.makel { grid-template-columns: minmax(10em, auto) 1fr auto; cursor: pointer; }
+.fenster-rahmen ul.erstellung li.eigenheit { grid-template-columns: minmax(10em, auto) 1fr auto; cursor: pointer; }
 .fenster-rahmen ul.erstellung .balken { height: 8px; margin: 0; }
 .fenster-rahmen ul.erstellung .balken .fuellung { display: block; background: var(--kupfer); }
 .fenster-rahmen .wert-zahl { font-variant-numeric: tabular-nums; text-align: right; }

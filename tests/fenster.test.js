@@ -149,8 +149,8 @@ test("Charaktererstellung: Grenzen, Restpunkte, ausgewogene Vorgabe, Start nur o
   assert.equal(start.zustand, null);
   assert.equal(eigenschaftenPruefen(daten, start.start.eigenschaften), null);
   assert.equal(erstellungTaste(zustand, taste("ArrowUp"), daten).zustand.gewaehlt, 0);
-  // rundherum auf die letzte Zeile, unter den sechs Eigenschaften die Makel (tests/makel.test.js)
-  const zeilen = Object.keys(daten.eigenschaften).length + Object.keys(daten.makel).length;
+  // rundherum auf die letzte Zeile, unter den sechs Eigenschaften die Eigenheiten (tests/eigenheiten.test.js)
+  const zeilen = Object.keys(daten.eigenschaften).length + Object.keys(daten.eigenheiten).length;
   assert.equal(erstellungTaste({ ...zustand, gewaehlt: 0 }, taste("ArrowUp"), daten).zustand.gewaehlt, zeilen - 1, "rundherum");
   const zurueck = erstellungTaste(zustand, taste("KeyA", "a"), daten).zustand;
   assert.deepEqual(zurueck.eigenschaften, vorgabeEigenschaften(daten));
@@ -184,6 +184,8 @@ test("Anzeige: jedes Fenster entsteht mit dem Spielinhalt ohne fehlende Texte", 
   assert.match(zeigen("hilfe", {}), /Charakter und Skills/);
   const erstellung = zeigen("erstellung", erstellungOeffnen(daten, null));
   assert.match(erstellung, /Noch zu verteilen/);
+  assert.match(erstellung, /Makel und Vorzüge/);
+  assert.match(erstellung, /−3 Punkte/, "ein Vorzug kostet Punkte, mit Vorzeichen");
   assert.match(erstellung, /fenster-rahmen schmal/, "ohne Einzelheiten schmal");
   assert.doesNotMatch(erstellung, /fenster-details/);
   const hilfeZurErstellung = fensterHtml(umgebung, fensterOeffnen(fensterOeffnen([], "erstellung", erstellungOeffnen(daten, null)), "hilfe", { thema: "erstellung" }));

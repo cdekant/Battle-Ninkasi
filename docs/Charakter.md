@@ -18,7 +18,7 @@ Vorbilder: EVE Online als primäres Vorbild (Rang als Kostenfaktor, primäre und
 + Weitere Makel, auszuarbeiten: Zöliakie (Gerste und Weizen schaden), Gicht (Purine im Bier lösen Anfälle aus)
 + Vorschlag, noch nicht bestätigt: Makel geben wahlweise Eigenschaftspunkte oder EP und dürfen Eigenschaften auch unter 10 senken, für schärfere Profile
 
-Umsetzung: teilweise, siehe [Bedienung.md](Bedienung.md), Fenster; siehe [Wesen.md](Wesen.md), Skills und Lernen (Makel als Daten mit einem Zustand, der Aldehyd-Dehydrogenase-Mangel als Probe); offen: Vorzüge mit Punkten, die sie kosten, Katalog der Makel und Vorzüge
+Umsetzung: teilweise, siehe [Bedienung.md](Bedienung.md), Fenster; siehe [Wesen.md](Wesen.md), Skills und Lernen (Makel und Vorzüge als Eigenheiten in den Daten mit einem Zustand, der Aldehyd-Dehydrogenase-Mangel als Vorzug zur Probe); offen: Katalog der Makel und Vorzüge
 
 ## Startwerte
 

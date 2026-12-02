@@ -24,9 +24,9 @@ export default {
   // Zusätze der Kräuter im Sud (datenproben/zutaten.js, docs/Sude.md, Wirkung): die Stärke skaliert die Modifikatoren
   gelassen: { text: "zustand.gelassen", dauer: 3000, modifikatoren: [{ ziel: "ausweichen", art: "plus", betrag: 1 }] },
   angefeuert: { text: "zustand.angefeuert", dauer: 3000, modifikatoren: [{ ziel: "schaden", art: "prozent", betrag: 10 }] },
-  // Makel der Charaktererstellung (datenproben/makel.js): ohne Dauer; der Pegel baut sich nicht von selbst ab,
+  // Eigenheit der Charaktererstellung (datenproben/eigenheiten.js): ohne Dauer; der Pegel baut sich nicht von selbst ab,
   // nur Fähigkeiten und Getränke senken ihn (hoechstens 0 gewinnt auch gegen Skills auf abbau.pegel)
-  aldh_mangel: { text: "zustand.aldh_mangel", tags: ["makel"], modifikatoren: [{ ziel: "abbau.pegel", art: "hoechstens", betrag: 0 }] },
+  aldh_mangel: { text: "zustand.aldh_mangel", tags: ["eigenheit"], modifikatoren: [{ ziel: "abbau.pegel", art: "hoechstens", betrag: 0 }] },
   gereizt: { text: "zustand.gereizt", adjektiv: "adjektiv.gereizt", modifikatoren: [{ ziel: "ausweichen", art: "plus", betrag: -1 }] },
   // Merkmale der Kulturen (src/systeme/kulturen.js) als Affixe der wilden Hefe: verändern das Wesen über modifikatoren
   // und seine Kultur über kulturmerkmal; vorläufig

@@ -41,7 +41,7 @@ import "./verschleiss.js";
 import "./kennen.js";
 import "./skills.js";
 import "./lernen.js";
-import "./makel.js";
+import "./eigenheiten.js";
 import "./wissen.js";
 import "./allmacht.js";
 import "./arena.js";
