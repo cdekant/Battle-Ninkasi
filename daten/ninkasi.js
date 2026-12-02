@@ -38,8 +38,10 @@ export default {
         pp: [[0, -30], [600, -10], [1600, 0]], // außerhalb des Kampfes nur Schwund, bei hohem Pegel kaum
       },
       imKampf: { lp: 0, mp: 0, pp: 0 }, // im Kampf ruhen alle drei; Regeneration im Kampf später über Skills (imKampf.lp)
-      // Kampfespegel: PP je Treffer, ausgeteilt wie erlitten; unter 2 ‰ nichts, bei 6 ‰ 2 PP, ab 16 ‰ 4 PP;
-      // so reicht ein gewöhnlicher Kampf (etwa 3 Treffer ausgeteilt, 1 bis 2 erlitten) bei 6 ‰ für eine Psi-Fähigkeit (10 PP)
+      // Kampfespegel: PP je Treffer nach der Norm (Schlag von 100), ausgeteilt wie erlitten, mal Dauer des Schlags durch die
+      // Norm (ein Dolchstich die Hälfte); unter 2 ‰ nichts, bei 6 ‰ 2 PP, ab 16 ‰ 4 PP je Normschlag; so reicht ein
+      // gewöhnlicher Kampf (etwa 3 Normschläge ausgeteilt, also 6 Dolchstiche, 1 bis 2 erlitten) bei 6 ‰ für eine
+      // Psi-Fähigkeit (10 PP)
       kampfgewinn: { pp: { jeTreffer: 200, kurve: [[200, 0], [600, 100], [1600, 200]] } },
       // Strafen des Rauschs: ab berauscht (8 ‰) sinkt die Genauigkeit, im Rausch (ab 12 ‰) torkelt sie und schlägt daneben
       rausch: {

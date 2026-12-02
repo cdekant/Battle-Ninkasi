@@ -4,13 +4,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import "../src/kern/spiel.js"; // meldet Bausteine, Systeme und Verhaltensmodule an
-import { miniSpiel, wesen, spielerinSetzen, meldungenMitschneiden, allesSichtbar, gegenstandTragen } from "./hilfen.js";
+import { miniSpiel, wesen, spielerinSetzen, meldungenMitschneiden, allesSichtbar, gegenstandTragen, hakenFuerTest } from "./hilfen.js";
 import { befehlGeben } from "../src/kern/spiel.js";
 import { rohdaten } from "../src/inhalt.js";
 import { vorbereiten } from "../src/kern/daten.js";
 import { akteurEinreihen } from "../src/kern/zeit.js";
 import { holen } from "../src/kern/register.js";
-import { ausDatenErzeugen } from "../src/kern/zustand.js";
+import { ausDatenErzeugen, grundkostenVon } from "../src/kern/zustand.js";
 import { magazinStand, munitionsvorrat, fernwaffeVon } from "../src/systeme/fernkampf.js";
 import { wurfReichweite, streufelder, wurfbahn } from "../src/systeme/werfen.js";
 import { lastVon } from "../src/systeme/inventar.js";
@@ -209,6 +209,25 @@ test("Werfen: Reichweite nach dem Gewicht und mit Modifikator, eigene Kosten der
   const ziel = wesen(spiel, 4, 2, "feinde", 20);
   assert.equal(befehlGeben(spiel, { art: "werfen", gegenstandId: genannt.id, ziel: { id: ziel.id } }).ok, true);
   assert.equal(spiel.zustand.warteschlange.find((eintrag) => eintrag.akteurId === ninkasi.id).zeit, 70);
+});
+
+test("Dauer des Treffers für den Kampfespegel: Kosten des Schusses, bei einer Salve je Schuss geteilt, Kosten des Wurfs", (t) => {
+  const { spiel, ninkasi } = spielBauen();
+  const dauern = [];
+  hakenFuerTest(t, "nach_treffer", (_spiel, kontext) => dauern.push(kontext.dauer));
+  const ziel = wesen(spiel, 5, 2, "feinde", 100);
+  anlegen(spiel, ninkasi, "bogen");
+  tragen(spiel, ninkasi, "pfeil", 2);
+  assert.equal(schiessen(spiel, { id: ziel.id }).ok, true);
+  ninkasi.ausgeruestet = [];
+  const salve = anlegen(spiel, ninkasi, "salve");
+  salve.geladen = { typ: "kugel", anzahl: 2, gewichtJe: 20 };
+  akteurEinreihen(spiel.zustand, ninkasi.id, spiel.zustand.zeit);
+  assert.equal(schiessen(spiel, { id: ziel.id }).ok, true);
+  const messer = gegenstandTragen(spiel, ninkasi, { typ: "messer", text: "g.messer", gewicht: 100, wurf: { effekt: "splitter", genauigkeit: 100000, kosten: 70, bruchchance: 0 } });
+  assert.equal(befehlGeben(spiel, { art: "werfen", gegenstandId: messer.id, ziel: { id: ziel.id } }).ok, true);
+  const salvenschuss = Math.floor(grundkostenVon(spiel, ninkasi, "schiessen") / 2);
+  assert.deepEqual(dauern, [150, salvenschuss, salvenschuss, 70]);
 });
 
 test("Streuung: ein zerspringender Wurf geht mit der Chance daneben, die Vorschau zeigt den Bereich; Wurfwaffen streuen nicht", () => {

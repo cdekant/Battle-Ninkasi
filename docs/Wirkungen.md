@@ -30,12 +30,12 @@ Zwei Schichten, wie Lego: Der Code liefert die Steine (Grundbausteine), die Date
 Daten:
 
 + Effekt (`daten/effekte.js`): `{ schritte: [{ baustein, ...parameter }], tags? }`; die Tags des Effekts kommen zu denen des Kontexts
-+ Kontext eines Effekts (`kontextVervollstaendigen` in `src/kern/effekte.js`): `{ quelleId, urheberId, urheberFraktion, zielId, ursprung, zielfeld, ursache, kettentiefe, mittel, tags, kritisch, trefferchance?, werte }`
++ Kontext eines Effekts (`kontextVervollstaendigen` in `src/kern/effekte.js`): `{ quelleId, urheberId, urheberFraktion, zielId, ursprung, zielfeld, ursache, kettentiefe, mittel, tags, kritisch, trefferchance?, dauer?, werte }`
   + `quelleId` wirkt unmittelbar (Wesen, Fass, Geschoss, Falle); `urheberId` wird die Wirkung zugerechnet (EP, Zorn, Todesursache), Vorgabe die Quelle, bei Beschworenen deren Beschwörerin (`beschworenVon`); `urheberFraktion` bleibt erhalten, auch wenn die Urheberin schon entfernt ist
   + `zielId` das Wesen, auf das ein Schritt wirkt, oder null (Wirkung auf ein Feld); `ursprung` das Feld, von dem Muster ausgehen (Vorgabe Position der Quelle), `zielfeld` das anvisierte Feld (Vorgabe Position des Ziels)
   + `ursache`: bisher `nahkampf`, `wurf`, `trinken`, `faehigkeit`, `risiko`, `abbruch`, `ausloeser`, `zustand`, `falle`, `feuer`, `bewegung`, `festsitzen`, `benutzen`, `schwund.<wert>` (Stoffwechsel)
   + `mittel`: `{ art: "angriff" | "faehigkeit" | "gegenstand" | "zustand" | "falle" | "gelaende", name }` oder null; `tags` z.B. `["feuer", "magie"]` für Modifikatoren und gebundene EP
-  + `kritisch` setzt ein kritischer Trefferwurf, verschachtelte Effekte erben es (siehe [Wesen.md](Wesen.md), Kampfwerte); `trefferchance` nur für die Meldung `schaden`
+  + `kritisch` setzt ein kritischer Trefferwurf, verschachtelte Effekte erben es (siehe [Wesen.md](Wesen.md), Kampfwerte); `trefferchance` nur für die Meldung `schaden`; `dauer` setzen Nahkampf, Schuss und Wurf als Grundkosten des Schlags für den Kampfespegel (siehe [Wesen.md](Wesen.md), Stoffwechsel)
   + `werte` ist eine Ablage zwischen Schritten, über alle Verschachtelungen eines Effekts geteilt: `schaden` zählt den tatsächlichen Verlust in `summeSchaden`, `fuer_jedes_ziel` schreibt `anzahlZiele`, `springen` schreibt `getroffeneIds` und `sprungnummer`, Zustände `staerkeProzent`
 + Mengen der Bausteine `schaden` (mit Pflichtfeld `art`), `heilen`, `wert_aendern` (`mengeBestimmen` in `src/kern/bausteine.js`): `wuerfel`, feste `menge` oder `menge: { aus: "summeSchaden", prozent: 50 }` aus der Ablage (Lebensraub); `auf: "quelle"` wirkt auf die Quelle statt auf das Ziel (Vampirbiss: Schaden am Ziel, Heilung an der Angreiferin); `teilen: "anzahlZiele"` (verteilter Schaden), `prozentJeSprung` (Abschwächung je Sprung einer Kette), `mitStaerke: true` (skaliert mit der Stärke eines Zustands); der Würfelwurf heißt `schaden`, `heilen` oder sonst `menge` (siehe [Architektur.md](Architektur.md), Zufall und Wiederholbarkeit)
 

@@ -97,7 +97,7 @@ Das Spiel dreht sich auf drei Zeitskalen, die ineinandergreifen:
 + Drei Regler der Stärke, die sich ergänzen statt ersetzen, jeder mit eigenem Budget in der Machtkurve: Skills (was Ninkasi kann, verlässlich und selbst gelenkt), Gegenstände (womit sie es tut, das Glück der Funde), Brauen (wie lange sie durchhält und womit sie auf eine Lage antwortet)
 + Ineinander: Kämpfe kosten Vorräte und Zeit und bringen Beute; die Ebene bereitet den Kampf vor (Pegel einstellen, Bier mitnehmen, Kampfplatz wählen); die Ebene bringt dem Lauf EP, Funde, Rezepte, Kulturen und Kessel; der Lauf bringt der Ebene neue Gegner und neue Antworten darauf
 
-Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Stoffwechsel; offen: Durst und Gewinn der PP nach der Dauer des Schlags, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 10
+Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Stoffwechsel; offen: Durst, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 10
 
 ## Offen
 

@@ -42,7 +42,7 @@ Umsetzung: teilweise, siehe [Sude.md](Sude.md), Wirkung; offen: Wein und Brand a
 + Wie lange die Leisten bis voll brauchen, gibt eine Norm vor (nüchtern, im Optimum, im Rausch), siehe [Wesen.md](Wesen.md), Normierung
 + Raten, Lage der Optima und Form der Verläufe (etwa ob die LP bei sehr hohem Pegel schwinden oder die MP auf null fallen) sind Balance und werden in Tests geregelt, nicht im Design
 
-Umsetzung: siehe [Wesen.md](Wesen.md), Stoffwechsel; offen: Gewinn der PP nach der Dauer des Schlags (heute gleich je Treffer), Regeneration der LP im Kampf über einen Skill, Brand füllt PP
+Umsetzung: siehe [Wesen.md](Wesen.md), Stoffwechsel; offen: Regeneration der LP im Kampf über einen Skill, Brand füllt PP
 
 ## Durst
 

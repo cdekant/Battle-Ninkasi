@@ -22,7 +22,7 @@
 // Am Aufschlag entsteht Lärm (regeln.wahrnehmung.laermWurf): Wache gehen ihm nach, so taugt ein Wurf als Ablenkung.
 
 import { anmelden } from "../kern/register.js";
-import { entitaetMitId, entitaetEntfernen, positionSetzen } from "../kern/zustand.js";
+import { entitaetMitId, entitaetEntfernen, positionSetzen, grundkostenVon } from "../kern/zustand.js";
 import { einenAbnehmen, einzelgewicht, ablageDesGetraenks } from "./inventar.js";
 import { fluchHindert } from "./ausruestung.js";
 import { effektAnwenden, kontextVervollstaendigen } from "../kern/effekte.js";
@@ -153,7 +153,7 @@ anmelden("befehle", "werfen", {
       if (getroffenId !== null) {
         trefferwurfMitFolgen(spiel, kontextVervollstaendigen(spiel, {
           quelleId: akteur.id, zielId: getroffenId, ursprung: aufschlag, zielfeld: aufschlag, tags: ["wurf"],
-          ursache: "wurf", mittel: { art: "gegenstand", name: gegenstand.typ },
+          ursache: "wurf", mittel: { art: "gegenstand", name: gegenstand.typ }, dauer: wurf.kosten ?? grundkostenVon(spiel, akteur, "werfen"),
         }), { genauigkeit: wurf.genauigkeit, effekt: wurf.effekt, kritchance: wurf.kritchance });
       }
       landenOderBrechen(spiel, akteur, gegenstand, bahn, wurf.bruchchance ?? bruchchanceVorgabe(spiel));

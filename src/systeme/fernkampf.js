@@ -27,7 +27,7 @@
 // KI (ki/handlungen.js): schussbefehl und nachladebefehl, ohne Nebenwirkungen
 
 import { anmelden, holen } from "../kern/register.js";
-import { entitaetMitId, entitaetEntfernen, ausDatenErzeugen, ausDemInventarNehmen } from "../kern/zustand.js";
+import { entitaetMitId, entitaetEntfernen, ausDatenErzeugen, ausDemInventarNehmen, grundkostenVon } from "../kern/zustand.js";
 import { melden, bezugAuf, hakenAusloesen } from "../kern/ereignisse.js";
 import { kontextVervollstaendigen } from "../kern/effekte.js";
 import { modifiziert } from "../kern/werte.js";
@@ -182,6 +182,11 @@ export function naechsteMunition(spiel, wesen, waffe, munitionId) {
   return munitionWaehlen(spiel, wesen, schuss.sorte, munitionId)?.geschoss ?? {};
 }
 
+// Dauer eines Schusses für den Kampfespegel: die Grundkosten der Aktion, geteilt auf ihre Schüsse
+function dauerEinesSchusses(spiel, akteur, schuss) {
+  return Math.floor((schuss.kosten ?? grundkostenVon(spiel, akteur, "schiessen")) / (schuss.schuesse ?? 1));
+}
+
 function einSchuss(spiel, akteur, waffe, munition, bahn) {
   const schuss = schussVon(waffe);
   const aufschlag = { x: bahn.aufschlag.x, y: bahn.aufschlag.y };
@@ -192,7 +197,7 @@ function einSchuss(spiel, akteur, waffe, munition, bahn) {
     if (!ziel?.position) continue;
     trefferwurfMitFolgen(spiel, kontextVervollstaendigen(spiel, {
       quelleId: akteur.id, zielId, ursprung: aufschlag, zielfeld: { x: ziel.position.x, y: ziel.position.y }, tags: [...(schuss.tags || [])],
-      ursache: "schuss", mittel: { art: "gegenstand", name: waffe.typ },
+      ursache: "schuss", mittel: { art: "gegenstand", name: waffe.typ }, dauer: dauerEinesSchusses(spiel, akteur, schuss),
     }), { genauigkeit, effekt: schuss.effekt, kritchance, dazu: munition.daten.effekt });
   }
   if (munition.gegenstand) {

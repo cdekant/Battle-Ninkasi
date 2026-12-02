@@ -12,6 +12,7 @@ import "../src/systeme/tod.js";
 import "../src/systeme/kampfzustand.js";
 import { rateBeimPegel, optimalerPegel, wirksameRate, gewinnJeTreffer, rauschstufe, rauschchance } from "../src/systeme/stoffwechsel.js";
 import { rohdaten } from "../src/inhalt.js";
+import { nahkampf } from "../src/systeme/kampf.js";
 import { wertAufKurve, stelleDesHoechstwerts } from "../src/kern/kurven.js";
 
 const welttick = (spiel, anzahl = 1) => {
@@ -153,6 +154,28 @@ test("Kampfespegel: jeder Treffer bringt Gewinn nach der Kurve über dem Pegel, 
   assert.equal(gewinnJeTreffer(spiel, trinkerin, "pp"), 400);
   modifikatorHinzufuegen(trinkerin, { ziel: "kampfgewinn.pp", art: "prozent", betrag: 50, quelle: "ekstase" });
   assert.equal(gewinnJeTreffer(spiel, trinkerin, "pp"), 600);
+});
+
+test("Kampfespegel: der Gewinn wächst mit der Dauer des Schlags, je Zeit gleich für schnelle und schwere Waffen", () => {
+  const { spiel, trinkerin, gegner } = zweiImKampf({ pegel: 150 });
+  hakenAusloesen(spiel, "nach_treffer", { quelleId: trinkerin.id, urheberId: trinkerin.id, zielId: gegner.id, tags: [], dauer: 50 });
+  assert.equal(trinkerin.werte.pp.aktuell, 1, "ein Dolchstich (50) bringt die Hälfte der Norm");
+  hakenAusloesen(spiel, "nach_treffer", { quelleId: gegner.id, urheberId: gegner.id, zielId: trinkerin.id, tags: [], dauer: 200 });
+  assert.equal(trinkerin.werte.pp.aktuell, 5, "erlitten zählt die Dauer des Schlags der Angreiferin");
+  assert.equal(gewinnJeTreffer(spiel, trinkerin, "pp", 50) * 2, gewinnJeTreffer(spiel, trinkerin, "pp", 100), "zwei schnelle Schläge wie ein normaler");
+});
+
+test("Kampfespegel: der Nahkampf gibt die Kosten des Profils als Dauer des Schlags mit", () => {
+  const spiel = miniSpiel(["####", "#..#", "####"], { effekte: { stich: { schritte: [{ baustein: "schaden", art: "stumpf", menge: 1 }] } } });
+  const kampfgewinn = { pp: { jeTreffer: 200, kurve: [[0, 100]] } };
+  const werte = () => werteAusDaten({ lp: { grundwert: 100 }, pp: { grundwert: 100, anfangswert: 0 }, pegel: { anfangswert: 0 } });
+  const profil = (kosten) => [{ name: "stich", genauigkeit: 100, effekt: "stich", kosten, tags: ["verfehlt_nie"] }];
+  const dolch = entitaetErzeugen(spiel.zustand, { fraktion: "ninkasi", position: { x: 1, y: 1 }, werte: werte(), angriffe: profil(50), stoffwechsel: { kampfgewinn } });
+  const zweihaender = entitaetErzeugen(spiel.zustand, { fraktion: "feinde", position: { x: 2, y: 1 }, werte: werte(), angriffe: profil(100), stoffwechsel: { kampfgewinn } });
+  nahkampf(spiel, dolch, zweihaender);
+  assert.deepEqual([dolch.werte.pp.aktuell, zweihaender.werte.pp.aktuell], [1, 1], "Dolchstich: beide nach seiner Dauer");
+  nahkampf(spiel, zweihaender, dolch);
+  assert.deepEqual([dolch.werte.pp.aktuell, zweihaender.werte.pp.aktuell], [3, 3], "Zweihandhieb: beide nach der Norm");
 });
 
 test("Ninkasis Regeneration erfüllt die Norm in Weltticks bis zur vollen Leiste", () => {

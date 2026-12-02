@@ -164,7 +164,7 @@ function einzelangriff(spiel, angreifer, profil, ziel, kettentiefe = 0) {
   const vorher = hakenAusloesen(spiel, "vor_angriff", { quelleId: angreifer.id, urheberId, zielId: ziel.id, ursache: "nahkampf", kettentiefe, mittel, tags, angriff: profil.name, abgebrochen: false });
   if (vorher.abgebrochen) return;
   const { ergebnis, kritisch, trefferchance } = trefferwurf(spiel, { quelle: angreifer, ziel, genauigkeit: profil.genauigkeit, tags, kritchance: profil.kritchance });
-  const beteiligte = { quelleId: angreifer.id, urheberId, zielId: ziel.id, ursache: "nahkampf", kettentiefe, mittel, tags, kritisch, trefferchance };
+  const beteiligte = { quelleId: angreifer.id, urheberId, zielId: ziel.id, ursache: "nahkampf", kettentiefe, mittel, tags, kritisch, trefferchance, dauer: kostenDesProfils(spiel, angreifer, profil) };
   if (ergebnis === "treffer") {
     effektAnwenden(spiel, profil.effekt, beteiligte);
     hakenAusloesen(spiel, "nach_treffer", { ...beteiligte });

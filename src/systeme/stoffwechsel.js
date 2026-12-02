@@ -8,7 +8,7 @@
 //                                         // Über- und Unterschreiten wird gemeldet, Texte rausch.<name>
 //     regeneration: { lp: [[0, 30], [150, 80]], ... },  // je Wert eine Kurve: [pegel, Hundertstel je Welttick]
 //     imKampf: { lp: 0, mp: 0 },          // Prozent der Rate im Kampf (systeme/kampfzustand.js), fehlt ein Wert: 100
-//     kampfgewinn: { pp: { jeTreffer: 200, kurve: [[50, 0], [150, 100]] } },  // Hundertstel je Treffer, ausgeteilt
+//     kampfgewinn: { pp: { jeTreffer: 200, kurve: [[50, 0], [150, 100]] } },  // Hundertstel je Treffer nach der Norm,
 //     rausch: {                           // Strafen des Rauschs über dem Pegel
 //       befehle: [{ veraenderer, chance: kurve, ...parameter }],  // Befehlsveränderer (systeme/befehlsveraenderer.js)
 //                                         // mit der Chance in Prozent nach der Kurve über dem Pegel
@@ -16,7 +16,8 @@
 //     },
 //     filmriss: { alleTicks: 100, chance: kurve, effekt },  // alle alleTicks Weltticks, nur außerhalb des Kampfes,
 //                                         // mit der Chance in Prozent über dem Pegel der Effekt auf sich selbst
-//   }                                     // wie erlitten, mal Prozent der Kurve über dem Pegel
+//   }                                     // ausgeteilt wie erlitten, mal Prozent der Kurve über dem Pegel, mal Dauer
+//                                         // des Schlags durch die Norm (WELTTICK)
 // Negative Kurvenwerte sind Schwund. Modifikatoren (siehe kern/werte.js):
 //   "regeneration.<wert>"       Plus oder Prozent auf eine positive Rate
 //   "schwund.<wert>"            Plus oder Prozent auf den Betrag einer negativen Rate
@@ -63,12 +64,14 @@ export function wirksameRate(spiel, entitaet, wertName) {
   return prozentVon(rateBeimPegel(spiel, entitaet, wertName), anteilImKampf(spiel, entitaet, wertName)) + 0;
 }
 
-// Gewinn eines Werts je Treffer in Hundertsteln beim aktuellen Pegel, mit Modifikatoren, nie negativ
-export function gewinnJeTreffer(spiel, entitaet, wertName) {
+// Gewinn eines Werts je Treffer in Hundertsteln beim aktuellen Pegel, mit Modifikatoren, nie negativ; dauer: Grundkosten
+// des Schlags, der Gewinn wächst mit ihr, so gewinnen schnelle und schwere Waffen je Zeit gleich viel (Vorgabe die Norm)
+export function gewinnJeTreffer(spiel, entitaet, wertName, dauer = WELTTICK) {
   const gewinn = entitaet.stoffwechsel?.kampfgewinn?.[wertName];
   if (!gewinn) return 0;
   const anteil = wertAufKurve(gewinn.kurve, entitaet.werte.pegel.aktuell);
-  return Math.max(0, modifiziert(spiel, entitaet, `kampfgewinn.${wertName}`, prozentVon(gewinn.jeTreffer, anteil)));
+  const jeNorm = Math.max(0, modifiziert(spiel, entitaet, `kampfgewinn.${wertName}`, prozentVon(gewinn.jeTreffer, anteil)));
+  return Math.floor((jeNorm * dauer) / WELTTICK);
 }
 
 // Stufe des Rauschs beim aktuellen Pegel: Name der höchsten erreichten Stufe, darunter "nuechtern"
@@ -132,7 +135,8 @@ anmelden("welttick", "stoffwechsel", (spiel) => {
 });
 
 // Kampfespegel: jeder Treffer zwischen zwei Wesen bringt beiden ihren Gewinn, ausgeteilt wie erlitten; je Treffer
-// statt je Schadenspunkt, damit der Gewinn nicht mit dem Schaden der Tiefe wächst
+// statt je Schadenspunkt, damit der Gewinn nicht mit dem Schaden der Tiefe wächst; gewichtet nach der Dauer des
+// Schlags (kontext.dauer, Grundkosten von Profil, Schuss oder Wurf; ohne sie die Norm)
 function kampfgewinnVerbuchen(spiel, kontext) {
   const entitaeten = spiel.zustand.entitaeten;
   const angreiferin = entitaeten[kontext.quelleId], ziel = entitaeten[kontext.zielId];
@@ -141,7 +145,7 @@ function kampfgewinnVerbuchen(spiel, kontext) {
     if (!wesen.stoffwechsel?.kampfgewinn || !hatWert(wesen, "pegel")) continue;
     for (const wertName of Object.keys(wesen.stoffwechsel.kampfgewinn)) {
       if (!hatWert(wesen, wertName)) continue;
-      const gewinn = gewinnJeTreffer(spiel, wesen, wertName);
+      const gewinn = gewinnJeTreffer(spiel, wesen, wertName, kontext.dauer ?? WELTTICK);
       if (gewinn > 0) wertAendernInHundertsteln(spiel, wesen, wertName, gewinn);
     }
   }

@@ -67,7 +67,8 @@ export function effektAnwenden(spiel, effektName, kontext) {
   }
 }
 
-// Beteiligte eines Effekts für den Kontext von Haken
+// Beteiligte eines Effekts für den Kontext von Haken; dauer: Grundkosten des Schlags, Schusses oder Wurfs, der traf
+// (fehlt sie, gilt die Norm, siehe systeme/stoffwechsel.js Kampfespegel)
 export function beteiligteAus(kontext) {
   return {
     quelleId: kontext.quelleId ?? null,
@@ -79,6 +80,7 @@ export function beteiligteAus(kontext) {
     tags: kontext.tags ?? [],
     kritisch: kontext.kritisch ?? false,
     ...(kontext.trefferchance !== undefined && { trefferchance: kontext.trefferchance }),
+    ...(kontext.dauer !== undefined && { dauer: kontext.dauer }),
   };
 }
 
