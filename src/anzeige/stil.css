@@ -500,8 +500,8 @@ html, body {
 .titel-plaetze li { padding: 0.3rem 0.5rem; cursor: pointer; text-shadow: 0 1px 4px #000; }
 .titel-plaetze li:hover { background: rgba(200, 117, 51, 0.15); }
 .titel-plaetze li.leer, .titel-plaetze li.veraltet { color: var(--leise); }
-.titel-spruch { margin: auto 0 0; font-family: var(--schrift-lesen); font-style: italic; line-height: 1.5; text-shadow: 0 1px 4px #000; }
-.titel-spruch cite { display: block; margin-top: 0.5rem; font-style: normal; color: var(--leise); font-size: 0.85em; }
+.titel-spruch { margin: auto 0 0; font-family: var(--schrift-zier); font-size: 1.2em; line-height: 1.4; text-shadow: 0 1px 4px #000; }
+.titel-spruch cite { display: block; margin-top: 0.5rem; font-family: var(--schrift-lesen); font-size: 0.7em; font-style: normal; color: var(--leise); font-size: 0.85em; }
 .titel-spruch-angabe { display: block; margin-top: 0.15rem; font-size: 0.9em; opacity: 0.8; }
 .titel-bildangabe { position: relative; grid-column: 2; grid-row: 1; align-self: end; justify-self: center; margin: 0 1rem 1rem; color: var(--leise); font-size: 0.8em; text-align: center; text-shadow: 0 1px 4px #000; pointer-events: none; }
 /* schmale Fenster: die Spalten rücken übereinander und über das Bild, der Verlauf wird dichter */

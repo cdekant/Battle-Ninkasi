@@ -136,8 +136,8 @@ Umsetzung: siehe [Tileset.md](Tileset.md), Pixeldaten
 + Farbwelt: Biertöne, Edelstahl, Kupfer, Stein
 + Dazu eine eigene Palette Signalfarben
 + Palette der Tiles festgelegt: `grafik/palette.js`, siehe [Tileset.md](Tileset.md)
-+ Schriften: eine Schwabacher nur für das Titelbild und große Überschriften, mit der deutschen Anmutung alter Bierkrüge und Kneipenschilder; ihre gebrochenen Formen sind für Fließtext zu schwer und werden dort nie verwendet; jede Schrift steht unter einer freien Lizenz, bis eine Schwabacher gewählt ist, steht die Fraktur UnifrakturMaguntia an ihrer Stelle
-+ Korpustexte und Chronik in IBM Plex Serif, damit lange Lektüre ruhig bleibt
++ Schriften: eine Schwabacher nur für das Titelbild, große Überschriften und die wenigen Verse des Spruchs im Titel, mit der deutschen Anmutung alter Bierkrüge und Kneipenschilder; ihre gebrochenen Formen sind für Fließtext zu schwer und werden dort nie verwendet; jede Schrift steht unter einer freien Lizenz, bis eine Schwabacher gewählt ist, steht die Fraktur UnifrakturMaguntia an ihrer Stelle
++ Korpustexte (außer dem Spruch im Titel) und Chronik in IBM Plex Serif, damit lange Lektüre ruhig bleibt
 + Oberfläche in IBM Plex Sans, Log, Eingabe und Zahlen in IBM Plex Mono; alle drei aus derselben Familie, damit das Schriftbild einheitlich wirkt
 + Mehr Schriften sind nicht vorgesehen
 
