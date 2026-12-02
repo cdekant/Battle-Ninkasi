@@ -18,7 +18,7 @@ Wie ein Lauf in die Tiefe verläuft und wie der Inhalt sich darauf verteilt: Kap
 
 + Die Tiefe ist offen: Das Spiel wächst, solange Inhalt dazukommt, nach unten wie in der Breite; einen Sieg, der den Lauf beendet, gibt es vorerst nicht
 + Eine Tiefe heißt im Spiel Level; ein Level kann drinnen oder draußen liegen, die Erzählung begründet den Wechsel
-+ Die Tiefe gliedert sich in Kapitel: Jedes Kapitel hat eigene Ebenenbilder und Gegner, vielleicht Zwischenbosse, und endet mit einem Boss
++ Die Tiefe gliedert sich in Kapitel: Jedes Kapitel hat sieben Level, eigene Ebenenbilder und Gegner, vielleicht Zwischenbosse, und endet mit einem Boss; sieben tragen eine Einführung und einen stetigen Anstieg, und der Hub kommt oft genug, dass sein Kessel zählt, und selten genug, dass ein tragbarer seine Rolle behält (siehe Ökonomie)
 + Der Inhalt entsteht Kapitel für Kapitel: erst ein Kapitel ganz, dann der nächste Boss mit seinen Ebenen und Gegnern
 + Ein Lauf endet mit dem Tod oder dem Aufgeben; wie weit er kam, ist sein Ergebnis
 
@@ -38,8 +38,8 @@ Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 16
 
 ## Erstes Kapitel
 
-+ Zwölf Level als Einführung: Die Spielerin begegnet darin vielen Systemen einmal; einige Systeme bleiben tieferen Kapiteln vorbehalten
-+ Zwei Ebenenbilder mit einem Übergang dazwischen, der erste Boss auf dem zwölften Level; darunter zeigen sich schon die ersten Anzeichen des zweiten Kapitels
++ Sieben Level als Einführung: Die Spielerin begegnet darin vielen Systemen einmal; einige Systeme bleiben tieferen Kapiteln vorbehalten
++ Zwei Ebenenbilder mit einem Übergang dazwischen, der erste Boss auf dem siebten Level; darunter zeigen sich schon die ersten Anzeichen des zweiten Kapitels
 + Die Ebenenbilder zeigen die Rohstoffe unter freiem Himmel: Gerstenfelder und Dattelhaine Sumers
 + Das Ende des ersten Kapitels ist der Maßstab der Anfangsbalance (siehe [Charakter.md](Charakter.md), Skills)
 + Die erste Ebene überlebt Ninkasi immer, wenn sie sorgfältig spielt: Sie ist Einstieg, nicht Prüfung; gefährlich wird es erst danach (Prüfstein ist der räumende Bot, siehe [Entwicklung.md](Entwicklung.md), Messwerte)
@@ -114,18 +114,33 @@ Jede Entscheidung soll zwei echte Seiten haben statt einer Wahl, die immer gewin
 
 Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Stoffwechsel und Durst; offen: nachrückende Gegner, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 10
 
+## Ökonomie
+
+Woher jede Ressource kommt, wohin sie geht und was sie am endlosen Anhäufen hindert:
+
++ Kreislauf: Zeit und Beute werden zu Getränken, Getränke zu LP, MP und Pegel; das Brauen ist die Quelle, die Ninkasi selbst lenkt; sein Engpass sind Zutaten und Rezepte für die wirklich guten Gebräue, nicht die Zeit, denn ein Sud kostet so viel wie eine gewöhnliche Aktion, die Zeit wirkt erst danach durch Reifen und Verderben (siehe [Brauen.md](Brauen.md), Grundsätze)
++ Das Maß ist, was es je Ebene endlich gibt: Gegner, Zutaten, Funde und damit EP; nachrückende Gegner bringen wenig dazu (siehe Spannungen)
++ Jeder Vorrat hat seine Senke: Getränke verderben bis zum Essig, alles im Gepäck wiegt, PP schwinden nach dem Kampf, der Pegel wird abgebaut; der Glimmer wächst nur, als gewollte Bedrohung (siehe [Stoffwechsel.md](Stoffwechsel.md), Psi und Pegel)
++ Der Pegel ist Ressource in beide Richtungen: unten hält der Durst, ein hoher und auch sehr hoher Pegel bringt Nutzen (Psi, Rauschkraft, Fähigkeiten aus PP, geistig wie körperlich) und Kosten (Strafen des Rauschs, Glimmer); welche Seite überwiegt, entscheidet der Build
++ Flaschen sind kein Engpass des Designs: Funde liefern sie stetig, knapp, aber genug, dass Builds mit Wurftränken werfen können; leer getrunkene Getränke geben sie zurück, Werfen und Zerbrechen nehmen sie; Gewicht und Platz begrenzen sie
++ Die Bilanz je Ebene wird stetig enger: die erste Ebene ist großzügig, danach zieht es von Ebene zu Ebene ohne Kante an; wie steil, legt die Machtkurve fest
++ Überzählige Ausrüstung ist nur Last; es gibt kein Zerlegen und kein Herstellen aus Material, das wäre ein eigenes System neben dem Brauen
++ Der Hub füllt nichts umsonst auf: Er ist ein sicherer Ort mit Kessel und Diensten, keine Tankstelle; der Kessel im Hub und ein tragbarer haben verschiedene Rollen, weil der Hub nur zwischen den Kapiteln erreichbar ist: im Hub die großen Sude vor dem nächsten Kapitel, unterwegs die Freiheit, überall zu brauen (siehe [Brauen.md](Brauen.md), Kessel)
++ Eine Währung ist nicht festgelegt (siehe [Ausblick.md](Ausblick.md), Handel, Währung, Gespräch)
+
+Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Stoffwechsel und Durst; offen: die Bilanz je Ebene mit dem Ebenenbau, gezählt mit dem Werkzeug in [Systemausbau.md](Systemausbau.md), Punkt 11
+
 ## Offen
 
-Die Ebenen des Spieldesigns, über die noch zu sprechen ist; der Rahmen (Länge und Ziel eines Laufs, was zwei Läufe unterscheidet), die Kreisläufe und die Spannungen stehen oben:
+Die Ebenen des Spieldesigns, über die noch zu sprechen ist; der Rahmen (Länge und Ziel eines Laufs, was zwei Läufe unterscheidet), die Kreisläufe, die Spannungen und die Ökonomie stehen oben:
 
-+ Ökonomie: für jede Ressource Quellen und Senken (LP, MP, PP, Pegel, EP, Zutaten, Gegenstände, Zeit); ein geschlossener Kreislauf, in dem das Brauen die Quelle ist und Skills als Hebel wirken, ohne etwas, das sich endlos anhäuft; gegen endloses Rasten stehen der Durst und die nachrückenden Gegner (siehe Kreisläufe); Getränke reichen für eine voll erkundete Ebene, ab der zweiten werden die Vorräte knapp (siehe Spannungen)
 + Machtkurve: wie Ninkasis Stärke und die Bedrohung je Tiefe gegeneinander wachsen, bezogen auf ihre Grundausstattung auf der ersten Tiefe; daraus ein Budget je Tiefe für Gegner, Beute und Fähigkeiten, je Regler der Stärke eigens (siehe Kreisläufe); Ziel sind gleich tragfähige Spielweisen, gemessen in der Arena, sobald es genug Inhalt gibt
 + Inhaltsplan grob: Thema je Tiefe, Gegnerfamilien und ihre Rollen (z.B. Mikroorganismen mit eigener Mechanik), Bosse, Rolle des Hubs; nur die Gerüstpunkte, keine einzelnen Gegner
 
 Einzelfragen:
 
 + Welche Systeme tieferen Kapiteln vorbehalten bleiben
-+ Welche Figuren in den Hub ziehen können, wodurch sie es tun und was eine Stufe des Hubs ausmacht
++ Welche Figuren in den Hub ziehen können, wodurch sie es tun und was eine Stufe des Hubs ausmacht; der Hub gehört zum Inhalt, Ideen: Händler je nach Ruf bei den Fraktionen mit zufälligen Gegenständen, ein Kessel im Hub, der mit der Stufe des Hubs oder mit Ninkasis Skills besser wird
 + Wie die Erzählung den Wechsel von drinnen und draußen und die Reise durch die Zeit begründet
 + Weitere Rohstoffe Sumers: Emmer und Dattelbier sind belegt (`sallaberger2012bierbrauen`), Feigen, Granatäpfel, Äpfel und Honig noch zu prüfen; streng historisch muss es nicht sein (siehe [Brauen.md](Brauen.md), Grundsätze)
 + Kernskills der Archetypen
