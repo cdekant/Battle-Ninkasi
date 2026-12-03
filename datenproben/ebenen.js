@@ -5,6 +5,8 @@ const keller = {
   gelaende: { wand: "wand", boden: "boden" },
   digger: { dugPercentage: 0.35, roomWidth: [4, 12], roomHeight: [3, 7], corridorLength: [3, 10] },
   population: { tabelle: "keller", anzahl: [23, 28] }, // Wesen je Ebene, nach Tiefe gezogen (datenproben/populationen.js)
+  // zum Ausprobieren viel schärfer als die Vorgabe in daten/regeln.js, mit Hinweis im Log (src/systeme/nachruecken.js)
+  nachruecken: { abstand: [80, 160], hoechstens: 12, hinweis: true },
   gegenstaende: [
     { typ: "bier", anzahl: 7 }, { typ: "bierfass", anzahl: 1 }, { typ: "brandflasche", anzahl: 2 },
     { typ: "schoepfkelle", anzahl: 1 }, { typ: "fasshammer", anzahl: 1 }, { typ: "lederschuerze", anzahl: 1 },

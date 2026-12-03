@@ -1,8 +1,8 @@
 # Battle Ninkasi - Charakter und Lernen
 
-Stand: 2026-12-02
+Stand: 2026-12-03
 
-Mitprüfen bei Änderungen: [Wesen.md](Wesen.md), [Bedienung.md](Bedienung.md), [Grundlagen.md](Grundlagen.md), [Entwicklung.md](Entwicklung.md), [Ausblick.md](Ausblick.md), [Spielverlauf.md](Spielverlauf.md), [Skills.md](Skills.md), [Stoffwechsel.md](Stoffwechsel.md)
+Mitprüfen bei Änderungen: [Wesen.md](Wesen.md), [Bedienung.md](Bedienung.md), [Grundlagen.md](Grundlagen.md), [Entwicklung.md](Entwicklung.md), [Ausblick.md](Ausblick.md), [Spielverlauf.md](Spielverlauf.md), [Skills.md](Skills.md), [Stoffwechsel.md](Stoffwechsel.md), [Welt.md](Welt.md)
 
 Vorbilder: EVE Online als primäres Vorbild (Rang als Kostenfaktor, primäre und sekundäre Eigenschaft, Skillpunkte unabhängig vom späteren Lerntempo, Skills geben keine Fähigkeiten, sondern erlauben und verbessern, was aus Gegenständen kommt), Skyrim (klassenlos, Skills öffnen Perks, der Sprint ist angeboren), D&D und andere Tabletops (Talente und Merkmale), DCSS (EP fließen in die benutzten Skills, Kosten anzeigen statt Formel), Caves of Qud (Eigenschaften dauerhaft und vorübergehend veränderbar), Tales of Maj'Eyal und Path of Exile (Skills wirken über Tags auch auf künftige Fähigkeiten). Die Mechanik ist umgesetzt und mit ihren vorläufigen Zahlen in [Wesen.md](Wesen.md) (Skills und Lernen) beschrieben; offen sind Skillkatalog (Entwurf in [Skills.md](Skills.md), Punkt 20 in [Systemausbau.md](Systemausbau.md)), Makel und Vorzüge (Punkt 14).
 
@@ -74,7 +74,7 @@ Umsetzung: teilweise, siehe [Entwicklung.md](Entwicklung.md), Grundgerüst und P
 + Psi: primär Sinnlichkeit, sekundär meist Klugheit; die Paarungen je Set stehen in [Skills.md](Skills.md), Psi
 + Magie gehört keiner einzelnen Eigenschaft, die Paarung prägt ihren Charakter: Klugheit für Formel und Zerstörung, Braukunde für Alchemie, Gabe und Segen; die Paarungen je Set stehen in [Skills.md](Skills.md), Magie
 
-Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Skills und Lernen; offen: Neuverteilung im Lauf
+Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Skills und Lernen, der Faktor der nachrückenden Gegner in [Welt.md](Welt.md), Nachrückende Gegner; offen: Neuverteilung im Lauf
 
 ## Skills
 
@@ -182,7 +182,7 @@ Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Skills und Lernen; offen: Skil
 + Nachrückende Gegner bringen EP mit eigenem Faktor, damit sich das Warten auf sie nicht lohnt (siehe [Spielverlauf.md](Spielverlauf.md), Spannungen)
 + Vorschlag, noch nicht bestätigt: Varianten durch Affixe vervielfachen die Gegnertypen
 
-Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Skills und Lernen; offen: Wissens-EP für besondere Orte (mit dem Ebenenbau), gebundene EP für das erste Gelingen eines Rezepts (heute frei), Entkommen, Berauscht, Erspäht, Hinterhalt, Kritisch, erkannte Typen, entdeckte Fallen, nachrückende Gegner, Rätsel
+Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Skills und Lernen; offen: Wissens-EP für besondere Orte (mit dem Ebenenbau), gebundene EP für das erste Gelingen eines Rezepts (heute frei), Entkommen, Berauscht, Erspäht, Hinterhalt, Kritisch, erkannte Typen, entdeckte Fallen, Rätsel
 
 ## Offen
 

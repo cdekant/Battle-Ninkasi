@@ -1,10 +1,10 @@
 # Battle Ninkasi - Welt
 
-Stand: 2026-12-01
+Stand: 2026-12-03
 
-Zuständig für: `src/welt/ebene.js`, `src/welt/ebenenschritte.js`, `src/welt/plan.js`, `src/welt/population.js`, `src/welt/karte.js`, `src/welt/schichten.js`, `src/welt/wege.js`, `src/systeme/gelaende.js`, `src/systeme/fallen.js`, `src/systeme/schichten.js`, `src/systeme/ebenen.js`, `src/systeme/sicht.js`, `src/systeme/licht.js`, `src/systeme/duft.js`, `src/systeme/erinnerung.js`, `src/systeme/gefahr.js`, `daten/gelaende.js`, `daten/schichten.js`, `daten/ebenen.js`
+Zuständig für: `src/welt/ebene.js`, `src/welt/ebenenschritte.js`, `src/welt/plan.js`, `src/welt/population.js`, `src/welt/karte.js`, `src/welt/schichten.js`, `src/welt/wege.js`, `src/systeme/gelaende.js`, `src/systeme/fallen.js`, `src/systeme/schichten.js`, `src/systeme/ebenen.js`, `src/systeme/nachruecken.js`, `src/systeme/sicht.js`, `src/systeme/licht.js`, `src/systeme/duft.js`, `src/systeme/erinnerung.js`, `src/systeme/gefahr.js`, `daten/gelaende.js`, `daten/schichten.js`, `daten/ebenen.js`
 
-Mitprüfen bei Änderungen: [Wesen.md](Wesen.md), [Anzeige.md](Anzeige.md), [Grundlagen.md](Grundlagen.md), [Bedienung.md](Bedienung.md), [Ausblick.md](Ausblick.md), [Architektur.md](Architektur.md), [Skills.md](Skills.md), [Sude.md](Sude.md)
+Mitprüfen bei Änderungen: [Wesen.md](Wesen.md), [Anzeige.md](Anzeige.md), [Grundlagen.md](Grundlagen.md), [Bedienung.md](Bedienung.md), [Ausblick.md](Ausblick.md), [Architektur.md](Architektur.md), [Skills.md](Skills.md), [Sude.md](Sude.md), [Charakter.md](Charakter.md), [Spielverlauf.md](Spielverlauf.md)
 
 ## Zweck
 
@@ -110,7 +110,7 @@ Schnittstellen:
 + `ebeneErzeugen(spiel, tiefe)` (`src/welt/ebene.js`) gibt die Treppen zurück (`{ treppeAuf, treppeAb }`); `schritteDerEbene(daten, ebenendaten)`
 + Register `ebenenschritte` (`src/welt/ebenenschritte.js`): `{ braucht: [teil], liefert: [teil], verwirft?, ausfuehren(spiel, bau) }`, Teile sind `karte`, `raeume`, `treppen`, `ebene`, `freie_felder`; ein Schritt mit `verwirft` darf `NEUER_VERSUCH` zurückgeben; `unerreichbareFelder(spiel, zeilen, start)`, `kennungFuer(spiel, bau, rolle)`
 + Ebenenschritt `flora` aus `src/systeme/flora.js` (braucht `ebene`): die wilde Flora der Ebene für die spontane Gärung (siehe [Sude.md](Sude.md), Spontane Gärung)
-+ `eintraegeFuerTiefe`, `populationSetzen`, `freiesFeldZiehen` (`src/welt/population.js`)
++ `eintraegeFuerTiefe`, `populationSetzen`, `freiesFeldZiehen`, `rudelZiehen`, `rudelAufstellen` (`src/welt/population.js`, auch für die Arena und die nachrückenden Gegner)
 + Befehl `{ art: "treppe" }` (Taste `<` oder `>`), nur für Ninkasi, Ablehnung `keine_treppe`, Zeitkosten `aktionen.treppe`; Meldung `ebene_gewechselt` mit `tiefe` und `richtung`
 + `ebeneWechseln` (`src/systeme/ebenen.js`)
 + Register `mitnehmen`: `(spiel, ninkasi, wechsel) => [id]` mit `wechsel = { von, nach, richtung }`; angemeldet sind `getragenes` (Ninkasi) und `verfolger` (`verfolgt(spiel, wesen, ninkasi)`); was ein Mitgenommener trägt, kommt immer mit; Begleiter melden später einen eigenen Eintrag an
@@ -129,6 +129,29 @@ Regeln:
 + Verfolger (Vorbilder Brogue und NetHack): ein Wesen folgt, wenn es höchstens `regeln.ebenen.folgen.abstand` (1) Felder entfernt steht, handeln und sich bewegen kann, nicht `folgt: false` trägt (Daten des Wesens) und Ninkasi jagt (KI `jagen` im Wachzustand `jagt`, sie ist sein Ziel nach `trifft`; ein Fliehender hat eine andere KI) oder von ihr beschworen ist; Helfer aus dem Beistand folgen nicht, ihr Beistand endet mit dem Kampf
 + Mitgenommene Wesen verlassen ihr Feld bis zur Ankunft, behalten ihren Platz in der Warteschlange (kein Freizug, ihr nächster Zug kommt wie geplant) und stehen nach ID geordnet auf dem nächsten freien, für sie betretbaren Feld bei Ninkasi; die KI kennt danach Ninkasis neue Position; ohne freies Feld bleiben sie samt Gepäck und Einträgen auf der alten Ebene an ihrem Platz
 + Population: je Wurf gewichtet unter den Einträgen der Tiefe, mit `tieferChance` aus einer bis zu `tieferBis` Tiefen tieferen; ein Rudel steht beieinander (jedes weitere Mitglied auf dem freien Feld, das dem ersten am nächsten liegt), Affixe sind Zustände beim Erzeugen (auch Merkmale einer Kultur, siehe [Sude.md](Sude.md), Kulturen); ein Rudel (ein fester Gegner ist ein Rudel für sich) schläft mit `schlafChance` Prozent, sonst ist es wach, einmal je Rudel gewürfelt mit dem eigenen Zufall `.schlaf`, nur für Wesen mit KI ohne eigenen `wachzustand` in den Daten; jedes weitere Mitglied trägt `ki.anfuehrerinId`, die ID des ersten; findet ein Wurf nichts, fällt er aus; bestellt eine Ebene mit Ninkasi mehr als `hoechstWesen`, ist das ein Datenfehler
+
+## Nachrückende Gegner
+
+Vorbild: Brogue (Horden, die von Zeit zu Zeit außer Sicht erscheinen). Spieldesign: [Spielverlauf.md](Spielverlauf.md), Spannungen.
+
+Daten:
+
++ Regelwerte `regeln.nachruecken`: `abstand` [400, 800] Weltticks zwischen zwei Rudeln, `hoechstens` 6 lebende Nachgerückte zugleich, `mindestAbstand` 15 Felder zu Ninkasi, `epFaktor` 50 Prozent; alle Zahlen vorläufig
++ Ebene (`daten/ebenen.js`): `nachruecken: false` schaltet es ab, `nachruecken: { abstand?, hoechstens?, mindestAbstand?, epFaktor?, tabelle?, hinweis? }` überschreibt die Regelwerte; `tabelle` ist die Population (Vorgabe die der Ebene), `hinweis: true` meldet jedes Nachrücken als Hinweis im Log; die Probeebenen stellen die Uhr zum Ausprobieren scharf (`abstand` [80, 160], `hoechstens` 12, `hinweis`)
++ Im Zustand: `ebene.nachruecken = { rest, schlag }` (Weltticks bis zum nächsten Rudel, Rudel bisher), angelegt beim ersten Welttick auf der Ebene; an Wesen die Komponente `nachgerueckt: true`
+
+Schnittstellen:
+
++ Welttick `nachruecken` und `nachrueckenEinstellungen(spiel)` (`src/systeme/nachruecken.js`), die wirksamen Einstellungen der aktuellen Ebene oder `null`
++ Meldungen `nachgerueckt { wer, ids, anzahl, tiefe }` (`wer` ist die Anführerin außer Sicht, im Log also still) und mit `hinweis` dazu `nachruecken_hinweis { wesenart: { typ, text, anzahl } }` ohne Ort, Text `log.nachruecken_hinweis` mit `[Probe]` in `sprache/de/proben.js`
+
+Regeln:
+
++ Aktiv auf Ebenen mit Population oder `tabelle`, nicht in der Arena; der Stand liegt an der Ebene und ruht mit ihr (siehe Ebenen)
++ Je Welttick sinkt `rest`; bei 0 rückt ein Rudel nach und `rest` wird neu gewürfelt; jeder Schlag würfelt mit einem eigenen Zufall `ebene.<tiefe>.<name>.nachruecken.<schlag>` (Schlag 0 nur den ersten Abstand), der Zufall des Spiels bleibt unberührt
++ Rudel: gezogen wie beim Bau (`rudelZiehen`) unter den Einträgen ohne unbewegliche Wesen, Größe höchstens so, dass `hoechstens` lebende Nachgerückte und `regeln.population.hoechstWesen` nicht überschritten werden (sonst Meldung `population_voll`); ist kein Platz, fällt der Schlag aus
++ Felder: Boden der Ebene ohne Wesen und Fallen, nicht in Ninkasis Sichtfeld, mindestens `mindestAbstand` Felder entfernt; die Anführerin auf ein gezogenes Feld, die übrigen nahe bei ihr wie beim Bau (`rudelAufstellen`)
++ Das Rudel ist wach und nach einer Aktion Wartezeit am Zug, seine `ep` sind mit `epFaktor` gekürzt (abgerundet, die Wissens-EP der Art bleiben); die Anführerin zieht zuerst zum Wegpunkt, der Ninkasis Position am nächsten liegt (bei Gleichstand der frühere), danach umher wie jedes wache Wesen (siehe [Wesen.md](Wesen.md), KI)
 
 ## Wegfindung
 
@@ -229,7 +252,7 @@ Regeln:
 
 ## Tests
 
-+ `tests/gelaende.test.js` (Türen, Benutzen, Fallen, Entdecken), `tests/schichten.test.js` (Oberfläche, Gas, Feuer), `tests/licht.test.js` (Quellen, Stufen, Sehen im Dunkeln, Heimlichkeit, dunkler Keller), `tests/duft.test.js` (Legen, Abstand, Folgen um die Ecke, Haltbarkeit, Spurweite), `tests/ebenen.test.js` (Plan des Laufs, Erzeugung in Schritten samt Vergleich mit den Ebenen vor dem Umbau, Erreichbarkeit, Treppen, Ruhen, Population), `tests/wege.test.js`, `tests/gefahr.test.js`, `tests/geometrie.test.js`
++ `tests/gelaende.test.js` (Türen, Benutzen, Fallen, Entdecken), `tests/schichten.test.js` (Oberfläche, Gas, Feuer), `tests/licht.test.js` (Quellen, Stufen, Sehen im Dunkeln, Heimlichkeit, dunkler Keller), `tests/duft.test.js` (Legen, Abstand, Folgen um die Ecke, Haltbarkeit, Spurweite), `tests/ebenen.test.js` (Plan des Laufs, Erzeugung in Schritten samt Vergleich mit den Ebenen vor dem Umbau, Erreichbarkeit, Treppen, Ruhen, Population), `tests/nachruecken.test.js` (Takt, Felder, gezieltes Anrücken, Höchstzahl, Unbewegliches, EP-Faktor, Ruhen, Hinweis, Datenprüfung), `tests/wege.test.js`, `tests/gefahr.test.js`, `tests/geometrie.test.js`
 
 ## Verweise
 

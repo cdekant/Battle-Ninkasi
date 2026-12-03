@@ -334,6 +334,8 @@ function pruefeRegeln(daten, regeln, fehler) {
   if (!istProzent(regeln.population?.tieferChance)) fehler.push("regeln.population.tieferChance muss eine ganze Zahl von 0 bis 100 sein");
   if (!istZahlAbNull(regeln.population?.tieferBis)) fehler.push("regeln.population.tieferBis muss eine ganze Zahl >= 0 sein");
   if (!istProzent(regeln.population?.schlafChance)) fehler.push("regeln.population.schlafChance muss eine ganze Zahl von 0 bis 100 sein");
+  if (!istObjekt(regeln.nachruecken)) fehler.push("regeln.nachruecken fehlt");
+  else pruefeNachruecken(daten, regeln.nachruecken, "regeln.nachruecken", fehler, true);
   if (!daten.ebenen?.[regeln.allmacht?.kammer]) fehler.push("regeln.allmacht.kammer muss eine Ebene aus daten/ebenen.js sein");
   if (!istZahlAbNull(regeln.allmacht?.tiefe) || regeln.allmacht.tiefe >= (daten.abfolge?.length ?? 0)) fehler.push("regeln.allmacht.tiefe muss eine Tiefe der abfolge sein");
   const ausstattung = regeln.allmacht?.ausstattung;
@@ -1691,6 +1693,22 @@ function pruefeSchrittfolge(schritte, ort, fehler) {
   if (!geliefert.has("ebene")) fehler.push(`${ort}: kein Schritt legt die Ebene an`);
 }
 
+// Nachrückende Gegner (systeme/nachruecken.js): regeln.nachruecken (vollstaendig: alle Zahlen) oder ebene.nachruecken
+const NACHRUECKEN_FELDER = ["abstand", "hoechstens", "mindestAbstand", "epFaktor", "tabelle", "hinweis"];
+function pruefeNachruecken(daten, nachruecken, ort, fehler, vollstaendig) {
+  for (const feld of Object.keys(nachruecken)) {
+    if (!NACHRUECKEN_FELDER.includes(feld) || (vollstaendig && (feld === "tabelle" || feld === "hinweis"))) fehler.push(`${ort}: unbekanntes Feld "${feld}"`);
+  }
+  const fehlt = (feld) => nachruecken[feld] === undefined && !vollstaendig;
+  const abstand = nachruecken.abstand;
+  if (!fehlt("abstand") && !(Array.isArray(abstand) && abstand.length === 2 && abstand.every((wert) => istGanzzahl(wert) && wert >= 1) && abstand[0] <= abstand[1])) fehler.push(`${ort}.abstand muss [min, max] mit ganzen Zahlen >= 1 sein`);
+  for (const feld of ["hoechstens", "mindestAbstand", "epFaktor"]) {
+    if (!fehlt(feld) && !istZahlAbNull(nachruecken[feld])) fehler.push(`${ort}.${feld} muss eine ganze Zahl >= 0 sein`);
+  }
+  if (nachruecken.tabelle !== undefined && !daten.populationen?.[nachruecken.tabelle]) fehler.push(`${ort}.tabelle: Tabelle "${nachruecken.tabelle}" gibt es nicht`);
+  if (nachruecken.hinweis !== undefined && typeof nachruecken.hinweis !== "boolean") fehler.push(`${ort}.hinweis muss true oder false sein`);
+}
+
 function pruefeEbene(daten, name, ebene, fehler) {
   const ort = `ebenen.${name}`;
   const vorgabe = ebene.karte !== undefined ? "schritteFest" : "schritteErzeugt";
@@ -1705,6 +1723,13 @@ function pruefeEbene(daten, name, ebene, fehler) {
     if (!daten.populationen?.[population?.tabelle]) fehler.push(`${ort}.population: Tabelle "${population?.tabelle}" gibt es nicht`);
     const anzahl = population?.anzahl;
     if (!(Array.isArray(anzahl) && anzahl.length === 2 && anzahl.every(istZahlAbNull) && anzahl[0] <= anzahl[1])) fehler.push(`${ort}.population: anzahl muss [min, max] sein`);
+  }
+  if (ebene.nachruecken !== undefined && ebene.nachruecken !== false) {
+    if (!istObjekt(ebene.nachruecken)) fehler.push(`${ort}.nachruecken muss false oder { abstand?, hoechstens?, mindestAbstand?, epFaktor?, tabelle?, hinweis? } sein`);
+    else {
+      pruefeNachruecken(daten, ebene.nachruecken, `${ort}.nachruecken`, fehler, false);
+      if (!ebene.nachruecken.tabelle && !ebene.population) fehler.push(`${ort}.nachruecken: ohne population braucht es eine tabelle`);
+    }
   }
   for (const gegner of ebene.gegner || []) {
     if (!daten.wesen[gegner.typ] || daten.wesen[gegner.typ].abstrakt) fehler.push(`${ort}: Gegner "${gegner.typ}" gibt es nicht`);

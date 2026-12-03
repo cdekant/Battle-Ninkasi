@@ -49,7 +49,10 @@ const GRENZE_KAMPFWARTEN = 5; // so oft wartet die Taktik vor einem wahrgenommen
 const EINSTELLUNGEN = { ...vorgaben, reiseHalt: ["gegner_in_sicht", "schaden"], rastenBis: ["lp"], rastenTrotzFeinden: false };
 
 const istFeind = (spiel, ninkasi, entitaet) => istWesen(entitaet) && entitaet.position && entitaet.id !== ninkasi.id && feindlich(spiel, ninkasi, entitaet);
-const feindeDerEbene = (spiel, ninkasi) => entitaetenMitPosition(spiel.zustand).filter((entitaet) => istFeind(spiel, ninkasi, entitaet));
+// die Feinde der Ebene, die es zu räumen gilt; Nachgerückte (systeme/nachruecken.js) nur mit auchNachgerueckte, denn
+// sie rücken immer wieder nach: der Bot kämpft gegen sie, wenn er sie wahrnimmt, jagt sie aber nicht
+const feindeDerEbene = (spiel, ninkasi, auchNachgerueckte = false) => entitaetenMitPosition(spiel.zustand)
+  .filter((entitaet) => istFeind(spiel, ninkasi, entitaet) && (auchNachgerueckte || !entitaet.nachgerueckt));
 
 // Getränke und Wurfwaffen auf bekannten Feldern, das nächste zuerst (nach Schachbrett-Abstand)
 function naechsterFund(spiel, ninkasi, unerreichbar) {
@@ -99,6 +102,7 @@ export function laufRaeumen(daten, startwert, { ebenen = 1, rastenAb = 60, proto
   let erwarteteFreieEp = ninkasi.freieEp;
   const zaehler = { befehle: 0, getraenke: 0, wuerfe: 0, rastzeit: 0 };
   let phase = "erkunden", ebeneJetzt = null, letzteTodesursache = null;
+  const nachgerueckteIds = new Set();
   const ebenenListe = [];
 
   hoererAnmelden(spiel, (meldung) => {
@@ -111,9 +115,15 @@ export function laufRaeumen(daten, startwert, { ebenen = 1, rastenAb = 60, proto
       ep.gebunden += meldung.ep - meldung.frei;
       ep.freiAusBeute += meldung.frei;
       erwarteteFreieEp += meldung.frei;
+      if (nachgerueckteIds.has(meldung.opfer?.id) && ebeneJetzt) ebeneJetzt.nachgerueckt.ep += meldung.ep;
+    }
+    if (meldung.art === "nachgerueckt" && ebeneJetzt) {
+      ebeneJetzt.nachgerueckt.erschienen += meldung.anzahl;
+      for (const id of meldung.ids) nachgerueckteIds.add(id);
     }
     if (meldung.art === "tod" && ebeneJetzt) {
       if (meldung.opfer.id === ninkasi.id) letzteTodesursache = meldung.ursache ?? "unbekannt";
+      else if (nachgerueckteIds.has(meldung.opfer.id)) ebeneJetzt.nachgerueckt.besiegt++;
       else if (phase === "jagd") ebeneJetzt.erjagt++;
     }
   });
@@ -131,7 +141,7 @@ export function laufRaeumen(daten, startwert, { ebenen = 1, rastenAb = 60, proto
     return antwort.ok;
   };
   const ebeneBeginnen = () => {
-    ebeneJetzt = { tiefe: spiel.zustand.tiefe, feinde: feindeDerEbene(spiel, ninkasi).length, besiegt: 0, erjagt: 0, felder: 0, erkundet: 0, ergebnis: null };
+    ebeneJetzt = { tiefe: spiel.zustand.tiefe, feinde: feindeDerEbene(spiel, ninkasi).length, besiegt: 0, erjagt: 0, nachgerueckt: { erschienen: 0, besiegt: 0, ep: 0 }, felder: 0, erkundet: 0, ergebnis: null };
     ebenenListe.push(ebeneJetzt);
     phase = "erkunden";
   };
@@ -160,12 +170,12 @@ export function laufRaeumen(daten, startwert, { ebenen = 1, rastenAb = 60, proto
     // Erkunden, wenn ein Feind hinter einer Ecke verschwindet)
     if (wahrgenommeneFeinde(spiel).length) nachlauf = NACHLAUF;
     else if (nachlauf > 0) nachlauf--;
-    if (nachlauf > 0 && feindeDerEbene(spiel, ninkasi).length) {
+    if (nachlauf > 0 && feindeDerEbene(spiel, ninkasi, true).length) {
       let befehl = taktikbefehl(spiel, taktik);
       // die Taktik meidet Fallen und Gefahren; führt der einzige Weg darüber, wartet sie, und der Feind, der sie ebenso
       // meidet, auch: nach GRENZE_KAMPFWARTEN Zügen nimmt der Bot die Gefahr in Kauf
       kampfwarten = befehl.art === "warten" ? kampfwarten + 1 : 0;
-      if (kampfwarten > GRENZE_KAMPFWARTEN) befehl = schrittOhneMeiden(spiel, ninkasi, positionenVon(spiel, feindeDerEbene(spiel, ninkasi).map((feind) => feind.id))) ?? befehl;
+      if (kampfwarten > GRENZE_KAMPFWARTEN) befehl = schrittOhneMeiden(spiel, ninkasi, positionenVon(spiel, feindeDerEbene(spiel, ninkasi, true).map((feind) => feind.id))) ?? befehl;
       if (kampfwarten > GRENZE_STILLSTAND) { ergebnis = "fest"; break; }
       protokoll?.("kampf", JSON.stringify(befehl), zaehler.befehle);
       if (!geben(befehl)) geben({ art: "warten" });
@@ -308,7 +318,7 @@ function hauptprogramm(argumente) {
   const daten = datenLaden(rohdaten, { texte });
   const ergebnisse = [];
   console.log(`Räumen: ${laeufe} Läufe ab Startwert ${ersterStartwert}, ${ebenen} Ebene(n), Rasten unter ${rastenAb} % LP`);
-  console.log("Start  Ergebnis  Tiefe  Feinde besiegt/erjagt/alle  erkundet  EP Start/Tiefe/Wissen/gebunden/frei = gesamt  Grundskills auf 5  Skills  Befehle  Zeit  Getränke  Würfe  Rastzeit");
+  console.log("Start  Ergebnis  Tiefe  Feinde besiegt/erjagt/alle  Nachgerückt besiegt/erschienen  erkundet  EP Start/Tiefe/Wissen/gebunden/frei = gesamt  Grundskills auf 5  Skills  Befehle  Zeit  Getränke  Würfe  Rastzeit");
   for (let startwert = ersterStartwert; startwert < ersterStartwert + laeufe; startwert++) {
     const lauf = laufRaeumen(daten, startwert, { ebenen, rastenAb });
     nachspielenPruefen(daten, lauf.spiel);
@@ -316,14 +326,16 @@ function hauptprogramm(argumente) {
     ergebnisse.push(lauf);
     const letzte = lauf.ebenen.at(-1);
     const feinde = lauf.ebenen.map((ebene) => `${ebene.besiegt}/${ebene.erjagt}/${ebene.feinde}`).join(" ");
+    const nachgerueckt = lauf.ebenen.map((ebene) => `${ebene.nachgerueckt.besiegt}/${ebene.nachgerueckt.erschienen}`).join(" ");
     const erkundet = lauf.ebenen.map((ebene) => `${Math.round((ebene.erkundet * 100) / Math.max(1, ebene.felder))} %`).join(" ");
     const { start, tiefe, wissen, gebunden, freiAusBeute, gesamt } = lauf.ep;
-    console.log(`${String(startwert).padEnd(6)} ${(lauf.ergebnis + (lauf.todesursache ? ` (${lauf.todesursache})` : "")).padEnd(9)} ${String(letzte.tiefe).padEnd(6)} ${feinde.padEnd(27)} ${erkundet.padEnd(9)} ${`${start}/${tiefe}/${wissen}/${gebunden}/${freiAusBeute} = ${gesamt}`.padEnd(44)} ${String(lauf.grundskillsAufFuenf).padEnd(18)} ${Object.values(lauf.skills).join("/").padEnd(7)} ${String(lauf.befehle).padEnd(8)} ${String(lauf.zeit).padEnd(5)} ${String(lauf.getraenke).padEnd(9)} ${String(lauf.wuerfe).padEnd(6)} ${lauf.rastzeit}`);
+    console.log(`${String(startwert).padEnd(6)} ${(lauf.ergebnis + (lauf.todesursache ? ` (${lauf.todesursache})` : "")).padEnd(9)} ${String(letzte.tiefe).padEnd(6)} ${feinde.padEnd(27)} ${nachgerueckt.padEnd(31)} ${erkundet.padEnd(9)} ${`${start}/${tiefe}/${wissen}/${gebunden}/${freiAusBeute} = ${gesamt}`.padEnd(44)} ${String(lauf.grundskillsAufFuenf).padEnd(18)} ${Object.values(lauf.skills).join("/").padEnd(7)} ${String(lauf.befehle).padEnd(8)} ${String(lauf.zeit).padEnd(5)} ${String(lauf.getraenke).padEnd(9)} ${String(lauf.wuerfe).padEnd(6)} ${lauf.rastzeit}`);
   }
   const ueberlebt = ergebnisse.filter((lauf) => lauf.ergebnis !== "tot");
   console.log(`\n${ueberlebt.length} von ${ergebnisse.length} überlebt, ${ergebnisse.filter((lauf) => lauf.ergebnis === "geraeumt").length} geräumt; Median/P10/P90 über alle Läufe:`);
   const ersteEbene = ergebnisse.map((lauf) => lauf.ebenen[0]);
   console.log(`  erste Ebene: Feinde besiegt ${spanne(ersteEbene.map((ebene) => ebene.besiegt))} von ${spanne(ersteEbene.map((ebene) => ebene.feinde))}, erjagt ${spanne(ersteEbene.map((ebene) => ebene.erjagt))}, erkundet ${spanne(ersteEbene.map((ebene) => Math.round((ebene.erkundet * 100) / Math.max(1, ebene.felder))))} %`);
+  console.log(`  erste Ebene, nachgerückt: erschienen ${spanne(ersteEbene.map((ebene) => ebene.nachgerueckt.erschienen))}, besiegt ${spanne(ersteEbene.map((ebene) => ebene.nachgerueckt.besiegt))}, EP ${spanne(ersteEbene.map((ebene) => ebene.nachgerueckt.ep))}`);
   for (const feld of ["tiefe", "wissen", "gebunden", "freiAusBeute", "gesamt"]) console.log(`  EP ${feld}: ${spanne(ergebnisse.map((lauf) => lauf.ep[feld]))}`);
   console.log(`  Grundskills auf Stufe 5: ${spanne(ergebnisse.map((lauf) => lauf.grundskillsAufFuenf))}; Zeit ${spanne(ergebnisse.map((lauf) => lauf.zeit))}, Rastzeit ${spanne(ergebnisse.map((lauf) => lauf.rastzeit))}, Getränke ${spanne(ergebnisse.map((lauf) => lauf.getraenke))}, Würfe ${spanne(ergebnisse.map((lauf) => lauf.wuerfe))}`);
   const tode = ergebnisse.filter((lauf) => lauf.ergebnis === "tot").map((lauf) => `${lauf.startwert} (Tiefe ${lauf.ebenen.at(-1).tiefe}, ${lauf.todesursache})`);

@@ -104,18 +104,31 @@ function tabelleSetzen(spiel, bau, zufall, gegnerSetzen) {
     // nichts für diese Tiefe: der Wurf fällt aus, der nächste versucht es wieder (höchstens 1000 Versuche)
     if (!gezogen) continue;
     const { eintrag, rudel } = gezogen;
-    let anfuehrerin = null, wachzustand = null;
-    for (let mitglied = 0; mitglied < Math.min(rudel, offen); mitglied++) {
-      const feld = anfuehrerin ? freiesFeldNahe(bau, anfuehrerin.position) : freiesFeldZiehen(bau, zufall);
-      const wesen = gegnerSetzen(eintrag.typ, feld);
-      if (!wesen) return;
-      anfuehrerin ??= wesen;
-      wachzustand ??= rudelschlaf(spiel, bau);
-      insRudel(wesen, wachzustand, anfuehrerin);
-      for (const affix of eintrag.affixe || []) {
-        if (mitProzentChance(zufall, affix.chance)) zustandSetzen(spiel, wesen, affix.zustand, { quelleId: wesen.id, urheberId: wesen.id });
-      }
-    }
+    const aufgestellt = rudelAufstellen(spiel, bau, zufall, eintrag, Math.min(rudel, offen), () => rudelschlaf(spiel, bau), gegnerSetzen);
+    if (!aufgestellt.vollstaendig) return;
     offen -= Math.min(rudel, offen);
   }
+}
+
+// Stellt ein Rudel aus einem Eintrag der Population auf freie Felder (bau.freieFelder): das erste Mitglied auf ein
+// gezogenes Feld, jedes weitere auf das freie Feld, das der Anführerin am nächsten liegt; den Wachzustand gibt
+// wachzustandFuer() einmal je Rudel, die Affixe würfeln mit zufall. gegnerSetzen(typ, feld) erzeugt ein Wesen oder gibt
+// null zurück (kein Feld, Obergrenze). Gibt { wesen: [gesetzte], vollstaendig } zurück. Auch für die nachrückenden
+// Gegner (systeme/nachruecken.js)
+export function rudelAufstellen(spiel, bau, zufall, eintrag, anzahl, wachzustandFuer, gegnerSetzen) {
+  const gesetzt = [];
+  let anfuehrerin = null, wachzustand = null;
+  for (let mitglied = 0; mitglied < anzahl; mitglied++) {
+    const feld = anfuehrerin ? freiesFeldNahe(bau, anfuehrerin.position) : freiesFeldZiehen(bau, zufall);
+    const wesen = gegnerSetzen(eintrag.typ, feld);
+    if (!wesen) return { wesen: gesetzt, vollstaendig: false };
+    gesetzt.push(wesen);
+    anfuehrerin ??= wesen;
+    wachzustand ??= wachzustandFuer();
+    insRudel(wesen, wachzustand, anfuehrerin);
+    for (const affix of eintrag.affixe || []) {
+      if (mitProzentChance(zufall, affix.chance)) zustandSetzen(spiel, wesen, affix.zustand, { quelleId: wesen.id, urheberId: wesen.id });
+    }
+  }
+  return { wesen: gesetzt, vollstaendig: true };
 }

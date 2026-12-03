@@ -1,8 +1,8 @@
 # Battle Ninkasi - Spielverlauf
 
-Stand: 2026-12-02
+Stand: 2026-12-03
 
-Mitprüfen bei Änderungen: [Grundlagen.md](Grundlagen.md), [Charakter.md](Charakter.md), [Ausblick.md](Ausblick.md), [Fundus.md](Fundus.md), [Brauen.md](Brauen.md), [Stoffwechsel.md](Stoffwechsel.md), [Wesen.md](Wesen.md)
+Mitprüfen bei Änderungen: [Grundlagen.md](Grundlagen.md), [Charakter.md](Charakter.md), [Ausblick.md](Ausblick.md), [Fundus.md](Fundus.md), [Brauen.md](Brauen.md), [Stoffwechsel.md](Stoffwechsel.md), [Wesen.md](Wesen.md), [Welt.md](Welt.md)
 
 Wie ein Lauf in die Tiefe verläuft und wie der Inhalt sich darauf verteilt: Kapitel, Hub, Epochen, Ebenenbilder, Bosse und was zwei Läufe unterscheidet. Das Spiel im Ganzen steht in [Grundlagen.md](Grundlagen.md), Breite und Spezialisierung der Skills in [Charakter.md](Charakter.md), Skills.
 
@@ -117,7 +117,7 @@ Jede Entscheidung soll zwei echte Seiten haben statt einer Wahl, die immer gewin
 + Hoher Pegel auf Dauer: Builds dürfen ihn über Skills leichter halten, er bleibt aber nie ganz ohne Folgen; Eigenheiten, die eine Gegenkraft ausschalten (wie der Aldehyd-Dehydrogenase-Mangel den Durst), bekommen ihre Gegenkraft mit dem Katalog, wenn sie echter Inhalt werden (siehe [Charakter.md](Charakter.md), Charaktererstellung)
 + Fernkampf und Ausrüstung haben ihre Gegenkräfte im Design; ob sie greifen, ist Balance mit dem Inhalt (siehe [Entwicklung.md](Entwicklung.md), Messwerte)
 
-Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Stoffwechsel und Durst; offen: nachrückende Gegner, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 10
+Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Stoffwechsel und Durst, und [Welt.md](Welt.md), Nachrückende Gegner; offen: die Zahlen der Uhr mit der Machtkurve, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 10
 
 ## Ökonomie
 
@@ -150,3 +150,4 @@ Einzelfragen:
 + Weitere Rohstoffe Sumers: Emmer und Dattelbier sind belegt (`sallaberger2012bierbrauen`), Feigen, Granatäpfel, Äpfel und Honig noch zu prüfen; streng historisch muss es nicht sein (siehe [Brauen.md](Brauen.md), Grundsätze)
 + Kernskills der Archetypen
 + Der Boss des ersten Kapitels
++ Ob die Spielerin das Nachrücken merkt (ein fernes Geräusch, ein Zeichen der Uhr) oder die Gegner einfach auftauchen wie in Brogue; zum Ausprobieren meldet der Probeinhalt jedes Nachrücken ausdrücklich

@@ -1,6 +1,6 @@
 # Battle Ninkasi - Systemausbau
 
-Stand: 2026-12-02
+Stand: 2026-12-03
 
 Mitprüfen bei Änderungen: alle Dokumente, deren Punkte hier umgesetzt werden
 
@@ -27,7 +27,7 @@ Die Proben des Probedurchstichs stehen in `tests/probedurchstich.test.js`; jede 
 
 ## Bekannte Fehler
 
-Keine.
++ Stau im Engpass: ein wartendes Rudelmitglied (es bleibt bei seiner Anführerin) kann den einzigen Durchgang sperren, ein Jäger dahinter findet keinen Weg und wartet ebenso; Wesen tauschen untereinander nicht den Platz (Vorbild Brogue: Verbündete tauschen); mit vielen Nachgerückten sichtbar, der räumende Bot pendelt dann bis zur Grenze der Befehle (Startwert 12)
 
 ## 8. Kleinere Reste der Systeme
 
@@ -75,7 +75,7 @@ Status: in Arbeit; jeweils zuerst in [Grundlagen.md](Grundlagen.md), [Charakter.
   + Die Norm der Regeneration (siehe [Wesen.md](Wesen.md), Normierung) und der Gewinn der PP im Kampf mit der Arena prüfen, sobald es Psi-Fähigkeiten gibt
   + Pegel und Regeneration als Balance in Tests, nicht im Design (siehe [Stoffwechsel.md](Stoffwechsel.md), Regeneration): Tempo des Abbaus (in ersten Spielen der Ebenen 1 bis 3 zu schnell; Skills können es heben), Lage der Optima und Form der Verläufe (ob die LP bei sehr hohem Pegel schwinden, ob die MP auf null fallen), wo das Optimum des Meditierens liegt
   + Durst und Regeneration als Balance (siehe [Wesen.md](Wesen.md), Durst): Schwellen und Strafen der Stufen mit Ninkasis Verbrauch je Ebene abstimmen, die halbierte Regeneration der LP mit dem räumenden Bot prüfen
-  + Nachrückende Gegner als Uhr je Ebene (siehe [Spielverlauf.md](Spielverlauf.md), Spannungen): ein System am Welttick oder als Zeitereignis je Ebene; Regeln für den Ort (außer Sicht, Mindestabstand, nicht in Themenräumen und Strukturen, keine unbeweglichen Wesen); Werte in `daten/regeln.js` und an der Ebene (Rate, Obergrenze, EP-Faktor, Tabelle der Population), die Obergrenze der Population gilt weiter; die Rate so, dass eine voll erkundete Ebene Platz hat; die Erzeugung der Population als Funktion, die auch einzelne Horden setzen kann
+  + Zahlen der nachrückenden Gegner (siehe [Welt.md](Welt.md), Nachrückende Gegner) mit dem Inhalt nachregeln; die Probeebenen stellen die Uhr zum Beurteilen scharf (Messwerte in [Entwicklung.md](Entwicklung.md), Messwerte), danach zurück auf die Vorgabe und ohne Hinweis
   + Messlatte für die Normierung: eine Abklingzeit länger als ein Kampf bewertet die Fähigkeit als einmal je Kampf (siehe [Grundlagen.md](Grundlagen.md), Zeit und Tempo)
 + Flüssigkeiten und Gase in einer eigenen Sitzung: tiefes Wasser, Strömung und Schwimmen, Fließen, Verdunsten zu Gas, Schwere des Gases (siehe [Ausblick.md](Ausblick.md), Flüssigkeiten und Gase); entschieden ist, dass Lachen sich nicht mischen (siehe [Brauen.md](Brauen.md), Grundsätze)
 + Die Ebenen des Spieldesigns nach dem Rahmen, im Gespräch zu klären (siehe [Spielverlauf.md](Spielverlauf.md), Offen): Machtkurve, Inhaltsplan grob (Kreisläufe, Spannungen und Ökonomie stehen in [Spielverlauf.md](Spielverlauf.md)); die Unterpunkte dieses Punkts gehören dazu
@@ -159,7 +159,7 @@ Status: offen, in eigenen Sitzungen; das Spieldesign steht in [Spielverlauf.md](
 + Übergänge über mehrere Level: der Plan des Laufs gibt jeder Tiefe einen Anteil je Bild, die Ebenenschritte lesen ihn; die Merkmale dürfen versetzt überblenden (siehe [Welt.md](Welt.md), Plan des Laufs)
 + Feste Strukturen und Raumstrukturen in den zufälligen Ebenen (siehe [Ausblick.md](Ausblick.md), Feste Strukturen), darunter Fundorte von Kulturen: ein alter Kessel mit Gärrest in der ersten Ebene, alte Flaschen in Schatzkammern (siehe [Brauen.md](Brauen.md), Kulturen)
 + Der erste Abschnitt des ersten Kapitels als Einführung: dort lernt Ninkasi die Sumerische Tradition, ihre erste Brauschule (heute eine Tontafel im Keller des Probeinhalts, siehe [Sude.md](Sude.md), Brauschulen)
-+ Ebenen unter freiem Himmel: gegliedert durch Bäume, Mauern und Gebäude statt Räumen und Gängen, ein Rand im Bild, eigene Regel für den Ort nachrückender Gegner (fast alles ist in Sicht), Licht und Sichtweite verändern das Gewicht von Fernkampf und Schleichen
++ Ebenen unter freiem Himmel: gegliedert durch Bäume, Mauern und Gebäude statt Räumen und Gängen, ein Rand im Bild, eigene Regel für den Ort nachrückender Gegner (fast alles ist in Sicht); Themenräume und feste Strukturen sperren ihre Felder für das Nachrücken (heute nur Boden außer Sicht, `nachrueckfelder` in `src/systeme/nachruecken.js`), Licht und Sichtweite verändern das Gewicht von Fernkampf und Schleichen
 + Hub zwischen den Kapiteln im Plan des Laufs: der Lauf beginnt im leeren Hub, nach dem Boss führt der Weg in den Hub der nächsten Stufe, Figuren aus den Leveln seit dem letzten Boss ziehen ein (siehe [Spielverlauf.md](Spielverlauf.md), Hub); heute steht der Hub im Probeinhalt als Tiefe 0 vor dem ersten Level
 + Weiche Spielart (siehe [Spielverlauf.md](Spielverlauf.md), Hub): Eintrag in `SPIELARTEN`, bei jedem Betreten des Hubs ein Schnappschuss im Speicherstand (am Haken `ebene_betreten`, also beim Ankommen; ein späteres Betreten ersetzt ihn), nach dem Tod ein Fenster mit Aufgeben (weiter wie mit Permadeath zu `ende`, `laufAbschliessen`) oder Rückkehr (Schnappschuss einsetzen, kein Eintrag in die Chronik), Auswahl im Titel; die Rückkehr übernimmt `oberflaeche.gesehen` aus dem laufenden Stand statt aus dem Schnappschuss, sonst zählt `gesehen.<typ>` doppelt; die Aufzeichnung führt vom Schnappschuss beim Betreten des Hubs weiter, der Zweig von dort bis zum Tod fällt weg
 

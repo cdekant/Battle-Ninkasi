@@ -131,6 +131,9 @@ export function zeilenAusMeldung(kontext, meldung) {
       // ausdrücklicher Hinweis statt stillschweigend, auch auf der Konsole für die Entwicklung
       console.warn(`Obergrenze der Population erreicht (${meldung.hoechstWesen}), ${meldung.ausgefallen} Wesen entstehen nicht`);
       return geschehen(text("log.population_voll", meldung), "hinweis");
+    case "nachruecken_hinweis":
+      // nur auf Ebenen mit nachruecken.hinweis (Probeinhalt, systeme/nachruecken.js), Text mit Mehrzahl
+      return hatSchluessel("log.nachruecken_hinweis") ? geschehen(textNachZahl("log.nachruecken_hinweis", meldung.wesenart.anzahl, meldung), "hinweis") : [];
     case "risiko": {
       const schluessel = `log.risiko.${meldung.ausgang}`;
       return hatSchluessel(schluessel) ? geschehen(text(schluessel, meldung), "gefahr") : [];

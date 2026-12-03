@@ -77,6 +77,14 @@ export default {
     tieferBis: 2, // höchstens so viele Tiefen tiefer
     schlafChance: 50, // Prozent je Rudel: es schläft beim Erzeugen der Ebene, sonst ist es wach und zieht umher
   },
+  // Nachrückende Gegner, die Uhr je Ebene, siehe src/systeme/nachruecken.js; eine Ebene in daten/ebenen.js überschreibt
+  // sie mit nachruecken: { ... } oder schaltet sie mit false ab; Zahlen vorläufig
+  nachruecken: {
+    abstand: [400, 800], // Weltticks zwischen zwei Rudeln, gewürfelt
+    hoechstens: 6, // so viele Nachgerückte leben höchstens zugleich auf der Ebene
+    mindestAbstand: 15, // Felder zu Ninkasi, dazu außer ihrer Sicht
+    epFaktor: 50, // Prozent der ep eines Nachgerückten
+  },
   // Spielart "allmaechtig", siehe src/systeme/allmacht.js: diese Ebene aus daten/ebenen.js ersetzt die Vorlage dieser
   // Tiefe im Plan des Laufs, dort beginnt der Lauf
   // ausstattung: Stück je Zutat und je Gefäß im Gepäck und die Tragkraft in Gramm (Brauen ausprobieren ohne Sammeln)

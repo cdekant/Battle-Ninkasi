@@ -576,4 +576,7 @@ export default {
   "skillset.zaehigkeit": "Zähigkeit",
   "skillset.nahkampf": "Nahkampf",
   "skillset.ausweichen": "Ausweichen",
+  // Hinweis der nachrückenden Gegner, nur im Probeinhalt (datenproben/ebenen.js, nachruecken.hinweis)
+  "log.nachruecken_hinweis": "[Probe] {wesenart.nom.ein} rückt nach.",
+  "log.nachruecken_hinweis.mehrzahl": "[Probe] {wesenart.nom.ein} rücken nach.",
 };
