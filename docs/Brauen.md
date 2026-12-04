@@ -1,6 +1,6 @@
 # Battle Ninkasi - Brauen
 
-Stand: 2026-12-02
+Stand: 2026-12-04
 
 Mitprüfen bei Änderungen: [Grundlagen.md](Grundlagen.md), [Skills.md](Skills.md), [Spielverlauf.md](Spielverlauf.md), [Ausblick.md](Ausblick.md), [Texte.md](Texte.md), [Gegenstaende.md](Gegenstaende.md), [Sude.md](Sude.md), [Bedienung.md](Bedienung.md), [Stoffwechsel.md](Stoffwechsel.md)
 
@@ -117,7 +117,7 @@ Umsetzung: teilweise, siehe [Sude.md](Sude.md), Wirkung (Süße über die Zeit; 
 + Im Absud geben Kräuter und andere Zutaten die Richtung und die Neigung zu Elixier oder Gift (siehe Absud)
 + Kräuter dienen auch dem Kampf, etwa Schafgarbe gegen Blutung, Gagel für die Wut im Nahkampf, Augentrost für Sicht und Fernkampf, Baldrian für die Selbstbeherrschung bei Psi
 + Umfang: eine Handvoll Kräuter im ersten Kapitel, über alle Epochen zwei bis drei Dutzend
-+ Rohstoffe werden in der Welt geerntet (Felder, Haine, Pflanzen, siehe [Spielverlauf.md](Spielverlauf.md), Erstes Kapitel); die Sets der Rohstoffe heben Menge und Güte der Ernte (siehe [Skills.md](Skills.md), Brauen)
++ Rohstoffe werden in der Welt geerntet (Felder, Haine, Pflanzen, siehe [Spielverlauf.md](Spielverlauf.md), Erstes Kapitel); das Sammeln braucht keinen Skill, die Sets der Rohstoffe wirken beim Brauen (siehe [Skills.md](Skills.md), Brauen)
 
 Umsetzung: teilweise, siehe [Sude.md](Sude.md), Profil, Wirkung (Zutaten verstärken die Wirkung, verdünnt nach Stück je Portion; feste Wirkungen der Kräuter als Zusätze) und Absud; offen: Kräuter für den Kampf als Inhalt in Punkt 14, Ernten, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 23
 
@@ -163,8 +163,9 @@ Umsetzung: teilweise, siehe [Sude.md](Sude.md), Absud und Nebel und Rezepte; off
 + Auf Munition reicht ein Fläschchen für einen Teil eines Stapels; die bestrichenen Stücke bilden einen eigenen Stapel
 + Anstriche für Rüstung (der Säureschutz) wirken wie eine Verzauberung; ein Stück trägt mehrere zugleich (siehe [Grundlagen.md](Grundlagen.md), Spielkern)
 + Gezählt wird nach Treffern, nicht nach Zeit; eine Buchhaltung über einzelne Stücke soll es nicht geben
++ Das Set Bestreichen macht Anstriche haltbarer und schneller aufgetragen, die Alchemie ihre Wirkung stärker (siehe [Skills.md](Skills.md), Kampf und Magie)
 
-Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 8
+Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkte 8 und 20
 
 
 ## Gelingen und Verderben

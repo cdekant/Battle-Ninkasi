@@ -11,6 +11,31 @@ Form: Die Kategorien ordnen nach Themen, nicht nach Eigenschaften. Jedes Set nen
 ## Vorbilder
 
 + Die Vorbilder des Skillsystems stehen in [Charakter.md](Charakter.md), vorne; das primäre ist EVE Online
++ Umfang zum Vergleich (aus der Erinnerung, ungefähr): Dungeon Crawl Stone Soup rund 30 Skills, Skyrim 18 Skills mit rund 250 Perks, Caves of Qud rund 25 Bäume mit rund 100 Kräften, EVE Online rund 500 Skills, Path of Exile über 1000 Knoten mit wenigen Keystones; die Tiers hier entsprechen am ehesten den Perks in Skyrim
++ Vorbilder einzelner Sets stehen bei ihrer Kategorie
+
+## Umfang
+
++ Der Katalog ist groß und darf es sein: die Zielzahl (in [Systemausbau.md](Systemausbau.md), Punkt 20) ist ein Mindestmaß, gezählt ohne die Sets späterer Epochen, mehr Sets sind willkommen
++ Ein Lauf erreicht nur einen kleinen Teil des Katalogs; der Katalog ist die Grundlage zum Planen von Builds, nicht das Ziel eines Laufs (Vorbild EVE Online)
++ Zuerst entstehen die Sets, deren Systeme stehen, voran die Kernsets der Archetypen; Sets, die ein noch fehlendes System brauchen (Gespräch, Handel, Begleiter, Schlösser, Anlagen, Rest des Brausystems), und Sets späterer Epochen folgen danach
++ Gegen die Uhren des Spiels (Durst, nachrückende Gegner) gibt es Skills, aber sie kosten doppelten Rang und nehmen den Druck nie ganz: wer EP lieber in Zeit als in Stärke steckt, darf es
++ Kein Skill gibt Glück oder einen neuen Wurf: der Zufall fällt nicht neu aus, auch nicht beim Zeitblinzeln (siehe Psi)
+
+Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
+
+## Archetypen
+
+Die Archetypen aus [Spielverlauf.md](Spielverlauf.md), Was zwei Läufe unterscheidet, mit ihren Kernsets; sie sind Beispiele und Prüfsteine der Machtkurve, keine Klassen:
+
++ Brauserkerin: Nahkampf allgemein, Wuchtwaffen, Zweihand, Spezialisierung Braupaddel, Schwere Rüstung, Zähigkeit, Rauschkraft, Kampftrinken, Standfestigkeit, Bierbauch
++ Meuchelmörderin: Nahkampf allgemein, Kurze Klingen, Spezialisierung Dolch, Schleichen, Präzision, Bestreichen, Leichte Rüstung, Ausweichen, Werfen
++ Jägerin: Fernkampf allgemein, Spannwaffen, Spezialisierung Bogen, Fernsicht, Laufen, Leichte Rüstung; das Tier mit Wesenskunde allgemein, Tiere und Führung, sobald es Begleiter gibt
++ Brau-Magierin: Magie allgemein, Bann, Zerstörung, Alchemie, Werfen, Klarer Kopf, Meditation, Brauen allgemein
++ Rausch-Seherin: Psi allgemein, Kontrolle, Furcht, Selbstbeherrschung, Schärfe, Rauschgeist, Kampfrausch, Abschirmen
++ Allen gemeinsam sind die günstigen Sets des Körpers und der Wahrnehmung (Zähigkeit, Laufen, Fernsicht, Kennerschaft, Fallengespür)
+
+Umsetzung: offen, die Archetypen als Muster der Arena in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Körper und Bewegung
 
@@ -27,7 +52,7 @@ Form: Die Kategorien ordnen nach Themen, nicht nach Eigenschaften. Jedes Set nen
 + Eigenschaften: Gewandtheit, sekundär Körperlichkeit
 + Lernt aus: Entkommen
 + Bewegen wird schneller: Ninkasi beginnt etwa ein Fünftel langsamer als ein normal schnelles Wesen, die unteren Tiers holen das auf, die oberen machen sie schneller als normal schnelle Wesen (siehe [Grundlagen.md](Grundlagen.md), Zeit und Tempo)
-+ Tiers: Grund und Experte holen den Rückstand auf, Meister macht schneller als normal schnelle Wesen, göttlich bremst schwieriges Gelände (Wasser, Schlamm) weniger
++ Tiers: Grund und Experte holen den Rückstand auf, Meister macht schneller als normal schnelle Wesen, göttlich bremst schwieriges Gelände (Schlamm, Geröll) weniger; Wasser gehört zum Schwimmen
 
 ### Sprint
 
@@ -35,6 +60,13 @@ Form: Die Kategorien ordnen nach Themen, nicht nach Eigenschaften. Jedes Set nen
 + Lernt aus: Entkommen
 + Verbessert die angeborene Grundfähigkeit: stärker, länger, kürzere Abklingzeit, weniger Mehrverbrauch des Stoffwechsels
 + Tiers: Grund stärker, Experte länger, Meister kürzere Abklingzeit, göttlich beendet der Sprint Festhalten und Verlangsamung
+
+### Schwimmen
+
++ Eigenschaften: Körperlichkeit, sekundär Gewandtheit
++ Lernt aus: Entkommen im Wasser (Tag `wasser`)
++ Tiefes Wasser zieht mit der Strömung und lässt Last und Gepäck nicht in Ruhe (Idee in [Ausblick.md](Ausblick.md), Flüssigkeiten und Gase); das Set macht Ninkasi dort sicher
++ Tiers: Grund die Strömung versetzt seltener, Experte die Last zieht weniger hinunter und weniger treibt ab, Meister im Wasser so schnell wie zu Fuß
 
 ### Tragen
 
@@ -59,7 +91,7 @@ Form: Die Kategorien ordnen nach Themen, nicht nach Eigenschaften. Jedes Set nen
 + Der Abzug aufs Ausweichen sinkt nur etwas; so bleibt die Wahl zwischen Panzern und Ausweichen (Vorbild Caves of Qud)
 + Tiers: Grund weniger Gewicht, Experte weniger Verlangsamung, Meister etwas weniger Abzug aufs Ausweichen, göttlich schützt schwere Rüstung auch gegen Krits
 
-Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Skills und Lernen; offen: Lernanlass Entkommen, Laufen, Sprint, Tragen, Rüstungsskills, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
+Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Skills und Lernen; offen: Lernanlass Entkommen, Laufen, Sprint, Schwimmen (mit dem tiefen Wasser), Tragen, Rüstungsskills, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Stoffwechsel und Pegel
 
@@ -78,7 +110,7 @@ Die Kategorie hält alle Skills, die den Stoffwechsel verändern: Abbau des Pege
 + Lernt aus: Berauscht
 + Mildert die Strafen des Rauschs (Torkeln, Fehlschläge, Filmriss), ohne die Schwellen zu verschieben; so bleibt, was an den Schwellen hängt (Mindestpegel, Regeneration der PP), wo es ist, und der Rausch wird nur weniger gefährlich
 + Die Hebel stehen: die Chancen von Torkeln, Danebenschlagen und Fehlschlägen lassen sich senken (siehe [Wesen.md](Wesen.md), Stoffwechsel, und [Wirkungen.md](Wirkungen.md), Fähigkeiten), die des Filmrisses ebenso
-+ Tiers: je eine Strafe des Rauschs, Grund Torkeln milder, Experte seltener Fehlschläge, Meister seltener Filmriss
++ Tiers: je eine Strafe des Rauschs, Grund Torkeln milder, Experte seltener Fehlschläge, Meister seltener Filmriss, göttlich Ortsgedächtnis: nach einem Filmriss bleibt die Karte der Ebene, vergessen ist nur, was sich in der verlorenen Zeit verändert hat
 
 ### Rauschheilung
 
@@ -137,11 +169,26 @@ Die Kategorie hält alle Skills, die den Stoffwechsel verändern: Abbau des Pege
 + Die Bier- und Brandfontäne ist eine Fähigkeit aus der Welt: Getrunkenes im Kegel speien, kostet Pegel; das Set macht sie wirksamer
 + Tiers: Grund größerer Kegel, Experte weniger Pegel als Kosten, Meister das Gebraute wirkt mit, ein Trank wird gespien
 
+### Bierbauch
+
++ Eigenschaften: Trinkfestigkeit, sekundär Körperlichkeit
++ Lernt aus: erlittenem Schaden, solange der Pegel über einer Schwelle liegt
++ Im Rausch spürt Ninkasi nichts: Ein Teil des Schadens senkt den Pegel statt der LP, die Tank-Spielweise der Bier-Göttin (Vorbild Mind over Matter in Path of Exile)
++ Der Preis liegt im Pegel selbst: Wer viel einsteckt, wird schnell nüchtern, verliert Psi und Rauschkraft und kommt dem Durst näher
++ Tiers: Grund ein Teil des Schadens geht auf den Pegel, Experte ein größerer Teil, Meister weniger Pegel je abgefangenem Schaden, göttlich auch Krits
+
+### Durststrecke
+
++ Eigenschaften: Trinkfestigkeit, sekundär Körperlichkeit
++ Lernt aus: nur freien EP
++ Ein Skill gegen die Uhr des Dursts (siehe [Stoffwechsel.md](Stoffwechsel.md), Durst), mit doppeltem Rang; Ninkasi dürstet weiter, nur später und milder
++ Zwei Tiers: Grund der Durst wächst langsamer, Experte seine Strafen sind milder
+
 Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Wahrnehmung
 
-Die Kategorie hält die eigenen Sinne der Göttin: Sehen, Spüren und Hören in der Nähe, nie durch Wände, dazu Fallen entdecken, Unbekanntes erkennen und als Gegenstück das Schleichen. Orten über Entfernung und durch Wände, Hellsicht und Telepathie sind Fähigkeiten aus der Welt und gehören zu Magie und Psi. Wer Gefahr früh wahrnimmt, lernt daraus (Lernanlass Erspäht: ein Wesen wahrgenommen, bevor es Ninkasi bemerkt hat; die Art des Wahrnehmens entscheidet, welcher Skill lernt).
+Die Kategorie hält die eigenen Sinne der Göttin: Sehen, Spüren und Hören in der Nähe, nie durch Wände, dazu Fallen entdecken, Unbekanntes erkennen und als Gegenstück das Schleichen und die Unauffälligkeit. Orten über Entfernung und durch Wände, Hellsicht und Telepathie sind Fähigkeiten aus der Welt und gehören zu Magie und Psi. Wer Gefahr früh wahrnimmt, lernt daraus (Lernanlass Erspäht: ein Wesen wahrgenommen, bevor es Ninkasi bemerkt hat; die Art des Wahrnehmens entscheidet, welcher Skill lernt).
 
 ### Fernsicht
 
@@ -156,8 +203,8 @@ Die Kategorie hält die eigenen Sinne der Göttin: Sehen, Spüren und Hören in 
 
 + Eigenschaften: Sinnlichkeit, sekundär Trinkfestigkeit
 + Lernt aus: Erspäht im Finstern
-+ Ninkasi sieht im Finstern weiter, auf dem göttlichen Tier etwa halb so weit wie im Licht, nie ganz; das Licht behält seinen Wert
-+ Tiers: stufenweise weiter, Meister bis zur halben Sichtweite
++ Ninkasi sieht im Finstern weiter, zuletzt etwa halb so weit wie im Licht, nie ganz; das Licht behält seinen Wert
++ Drei Tiers: Grund und Experte stufenweise weiter, Meister bis zur halben Sichtweite
 
 ### Dämmersicht
 
@@ -221,11 +268,18 @@ Die Kategorie hält die eigenen Sinne der Göttin: Sehen, Spüren und Hören in 
 + Heimlichkeit ist ein Wert jedes Wesens, Gegner tragen ihn fest in ihren Daten; Fähigkeiten wie "im Schatten verstecken" kommen aus der Welt, Schleichen ist ihre Voraussetzung und macht sie wirksamer
 + Tiers: Grund Heimlichkeit, Experte weniger Duft, Meister Jäger verlieren die Spur früher, göttlich bemerken Zeugen Ninkasi nach einem tödlichen Hinterhalt nicht
 
-Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Wahrnehmung (Sichtweite, Sicht je Lichtstufe und im Finstern, Spüren, Heimlichkeit als Werte mit Modifikatoren), [Welt.md](Welt.md), Gelände (Entdecken) und [Gegenstaende.md](Gegenstaende.md), Unbekanntes (Kennerschaft); offen: alle Skills, Lernanlässe Erspäht und Hinterhalt, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
+### Unauffälligkeit
+
++ Eigenschaften: Gewandtheit, sekundär Sinnlichkeit
++ Lernt aus: nur freien EP
++ Ein Skill gegen die Uhr der nachrückenden Gegner (siehe [Spielverlauf.md](Spielverlauf.md), Spannungen), mit doppeltem Rang; die Uhr läuft weiter, nur langsamer
++ Tiers: Grund Gegner rücken seltener nach, Experte weniger zugleich, Meister sie erscheinen weiter von Ninkasi entfernt
+
+Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Wahrnehmung (Sichtweite, Sicht je Lichtstufe und im Finstern, Spüren, Heimlichkeit als Werte mit Modifikatoren), [Welt.md](Welt.md), Gelände (Entdecken) und [Gegenstaende.md](Gegenstaende.md), Unbekanntes (Kennerschaft); offen: alle Skills, Lernanlässe Erspäht und Hinterhalt, Unauffälligkeit auf die nachrückenden Gegner, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Kampf
 
-Die breiteste Kategorie, in sechs Unterkategorien: Verteidigung, waffenloser Kampf, Nahkampf mit Waffen, Handhabung, Fernkampf, Schilde, dazu Präzision für alles, was trifft. Vorbilder: DCSS (ein Skill je Waffengattung), EVE Online (Grundskill, Waffensystem, Spezialisierung je Typ), Tales of Maj'Eyal (Kampfstile wie Zweihand oder Schild). Rüstung gehört zu Körper und Bewegung, Willenskraft zu Psi.
+Die breiteste Kategorie, in sechs Unterkategorien: Verteidigung, waffenloser Kampf, Nahkampf mit Waffen, Handhabung, Fernkampf, Schilde, dazu Präzision für alles, was trifft, und Bestreichen für Waffen und Munition. Vorbilder: DCSS (ein Skill je Waffengattung), EVE Online (Grundskill, Waffensystem, Spezialisierung je Typ), Tales of Maj'Eyal (Kampfstile wie Zweihand oder Schild). Rüstung gehört zu Körper und Bewegung, Willenskraft zu Psi.
 
 Gattungen ordnen nach ihrem Prinzip, nicht nach der Epoche: Spätere Waffen (Steampunk, Motoren, Schusswaffen, Science-Fiction, siehe [Spielverlauf.md](Spielverlauf.md), Epochen und Wertschöpfungskette) passen im Nahkampf in dieselben Gattungen und zeigen ihre Epoche über Schadensart und Spezialisierung; im Fernkampf ändert die Epoche die Mechanik und bekommt eigene Gattungen. Gattungen späterer Epochen werden erst mit dem ersten Fund einer solchen Waffe lernbar, damit ein Lauf in Sumer keine Laser-Skills zeigt.
 
@@ -250,7 +304,7 @@ Jede Schadensart hat ihre Abwehr an genau einer Stelle: Stumpf und Schnitt Rüst
 #### Reaktion
 
 + Eigenschaften: Gewandtheit, sekundär Sinnlichkeit
-+ Lernt aus: erlittenem Schaden durch Fallen
++ Lernt aus: gelungenen Rettungswürfen gegen Wesen (Flächen, Angriffe aus dem Verborgenen); überlebt Ninkasi eine ausgelöste Falle, bringt sie einmal den Teil ihrer EP, den sonst das Entdecken gebracht hätte (siehe Wahrnehmung, Fallengespür)
 + Grund: Rettungswurf gegen ausgelöste Fallen
 + Experte: weniger Schaden durch Fallen
 + Meister: Rettungswurf auch gegen andere Überraschungen, etwa herabfallende Steine oder einen Angriff aus dem Verborgenen
@@ -262,6 +316,8 @@ Jede Schadensart hat ihre Abwehr an genau einer Stelle: Stumpf und Schnitt Rüst
 + Eigenschaften: Gewandtheit, sekundär Körperlichkeit
 + Lernt aus: jedem Blocken mit einer Waffe
 + Mit einer Nahkampfwaffe in der Hand blockt Ninkasi manchmal einen Nahkampfangriff, nie ein Geschoss; Klingen und Stangen bekommen so eine Rolle in der Verteidigung, auch ohne Schild
++ Grund: Chance zu parieren
++ Experte: höhere Chance
 + Meister: Riposte, nach einem Parieren schlägt Ninkasi mit einer Chance zurück, die mit jeder Stufe steigt; sie kostet keine Zeit, auf eine Riposte folgt keine weitere
 + Göttlich: höhere Chance der Riposte
 + Die Riposte ist ein Auslöser am Skill, eine passive Reaktion ohne eigenen Befehl; eine Fähigkeit aus der Welt wie eine Konterhaltung (für einige Züge kontert jedes Parieren) ist die aktive Fassung, Parieren ihre Voraussetzung
@@ -329,6 +385,7 @@ Muster: Grund Genauigkeit, Experte Schaden, Meister Tempo, göttlich wie bei der
 
 + Je Waffentyp ein oder zwei Tiers, wirksam nur für Waffen mit dem Tag ihres Typs
 + Voraussetzungen: der erste Tier die Gattung im Experten-Tier auf Stufe 3, der zweite die Gattung im Meister-Tier auf Stufe 3; so kommt sie früh genug, um einen Fund zu nutzen, ist aber nicht der erste Kauf
++ Der Rang folgt dieser Stellung, nicht dem Tier im eigenen Set: der erste Tier kostet wie ein Experte, der zweite wie ein Meister
 + Jede bringt mehr Schaden und einen eigenen Kniff, etwa Dolch (mehr Kritfaktor im Hinterhalt), Braupaddel (Rundumschlag und Anstürmen stärker), Schöpfkelle (schöpft Flüssigkeit vom Boden und schleudert sie)
 + Sie entstehen mit den Waffen des Inhalts, der Katalog legt nur das Muster fest
 + Hinterhalt: Schleichen bringt Ninkasi ungesehen heran (siehe Wahrnehmung), die Waffe bestimmt, was er anrichtet (kurze Klingen, Spezialisierung Dolch); kein eigenes Set
@@ -364,6 +421,13 @@ Quer zu den Gattungen: Eine Waffe lernt beide Seiten, das Braupaddel als Wuchtwa
 + Tiers: Grund Genauigkeit, Experte Parieren, Meister die Finte: sie senkt die Verteidigung des Ziels für den nächsten Angriff
 + Passt zu langen Klingen und Parieren, die Fechterin
 
+#### Waffenwechsel
+
++ Eigenschaften: Gewandtheit, sekundär Körperlichkeit
++ Lernt aus: dem ersten Treffer nach einem Waffenwechsel (Tag `gewechselt`)
++ Quer zu den Wahlen für die Hände: Der Wechsel kostet Zeit (siehe [Grundlagen.md](Grundlagen.md), Zeit und Tempo), das Set macht ihn billiger, ohne die Abwägung aufzuheben
++ Tiers: Grund der Wechsel kostet weniger Zeit, Experte der Wechsel zwischen Fern- und Nahkampf noch weniger, Meister der erste Angriff nach dem Wechsel trifft genauer, göttlich einmal je Abklingzeit ein Wechsel ohne Zeit
+
 ### Fernkampf
 
 Werfen ist eine angeborene Grundfähigkeit wie der Sprint: Jede Ninkasi wirft, der Skill macht es besser. Was ein Wurf oder Schuss trifft, sagt seine Zielart: ein Geschoss das erste Wesen auf der Bahn, ein Strahl alles in einer Linie, Zerplatzendes (Tränke, Flaschen) eine Fläche um den Aufschlag. Bei Flächen kommt es auf genaues Zielen weniger an: Ein Fehlwurf landet ein, zwei Felder daneben und trifft trotzdem das meiste; das Werfen macht die Streuung kleiner. Die Reichweite eines Wurfs folgt dem Gewicht des Gegenstands und wächst mit dem Skill.
@@ -382,7 +446,7 @@ Alle Fernwaffen folgen einem Modell, von der Schleuder bis zum Laser; was sie un
 #### Fernkampf allgemein
 
 + Eigenschaften: Gewandtheit, sekundär Sinnlichkeit
-+ Lernt aus: Wirkung mit dem Tag `fernkampf`
++ Lernt aus: Wirkung mit einer Gattung der Schusswaffen (`spann`, `feuer`, `druck`, `energie`), nicht aus dem Wurf
 + Zwei Tiers wie Nahkampf allgemein: Genauigkeit auf Entfernung, dann etwas Schaden
 + Voraussetzung für die Schusswaffen, nicht für das Werfen
 
@@ -411,21 +475,21 @@ Alle Fernwaffen folgen einem Modell, von der Schleuder bis zum Laser; was sie un
 + Von der Muskete bis zum Maschinengewehr
 + Munition: Kugeln sind verbraucht; Lauf oder Magazin sind voll, angebrochen oder leer und lassen sich vorladen, Nachladen kostet viel Zeit
 + Laut: Ein Schuss ist weit zu hören, viel weiter als ein Nahkampf, aber nicht auf der ganzen Ebene; Wände dämpfen ihn, ein Schalldämpfer ist ein Gegenstand
-+ Grund Genauigkeit, Experte schneller nachladen, Meister Schaden, göttlich Salve (mehrere Schüsse in einer Aktion, wo die Waffe es kann)
++ Grund Genauigkeit, Experte schneller nachladen, Meister Schaden, göttlich Salve (mehrere Schüsse in einer Aktion, wo die Waffe es kann); weicht vom Muster ab, weil das Nachladen das Tempo der Feuerwaffe bestimmt
 
 #### Druckwaffen
 
 + Eigenschaften: Klugheit, sekundär Braukunde
 + Steampunk: Dampf, Druckluft, die CO2-Kanone aus dem Gärkessel; Ninkasis Brücke zwischen Brauen und Kampf
 + Munition: Der Druck baut sich mit der Zeit in der Waffe auf, ein Magazin, das sich ohne Munition selbst füllt; jeder Schuss verbraucht davon; vielleicht tankt die Waffe CO2 aus der Luft über Gärbottichen schneller
-+ Tiers: schnellerer Druckaufbau, höherer Höchstdruck, Rückstoß stößt das Ziel, göttlich Überdruck, der am Ziel platzt
++ Tiers: schnellerer Druckaufbau, höherer Höchstdruck, Rückstoß stößt das Ziel, göttlich Überdruck, der am Ziel platzt; weicht vom Muster ab, weil der Druck Tempo und Schaden zugleich bestimmt
 
 #### Energiewaffen
 
 + Eigenschaften: Klugheit, sekundär Sinnlichkeit
 + Laser und Plasma
 + Munition: Zellen im Magazin; Hitze und Überhitzen gibt es nicht
-+ Tiers: schneller nachladen, Ladung sparsamer, Schaden, göttlich ein Strahl durch alle Ziele in einer Linie
++ Tiers: Grund Genauigkeit, Experte schneller nachladen und sparsamer mit der Ladung, Meister Schaden, göttlich ein Strahl durch alle Ziele in einer Linie
 
 #### Spezialisierungen im Fernkampf
 
@@ -456,7 +520,14 @@ Alle Fernwaffen folgen einem Modell, von der Schleuder bis zum Laser; was sie un
 + Meister: gezielter Treffer, ein Teil des Ausweichens des Ziels zählt nicht
 + Göttlich: Schwachstelle, ein Krit macht das Ziel für kurze Zeit verwundbar (weniger Rüstung), auch für Verbündete
 
-Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Kampfwerte (Profile mit Tags, Gattungen und Handhabung, Kampfwerte, Wehrlos, Bedingungen `gegenueber_ahnungslos`, `gegenueber_wehrlos` und `pegel_ab`), Skills und Lernen, Fernkampf (das Modell der Fernwaffen mit Munition, Magazin, Salve und Strahl) und Bewegung (Werfen mit Reichweite nach Gewicht und Streuung); im Probeinhalt Nahkampf und Ausweichen als Grundskills, je Gattung eine Fernwaffe; offen: alle Sets, Tags der Waffentypen für die Spezialisierungen, Abzug der zweiten Hand, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
+### Bestreichen
+
++ Eigenschaften: Gewandtheit, sekundär Braukunde
++ Lernt aus: Wirkung mit dem Tag `anstrich`, einem Treffer mit bestrichener Waffe oder Munition
++ Elixiere und Gifte auf Waffen und Munition (siehe [Brauen.md](Brauen.md), Bestreichen); wie stark das Gebraute wirkt, bestimmt die Alchemie (siehe Magie, Wege), das Set bestimmt, wie lange und wie bequem; passt zur Meuchelmörderin (Vorbilder die Öle in The Witcher 3 und die Gifte in Skyrim)
++ Tiers: Grund ein Anstrich hält mehr Treffer, Experte Auftragen kostet weniger Zeit, auch im Kampf, Meister ein Fläschchen reicht für einen ganzen Stapel Munition, göttlich ein Krit verbraucht den Anstrich nicht
+
+Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Kampfwerte (Profile mit Tags, Gattungen und Handhabung, Kampfwerte, Wehrlos, Bedingungen `gegenueber_ahnungslos`, `gegenueber_wehrlos` und `pegel_ab`), Skills und Lernen, Fernkampf (das Modell der Fernwaffen mit Munition, Magazin, Salve und Strahl) und Bewegung (Werfen mit Reichweite nach Gewicht und Streuung); offen: alle Sets, Tags der Waffentypen für die Spezialisierungen, Abzug der zweiten Hand, Waffenwechsel, Bestreichen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Brauen
 
@@ -479,7 +550,6 @@ Muster der Tiers: Grund Gelingen, Experte Ausbeute, Meister Güte; einzelne Sets
 + Meister: höhere Güte
 + Voraussetzung für alle anderen Sets der Kategorie
 
-
 ### Hygiene
 
 + Eigenschaften: Klugheit, sekundär Braukunde
@@ -490,9 +560,9 @@ Muster der Tiers: Grund Gelingen, Experte Ausbeute, Meister Güte; einzelne Sets
 
 ### Rohstoffe
 
-Ein Set je Art von Rohstoffen mit zwei Tiers: Ohne Skill gibt eine Art weniger Ausbeute und Güte, Grund macht sie konkurrenzfähig, Experte hebt die Güte. Jedes gilt auch für das Ernten seiner Art: Grund mehr Menge, Experte höhere Güte, ein dritter Tier erkennt und erntet Seltenes, das sonst verborgen bleibt. Jedes lernt aus den Rezepten mit seiner Art.
+Ein Set je Art von Rohstoffen mit drei Tiers: Ohne Skill gibt eine Art weniger Ausbeute und Güte; Grund mehr Ausbeute, Experte stärkere Wirkung, Meister höhere Güte. Jedes lernt aus den Rezepten mit seiner Art. Die Sets wirken beim Brauen, nicht beim Sammeln: Rohstoffe aufzulesen braucht keinen Skill, ein tiefes System des Sammelns ist nicht geplant.
 
-+ Getreide: Gerste, Emmer, Weizen, Brot (Kvas, Bappir); Braukunde, sekundär Klugheit; die Grundlage, schon ohne Skill brauchbar; drei Tiers, Meister holt mehr Stärke aus unvermälztem Getreide
++ Getreide: Gerste, Emmer, Weizen, Brot (Kvas, Bappir); Braukunde, sekundär Klugheit; die Grundlage, schon ohne Skill brauchbar; dazu ein göttlicher Tier, der mehr Stärke aus unvermälztem Getreide holt
 + Früchte: Datteln, Feigen, Trauben, Granatäpfel, Äpfel; Braukunde, sekundär Sinnlichkeit
 + Honig und Zucker: Braukunde, sekundär Trinkfestigkeit
 + Kräuter und Würze: Gruit, die Würze vor dem Hopfen, mit festen Wirkungen (siehe [Brauen.md](Brauen.md), Zutaten); Braukunde, sekundär Sinnlichkeit; die Kräuterkunde macht die Vermutung über unbekannte Kräuter genauer (siehe [Brauen.md](Brauen.md), Absud)
@@ -505,7 +575,7 @@ Ein Set je Art von Rohstoffen mit zwei Tiers: Ohne Skill gibt eine Art weniger A
 + Eigenschaften: Braukunde, sekundär Sinnlichkeit
 + Lernt aus: den Rezepten, nach dem Tag ihrer Kultur
 + Kulturen: Bierhefe, wilde Hefe, Brettanomyces, Kveik, Milchsäure- und Essigbakterien, Koji, Sauerteig; wie Ninkasi sie gewinnt und trägt, steht in [Brauen.md](Brauen.md), Kulturen
-+ Grund: höherer Vergärungsgrad, mehr Alkohol
++ Grund: höherer Vergärungsgrad, die Kultur verträgt mehr Alkohol
 + Experte: Stämme veredeln, eine Kultur verbessert ihre Werte, je öfter sie gebraucht wird
 + Meister: höhere Güte der Gärung
 + Die Hefe als Wesen gehört nicht hierher (siehe Soziales, Wesenskunde)
@@ -589,7 +659,7 @@ Umsetzung: teilweise, siehe [Welt.md](Welt.md), Gelände (Fallen mit Tarnung und
 
 ## Soziales
 
-Die Kategorie der Sinnlichkeit im sozialen Sinn: Gespräch, Handel, Ruf, Täuschung, Zechen, dazu Verbündete führen und ausbilden und Wesen zähmen. Gespräch und Täuschung wirken nur auf Wesen, die verstehen (Händler, Kontrolleure, Abstinenzler, Figuren); Tiere und Mikroorganismen gehören der Wesenskunde. Psi wirkt dagegen auf jeden Geist, sofort und riskant; Soziales ist langsamer und ohne Gefahr für Ninkasis Verstand. Die Gunst der Nebengottheiten und die Beschwörung selbst gehören zur Magie. Vorbilder: Caves of Qud (Überreden in Arten mit Ego gegen die geistige Abwehr; Bekehren macht ein Wesen zum Begleiter, ein Fehlschlag macht es nicht feindlich, beim Betören schon; ein eigener Skill für Preise), Brogue (Verbündete lernen Fähigkeiten besiegter Gegner).
+Die Kategorie der Sinnlichkeit im sozialen Sinn: Gespräch, Handel, Ruf, Täuschung, Taschendiebstahl, Zechen, dazu Verbündete führen, ausbilden und bewirten und Wesen zähmen. Gespräch und Täuschung wirken nur auf Wesen, die verstehen (Händler, Kontrolleure, Abstinenzler, Figuren); Tiere und Mikroorganismen gehören der Wesenskunde. Psi wirkt dagegen auf jeden Geist, sofort und riskant; Soziales ist langsamer und ohne Gefahr für Ninkasis Verstand. Die Gunst der Nebengottheiten und die Beschwörung selbst gehören zur Magie. Vorbilder: Caves of Qud (Überreden in Arten mit Ego gegen die geistige Abwehr; Bekehren macht ein Wesen zum Begleiter, ein Fehlschlag macht es nicht feindlich, beim Betören schon; ein eigener Skill für Preise), Brogue (Verbündete lernen Fähigkeiten besiegter Gegner).
 
 Kampflos bewältigt: Ein Wesen, das Ninkasi überredet, einschüchtert, verführt, unter den Tisch trinkt, zähmt oder bekehrt, bringt seine EP wie beim Tod, je Wesen einmal; sie teilen sich über das Beitragsbuch auf die Sets seiner Lernanlässe (siehe [Charakter.md](Charakter.md), Gebundene EP). Stirbt es später, bringt es nichts mehr.
 
@@ -630,6 +700,13 @@ Das Gespräch ist eine Grundaktion wie das Entschärfen, keine Fähigkeit: Jede 
 + Meister: Zeugen erkennen Ninkasi nicht, ihre Taten verschieben den Ruf nicht
 + Passt zur Meuchelmörderin, quer verwandt mit dem Schleichen (siehe Wahrnehmung)
 
+### Taschendiebstahl
+
++ Eigenschaften: Gewandtheit, sekundär Sinnlichkeit
++ Lernt aus: jedem bestohlenen Wesen, je Wesen einmal
++ Wesen tragen Gegenstände bei sich, etwa den Schlüssel eines Schatzraums (siehe [Ausblick.md](Ausblick.md), Schatzräume mit Schlüssel); Stehlen ist eine Grundaktion wie das Entschärfen, ein Fehlschlag macht das Wesen feindlich
++ Tiers: Grund höhere Chance, Experte ein Fehlschlag fällt nicht auf, Meister auch Angelegtes, göttlich Unterjubeln, Ninkasi tauscht einen Gegenstand gegen einen eigenen, etwa Bier gegen Gift
+
 ### Zechen
 
 + Eigenschaften: Trinkfestigkeit, sekundär Sinnlichkeit
@@ -658,19 +735,26 @@ Das Gespräch ist eine Grundaktion wie das Entschärfen, keine Fähigkeit: Jede 
 + Experte: sie lernen Fähigkeiten besiegter Gegner
 + Meister: sie heilen nach dem Kampf schneller
 
+### Ausschank
+
++ Eigenschaften: Sinnlichkeit, sekundär Braukunde
++ Lernt aus: Treffern Verbündeter, die unter einem Getränk aus Ninkasis Hand stehen (Tag `ausschank`)
++ Die Wirtin der Göttin: Getränke an Verbündete reichen statt selbst trinken
++ Tiers: Grund ein Getränk einem Verbündeten in der Nähe reichen, er fängt es, Experte Getränke wirken auf Verbündete stärker, Meister eine Runde, ein Getränk wirkt auf alle Verbündeten in der Nähe
+
 ### Wesenskunde
 
 Aufbau wie im Nahkampf: ein allgemeines Set und Gattungen, das "Kreaturen verstehen" der Braukunde. Gezähmte lernen über den Tag `begleiter` mit dem Tag ihrer Gattung; die Gattungen lernen quer zu Führung und Ausbildung, was Gezähmte tun, stärkt so beide Seiten.
 
 + Wesenskunde allgemein: Braukunde, sekundär Sinnlichkeit; zwei Tiers, Grund Tiere und Kleinstwesen bleiben öfter neutral, Experte Zähmen gelingt öfter (die Fähigkeit kommt aus der Welt, etwa mit Futter oder Würze); Voraussetzung für die Gattungen
-+ Muster der Gattungen: Grund Zähmen dieser Gattung, Experte Gezähmte stärker, Meister mehr dieser Gattung zugleich, göttlich je Gattung eigen, an ihrer Mechanik (siehe [Grundlagen.md](Grundlagen.md), Gegner)
++ Muster der Gattungen: Grund Zähmen dieser Gattung, Experte Gezähmte stärker, Meister Gezähmte dieser Gattung zählen nur halb gegen die Obergrenze der Führung, göttlich je Gattung eigen, an ihrer Mechanik (siehe [Grundlagen.md](Grundlagen.md), Gegner)
 + Hefen: Braukunde, sekundär Sinnlichkeit; göttlich sprosst eine verbündete Hefe für Ninkasi, die Kulturhefe als Verbündete
 + Bakterien: Braukunde, sekundär Klugheit; göttlich teilen sich Gezähmte für Ninkasi, als eigene Abstammungslinie
 + Schimmel: Braukunde, sekundär Körperlichkeit; göttlich wächst ein gezähmtes Myzel zum Schutzwall
 + Tiere: Braukunde, sekundär Gewandtheit; göttlich wächst das Tier der Jägerin mit ihr
 + Automaten aus späteren Epochen: Klugheit, sekundär Braukunde; mit `freischaltung` beim ersten Fund
 
-Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Fraktionen (Ruf, Zorn, Beistand) und KI (Vorrangbefehle); offen: alle Sets, Gespräch, Handel, Begleiter, Zähmen, kampflos Bewältigtes, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
+Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Fraktionen (Ruf, Zorn, Beistand) und KI (Vorrangbefehle); offen: alle Sets, Gespräch, Handel, Begleiter, Zähmen, kampflos Bewältigtes, Stehlen, Ausschank, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Magie
 
@@ -688,7 +772,7 @@ Magie ist an Ritual, Schrift und Alchemie gebunden, kostet MP, Zeit und Material
 Meditieren ist die angeborene Fähigkeit des MP-Vorrats (siehe [Charakter.md](Charakter.md), Fähigkeiten). Es beginnt nur außerhalb eines Kampfes und legt eine Sammlung an, die mit der Dauer wächst, bis zu einer Obergrenze; währenddessen kommen MP schneller zurück. Die Sammlung hält, bis Ninkasi zum ersten Mal Schaden nimmt oder austeilt; halten Verbündete die Gegner beschäftigt, meditiert sie weiter, auch wenn um sie gekämpft wird. Dann entlädt sich die Sammlung, je nach Art der Meditation als kurzer Buff (Kraft für Schaden, Klarheit für MP und sichere Zauber, Schutz und weitere) oder als massiver erster Schlag. Die Grundform gibt wenig, die Arten kommen als Fähigkeiten aus der Welt (Lehrer, Schriftrollen). Am besten meditiert Ninkasi bei einem leichten Pegel: je nüchterner, desto besser, aber ganz nüchtern etwas schwächer als im Optimum, darüber immer schwächer.
 
 + Eigenschaften: Klugheit, sekundär Sinnlichkeit
-+ Lernt aus: Wirkung einer entladenen Sammlung (Tag `sammlung`)
++ Lernt aus: Wirkung mit dem Tag `sammlung`: der Schlag einer entladenen Sammlung und jeder Treffer unter ihrem Buff
 + Grund: die Sammlung wächst schneller
 + Experte: der Buff hält länger, der Schlag trifft härter
 + Meister: Ninkasi gilt früher als außerhalb des Kampfes und kann so zwischen zwei Kämpfen meditieren
@@ -723,7 +807,7 @@ Muster: Grund Wirkung, Experte geringere Kosten, Meister Fläche und Reichweite,
 + Eigenschaften: Klugheit, sekundär Trinkfestigkeit
 + Lernt aus: Wirkung mit dem Tag `ritual`
 + Die zweite Art zu zaubern neben dem Kampfzauber, quer zu den Schulen: Rituale sind lange Aktionen, die nur außerhalb des Kampfes beginnen und dafür mächtig oder lange wirken (siehe [Grundlagen.md](Grundlagen.md), Zeit und Tempo)
-+ Tiers: kürzere Dauer, seltener unterbrochen, länger wirksam;
++ Tiers offen, bis die Rituale eine Gestalt im Spiel haben (siehe Offen)
 
 ### Magieabwehr
 
@@ -750,7 +834,7 @@ Drei Wege zu den Vorräten des Geistes: Die Meditation ist aktiv und bei leichte
 ### Ekstase
 
 + Eigenschaften: Trinkfestigkeit, sekundär Sinnlichkeit
-+ Lernt aus: Wirkung einer entladenen Ekstase (Tag `ekstase`)
++ Lernt aus: Wirkung mit dem Tag `ekstase`: der Psi-Stoß einer entladenen Ekstase und jeder Treffer in der Raserei
 + Passiv, keine Fähigkeit: Ab einem hohen Pegel wächst die Ekstase im Kampf mit jedem Schaden, den Ninkasi nimmt oder austeilt, und entlädt sich als Psi-Stoß oder als Raserei; die Form des Kampfespegels, der die PP im Kampf füllt (siehe [Stoffwechsel.md](Stoffwechsel.md), Regeneration)
 + Grund: wächst schneller
 + Experte: hält länger
@@ -802,7 +886,20 @@ Die angeborene Fähigkeit des PP-Vorrats (siehe [Charakter.md](Charakter.md), F�
 
 Umsetzung: teilweise, siehe [Wirkungen.md](Wirkungen.md), Fähigkeiten (Risikotabelle `psi` mit Fehlschlag und Rückschlag, Glimmer als vorbereiteter Wert, Kontrolle über die Fraktion, Springen) und [Wesen.md](Wesen.md), Kampfwerte (`willenskraft`, Schadensart `psi`); Glimmer und Psi-Jägerinnen in [Wesen.md](Wesen.md), Glimmer; offen: alle Sets, Ekstase, Zeitblinzeln, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
+## Keystones
+
+Seltene Skills, die einen Build umwerfen statt ihn zu stärken (Vorbild die Keystones in Path of Exile): ein Vorteil mit einem echten Nachteil.
+
++ Keystones werden nicht entworfen, sondern im Lauf aus Vorlagen erzeugt: eine Vorlage nennt Vorteil, Nachteil und Platzhalter, der Lauf würfelt sie aus, etwa "gegen ‹Gattung der Gegner› immer kritisch, gegen alle anderen nie" oder "‹Schadensart› heilt Ninkasi, ‹andere Schadensart› trifft sie doppelt"; dazu ein erzeugter Name
++ Fundstücke schalten sie frei (Keilschrifttafeln, Altäre, Nebengottheiten); feste Keystones im Katalog gibt es nicht
++ Ein Keystone ist ein Set mit einem Tier, lernt aus freien EP und steht im Charakterfenster wie jedes Set, sobald er freigeschaltet ist, mit den ausgewürfelten Werten
++ Vorteil und Nachteil gelten ab der ersten Stufe, höhere Stufen heben nur den Vorteil
++ Die Vorlagen sind Inhalt, sie entstehen mit dem Katalog
+
+Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
+
 ## Offen
 
++ Rituale: wie sie als lange Aktionen außerhalb des Kampfes ins Spiel kommen und was sie lohnend macht; danach die Tiers des Sets Ritual (siehe Magie)
 + Verwandlung als mögliche Schule der Magie (Idee in [Ausblick.md](Ausblick.md), Verwandlung)
 + Mehrere Kessel zugleich (Vorbild Mass Production in EVE Online), nur als Konzept: ein späterer Tier von Brauen allgemein, wenn das Brausystem es trägt; nebeneinander stehende Kessel widersprechen dem Bleiben am Kessel nicht

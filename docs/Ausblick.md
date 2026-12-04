@@ -104,7 +104,7 @@ Umsetzung: offen
 
 ## Flüssigkeiten und Gase
 
-+ Wichtigkeit: ungeklärt, Frage gestellt am 2026-11-23: tiefes Wasser, Verteilen und Verdunsten; tiefes Wasser zieht mit einer Chance in eine Richtung, ein Skill Schwimmen hilft
++ Wichtigkeit: ungeklärt, Frage gestellt am 2026-11-23: tiefes Wasser, Verteilen und Verdunsten; tiefes Wasser zieht mit einer Chance in eine Richtung, das Set Schwimmen hilft (siehe [Skills.md](Skills.md), Körper und Bewegung)
 + Vorbilder (aus der Erinnerung, nicht nachgeprüft): Brogue (tiefes Wasser als Gelände: wer schwimmt, verliert mit einer Chance nicht angelegte Gegenstände, die abtreiben; flaches Wasser dämpft; Gas verteilt sich und verfliegt); Dungeon Crawl Stone Soup (tiefes Wasser nur für Schwimmer und Flieger, schwere Rüstung zieht hinunter); Caves of Qud (Flüssigkeiten mischen sich in Pfützen und Gefäßen, jede Mischung hat eigene Wirkung, Tiefe von Pfütze bis See, Wasser als Währung); Noita (Stoffe fließen, verdampfen und reagieren miteinander)
 + Vorhanden: Flüssigkeiten sind Oberfläche mit Menge und Schwund (Verdunsten ohne Rückstand), je Feld eine Art, die neue verdrängt die alte; Gas mit Ausgleich zu den Nachbarn und Abbau; Gelände mit `passierbarFuer` für Wasser und Abgrund; Last aus dem Gewicht; Stoßen und Versetzen (siehe [Welt.md](Welt.md), Feldschichten und [Wesen.md](Wesen.md), Bewegung); im Inhalt gibt es noch kein Wasser
 + Braucht, je nach Entscheidung:
@@ -126,7 +126,7 @@ Umsetzung: offen
 + Braucht: Arten der Wahrnehmung neben dem Sehen: gesehen, gespürt (Ort bekannt, Art vielleicht nicht), kartiert (Gelände bekannt, nie gesehen); Unsichtbarkeit als Gegenstück; Anzeige je Art (z.B. Umriss für Gespürtes)
 + Berührt: `sieht` in `src/systeme/sicht.js` (für Ninkasi heißt Sehen heute "im Sichtfeld"), der Filter des Logs (`src/systeme/wahrnehmbar.js`), der Renderer, die Wegfindung mit `nurBekannt`, die Wissens-EP (eine Wesenart zählt erst beim Sehen, siehe [Charakter.md](Charakter.md), Freie EP)
 + Umbaurisiko: mittel
-+ Ideen (2026-11-23): Telepathie als Skill (Wesen durch Wände, ein Sinn mit eigener Reichweite), Schätze orten (Gegenstände statt Wesen), Magie orten (Gegenstände und Wesen mit magischen Wirkungen)
++ Telepathie (Wesen durch Wände), Schätze orten und Magie orten stehen als Skills im Katalog (siehe [Skills.md](Skills.md), Wahrnehmung und Psi); offen ist hier der Sinn dazu, ein Sinn mit eigener Reichweite, der auch Gegenstände wahrnimmt
 + Vorkehrung (erledigt): Sinne im Register `sinne` mit der Abfrage `wahrnehmungsart` (gesehen, gespürt, siehe [Wesen.md](Wesen.md), Wahrnehmung), neue Sinne hängen sich dort ein; Orten von Dingen geht über die Erinnerung (`kartieren`, auf Wunsch mit Schätzen, siehe [Welt.md](Welt.md), Sicht und Erinnerung); Gegner erinnert die Karte nie, sie spüren oder folgen dem Duft
 
 Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Wahrnehmung; offen: Telepathie, Orten, Unsichtbarkeit, Anzeige je Art über das neutrale Zeichen hinaus

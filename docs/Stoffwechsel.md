@@ -1,6 +1,6 @@
 # Battle Ninkasi - Stoffwechsel
 
-Stand: 2026-12-02
+Stand: 2026-12-04
 
 Mitprüfen bei Änderungen: [Grundlagen.md](Grundlagen.md), [Spielverlauf.md](Spielverlauf.md), [Wesen.md](Wesen.md), [Brauen.md](Brauen.md), [Skills.md](Skills.md), [Charakter.md](Charakter.md), [Ausblick.md](Ausblick.md), [Sude.md](Sude.md), [Wirkungen.md](Wirkungen.md)
 
@@ -50,6 +50,7 @@ Umsetzung: siehe [Wesen.md](Wesen.md), Stoffwechsel; offen: Regeneration der LP 
 + Der Durst wächst, solange Ninkasi nüchtern ist; das erste alkoholhaltige Getränk löscht ihn ganz, gleich wie stark, Wasser löscht ihn nicht; herauszukommen geht also schnell, ohne Fässer über Fässer
 + Stufen des Dursts bis ausgedorrt, mit steigenden Strafen: jede Aktion dauert länger, auf der letzten Stufe ein Vielfaches; der Durst tötet nie
 + Durstig regenerieren LP, MP und PP sehr schlecht: eine durstige Ninkasi rasten zu lassen macht sie nur durstiger
++ Ein teurer Skill lässt den Durst langsamer wachsen und mildert ihn, nimmt ihn aber nie (siehe [Skills.md](Skills.md), Durststrecke)
 + Die Uhr liegt im Nachschub: Rasten verbraucht Pegel, Pegel verbraucht Getränke, Getränke kommen aus dem Brauen, und die Zutaten sind je Ebene endlich; großzügig bemessen, wer zügig vorankommt, merkt sie kaum
 + Wessen Pegel nie fällt (Aldehyd-Dehydrogenase-Mangel, siehe [Charakter.md](Charakter.md), Charaktererstellung), dürstet nach dem ersten Trunk nicht mehr; der Preis ist der dauernd hohe Pegel mit seinen Strafen und seinem Glimmer
 + Die beiden Ränder des Pegels: unten drückt der Durst (Zeit), oben lockt der Glimmer mit den Psi-Jägerinnen (Risiko, siehe Psi und Pegel); dazwischen liegt das Band, das ein Build fährt
@@ -61,14 +62,14 @@ Umsetzung: siehe [Wesen.md](Wesen.md), Durst
 + Stufen mit Namen: nüchtern, angeheitert, beschwipst, berauscht, im Rausch, sturzbetrunken, Vollrausch; das Optimum der LP-Regeneration und das sicherste Psi liegen in den Stufen ohne Strafen
 + Strafen, mit jeder Stufe stärker: ab berauscht Fehlschläge (Nah- und Fernkampf treffen schlechter, Magie und feine Arbeit misslingen öfter); im Rausch Torkeln (ein Schritt geht auf ein anderes Feld) und Danebenschlagen (der Schlag trifft ein Feld daneben, leer, mit einem Verbündeten oder einem anderen Feind); im Vollrausch der Filmriss: nur außerhalb des Kampfes ein Zeitsprung, in dem Ninkasi nicht handelt, danach ist die Karte der Ebene vergessen bis auf das, was sie gerade sieht
 + Bestimmte Aktionen sind nur mit einem bestimmten Pegel durchführbar
-+ Skills mildern die Strafen, ohne die Schwellen zu verschieben (Standfestigkeit, Selbstbeherrschung, Abschirmen, siehe [Skills.md](Skills.md))
++ Skills mildern die Strafen, ohne die Schwellen zu verschieben: Standfestigkeit die des Rauschs, Selbstbeherrschung das Risiko der Psi (siehe [Skills.md](Skills.md))
 
 Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Stoffwechsel; offen: Fehlschläge der feinen Arbeit außer Magie (mit Lesen, Fallen und Brauen), Aktionen mit Mindestpegel
 
 ## Psi und Pegel
 
 + Wirksamkeit und Risiko der Psi steigen mit dem Pegel: nüchtern Fehlschläge, im Rausch der Rückschlag (Psi-Schaden an Ninkasi), sturzbetrunken dazu der Kontrollverlust (für eine Weile verwirrt, auch gegen Verbündete)
-+ Glimmer: jede Psi-Fähigkeit hebt ihn, umso mehr, je höher der Pegel; er bleibt für den ganzen Lauf, die Gefahr steigt also mit der Zeit; über Schwellen des Glimmers erscheinen Psi-Jägerinnen, gewürfelt beim Betreten einer Ebene (sie trifft zu einer zufälligen Zeit ein) und bei jeder Psi-Fähigkeit (dann meist mitten im Kampf); sie wissen, wo Ninkasi ist; ihr Auftreten senkt den Glimmer wieder ein Stück, ohne dass er von selbst schwindet; sie geben EP wie andere Gegner; wer die Mechaniken kennt, besiegt sie irgendwann verlässlich; später werden die Geister früherer Läufe zu den Jägerinnen (siehe [Ausblick.md](Ausblick.md), Geister früherer Läufe)
++ Glimmer: jede Psi-Fähigkeit hebt ihn, umso mehr, je höher der Pegel; er bleibt für den ganzen Lauf, die Gefahr steigt also mit der Zeit; über Schwellen des Glimmers erscheinen Psi-Jägerinnen, gewürfelt beim Betreten einer Ebene (sie trifft zu einer zufälligen Zeit ein) und bei jeder Psi-Fähigkeit (dann meist mitten im Kampf); sie wissen, wo Ninkasi ist; ihr Auftreten senkt den Glimmer wieder ein Stück, ohne dass er von selbst schwindet; Abschirmen lässt ihn langsamer wachsen (siehe [Skills.md](Skills.md), Psi); sie geben EP wie andere Gegner; wer die Mechaniken kennt, besiegt sie irgendwann verlässlich; später werden die Geister früherer Läufe zu den Jägerinnen (siehe [Ausblick.md](Ausblick.md), Geister früherer Läufe)
 
 Umsetzung: siehe [Wesen.md](Wesen.md), Glimmer, und [Wirkungen.md](Wirkungen.md), Fähigkeiten
 

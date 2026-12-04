@@ -1,6 +1,6 @@
 # Battle Ninkasi - Charakter und Lernen
 
-Stand: 2026-12-03
+Stand: 2026-12-04
 
 Mitprüfen bei Änderungen: [Wesen.md](Wesen.md), [Bedienung.md](Bedienung.md), [Grundlagen.md](Grundlagen.md), [Entwicklung.md](Entwicklung.md), [Ausblick.md](Ausblick.md), [Spielverlauf.md](Spielverlauf.md), [Skills.md](Skills.md), [Stoffwechsel.md](Stoffwechsel.md), [Welt.md](Welt.md)
 
@@ -58,11 +58,11 @@ Umsetzung: teilweise, siehe [Entwicklung.md](Entwicklung.md), Grundgerüst und P
 
 + Körperlichkeit: Kraft, LP, Nahkampf, Tragen, Kopfstoß
 + Trinkfestigkeit: Pegel, Widerstand gegen Gift und Infektion; thematisch verwandt mit den Makeln des Stoffwechsels
-+ Gewandtheit: Schnelligkeit, Ausweichen, Schleichen, Fernkampf, Reaktion (z.B. Fallen im letzten Moment bemerken)
++ Gewandtheit: Schnelligkeit, Ausweichen, Schleichen, Fernkampf, Reaktion (Rettungswurf gegen ausgelöste Fallen)
 + Sinnlichkeit: bewusst doppeldeutig, die Sinne und das Sinnliche; Wahrnehmung (Nachtsicht, Fernsicht, Fallen entdecken), Ego, Charisma, Gefährten, Handel, Psi
-+ Klugheit: Anlagen, Prozesse, Fallen entschärfen, Rätsel, Zauber als erlernte Formel
++ Klugheit: Anlagen, Prozesse, Fallen entschärfen, Zauber als erlernte Formel
 + Braukunde: die Weisheit dieser Welt, Brauen ist heiliges Wissen; Brauen, Alchemie, Mikroorganismen, Kreaturen verstehen, göttliche Gaben
-+ Sinnlichkeit ist die schwerste Eigenschaft, Ausgleich über das Balancing
++ Sinnlichkeit ist die breiteste Eigenschaft, die meisten Sets haben sie als primäre (Wahrnehmung, Soziales, Psi); Ausgleich über das Balancing
 + Vorräte und Eigenschaften: LP zu Körperlichkeit, MP zu Klugheit und Braukunde, PP zu Sinnlichkeit, Pegel zu Trinkfestigkeit
 + Kennerschaft (Unbekanntes erkennen) als Skill mit Sinnlichkeit und Braukunde
 + Skills, Schriftrollen und Items wirken auf Regeneration und Schwund über Modifikatoren, siehe Stoffwechsel in [Wesen.md](Wesen.md)
@@ -88,7 +88,7 @@ Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Skills und Lernen, der Faktor 
 + Voraussetzungen innerhalb eines Sets ergeben sich aus der Regel: Experten-Skill verlangt Grundskill 3, Meister-Skill Grundskill 4 und Experte 3, göttliches Niveau Grundskill 5, Experte 4 und Meister 3
 + Darüber hinaus kann jeder Skill beliebige andere Skills voraussetzen, auch aus anderen Sets, z.B. Zweihandspezialisierung die allgemeine Waffenfertigkeit, Anstürmen die körperliche Grundfertigkeit, Schildschlag-Schaden die Schildgrundfertigkeit; alle Voraussetzungen müssen erfüllt sein (eine Oder-Gruppe ist später möglich)
 + Die Skills bilden so einen Graphen; die Datenprüfung erkennt Kreise und unbekannte Namen, das Skillfenster zeigt die Abhängigkeiten
-+ Optional `freischaltung`: Ein besonderer Skill, den man unterwegs findet, wird erst durch das Fundstück lernbar; bis dahin zeigt ihn das Skillfenster nicht. Braubücher und Rezepturen lehren eher Rezepte und Fähigkeiten als Skills
++ Optional `freischaltung`: Ein besonderer Skill, den man unterwegs findet, wird erst durch das Fundstück lernbar; bis dahin zeigt ihn das Skillfenster nicht. Braubücher und Rezepturen lehren eher Rezepte und Fähigkeiten als Skills; so kommen auch die Keystones, im Lauf aus Vorlagen erzeugt (siehe [Skills.md](Skills.md), Keystones)
 + Alle gewöhnlichen Skills sind im Skillfenster immer sichtbar, solche mit fehlenden Voraussetzungen ausgegraut: Der Katalog ist die Grundlage zum Planen von Builds
 + Für Anfänger lässt sich das Skillfenster umschalten, etwa auf das, was gerade lernbar ist; Skills späterer Epochen sind erst mit dem ersten Fund freigeschaltet (siehe [Skills.md](Skills.md), Kampf)
 + Keine künstliche Begrenzung göttlicher Niveaus: Weil die Tiefe offen ist (siehe [Spielverlauf.md](Spielverlauf.md), Kapitel), begrenzt das Balancing nicht, was ein Lauf erreicht, sondern was je Kapitel zu erwarten ist (siehe Anfangsbalance)
@@ -114,7 +114,7 @@ Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Skills und Lernen, der Faktor 
 
 ### Anfangsbalance
 
-+ Ziel der ersten Ebene: Startguthaben, Bewältigtes, Wissen und die Tiefen-EP beim Abstieg in die zweite Tiefe reichen zusammen für zwei Grundskills auf Stufe 5; etwa drei Viertel davon sind frei verteilbar
++ Ziel der ersten Ebene: Startguthaben, Bewältigtes, Wissen und die Tiefen-EP beim Abstieg in die zweite Tiefe reichen zusammen für zwei Grundskills auf Stufe 5; der weitaus größte Teil davon ist frei verteilbar
 + Ziel festlegen: was eine ausgewogene und eine spezialisierte Ninkasi am Ende des ersten Kapitels erreicht haben sollen (siehe [Spielverlauf.md](Spielverlauf.md), Erstes Kapitel), z.B. zwei Sets bis Meister und ein göttliches Niveau; danach je weiteres Kapitel
 + EP-Budget messen: Der Bot zählt die EP je Ebene aus Erkundung und Bewältigtem (Messwerte in [Entwicklung.md](Entwicklung.md), Messwerte); das Verhältnis ist noch festzulegen; der räumende Bot misst das gründliche Spiel (alles erkundet, alle Gegner besiegt) als Obergrenze; vorgesehen ist dazu eine eilige Strategie (zielstrebig zur Treppe) als Untergrenze, damit die Spanne zwischen gründlichem und eiligem Spiel sichtbar wird
 + Die Stufentabelle danach ausrichten, dass Budget und Ziel zusammenpassen
@@ -160,7 +160,7 @@ Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Skills und Lernen; offen: Skil
 
 + Gebundene EP gibt nur Bewältigtes, das es je Ebene endlich oft gibt: besiegte Gegner, kampflos bewältigte Wesen (überredet, eingeschüchtert, verführt, unter den Tisch getrunken, gezähmt, bekehrt; je Wesen einmal, siehe [Skills.md](Skills.md), Soziales), entschärfte Fallen, geöffnete Schlösser, ein gefundenes Rezept beim ersten Gelingen (Hausrezepte nicht, siehe [Skills.md](Skills.md), Brauen), ein Hinterhalt; jedes davon trägt in den Daten einen festen Wert `ep`
 + Die Anwendung selbst bringt keine EP, sie bestimmt, wohin die EP fließen; so bleibt die Menge je Ebene begrenzt und Farmen an harmlosen Zielen bringt nichts
-+ Nur ein Anteil der EP eines Bewältigten ist gebunden, der Rest kommt sofort als freie EP: die Anwendung lenkt, aber eine neue Richtung des Builds bleibt machbar; der Anteil ist ein Regelwert (siehe [Wesen.md](Wesen.md), Skills und Lernen)
++ Nur ein kleiner Anteil der EP eines Bewältigten ist gebunden, der größte Teil kommt sofort als freie EP: die Anwendung lenkt, aber die Spielerin bestimmt die Richtung des Builds, und nebenbei wachsen kaum Skills, die der Build nicht braucht (die Kritik am Lernen durch Gebrauch in Skyrim); der Anteil ist ein Regelwert (siehe [Wesen.md](Wesen.md), Skills und Lernen)
 + Jedes Wesen führt ein Beitragsbuch: welche Lernanlässe Ninkasi an ihm hatte (Wirkung mit den Tags von Angriff, Fähigkeit und Effekt, dazu Ausweichen, Blocken, Rüstung nach ihrer Art und erlittener Schaden für passive Skills, Entkommen für die Skills der Bewegung, Berauscht für die Skills des Stoffwechsels, Erspäht nach der Art des Wahrnehmens und Hinterhalt für die Skills der Wahrnehmung, Kritisch für die Präzision)
 + Gewichtung vorerst nach der ersten erfolgreichen Anwendung: Jeder Lernanlass zählt je Gegner einmal; als Regelwert `regeln.lernen.gewichtung` (`erste`, später zum Vergleich `anteil` nach Schadensanteil)
 + Beim Tod des Gegners oder wenn Ninkasi ihn kampflos bewältigt, teilen sich seine EP auf die Skills auf, deren Lernanlässe im Buch stehen; passen mehrere Skills zum selben Anlass, wird gleich geteilt
@@ -187,7 +187,6 @@ Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Skills und Lernen; offen: Wiss
 ## Offen
 
 + Übersicht der Skills in der Oberfläche: Liste nach Set und Tier mit Voraussetzungen und "ermöglicht" (siehe Fenster in [Bedienung.md](Bedienung.md)); offen sind Filter, Suche und ein Graph der Abhängigkeiten, wenn der Katalog groß ist
-+ Idee, noch nicht bestätigt: zufällige besondere Skills mit zufälligen Kombinationen, als Fundstück freigeschaltet
 + Idee, noch nicht bestätigt: Zielstufe je Skill wie in DCSS, eingehende freie EP fließen von selbst dorthin (Mechanik, nicht Oberfläche)
 + Skillkatalog: alle Skills mit Set, Tier, Rang, primärer und sekundärer Eigenschaft, Wirkung, Lernanlässen und Abhängigkeiten, als eigene Sitzung; Entwurf in [Skills.md](Skills.md)
 + Höhe des Abzugs je fehlendem Punkt einer Anforderung (vorläufiger Wert in [Wesen.md](Wesen.md), Skills und Lernen)
