@@ -1,0 +1,60 @@
+// Muster der Arena (siehe docs/Architektur.md, Spielarten, Arena; die Archetypen in docs/Skills.md, Archetypen): eine
+// Arena-Ninkasi mit Eigenschaften aus einer gültigen Charaktererstellung, einer Verteilung der EP nach Vorzügen
+// (src/systeme/lernen.js, epVerteilen) und ihrer Ausrüstung. Die Aufstellung nennt { muster, ep }, so vergleicht die
+// Arena Builds mit gleichem Budget. Probeinhalt, weil Ausrüstung und Fähigkeiten Prüfstücke sind; die Namen der Sets
+// sind die, unter denen sie in daten/skills.js entstehen. Ein Set, das es noch nicht gibt, ist eine Warnung
+// (arenamusterWarnungen in src/kern/daten.js), sein Budget fließt in die folgenden Vorzüge oder bleibt liegen.
+//   name: { text, eigenschaften, verteilung: [{ sets: [set] } | { vorzug: "eigenschaften" | "guenstigste" }],
+//           ausruestung?, gepaeck?, faehigkeiten?, werte?, taktik? }; taktik ersetzt die der Arena (daten/taktiken.js)
+
+// Nach den Kernsets erst die Skills der beiden höchsten Eigenschaften, dann die günstigsten
+const DANACH = [{ vorzug: "eigenschaften" }, { vorzug: "guenstigste" }];
+
+// Primäre Eigenschaft 18, sekundäre 16, die übrigen 12, 12, 12 und 10 (Summe wie in der Charaktererstellung)
+function eigenschaften(primaer, sekundaer, schwaechste) {
+  const werte = { koerperlichkeit: 12, trinkfestigkeit: 12, gewandtheit: 12, sinnlichkeit: 12, klugheit: 12, braukunde: 12 };
+  return { ...werte, [primaer]: 18, [sekundaer]: 16, [schwaechste]: 10 };
+}
+
+export default {
+  brauserkerin: {
+    text: "arenamuster.brauserkerin",
+    eigenschaften: eigenschaften("koerperlichkeit", "trinkfestigkeit", "klugheit"),
+    verteilung: [{ sets: ["nahkampf_allgemein", "wuchtwaffen", "zweihand", "braupaddel", "schwere_ruestung", "zaehigkeit", "rauschkraft", "kampftrinken", "standfestigkeit", "bierbauch"] }, ...DANACH],
+    ausruestung: ["pruefzweihaender", "plattenharnisch"],
+    gepaeck: [{ typ: "bier", anzahl: 3 }],
+  },
+  meuchelmoerderin: {
+    text: "arenamuster.meuchelmoerderin",
+    eigenschaften: eigenschaften("gewandtheit", "sinnlichkeit", "braukunde"),
+    verteilung: [{ sets: ["nahkampf_allgemein", "kurze_klingen", "dolch", "schleichen", "praezision", "bestreichen", "leichte_ruestung", "ausweichen", "werfen"] }, ...DANACH],
+    ausruestung: ["dolch", "lederwams"],
+    gepaeck: [{ typ: "wurfmesser", anzahl: 5 }, { typ: "bier", anzahl: 2 }],
+  },
+  jaegerin: {
+    text: "arenamuster.jaegerin",
+    eigenschaften: eigenschaften("gewandtheit", "sinnlichkeit", "klugheit"),
+    verteilung: [{ sets: ["fernkampf_allgemein", "spannwaffen", "bogen", "fernsicht", "laufen", "leichte_ruestung"] }, ...DANACH],
+    ausruestung: ["kurzbogen", "lederwams"],
+    taktik: "fernkampf",
+    gepaeck: [{ typ: "pfeil", anzahl: 20 }, { typ: "bier", anzahl: 2 }],
+  },
+  brau_magierin: {
+    text: "arenamuster.brau_magierin",
+    eigenschaften: eigenschaften("klugheit", "braukunde", "koerperlichkeit"),
+    verteilung: [{ sets: ["magie_allgemein", "bann", "zerstoerung", "alchemie", "werfen", "klarer_kopf", "meditation", "brauen_allgemein"] }, ...DANACH],
+    faehigkeiten: ["testfaehigkeit"],
+    taktik: "fernkampf",
+    gepaeck: [{ typ: "brandflasche", anzahl: 4 }, { typ: "bier", anzahl: 2 }],
+    werte: { pegel: 200 },
+  },
+  rausch_seherin: {
+    text: "arenamuster.rausch_seherin",
+    eigenschaften: eigenschaften("sinnlichkeit", "trinkfestigkeit", "koerperlichkeit"),
+    verteilung: [{ sets: ["psi_allgemein", "kontrolle", "furcht", "selbstbeherrschung", "schaerfe", "rauschgeist", "kampfrausch", "abschirmen"] }, ...DANACH],
+    faehigkeiten: ["gedankenstich"],
+    taktik: "fernkampf",
+    gepaeck: [{ typ: "bier", anzahl: 3 }],
+    werte: { pegel: 600, pp: 30 },
+  },
+};

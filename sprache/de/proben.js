@@ -574,6 +574,12 @@ export default {
   "arena.wurfwaffen": "Wurfwaffen auf Abstand",
   "arena.fernwaffen": "Fernwaffen auf Abstand",
   "arena.schuetzin": "Gegen eine Schützin",
+  "arena.archetypen": "Die Archetypen mit gleichem Budget gegen Normwesen",
+  "arenamuster.brauserkerin": "Brauserkerin",
+  "arenamuster.meuchelmoerderin": "Meuchelmörderin",
+  "arenamuster.jaegerin": "Jägerin",
+  "arenamuster.brau_magierin": "Brau-Magierin",
+  "arenamuster.rausch_seherin": "Rausch-Seherin",
   // Hinweis der nachrückenden Gegner, nur im Probeinhalt (datenproben/ebenen.js, nachruecken.hinweis)
   "log.nachruecken_hinweis": "[Probe] {wesenart.nom.ein} rückt nach.",
   "log.nachruecken_hinweis.mehrzahl": "[Probe] {wesenart.nom.ein} rücken nach.",

@@ -41,6 +41,8 @@ export default {
   eigenheiten: {},
   skills,
   arenen: {},
+  // Muster der Arena (src/systeme/arena.js, Verteilung in src/systeme/lernen.js) bringt der Inhalt mit
+  arenamuster: {},
   taktiken,
   gattungen,
   glossar,

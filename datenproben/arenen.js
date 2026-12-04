@@ -172,6 +172,28 @@ export default {
       },
     },
   },
+  // Die Archetypen (datenproben/arenamuster.js) mit gleichem Budget freier EP, ohne die Grundausstattung; das Werkzeug setzt
+  // ein anderes Budget mit --ep
+  archetypen: {
+    text: "arena.archetypen", karte: "arena_offen", taktik: "nahkampf",
+    ninkasi: { grundausstattung: false, muster: "brauserkerin", ep: 2500 },
+    wellen: [[{ typ: "normwesen_3" }]],
+    varianten: {
+      ninkasi: {
+        brauserkerin: { muster: "brauserkerin" },
+        meuchelmoerderin: { muster: "meuchelmoerderin" },
+        jaegerin: { muster: "jaegerin" },
+        brau_magierin: { muster: "brau_magierin" },
+        rausch_seherin: { muster: "rausch_seherin" },
+      },
+      gegner: {
+        s2: { wellen: [[{ typ: "normwesen_2" }]] },
+        s3: { wellen: [[{ typ: "normwesen_3" }]] },
+        s4: { wellen: [[{ typ: "normwesen_4" }]] },
+        drei_s2: { wellen: [[{ typ: "normwesen_2", anzahl: 3 }]] },
+      },
+    },
+  },
   // Ninkasi mit der Grundausstattung gegen eine Schützin, die Abstand hält
   schuetzin: {
     text: "arena.schuetzin", karte: "arena_offen", taktik: "fernkampf", abstand: 6,

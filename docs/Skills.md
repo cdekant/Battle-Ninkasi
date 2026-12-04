@@ -2,7 +2,7 @@
 
 Stand: 2026-12-04
 
-Mitprüfen bei Änderungen: [Charakter.md](Charakter.md), [Wesen.md](Wesen.md), [Welt.md](Welt.md), [Gegenstaende.md](Gegenstaende.md), [Wirkungen.md](Wirkungen.md), [Texte.md](Texte.md), [Brauen.md](Brauen.md), [Stoffwechsel.md](Stoffwechsel.md)
+Mitprüfen bei Änderungen: [Charakter.md](Charakter.md), [Wesen.md](Wesen.md), [Welt.md](Welt.md), [Gegenstaende.md](Gegenstaende.md), [Wirkungen.md](Wirkungen.md), [Texte.md](Texte.md), [Brauen.md](Brauen.md), [Stoffwechsel.md](Stoffwechsel.md), [Entwicklung.md](Entwicklung.md)
 
 Dieses Designdokument ist der Skillkatalog im Entwurf, die Vision eines tiefen Skillsystems für Ninkasi. Die Regeln des Systems (Aufbau, Kosten, Wirkung, Fähigkeiten) stehen in [Charakter.md](Charakter.md), Skills.
 
@@ -35,7 +35,7 @@ Die Archetypen aus [Spielverlauf.md](Spielverlauf.md), Was zwei Läufe untersche
 + Rausch-Seherin: Psi allgemein, Kontrolle, Furcht, Selbstbeherrschung, Schärfe, Rauschgeist, Kampfrausch, Abschirmen
 + Allen gemeinsam sind die günstigen Sets des Körpers und der Wahrnehmung (Zähigkeit, Laufen, Fernsicht, Kennerschaft, Fallengespür)
 
-Umsetzung: offen, die Archetypen als Muster der Arena in [Systemausbau.md](Systemausbau.md), Punkt 20
+Umsetzung: teilweise, siehe [Entwicklung.md](Entwicklung.md), Grundgerüst und Probeinhalt (die Archetypen als Muster der Arena; ihre Sets entstehen nach [Systemausbau.md](Systemausbau.md), Punkt 20)
 
 ## Körper und Bewegung
 

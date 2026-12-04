@@ -2,14 +2,18 @@
 // (ki/taktik.js über eingabe/arenakampf.js) oder tausendfach im Werkzeug werkzeuge/arena.js. Die Aufstellung steht in
 // den Startoptionen (optionen.arena), so folgt jeder Kampf wie jeder Lauf aus Startwert, Optionen und Befehlen.
 //   Aufstellung: { name?, varianten?, karte, taktik?, abstand?, wachzustand?, start?: { x, y },
-//     ninkasi?: { grundausstattung?, eigenschaften?, skills?: { name: stufe }, ausruestung?: [typ], gepaeck?: [{ typ, anzahl? }],
-//       werte? }; grundausstattung: false nimmt Ninkasi vorher die Ausstattung aus den Daten (Vorgabe: sie behält sie),
+//     ninkasi?: { muster?, ep?, grundausstattung?, eigenschaften?, skills?: { name: ep }, faehigkeiten?: [name],
+//       ausruestung?: [typ], gepaeck?: [{ typ, anzahl? }], werte? }; grundausstattung: false nimmt Ninkasi vorher die
+//       Ausstattung aus den Daten (Vorgabe: sie behält sie); muster nennt ein Muster aus datenproben/arenamuster.js, das
+//       Eigenschaften, Ausrüstung, Gepäck, Fähigkeiten und Werte vorgibt (die Felder der Aufstellung ergänzen bzw.
+//       ersetzen sie) und ep nach seiner verteilung verteilt (systeme/lernen.js epVerteilen),
 //     wellen?: [[{ typ, anzahl? }]], population?: { tabelle?, tiefe, wellen?, alle? } }; geprüft in kern/daten.js
 //     (arenaFehler); benannte Aufstellungen in datenproben/arenen.js, aufstellungAus löst Name und Varianten auf
 //   Planschritt "arena": der Plan hat nur die Tiefe 0 mit der Karte der Aufstellung, ohne Treppen
 //   Laufbeginn: Ninkasi steht auf start (Vorgabe: das erste begehbare Feld der mittleren Zeile von links), bekommt
-//     Eigenschaften, Skills bis zur Stufe (über die EP, Voraussetzungen gelten), Gepäck, angelegte Ausrüstung und
-//     Anfangswerte; die Wellen stehen fest: erst die festen, dann aus der Population mit dem Zufall "arena" (alle: jeder
+//     Eigenschaften, die EP der skills in ihrer Reihenfolge (Voraussetzungen gelten), dann die ep des Musters, die
+//     gelehrten Fähigkeiten, Gepäck, angelegte Ausrüstung und Anfangswerte; EP, die kein Skill aufnimmt, stehen in
+//     zustand.arena.epLiegen; die Wellen stehen fest: erst die festen, dann aus der Population mit dem Zufall "arena" (alle: jeder
 //     Eintrag der Tiefe einmal, wellen: so viele gezogene Rudel wie in welt/population.js); die erste Welle steht
 //     abstand Felder rechts von Ninkasi (Vorgabe regeln.arena.abstand) und jagt (wachzustand, Vorgabe regeln.arena)
 //   Zustandsprüfung "arena": lebt kein Feind Ninkasis mehr, kommt die nächste Welle, Ninkasi gegenüber (gespiegelt an
@@ -30,7 +34,8 @@ import { wesenAufFeld } from "../welt/geometrie.js";
 import { naechstesFeldMit } from "../welt/wege.js";
 import { eintraegeFuerTiefe, rudelZiehen, rudelgroesse } from "../welt/population.js";
 import { insInventar } from "./inventar.js";
-import { epAufSkill, epBisStufe, stufeVon } from "./skills.js";
+import { epAufSkill } from "./skills.js";
+import { epVerteilen } from "./lernen.js";
 import { zustandSetzen } from "./zustaende.js";
 import { beziehungZwischen, urheberVon } from "./fraktionen.js";
 
@@ -39,7 +44,8 @@ export function istArena(spiel) {
 }
 
 // Startoption einer benannten Arena aus datenproben/arenen.js; varianten: { ninkasi?, gegner? } (Namen aus ihren varianten).
-// Ninkasis Variante ergänzt und ersetzt Felder ihres Teils, die der Gegner ersetzt wellen und population.
+// Ninkasis Variante ergänzt und ersetzt Felder ihres Teils, die der Gegner ersetzt wellen und population; nennt Ninkasis
+// Teil danach ein Muster mit taktik, gilt dessen Taktik.
 export function aufstellungAus(daten, name, varianten = {}) {
   const arena = daten.arenen?.[name];
   if (!arena) throw new Error(`Arena "${name}" gibt es nicht`);
@@ -51,6 +57,9 @@ export function aufstellungAus(daten, name, varianten = {}) {
     aufstellung.ninkasi = { ...aufstellung.ninkasi, ...teil };
     gewaehlt.ninkasi = varianten.ninkasi;
   }
+  // ein Muster mit eigener Taktik ersetzt die der Arena
+  const musterTaktik = daten.arenamuster?.[aufstellung.ninkasi?.muster]?.taktik;
+  if (musterTaktik) aufstellung.taktik = musterTaktik;
   if (varianten.gegner) {
     const teil = moeglich.gegner?.[varianten.gegner];
     if (!teil) throw new Error(`Arena "${name}" hat keine Variante "${varianten.gegner}" für die Gegner`);
@@ -94,6 +103,16 @@ function wellenFestlegen(spiel, aufstellung) {
   return wellen;
 }
 
+// Ninkasis Teil einer Aufstellung mit ihrem Muster: das Muster gibt die Grundlage, die Felder des Teils ergänzen
+// (eigenschaften) bzw. ersetzen sie; verteilung kommt aus dem Muster
+export function ninkasiMitMuster(daten, teil = {}) {
+  const muster = teil.muster ? daten.arenamuster?.[teil.muster] : null;
+  if (!muster) return { ...teil };
+  const { text, verteilung, taktik, ...grundlage } = muster;
+  return { ...grundlage, ...teil, eigenschaften: { ...grundlage.eigenschaften, ...teil.eigenschaften }, verteilung };
+}
+
+// Gibt die EP zurück, die kein Skill aufgenommen hat
 function ninkasiEinrichten(spiel, ninkasi, teil) {
   // ohne Grundausstattung: alles aus der Ausstattung der Daten wieder fort, angelegt oder im Gepäck
   if (teil.grundausstattung === false) {
@@ -104,10 +123,10 @@ function ninkasiEinrichten(spiel, ninkasi, teil) {
     }
   }
   Object.assign(ninkasi.eigenschaften ??= {}, teil.eigenschaften);
-  for (const [name, stufe] of Object.entries(teil.skills ?? {})) {
-    epAufSkill(spiel, ninkasi, name, epBisStufe(spiel, ninkasi, name, stufe));
-    if (stufeVon(spiel, ninkasi, name) < stufe) throw new Error(`Arena: Skill "${name}" erreicht Stufe ${stufe} nicht (Voraussetzungen?)`);
-  }
+  let liegen = 0;
+  for (const [name, ep] of Object.entries(teil.skills ?? {})) liegen += epAufSkill(spiel, ninkasi, name, ep);
+  if (teil.ep) liegen += epVerteilen(spiel, ninkasi, teil.ep, teil.verteilung ?? []);
+  for (const name of teil.faehigkeiten ?? []) if (ninkasi.faehigkeiten && !ninkasi.faehigkeiten.includes(name)) ninkasi.faehigkeiten.push(name);
   for (const { typ, anzahl = 1 } of teil.gepaeck ?? []) {
     for (let i = 0; i < anzahl; i++) insInventar(spiel, ninkasi, ausDatenErzeugen(spiel, "gegenstaende", typ, null));
   }
@@ -119,6 +138,7 @@ function ninkasiEinrichten(spiel, ninkasi, teil) {
     anlegen.ausfuehren(spiel, ninkasi, { gegenstandId: gegenstand.id });
   }
   for (const [name, wert] of Object.entries(teil.werte ?? {})) wertBegrenztAendern(spiel, ninkasi, name, wert - ninkasi.werte[name].aktuell);
+  return liegen;
 }
 
 anmelden("laufbeginn", "arena", (spiel, ninkasi) => {
@@ -129,10 +149,10 @@ anmelden("laufbeginn", "arena", (spiel, ninkasi) => {
   const start = aufstellung.start ?? startfeld(spiel);
   if (!passierbar(spiel, start.x, start.y)) throw new Error(`Arena: Start ${start.x},${start.y} ist nicht begehbar`);
   positionSetzen(spiel.zustand, ninkasi, start);
-  ninkasiEinrichten(spiel, ninkasi, aufstellung.ninkasi ?? {});
+  const epLiegen = ninkasiEinrichten(spiel, ninkasi, ninkasiMitMuster(spiel.daten, aufstellung.ninkasi));
   const wellen = wellenFestlegen(spiel, aufstellung);
   if (!wellen.length) throw new Error("Arena: die Population gibt für diese Tiefe keine Gegner her");
-  spiel.zustand.arena = { welle: 0, wellen };
+  spiel.zustand.arena = { welle: 0, wellen, ...(epLiegen ? { epLiegen } : {}) };
   const abstand = aufstellung.abstand ?? spiel.daten.regeln.arena.abstand;
   // die erste Welle reiht neuesSpiel mit allen Wesen ein
   welleSetzen(spiel, { x: start.x + abstand, y: start.y }, false);

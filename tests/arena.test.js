@@ -12,6 +12,8 @@ import { vorgangAbschliessen } from "../src/kern/vorgang.js";
 import { meldungenMitschneiden, rohdatenMitTesteintraegen } from "./hilfen.js";
 import { istArena, aufstellungAus, feindeInDerArena } from "../src/systeme/arena.js";
 import { stufeVon } from "../src/systeme/skills.js";
+import { epVerteilen } from "../src/systeme/lernen.js";
+import { arenamusterWarnungen } from "../src/kern/daten.js";
 import { abstand } from "../src/welt/karte.js";
 import { taktikbefehl } from "../src/ki/taktik.js";
 import { arenakampfBeginnen, naechsterArenaschritt } from "../src/eingabe/arenakampf.js";
@@ -39,7 +41,7 @@ function welleBesiegen(spiel) {
 test("Arena: Aufstellung mit Start, Eigenschaften, Skills, Gepäck, Ausrüstung und Werten; die erste Welle steht gegenüber und jagt", () => {
   const spiel = arena({
     karte: "arena_offen", abstand: 6,
-    ninkasi: { eigenschaften: { klugheit: 18 }, skills: { testskill_grund: 2 }, gepaeck: [{ typ: "bier", anzahl: 2 }], ausruestung: ["fasshammer"], werte: { lp: 40 } },
+    ninkasi: { eigenschaften: { klugheit: 18 }, skills: { testskill_grund: 200 }, gepaeck: [{ typ: "bier", anzahl: 2 }], ausruestung: ["fasshammer"], werte: { lp: 40 } },
     wellen: [[{ typ: "essigbakterium", anzahl: 2 }]],
   }, 3, datenMitTestskills);
   const ninkasi = spielerin(spiel.zustand);
@@ -47,6 +49,7 @@ test("Arena: Aufstellung mit Start, Eigenschaften, Skills, Gepäck, Ausrüstung 
   assert.equal(spiel.zustand.ebene.name, "arena_offen");
   assert.deepEqual(spiel.zustand.plan.tiefen.map((tiefe) => tiefe.vorlage), ["arena_offen"], "nur die Arena, keine Treppen");
   assert.equal(ninkasi.eigenschaften.klugheit, 18);
+  // 200 EP mal (2 x 14 + 18) / 40 = 230 Lernpunkte: Stufe 2 ab 150, Stufe 3 erst ab 350
   assert.equal(stufeVon(spiel, ninkasi, "testskill_grund"), 2);
   assert.equal(ninkasi.werte.lp.aktuell, 40);
   const gepaeck = ninkasi.inventar.map((id) => spiel.zustand.entitaeten[id]);
@@ -119,6 +122,16 @@ test("Arena: Varianten der Aufstellung, Fehler in Aufstellung und Daten", () => 
     [(roh) => { roh.arenen.essigbakterien.wellen = [[{ typ: "ninkasi" }]]; }, 'Wesen "ninkasi" gibt es nicht als Gegner'],
     [(roh) => { roh.arenen.essigbakterien.taktik = "zaubern"; }, 'Taktik "zaubern" gibt es nicht'],
     [(roh) => { roh.arenen.essigbakterien.varianten.ninkasi.geuebt = { skills: { gibtesnicht: 2 } }; }, 'varianten.ninkasi.geuebt.skills: Skill "gibtesnicht"'],
+    [(roh) => { roh.arenen.essigbakterien.ninkasi = { skills: { testskill_grund: 0 } }; }, "EP müssen eine ganze Zahl > 0 sein"],
+    [(roh) => { roh.arenen.essigbakterien.ninkasi = { muster: "gibtesnicht" }; }, 'Muster "gibtesnicht" gibt es nicht'],
+    [(roh) => { roh.arenen.essigbakterien.ninkasi = { ep: 100 }; }, "ep braucht ein Muster"],
+    [(roh) => { roh.arenen.essigbakterien.ninkasi = { faehigkeiten: ["gibtesnicht"] }; }, 'Fähigkeit "gibtesnicht" gibt es nicht'],
+    [(roh) => { roh.arenamuster.jaegerin.eigenschaften.gewandtheit = 20; }, "arenamuster.jaegerin.eigenschaften: die Summe"],
+    [(roh) => { roh.arenamuster.jaegerin.verteilung = [{ vorzug: "zufall" }]; }, "arenamuster.jaegerin.verteilung[0]: ein Vorzug"],
+    [(roh) => { roh.arenamuster.jaegerin.verteilung = []; }, "verteilung muss eine nicht leere Liste"],
+    [(roh) => { roh.arenamuster.jaegerin.taktik = "zaubern"; }, 'arenamuster.jaegerin: Taktik "zaubern"'],
+    [(roh) => { roh.arenamuster.jaegerin.ausruestung = ["bier"]; }, 'arenamuster.jaegerin.ausruestung: "bier" ist kein Gegenstand zum Anlegen'],
+    [(roh) => { roh.arenamuster.jaegerin.farbe = "grün"; }, 'arenamuster.jaegerin: unbekanntes Feld "farbe"'],
     [(roh) => { roh.arenen.essigbakterien.varianten.gegner.drei = { population: { tiefe: 1 } }; }, "braucht wellen oder alle: true"],
     [(roh) => { roh.arenen.essigbakterien.ninkasi = { werte: { mut: 3 } }; }, 'Ninkasi hat keinen Wert "mut"'],
     [(roh) => { roh.arenen.essigbakterien.wachzustand = "traeumt"; }, "wachzustand muss eines von"],
@@ -126,6 +139,70 @@ test("Arena: Varianten der Aufstellung, Fehler in Aufstellung und Daten", () => 
     [(roh) => { roh.regeln.arena.abstand = 0; }, "regeln.arena.abstand"],
   ];
   for (const [aendern, teilDerMeldung] of erwartet) assert.ok(pruefen(aendern).some((meldung) => meldung.includes(teilDerMeldung)), teilDerMeldung);
+});
+
+test("Verteilen ohne Wahl: Vorzüge der Reihe nach, die günstigste nächste Stufe zuerst, Rest bleibt liegen", () => {
+  const frisch = () => {
+    const spiel = arena({ karte: "arena_offen", wellen: [[{ typ: "essigbakterium" }]] }, 3, datenMitTestskills);
+    return { spiel, ninkasi: spielerin(spiel.zustand) };
+  };
+  const stufen = (spiel, ninkasi) => ["testskill_grund", "testskill_experte"].map((name) => stufeVon(spiel, ninkasi, name));
+  // ein Set, das es nicht gibt, nimmt nichts; das Budget geht an den nächsten Vorzug
+  let { spiel, ninkasi } = frisch();
+  assert.equal(epVerteilen(spiel, ninkasi, 500, [{ sets: ["gibtesnicht"] }]), 500);
+  assert.equal(epVerteilen(spiel, ninkasi, 500, [{ sets: ["gibtesnicht"] }, { vorzug: "guenstigste" }]), 0);
+  assert.ok(stufen(spiel, ninkasi)[0] > 0);
+  // erst der Grund, der Experte nach Grund 3, dann jeweils die günstigere nächste Stufe; ohne Zufall
+  ({ spiel, ninkasi } = frisch());
+  assert.equal(epVerteilen(spiel, ninkasi, 450, [{ sets: ["testskill"] }]), 0);
+  assert.deepEqual(stufen(spiel, ninkasi), [3, 1], "nach Grund 3 ist Experte 1 billiger als Grund 4");
+  const wieder = frisch();
+  epVerteilen(wieder.spiel, wieder.ninkasi, 450, [{ sets: ["testskill"] }]);
+  assert.deepEqual(wieder.ninkasi.skills, ninkasi.skills, "gleiche Eingaben, gleiche Lernstände");
+  // weniger als eine Stufe: der Rest wird Teil der Stufe, nichts bleibt liegen
+  ({ spiel, ninkasi } = frisch());
+  assert.equal(epVerteilen(spiel, ninkasi, 10, [{ sets: ["testskill"] }]), 0);
+  assert.ok(ninkasi.skills.testskill_grund.lernpunkte > 0 && stufen(spiel, ninkasi)[0] === 0);
+  // alles voll: der Rest bleibt liegen
+  ({ spiel, ninkasi } = frisch());
+  const liegen = epVerteilen(spiel, ninkasi, 100000, [{ sets: ["testskill"] }]);
+  assert.deepEqual(stufen(spiel, ninkasi), [5, 5]);
+  assert.ok(liegen > 0 && liegen < 100000);
+  // die beiden höchsten Eigenschaften: Körperlichkeit gehört bei 14, 14, 13 ... dazu, nach höherer Klugheit und Sinnlichkeit nicht mehr
+  ({ spiel, ninkasi } = frisch());
+  assert.equal(epVerteilen(spiel, ninkasi, 100, [{ vorzug: "eigenschaften" }]), 0);
+  ({ spiel, ninkasi } = frisch());
+  Object.assign(ninkasi.eigenschaften, { klugheit: 18, sinnlichkeit: 17 });
+  assert.equal(epVerteilen(spiel, ninkasi, 100, [{ vorzug: "eigenschaften" }]), 100);
+});
+
+test("Arena mit Muster: Eigenschaften, Fähigkeiten, Taktik und Budget aus dem Muster, die Aufstellung ergänzt; EP liegen", () => {
+  const roh = rohdatenMitTesteintraegen();
+  roh.arenamuster.testmuster = {
+    text: "arenamuster.testmuster", taktik: "fernkampf", faehigkeiten: ["gedankenstich"], gepaeck: [{ typ: "bier" }],
+    eigenschaften: { koerperlichkeit: 18, trinkfestigkeit: 16, gewandtheit: 12, sinnlichkeit: 12, klugheit: 12, braukunde: 10 },
+    verteilung: [{ sets: ["testskill"] }],
+  };
+  roh.arenen.testarena = {
+    text: "arena.testarena", karte: "arena_offen", ninkasi: { grundausstattung: false, muster: "testmuster", ep: 300, eigenschaften: { braukunde: 12, klugheit: 10 } },
+    wellen: [[{ typ: "essigbakterium" }]],
+  };
+  const mitMuster = datenLaden(roh);
+  const aufstellung = aufstellungAus(mitMuster, "testarena");
+  assert.equal(aufstellung.taktik, "fernkampf", "die Taktik des Musters");
+  const spiel = arena(aufstellung, 3, mitMuster);
+  const ninkasi = spielerin(spiel.zustand);
+  assert.deepEqual([ninkasi.eigenschaften.koerperlichkeit, ninkasi.eigenschaften.braukunde, ninkasi.eigenschaften.klugheit], [18, 12, 10], "die Aufstellung ergänzt die Eigenschaften");
+  assert.ok(ninkasi.faehigkeiten.includes("gedankenstich"));
+  assert.deepEqual(ninkasi.inventar.map((id) => spiel.zustand.entitaeten[id].typ), ["bier"]);
+  assert.ok(stufeVon(spiel, ninkasi, "testskill_grund") > 0, "das Budget ist verteilt");
+  assert.equal(spiel.zustand.arena.epLiegen, undefined, "alles aufgenommen");
+  // ein gesperrter Skill nimmt nichts, die EP liegen
+  const gesperrt = arena({ karte: "arena_offen", ninkasi: { skills: { testskill_experte: 100 } }, wellen: [[{ typ: "essigbakterium" }]] }, 3, mitMuster);
+  assert.equal(gesperrt.zustand.arena.epLiegen, 100);
+  // Warnungen: Sets der Muster, die es noch nicht gibt
+  assert.deepEqual(arenamusterWarnungen(mitMuster, "testmuster"), []);
+  assert.ok(arenamusterWarnungen(daten).some((warnung) => warnung.startsWith("arenamuster.brauserkerin: Set ")));
 });
 
 test("Arena: Nachspielen ergibt denselben Zustand; die Chronik trägt sie ein, zählt aber nicht mit", () => {
@@ -217,4 +294,10 @@ test("Werkzeug: Kurzform, Wilson-Intervall, Quantile, Varianten und ein Kampf au
   const auswertung = auswerten([kampf, { ...kampf, ausgang: "tod" }]);
   assert.equal(auswertung.kaempfe, 2);
   assert.equal(auswertung.siegquote, kampf.ausgang === "sieg" ? 0.5 : 0);
+  // mit Muster und Budget: der Kampf trägt die liegenden EP und die Stufen zu Beginn, die Auswertung den Median
+  const archetyp = aufstellungAus(daten, "archetypen", { ninkasi: "jaegerin", gegner: "s2" });
+  assert.equal(archetyp.taktik, "fernkampf");
+  const mitBudget = kampfAusfuehren(daten, { ...archetyp, ninkasi: { ...archetyp.ninkasi, ep: 700 } }, 5);
+  assert.ok(mitBudget.epLiegen >= 0 && mitBudget.epLiegen <= 700 && typeof mitBudget.stufen === "object");
+  assert.equal(auswerten([mitBudget]).epLiegen, mitBudget.epLiegen);
 });

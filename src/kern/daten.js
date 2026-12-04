@@ -20,6 +20,7 @@ import { UNTERBRECHUNGSGRUENDE } from "../systeme/laufendeAktionen.js";
 import { BEWEGUNGSARTEN } from "../welt/karte.js";
 import { ERSATZ_ZIELE } from "../systeme/ersatz.js";
 import { HOECHSTE_STUFE, ANZAHL_TIERS, eigenschaftenPruefen } from "../systeme/skills.js";
+import { VORZUEGE } from "../systeme/lernen.js";
 import { KENNZAHLEN, FORMTRENNER, WIRKUNG_BRAUEN, wirkungsnamenVon } from "../systeme/sud.js";
 
 // Vorbelegung des Cursors im Zielmodus (eingabe/zielmodus.js)
@@ -1856,9 +1857,16 @@ function pruefeArenaNinkasi(daten, ninkasi, ort, fehler) {
     if (!daten.eigenschaften?.[name]) fehler.push(`${ort}.eigenschaften: Eigenschaft "${name}" gibt es nicht`);
     else if (!(istGanzzahl(wert) && wert >= 1)) fehler.push(`${ort}.eigenschaften.${name} muss eine ganze Zahl >= 1 sein`);
   }
-  for (const [name, stufe] of Object.entries(ninkasi.skills ?? {})) {
+  for (const [name, ep] of Object.entries(ninkasi.skills ?? {})) {
     if (!daten.skills?.[name]) fehler.push(`${ort}.skills: Skill "${name}" gibt es nicht`);
-    else if (!(istGanzzahl(stufe) && stufe >= 1 && stufe <= 5)) fehler.push(`${ort}.skills.${name}: Stufe muss eine ganze Zahl von 1 bis 5 sein`);
+    else if (!(istGanzzahl(ep) && ep > 0)) fehler.push(`${ort}.skills.${name}: EP müssen eine ganze Zahl > 0 sein`);
+  }
+  if (ninkasi.muster !== undefined && !daten.arenamuster?.[ninkasi.muster]) fehler.push(`${ort}: Muster "${ninkasi.muster}" gibt es nicht`);
+  if (ninkasi.ep !== undefined && !istZahlAbNull(ninkasi.ep)) fehler.push(`${ort}: ep muss eine ganze Zahl >= 0 sein`);
+  if (ninkasi.ep && ninkasi.muster === undefined && !ninkasi.verteilung) fehler.push(`${ort}: ep braucht ein Muster, das sie verteilt`);
+  if (ninkasi.faehigkeiten !== undefined && !istTextliste(ninkasi.faehigkeiten)) fehler.push(`${ort}: faehigkeiten muss eine Liste von Namen sein`);
+  for (const name of istTextliste(ninkasi.faehigkeiten) ? ninkasi.faehigkeiten : []) {
+    if (!daten.faehigkeiten?.[name]) fehler.push(`${ort}.faehigkeiten: Fähigkeit "${name}" gibt es nicht`);
   }
   if (ninkasi.grundausstattung !== undefined && typeof ninkasi.grundausstattung !== "boolean") fehler.push(`${ort}: grundausstattung muss true oder false sein`);
   if (ninkasi.ausruestung !== undefined && !istTextliste(ninkasi.ausruestung)) fehler.push(`${ort}: ausruestung muss eine Liste von Typen sein`);
@@ -1900,6 +1908,44 @@ function pruefeArenaPopulation(daten, population, ort, fehler) {
   if (population.wellen === undefined && !population.alle) fehler.push(`${ort}: braucht wellen oder alle: true`);
   const tabelle = arenaTabelle(daten, population);
   if (!tabelle || !daten.populationen?.[tabelle]) fehler.push(`${ort}: keine Populationstabelle ${population.tabelle ? `"${population.tabelle}"` : "für diese Tiefe"}`);
+}
+
+// Muster der Arena (datenproben/arenamuster.js): { text, eigenschaften, verteilung: [{ sets: [set] } | { vorzug }], ausruestung?, gepaeck?,
+// faehigkeiten?, werte?, taktik? }; die Eigenschaften sind eine gültige Charaktererstellung, die übrigen Felder wie
+// Ninkasis Teil einer Arena; taktik ersetzt die der Arena. Ein Set, das es noch nicht gibt, ist kein Fehler, sondern eine Warnung (arenamusterWarnungen)
+const ARENAMUSTER_FELDER = ["text", "eigenschaften", "verteilung", "ausruestung", "gepaeck", "faehigkeiten", "werte", "taktik"];
+
+function pruefeArenamuster(daten, sprache, fehler) {
+  for (const [name, muster] of Object.entries(daten.arenamuster || {})) {
+    const ort = `arenamuster.${name}`;
+    if (!istObjekt(muster)) { fehler.push(`${ort}: muss ein Objekt sein`); continue; }
+    pruefeText(sprache.texte, muster.text, ort, fehler);
+    for (const feld of Object.keys(muster)) if (!ARENAMUSTER_FELDER.includes(feld)) fehler.push(`${ort}: unbekanntes Feld "${feld}"`);
+    const grund = daten.regeln?.lernen ? eigenschaftenPruefen(daten, muster.eigenschaften) : null;
+    if (grund) fehler.push(`${ort}.eigenschaften: ${grund}`);
+    if (!Array.isArray(muster.verteilung) || !muster.verteilung.length) fehler.push(`${ort}: verteilung muss eine nicht leere Liste von Vorzügen sein`);
+    else muster.verteilung.forEach((vorzug, nummer) => {
+      const gueltig = istObjekt(vorzug) && Object.keys(vorzug).length === 1
+        && ((vorzug.sets !== undefined && istTextliste(vorzug.sets) && vorzug.sets.length) || VORZUEGE.includes(vorzug.vorzug));
+      if (!gueltig) fehler.push(`${ort}.verteilung[${nummer}]: ein Vorzug ist { sets: [set] } oder { vorzug } mit ${VORZUEGE.join(" oder ")}`);
+    });
+    if (muster.taktik !== undefined && !daten.taktiken?.[muster.taktik]) fehler.push(`${ort}: Taktik "${muster.taktik}" gibt es nicht`);
+    const { text, eigenschaften, verteilung, taktik, ...teil } = muster;
+    pruefeArenaNinkasi(daten, teil, ort, fehler);
+  }
+}
+
+// Warnungen eines Musters (oder aller): Sets der Verteilung, die es in daten.skills noch nicht gibt; ihr Budget bleibt liegen
+export function arenamusterWarnungen(daten, name = null) {
+  const sets = new Set(Object.values(daten.skills || {}).map((skill) => skill.set));
+  const warnungen = [];
+  for (const [musterName, muster] of Object.entries(daten.arenamuster || {})) {
+    if (name !== null && musterName !== name) continue;
+    for (const vorzug of Array.isArray(muster?.verteilung) ? muster.verteilung : []) {
+      for (const set of Array.isArray(vorzug?.sets) ? vorzug.sets : []) if (!sets.has(set)) warnungen.push(`arenamuster.${musterName}: Set "${set}" gibt es noch nicht`);
+    }
+  }
+  return warnungen;
 }
 
 // Arenen (datenproben/arenen.js): Aufstellung mit text und varianten { ninkasi?: { name: Teil von ninkasi }, gegner?: { name: { wellen?, population? } } }
@@ -1951,6 +1997,7 @@ export function vorbereiten(rohdaten, sprache = {}) {
   for (const [name, ebene] of Object.entries(daten.ebenen)) pruefeEbene(daten, name, ebene, fehler);
   pruefeAbfolge(daten, fehler);
   pruefeTaktiken(daten, sprache, fehler);
+  pruefeArenamuster(daten, sprache, fehler);
   pruefeArenen(daten, sprache, fehler);
   pruefeGlossar(daten, sprache, fehler);
   pruefeBierstile(daten, sprache, fehler);

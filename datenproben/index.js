@@ -21,6 +21,7 @@ import ebenen from "./ebenen.js";
 import populationen from "./populationen.js";
 import etiketten from "./etiketten.js";
 import arenen from "./arenen.js";
+import arenamuster from "./arenamuster.js";
 import zeichen from "./zeichen.js";
 import zutaten from "./zutaten.js";
 import kulturen from "./kulturen.js";
@@ -48,6 +49,7 @@ export default {
     populationen,
     etiketten,
     arenen,
+    arenamuster,
     zeichen,
     kulturen,
     zielgebiete,
