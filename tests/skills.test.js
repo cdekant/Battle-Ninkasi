@@ -252,19 +252,19 @@ test("Auslöser aus abStufe gelten ab der Stufe, in der Kaskade nach der Ausrüs
 });
 
 test("Startoption eigenschaften: geprüft, im Spielstand, Lernen wird gleich nachgespielt", () => {
-  const daten = datenLaden(rohdaten, { texte });
+  const daten = datenLaden(rohdatenMitTesteintraegen());
   const eigenschaften = { koerperlichkeit: 20, trinkfestigkeit: 10, gewandtheit: 15, sinnlichkeit: 15, klugheit: 10, braukunde: 10 };
   assert.throws(() => neuesSpiel(daten, 5, { eigenschaften: { ...eigenschaften, braukunde: 11 } }), /Eigenschaften ungültig/);
   assert.throws(() => neuesSpiel(daten, 5, { eigenschaften: { ...eigenschaften, koerperlichkeit: 21, gewandtheit: 14 } }), /Eigenschaften ungültig/);
   const spiel = neuesSpiel(daten, 5, { eigenschaften });
-  assert.equal(befehlGeben(spiel, { art: "lernen", skill: "nahkampf_grund", ep: 100 }).ok, true);
+  assert.equal(befehlGeben(spiel, { art: "lernen", skill: "testskill_grund", ep: 100 }).ok, true);
   befehlGeben(spiel, { art: "warten" });
-  assert.equal(befehlGeben(spiel, { art: "lernen", skill: "ausweichen_grund", ep: 50 }).ok, true);
+  assert.equal(befehlGeben(spiel, { art: "lernen", skill: "testskill_grund", ep: 50 }).ok, true);
   const nachgespielt = nachspielen(daten, JSON.parse(JSON.stringify(spielstand(spiel))));
   const [vorher, nachher] = [spielerin(spiel.zustand), spielerin(nachgespielt.zustand)];
   assert.deepEqual(nachher.eigenschaften, eigenschaften);
   assert.deepEqual([nachher.skills, nachher.freieEp], [vorher.skills, vorher.freieEp]);
-  assert.equal(vorher.skills.nahkampf_grund.lernpunkte, 137, "100 x 55 / 40");
+  assert.equal(vorher.skills.testskill_grund.lernpunkte, 187, "150 x 50 / 40, abgerundet");
 });
 
 test("Datenprüfung: Skills, Kreise, Tiers je Set, Eigenschaften und Anforderungen", () => {

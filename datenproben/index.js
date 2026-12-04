@@ -20,7 +20,6 @@ import gelaende from "./gelaende.js";
 import ebenen from "./ebenen.js";
 import populationen from "./populationen.js";
 import etiketten from "./etiketten.js";
-import skills from "./skills.js";
 import arenen from "./arenen.js";
 import zeichen from "./zeichen.js";
 import zutaten from "./zutaten.js";
@@ -48,7 +47,6 @@ export default {
     ebenen,
     populationen,
     etiketten,
-    skills,
     arenen,
     zeichen,
     kulturen,

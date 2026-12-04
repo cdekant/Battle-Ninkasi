@@ -18,6 +18,7 @@ import bierstile from "./bierstile.js";
 import zustaende from "./zustaende.js";
 import sude from "./sude.js";
 import gattungen from "./gattungen.js";
+import skills from "./skills.js";
 
 export default {
   wesen: { ...ninkasi },
@@ -38,7 +39,7 @@ export default {
   eigenschaften,
   // Eigenheiten der Charaktererstellung (src/systeme/eigenheiten.js) bringt der Inhalt mit
   eigenheiten: {},
-  skills: {},
+  skills,
   arenen: {},
   taktiken,
   gattungen,

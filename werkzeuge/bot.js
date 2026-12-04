@@ -295,8 +295,10 @@ function zufallsbefehl(botZufall, spiel) {
     if (befehl) return befehl;
   }
   if (wurf === 21 && gesteuerte.freieEp > 0) {
-    // freie EP auf einen zufälligen Skill, auch gesperrte, so werden die Ablehnungen mitgeprüft
+    // freie EP auf einen zufälligen Skill, auch gesperrte, so werden die Ablehnungen mitgeprüft; ohne Skills auf
+    // einen unbekannten Namen, der abgelehnt wird
     const namen = Object.keys(spiel.daten.skills);
+    if (namen.length === 0) namen.push("gibt_es_nicht");
     anzahlLernbefehle++;
     return { art: "lernen", skill: namen[zufallsGanzzahl(botZufall, 0, namen.length - 1)], ep: zufallsGanzzahl(botZufall, 1, gesteuerte.freieEp) };
   }

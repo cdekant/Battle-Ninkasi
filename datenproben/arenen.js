@@ -29,7 +29,6 @@ export default {
       ninkasi: {
         nackt: {},
         geruestet: { ausruestung: ["fasshammer", "lederschuerze", "kupferhelm"] },
-        geuebt: { skills: { nahkampf_grund: 3, zaehigkeit_grund: 2 } },
       },
       gegner: {
         drei: { wellen: [[{ typ: "essigbakterium", anzahl: 3 }]] },

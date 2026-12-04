@@ -22,7 +22,9 @@ import { neueChronik, meldungZaehlen, laufEintragen, zaehltMit } from "../src/ei
 import { kurzformLesen, kampfAusfuehren, wilson, quantil, auswerten, variantenpaare } from "../werkzeuge/arena.js";
 
 const daten = datenLaden(rohdaten, { texte: texteDe });
-const arena = (aufstellung, startwert = 3) => neuesSpiel(daten, startwert, { spielart: "arena", arena: aufstellung });
+// mit den Testeinträgen (ohne Texte), denn der Spielinhalt hat noch keine Skills
+const datenMitTestskills = datenLaden(rohdatenMitTesteintraegen());
+const arena = (aufstellung, startwert = 3, spieldaten = daten) => neuesSpiel(spieldaten, startwert, { spielart: "arena", arena: aufstellung });
 const feinde = (spiel) => feindeInDerArena(spiel);
 
 // Alle Feinde fallen lassen und den Vorgang abschließen (Tod und Wellen sind Zustandsprüfungen)
@@ -37,15 +39,15 @@ function welleBesiegen(spiel) {
 test("Arena: Aufstellung mit Start, Eigenschaften, Skills, Gepäck, Ausrüstung und Werten; die erste Welle steht gegenüber und jagt", () => {
   const spiel = arena({
     karte: "arena_offen", abstand: 6,
-    ninkasi: { eigenschaften: { klugheit: 18 }, skills: { nahkampf_grund: 2 }, gepaeck: [{ typ: "bier", anzahl: 2 }], ausruestung: ["fasshammer"], werte: { lp: 40 } },
+    ninkasi: { eigenschaften: { klugheit: 18 }, skills: { testskill_grund: 2 }, gepaeck: [{ typ: "bier", anzahl: 2 }], ausruestung: ["fasshammer"], werte: { lp: 40 } },
     wellen: [[{ typ: "essigbakterium", anzahl: 2 }]],
-  });
+  }, 3, datenMitTestskills);
   const ninkasi = spielerin(spiel.zustand);
   assert.ok(istArena(spiel));
   assert.equal(spiel.zustand.ebene.name, "arena_offen");
   assert.deepEqual(spiel.zustand.plan.tiefen.map((tiefe) => tiefe.vorlage), ["arena_offen"], "nur die Arena, keine Treppen");
   assert.equal(ninkasi.eigenschaften.klugheit, 18);
-  assert.equal(stufeVon(spiel, ninkasi, "nahkampf_grund"), 2);
+  assert.equal(stufeVon(spiel, ninkasi, "testskill_grund"), 2);
   assert.equal(ninkasi.werte.lp.aktuell, 40);
   const gepaeck = ninkasi.inventar.map((id) => spiel.zustand.entitaeten[id]);
   // die Grundausstattung bleibt (Dolch und Wurfmesser), der zweihändige Fasshammer verdrängt den Dolch
@@ -203,7 +205,8 @@ test("Werkzeug: Kurzform, Wilson-Intervall, Quantile, Varianten und ein Kampf au
   assert.deepEqual(wilson(0, 10).unten, 0);
   assert.equal(quantil([5, 1, 3, 2, 4], 0.5), 3);
   assert.equal(quantil([], 0.5), null);
-  assert.equal(variantenpaare(daten, "essigbakterien").length, 9);
+  const { varianten } = daten.arenen.essigbakterien;
+  assert.equal(variantenpaare(daten, "essigbakterien").length, Object.keys(varianten.ninkasi).length * Object.keys(varianten.gegner).length);
   assert.deepEqual(variantenpaare(daten, "essigbakterien", { ninkasi: "nackt", gegner: "drei" }), [{ ninkasi: "nackt", gegner: "drei" }]);
   assert.deepEqual(variantenpaare(daten, "engpass"), [{ ninkasi: null, gegner: null }]);
   const aufstellung = aufstellungAus(daten, "essigbakterien");

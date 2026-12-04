@@ -16,7 +16,8 @@
 //      jagt sie mit dem Wissen, wo sie stehen (ein Messwerkzeug, kein faires Spiel); was nach dem vollständigen
 //      Erkunden fällt, zählt als "erjagt"; nach GRENZE_STILLSTAND Zügen ohne Fortschritt gilt der Lauf als "fest"
 //   7. die Ebene ist leer: mit --ebenen weiter über die Treppe hinab, sonst Ende; dazu eine Obergrenze an Befehlen
-// Lernen: freie EP gehen sofort in die Skills nach LERNREIHENFOLGE, jeder bis Stufe 5; gebundene EP fließen von selbst.
+// Lernen: der Bot verteilt keine freien EP, sie bleiben liegen; gebundene EP fließen von selbst in die Skills, die
+// aus dem Anlass lernen (ohne solche Skills werden auch sie frei).
 // Wiederholbar: jeder Lauf ist eine gewöhnliche Befehlsliste und wird nachgespielt und verglichen.
 
 import { pathToFileURL } from "node:url";
@@ -29,7 +30,7 @@ import { hoererAnmelden } from "../src/kern/ereignisse.js";
 import { hoechstwert } from "../src/kern/werte.js";
 import { feindlich } from "../src/systeme/kampf.js";
 import { wahrgenommeneFeinde } from "../src/systeme/gefahr.js";
-import { epBisStufe, stufeVon } from "../src/systeme/skills.js";
+import { stufeVon } from "../src/systeme/skills.js";
 import { taktikbefehl } from "../src/ki/taktik.js";
 import { nutzbefehl } from "../src/ki/nutzen.js";
 import { durststufe } from "../src/systeme/durst.js";
@@ -39,7 +40,6 @@ import { rastenBeginnen, naechsterRastschritt } from "../src/eingabe/rasten.js";
 import { erkundenBeginnen, naechsterErkundungsschritt } from "../src/eingabe/erkunden.js";
 import vorgaben from "../src/eingabe/einstellungen.js";
 
-export const LERNREIHENFOLGE = ["nahkampf_grund", "zaehigkeit_grund", "ausweichen_grund"];
 const TAKTIK = "fernkampf";
 const GRENZE_BEFEHLE = 20000;
 const GRENZE_STILLSTAND = 200; // so viele Züge ohne Fortschritt hintereinander, dann gilt der Lauf als fest
@@ -66,15 +66,6 @@ function naechsterFund(spiel, ninkasi, unerreichbar) {
     if (weite < besterAbstand) { bester = entitaet; besterAbstand = weite; }
   }
   return bester;
-}
-
-// Freie EP nach der Lernreihenfolge verteilen (Befehl lernen, ohne Zeit)
-function freieEpVerteilen(spiel, ninkasi) {
-  for (const skill of LERNREIHENFOLGE) {
-    if (!ninkasi.freieEp) return;
-    const noetig = epBisStufe(spiel, ninkasi, skill, 5);
-    if (noetig > 0) befehlGeben(spiel, { art: "lernen", skill, ep: Math.min(noetig, ninkasi.freieEp) });
-  }
 }
 
 // Einen Ablauf der Eingabe bis zum Halt laufen lassen; gibt den Haltegrund zurück
@@ -161,7 +152,6 @@ export function laufRaeumen(daten, startwert, { ebenen = 1, rastenAb = 60, proto
   let ergebnis = null, stillstand = 0, kampfwarten = 0, nachlauf = 0;
   while (!ergebnis) {
     erkundungBuchen();
-    freieEpVerteilen(spiel, ninkasi);
     if (spiel.zustand.vorbei) { ergebnis = "tot"; break; }
     if (zaehler.befehle >= GRENZE_BEFEHLE) { ergebnis = "grenze"; break; }
     const lp = ninkasi.werte.lp.aktuell, lpHoechst = hoechstwert(spiel, ninkasi, "lp");
@@ -252,7 +242,8 @@ export function laufRaeumen(daten, startwert, { ebenen = 1, rastenAb = 60, proto
   // eine Meldung tod an Ninkasi gibt es auch, wenn etwas sie davor bewahrt; zählt nur, wenn der Lauf so endet
   const todesursache = ergebnis === "tot" ? letzteTodesursache : null;
 
-  const skills = Object.fromEntries(LERNREIHENFOLGE.map((skill) => [skill, stufeVon(spiel, ninkasi, skill)]));
+  // Stufen aller Skills, in denen Ninkasi Lernpunkte hat
+  const skills = Object.fromEntries(Object.keys(ninkasi.skills).map((skill) => [skill, stufeVon(spiel, ninkasi, skill)]));
   const gesamt = ep.start + ep.tiefe + ep.wissen + ep.gebunden + ep.freiAusBeute;
   return {
     startwert, ergebnis, todesursache, ebenen: ebenenListe, ep: { ...ep, gesamt },
@@ -329,7 +320,7 @@ function hauptprogramm(argumente) {
     const nachgerueckt = lauf.ebenen.map((ebene) => `${ebene.nachgerueckt.besiegt}/${ebene.nachgerueckt.erschienen}`).join(" ");
     const erkundet = lauf.ebenen.map((ebene) => `${Math.round((ebene.erkundet * 100) / Math.max(1, ebene.felder))} %`).join(" ");
     const { start, tiefe, wissen, gebunden, freiAusBeute, gesamt } = lauf.ep;
-    console.log(`${String(startwert).padEnd(6)} ${(lauf.ergebnis + (lauf.todesursache ? ` (${lauf.todesursache})` : "")).padEnd(9)} ${String(letzte.tiefe).padEnd(6)} ${feinde.padEnd(27)} ${nachgerueckt.padEnd(31)} ${erkundet.padEnd(9)} ${`${start}/${tiefe}/${wissen}/${gebunden}/${freiAusBeute} = ${gesamt}`.padEnd(44)} ${String(lauf.grundskillsAufFuenf).padEnd(18)} ${Object.values(lauf.skills).join("/").padEnd(7)} ${String(lauf.befehle).padEnd(8)} ${String(lauf.zeit).padEnd(5)} ${String(lauf.getraenke).padEnd(9)} ${String(lauf.wuerfe).padEnd(6)} ${lauf.rastzeit}`);
+    console.log(`${String(startwert).padEnd(6)} ${(lauf.ergebnis + (lauf.todesursache ? ` (${lauf.todesursache})` : "")).padEnd(9)} ${String(letzte.tiefe).padEnd(6)} ${feinde.padEnd(27)} ${nachgerueckt.padEnd(31)} ${erkundet.padEnd(9)} ${`${start}/${tiefe}/${wissen}/${gebunden}/${freiAusBeute} = ${gesamt}`.padEnd(44)} ${String(lauf.grundskillsAufFuenf).padEnd(18)} ${(Object.values(lauf.skills).join("/") || "-").padEnd(7)} ${String(lauf.befehle).padEnd(8)} ${String(lauf.zeit).padEnd(5)} ${String(lauf.getraenke).padEnd(9)} ${String(lauf.wuerfe).padEnd(6)} ${lauf.rastzeit}`);
   }
   const ueberlebt = ergebnisse.filter((lauf) => lauf.ergebnis !== "tot");
   console.log(`\n${ueberlebt.length} von ${ergebnisse.length} überlebt, ${ergebnisse.filter((lauf) => lauf.ergebnis === "geraeumt").length} geräumt; Median/P10/P90 über alle Läufe:`);

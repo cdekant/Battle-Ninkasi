@@ -9,7 +9,7 @@ import vorgaben from "../src/eingabe/einstellungen.js";
 import belegung from "../src/eingabe/belegung.js";
 import { datenLaden, neuesSpiel } from "../src/kern/spiel.js";
 import { spielerin } from "../src/kern/zustand.js";
-import { gegenstandTragen } from "./hilfen.js";
+import { gegenstandTragen, rohdatenMitTesteintraegen } from "./hilfen.js";
 import { fensterOeffnen, fensterTaste, fensterKlick } from "../src/eingabe/fenster.js";
 import "../src/eingabe/inventar.js";
 import "../src/eingabe/faehigkeiten.js";
@@ -46,14 +46,14 @@ function attributwerte(html, name) {
   return werte;
 }
 
-function aufstellen() {
-  const spiel = neuesSpiel(daten, 5);
+function aufstellen(spieldaten = daten) {
+  const spiel = neuesSpiel(spieldaten, 5);
   const ninkasi = spielerin(spiel.zustand);
   ninkasi.freieEp = 500;
   const bier = gegenstandTragen(spiel, ninkasi, { typ: "bier", text: "gegenstand.bier", trinkbar: true });
   const helm = gegenstandTragen(spiel, ninkasi, { typ: "kupferhelm", text: "gegenstand.kupferhelm", ausruestung: { platz: "kopf" } });
   const plaetze = [{ vorschau: { tiefe: 2, zuege: 40, gespeichertAm: 1 } }, { grund: "version", version: "0.31.0" }, null];
-  const umgebung = { spiel, daten, texte, belegung, belegungsVorgabe: belegung, abweichungen: leereAbweichungen(), einstellungen: vorgaben, vorgaben, leisten: leistenNachfuehren(spiel, neueLeisten()), logzeilen: [], version: "test", plaetze };
+  const umgebung = { spiel, daten: spieldaten, texte, belegung, belegungsVorgabe: belegung, abweichungen: leereAbweichungen(), einstellungen: vorgaben, vorgaben, leisten: leistenNachfuehren(spiel, neueLeisten()), logzeilen: [], version: "test", plaetze };
   return { spiel, ninkasi, bier, helm, umgebung };
 }
 
@@ -105,9 +105,10 @@ test("Inventar: Klick wählt, der zweite Klick handelt; Enter trinkt bzw. legt a
 });
 
 test("Charakter, Erstellung, Einstellungen und Befehlszeile: Klick wählt, der zweite wirkt wie Enter; − und + ändern", () => {
-  const { umgebung } = aufstellen();
+  // Skills aus den Testeinträgen (ohne Texte), denn der Spielinhalt hat noch keine
+  const { umgebung } = aufstellen(datenLaden(rohdatenMitTesteintraegen()));
   const charakter = fensterOeffnen([], "charakter", charakterfensterOeffnen());
-  assert.equal(fensterKlick(charakter, { stelle: 2 }, umgebung).stapel[0].zustand.gewaehlt, 2);
+  assert.equal(fensterKlick(charakter, { stelle: 1 }, umgebung).stapel[0].zustand.gewaehlt, 1);
   assert.equal(fensterKlick(charakter, { stelle: 0 }, umgebung).befehl?.art, "lernen", "zweiter Klick verteilt");
   const erstellung = fensterOeffnen([], "erstellung", erstellungOeffnen(daten, null));
   const geaendert = fensterKlick(erstellung, { stelle: 1, aendern: -1 }, umgebung).stapel[0].zustand;
