@@ -18,7 +18,7 @@ import { gefahrenMeiden, meidenZusammen } from "../systeme/schichten.js";
 // ohneMeiden: auch über bekannte Fallen und Gefahren
 function wegOptionen(spiel, ohneMeiden = false) {
   const optionen = { nurBekannt: true, bewegung: bewegungVon(gesteuerteEntitaet(spiel.zustand)) };
-  if (!ohneMeiden) optionen.meiden = meidenZusammen(fallenMeiden(spiel, { nurBekannte: true }), gefahrenMeiden(spiel));
+  if (!ohneMeiden) optionen.meiden = meidenZusammen(fallenMeiden(spiel, { nurBekannte: true }), gefahrenMeiden(spiel, gesteuerteEntitaet(spiel.zustand)));
   return optionen;
 }
 

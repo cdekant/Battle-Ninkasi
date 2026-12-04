@@ -65,7 +65,7 @@ export function naechsterLaufschritt(spiel, ablauf, einstellungen) {
   const naechstesFeld = { x: gesteuerte.position.x + ablauf.richtung.dx, y: gesteuerte.position.y + ablauf.richtung.dy };
   if (!betretbar(spiel, gesteuerte, naechstesFeld)) return { halt: "hindernis" };
   if (entitaetenAuf(zustand, naechstesFeld.x, naechstesFeld.y).some(istWesen)) return { halt: "versperrt" };
-  const meiden = meidenZusammen(fallenMeiden(spiel, { nurBekannte: true }), gefahrenMeiden(spiel));
+  const meiden = meidenZusammen(fallenMeiden(spiel, { nurBekannte: true }), gefahrenMeiden(spiel, gesteuerte));
   if (meiden?.(naechstesFeld.x, naechstesFeld.y)) return { halt: "gefahr_voraus" };
   ablauf.schrittzahl++;
   return { befehl: { art: "bewegen", dx: ablauf.richtung.dx, dy: ablauf.richtung.dy } };

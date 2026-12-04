@@ -2,6 +2,8 @@
 // angreifen, wer im Weg steht und ein Ziel ist; ein unbewegliches Wesen greift nur an, wer daneben steht.
 // Steht auf dem nächsten Feld ein Wesen, das kein Ziel ist (z.B. ein Verbündeter im Gang), sucht es einen Weg um alle
 // Wesen herum und nimmt ihn, wenn er höchstens regeln.bewegung.umwegHoechstens Felder länger ist; sonst wartet es.
+// Führt kein Weg zur letzten bekannten Position (etwa nur durch Gas, das es meidet): nimmt es die Beute wahr oder ist
+// sie befohlen, wartet es; sonst gibt es die Spur auf wie am Ziel.
 // Ohne wahrgenommene Beute folgt ein jagendes Wesen zuerst dem Duft der gesteuerten Entität (duftfolgebefehl).
 // Verändert ki (letzteBekanntePosition, Wachzustand), darum nur für den gewählten Befehl aufrufen.
 
@@ -28,7 +30,7 @@ export function angriffDaneben(spiel, wesen, beute, trifft, befohlenId = null) {
 
 // Wege nach Bewegungsart und Türen des Wesens, gefährliche Felder und Fallen meidend
 export function wegOptionenFuer(spiel, wesen) {
-  return { bewegung: bewegungVon(wesen), oeffnetTueren: oeffnetTueren(wesen), meiden: meidenZusammen(fallenMeiden(spiel), gefahrenMeiden(spiel)) };
+  return { bewegung: bewegungVon(wesen), oeffnetTueren: oeffnetTueren(wesen), meiden: meidenZusammen(fallenMeiden(spiel), gefahrenMeiden(spiel, wesen)) };
 }
 
 // Erster Schritt eines Weges um alle Wesen herum, wenn er höchstens umwegHoechstens Felder länger ist als der direkte;
@@ -42,21 +44,24 @@ function umwegSchritt(spiel, position, ziel, wegOptionen, direkteLaenge) {
   return { art: "bewegen", dx: umweg[0].x - position.x, dy: umweg[0].y - position.y };
 }
 
+// Spur verloren: die letzte bekannte Position vergessen; nur die eigene KI wird wieder wach, eine überlagerte (Rausch)
+// bleibt, wie sie ist
+function spurAufgeben(jaeger, ki) {
+  ki.letzteBekanntePosition = null;
+  if ((ki.wachzustand ?? "jagt") === "jagt" && ki === jaeger.ki) ki.wachzustand = "wach";
+  return abwarten();
+}
+
 // Befehl, um der Beute (oder ihrer letzten bekannten Position) nachzusetzen
 export function verfolgungsbefehl(spiel, jaeger, ki, beute, trifft, befohlenId = null) {
   const position = jaeger.position;
   const ziel = ki.letzteBekanntePosition;
   if (!ziel) return abwarten();
-  if (gleichesFeld(ziel, position)) {
-    ki.letzteBekanntePosition = null;
-    // Spur verloren: nur die eigene KI wird wieder wach, eine überlagerte (Rausch) bleibt, wie sie ist
-    if ((ki.wachzustand ?? "jagt") === "jagt" && ki === jaeger.ki) ki.wachzustand = "wach";
-    return abwarten();
-  }
+  if (gleichesFeld(ziel, position)) return spurAufgeben(jaeger, ki);
   if (istUnbeweglich(jaeger)) return angriffDaneben(spiel, jaeger, beute, trifft, befohlenId);
   const wegOptionen = wegOptionenFuer(spiel, jaeger);
   const direkterWeg = weg(spiel, position, ziel, wegOptionen);
-  if (!direkterWeg?.length) return abwarten();
+  if (!direkterWeg?.length) return beute || befohlenId !== null ? abwarten() : spurAufgeben(jaeger, ki);
   const naechstesFeld = direkterWeg[0];
   const schritt = (feld) => ({ art: "bewegen", dx: feld.x - position.x, dy: feld.y - position.y });
   const wesenImWeg = wesenAufFeld(spiel, naechstesFeld)[0];

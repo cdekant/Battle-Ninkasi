@@ -1,6 +1,6 @@
 # Battle Ninkasi - Systemausbau
 
-Stand: 2026-12-03
+Stand: 2026-12-04
 
 Mitprüfen bei Änderungen: alle Dokumente, deren Punkte hier umgesetzt werden
 
@@ -27,7 +27,7 @@ Die Proben des Probedurchstichs stehen in `tests/probedurchstich.test.js`; jede 
 
 ## Bekannte Fehler
 
-+ Stau im Engpass: ein wartendes Rudelmitglied (es bleibt bei seiner Anführerin) kann den einzigen Durchgang sperren, ein Jäger dahinter findet keinen Weg und wartet ebenso; Wesen tauschen untereinander nicht den Platz (Vorbild Brogue: Verbündete tauschen); mit vielen Nachgerückten sichtbar, der räumende Bot pendelt dann bis zur Grenze der Befehle (Startwert 12)
+Derzeit keine.
 
 ## 8. Kleinere Reste der Systeme
 
@@ -48,6 +48,8 @@ Status: offen, jeweils mit dem ersten Bedarf
 + Nach dem Anspielen prüfen, ob die Sichtlinie Ersatzlinien oder einen symmetrischen Schattenwurf braucht (siehe [Wirkungen.md](Wirkungen.md), Zielauswahl)
 + Skills der Arena in EP statt in Stufen (`skills: { name: ep }` in `datenproben/arenen.js`), die EP fließen mit den Eigenschaften der Arena-Ninkasi in Lernpunkte wie beim Verteilen freier EP; so vergleicht die Arena Builds mit gleichem Budget; später vielleicht ein Budget `ep` mit Verteilregel; alle Inhaltsdaten nennen EP, nur Unittests setzen Stufen direkt
 + Verzauberungen, Anstriche und Bestreichen: mehrere zugleich an einem Stück, erster Fall der Säureschutz aus einem häufigen Rezept des Absuds; Fähigkeiten, die einen fertigen Sud im Gepäck veredeln (ein Effekt oder Prozente in `sud.wirkung`, siehe [Sude.md](Sude.md), Wirkung), brauchen Fähigkeiten mit einem Gegenstand als Ziel; Waffen mit Elixier oder Gift bestreichen (Entwurf Komponente `bestrichen: { richtung, art, grad, ladungen }`, je Treffer eine Ladung), Munition ebenso (ein Fläschchen für einen Teil des Stapels, der als eigener Stapel abspaltet); Spieldesign in [Grundlagen.md](Grundlagen.md), Spielkern, und [Brauen.md](Brauen.md), Absud und Bestreichen
++ Verträglichkeit für Gase je Wesen (Ausbaustufe b der Gasgrenze): ein Wert je Gasart (Arbeitsname `gasvertraeglichkeit.<art>`), der die Schwellen der Stufen für das Wesen anhebt, mit Modifikatoren aus Zuständen, Skills und Suden; Ansatzpunkt ist `gasGrenze` in `src/systeme/schichten.js` (Ausbaustufe a, die Grenze aus den Stufen und ihrem `wenn`, steht in [Welt.md](Welt.md), Feldschichten); so ist ein Keller für die eine Art eine Wand, für eine andere ein Versteck, und Ninkasi kann sich Verträglichkeit erarbeiten; mit dem ersten Inhalt, der es braucht
++ Platztausch unter Wesen (Vorbild Brogue: Verbündete tauschen), falls ein wartendes Wesen in einem Engpass einen Jäger dahinter aufhält; heute geht nur die gesteuerte Entität durch Tauschen an Freunden vorbei (siehe [Wesen.md](Wesen.md), Bewegung); erst, wenn das im Spiel auffällt
 + Leiser Lärm für Schritte, damit Lauschen mehr hört als Kämpfe; mit einer Prüfung der Leistung bei vielen Wesen; ändert die Fingerabdrücke in `tests/ebenen.test.js`
 + Abzug der zweiten Hand: die Profile der zweiten Waffe tragen in `angriffeVon` den Tag `zweite_hand`, der Abzug wirkt als Modifikator darauf (Entwurf `regeln.kampf.zweiteHand: { genauigkeit: -20, schaden: -25, kostenAufschlag: 20 }` in Prozent, der Aufschlag auf die Kosten der langsameren Waffe); heute sind zwei Waffen ohne Nachteil (Entscheidung in [Skills.md](Skills.md), Kampf, Handhabung)
 + Aktionen ohne Zeit für die KI (Sprint der Gegner): eine Handlung dafür erst mit dem ersten Gegner, der sprinten soll; die Flucht nur vor Langsameren rechnet bisher ohne Sprint (Entscheidung 2026-11-24, siehe [Wirkungen.md](Wirkungen.md), Fähigkeiten)

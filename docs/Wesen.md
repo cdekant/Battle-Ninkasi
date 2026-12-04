@@ -1,6 +1,6 @@
 # Battle Ninkasi - Wesen
 
-Stand: 2026-12-03
+Stand: 2026-12-04
 
 Zuständig für: `src/systeme/kampf.js`, `src/systeme/kampfzustand.js`, `src/systeme/fraktionen.js`, `src/systeme/wahrnehmung.js`, `src/systeme/sinne.js`, `src/systeme/bewegung.js`, `src/systeme/verschieben.js`, `src/systeme/werfen.js`, `src/systeme/fernkampf.js`, `src/systeme/skills.js`, `src/systeme/lernen.js`, `src/systeme/eigenheiten.js`, `src/systeme/wissen.js`, `src/systeme/stoffwechsel.js`, `src/systeme/durst.js`, `src/systeme/glimmer.js`, `src/ki/*`, `daten/ninkasi.js`, `daten/fraktionen.js`, `daten/schadensarten.js`, `daten/eigenschaften.js`, `daten/taktiken.js`
 
@@ -144,7 +144,7 @@ Schnittstellen:
 
 Regeln:
 
-+ `schlaeft`: tut nichts, bis es jemanden bemerkt (dann `jagt`) oder Lärm hört (dann `wach`); `wach`: hat noch niemanden bemerkt, geht Lärm nach, sonst zieht es umher (siehe KI); `jagt`: verfolgt das nächste wahrgenommene Ziel innerhalb der Spurweite (`spurFaktor` mal die Heimlichkeitsweite des Ziels), nimmt es keins wahr, folgt es dem Duft der gesteuerten Entität (siehe [Welt.md](Welt.md), Duft); findet es an der letzten bekannten Position niemanden mehr und führt kein frischer Duft weiter, wird die eigene KI wieder `wach` (eine überlagerte KI wie Rausch bleibt, wie sie ist)
++ `schlaeft`: tut nichts, bis es jemanden bemerkt (dann `jagt`) oder Lärm hört (dann `wach`); `wach`: hat noch niemanden bemerkt, geht Lärm nach, sonst zieht es umher (siehe KI); `jagt`: verfolgt das nächste wahrgenommene Ziel innerhalb der Spurweite (`spurFaktor` mal die Heimlichkeitsweite des Ziels), nimmt es keins wahr, folgt es dem Duft der gesteuerten Entität (siehe [Welt.md](Welt.md), Duft); findet es an der letzten bekannten Position niemanden mehr (oder führt kein Weg hin, siehe KI) und führt kein frischer Duft weiter, wird die eigene KI wieder `wach` (eine überlagerte KI wie Rausch bleibt, wie sie ist)
 + Heimlichkeitsweite eines Ziels: Kampfwert `heimlichkeit` (Vorgabe `heimlichkeitVorgabe`) mit Modifikatoren auf `heimlichkeit` (Skills), dann nach der letzten eigenen Aktion und nach der Lichtstufe des eigenen Felds skaliert (siehe [Welt.md](Welt.md), Licht), gerundet, nie unter `heimlichkeitMindestens`
 + Bemerken: Vor dem Zug eines Wesens mit eigener KI, das nicht jagt, würfelt es für jedes wahrgenommene (gesehene oder gespürte) feindliche Ziel innerhalb von dessen Heimlichkeitsweite mit `bemerkenChance`, nach Abstand und ID
 + Wer getroffen, verfehlt oder geschädigt wird, jagt sofort und kennt die Position der Urheberin
@@ -194,6 +194,7 @@ Regeln:
 + Wahl: `erste` nimmt den ersten Eintrag, der in Frage kommt (die Reihenfolge ist der Vorrang); `beste` den mit der höchsten Wertung, bei Gleichstand den früheren; `gewichtet` würfelt nach Wertung (`wurfGanzzahl`, Wurf `ki_wahl`), `gewichtetUnterBesten` nur unter den n besten; ein einziger Kandidat würfelt nicht
 + Kommt keine Handlung in Frage oder fällt die Wahl auf `verfolgen`, setzt das Wesen der Beute nach (Weg zur letzten bekannten Position, Angriff auf ein Ziel im Weg)
 + Nimmt ein jagendes Wesen ohne Vorrang keine Beute wahr, folgt es zuerst dem Duft der gesteuerten Entität (siehe [Welt.md](Welt.md), Duft), sonst geht es zur letzten bekannten Position
++ Führt kein Weg zur letzten bekannten Position (etwa nur durch Gas, das es meidet, siehe [Welt.md](Welt.md), Feldschichten): nimmt es die Beute wahr oder ist sie befohlen, wartet es am Rand und jagt weiter (Handlungen wie Schießen gehen vor), sonst gibt es die Spur auf wie an der letzten bekannten Position
 + Vorrang: gilt vor der eigenen Wahl, außer im Schlaf; `angreifen` macht `zielId` zur Beute (die Position ist bekannt, gesehen wird es nur in Sicht), auch wenn es nach `trifft` keins wäre, und endet, wenn das Ziel fort oder tot ist; `warten` bleibt stehen und wehrt sich nur gegen ein Ziel daneben; `folgen` geht zu `zielId` (Vorgabe Ninkasi), bis es daneben steht, dort wie `warten`; ab `bis` gilt der Vorrang nicht mehr und wird gelöscht
 + Verbündete schonen: zählt unter den Betroffenen aus `zielAufloesen` ein anderes Wesen als verbündet, unterbleibt die Fähigkeit, außer die Zielart trifft ausdrücklich `verbuendete`; mit `ueberVerbuendete` an der Zielart fliegen Geschosse darüber
 + Zielangabe nach Zielart: `wesen` und `geschoss` das Ziel, `feld` sein Feld (angekündigte Angriffe zielen so auf das Feld beim Beginn), `selbst` keine, `richtung` zum Ziel, nur wenn es daneben steht

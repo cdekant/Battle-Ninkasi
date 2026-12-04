@@ -265,6 +265,7 @@ export default {
   "reise.schaden": "Ouch. So much for the outing.",
   "reise.versperrt": "Someone is in the way.",
   "reise.schon_voll": "She is already rested.",
+  "reise.gefahr": "Nobody in their right mind rests here.",
   "reise.voll": "Rested.",
   "reise.zu_lang": "Enough rest, nothing is happening any more.",
   "reise.alles_erkundet": "Nothing left to discover here.",

@@ -112,3 +112,16 @@ test("Jagen nach Wachzustand: schlafend wartet, wach geht nur Lärm nach, jagend
   assert.deepEqual(jagen(ohneSpur.spiel, verloren, verloren.ki), { art: "warten" });
   assert.equal(verloren.ki.wachzustand, "wach");
 });
+
+test("Kein Weg zur letzten Position: wer die Beute wahrnimmt, wartet und jagt weiter, sonst gibt es die Spur auf", () => {
+  // ein Gitter trennt die beiden Hälften: durchsichtig, aber nicht passierbar
+  const spiel = miniSpiel(["#######", "#..|..#", "#######"], { gelaende: { gitter: { text: "gelaende.gitter", kennung: "|", passierbar: false, durchsichtig: true } } });
+  spielerinSetzen(spiel, 1, 1);
+  const jagen = holen("ki", "jagen");
+  const jaeger = wesen(spiel, 5, 1, "verderber", 20, { ki: { modul: "jagen", wachzustand: "jagt", letzteBekanntePosition: { x: 2, y: 1 } }, sicht: { reichweite: 8 } });
+  assert.deepEqual(jagen(spiel, jaeger, jaeger.ki), { art: "warten" });
+  assert.deepEqual([jaeger.ki.wachzustand, jaeger.ki.letzteBekanntePosition], ["jagt", { x: 1, y: 1 }], "sieht Ninkasi durch das Gitter und wartet am Rand");
+  jaeger.sicht.reichweite = 1;
+  assert.deepEqual(jagen(spiel, jaeger, jaeger.ki), { art: "warten" });
+  assert.deepEqual([jaeger.ki.wachzustand, jaeger.ki.letzteBekanntePosition], ["wach", null], "aus den Augen: die Spur ist aufgegeben");
+});

@@ -12,7 +12,9 @@ import { gelaendeName, feldIndex } from "../src/welt/karte.js";
 import { flugbahn, sichtlinieFrei } from "../src/welt/geometrie.js";
 import { weg } from "../src/welt/wege.js";
 import { schichtAuf, schichtenVon } from "../src/welt/schichten.js";
-import { oberflaecheSetzen, gasSetzen, entzuenden, gefahrenMeiden } from "../src/systeme/schichten.js";
+import { oberflaecheSetzen, gasSetzen, entzuenden, gefahrenMeiden, gasGrenze, gefahrAuf } from "../src/systeme/schichten.js";
+import { rastenBeginnen } from "../src/eingabe/rasten.js";
+import vorgaben from "../src/eingabe/einstellungen.js";
 import { sichtfeldAktualisieren } from "../src/systeme/sicht.js";
 import { vorbereiten } from "../src/kern/daten.js";
 import { rohdatenMitTesteintraegen } from "./hilfen.js";
@@ -35,6 +37,9 @@ const SCHICHTEN = {
     nebel: { text: "g.nebel" },
     rauch: { text: "g.rauch", abbau: 50, undurchsichtigAb: 40 },
     dampf: { text: "g.dampf", brennbar: 100, explodiert: "verpuffung" },
+    // wie dunst, aber gefährlich: Wege meiden es ab der ersten Stufe, die für das Wesen gilt
+    kohlendunst: { text: "g.kohlendunst", gefaehrlich: true, stufen: [{ ab: 10, effekt: "husten", wenn: [{ bedingung: "ohne_tag", tag: "anaerob" }] }, { ab: 50, effekt: "ersticken" }] },
+    giftwolke: { text: "g.giftwolke", gefaehrlich: true },
   },
 };
 
@@ -233,6 +238,51 @@ test("Wege meiden Feuer und Gefährliches; die Ebene stellt Gärbottiche ins Rau
   const bestellt = rohdaten.ebenen.keller.gelaendeObjekte.find((objekt) => objekt.gelaende === "gaerbottich")?.anzahl ?? 0;
   assert.equal((echt.zustand.ebene.felder.join("").match(/O/g) || []).length, bestellt, "so viele, wie die Ebene bestellt");
   assert.deepEqual(echt.zustand.ebene.schichten, { oberflaeche: {}, gas: {}, feuer: {} });
+});
+
+test("Gefährliches Gas meiden Wege erst ab der ersten Stufe, die für das Wesen gilt; ohne Stufen ab Menge 1", () => {
+  const { spiel } = spielBauen();
+  const atmende = wesen(spiel, 1, 1, "feinde", 50);
+  const anaerobe = wesen(spiel, 1, 3, "feinde", 50, { tags: ["anaerob"] });
+  assert.deepEqual([gasGrenze(spiel, atmende, "kohlendunst"), gasGrenze(spiel, anaerobe, "kohlendunst")], [10, 50]);
+  assert.deepEqual([gasGrenze(spiel, null, "kohlendunst"), gasGrenze(spiel, atmende, "giftwolke")], [1, 1], "ohne Wesen oder ohne Stufen ab 1");
+  gasSetzen(spiel, { x: 3, y: 1 }, "kohlendunst", 9);
+  gasSetzen(spiel, { x: 4, y: 1 }, "kohlendunst", 30);
+  gasSetzen(spiel, { x: 5, y: 1 }, "giftwolke", 1);
+  const gemieden = (meiden) => [3, 4, 5].map((x) => Boolean(meiden?.(x, 1)));
+  assert.deepEqual(gemieden(gefahrenMeiden(spiel, atmende)), [false, true, true], "unter der Schwelle frei, darüber gemieden");
+  assert.deepEqual(gemieden(gefahrenMeiden(spiel, anaerobe)), [false, false, true], "wer anaerob lebt, meidet erst ab 50");
+  assert.deepEqual(gemieden(gefahrenMeiden(spiel)), [true, true, true], "ohne Wesen jede Menge");
+});
+
+test("Flucht aus dem Gas: wer selbst über seiner Grenze steht, meidet von diesem Gas nur Felder mit mehr als auf seinem", () => {
+  const { spiel } = spielBauen();
+  const eingesperrte = wesen(spiel, 2, 1, "feinde", 50);
+  gasSetzen(spiel, { x: 2, y: 1 }, "kohlendunst", 30);
+  gasSetzen(spiel, { x: 3, y: 1 }, "kohlendunst", 20);
+  gasSetzen(spiel, { x: 4, y: 1 }, "kohlendunst", 30);
+  gasSetzen(spiel, { x: 5, y: 1 }, "kohlendunst", 40);
+  gasSetzen(spiel, { x: 6, y: 1 }, "giftwolke", 5);
+  const gemieden = (meiden) => [3, 4, 5, 6].map((x) => Boolean(meiden?.(x, 1)));
+  assert.deepEqual(gemieden(gefahrenMeiden(spiel, eingesperrte)), [false, false, true, true], "weniger oder gleich viel ist frei, mehr und anderes Gas nicht");
+  const draussen = wesen(spiel, 1, 2, "feinde", 50);
+  assert.deepEqual(gemieden(gefahrenMeiden(spiel, draussen)), [true, true, true, true], "wer nicht darin steht, meidet alles ab der Grenze");
+});
+
+test("Gefahr auf einem Feld: Feuer, gefährliches Gas ab der Grenze, auch auf dem eigenen; Rasten beginnt dort nicht", () => {
+  const { spiel } = spielBauen();
+  const ninkasi = spielerinSetzen(spiel, 2, 1);
+  ninkasi.werte.lp.aktuell = 1;
+  gasSetzen(spiel, { x: 2, y: 1 }, "kohlendunst", 9);
+  gasSetzen(spiel, { x: 3, y: 1 }, "giftwolke", 1);
+  oberflaecheSetzen(spiel, { x: 4, y: 1 }, "brand", 1);
+  entzuenden(spiel, { x: 4, y: 1 });
+  const gefahr = [2, 3, 4, 5].map((x) => gefahrAuf(spiel, ninkasi, { x, y: 1 }));
+  assert.deepEqual(gefahr, [false, true, true, false], "unter der Grenze frei, Gift und Feuer nicht");
+  assert.ok(rastenBeginnen(spiel, vorgaben).ablauf, "unter der Grenze rastet sie");
+  gasSetzen(spiel, { x: 2, y: 1 }, "kohlendunst", 30);
+  assert.equal(gefahrAuf(spiel, ninkasi, ninkasi.position), true, "die Flucht aus gefahrenMeiden gilt hier nicht");
+  assert.equal(rastenBeginnen(spiel, vorgaben).grund, "gefahr");
 });
 
 test("Datenprüfung: Schichten, Stufen, Gelände mit Quelle und Brennbarkeit, Regeln für Feuer", () => {

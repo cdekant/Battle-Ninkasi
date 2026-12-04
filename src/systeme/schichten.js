@@ -365,15 +365,50 @@ anmelden("welttick", "licht", (spiel) => {
   if (lichtWirkt(spiel) && gesteuerteEntitaet(spiel.zustand)?.position) sichtfeldAktualisieren(spiel);
 });
 
-// Für die Wegfindung (welt/wege.js meiden): Felder mit Feuer oder mit gefährlicher Oberfläche oder Gas; null, wenn keine
-export function gefahrenMeiden(spiel) {
+// Ab welcher Menge ein gefährliches Gas für ein Wesen gefährlich ist: die kleinste Schwelle ab unter den Stufen, deren
+// wenn am Wesen gilt; Infinity, wenn keine gilt (CO2 für ein anaerobes Wesen); ohne Wesen oder ohne Stufen ab Menge 1.
+// Hier setzt später eine Verträglichkeit je Wesen an (siehe docs/Systemausbau.md, Punkt 8).
+export function gasGrenze(spiel, wesen, art) {
+  const stufen = gasDaten(spiel, art).stufen;
+  if (!wesen || !stufen?.length) return 1;
+  return stufen.reduce((grenze, stufe) => (stufe.ab < grenze && bedingungenErfuellt(spiel, wesen, stufe.wenn) ? stufe.ab : grenze), Infinity);
+}
+
+// Ob ein Eintrag der Gasschicht gefährlich ist und seine Menge die Grenze für das Wesen erreicht; grenzen merkt sich
+// die Grenze je Art, wenn viele Felder zu prüfen sind
+function gasUeberGrenze(spiel, wesen, eintrag, grenzen = {}) {
+  return Boolean(gasDaten(spiel, eintrag.art).gefaehrlich) && eintrag.menge >= (grenzen[eintrag.art] ??= gasGrenze(spiel, wesen, eintrag.art));
+}
+
+// Ob auf einem Feld für das Wesen eine Gefahr liegt, nach denselben Regeln wie gefahrenMeiden, aber ohne die Flucht:
+// Feuer, eine gefährliche Oberfläche oder gefährliches Gas ab seiner Grenze (etwa, damit niemand darin rastet)
+export function gefahrAuf(spiel, wesen, feld) {
+  if (!spiel.zustand.ebene?.schichten) return false;
+  if (schichtAuf(spiel, "feuer", feld.x, feld.y)) return true;
+  const oberflaeche = schichtAuf(spiel, "oberflaeche", feld.x, feld.y);
+  if (oberflaeche && oberflaecheDaten(spiel, oberflaeche.art).gefaehrlich) return true;
+  const gas = schichtAuf(spiel, "gas", feld.x, feld.y);
+  return Boolean(gas) && gasUeberGrenze(spiel, wesen, gas);
+}
+
+// Für die Wegfindung (welt/wege.js meiden): Felder mit Feuer, mit gefährlicher Oberfläche oder mit gefährlichem Gas ab
+// seiner Grenze für das Wesen (gasGrenze); null, wenn keine.
+// Flucht: steht das Wesen selbst in gefährlichem Gas über seiner Grenze, meidet es von diesem Gas nur Felder mit mehr
+// als auf seinem eigenen, so findet es über abnehmendes Gas hinaus, statt eingesperrt zu warten.
+export function gefahrenMeiden(spiel, wesen = null) {
   const ebene = spiel.zustand.ebene;
   if (!ebene?.schichten) return null;
   const felder = new Set();
   for (const index of belegteFelder(ebene, "feuer")) felder.add(index);
-  for (const schicht of ["oberflaeche", "gas"]) {
-    const arten = schicht === "gas" ? spiel.daten.schichten.gase : spiel.daten.schichten.oberflaechen;
-    for (const index of belegteFelder(ebene, schicht)) if (arten[ebene.schichten[schicht][index].art].gefaehrlich) felder.add(index);
+  for (const index of belegteFelder(ebene, "oberflaeche")) if (oberflaecheDaten(spiel, ebene.schichten.oberflaeche[index].art).gefaehrlich) felder.add(index);
+  const grenzen = {};
+  const ueberGrenze = (eintrag) => gasUeberGrenze(spiel, wesen, eintrag, grenzen);
+  const eigenesGas = wesen?.position ? schichtAuf(spiel, "gas", wesen.position.x, wesen.position.y) : null;
+  const flucht = eigenesGas && ueberGrenze(eigenesGas) ? eigenesGas : null;
+  const aufDerFlucht = (eintrag) => flucht !== null && eintrag.art === flucht.art && eintrag.menge <= flucht.menge;
+  for (const index of belegteFelder(ebene, "gas")) {
+    const eintrag = ebene.schichten.gas[index];
+    if (ueberGrenze(eintrag) && !aufDerFlucht(eintrag)) felder.add(index);
   }
   return felder.size ? (x, y) => felder.has(feldIndex(ebene, x, y)) : null;
 }

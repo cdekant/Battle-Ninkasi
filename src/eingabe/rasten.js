@@ -7,6 +7,7 @@ import { hoechstwert, hatWert } from "../kern/werte.js";
 import { lageErfassen, wahrgenommeneFeinde } from "../systeme/gefahr.js";
 import { istHandlungsunfaehig } from "../systeme/zustaende.js";
 import { durststufe } from "../systeme/durst.js";
+import { gefahrAuf } from "../systeme/schichten.js";
 import { unterwegsPruefen } from "./reise.js";
 
 function vollGerastet(spiel, einstellungen) {
@@ -15,11 +16,14 @@ function vollGerastet(spiel, einstellungen) {
 }
 
 // Gibt { ablauf } oder { grund } zurück; grund: "vorbei" | "feinde_in_sicht" (nur ohne rastenTrotzFeinden) | "schon_voll"
+// | "gefahr" (auf dem eigenen Feld liegt eine Gefahr: Feuer, gefährliche Oberfläche, Gas ab ihrer Grenze)
 // Mit Feinden in Sicht hält es wie die Reise erst bei einem neuen Feind oder bei Schaden (rastenHalt)
 export function rastenBeginnen(spiel, einstellungen) {
   if (spiel.zustand.vorbei) return { grund: "vorbei" };
   if (!einstellungen.rastenTrotzFeinden && wahrgenommeneFeinde(spiel).length) return { grund: "feinde_in_sicht" };
   if (vollGerastet(spiel, einstellungen)) return { grund: "schon_voll" };
+  const gesteuerte = gesteuerteEntitaet(spiel.zustand);
+  if (gefahrAuf(spiel, gesteuerte, gesteuerte.position)) return { grund: "gefahr" };
   return { ablauf: { lage: lageErfassen(spiel), schrittzahl: 0, durst: stufeDesDursts(spiel) } };
 }
 

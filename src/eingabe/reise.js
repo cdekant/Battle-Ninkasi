@@ -14,7 +14,7 @@ import { platztauschMoeglich } from "../systeme/bewegung.js";
 import { gefahrenMeiden, meidenZusammen } from "../systeme/schichten.js";
 
 // Wege nur über Bekanntes und nach dem bekannten Gelände, nach der wirksamen Bewegungsart der gesteuerten Entität
-const wegOptionen = (spiel) => ({ nurBekannt: true, bewegung: bewegungVon(gesteuerteEntitaet(spiel.zustand)), meiden: meidenZusammen(fallenMeiden(spiel, { nurBekannte: true }), gefahrenMeiden(spiel)) });
+const wegOptionen = (spiel) => ({ nurBekannt: true, bewegung: bewegungVon(gesteuerteEntitaet(spiel.zustand)), meiden: meidenZusammen(fallenMeiden(spiel, { nurBekannte: true }), gefahrenMeiden(spiel, gesteuerteEntitaet(spiel.zustand))) });
 
 // Gibt { reise } oder { grund } zurück; grund: "kein_weg" | "feinde_in_sicht" | "vorbei".
 // neben: das Ziel selbst ist nicht betretbar (etwa ein Kessel), die Reise geht zum nächsten erreichbaren Feld daneben

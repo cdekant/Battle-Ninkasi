@@ -291,6 +291,7 @@ export default {
   "reise.schaden": "Autsch. Schluss mit dem Ausflug.",
   "reise.versperrt": "Da steht jemand im Weg.",
   "reise.schon_voll": "Ausgeruht ist sie schon.",
+  "reise.gefahr": "Hier rastet niemand, der bei Trost ist.",
   "reise.voll": "Ausgeruht.",
   "reise.zu_lang": "Genug gerastet, es tut sich nichts mehr.",
   "reise.alles_erkundet": "Hier gibt es nichts mehr zu entdecken.",
