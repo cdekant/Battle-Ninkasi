@@ -17,7 +17,7 @@ export default {
     kosten: { bewegen: 120 },
     sicht: { reichweite: 6, imFinstern: 2 }, // knapp unter einem gewöhnlichen Gegner (7); auf finstere Felder zwei Felder weit (src/systeme/sicht.js)
     // gegen Ausweichen 0 und Grundverteidigung 20: 80 %; Tag für den Skill nahkampf_grund; Fäuste in der halben Zeit der Norm
-    angriffe: [{ name: "faust", genauigkeit: 80, effekt: "faustschlag", kosten: 50, tags: ["nahkampf"] }],
+    angriffe: [{ name: "faust", genauigkeit: 80, effekt: "faustschlag", kosten: 50, tags: ["nahkampf", "waffenlos"] }],
     inventar: [],
     // Proben der Kulturen (src/systeme/kulturen.js): Ninkasi beginnt ohne und sammelt sie im Lauf
     kulturen: [],

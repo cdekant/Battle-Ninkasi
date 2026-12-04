@@ -17,6 +17,7 @@ import glossar from "./glossar.js";
 import bierstile from "./bierstile.js";
 import zustaende from "./zustaende.js";
 import sude from "./sude.js";
+import gattungen from "./gattungen.js";
 
 export default {
   wesen: { ...ninkasi },
@@ -40,6 +41,7 @@ export default {
   skills: {},
   arenen: {},
   taktiken,
+  gattungen,
   glossar,
   bierstile,
   // Brauen (siehe docs/Sude.md): Kulturen, Zielgebiete, Rezepte und Brauschulen bringt der Inhalt mit

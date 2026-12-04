@@ -11,6 +11,7 @@ import { HINTERLASSENSCHAFT_REGELN, MODIFIKATORARTEN } from "./werte.js";
 import { TRIFFT_ARTEN, ZIELARTEN } from "../systeme/zielauswahl.js";
 import { STAPELREGELN, VERLAEUFE } from "../systeme/zustaende.js";
 import { KAMPFWERTE } from "../systeme/kampf.js";
+import { TAGS_DER_HANDHABUNG } from "../systeme/ausruestung.js";
 import { FAEHIGKEITSARTEN } from "../systeme/faehigkeiten.js";
 import { BEZIEHUNGEN } from "../systeme/fraktionen.js";
 import { WACHZUSTAENDE } from "../systeme/wahrnehmung.js";
@@ -209,7 +210,37 @@ function pruefeAngriffe(daten, angriffe, ort, fehler) {
     if (profil.chance !== undefined && !istProzent(profil.chance)) fehler.push(`${stelle}: chance muss eine ganze Zahl von 0 bis 100 sein`);
     if (profil.muster !== undefined) pruefeMuster(daten, profil.muster, `${stelle}.muster`, fehler);
     if (profil.tags !== undefined && !istTextliste(profil.tags)) fehler.push(`${stelle}: tags muss eine Liste von Texten sein`);
+    else if (profil.tags?.includes("nahkampf")) pruefeGattung(daten, "nahkampf", profil.tags, stelle, fehler);
+    else pruefeOhneHandhabung(profil.tags, stelle, fehler);
   });
+}
+
+// Gattungen (daten/gattungen.js): genau eine der Art unter den Tags, keine Tags der Handhabung
+function pruefeGattung(daten, art, tags, stelle, fehler) {
+  const gattungen = daten.gattungen?.[art] || [];
+  const getragen = tags.filter((tag) => gattungen.includes(tag));
+  if (getragen.length !== 1) fehler.push(`${stelle}: tags braucht genau eine Gattung des ${art === "nahkampf" ? "Nahkampfs" : "Fernkampfs"} (${gattungen.join(", ")}), hat ${getragen.length ? getragen.join(", ") : "keine"}`);
+  pruefeOhneHandhabung(tags, stelle, fehler);
+}
+
+function pruefeOhneHandhabung(tags = [], stelle, fehler) {
+  const gesetzt = tags.filter((tag) => TAGS_DER_HANDHABUNG.includes(tag));
+  if (gesetzt.length) fehler.push(`${stelle}: ${gesetzt.join(", ")} setzt die Ausrüstung nach den Händen, nicht die Daten`);
+}
+
+function pruefeGattungen(daten, fehler) {
+  const gattungen = daten.gattungen;
+  if (!istObjekt(gattungen)) return fehler.push("gattungen: muss ein Objekt { nahkampf, fernkampf } sein");
+  const gesehen = new Set();
+  for (const art of ["nahkampf", "fernkampf"]) {
+    if (!istTextliste(gattungen[art]) || gattungen[art].length === 0) { fehler.push(`gattungen.${art}: muss eine Liste von Tags sein`); continue; }
+    for (const tag of gattungen[art]) {
+      if (gesehen.has(tag)) fehler.push(`gattungen.${art}: ${tag} kommt doppelt vor`);
+      if (TAGS_DER_HANDHABUNG.includes(tag)) fehler.push(`gattungen.${art}: ${tag} ist ein Tag der Handhabung`);
+      gesehen.add(tag);
+    }
+  }
+  for (const art of Object.keys(gattungen)) if (!["nahkampf", "fernkampf"].includes(art)) fehler.push(`gattungen.${art}: gibt es nicht (nahkampf, fernkampf)`);
 }
 
 // Kampfwerte, Widerstände und Immunität, siehe systeme/kampf.js
@@ -677,6 +708,7 @@ function pruefeFernkampf(daten, gegenstand, ort, fehler) {
     if (schuss[feld] !== undefined && !(istGanzzahl(schuss[feld]) && schuss[feld] > 0)) fehler.push(`${stelle}: ${feld} muss eine ganze Zahl > 0 sein`);
   }
   if (schuss.tags !== undefined && !istTextliste(schuss.tags)) fehler.push(`${stelle}: tags muss eine Liste von Texten sein`);
+  else pruefeGattung(daten, "fernkampf", schuss.tags || [], stelle, fehler);
   if (schuss.sorte !== undefined && !munitionssorten(daten).has(schuss.sorte)) fehler.push(`${stelle}: keine Munition mit geschoss.sorte "${schuss.sorte}"`);
   const magazin = schuss.magazin;
   if (magazin === undefined) {
@@ -1900,6 +1932,7 @@ export function vorbereiten(rohdaten, sprache = {}) {
   daten.gegenstaende = vorlagenAufloesen(rohdaten.gegenstaende, "gegenstaende", fehler);
   daten.zustaende = vorlagenAufloesen(rohdaten.zustaende || {}, "zustaende", fehler);
 
+  pruefeGattungen(daten, fehler);
   pruefeSchadensarten(daten, sprache, fehler);
   pruefeSchichten(daten, sprache, fehler);
   pruefeFraktionen(daten, sprache, fehler);

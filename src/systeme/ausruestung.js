@@ -12,6 +12,10 @@
 //   (systeme/inventar.js lastVon); im Gepäck zählt das volle Gewicht.
 //   angriffe:      Angriffsprofile; angelegte Waffen ersetzen die eigenen Profile des Wesens (die Faust), zwei Waffen
 //                  sind zwei Profile (die Aktion kostet so viel wie das langsamste, systeme/kampf.js angriffeVon)
+//                  Handhabung: Profile mit dem Tag nahkampf bekommen einen Tag nach dem, was die Hände halten
+//                  (TAGS_DER_HANDHABUNG, nie in den Daten): zweihand für eine Waffe, die beide Hände belegt, zwei_waffen
+//                  für zwei Waffen, einhand_frei für eine einhändige Waffe neben einer leeren Hand; eine Fackel ist eine
+//                  Waffe, eine Laterne nicht, macht die Hand aber auch nicht frei
 //   modifikatoren: wirken, solange der Gegenstand angelegt ist (Modifikatorquelle "ausruestung", Quelle
 //                  "ausruestung:<id>"), z.B. Rüstung, Abzug aufs Ausweichen, Set-Boni mit wenn traegt_tag
 //   ausloeser:     gelten für die Trägerin, nach ihren eigenen und denen ihrer Zustände (kern/ausloeser.js)
@@ -203,11 +207,30 @@ bausteinAnmelden("fluch_aufheben", {}, (spiel, kontext) => {
   }
 }, { brauchtZiel: true });
 
-// Die Angriffsprofile angelegter Waffen in der Reihenfolge des Anlegens oder null ohne Waffe
+export const TAGS_DER_HANDHABUNG = ["zweihand", "zwei_waffen", "einhand_frei"];
+
+const istWaffe = (gegenstand) => (gegenstand.ausruestung.angriffe?.length ?? 0) > 0;
+
+// Tag der Handhabung nach dem, was die Hände halten, oder null (etwa Waffe und Laterne)
+export function handhabungVon(spiel, wesen) {
+  const inDenHaenden = aufDemPlatz(spiel, wesen, "hand");
+  const waffen = inDenHaenden.filter(istWaffe);
+  if (waffen.some((waffe) => belegtVon(waffe) >= 2)) return "zweihand";
+  if (waffen.length >= 2) return "zwei_waffen";
+  const stellen = plaetzeVon(wesen).hand ?? 0;
+  if (waffen.length === 1 && inDenHaenden.length === 1 && stellen >= 2) return "einhand_frei";
+  return null;
+}
+
+// Die Angriffsprofile angelegter Waffen in der Reihenfolge des Anlegens oder null ohne Waffe; Profile mit dem Tag
+// nahkampf als Kopie mit dem Tag der Handhabung
 export function waffenprofile(spiel, wesen) {
   if (!wesen.ausgeruestet?.length) return null;
   const profile = ausgeruestete(spiel, wesen).flatMap((gegenstand) => gegenstand.ausruestung.angriffe || []);
-  return profile.length ? profile : null;
+  if (!profile.length) return null;
+  const handhabung = handhabungVon(spiel, wesen);
+  if (!handhabung) return profile;
+  return profile.map((profil) => (profil.tags?.includes("nahkampf") ? { ...profil, tags: [...profil.tags, handhabung] } : profil));
 }
 
 // Fähigkeiten der angelegten Gegenstände, in der Reihenfolge des Anlegens

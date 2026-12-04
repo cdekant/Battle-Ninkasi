@@ -10,14 +10,14 @@ export default {
   // flink und handlich: ein Hieb mit dem Schöpfer
   schoepfkelle: {
     text: "gegenstand.schoepfkelle", aufhebbar: true, gewicht: 400,
-    ausruestung: { platz: "hand", zeit: 50, angriffe: [{ name: "schoepfkelle", genauigkeit: 85, effekt: "kellenschlag", kosten: 70, tags: ["nahkampf"] }] },
+    ausruestung: { platz: "hand", zeit: 50, angriffe: [{ name: "schoepfkelle", genauigkeit: 85, effekt: "kellenschlag", kosten: 70, tags: ["nahkampf", "wucht"] }] },
   },
   // schwer, zweihändig, im Tempo der Norm
   fasshammer: {
     text: "gegenstand.fasshammer", aufhebbar: true, gewicht: 6000,
     ausruestung: {
       platz: "hand", belegt: 2, zeit: 150,
-      angriffe: [{ name: "fasshammer", genauigkeit: 70, effekt: "hammerschlag", kosten: 100, tags: ["nahkampf"] }],
+      angriffe: [{ name: "fasshammer", genauigkeit: 70, effekt: "hammerschlag", kosten: 100, tags: ["nahkampf", "wucht"] }],
       modifikatoren: [{ ziel: "ausweichen", art: "plus", betrag: -5 }],
     },
   },
@@ -30,6 +30,13 @@ export default {
     text: "gegenstand.laterne", aufhebbar: true, gewicht: 800,
     licht: { reichweite: 4, staerke: 80, farbe: "#ffd27a" },
     ausruestung: { platz: "hand", zeit: 50 },
+  },
+  // eine Fackel leuchtet wie die Laterne, schwächer, und ist eine Waffe (Wucht, stumpf mit Feuer); in der zweiten Hand
+  // macht sie aus einer Waffe zwei (Handhabung zwei_waffen, src/systeme/ausruestung.js)
+  fackel: {
+    text: "gegenstand.fackel", aufhebbar: true, gewicht: 600,
+    licht: { reichweite: 3, staerke: 70, farbe: "#ff9a3c" },
+    ausruestung: { platz: "hand", zeit: 50, angriffe: [{ name: "fackel", genauigkeit: 75, effekt: "fackelschlag", kosten: 70, tags: ["nahkampf", "wucht"] }] },
   },
   kupferhelm: {
     text: "gegenstand.kupferhelm", aufhebbar: true, gewicht: 1500, tags: ["kupfer", "ruestung_schwer"], haltbarkeit: { hoechstens: 40, wirdZu: "kupferschrott" },
@@ -62,14 +69,14 @@ export default {
     text: "gegenstand.pruefspeer", aufhebbar: true, gewicht: 2500,
     ausruestung: {
       platz: "hand", belegt: 2, zeit: 100,
-      angriffe: [{ name: "pruefspeer", genauigkeit: 80, effekt: "pruefspeer_stoss", kosten: 70, muster: { art: "linie", laenge: 2 }, tags: ["nahkampf", "stangenwaffe"] }],
+      angriffe: [{ name: "pruefspeer", genauigkeit: 80, effekt: "pruefspeer_stoss", kosten: 70, muster: { art: "linie", laenge: 2 }, tags: ["nahkampf", "stange"] }],
     },
   },
   pruefzweihaender: {
     text: "gegenstand.pruefzweihaender", aufhebbar: true, gewicht: 6000,
     ausruestung: {
       platz: "hand", belegt: 2, zeit: 150,
-      angriffe: [{ name: "pruefzweihaender", genauigkeit: 70, effekt: "pruefzweihaender_schlag", kosten: 100, tags: ["nahkampf", "wuchtwaffe"] }],
+      angriffe: [{ name: "pruefzweihaender", genauigkeit: 70, effekt: "pruefzweihaender_schlag", kosten: 100, tags: ["nahkampf", "lange_klinge"] }],
       modifikatoren: [{ ziel: "ausweichen", art: "plus", betrag: -5 }],
     },
   },

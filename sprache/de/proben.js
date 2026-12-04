@@ -142,6 +142,11 @@ export default {
     einzahl: { nom: "Laterne", gen: "Laterne", dat: "Laterne", akk: "Laterne" },
     mehrzahl: { nom: "Laternen", gen: "Laternen", dat: "Laternen", akk: "Laternen" },
   },
+  "gegenstand.fackel": {
+    geschlecht: "f",
+    einzahl: { nom: "Fackel", gen: "Fackel", dat: "Fackel", akk: "Fackel" },
+    mehrzahl: { nom: "Fackeln", gen: "Fackeln", dat: "Fackeln", akk: "Fackeln" },
+  },
   "gegenstand.holzkessel": {
     geschlecht: "m",
     einzahl: { nom: "Holzkessel", gen: "Holzkessels", dat: "Holzkessel", akk: "Holzkessel" },

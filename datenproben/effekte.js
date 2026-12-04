@@ -34,6 +34,10 @@ export default {
     schritte: [{ baustein: "schaden", art: "saeure", wuerfel: "2W4" }, { baustein: "abnutzen", art: "saeure", menge: 2 }],
   },
   // Waffen (daten/ausruestung.js); vorläufig
+  // stumpf und Feuer zugleich: Rüstung mindert den einen Teil, Abhärtung gegen Hitze den anderen
+  fackelschlag: {
+    schritte: [{ baustein: "schaden", art: "stumpf", wuerfel: "1W4" }, { baustein: "schaden", art: "feuer", wuerfel: "1W4" }],
+  },
   kellenschlag: {
     schritte: [{ baustein: "schaden", art: "stumpf", wuerfel: "1W8+2" }],
   },

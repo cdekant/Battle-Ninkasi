@@ -1,6 +1,6 @@
 # Battle Ninkasi - Gegenstände
 
-Stand: 2026-12-01
+Stand: 2026-12-04
 
 Zuständig für: `src/systeme/inventar.js`, `src/systeme/ausruestung.js`, `src/systeme/verschleiss.js`, `src/systeme/kennen.js`
 
@@ -74,7 +74,7 @@ Regeln:
 + Modifikatoren wirken z.B. als Rüstung und als Abzug aufs Ausweichen bei schwerer Rüstung; Sets über die Bedingung `traegt_tag { tag, anzahl }` an einem gewöhnlichen Modifikator
 + Rüstung bremst doppelt (entschieden in [Grundlagen.md](Grundlagen.md), Zeit und Tempo): ihr Gewicht zählt zur Last, und `verlangsamung` verteuert jede Aktion; Modifikatoren auf `verlangsamung.<tag>` und `gewicht.<tag>` mindern beides für jedes angelegte Stück mit diesem Tag (die Rüstungsskills mit `ruestung_leicht` und `ruestung_schwer`), nie unter 0; im Gepäck zählt das volle Gewicht und nichts bremst
 + Anzeige: das Inventarfenster nennt bei Ausrüstung die Zeit zum An- und Ablegen mit allen Modifikatoren und die wirksame Verlangsamung
-+ Waffen: angelegte Gegenstände mit `angriffe` ersetzen die eigenen Profile des Wesens (die Faust), zwei Waffen sind zwei Profile, die Aktion kostet so viel wie das langsamste
++ Waffen: angelegte Gegenstände mit `angriffe` ersetzen die eigenen Profile des Wesens (die Faust), zwei Waffen sind zwei Profile, die Aktion kostet so viel wie das langsamste; jedes Profil trägt eine Gattung, die Hände geben ihm einen Tag der Handhabung (siehe [Wesen.md](Wesen.md), Kampfwerte)
 + Auslöser an der Ausrüstung gelten für die Trägerin, nach ihren eigenen und denen ihrer Zustände
 + Fluch: angelegt lässt sich ein verfluchter Gegenstand weder ablegen noch fallen lassen, werfen oder beim Anlegen eines anderen wegtauschen; bekannt wird der Fluch erst beim Anlegen (im Gepäck dann "verflucht"); beim Tod fällt er mit allem anderen; `fluch_aufheben` nimmt die Flüche aller angelegten Gegenstände des Ziels, einen Gegenstand dafür gibt es noch nicht
 + Angefressene Ausrüstung wirkt schwächer: die Vorteile ihrer Modifikatoren (`plus` und `prozent` über 0, `mal` über 100) sinken im Verhältnis der Haltbarkeit (`haltbarkeitProzent`, skaliert wie bei den Zuständen), Nachteile bleiben voll; eine zerfressene Platte schützt kaum noch und bleibt doch schwer

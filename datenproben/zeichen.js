@@ -59,6 +59,7 @@ export default {
     lederschuerze: { zeichen: "[", farbe: "#8c5a33" },
     kupferhelm: { zeichen: "[", farbe: "#c87533" },
     laterne: { zeichen: "(", farbe: "#ffd27a" },
+    fackel: { zeichen: "(", farbe: "#ff9a3c" },
     lederhose: { zeichen: "[", farbe: "#a07a4a" },
     hopfenkette: { zeichen: "\"", farbe: "#8fbf4a" },
     kupferring: { zeichen: "=", farbe: "#c87533" },
