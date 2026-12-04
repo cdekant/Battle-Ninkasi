@@ -6,7 +6,7 @@ Mitprüfen bei Änderungen: [Charakter.md](Charakter.md), [Wesen.md](Wesen.md), 
 
 Dieses Designdokument ist der Skillkatalog im Entwurf, die Vision eines tiefen Skillsystems für Ninkasi. Die Regeln des Systems (Aufbau, Kosten, Wirkung, Fähigkeiten) stehen in [Charakter.md](Charakter.md), Skills.
 
-Form: Die Kategorien ordnen nach Themen, nicht nach Eigenschaften. Jedes Set nennt seine primäre und sekundäre Eigenschaft, woraus es lernt und was seine Tiers bewirken; ein Set hat einen bis vier Tiers. Die Wirkungen stehen in Worten und Verhältnissen; geratene Zahlen stehen als Probewerte in [Systemausbau.md](Systemausbau.md), Punkt 20, bis der Skill umgesetzt ist, danach im Probeinhalt (siehe [Entwicklung.md](Entwicklung.md), Grundgerüst und Probeinhalt). Alle Wirkungen sind erste Einschätzungen und werden in Arena und Simulation balanciert.
+Form: Die Kategorien ordnen nach Themen, nicht nach Eigenschaften. Jedes Set nennt seine primäre und sekundäre Eigenschaft, woraus es lernt und was seine Tiers bewirken; ein Set hat einen bis vier Tiers. Die Wirkungen stehen in Worten und Verhältnissen; geratene Zahlen stehen als Probewerte in [Systemausbau.md](Systemausbau.md), Punkt 20, bis der Skill umgesetzt ist, danach im Grundgerüst in `daten/skills.js` (siehe [Entwicklung.md](Entwicklung.md), Grundgerüst). Alle Wirkungen sind erste Einschätzungen und werden in Arena und Simulation balanciert.
 
 ## Vorbilder
 
