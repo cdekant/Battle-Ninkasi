@@ -93,12 +93,12 @@ Die Regeln im Einzelnen stehen in [docs/Dokumentation.md](docs/Dokumentation.md)
 + Dokumente beschreiben den heutigen Stand; überholte Entscheidungen und Rückblicke gehören in die Git-Historie.
 + Jede Datei hat genau ein zuständiges Dokument; wer eine Datei ändert, führt es nach und prüft sein "Mitprüfen".
 + Widersprechen sich Doku und Code, wird das gemeldet und nicht still einseitig angepasst.
-+ Vor jedem Commit laufen `node --test` (prüft auch die Doku) und `node werkzeuge/bot.js` fehlerfrei; Doppeltes und Widersprüche findet kein Test, das bleibt Handarbeit.
++ Vor jedem Commit laufen `node --test tests/` (prüft auch die Doku) und `node werkzeuge/bot.js` fehlerfrei; Doppeltes und Widersprüche findet kein Test, das bleibt Handarbeit.
 
 ## Repository und Umgebung
 
 + Öffentliches Repo: https://github.com/cdekant/Battle-Ninkasi, grundsätzlich auf Hauptbranch `main` arbeiten
-+ Starten: `starten.bat` (Windows) bzw. `./starten.py` (Debian) startet Server und eigene Firefox-Instanz mit Profil `.firefox-profil/` (nicht im Repo) als Fenster ohne Leisten (`--mit-leisten` für die gewohnte Oberfläche), Schließen des Fensters beendet den Server; von Hand: `python -m http.server`, dann `http://localhost:8000/`, Ende mit Strg+C; Test der Logik: `node --test` (Unittests in `tests/`) und `node werkzeuge/bot.js`
++ Starten: `starten.bat` (Windows) bzw. `./starten.py` (Debian) startet Server und eigene Firefox-Instanz mit Profil `.firefox-profil/` (nicht im Repo) als Fenster ohne Leisten (`--mit-leisten` für die gewohnte Oberfläche), Schließen des Fensters beendet den Server; von Hand: `python -m http.server`, dann `http://localhost:8000/`, Ende mit Strg+C; Test der Logik: `node --test tests/` und `node werkzeuge/bot.js`
 + `bildschirmfotos/` (ignoriert): Fotos zur Fehlersuche, nach Behebung löschen; siehe [docs/Entwicklung.md](docs/Entwicklung.md).
 + Zeilenenden im Repo durchgängig LF, festgelegt in `.gitattributes`.
 + Versionen nach Schema Ära.Feature.Fix, Nummer in `src/version.js`, jede Version mit annotiertem Git-Tag; Ablauf in [docs/Entwicklung.md](docs/Entwicklung.md).

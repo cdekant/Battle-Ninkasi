@@ -2,7 +2,7 @@
 
 Stand: 2026-12-05
 
-Zuständig für: `starten.py`, `starten.bat`, `tests/*`, `werkzeuge/bot.js`, `werkzeuge/messung.js`, `werkzeuge/arena.js`, `werkzeuge/normierung.js`, `werkzeuge/raeumen.js`, `werkzeuge/kompendium.js`, `werkzeuge/kompendium.html`, `werkzeuge/luecken.js`, `werkzeuge/namensbuch.js`, `datenproben/*`
+Zuständig für: `starten.py`, `starten.bat`, `tests/*`, `werkzeuge/bot.js`, `werkzeuge/messung.js`, `werkzeuge/arena.js`, `werkzeuge/normierung.js`, `werkzeuge/raeumen.js`, `werkzeuge/kompendium.js`, `werkzeuge/kompendium.html`, `werkzeuge/luecken.js`, `werkzeuge/namensbuch.js`, `datenproben/*`, `.claude/skills/*`
 
 Mitprüfen bei Änderungen: [Architektur.md](Architektur.md), [Grundlagen.md](Grundlagen.md), [Charakter.md](Charakter.md), [Skills.md](Skills.md), [Anzeige.md](Anzeige.md), [Texte.md](Texte.md), [Dokumentation.md](Dokumentation.md)
 
@@ -41,13 +41,13 @@ Regeln:
 Daten:
 
 + Unittests mit dem in Node eingebauten `node:test` und `node:assert`, ohne Abhängigkeiten; Dateien in `tests/`, benannt nach dem geprüften Modul mit Endung `.test.js` (z. B. `tests/wege.test.js`); welche Tests zu welchem System gehören, nennt jedes technische Dokument unter "Tests"
-+ `tests/doku.test.js` prüft die Dokumentation: Markdown-Links auf vorhandene Dokumente, Verweise mit Abschnitt (im Code `docs/<Datei>.md, <Abschnitt>`, in Markdown "siehe" mit Link auf das Dokument, danach Komma und Abschnitt, für die Arbeitsliste auch `Punkt N`) auf vorhandene Überschriften, genau ein zuständiges Dokument je Datei in `src/`, `daten/`, `datenproben/`, `sprache/`, `grafik/`, `lib/`, `werkzeuge/`, `tests/`, je Startskript und für CLAUDE.md (ausgenommen das lokal entpackte Pixelorama in `werkzeuge/`), jedes Dokument in CLAUDE.md, CLAUDE.md unter 12000 Zeichen, "Mitprüfen" in jedem Kopf und gegenseitig (die Arbeitsliste ausgenommen), in Design-Dokumenten (ohne "Zuständig für") je Abschnitt genau eine Zeile "Umsetzung:", deren Dokumente unter "Mitprüfen" stehen (ausgenommen Abschnitte wie Offen, Quellen, Vorbilder, Entscheidungen, Stand der Umsetzung); Text klein hinter einem Verweis (z.B. ein Pfad) gilt nicht als Abschnitt
++ `tests/doku.test.js` prüft die Dokumentation: Markdown-Links auf vorhandene Dokumente, Verweise mit Abschnitt (im Code `docs/<Datei>.md, <Abschnitt>`, in Markdown "siehe" mit Link auf das Dokument, danach Komma und Abschnitt, für die Arbeitsliste auch `Punkt N`) auf vorhandene Überschriften, genau ein zuständiges Dokument je Datei in `src/`, `daten/`, `datenproben/`, `sprache/`, `grafik/`, `lib/`, `werkzeuge/`, `tests/`, `.claude/skills/`, je Startskript und für CLAUDE.md (ausgenommen das lokal entpackte Pixelorama in `werkzeuge/`), jedes Dokument in CLAUDE.md, CLAUDE.md unter 12000 Zeichen, "Mitprüfen" in jedem Kopf und gegenseitig (die Arbeitsliste ausgenommen), in Design-Dokumenten (ohne "Zuständig für") je Abschnitt genau eine Zeile "Umsetzung:", deren Dokumente unter "Mitprüfen" stehen (ausgenommen Abschnitte wie Offen, Quellen, Vorbilder, Entscheidungen, Stand der Umsetzung); Text klein hinter einem Verweis (z.B. ein Pfad) gilt nicht als Abschnitt
 + `tests/probedurchstich.test.js`: typische Inhalte nur aus Daten (Teilung mit Obergrenze der Art und der Linie, Teilung beim Treffer, Myzel mit Sporen, Zerfall, Bossphase, Zauber über die Zeit, Psi, Ersatzwirkung, gewährte und gelehrte Fähigkeit, Heiler, Krankheit in Stufen, Kontrolleur mit Licht), die Daten stehen in der Datei, nicht in `datenproben/`; was Code verlangt, ist ein Test mit `todo` und dem Punkt der Arbeitsliste (siehe [Systemausbau.md](Systemausbau.md), Reihenfolge); ein `todo`-Test läuft mit, macht `node --test` aber nicht rot
 + `tests/hilfen.js` baut kleine Spiele aus Testkarten (ohne Dungeon-Erzeugung) mit Testeffekten, Schadensarten und Regelwerten (Grundverteidigung dort 0, damit Genauigkeit 100 ohne Ausweichen sicher trifft), samt Wesen, Spielerin und getragenen Gegenständen, macht auf Wunsch die ganze Karte sichtbar, lässt die Welt (Weltuhr, Zeitereignisse) bis zu einem Zeitpunkt laufen, schneidet Meldungen mit und meldet Haken nur für die Dauer eines Tests an; `rohdatenMitTesteintraegen` liefert die Spieldaten samt Testeinträgen (alle mit "test" im Namen)
 
 Schnittstellen:
 
-+ `node --test` im Hauptverzeichnis
++ `node --test tests/` im Hauptverzeichnis; mit dem Pfad, weil die Suche nach Testdateien ohne ihn über die Sperre im Profil `.firefox-profil/` stolpert, solange das Spiel läuft
 + Arena-Simulation (siehe Bot und Werkzeuge); vorgesehen: Statistiken über erzeugte Dungeons je Startwert (Items, Getränke, Gegner pro Ebene, Weglängen), Ausgabe als Tabellen, Auswertung und Diagramme mit Python
 
 Regeln:
@@ -57,7 +57,7 @@ Regeln:
 + Anzeige und Eingabe (`src/anzeige/`, `src/eingabe/`) sind ausgenommen, soweit sie keine eigene Logik enthalten; reine Logik dort (z. B. Klickregeln, Grammatik, Fensterarten) wird ebenfalls getestet
 + Tests prüfen Regeln und Ergebnisse (Trefferchance, Schwellen, Wege, Gefahrenprüfung), nicht die innere Umsetzung; Zufall immer über festen Startwert
 + Tests der Datenprüfung bauen ihre Fehler in eigene Testeinträge, nicht in den Spielinhalt; Erwartungen an den Inhalt (z.B. wie viele Fallen eine Ebene hat) leiten sie aus den Daten ab; so lässt sich jeder Inhalt ändern oder löschen, ohne dass ein Test bricht
-+ Vor jedem Commit laufen `node --test` und `node werkzeuge/bot.js` fehlerfrei
++ Vor jedem Commit laufen `node --test tests/` und `node werkzeuge/bot.js` fehlerfrei
 
 ## Bot und Werkzeuge
 
@@ -128,11 +128,13 @@ Gemessene Zahlen an einer Stelle, je mit Stand; neue Messungen ersetzen alte.
 
 ## Ablauf einer Version
 
+Für ein Skillset nach Punkt 20 in [Systemausbau.md](Systemausbau.md) führt der Claude Code Skill `.claude/skills/skillset/SKILL.md` (`/skillset <set>`) durch diesen Ablauf, mit den Stellen, die je Set nachzuführen sind.
+
 1. Plan mit Empfehlungen vorlegen, Freigabe abwarten
 2. Umsetzen mit Tests; neue Dateien bekommen ein zuständiges Dokument; neue oder entfernte Namen in den Daten mit `node werkzeuge/namensbuch.js` ins Namensbuch, ein umbenannter oder entfernter fester Name mit Eintrag in `daten/umbenennungen.js`
 3. Doku nach [Dokumentation.md](Dokumentation.md), Pflichten bei jeder Änderung nachführen, umgesetzte Punkte aus [Systemausbau.md](Systemausbau.md) streichen
 4. Nummer in `src/version.js` erhöhen (Schema siehe [Architektur.md](Architektur.md), Versionen)
-5. `node --test` und `node werkzeuge/bot.js` fehlerfrei
+5. `node --test tests/` und `node werkzeuge/bot.js` fehlerfrei
 6. Commit (`Version X.Y.Z: Thema`), annotierter Tag `vX.Y.Z`, Push, alles erst auf ausdrücklichen Zuruf; reine Doku-Commits heißen `Doku: Thema` und bekommen keine Version
 
 ## Stolpersteine
@@ -150,7 +152,6 @@ Gemessene Zahlen an einer Stelle, je mit Stand; neue Messungen ersetzen alte.
 + Logik ohne `Math.random()`, Uhrzeit und Winkelfunktionen (siehe [Architektur.md](Architektur.md), Zufall und Wiederholbarkeit), Kampfrechnung ohne `Math.exp` und `Math.pow` (siehe [Wesen.md](Wesen.md), Kampfwerte)
 + Neue Würfe im Spiel nie mit `spiel.zustand.zufallszustand`, sondern über `src/kern/wurf.js` mit einem Namen, sonst schlägt `tests/wurf.test.js` fehl (siehe [Architektur.md](Architektur.md), Zufall und Wiederholbarkeit)
 + Die Kartengeneratoren von rot.js brechen ohne `timeLimit: Infinity` nach Uhrzeit ab (siehe [Architektur.md](Architektur.md), Zufall und Wiederholbarkeit)
-+ Läuft das Spiel über `starten.py`, bricht `node --test` im Hauptverzeichnis ab (`Could not find '.firefox-profil/lock'`): Firefox legt im Profil eine Sperre als Verweis ins Leere an, über die die Suche nach Testdateien stolpert; dann `node --test tests/` aufrufen
 
 ## Grundgerüst
 

@@ -1,0 +1,51 @@
+---
+name: skillset
+description: Ein Skillset aus docs/Skills.md als Grundgerüst in daten/skills.js umsetzen (Punkt 20 in docs/Systemausbau.md), vom Plan über Daten, Texte, Test und Messung in der Arena bis zur nachgeführten Doku und Version. Aufruf mit dem Namen des Sets, z.B. /skillset laufen; ohne Namen zuerst das nächste Set vorschlagen.
+---
+
+# Ein Skillset umsetzen
+
+Zuständiges Dokument: docs/Entwicklung.md, Ablauf einer Version. Ein Set ist eine Fix-Version der Reihe 0.100 und ein Commit.
+
+## 1. Lesen
+
++ Den Eintrag des Sets in `docs/Skills.md` (Eigenschaften, Lernanlass, Wirkung, Anzahl der Tiers) und die Probewerte in `docs/Systemausbau.md`, Punkt 20
++ `daten/skills.js` (vorhandene Sets als Vorbild) und die Regelwerte `regeln.lernen` in `daten/regeln.js`
++ Ohne Namen: das nächste Kernset nach der Reihenfolge in Punkt 20 vorschlagen
+
+## 2. Plan vorlegen und Freigabe abwarten
+
++ Kein Code ohne Freigabe (CLAUDE.md)
++ Der Plan nennt: Tiers, Kennungen, Eigenschaften, Lernanlass mit Tags, Modifikatoren mit Zahlen und was sie über alle Stufen und Tiers ergeben, Kosten in EP je Tier
++ Prüfen, ob das Set nur Daten braucht oder ein fehlendes System (Baustein, Lernanlass, Haken, Zustand; die offenen stehen in Punkt 20); dann gehört das System mit in den Plan, samt der Frage, ob System und Set eine Version oder zwei werden
++ Skills, die eine angeborene Fähigkeit verbessern (Sprint, Meditieren, Zeitblinzeln), brauchen zuerst die Fähigkeit selbst
+
+## 3. Umsetzen
+
++ Tiers nur so viele, wie das Set in `docs/Skills.md` hat, ohne Lücke von unten
++ Kennungen: `<set>_lehrling`, `<set>_geselle`, `<set>_meister`, `<set>_goettlich`; ein Set mit nur einem Tier heißt schlicht `<set>`
++ Gemeinsame Felder eines Sets als Konstante, die Tiers mit `...`; Zahlen mit Kommentar, was sie über die Tiers ergeben
++ Texte in `sprache/de/texte.js` und `sprache/en/texte.js` bei den Skills: `skillset.<set>` und je Skill `skill.<name>` ("Zähigkeit (Lehrling)", "Toughness (apprentice)")
++ `node werkzeuge/namensbuch.js`
++ Ein Test in `tests/skills.test.js` mit den echten Daten, der die Absicht des Sets prüft (z.B. "vier Tiers vervielfachen die LP"), Erwartungen aus den Daten abgeleitet
++ Mit neuem System: Tests der Mechanik in der Testdatei des Systems, nicht nur die Absicht des Sets
+
+## 4. Messen
+
++ `node werkzeuge/arena.js archetypen 300` und dasselbe mit `--ep 0`, Zeilen ohne `Stufen` und Warnungen vergleichen
++ Was sich ändert (Siege, LP-Verlust, Zeit, Getränke) kurz festhalten; trennt die Arena nicht, das sagen
+
+## 5. Doku nachführen
+
++ `docs/Skills.md`: die Zeile "Umsetzung" der Kategorie
++ `docs/Systemausbau.md`, Punkt 20: das Set als umgesetzt vermerken, seine Probewerte streichen, erledigte Bausteine und Lernanlässe streichen
++ `docs/Entwicklung.md`: Grundgerüst (das Set mit seinen Zahlen) und Messwerte (die Messung ersetzt die vorige der Arena `archetypen`)
++ Mit neuem System: das zuständige technische Dokument (`docs/Wesen.md`, `docs/Wirkungen.md`, `docs/Welt.md`) und sein "Mitprüfen"
++ Kopfzeile "Stand:" der geänderten Dokumente; keine Versionsnummern in den Dokumenten
+
+## 6. Abschließen
+
++ Nummer in `src/version.js` erhöhen
++ `node --test tests/` und `node werkzeuge/bot.js` fehlerfrei
++ Bericht mit Zahlen und Messung; Commit (`Version X.Y.Z: Set <Name>`), annotierter Tag und Push erst auf Zuruf
++ Die Gedächtnisnotiz zum Skillsystem nachführen

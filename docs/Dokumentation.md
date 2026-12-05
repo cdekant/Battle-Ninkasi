@@ -62,7 +62,7 @@ Regeln:
 ## Form
 
 + Kopf: "# Battle Ninkasi - <Thema>", "Stand: <Datum>", bei technischen Dokumenten "Zuständig für: …", dann "Mitprüfen bei Änderungen: …" (Nachbardokumente, gegenseitig; die Arbeitsliste nennt sie nicht)
-+ Jede Datei in `src/`, `daten/`, `datenproben/`, `sprache/`, `grafik/`, `schrift/`, `lib/`, `werkzeuge/`, `tests/`, jedes Startskript und CLAUDE.md hat genau ein zuständiges Dokument; neue Dateien bekommen es sofort, neue Dokumente einen Eintrag in CLAUDE.md
++ Jede Datei in `src/`, `daten/`, `datenproben/`, `sprache/`, `grafik/`, `schrift/`, `lib/`, `werkzeuge/`, `tests/`, `.claude/skills/`, jedes Startskript und CLAUDE.md hat genau ein zuständiges Dokument; neue Dateien bekommen es sofort, neue Dokumente einen Eintrag in CLAUDE.md
 + Listen mit `+`, keine Trennlinien, gerade Anführungszeichen; Namen im Code und in Daten in Backticks
 + Keine Versionsmarken ("seit 0.x"), keine Rückblicke, keine überholten Entscheidungen; Daten nur dort, wo eine Einschätzung ihren Zeitpunkt braucht (Wichtigkeit im Ausblick, Stand der Messwerte und der Arbeitsliste)
 + Überschriften sind Anker für Verweise: wer eine umbenennt, führt alle Verweise nach, auch in Code-Kommentaren
@@ -76,7 +76,7 @@ Regeln:
 4. In der Arbeitsliste Umgesetztes streichen, neue Reste und Funde eintragen; im Ausblick Beschlossenes streichen
 5. Messwerte ersetzen statt anhängen, Probeinhalt an seiner Sammelstelle beschreiben
 6. "Stand" im Kopf jedes geänderten Dokuments setzen
-7. Vor jedem Commit laufen `node --test` (darin die Prüfung der Doku) und `node werkzeuge/bot.js` fehlerfrei
+7. Vor jedem Commit laufen `node --test tests/` (darin die Prüfung der Doku) und `node werkzeuge/bot.js` fehlerfrei
 
 ## Prüfung
 
