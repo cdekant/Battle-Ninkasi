@@ -1,6 +1,6 @@
 # Battle Ninkasi - Ausblick
 
-Stand: 2026-12-04
+Stand: 2026-12-05
 
 Mitprüfen bei Änderungen: [Dokumentation.md](Dokumentation.md), [Grundlagen.md](Grundlagen.md), [Architektur.md](Architektur.md), [Systemausbau.md](Systemausbau.md), [Wesen.md](Wesen.md), [Welt.md](Welt.md), [Charakter.md](Charakter.md), [Spielverlauf.md](Spielverlauf.md), [Brauen.md](Brauen.md), [Stoffwechsel.md](Stoffwechsel.md)
 
@@ -148,7 +148,7 @@ Umsetzung: offen
 
 + Wichtigkeit: mittel (Struktur für Rätsel, die EP bringen)
 + Vorbilder: Brogue (Machines: Räume aus Bausteinen mit Hebeln, Schlüsseln, Käfigen, Fallen; ein Schlüssel öffnet einen Altarraum anderswo auf der Ebene)
-+ Braucht: Ebenenerzeugung in Schritten aus Daten (Räume einsetzen, Bezüge zwischen Feldern wie Hebel und Tor); Hebel mit Wirkung in der Ferne, verschlossene Türen mit Schlüssel; Lernanlass "Rätsel gelöst"
++ Braucht: Ebenenerzeugung in Schritten aus Daten (Räume einsetzen, Bezüge zwischen Feldern wie Hebel und Tor); Hebel mit Wirkung in der Ferne, verschlossene Türen mit Schlüssel; EP für ein gelöstes Rätsel
 + Berührt: die Ebenenerzeugung (in Schritten mit Register, siehe [Welt.md](Welt.md), Ebenen), veränderbares Gelände (zerstörbare Wände umgehen Sperren)
 + Umbaurisiko: gering bis mittel; ein Themenraum ist ein neuer Ebenenschritt, Bezüge zwischen Feldern wie Hebel und Tor fehlen noch
 + Vorkehrung: erledigt (Erzeugung in Schritten mit Register)
@@ -304,8 +304,8 @@ Umsetzung: offen
 
 + Wichtigkeit: hoch, "wichtig" (2026-11-22): entworfene Quests und erzeugte, allgemeine Quests
 + Vorbilder: Caves of Qud (feste Quests der Hauptlinie neben erzeugten Quests von Dörfern, die zur Hauptlinie zurückführen; Schreine und gravierte Gegenstände geben erzeugte Quests, Stätten zu besuchen oder Reliquien zu holen; eine Story-Engine legt beim Betreten eines Gebiets Figuren, Gegenstände und Quests fest und gibt sie an die Erzeugung der Karte weiter); Shattered Pixel Dungeon (wenige entworfene Quests mit zufälliger Variante: der Geist will eine getrocknete Rose oder einen Rattenschädel, der Zauberstabmacher eine von drei Zutaten, der Schmied Erz oder eine Spitzhacke; Belohnung zur Wahl); Old-School-Regelwerke (Gerüchtetabellen)
-+ Braucht: Quests als Daten (Vorlage mit Rollen wie Auftraggeber, Ziel, Gegenstand, Ort; Bedingungen für das Erscheinen nach Tiefe); erzeugte Quests aus Vorlagen mit Platzhaltern, die die Erzeugung aus dem Inhalt füllt; Ziele als Auslöser auf vorhandene Haken und Meldungen (töten, bringen, erreichen, brauen, sprechen, beschützen); Stand der Quests im Zustand; Belohnungen als Effekte (Gegenstände, EP als Lernanlass, Ruf, Wissen); Fensterart Journal; Annehmen und Abgeben über Gespräch
-+ Berührt: Ebenenerzeugung (das Ziel einer Quest kann auf einer noch nicht erzeugten Ebene liegen: derselbe Plan des Laufs wie bei den Schatzräumen), Gespräch, Ruf, Lernen (gebundene EP nur für Bewältigtes, eine Quest ist Bewältigtes), Texte und Grammatik (Platzhalter in Aufträgen), Bestiarium und Rezeptbuch (Wissen als Belohnung)
++ Braucht: Quests als Daten (Vorlage mit Rollen wie Auftraggeber, Ziel, Gegenstand, Ort; Bedingungen für das Erscheinen nach Tiefe); erzeugte Quests aus Vorlagen mit Platzhaltern, die die Erzeugung aus dem Inhalt füllt; Ziele als Auslöser auf vorhandene Haken und Meldungen (töten, bringen, erreichen, brauen, sprechen, beschützen); Stand der Quests im Zustand; Belohnungen als Effekte (Gegenstände, EP, Ruf, Wissen); Fensterart Journal; Annehmen und Abgeben über Gespräch
++ Berührt: Ebenenerzeugung (das Ziel einer Quest kann auf einer noch nicht erzeugten Ebene liegen: derselbe Plan des Laufs wie bei den Schatzräumen), Gespräch, Ruf, Lernen (EP nur für Bewältigtes, eine Quest ist Bewältigtes), Texte und Grammatik (Platzhalter in Aufträgen), Bestiarium und Rezeptbuch (Wissen als Belohnung)
 + Regelfragen: was geschieht, wenn ein Questziel ohne Ninkasi verschwindet (ein anderer tötet den Gesuchten, Säure zerfrisst den Gegenstand); ob Quests scheitern können oder eine Frist haben (passt zum Durst, siehe [Stoffwechsel.md](Stoffwechsel.md), Durst)
 + Umbaurisiko: gering bis mittel; der Plan des Laufs steht und nimmt Quests in `inhalte` auf
 + Vorkehrung: der Plan des Laufs ist erledigt (siehe [Welt.md](Welt.md), Plan des Laufs); weiter gilt: Meldungen und Haken tragen weiter Urheber, Art und Ort, damit Questziele nur Auslöser sind; Questgegenstände als Gegenstände mit einem Kennzeichen, das Verschleiß und Zerstören verhindert
@@ -356,7 +356,7 @@ Umsetzung: offen
 + Braucht: beim Tod einen Eintrag in der Bibliothek außerhalb des Laufs (Name, Todestiefe und Ursache, Skillstufen, Fähigkeiten, Ausrüstung), nur aus Spielarten, die zählen, in der weichen Spielart erst beim Aufgeben (siehe [Spielverlauf.md](Spielverlauf.md), Hub); beim Start übernimmt die Oberfläche eine Auswahl als Startoption wie das Vorwissen (siehe [Architektur.md](Architektur.md), Speichern), so bleibt der Lauf wiederholbar; ein Auslöser über Pegel und Psi ruft einen Geist herbei; die KI des Geists handelt mit ihren Fähigkeiten nach der Taktik der gesteuerten Entität (siehe [Wesen.md](Wesen.md), KI)
 + Versionen: Die Bibliothek überdauert jede Version; ein Eintrag hält Eigenschaften, je Skill die Stufe beim Tod und den Lernstand (`{ lernpunkte, rest }` wie an Ninkasi), Fähigkeiten, Ausrüstung, Version und Prüfsumme der Daten; beim Übernehmen als Startoption bringt die Oberfläche ihn auf die heutigen Daten, der Lauf sieht nur gültige Namen: Namen folgen `daten/umbenennungen.js`, vorhandene Skills behalten ihre Stufe, höchstens gekappt auf die heutige Höchststufe, die Lernpunkte gestrichener Skills werden 1:1 zu EP und fließen ohne Wahl in fester Folge zuerst in verwandte Skills (Set, dann Kategorie des gestrichenen), dann in die günstigsten nach den beiden höchsten Eigenschaften, ein Rest in die günstigsten überhaupt; ein Geist hat dann eben ein, zwei Skills weniger; das Balancing wirkt bewusst nicht auf Geister, so gibt es schwache und übermächtige, ein Defizit an EP entsteht nie (entschieden 2026-12-04)
 + Machtkurve: Es erscheinen nur Geister aus ähnlicher Tiefe oder mit ähnlichen EP wie Ninkasi; bis die Bibliothek gefüllt ist, wird ein Geist auf die heutige Tiefe skaliert
-+ EP: Ein Geist gibt gebundene EP nach seiner Stärke wie jeder Gegner, eingeordnet über die Machtkurve
++ EP: Ein Geist gibt EP nach seiner Stärke wie jeder Gegner, eingeordnet über die Machtkurve
 + Beute: Der Geist hinterlässt keine Ausrüstung, höchstens einen Gegenstand, der für Psi nützlich ist und den Pegel hebt (Arbeitsnamen "reiner Alkohol", "Ninkasis Essenz"); so bleibt die Regel gewahrt, dass zwischen Läufen nur Wissen bleibt ([Grundlagen.md](Grundlagen.md), Spiel)
 + Taktik: Ausgangspunkt ist die Bewertung der Handlungen, nach der schon die Taktik der gesteuerten Entität den Bot führt; als Ausbau kann der Geist die Spielweise der toten Ninkasi nachahmen, aus der Häufigkeit ihrer Fähigkeiten und Befehle im Lauf
 + Berührt: Chronik und Todesbericht (Quelle der Einträge), Schutz der Ablagen, Arena und Bot (füllen die Bibliothek nicht)

@@ -212,9 +212,7 @@ export default {
     wissenGegenstand: 50, // freie EP beim Erkennen eines unbekannten Gegenstandstyps (systeme/wissen.js)
     wissenZutat: 20, // freie EP beim ersten Aufheben einer Zutatenart im Lauf (systeme/wissen.js)
     wissenKultur: 50, // freie EP beim Gewinn einer neuen Kultur (systeme/wissen.js)
-    anteilGebunden: 25, // Prozent der EP eines Bewältigten, die über das Beitragsbuch in Skills fließen, der Rest frei
     verrechnung: "multiplizieren", // Prozente verschiedener Skills: "multiplizieren" (ein mal je Eintrag) oder "addieren"
-    gewichtung: "erste", // Beitragsbuch: jeder Lernanlass zählt je Gegner einmal ("anteil" folgt später)
     topfFaktor: 3, // ein Topf je Abstammungslinie fasst so viele Male die EP der Mutter
     ort: "jederzeit", // wo freie EP verteilt werden dürfen; Orte (Altar, Hub) folgen vielleicht später
     // Abzug je fehlendem Punkt einer Anforderung an angelegter Ausrüstung (ohne eigenes abzugJePunkt)

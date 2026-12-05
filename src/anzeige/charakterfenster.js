@@ -64,17 +64,11 @@ function skillDetails(spiel, texte, ninkasi, eintrag, eingabe) {
   const folgende = ermoeglicht(spiel, eintrag.name)
     .filter((name) => !skillVon(spiel, name).freischaltung || (ninkasi.freigeschaltet || []).includes(name))
     .map((name) => `<li>${skillName(spiel, texte, name)}</li>`);
-  const lernt = (definition.lernt || []).map(({ anlass, tags }) => {
-    const tagText = tags?.length ? ` (${tags.map((tag) => textOder(texte, `tag.${tag}`, tag)).join(", ")})` : "";
-    return `<li>${textOder(texte, `lernanlass.${anlass}`, anlass)}${tagText}</li>`;
-  });
-  const verwandt = (definition.verwandt || []).map(({ skill, anteil }) => `<li>${text("ui.querlernen", { anteil, skill: skillName(spiel, texte, skill) })}</li>`);
   const abschnitt = (schluessel, liste) => (liste.length ? `<h3>${text(schluessel)}</h3><ul>${liste.join("")}</ul>` : "");
   return `<h2>${text(definition.text)}</h2><ul>${zeilen.join("")}</ul>
     ${abschnitt("ui.skill_wirkung", wirkung)}
     ${abschnitt("ui.skill_voraussetzungen", voraussetzungen)}
     ${abschnitt("ui.skill_ermoeglicht", folgende)}
-    ${abschnitt("ui.skill_lernt", [...lernt, ...verwandt])}
     <h3>${text("ui.skill_verteilen")}</h3><ul>${vorschauText(spiel, texte, ninkasi, eintrag, eingabe)}</ul>`;
 }
 

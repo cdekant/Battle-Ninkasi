@@ -1032,10 +1032,9 @@ function pruefeLernregeln(daten, lernen, fehler) {
   if (!istObjekt(lernen)) return fehler.push("regeln.lernen fehlt");
   const ort = "regeln.lernen";
   pruefeParameter(daten, { eigenschaftStart: "ganzzahl", eigenschaftPunkte: "ganzzahl", eigenschaftHoechstens: "ganzzahl", startEp: "ganzzahl", topfFaktor: "ganzzahl", wissenWesenart: "ganzzahl", wissenGegenstand: "ganzzahl", wissenZutat: "ganzzahl", wissenKultur: "ganzzahl" }, lernen, ort, fehler);
-  if (!(istGanzzahl(lernen.anteilGebunden) && lernen.anteilGebunden >= 0 && lernen.anteilGebunden <= 100)) fehler.push(`${ort}.anteilGebunden muss eine ganze Zahl von 0 bis 100 sein`);
   fehler.push(...kurvenfehler(lernen.tiefenEp, `${ort}.tiefenEp`));
-  pruefeParameter(daten, { verrechnung: ["multiplizieren", "addieren"], gewichtung: ["erste"], ort: ["jederzeit"] }, lernen, ort, fehler);
-  for (const feld of ["verrechnung", "gewichtung", "ort"]) if (lernen[feld] === undefined) fehler.push(`${ort}: ${feld} fehlt`);
+  pruefeParameter(daten, { verrechnung: ["multiplizieren", "addieren"], ort: ["jederzeit"] }, lernen, ort, fehler);
+  for (const feld of ["verrechnung", "ort"]) if (lernen[feld] === undefined) fehler.push(`${ort}: ${feld} fehlt`);
   if (!(istGanzzahl(lernen.bezugswert) && lernen.bezugswert > 0)) fehler.push(`${ort}.bezugswert muss eine ganze Zahl > 0 sein`);
   if (!(Array.isArray(lernen.stufen) && lernen.stufen.length === HOECHSTE_STUFE && lernen.stufen.every((kosten) => istGanzzahl(kosten) && kosten > 0))) {
     fehler.push(`${ort}.stufen muss ${HOECHSTE_STUFE} ganze Zahlen > 0 enthalten`);
@@ -1051,10 +1050,13 @@ function pruefeLernregeln(daten, lernen, fehler) {
   pruefeAnforderungsabzug(daten, lernen.anforderungAbzug ?? "fehlt", `${ort}.anforderungAbzug`, fehler);
 }
 
-// Skills: { text, set, tier, rang?, primaer, sekundaer, voraussetzungen?, freischaltung?, jeStufe?, abStufe?, lernt?, verwandt? }
+// Skills: { text, set, tier, rang?, primaer, sekundaer, voraussetzungen?, freischaltung?, jeStufe?, abStufe? }
+const SKILL_FELDER = ["text", "set", "tier", "rang", "primaer", "sekundaer", "voraussetzungen", "freischaltung", "jeStufe", "abStufe"];
+
 function pruefeSkill(daten, sprache, name, skill, fehler) {
   const ort = `skills.${name}`;
   if (!istObjekt(skill)) return fehler.push(`${ort}: muss ein Objekt sein`);
+  for (const feld of Object.keys(skill)) if (!SKILL_FELDER.includes(feld)) fehler.push(`${ort}: unbekanntes Feld "${feld}"`);
   pruefeText(sprache.texte, skill.text, ort, fehler);
   if (typeof skill.set !== "string") fehler.push(`${ort}: set fehlt`);
   if (!(istGanzzahl(skill.tier) && skill.tier >= 1 && skill.tier <= ANZAHL_TIERS)) fehler.push(`${ort}: tier muss eine ganze Zahl von 1 bis ${ANZAHL_TIERS} sein`);
@@ -1086,23 +1088,6 @@ function pruefeSkill(daten, sprache, name, skill, fehler) {
       if (eintrag.modifikatoren !== undefined) pruefeModifikatoren(daten, eintrag.modifikatoren, `${stelle}.modifikatoren`, fehler);
       if (eintrag.ausloeser !== undefined) pruefeAusloeser(daten, eintrag.ausloeser, stelle, fehler);
     }
-  }
-  if (skill.lernt !== undefined) {
-    if (!Array.isArray(skill.lernt)) fehler.push(`${ort}: lernt muss eine Liste [{ anlass, tags? }] sein`);
-    else skill.lernt.forEach((eintrag, nummer) => {
-      const stelle = `${ort}.lernt[${nummer}]`;
-      if (!hat("lernanlaesse", eintrag?.anlass)) fehler.push(`${stelle}: Lernanlass "${eintrag?.anlass}" ist nicht angemeldet`);
-      if (eintrag?.tags !== undefined && !istTextliste(eintrag.tags)) fehler.push(`${stelle}: tags muss eine Liste von Texten sein`);
-    });
-  }
-  if (skill.verwandt !== undefined) {
-    if (!Array.isArray(skill.verwandt)) fehler.push(`${ort}: verwandt muss eine Liste [{ skill, anteil }] sein`);
-    else skill.verwandt.forEach((eintrag, nummer) => {
-      const stelle = `${ort}.verwandt[${nummer}]`;
-      pruefeParameter(daten, { skill: "skill" }, eintrag ?? {}, stelle, fehler);
-      if (eintrag?.skill === name) fehler.push(`${stelle}: ein Skill ist nicht mit sich selbst verwandt`);
-      if (!istProzent(eintrag?.anteil)) fehler.push(`${stelle}: anteil muss eine ganze Zahl von 0 bis 100 sein`);
-    });
   }
 }
 

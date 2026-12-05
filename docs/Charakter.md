@@ -4,7 +4,7 @@ Stand: 2026-12-05
 
 Mitprüfen bei Änderungen: [Wesen.md](Wesen.md), [Bedienung.md](Bedienung.md), [Grundlagen.md](Grundlagen.md), [Entwicklung.md](Entwicklung.md), [Ausblick.md](Ausblick.md), [Spielverlauf.md](Spielverlauf.md), [Skills.md](Skills.md), [Stoffwechsel.md](Stoffwechsel.md), [Welt.md](Welt.md)
 
-Vorbilder: EVE Online als primäres Vorbild (Rang als Kostenfaktor, primäre und sekundäre Eigenschaft, Skillpunkte unabhängig vom späteren Lerntempo, Skills geben keine Fähigkeiten, sondern erlauben und verbessern, was aus Gegenständen kommt), Skyrim (klassenlos, Skills öffnen Perks, der Sprint ist angeboren), D&D und andere Tabletops (Talente und Merkmale), DCSS (EP fließen in die benutzten Skills, Kosten anzeigen statt Formel), Caves of Qud (Eigenschaften dauerhaft und vorübergehend veränderbar), Tales of Maj'Eyal und Path of Exile (Skills wirken über Tags auch auf künftige Fähigkeiten). Die Mechanik ist umgesetzt und mit ihren vorläufigen Zahlen in [Wesen.md](Wesen.md) (Skills und Lernen) beschrieben; offen sind Skillkatalog (Entwurf in [Skills.md](Skills.md), Punkt 20 in [Systemausbau.md](Systemausbau.md)), Makel und Vorzüge (Punkt 14).
+Vorbilder: EVE Online als primäres Vorbild (Rang als Kostenfaktor, primäre und sekundäre Eigenschaft, Skillpunkte unabhängig vom späteren Lerntempo, Skills geben keine Fähigkeiten, sondern erlauben und verbessern, was aus Gegenständen kommt), Skyrim (klassenlos, Skills öffnen Perks, der Sprint ist angeboren), D&D und andere Tabletops (Talente und Merkmale), DCSS (Kosten anzeigen statt Formel), Caves of Qud (Eigenschaften dauerhaft und vorübergehend veränderbar), Tales of Maj'Eyal und Path of Exile (Skills wirken über Tags auch auf künftige Fähigkeiten). Die Mechanik ist umgesetzt und mit ihren vorläufigen Zahlen in [Wesen.md](Wesen.md) (Skills und Lernen) beschrieben; offen sind Skillkatalog (Entwurf in [Skills.md](Skills.md), Punkt 20 in [Systemausbau.md](Systemausbau.md)), Makel und Vorzüge (Punkt 14).
 
 ## Charaktererstellung
 
@@ -148,7 +148,7 @@ Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Skills und Lernen; offen: Skil
 
 ### Freie EP
 
-+ Freie EP aus Fortschritt und Wissen, die Spielerin verteilt sie selbst; dazu der freie Anteil der EP aus Bewältigtem (siehe Gebundene EP); Vorbilder Sil (Erfahrung für den Abstieg, die erste Begegnung mit einer Gegnerart und das Erkennen von Gegenständen) und Caves of Qud (Erfahrung für entdeckte Orte)
++ Alle EP sind frei, die Spielerin verteilt sie selbst: aus Fortschritt, Wissen und Bewältigtem; Vorbilder Sil (Erfahrung für den Abstieg, die erste Begegnung mit einer Gegnerart und das Erkennen von Gegenständen) und Caves of Qud (Erfahrung für entdeckte Orte)
 + Tiefe: das erste Betreten einer neuen Tiefe bringt einen festen Betrag, der mit der Tiefe wächst; es zählt das Betreten, nicht der Weg dorthin, auch ein Sturz
 + Wissen: das erste Mal im Lauf bringt EP, wenn Ninkasi eine Wesenart sieht, einen Gegenstand erkennt, eine Zutat oder Kultur kennt oder einen besonderen Ort findet (Brauraum, Schrein, Geheimtür); jede Sache einmal
 + Rätsel: jedes Rätsel bringt seine EP nur einmal; Rätsel löst die Spielerin, kein Skill löst sie für sie (siehe [Skills.md](Skills.md), Anlagen und Fallen)
@@ -156,21 +156,12 @@ Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Skills und Lernen; offen: Skil
 + Freie EP lassen sich sparen, etwa bis entscheidende Fundstücke auftauchen
 + Freie EP lassen sich jederzeit verteilen, das Lernen kostet keine Spielzeit; Orte, an die das Verteilen gebunden ist (Altar, Hub), kommen vielleicht später, ein Schalter in den Regeln hält das offen
 
-### Gebundene EP
+### EP aus Bewältigtem
 
-+ Gebundene EP gibt nur Bewältigtes, das es je Ebene endlich oft gibt: besiegte Gegner, kampflos bewältigte Wesen (überredet, eingeschüchtert, verführt, unter den Tisch getrunken, gezähmt, bekehrt; je Wesen einmal, siehe [Skills.md](Skills.md), Soziales), entschärfte Fallen, geöffnete Schlösser, ein gefundenes Rezept beim ersten Gelingen (Hausrezepte nicht, siehe [Skills.md](Skills.md), Brauen), ein Hinterhalt; jedes davon trägt in den Daten einen festen Wert `ep`
-+ Die Anwendung selbst bringt keine EP, sie bestimmt, wohin die EP fließen; so bleibt die Menge je Ebene begrenzt und Farmen an harmlosen Zielen bringt nichts
-+ Nur ein kleiner Anteil der EP eines Bewältigten ist gebunden, der größte Teil kommt sofort als freie EP: die Anwendung lenkt, aber die Spielerin bestimmt die Richtung des Builds, und nebenbei wachsen kaum Skills, die der Build nicht braucht (die Kritik am Lernen durch Gebrauch in Skyrim); der Anteil ist ein Regelwert (siehe [Wesen.md](Wesen.md), Skills und Lernen)
-+ Jedes Wesen führt ein Beitragsbuch: welche Lernanlässe Ninkasi an ihm hatte (Wirkung mit den Tags von Angriff, Fähigkeit und Effekt, dazu Ausweichen, Blocken, Rüstung nach ihrer Art und erlittener Schaden für passive Skills, Entkommen für die Skills der Bewegung, Berauscht für die Skills des Stoffwechsels, Erspäht nach der Art des Wahrnehmens und Hinterhalt für die Skills der Wahrnehmung, Kritisch für die Präzision)
-+ Gewichtung vorerst nach der ersten erfolgreichen Anwendung: Jeder Lernanlass zählt je Gegner einmal; als Regelwert `regeln.lernen.gewichtung` (`erste`, später zum Vergleich `anteil` nach Schadensanteil)
-+ Beim Tod des Gegners oder wenn Ninkasi ihn kampflos bewältigt, teilen sich seine EP auf die Skills auf, deren Lernanlässe im Buch stehen; passen mehrere Skills zum selben Anlass, wird gleich geteilt
-+ Stirbt der Gegner durch eine Falle oder eine Verbündete, zählt das Buch trotzdem, sobald Ninkasi beigetragen hat
-+ Beschworene Ninkasis lernen für sie: Ihre Wirkung zählt wie Ninkasis eigene, mit dem Tag `beschworen`, über den ein Skill der Beschwörung lernt
-+ Die EP teilen sich zu gleichen Teilen auf die Einträge im Buch, je Eintrag zu gleichen Teilen auf die passenden Skills; so verdrängen viele passive Anlässe einen Angriff nicht und umgekehrt
-+ Was kein Skill aufnehmen kann (gesperrt, noch nicht freigeschaltet, auf Stufe 5), wird zu freien EP; verloren geht nichts
-+ Querlernen auf verwandte Skills (Vorbild: Dungeon Crawl Stone Soup): ein Skill nennt verwandte Skills und den Anteil, der ihnen zusätzlich zufließt
-+ Skills ohne Bezug zu Gegnern lernen über ihre eigenen bewältigbaren Anlässe (Brauen über das erste Gelingen eines Rezepts, Kennerschaft über jeden erkannten Typ, Fallengespür über einen Teil der EP jeder entdeckten Falle) oder nur über freie EP
-+ Ein Skill hat einen einzigen Zähler in Lernpunkten, gebundene und verteilte freie EP fließen hinein, die Stufe ergibt sich aus den Schwellen
++ Bewältigtes, das es je Ebene endlich oft gibt, bringt freie EP: besiegte Gegner, kampflos bewältigte Wesen (überredet, eingeschüchtert, verführt, unter den Tisch getrunken, gezähmt, bekehrt; je Wesen einmal, siehe [Skills.md](Skills.md), Soziales), entschärfte Fallen, geöffnete Schlösser, ein gefundenes Rezept beim ersten Gelingen (Hausrezepte nicht, siehe [Skills.md](Skills.md), Brauen); jedes davon trägt in den Daten einen festen Wert `ep`
++ Ein Sieg zählt, wenn er Ninkasi zugerechnet wird: Sie selbst, ihre Beschworenen, ihre Fallen und was sie gelegt hat; stirbt ein Gegner durch andere, bringt er nichts
++ Kein Lernen durch Gebrauch: Was Ninkasi tut, lenkt keine EP in Skills; Skills wachsen nur, wohin die Spielerin die EP verteilt; so plant sie ihren Build wie in EVE Online, statt dass er nebenbei abdriftet, und die Mechanik jedes Skills braucht keinen eigenen Anlass zum Lernen
++ Ein Skill hat einen einzigen Zähler in Lernpunkten, die verteilten EP fließen hinein, die Stufe ergibt sich aus den Schwellen
 
 ### Begrenzung
 
@@ -182,13 +173,13 @@ Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Skills und Lernen; offen: Skil
 + Nachrückende Gegner bringen EP mit eigenem Faktor, damit sich das Warten auf sie nicht lohnt (siehe [Spielverlauf.md](Spielverlauf.md), Spannungen)
 + Vorschlag, noch nicht bestätigt: Varianten durch Affixe vervielfachen die Gegnertypen
 
-Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Skills und Lernen; offen: Wissens-EP für besondere Orte (mit dem Ebenenbau), gebundene EP für das erste Gelingen eines Rezepts (heute frei), Entkommen, Berauscht, Erspäht, Hinterhalt, Kritisch, erkannte Typen, entdeckte Fallen, Rätsel
+Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Skills und Lernen; offen: Wissens-EP für besondere Orte (mit dem Ebenenbau), EP für kampflos Bewältigtes, entschärfte Fallen, geöffnete Schlösser und Rätsel
 
 ## Offen
 
 + Übersicht der Skills in der Oberfläche: Liste nach Set und Tier mit Voraussetzungen und "ermöglicht" (siehe Fenster in [Bedienung.md](Bedienung.md)); offen sind Filter, Suche und ein Graph der Abhängigkeiten, wenn der Katalog groß ist
 + Idee, noch nicht bestätigt: Zielstufe je Skill wie in DCSS, eingehende freie EP fließen von selbst dorthin (Mechanik, nicht Oberfläche)
-+ Skillkatalog: alle Skills mit Set, Tier, Rang, primärer und sekundärer Eigenschaft, Wirkung, Lernanlässen und Abhängigkeiten, als eigene Sitzung; Entwurf in [Skills.md](Skills.md)
++ Skillkatalog: alle Skills mit Set, Tier, Rang, primärer und sekundärer Eigenschaft, Wirkung und Abhängigkeiten, als eigene Sitzung; Entwurf in [Skills.md](Skills.md)
 + Höhe des Abzugs je fehlendem Punkt einer Anforderung (vorläufiger Wert in [Wesen.md](Wesen.md), Skills und Lernen)
 + Katalog der Makel und Vorzüge und ihr Punktwert
 + Eingeschränkte Neuverteilung der Eigenschaften im Lauf

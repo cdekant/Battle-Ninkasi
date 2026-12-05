@@ -1,6 +1,6 @@
 # Battle Ninkasi - Brauen
 
-Stand: 2026-12-04
+Stand: 2026-12-05
 
 Mitprüfen bei Änderungen: [Grundlagen.md](Grundlagen.md), [Skills.md](Skills.md), [Spielverlauf.md](Spielverlauf.md), [Ausblick.md](Ausblick.md), [Texte.md](Texte.md), [Gegenstaende.md](Gegenstaende.md), [Sude.md](Sude.md), [Bedienung.md](Bedienung.md), [Stoffwechsel.md](Stoffwechsel.md)
 
@@ -183,14 +183,14 @@ Umsetzung: teilweise, siehe [Gegenstaende.md](Gegenstaende.md), Verschleiß, und
 ## Rezepte
 
 + Zu Beginn kennt Ninkasi kein Rezept; sie findet sie unterwegs
-+ Ein gefundenes Rezept zeigt sein Zielgebiet und einen bewährten Weg dorthin und bringt einen Kniff mit; beim ersten Gelingen gibt es gebundene EP (siehe [Skills.md](Skills.md), Brauen)
++ Ein gefundenes Rezept zeigt sein Zielgebiet und einen bewährten Weg dorthin und bringt einen Kniff mit; beim ersten Gelingen gibt es EP (siehe [Charakter.md](Charakter.md), EP aus Bewältigtem)
 + Ein Rezept ist ein Punkt im Zielgebiet mit einer Güte nach seinem Abstand zur Mitte, kein eigenes Gebiet; nach Rezept gebraut liegt der Sud eng um diesen Punkt
 + Ein Rezept hält seine Zutaten im Verhältnis zur Zahl der Flaschen; nach Rezept braut, wer für die gewählten Flaschen dasselbe Verhältnis trifft
 + Ein gelungener freier Sud wird zum Hausrezept: danach so verlässlich wie ein gefundenes Rezept, aber nicht stärker; je Zielgebiet gibt es ein Hausrezept, ein späterer Treffer mit höherer Güte ersetzt es, so werden die Rezepte im Lauf besser
 + Gefundene Rezepte bleiben wertvoll, auch wenn alle Zielgebiete aufgedeckt sind: sie bringen ihren Kniff, die EP beim ersten Gelingen und manche ein eigenes kleines Zielgebiet, das nur mit ihrem Kniff erreichbar ist
 + Das Rezeptbuch hält beide, nur für den Lauf; über Läufe hinweg bleiben allein die aufgedeckten Zielgebiete (siehe Zielgebiete, Nebel)
 
-Umsetzung: teilweise, siehe [Sude.md](Sude.md), Nebel und Rezepte (eigene Zielgebiete über die Bedingung Rezept, Rezepte des Absuds) und [Bedienung.md](Bedienung.md), Fenster (Rezeptbuch); offen: gebundene EP beim ersten Gelingen (heute frei), Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 23
+Umsetzung: teilweise, siehe [Sude.md](Sude.md), Nebel und Rezepte (eigene Zielgebiete über die Bedingung Rezept, Rezepte des Absuds) und [Bedienung.md](Bedienung.md), Fenster (Rezeptbuch); offen: Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 23
 
 ## Kessel
 

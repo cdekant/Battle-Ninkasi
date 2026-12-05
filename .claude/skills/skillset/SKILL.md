@@ -9,15 +9,15 @@ Zuständiges Dokument: docs/Entwicklung.md, Ablauf einer Version. Ein Set ist ei
 
 ## 1. Lesen
 
-+ Den Eintrag des Sets in `docs/Skills.md` (Eigenschaften, Lernanlass, Wirkung, Anzahl der Tiers) und die Probewerte in `docs/Systemausbau.md`, Punkt 20
++ Den Eintrag des Sets in `docs/Skills.md` (Eigenschaften, Wirkung, Anzahl der Tiers) und die Probewerte in `docs/Systemausbau.md`, Punkt 20
 + `daten/skills.js` (vorhandene Sets als Vorbild) und die Regelwerte `regeln.lernen` in `daten/regeln.js`
 + Ohne Namen: das nächste Kernset nach der Reihenfolge in Punkt 20 vorschlagen
 
 ## 2. Plan vorlegen und Freigabe abwarten
 
 + Kein Code ohne Freigabe (CLAUDE.md)
-+ Der Plan nennt: Tiers, Kennungen, Eigenschaften, Lernanlass mit Tags, Modifikatoren mit Zahlen und was sie über alle Stufen und Tiers ergeben, Kosten in EP je Tier
-+ Prüfen, ob das Set nur Daten braucht oder ein fehlendes System (Baustein, Lernanlass, Haken, Zustand; die offenen stehen in Punkt 20); dann gehört das System mit in den Plan, samt der Frage, ob System und Set eine Version oder zwei werden
++ Der Plan nennt: Tiers, Kennungen, Eigenschaften, Modifikatoren mit Zahlen und was sie über alle Stufen und Tiers ergeben, Kosten in EP je Tier
++ Prüfen, ob das Set nur Daten braucht oder ein fehlendes System (Baustein, Haken, Zustand; die offenen stehen in Punkt 20); dann gehört das System mit in den Plan, samt der Frage, ob System und Set eine Version oder zwei werden
 + Skills, die eine angeborene Fähigkeit verbessern (Sprint, Meditieren, Zeitblinzeln), brauchen zuerst die Fähigkeit selbst
 
 ## 3. Umsetzen
@@ -38,7 +38,7 @@ Zuständiges Dokument: docs/Entwicklung.md, Ablauf einer Version. Ein Set ist ei
 ## 5. Doku nachführen
 
 + `docs/Skills.md`: die Zeile "Umsetzung" der Kategorie
-+ `docs/Systemausbau.md`, Punkt 20: das Set in die Zeile "Umgesetzte Sets" eintragen und aus der Reihenfolge der Umsetzung streichen, seine Probewerte streichen, erledigte Bausteine und Lernanlässe streichen
++ `docs/Systemausbau.md`, Punkt 20: das Set in die Zeile "Umgesetzte Sets" eintragen und aus der Reihenfolge der Umsetzung streichen, seine Probewerte streichen, erledigte Bausteine streichen
 + `docs/Entwicklung.md`: Grundgerüst (das Set mit seinen Zahlen) und Messwerte (die Messung ersetzt die vorige der Arena `archetypen`)
 + Mit neuem System: das zuständige technische Dokument (`docs/Wesen.md`, `docs/Wirkungen.md`, `docs/Welt.md`) und sein "Mitprüfen"
 + Kopfzeile "Stand:" der geänderten Dokumente; keine Versionsnummern in den Dokumenten

@@ -209,7 +209,7 @@ function invariantenPruefen(spiel) {
 }
 
 // Skills und EP (src/systeme/skills.js, src/systeme/lernen.js): ganzzahlig, Stufe höchstens 5, und die freien EP
-// ändern sich nur durch Meldungen: ep_frei (Tiefe, Wissen), den freien Teil gebundener EP und Lernbefehle
+// ändern sich nur durch Meldungen: ep_frei (Tiefe, Wissen, Rezept, Sieg) und Lernbefehle
 let epBuch = null;
 const epJeTiefe = {};
 
@@ -228,22 +228,15 @@ function lernstandPruefen(spiel) {
   if (unerklaert > 0) throw new Error(`${unerklaert} freie EP ohne Meldung`);
 }
 
-const epTopf = (spiel) => (epJeTiefe[spiel.zustand.tiefe] ??= { tiefe: 0, wissen: 0, gebunden: 0, frei: 0 });
+const epTopf = (spiel) => (epJeTiefe[spiel.zustand.tiefe] ??= { tiefe: 0, wissen: 0, rezept: 0, sieg: 0 });
 
-// Lernmeldungen ins Buch; eine Verteilung muss aufgehen
+// Lernmeldungen ins Buch
 function lernmeldungBuchen(spiel, meldung) {
   if (meldung.art === "gelernt") epBuch.erwartet -= meldung.ep;
   if (meldung.art === "ep_frei") {
     epBuch.erwartet += meldung.ep;
     epTopf(spiel)[meldung.quelle] += meldung.ep;
   }
-  if (meldung.art !== "ep_erhalten") return;
-  const verteilt = meldung.skills.reduce((summe, eintrag) => summe + eintrag.ep, 0) + meldung.frei;
-  if (verteilt !== meldung.ep) throw new Error(`ep_erhalten: ${meldung.ep} EP, verteilt ${verteilt}`);
-  epBuch.erwartet += meldung.frei;
-  const topf = epTopf(spiel);
-  topf.gebunden += meldung.ep - meldung.frei;
-  topf.frei += meldung.frei;
 }
 
 // Eine zufällige gültige Verteilung der Eigenschaften wie bei der Erstellung
@@ -656,7 +649,7 @@ if (fehlendeTexte.size) {
 }
 // Grundlage der Anfangsbalance: was eine Tiefe an EP hergibt, gemittelt über die Läufe (Zahlen der Daten vorläufig)
 const budget = Object.entries(epJeTiefe).sort(([links], [rechts]) => links - rechts)
-  .map(([stelle, { tiefe, wissen, gebunden, frei }]) => `Tiefe ${stelle}: Tiefen-EP ${Math.round(tiefe / anzahlLaeufe)}, Wissen ${Math.round(wissen / anzahlLaeufe)}, gebunden ${Math.round(gebunden / anzahlLaeufe)}, frei aus Beute ${Math.round(frei / anzahlLaeufe)}`)
+  .map(([stelle, { tiefe, wissen, rezept, sieg }]) => `Tiefe ${stelle}: Tiefen-EP ${Math.round(tiefe / anzahlLaeufe)}, Wissen ${Math.round(wissen / anzahlLaeufe)}, Rezept ${Math.round(rezept / anzahlLaeufe)}, Sieg ${Math.round(sieg / anzahlLaeufe)}`)
   .join("; ");
 console.log(`EP je Lauf: ${budget}`);
 console.log(`Speichern: ${anzahlGeladen} Läufe mitten im Lauf gespeichert und geladen`);

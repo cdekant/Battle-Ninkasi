@@ -100,7 +100,6 @@ export function rohdatenMitTesteintraegen() {
   daten.skills.testskill_grund = {
     text: "skill.testskill_grund", set: "testskill", tier: 1, primaer: "koerperlichkeit", sekundaer: "klugheit",
     jeStufe: [{ ziel: "lp", art: "prozent", betrag: 1 }], abStufe: { 2: { modifikatoren: [{ ziel: "ruestung", art: "plus", betrag: 1 }] } },
-    lernt: [{ anlass: "wirkung", tags: ["testtag"] }], verwandt: [{ skill: "testskill_experte", anteil: 10 }],
   };
   daten.skills.testskill_experte = { text: "skill.testskill_experte", set: "testskill", tier: 2, primaer: "koerperlichkeit", sekundaer: "klugheit" };
   daten.faehigkeiten.testkunst = {

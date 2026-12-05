@@ -23,15 +23,12 @@ test("Räumen: die erste Ebene wird geräumt und erkundet, der Lauf lässt sich 
 test("Räumen: die EP nach Herkunft gehen in Lernstand und freie EP auf", () => {
   const lauf = laufRaeumen(daten, 2);
   const ninkasi = spielerin(lauf.spiel.zustand);
-  const { start, tiefe, wissen, gebunden, freiAusBeute, gesamt } = lauf.ep;
+  const { start, tiefe, wissen, rezept, sieg, gesamt } = lauf.ep;
   assert.equal(start, daten.regeln.lernen.startEp);
-  assert.equal(gesamt, start + tiefe + wissen + gebunden + freiAusBeute);
+  assert.equal(gesamt, start + tiefe + wissen + rezept + sieg);
   assert.equal(tiefe, 0, "nur die erste Ebene, keine neue Tiefe");
-  assert.ok(wissen > 0 && freiAusBeute > 0);
-  // gebundene EP stecken in den Skills, die aus dem Anlass lernen; ohne solche werden sie frei; der Bot verteilt nichts
-  const lernende = Object.values(daten.skills).some((skill) => skill.lernt?.length);
-  if (!lernende) assert.equal(gebunden, 0);
-  assert.equal(ninkasi.freieEp, gesamt - gebunden);
+  assert.ok(wissen > 0 && sieg > 0);
+  assert.equal(ninkasi.freieEp, gesamt, "alle EP sind frei, der Bot verteilt nichts");
   assert.equal(lauf.lehrlingsskillsAufFuenf, lehrlingsskillsAufFuenf(daten, gesamt));
 });
 

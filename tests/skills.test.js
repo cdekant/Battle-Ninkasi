@@ -277,7 +277,7 @@ test("Datenprüfung: Skills, Kreise, Tiers je Set, Eigenschaften und Anforderung
   enthaelt(fehlerMit((daten) => { daten.skills.testskill_grund.voraussetzungen = [{ skill: "testskill_experte", stufe: 1 }]; }), "Kreis");
   enthaelt(fehlerMit((daten) => { daten.skills.testskill_zweiter = { ...daten.skills.testskill_experte, tier: 1 }; }), "hat Tier 1 schon");
   enthaelt(fehlerMit((daten) => { daten.skills.testskill_grund.jeStufe = [{ ziel: "lp", art: "mal", betrag: 110 }]; }), "plus oder prozent");
-  enthaelt(fehlerMit((daten) => { daten.skills.testskill_grund.lernt = [{ anlass: "gibtsnicht" }]; }), "Lernanlass");
+  enthaelt(fehlerMit((daten) => { daten.skills.testskill_grund.lernt = [{ anlass: "wirkung" }]; }), 'unbekanntes Feld "lernt"');
   enthaelt(fehlerMit((daten) => { daten.skills.testskill_grund.primaer = "schoenheit"; }), "Eigenschaft \"schoenheit\"");
   enthaelt(fehlerMit((daten) => {
     daten.skills.testskill_grund.abStufe = { 2: { modifikatoren: [{ ziel: "eigenschaft.klugheit", art: "plus", betrag: 1, wenn: [{ bedingung: "eigenschaft_ab", eigenschaft: "klugheit", wert: 12 }] }] } };

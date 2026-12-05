@@ -1,12 +1,11 @@
 // Gattungen der Waffen und Handhabung (siehe docs/Wesen.md, Kampfwerte): Datenprüfung, Tags nach den Händen,
-// Beitragsbuch und Lernen über eine Gattung
+// Skills, die über die Tags von Gattung und Handhabung wirken
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import "../src/kern/spiel.js"; // meldet Bausteine, Systeme und Verhaltensmodule an
 import { miniSpiel, wesen, lernendeSpielerin, gegenstandTragen, meldungenMitschneiden, rohdatenMitTesteintraegen } from "./hilfen.js";
 import { befehlGeben } from "../src/kern/spiel.js";
 import { akteurEinreihen } from "../src/kern/zeit.js";
-import { effektAnwenden } from "../src/kern/effekte.js";
 import { vorgangAbschliessen } from "../src/kern/vorgang.js";
 import { vorbereiten } from "../src/kern/daten.js";
 import { angriffeVon, nahkampf } from "../src/systeme/kampf.js";
@@ -24,13 +23,12 @@ const DOLCH = waffe("dolch", ["nahkampf", "kurze_klinge"]);
 const ZWEIHAENDER = waffe("zweihaender", ["nahkampf", "lange_klinge"], 2);
 const FACKEL = waffe("fackel", ["nahkampf", "wucht"]);
 const LATERNE = { typ: "laterne", text: "g.laterne", ausruestung: { platz: "hand" } };
-const SKILLS = {
-  klinge_grund: { text: "s.klinge", set: "klinge", tier: 1, primaer: "gewandtheit", sekundaer: "sinnlichkeit", lernt: [{ anlass: "wirkung", tags: ["kurze_klinge"] }] },
-  wucht_grund: { text: "s.wucht", set: "wucht", tier: 1, primaer: "koerperlichkeit", sekundaer: "trinkfestigkeit", lernt: [{ anlass: "wirkung", tags: ["wucht"] }] },
-};
+// je Stufe doppelter Schaden, nur mit dem Tag
+const skillMitTag = (set, tag) => ({ text: `s.${set}`, set, tier: 1, primaer: "gewandtheit", sekundaer: "sinnlichkeit", jeStufe: [{ ziel: "schaden", tag, art: "prozent", betrag: 100 }] });
+const SKILLS = { klinge_grund: skillMitTag("klinge", "kurze_klinge"), einhand_grund: skillMitTag("einhand", "einhand_frei"), wucht_grund: skillMitTag("wucht", "wucht") };
 
 function aufstellen(...vorlagen) {
-  const spiel = miniSpiel(KARTE, { effekte: EFFEKTE, skills: SKILLS, regeln: { lernen: { anteilGebunden: 100 } } });
+  const spiel = miniSpiel(KARTE, { effekte: EFFEKTE, skills: SKILLS });
   const ninkasi = lernendeSpielerin(spiel, 1, 1);
   Object.assign(ninkasi, { inventar: [], plaetze: { ...PLAETZE }, angriffe: FAUST });
   akteurEinreihen(spiel.zustand, ninkasi.id, 0);
@@ -64,17 +62,16 @@ test("Handhabung: die Fackel ist eine Waffe, die Laterne nicht, macht die Hand a
   assert.deepEqual(tagsDerProfile(spiel, ninkasi), [["nahkampf", "waffenlos"]], "nur die Laterne: die Faust, ohne Handhabung");
 });
 
-test("Beitragsbuch und Lernen: ein Dolchstich zählt Gattung und Handhabung, die EP gehen in den Skill der Gattung", () => {
+test("Skills über die Tags: ein Dolchstich trägt Gattung und Handhabung, die Wucht wirkt nicht", () => {
   const { spiel, ninkasi } = aufstellen(DOLCH);
+  for (const name of Object.keys(SKILLS)) ninkasi.skills[name] = { lernpunkte: spiel.daten.regeln.lernen.stufen[0], rest: 0 };
   const meldungen = meldungenMitschneiden(spiel);
-  const feind = wesen(spiel, 2, 1, "feinde", 50, { ep: 10 });
+  const feind = wesen(spiel, 2, 1, "feinde", 50);
   nahkampf(spiel, ninkasi, feind);
   vorgangAbschliessen(spiel);
-  assert.ok(feind.beitraege.some(({ anlass, tags }) => anlass === "wirkung" && ["nahkampf", "kurze_klinge", "einhand_frei"].every((tag) => tags.includes(tag))));
-  effektAnwenden(spiel, "toedlich", { zielId: feind.id });
-  vorgangAbschliessen(spiel);
-  const [meldung] = meldungen.filter((eintrag) => eintrag.art === "ep_erhalten");
-  assert.deepEqual(meldung.skills.map((eintrag) => eintrag.skill), ["klinge_grund"], "nur die kurze Klinge lernt, nicht die Wucht");
+  const schaden = meldungen.find((meldung) => meldung.art === "schaden");
+  assert.equal(schaden.kritisch ?? false, false);
+  assert.equal(schaden.menge, 4, "mal 2 für die kurze Klinge, mal 2 für die freie Hand, nicht für die Wucht");
 });
 
 function fehlerMit(aendern) {

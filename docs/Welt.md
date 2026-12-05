@@ -1,6 +1,6 @@
 # Battle Ninkasi - Welt
 
-Stand: 2026-12-04
+Stand: 2026-12-05
 
 Zuständig für: `src/welt/ebene.js`, `src/welt/ebenenschritte.js`, `src/welt/plan.js`, `src/welt/population.js`, `src/welt/karte.js`, `src/welt/schichten.js`, `src/welt/wege.js`, `src/systeme/gelaende.js`, `src/systeme/fallen.js`, `src/systeme/schichten.js`, `src/systeme/ebenen.js`, `src/systeme/nachruecken.js`, `src/systeme/sicht.js`, `src/systeme/licht.js`, `src/systeme/duft.js`, `src/systeme/erinnerung.js`, `src/systeme/gefahr.js`, `daten/gelaende.js`, `daten/schichten.js`, `daten/ebenen.js`
 
@@ -67,7 +67,7 @@ Regeln:
 + Wege meiden Feuer, Oberflächen mit `gefaehrlich` und Gas mit `gefaehrlich` ab seiner Grenze für das Wesen, für das der Weg gilt (`gasGrenze`): die kleinste Schwelle `ab` unter den Stufen, deren `wenn` am Wesen gilt; gilt keine, meidet es das Gas gar nicht (CO2 für ein anaerobes Wesen); ohne Wesen oder ohne Stufen ab Menge 1; so sperrt ein Keller mit wenig CO2 keine Wege, wer darin nichts erleidet, und ist für Aerobier ab der ersten Stufe eine Barriere; steht das Wesen selbst in gefährlichem Gas über seiner Grenze, meidet es von diesem Gas nur Felder mit mehr als auf seinem eigenen, so findet es über abnehmendes Gas hinaus, statt eingesperrt zu warten (Flucht)
 + Feuer je Welttick und brennendem Feld: `brennen` auf Wesen darin (auch beim Betreten), Rauch, Übergreifen auf jedes nicht brennende Nachbarfeld mit der Chance seiner Brennbarkeit (die höchste aus Gelände, Oberfläche und Gas); dann sinkt die Menge um 1, erlischt das Feuer, verbrennen Oberfläche und Gelände zu `verbrenntZu` (eine Holztür zu Boden), neu entzündete Felder brennen ab dem nächsten Tick
 + Brennbares Gas fängt auf einmal Feuer, verschwindet und wirkt `explodiert` am Feld (Verpuffung)
-+ Urheberin (Vorbild DCSS, Wolken tragen ihre Verursacherin): eine Schicht wirkt ohne Quelle (`quelleId: null`), aber zugerechnet ihrer Urheberin, so zählen gebundene EP, Zorn, Ruf und Todesursache wie bei einem unmittelbaren Treffer; eine Zugabe mit Urheberin übernimmt das Feld, eine ohne (Gasquelle am Gelände) lässt die vorhandene stehen; Ausbreitung, Ausgleich in ein leeres Feld, Übergreifen des Feuers (vom ersten brennenden Nachbarn nach Feldindex), Rauch und `verbrenntZu` erben sie; ein Feuer ohne Urheberin übernimmt beim Verpuffen die des Gases
++ Urheberin (Vorbild DCSS, Wolken tragen ihre Verursacherin): eine Schicht wirkt ohne Quelle (`quelleId: null`), aber zugerechnet ihrer Urheberin, so zählen EP, Zorn, Ruf und Todesursache wie bei einem unmittelbaren Treffer; eine Zugabe mit Urheberin übernimmt das Feld, eine ohne (Gasquelle am Gelände) lässt die vorhandene stehen; Ausbreitung, Ausgleich in ein leeres Feld, Übergreifen des Feuers (vom ersten brennenden Nachbarn nach Feldindex), Rauch und `verbrenntZu` erben sie; ein Feuer ohne Urheberin übernimmt beim Verpuffen die des Gases
 + Bewusst ohne: Schwerkraft, Druck und Temperatur beim Gas, Fließen von Flüssigkeiten (sie sind Oberfläche mit Menge)
 + Wiederholbar: alle Würfe über den Spiel-Zufall, immer nach Feldindex aufsteigend; die Weltuhr bearbeitet nur belegte Felder; die Liste der Gasquellen hält der `zwischenspeicher`, `gelaendeSetzen` verwirft sie (wie die Abstandskarten, siehe Wegfindung)
 + Wege: die KI meidet Feuer und Gefährliches, Reise und Erkunden ebenso
