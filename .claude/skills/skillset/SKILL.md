@@ -38,7 +38,7 @@ Zuständiges Dokument: docs/Entwicklung.md, Ablauf einer Version. Ein Set ist ei
 ## 5. Doku nachführen
 
 + `docs/Skills.md`: die Zeile "Umsetzung" der Kategorie
-+ `docs/Systemausbau.md`, Punkt 20: das Set als umgesetzt vermerken, seine Probewerte streichen, erledigte Bausteine und Lernanlässe streichen
++ `docs/Systemausbau.md`, Punkt 20: das Set in die Zeile "Umgesetzte Sets" eintragen und aus der Reihenfolge der Umsetzung streichen, seine Probewerte streichen, erledigte Bausteine und Lernanlässe streichen
 + `docs/Entwicklung.md`: Grundgerüst (das Set mit seinen Zahlen) und Messwerte (die Messung ersetzt die vorige der Arena `archetypen`)
 + Mit neuem System: das zuständige technische Dokument (`docs/Wesen.md`, `docs/Wirkungen.md`, `docs/Welt.md`) und sein "Mitprüfen"
 + Kopfzeile "Stand:" der geänderten Dokumente; keine Versionsnummern in den Dokumenten
