@@ -34,7 +34,7 @@ export default {
   jaegerin: {
     text: "arenamuster.jaegerin",
     eigenschaften: eigenschaften("gewandtheit", "sinnlichkeit", "klugheit"),
-    verteilung: [{ sets: ["fernkampf_allgemein", "spannwaffen", "bogen", "fernsicht", "laufen", "leichte_ruestung"] }, ...DANACH],
+    verteilung: [{ sets: ["fernkampf_allgemein", "spannwaffen", "bogen", "fernsicht", "dauerlauf", "leichte_ruestung"] }, ...DANACH],
     ausruestung: ["kurzbogen", "lederwams"],
     taktik: "fernkampf",
     gepaeck: [{ typ: "pfeil", anzahl: 20 }, { typ: "bier", anzahl: 2 }],

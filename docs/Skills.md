@@ -30,10 +30,10 @@ Die Archetypen aus [Spielverlauf.md](Spielverlauf.md), Was zwei Läufe untersche
 
 + Brauserkerin: Nahkampf allgemein, Wuchtwaffen, Zweihand, Spezialisierung Braupaddel, Schwere Rüstung, Zähigkeit, Rauschkraft, Kampftrinken, Standfestigkeit, Bierbauch
 + Meuchelmörderin: Nahkampf allgemein, Kurze Klingen, Spezialisierung Dolch, Schleichen, Präzision, Bestreichen, Leichte Rüstung, Ausweichen, Werfen
-+ Jägerin: Fernkampf allgemein, Spannwaffen, Spezialisierung Bogen, Fernsicht, Laufen, Leichte Rüstung; das Tier mit Wesenskunde allgemein, Tiere und Führung, sobald es Begleiter gibt
++ Jägerin: Fernkampf allgemein, Spannwaffen, Spezialisierung Bogen, Fernsicht, Dauerlauf, Leichte Rüstung; das Tier mit Wesenskunde allgemein, Tiere und Führung, sobald es Begleiter gibt
 + Brau-Magierin: Magie allgemein, Bann, Zerstörung, Alchemie, Werfen, Klarer Kopf, Meditation, Brauen allgemein
 + Rausch-Seherin: Psi allgemein, Kontrolle, Furcht, Selbstbeherrschung, Schärfe, Rauschgeist, Kampfrausch, Abschirmen
-+ Allen gemeinsam sind die günstigen Sets des Körpers und der Wahrnehmung (Zähigkeit, Laufen, Fernsicht, Kennerschaft, Fallengespür)
++ Allen gemeinsam sind die günstigen Sets des Körpers und der Wahrnehmung (Zähigkeit, Dauerlauf, Fernsicht, Kennerschaft, Fallengespür)
 
 Umsetzung: teilweise, siehe [Entwicklung.md](Entwicklung.md), Grundgerüst und Probeinhalt (die Archetypen als Muster der Arena; ihre Sets entstehen nach [Systemausbau.md](Systemausbau.md), Punkt 20)
 
@@ -53,12 +53,12 @@ Umsetzung: teilweise, siehe [Entwicklung.md](Entwicklung.md), Grundgerüst und P
 + Ein eigenes Set mit nur einem Tier, nicht Teil der Zähigkeit
 + Offen: Eigenschaften und Lernanlass; wie oft er greift (eine Chance, die mit der Stufe wächst, eine Abklingzeit in Spielzeit oder beides; "einmal je Ebene" ist wenig nachvollziehbar); ohne Abklingzeit darf die Chance nie sicher werden, sonst wäre Ninkasi unsterblich; was die Stufen unterscheidet
 
-### Laufen
+### Dauerlauf
 
 + Eigenschaften: Gewandtheit, sekundär Körperlichkeit
 + Lernt aus: Entkommen
 + Bewegen wird schneller: Ninkasi beginnt etwa ein Fünftel langsamer als ein normal schnelles Wesen, die unteren Tiers holen das auf, die oberen machen sie schneller als normal schnelle Wesen (siehe [Grundlagen.md](Grundlagen.md), Zeit und Tempo)
-+ Tiers: Lehrling und Geselle holen den Rückstand auf, Meister macht schneller als normal schnelle Wesen, göttlich bremst schwieriges Gelände (Schlamm, Geröll) weniger; Wasser gehört zum Schwimmen
++ Vier Tiers, jeder macht gleich viel schneller: Lehrling und Geselle holen den Rückstand auf, Meister und göttlich machen schneller als normal schnelle Wesen; Wasser gehört zum Schwimmen
 
 ### Sprint
 
@@ -97,7 +97,7 @@ Umsetzung: teilweise, siehe [Entwicklung.md](Entwicklung.md), Grundgerüst und P
 + Der Abzug aufs Ausweichen sinkt nur etwas; so bleibt die Wahl zwischen Panzern und Ausweichen (Vorbild Caves of Qud)
 + Tiers: Lehrling weniger Gewicht, Geselle weniger Verlangsamung, Meister etwas weniger Abzug aufs Ausweichen, göttlich schützt schwere Rüstung auch gegen Krits
 
-Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Skills und Lernen; Zähigkeit im Grundgerüst (siehe [Entwicklung.md](Entwicklung.md), Grundgerüst); offen: Letzter Stand, Lernanlass Entkommen, Laufen, Sprint, Schwimmen (mit dem tiefen Wasser), Tragen, Rüstungsskills, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
+Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Skills und Lernen; Zähigkeit und Dauerlauf im Grundgerüst (siehe [Entwicklung.md](Entwicklung.md), Grundgerüst); offen: Letzter Stand, Lernanlass Entkommen, Sprint, Schwimmen (mit dem tiefen Wasser), Tragen, Rüstungsskills, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Stoffwechsel und Pegel
 

@@ -340,6 +340,23 @@ test("Grundgerüst Zähigkeit: vier Tiers vervielfachen die LP, vollendet rund d
   assert.ok(lpNachher >= 2.5 * lpVorher && lpNachher <= 3.5 * lpVorher, `rund das Dreifache, nicht ${lpNachher}`);
 });
 
+test("Grundgerüst Dauerlauf: zwei Tiers holen die Norm auf, vier machen schneller als normal schnelle Wesen", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const norm = 100;
+  const kostenBewegen = () => modifiziert(spiel, ninkasi, "kosten.bewegen", ninkasi.kosten.bewegen);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "dauerlauf");
+  assert.equal(tiers.length, 4);
+  assert.ok(kostenBewegen() > norm, "zu Beginn langsamer als die Norm");
+  const kostenJeTier = tiers.map((name) => {
+    stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
+    return kostenBewegen();
+  });
+  assert.ok(kostenJeTier[0] > norm, `der Lehrling allein holt nicht ganz auf, ${kostenJeTier[0]}`);
+  assert.ok(kostenJeTier[1] <= norm && kostenJeTier[1] >= 0.95 * norm, `mit dem Gesellen rund die Norm, nicht ${kostenJeTier[1]}`);
+  assert.ok(kostenJeTier[3] >= 75 && kostenJeTier[3] <= 85, `alle vier rund 80, nicht ${kostenJeTier[3]}`);
+});
+
 test("Skillübersicht: nach Set und Tier, Skills mit freischaltung erst nach der Freischaltung", () => {
   const { spiel, ninkasi } = aufstellen();
   const namen = () => skillUebersicht(spiel, ninkasi).map((eintrag) => eintrag.name);
