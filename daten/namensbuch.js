@@ -18,7 +18,7 @@ export default {
   },
   skills: {
     fest: [],
-    vorlaeufig: [],
+    vorlaeufig: ["zaehigkeit_lehrling", "zaehigkeit_geselle", "zaehigkeit_meister", "zaehigkeit_goettlich"],
   },
   faehigkeiten: {
     fest: [],

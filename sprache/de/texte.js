@@ -203,13 +203,19 @@ export default {
   "log.abgelehnt.punkte_uebrig": "Erst alle Punkte verteilen.",
   "log.abgelehnt.zu_wenig_punkte": "Erst Punkte aus den Eigenschaften zurücknehmen.",
 
-  // Eigenschaften und Skills (daten/eigenschaften.js; Skills bringt der Inhalt mit)
+  // Eigenschaften und Skills (daten/eigenschaften.js, daten/skills.js: skillset.<set> benennt das Set im
+  // Charakterfenster, skill.<name> je Tier)
   "eigenschaft.koerperlichkeit": "Körperlichkeit",
   "eigenschaft.trinkfestigkeit": "Trinkfestigkeit",
   "eigenschaft.gewandtheit": "Gewandtheit",
   "eigenschaft.sinnlichkeit": "Sinnlichkeit",
   "eigenschaft.klugheit": "Klugheit",
   "eigenschaft.braukunde": "Braukunde",
+  "skillset.zaehigkeit": "Zähigkeit",
+  "skill.zaehigkeit_lehrling": "Zähigkeit (Lehrling)",
+  "skill.zaehigkeit_geselle": "Zähigkeit (Geselle)",
+  "skill.zaehigkeit_meister": "Zähigkeit (Meister)",
+  "skill.zaehigkeit_goettlich": "Zähigkeit (göttlich)",
   "log.skillstufe": "{skill}: Stufe {stufe}.",
   "log.gelernt": "{wer.nom} übt sich in {skill} ({ep} EP).",
   "log.ep_erhalten": "+{ep} EP.",

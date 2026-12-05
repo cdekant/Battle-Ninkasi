@@ -24,7 +24,7 @@ import { neueChronik, meldungZaehlen, laufEintragen, zaehltMit } from "../src/ei
 import { kurzformLesen, kampfAusfuehren, wilson, quantil, auswerten, variantenpaare } from "../werkzeuge/arena.js";
 
 const daten = datenLaden(rohdaten, { texte: texteDe });
-// mit den Testeinträgen (ohne Texte), denn der Spielinhalt hat noch keine Skills
+// mit den Testeinträgen (ohne Texte), damit die Tests nicht von den Skills des Grundgerüsts abhängen
 const datenMitTestskills = datenLaden(rohdatenMitTesteintraegen());
 const arena = (aufstellung, startwert = 3, spieldaten = daten) => neuesSpiel(spieldaten, startwert, { spielart: "arena", arena: aufstellung });
 const feinde = (spiel) => feindeInDerArena(spiel);

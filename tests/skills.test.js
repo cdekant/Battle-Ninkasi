@@ -323,6 +323,23 @@ test("Lernvorschau rechnet wie epAufSkill und ändert nichts", () => {
   assert.equal(lernvorschau(spiel, ninkasi, "kraft_grund", 0).grund, "ungueltig");
 });
 
+test("Grundgerüst Zähigkeit: vier Tiers vervielfachen die LP, vollendet rund das Dreifache", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "zaehigkeit");
+  assert.equal(tiers.length, 4);
+  const lpVorher = modifiziert(spiel, ninkasi, "lp", ninkasi.werte.lp.grundwert);
+  let erwartet = lpVorher;
+  for (const name of tiers) {
+    const definition = skillVon(spiel, name);
+    stufeSetzen(ninkasi, name, schwellenVon(spiel, definition)[4]);
+    erwartet = (erwartet * (100 + definition.jeStufe[0].betrag * 5)) / 100;
+  }
+  const lpNachher = modifiziert(spiel, ninkasi, "lp", ninkasi.werte.lp.grundwert);
+  assert.equal(lpNachher, Math.round(erwartet), "multipliziert, nicht addiert");
+  assert.ok(lpNachher >= 2.5 * lpVorher && lpNachher <= 3.5 * lpVorher, `rund das Dreifache, nicht ${lpNachher}`);
+});
+
 test("Skillübersicht: nach Set und Tier, Skills mit freischaltung erst nach der Freischaltung", () => {
   const { spiel, ninkasi } = aufstellen();
   const namen = () => skillUebersicht(spiel, ninkasi).map((eintrag) => eintrag.name);
