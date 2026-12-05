@@ -18,8 +18,17 @@ export default {
       einsatz: 400,
       quellenangabe: { art: "chd", gespielt: [{ wer: "dpd", instrument: "horn" }] },
     },
+    saeureduese: {
+      dateien: ["saeureduese.ogg"],
+      kanal: "effekte",
+      lautstaerke: 100,
+      vorrang: 60,
+      einsatz: 400,
+      quellenangabe: { art: "chd", nach: "dem Weihnachtslied „Gloria“", gespielt: [{ wer: "dpd", instrument: "horn" }, { wer: "chd", instrument: "englischhorn" }] },
+    },
   },
   zuordnung: [
+    { bei: { art: "falle_ausgeloest", "was.typ": "saeureduese", "wer.typ": "ninkasi" }, klang: "saeureduese" },
     { bei: { art: "falle_ausgeloest", "was.typ": "klappergeschirr" }, klang: "klappergeschirr" },
   ],
 };

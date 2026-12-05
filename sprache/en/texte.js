@@ -760,6 +760,7 @@ export default {
   "quellenangabe.mit_ki_beteiligt": "with AI: {beteiligte}",
   "quellenangabe.gespielt": "played by {gespielte}",
   "quellenangabe.instrument.horn": "horn",
+  "quellenangabe.instrument.englischhorn": "cor anglais",
   "literatur.hrsg": "ed.",
   "literatur.in": "In: {werk}",
   "titel.mitwirkende": "Credits",

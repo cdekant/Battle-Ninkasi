@@ -778,6 +778,7 @@ export default {
   "quellenangabe.mit_ki_beteiligt": "mit KI: {beteiligte}",
   "quellenangabe.gespielt": "gespielt von {gespielte}",
   "quellenangabe.instrument.horn": "Horn",
+  "quellenangabe.instrument.englischhorn": "Englischhorn",
   "literatur.hrsg": "Hrsg.",
   "literatur.in": "In: {werk}",
   "titel.mitwirkende": "Mitwirkende",
