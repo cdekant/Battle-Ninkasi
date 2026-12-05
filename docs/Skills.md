@@ -1,6 +1,6 @@
 # Battle Ninkasi - Skills
 
-Stand: 2026-12-04
+Stand: 2026-12-05
 
 Mitprüfen bei Änderungen: [Charakter.md](Charakter.md), [Wesen.md](Wesen.md), [Welt.md](Welt.md), [Gegenstaende.md](Gegenstaende.md), [Wirkungen.md](Wirkungen.md), [Texte.md](Texte.md), [Brauen.md](Brauen.md), [Stoffwechsel.md](Stoffwechsel.md), [Entwicklung.md](Entwicklung.md)
 
@@ -45,35 +45,41 @@ Umsetzung: teilweise, siehe [Entwicklung.md](Entwicklung.md), Grundgerüst und P
 + Lernt aus: erlittenem Schaden
 + Mehr LP, über alle Tiers bis etwa das Dreifache des Startwerts
 + Die Regeneration der LP gehört zur Rauschheilung (siehe Stoffwechsel und Pegel), als Versuch
-+ Tiers: Grund, Experte und Meister je mehr LP, göttlich Letzter Stand: ein tödlicher Treffer lässt Ninkasi einmal je Ebene mit 1 LP stehen
++ Vier Tiers, jeder gleich viel mehr LP im Verhältnis; die Tiers vervielfachen sich, so bleibt auch der teure göttliche Tier spürbar
+
+### Letzter Stand
+
++ Ein tödlicher Treffer lässt Ninkasi mit 1 LP stehen
++ Ein eigenes Set mit nur einem Tier, nicht Teil der Zähigkeit
++ Offen: Eigenschaften und Lernanlass; wie oft er greift (eine Chance, die mit der Stufe wächst, eine Abklingzeit in Spielzeit oder beides; "einmal je Ebene" ist wenig nachvollziehbar); ohne Abklingzeit darf die Chance nie sicher werden, sonst wäre Ninkasi unsterblich; was die Stufen unterscheidet
 
 ### Laufen
 
 + Eigenschaften: Gewandtheit, sekundär Körperlichkeit
 + Lernt aus: Entkommen
 + Bewegen wird schneller: Ninkasi beginnt etwa ein Fünftel langsamer als ein normal schnelles Wesen, die unteren Tiers holen das auf, die oberen machen sie schneller als normal schnelle Wesen (siehe [Grundlagen.md](Grundlagen.md), Zeit und Tempo)
-+ Tiers: Grund und Experte holen den Rückstand auf, Meister macht schneller als normal schnelle Wesen, göttlich bremst schwieriges Gelände (Schlamm, Geröll) weniger; Wasser gehört zum Schwimmen
++ Tiers: Lehrling und Geselle holen den Rückstand auf, Meister macht schneller als normal schnelle Wesen, göttlich bremst schwieriges Gelände (Schlamm, Geröll) weniger; Wasser gehört zum Schwimmen
 
 ### Sprint
 
 + Eigenschaften: Gewandtheit, sekundär Trinkfestigkeit
 + Lernt aus: Entkommen
 + Verbessert die angeborene Grundfähigkeit: stärker, länger, kürzere Abklingzeit, weniger Mehrverbrauch des Stoffwechsels
-+ Tiers: Grund stärker, Experte länger, Meister kürzere Abklingzeit, göttlich beendet der Sprint Festhalten und Verlangsamung
++ Tiers: Lehrling stärker, Geselle länger, Meister kürzere Abklingzeit, göttlich beendet der Sprint Festhalten und Verlangsamung
 
 ### Schwimmen
 
 + Eigenschaften: Körperlichkeit, sekundär Gewandtheit
 + Lernt aus: Entkommen im Wasser (Tag `wasser`)
 + Tiefes Wasser zieht mit der Strömung und lässt Last und Gepäck nicht in Ruhe (Idee in [Ausblick.md](Ausblick.md), Flüssigkeiten und Gase); das Set macht Ninkasi dort sicher
-+ Tiers: Grund die Strömung versetzt seltener, Experte die Last zieht weniger hinunter und weniger treibt ab, Meister im Wasser so schnell wie zu Fuß
++ Tiers: Lehrling die Strömung versetzt seltener, Geselle die Last zieht weniger hinunter und weniger treibt ab, Meister im Wasser so schnell wie zu Fuß
 
 ### Tragen
 
 + Eigenschaften: Körperlichkeit, sekundär Gewandtheit
 + Lernt aus: nur freien EP
 + Mehr Tragkraft, über alle Tiers etwa das Doppelte; die Last bremst weniger, bei voller Spezialisierung etwa halb so stark
-+ Tiers: Grund und Experte mehr Tragkraft, Meister die Last bremst halb so stark
++ Tiers: Lehrling und Geselle mehr Tragkraft, Meister die Last bremst halb so stark
 
 ### Leichte Rüstung
 
@@ -81,7 +87,7 @@ Umsetzung: teilweise, siehe [Entwicklung.md](Entwicklung.md), Grundgerüst und P
 + Lernt aus: Rüstung, wenn ein leichtes Stück den Schaden mindert
 + Gefühltes Gewicht und Verlangsamung sinken; bei voller Spezialisierung bremst leichte Rüstung kaum noch
 + Der Abzug aufs Ausweichen sinkt, bei voller Spezialisierung fast auf null
-+ Tiers: Grund weniger Gewicht und Verlangsamung, Experte weniger Abzug aufs Ausweichen, Meister bremst kaum noch
++ Tiers: Lehrling weniger Gewicht und Verlangsamung, Geselle weniger Abzug aufs Ausweichen, Meister bremst kaum noch
 
 ### Schwere Rüstung
 
@@ -89,7 +95,7 @@ Umsetzung: teilweise, siehe [Entwicklung.md](Entwicklung.md), Grundgerüst und P
 + Lernt aus: Rüstung, wenn ein schweres Stück den Schaden mindert
 + Gefühltes Gewicht und Verlangsamung sinken; bei voller Spezialisierung bremst schwere Rüstung spürbar weniger, aber nie gar nicht
 + Der Abzug aufs Ausweichen sinkt nur etwas; so bleibt die Wahl zwischen Panzern und Ausweichen (Vorbild Caves of Qud)
-+ Tiers: Grund weniger Gewicht, Experte weniger Verlangsamung, Meister etwas weniger Abzug aufs Ausweichen, göttlich schützt schwere Rüstung auch gegen Krits
++ Tiers: Lehrling weniger Gewicht, Geselle weniger Verlangsamung, Meister etwas weniger Abzug aufs Ausweichen, göttlich schützt schwere Rüstung auch gegen Krits
 
 Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Skills und Lernen; offen: Lernanlass Entkommen, Laufen, Sprint, Schwimmen (mit dem tiefen Wasser), Tragen, Rüstungsskills, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
@@ -110,14 +116,14 @@ Die Kategorie hält alle Skills, die den Stoffwechsel verändern: Abbau des Pege
 + Lernt aus: Berauscht
 + Mildert die Strafen des Rauschs (Torkeln, Fehlschläge, Filmriss), ohne die Schwellen zu verschieben; so bleibt, was an den Schwellen hängt (Mindestpegel, Regeneration der PP), wo es ist, und der Rausch wird nur weniger gefährlich
 + Die Hebel stehen: die Chancen von Torkeln, Danebenschlagen und Fehlschlägen lassen sich senken (siehe [Wesen.md](Wesen.md), Stoffwechsel, und [Wirkungen.md](Wirkungen.md), Fähigkeiten), die des Filmrisses ebenso
-+ Tiers: je eine Strafe des Rauschs, Grund Torkeln milder, Experte seltener Fehlschläge, Meister seltener Filmriss, göttlich Ortsgedächtnis: nach einem Filmriss bleibt die Karte der Ebene, vergessen ist nur, was sich in der verlorenen Zeit verändert hat
++ Tiers: je eine Strafe des Rauschs, Lehrling Torkeln milder, Geselle seltener Fehlschläge, Meister seltener Filmriss, göttlich Ortsgedächtnis: nach einem Filmriss bleibt die Karte der Ebene, vergessen ist nur, was sich in der verlorenen Zeit verändert hat
 
 ### Rauschheilung
 
 + Eigenschaften: Trinkfestigkeit, sekundär Körperlichkeit
 + Lernt aus: Berauscht
 + Das Optimum der Regeneration der LP wandert zu höherem Pegel, höhere Tiers heben auch die Rate; ein höherer Tier lässt die LP auch im Kampf regenerieren, wo sie sonst ruhen (siehe [Stoffwechsel.md](Stoffwechsel.md), Regeneration)
-+ Tiers: Grund und Experte verschieben das Optimum, Meister hebt die Rate
++ Tiers: Lehrling und Geselle verschieben das Optimum, Meister hebt die Rate
 
 ### Klarer Kopf
 
@@ -131,7 +137,7 @@ Die Kategorie hält alle Skills, die den Stoffwechsel verändern: Abbau des Pege
 + Eigenschaften: Sinnlichkeit, sekundär Trinkfestigkeit
 + Lernt aus: Berauscht
 + PP schwinden außerhalb des Kampfes weniger, im Kampf bringt jeder Treffer bei hohem Pegel mehr; ein höherer Tier lässt den Gewinn schon bei niedrigerem Pegel beginnen
-+ Tiers: Grund weniger Schwund, Experte mehr Gewinn bei hohem Pegel, Meister der Gewinn beginnt bei niedrigerem Pegel
++ Tiers: Lehrling weniger Schwund, Geselle mehr Gewinn bei hohem Pegel, Meister der Gewinn beginnt bei niedrigerem Pegel
 
 ### Abwehr
 
@@ -139,35 +145,35 @@ Die Kategorie hält alle Skills, die den Stoffwechsel verändern: Abbau des Pege
 + Lernt aus: erlittenem Schaden durch Gift und Alkohol
 + Mehr Widerstand gegen Gift und Alkohol, später gegen Infektion, sobald es sie als Zustand gibt; nie volle Immunität (siehe Kampf, Verteidigung)
 + Widerstand gegen äußere Schadensarten gehört zu Kampf, Verteidigung, gegen Magie und Psi in die eigenen Kategorien; mehr Schaden einer Art gehört zu dem, der ihn austeilt
-+ Tiers: Grund und Experte mehr Widerstand, Meister wirkt auch gegen Infektion
++ Tiers: Lehrling und Geselle mehr Widerstand, Meister wirkt auch gegen Infektion
 
 ### Kampftrinken
 
 + Eigenschaften: Trinkfestigkeit, sekundär Gewandtheit
 + Lernt aus: Berauscht
 + Das Trinken mitten im Kampf, das Brot der Bier-Göttin: schneller und wirksamer
-+ Tiers: Grund Trinken kostet weniger Zeit, Experte aus einem Gefäß in der Hand trinken, ohne es erst aus dem Gepäck zu holen, Meister ein zweiter Schluck in derselben Aktion, Göttlich Getrunkenes wirkt im Kampf stärker
++ Tiers: Lehrling Trinken kostet weniger Zeit, Geselle aus einem Gefäß in der Hand trinken, ohne es erst aus dem Gepäck zu holen, Meister ein zweiter Schluck in derselben Aktion, Göttlich Getrunkenes wirkt im Kampf stärker
 
 ### Kampfrausch
 
 + Eigenschaften: Trinkfestigkeit, sekundär Sinnlichkeit
 + Lernt aus: Berauscht
 + Die Göttin berauscht sich am Kampf selbst: jeder Treffer, ausgeteilt wie erlitten, hebt den Pegel ein wenig; für Psi-Zauberinnen und Psi-Kämpferinnen, auch wenn Brand vorhanden ist, damit sie ihren Pegel ausschöpfen und seltener in Engpässe geraten (siehe [Brauen.md](Brauen.md), Brauen und Pegel)
-+ Tiers: Grund Treffer heben den Pegel, Experte mehr je Treffer, Meister im Kampf baut der Pegel nicht ab
++ Tiers: Lehrling Treffer heben den Pegel, Geselle mehr je Treffer, Meister im Kampf baut der Pegel nicht ab
 
 ### Rauschkraft
 
 + Eigenschaften: Trinkfestigkeit, sekundär Körperlichkeit
 + Lernt aus: Berauscht mit dem Tag `nahkampf`
 + Die körperliche Seite zur Ekstase (siehe Psi), für die Brauserkerin
-+ Tiers: Grund Nahkampfschaden steigt mit dem Pegel, Experte auch der Rückstoß, Meister im hohen Rausch spürt Ninkasi Schmerz später und Betäubung hält kürzer
++ Tiers: Lehrling Nahkampfschaden steigt mit dem Pegel, Geselle auch der Rückstoß, Meister im hohen Rausch spürt Ninkasi Schmerz später und Betäubung hält kürzer
 
 ### Fontäne
 
 + Eigenschaften: Trinkfestigkeit, sekundär Körperlichkeit
 + Lernt aus: Wirkung mit dem Tag `fontaene`
 + Die Bier- und Brandfontäne ist eine Fähigkeit aus der Welt: Getrunkenes im Kegel speien, kostet Pegel; das Set macht sie wirksamer
-+ Tiers: Grund größerer Kegel, Experte weniger Pegel als Kosten, Meister das Gebraute wirkt mit, ein Trank wird gespien
++ Tiers: Lehrling größerer Kegel, Geselle weniger Pegel als Kosten, Meister das Gebraute wirkt mit, ein Trank wird gespien
 
 ### Bierbauch
 
@@ -175,14 +181,14 @@ Die Kategorie hält alle Skills, die den Stoffwechsel verändern: Abbau des Pege
 + Lernt aus: erlittenem Schaden, solange der Pegel über einer Schwelle liegt
 + Im Rausch spürt Ninkasi nichts: Ein Teil des Schadens senkt den Pegel statt der LP, die Tank-Spielweise der Bier-Göttin (Vorbild Mind over Matter in Path of Exile)
 + Der Preis liegt im Pegel selbst: Wer viel einsteckt, wird schnell nüchtern, verliert Psi und Rauschkraft und kommt dem Durst näher
-+ Tiers: Grund ein Teil des Schadens geht auf den Pegel, Experte ein größerer Teil, Meister weniger Pegel je abgefangenem Schaden, göttlich auch Krits
++ Tiers: Lehrling ein Teil des Schadens geht auf den Pegel, Geselle ein größerer Teil, Meister weniger Pegel je abgefangenem Schaden, göttlich auch Krits
 
 ### Durststrecke
 
 + Eigenschaften: Trinkfestigkeit, sekundär Körperlichkeit
 + Lernt aus: nur freien EP
 + Ein Skill gegen die Uhr des Dursts (siehe [Stoffwechsel.md](Stoffwechsel.md), Durst), mit doppeltem Rang; Ninkasi dürstet weiter, nur später und milder
-+ Zwei Tiers: Grund der Durst wächst langsamer, Experte seine Strafen sind milder
++ Zwei Tiers: Lehrling der Durst wächst langsamer, Geselle seine Strafen sind milder
 
 Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
@@ -194,24 +200,24 @@ Die Kategorie hält die eigenen Sinne der Göttin: Sehen, Spüren und Hören in 
 
 + Eigenschaften: Sinnlichkeit, sekundär Gewandtheit
 + Lernt aus: Erspäht in der Ferne
-+ Ninkasi beginnt knapp unter der Sichtweite eines gewöhnlichen Gegners und wird zuerst gesehen; schon wenige Grundstufen drehen das um, mit vertretbarem Aufwand sieht sie etwa doppelt so weit wie ein gewöhnlicher Gegner (siehe [Grundlagen.md](Grundlagen.md), Licht und Wahrnehmung)
++ Ninkasi beginnt knapp unter der Sichtweite eines gewöhnlichen Gegners und wird zuerst gesehen; schon wenige Lehrlingsstufen drehen das um, mit vertretbarem Aufwand sieht sie etwa doppelt so weit wie ein gewöhnlicher Gegner (siehe [Grundlagen.md](Grundlagen.md), Licht und Wahrnehmung)
 + Darüber bringt mehr Reichweite wenig, weil nur Beleuchtetes zu sehen ist; der göttliche Tier spezialisiert anders: Werte und Ausrüstung eines Wesens auf volle Sichtweite erkennen, weniger Abzug im Fernkampf auf große Entfernung
 + Querlernen zum Fernkampf
-+ Tiers: Grund leicht weiter, Experte und Meister bis etwa doppelt so weit wie ein gewöhnlicher Gegner, göttlich wie oben
++ Tiers: Lehrling leicht weiter, Geselle und Meister bis etwa doppelt so weit wie ein gewöhnlicher Gegner, göttlich wie oben
 
 ### Nachtsicht
 
 + Eigenschaften: Sinnlichkeit, sekundär Trinkfestigkeit
 + Lernt aus: Erspäht im Finstern
 + Ninkasi sieht im Finstern weiter, zuletzt etwa halb so weit wie im Licht, nie ganz; das Licht behält seinen Wert
-+ Drei Tiers: Grund und Experte stufenweise weiter, Meister bis zur halben Sichtweite
++ Drei Tiers: Lehrling und Geselle stufenweise weiter, Meister bis zur halben Sichtweite
 
 ### Dämmersicht
 
 + Eigenschaften: Sinnlichkeit, sekundär Klugheit
 + Lernt aus: Erspäht im Dunkeln
 + Ninkasi sieht auf dämmrigen und dunklen Feldern weiter, bis sie sie wie helle sieht
-+ Zwei Tiers: Grund dämmrig wie hell, Experte dunkel wie hell
++ Zwei Tiers: Lehrling dämmrig wie hell, Geselle dunkel wie hell
 
 ### Gespür für Wesen
 
@@ -225,14 +231,14 @@ Die Kategorie hält die eigenen Sinne der Göttin: Sehen, Spüren und Hören in 
 + Eigenschaften: Sinnlichkeit, sekundär Klugheit
 + Lernt aus: nur freien EP, ein gespürter Gegenstand ist nichts Bewältigtes
 + Ninkasi spürt Gegenstände in der Nähe, entlang von allem, was offen ist
-+ Zwei Tiers: Grund spürt Gegenstände, Experte erkennt ihre Art (Waffe, Trank)
++ Zwei Tiers: Lehrling spürt Gegenstände, Geselle erkennt ihre Art (Waffe, Trank)
 
 ### Gespür für Magie
 
 + Eigenschaften: Sinnlichkeit, sekundär Braukunde
 + Lernt aus: nur freien EP
 + Ninkasi spürt Gegenstände und Wesen mit magischen Wirkungen in der Nähe, entlang von allem, was offen ist
-+ Zwei Tiers: Grund spürt, Experte unterscheidet Segen und Fluch
++ Zwei Tiers: Lehrling spürt, Geselle unterscheidet Segen und Fluch
 
 ### Lauschen
 
@@ -240,14 +246,14 @@ Die Kategorie hält die eigenen Sinne der Göttin: Sehen, Spüren und Hören in 
 + Lernt aus: Erspäht durch Hören
 + Die Richtung eines Geräuschs kennt Ninkasi ohne Skill; die Tiers machen das Hören genauer: weiter hören, die Art erkennen ("ein Ork"), die Anzahl ("zwei Orks"), zuletzt gehörte Wesen kurz auf der Karte
 + Lohnt erst, wenn auch Schritte leisen Lärm machen
-+ Tiers: Grund weiter hören, Experte die Art, Meister die Anzahl, göttlich gehörte Wesen kurz auf der Karte
++ Tiers: Lehrling weiter hören, Geselle die Art, Meister die Anzahl, göttlich gehörte Wesen kurz auf der Karte
 
 ### Fallengespür
 
 + Eigenschaften: Sinnlichkeit, sekundär Klugheit
 + Lernt aus: entdeckten Fallen; das Entdecken bringt einen Teil der EP einer Falle, das Entschärfen den Rest (siehe Anlagen und Fallen)
 + Fallen werden öfter und aus größerer Entfernung entdeckt
-+ Tiers: Grund öfter, Experte weiter, Meister eine Warnung, dass in der Nähe eine Falle liegt
++ Tiers: Lehrling öfter, Geselle weiter, Meister eine Warnung, dass in der Nähe eine Falle liegt
 
 ### Kennerschaft
 
@@ -258,7 +264,7 @@ Die Kategorie hält die eigenen Sinne der Göttin: Sehen, Spüren und Hören in 
 + Pflegen: Waffen und Rüstung nutzen sich langsamer ab, Gegenstände verderben langsamer; einer der wirksamen Wege, Ausrüstung in Schuss zu halten (siehe [Grundlagen.md](Grundlagen.md), Spielkern)
 + Die Wirksamkeit im Gebrauch hebt Kennerschaft nicht, sie gehört den Skills der Waffen und Rüstungen; ein höherer Tier darf verborgene Stärken eines Stücks wecken, die erst wirken, wenn es erkannt ist
 + Später auch für Anlagen: unbekannte Anlagen tragen ein Etikett, Kennerschaft senkt das Risiko des ersten Inbetriebnehmens (mit Anlagen und Fallen)
-+ Tiers: Grund schneller erkennen, Experte die Art beim Aufheben, Meister die Pflege, göttlich verborgene Stärken wecken
++ Tiers: Lehrling schneller erkennen, Geselle die Art beim Aufheben, Meister die Pflege, göttlich verborgene Stärken wecken
 
 ### Schleichen
 
@@ -266,14 +272,14 @@ Die Kategorie hält die eigenen Sinne der Göttin: Sehen, Spüren und Hören in 
 + Lernt aus: Hinterhalt
 + Ninkasi wird später bemerkt (Heimlichkeit); ein höherer Tier hinterlässt weniger Duft, Jäger verlieren ihre Spur früher
 + Heimlichkeit ist ein Wert jedes Wesens, Gegner tragen ihn fest in ihren Daten; Fähigkeiten wie "im Schatten verstecken" kommen aus der Welt, Schleichen ist ihre Voraussetzung und macht sie wirksamer
-+ Tiers: Grund Heimlichkeit, Experte weniger Duft, Meister Jäger verlieren die Spur früher, göttlich bemerken Zeugen Ninkasi nach einem tödlichen Hinterhalt nicht
++ Tiers: Lehrling Heimlichkeit, Geselle weniger Duft, Meister Jäger verlieren die Spur früher, göttlich bemerken Zeugen Ninkasi nach einem tödlichen Hinterhalt nicht
 
 ### Unauffälligkeit
 
 + Eigenschaften: Gewandtheit, sekundär Sinnlichkeit
 + Lernt aus: nur freien EP
 + Ein Skill gegen die Uhr der nachrückenden Gegner (siehe [Spielverlauf.md](Spielverlauf.md), Spannungen), mit doppeltem Rang; die Uhr läuft weiter, nur langsamer
-+ Tiers: Grund Gegner rücken seltener nach, Experte weniger zugleich, Meister sie erscheinen weiter von Ninkasi entfernt
++ Tiers: Lehrling Gegner rücken seltener nach, Geselle weniger zugleich, Meister sie erscheinen weiter von Ninkasi entfernt
 
 Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Wahrnehmung (Sichtweite, Sicht je Lichtstufe und im Finstern, Spüren, Heimlichkeit als Werte mit Modifikatoren), [Welt.md](Welt.md), Gelände (Entdecken) und [Gegenstaende.md](Gegenstaende.md), Unbekanntes (Kennerschaft); offen: alle Skills, Lernanlässe Erspäht und Hinterhalt, Unauffälligkeit auf die nachrückenden Gegner, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
@@ -283,7 +289,7 @@ Die breiteste Kategorie, in sechs Unterkategorien: Verteidigung, waffenloser Kam
 
 Gattungen ordnen nach ihrem Prinzip, nicht nach der Epoche: Spätere Waffen (Steampunk, Motoren, Schusswaffen, Science-Fiction, siehe [Spielverlauf.md](Spielverlauf.md), Epochen und Wertschöpfungskette) passen im Nahkampf in dieselben Gattungen und zeigen ihre Epoche über Schadensart und Spezialisierung; im Fernkampf ändert die Epoche die Mechanik und bekommt eigene Gattungen. Gattungen späterer Epochen werden erst mit dem ersten Fund einer solchen Waffe lernbar, damit ein Lauf in Sumer keine Laser-Skills zeigt.
 
-Muster der Tiers einer Gattung, einzelne Sets weichen ab: Grund Genauigkeit, Experte Schaden, Meister Tempo (geringere Kosten des Angriffs), göttlich qualitativ und je Gattung eigen. Waffen tragen Tags für Gattung und Handhabung, über die sie wirken und lernen. Fähigkeiten wie Kopfstoß, Festhalten, Anstürmen, Rundumschlag oder Schildschlag kommen aus der Welt; die Skills sind ihre Voraussetzung und machen sie wirksamer.
+Muster der Tiers einer Gattung, einzelne Sets weichen ab: Lehrling Genauigkeit, Geselle Schaden, Meister Tempo (geringere Kosten des Angriffs), göttlich qualitativ und je Gattung eigen. Waffen tragen Tags für Gattung und Handhabung, über die sie wirken und lernen. Fähigkeiten wie Kopfstoß, Festhalten, Anstürmen, Rundumschlag oder Schildschlag kommen aus der Welt; die Skills sind ihre Voraussetzung und machen sie wirksamer.
 
 Wehrlos: Ein Gegner, der betäubt, gefesselt oder umgeworfen ist, wird sicher und ohne Blocken getroffen, aber nicht von selbst kritisch; der Hinterhalt gegen Ahnungslose bleibt wehrlos und kritisch. Skills dürfen gegen Wehrlose stärker machen. Wer festgehalten wird, ist nicht wehrlos: Er kann sich nicht bewegen und weicht schlechter aus, wehrt sich aber noch (siehe Waffenloser Kampf, Ringen).
 
@@ -295,8 +301,8 @@ Jede Schadensart hat ihre Abwehr an genau einer Stelle: Stumpf und Schnitt Rüst
 
 + Eigenschaften: Gewandtheit, sekundär Sinnlichkeit
 + Lernt aus: jedem Angriff, dem Ninkasi ausweicht
-+ Grund: mehr Ausweichen
-+ Experte: gegen Flächen und Explosionen bleibt Ninkasi bei gelungenem Rettungswurf ganz ohne Schaden statt mit halbem (Vorbild Evasion in D&D)
++ Lehrling: mehr Ausweichen
++ Geselle: gegen Flächen und Explosionen bleibt Ninkasi bei gelungenem Rettungswurf ganz ohne Schaden statt mit halbem (Vorbild Evasion in D&D)
 + Meister: mehr Ausweichen gegen Geschosse
 + Göttlich: Ausweichschritt, nach einem Ausweichen im Nahkampf tritt Ninkasi ohne Zeit auf ein freies Feld vom Angreifer weg; bricht Umzingelungen
 + Der Abzug der Rüstung aufs Ausweichen gehört den Rüstungsskills (siehe Körper und Bewegung)
@@ -305,8 +311,8 @@ Jede Schadensart hat ihre Abwehr an genau einer Stelle: Stumpf und Schnitt Rüst
 
 + Eigenschaften: Gewandtheit, sekundär Sinnlichkeit
 + Lernt aus: gelungenen Rettungswürfen gegen Wesen (Flächen, Angriffe aus dem Verborgenen); überlebt Ninkasi eine ausgelöste Falle, bringt sie einmal den Teil ihrer EP, den sonst das Entdecken gebracht hätte (siehe Wahrnehmung, Fallengespür)
-+ Grund: Rettungswurf gegen ausgelöste Fallen
-+ Experte: weniger Schaden durch Fallen
++ Lehrling: Rettungswurf gegen ausgelöste Fallen
++ Geselle: weniger Schaden durch Fallen
 + Meister: Rettungswurf auch gegen andere Überraschungen, etwa herabfallende Steine oder einen Angriff aus dem Verborgenen
 + Göttlich: beim Auslösen springt Ninkasi auf ein Nachbarfeld, die Falle verpufft
 + Querlernen zu Fallenstellen und Entschärfen (siehe Anlagen und Fallen)
@@ -316,8 +322,8 @@ Jede Schadensart hat ihre Abwehr an genau einer Stelle: Stumpf und Schnitt Rüst
 + Eigenschaften: Gewandtheit, sekundär Körperlichkeit
 + Lernt aus: jedem Blocken mit einer Waffe
 + Mit einer Nahkampfwaffe in der Hand blockt Ninkasi manchmal einen Nahkampfangriff, nie ein Geschoss; Klingen und Stangen bekommen so eine Rolle in der Verteidigung, auch ohne Schild
-+ Grund: Chance zu parieren
-+ Experte: höhere Chance
++ Lehrling: Chance zu parieren
++ Geselle: höhere Chance
 + Meister: Riposte, nach einem Parieren schlägt Ninkasi mit einer Chance zurück, die mit jeder Stufe steigt; sie kostet keine Zeit, auf eine Riposte folgt keine weitere
 + Göttlich: höhere Chance der Riposte
 + Die Riposte ist ein Auslöser am Skill, eine passive Reaktion ohne eigenen Befehl; eine Fähigkeit aus der Welt wie eine Konterhaltung (für einige Züge kontert jedes Parieren) ist die aktive Fassung, Parieren ihre Voraussetzung
@@ -327,7 +333,7 @@ Jede Schadensart hat ihre Abwehr an genau einer Stelle: Stumpf und Schnitt Rüst
 + Hitze: Feuer; Körperlichkeit, sekundär Trinkfestigkeit
 + Ätzendes: Säure und Lauge, das Brauereithema Reinigungsmittel; Körperlichkeit, sekundär Braukunde
 + Strom: Elektrisch; Körperlichkeit, sekundär Gewandtheit
-+ Je drei Tiers: Grund und Experte Widerstand, Meister Folgeschaden wie Brennen oder Verätzen hält kürzer; jedes lernt aus erlittenem Schaden seiner Art
++ Je drei Tiers: Lehrling und Geselle Widerstand, Meister Folgeschaden wie Brennen oder Verätzen hält kürzer; jedes lernt aus erlittenem Schaden seiner Art
 
 ### Waffenloser Kampf
 
@@ -338,8 +344,8 @@ Die Faust ist, was bleibt, wenn die Waffe bricht, und sie soll bis in die Tiefe 
 + Eigenschaften: Körperlichkeit, sekundär Gewandtheit
 + Lernt aus: Wirkung mit dem Tag `waffenlos`
 + Die nüchterne Technik, das Boxen
-+ Grund: Genauigkeit
-+ Experte: Schaden, kräftig steigend
++ Lehrling: Genauigkeit
++ Geselle: Schaden, kräftig steigend
 + Meister: Kombination, mit einer Chance folgt ein zweiter Schlag; der Skill baut den angeborenen Angriff aus, er gibt keine Fähigkeit
 + Göttlich: die Faust der Göttin ignoriert einen Teil der Rüstung
 + Voraussetzung für den Kopfstoß, eine Fähigkeit aus der Welt (kurz betäubend, mit einer Chance auf Rückschlag gegen Ninkasi selbst)
@@ -349,8 +355,8 @@ Die Faust ist, was bleibt, wenn die Waffe bricht, und sie soll bis in die Tiefe 
 + Eigenschaften: Trinkfestigkeit, sekundär Gewandtheit
 + Lernt aus: Berauscht mit dem Tag `waffenlos`
 + Was der Pegel sonst bestraft, wird im waffenlosen Kampf zum Vorteil, Gegenstück zur Standfestigkeit; der Faustkampf schlägt öfter, die Trunkene Faust weicht aus und wirft
-+ Grund: Torkeln gibt Ausweichen, je höher der Pegel, desto mehr
-+ Experte: Tritt, der waffenlose Angriff bekommt mit einer Chance einen zweiten, der zurückstößt; der Skill baut den angeborenen Angriff aus, er gibt keine Fähigkeit
++ Lehrling: Torkeln gibt Ausweichen, je höher der Pegel, desto mehr
++ Geselle: Tritt, der waffenlose Angriff bekommt mit einer Chance einen zweiten, der zurückstößt; der Skill baut den angeborenen Angriff aus, er gibt keine Fähigkeit
 + Meister: Gegenwurf, weicht Ninkasi einem Nahkampfangriff aus, wirft sie den Angreifer mit einer Chance um, er ist dann wehrlos
 + Göttlich: im Rausch wird die Strafe des Pegels für waffenlose Angriffe zum Bonus
 
@@ -359,7 +365,7 @@ Die Faust ist, was bleibt, wenn die Waffe bricht, und sie soll bis in die Tiefe 
 + Eigenschaften: Körperlichkeit, sekundär Gewandtheit
 + Lernt aus: Wirkung mit dem Tag `ringen`
 + Voraussetzung für Fähigkeiten aus der Welt: Festhalten (das Ziel kann sich nicht bewegen und weicht schlechter aus) und Griffe, die nur gegen ein festgehaltenes Ziel gehen und es danach wieder freigeben: Gegner werfen (ein Feld weit, danach umgeworfen und damit wehrlos), Würgen, ein Kopfstoß mit mehr Wirkung
-+ Tiers: Grund Chance des Festhaltens, Experte Dauer, Meister Schaden und Weite der Griffe, göttlich auch große Wesen halten (braucht eine Größe der Wesen)
++ Tiers: Lehrling Chance des Festhaltens, Geselle Dauer, Meister Schaden und Weite der Griffe, göttlich auch große Wesen halten (braucht eine Größe der Wesen)
 
 ### Nahkampf mit Waffen
 
@@ -369,12 +375,12 @@ Drei Schichten: Nahkampf allgemein, vier Gattungen, Spezialisierungen je Waffent
 
 + Eigenschaften: Körperlichkeit, sekundär Gewandtheit
 + Lernt aus: Wirkung mit dem Tag `nahkampf`
-+ Zwei Tiers: Grund Genauigkeit, Experte etwas Schaden für alles im Nahkampf
++ Zwei Tiers: Lehrling Genauigkeit, Geselle etwas Schaden für alles im Nahkampf
 + Voraussetzung für jede Gattung; die Tiefe liegt in den Gattungen, die allgemeine Fertigkeit bleibt billig
 
 #### Gattungen
 
-Muster: Grund Genauigkeit, Experte Schaden, Meister Tempo, göttlich wie bei der Gattung.
+Muster: Lehrling Genauigkeit, Geselle Schaden, Meister Tempo, göttlich wie bei der Gattung.
 
 + Kurze Klingen: Gewandtheit, sekundär Sinnlichkeit; schnell, Krit, Hinterhalt, die Meuchelmörderin; Hopfenmesser, Dolch, Sichel, später Vibromesser; göttlich mehr Krit gegen Wehrlose und Ahnungslose, zusammen mit Wurf und Betäubung eine eigene Kette
 + Lange Klingen: Gewandtheit, sekundär Körperlichkeit; Schaden, Parieren, die Fechterin; Schwert, Säbel, Zweihänder (mit Zweihand), später Kettensäge; göttlich lässt ein Krit bluten; Querlernen zum Parieren
@@ -384,8 +390,8 @@ Muster: Grund Genauigkeit, Experte Schaden, Meister Tempo, göttlich wie bei der
 #### Spezialisierungen
 
 + Je Waffentyp ein oder zwei Tiers, wirksam nur für Waffen mit dem Tag ihres Typs
-+ Voraussetzungen: der erste Tier die Gattung im Experten-Tier auf Stufe 3, der zweite die Gattung im Meister-Tier auf Stufe 3; so kommt sie früh genug, um einen Fund zu nutzen, ist aber nicht der erste Kauf
-+ Der Rang folgt dieser Stellung, nicht dem Tier im eigenen Set: der erste Tier kostet wie ein Experte, der zweite wie ein Meister
++ Voraussetzungen: der erste Tier die Gattung im Gesellen-Tier auf Stufe 3, der zweite die Gattung im Meister-Tier auf Stufe 3; so kommt sie früh genug, um einen Fund zu nutzen, ist aber nicht der erste Kauf
++ Der Rang folgt dieser Stellung, nicht dem Tier im eigenen Set: der erste Tier kostet wie ein Geselle, der zweite wie ein Meister
 + Jede bringt mehr Schaden und einen eigenen Kniff, etwa Dolch (mehr Kritfaktor im Hinterhalt), Braupaddel (Rundumschlag und Anstürmen stärker), Schöpfkelle (schöpft Flüssigkeit vom Boden und schleudert sie)
 + Sie entstehen mit den Waffen des Inhalts, der Katalog legt nur das Muster fest
 + Hinterhalt: Schleichen bringt Ninkasi ungesehen heran (siehe Wahrnehmung), die Waffe bestimmt, was er anrichtet (kurze Klingen, Spezialisierung Dolch); kein eigenes Set
@@ -398,8 +404,8 @@ Quer zu den Gattungen: Eine Waffe lernt beide Seiten, das Braupaddel als Wuchtwa
 
 + Eigenschaften: Körperlichkeit, sekundär Gewandtheit
 + Lernt aus: Wirkung mit dem Tag `zweihand`
-+ Grund: der Abzug fehlender Körperlichkeit sinkt, schwere Waffen werden früher führbar
-+ Experte: mehr Kritfaktor, wuchtige Hiebe
++ Lehrling: der Abzug fehlender Körperlichkeit sinkt, schwere Waffen werden früher führbar
++ Geselle: mehr Kritfaktor, wuchtige Hiebe
 + Meister: Rundumschlag und Anstürmen werden stärker, mit kürzerer Abklingzeit
 + Göttlich: Durchschlag, was ein tödlicher Hieb an Schaden übrig hat, trifft einen Feind daneben
 + Voraussetzung für Rundumschlag und Anstürmen, Fähigkeiten aus der Welt
@@ -408,8 +414,8 @@ Quer zu den Gattungen: Eine Waffe lernt beide Seiten, das Braupaddel als Wuchtwa
 
 + Eigenschaften: Gewandtheit, sekundär Sinnlichkeit
 + Lernt aus: Wirkung mit zwei angelegten Waffen
-+ Grund: der Abzug der zweiten Hand auf die Genauigkeit sinkt
-+ Experte: der Abzug auf den Schaden sinkt
++ Lehrling: der Abzug der zweiten Hand auf die Genauigkeit sinkt
++ Geselle: der Abzug auf den Schaden sinkt
 + Meister: der Abzug auf das Tempo sinkt, die Aktion kostet nicht mehr als die langsamere Waffe
 + Göttlich: nach einem Krit der einen Waffe schlägt die andere sofort noch einmal
 
@@ -418,7 +424,7 @@ Quer zu den Gattungen: Eine Waffe lernt beide Seiten, das Braupaddel als Wuchtwa
 + Eigenschaften: Gewandtheit, sekundär Klugheit
 + Lernt aus: Wirkung mit einer einzelnen Waffe in einer Hand, die andere frei
 + Mehr Genauigkeit und Parieren, solange die zweite Hand frei ist; ohne diesen Stil hätte die freie Hand keinen Wert
-+ Tiers: Grund Genauigkeit, Experte Parieren, Meister die Finte: sie senkt die Verteidigung des Ziels für den nächsten Angriff
++ Tiers: Lehrling Genauigkeit, Geselle Parieren, Meister die Finte: sie senkt die Verteidigung des Ziels für den nächsten Angriff
 + Passt zu langen Klingen und Parieren, die Fechterin
 
 #### Waffenwechsel
@@ -426,7 +432,7 @@ Quer zu den Gattungen: Eine Waffe lernt beide Seiten, das Braupaddel als Wuchtwa
 + Eigenschaften: Gewandtheit, sekundär Körperlichkeit
 + Lernt aus: dem ersten Treffer nach einem Waffenwechsel (Tag `gewechselt`)
 + Quer zu den Wahlen für die Hände: Der Wechsel kostet Zeit (siehe [Grundlagen.md](Grundlagen.md), Zeit und Tempo), das Set macht ihn billiger, ohne die Abwägung aufzuheben
-+ Tiers: Grund der Wechsel kostet weniger Zeit, Experte der Wechsel zwischen Fern- und Nahkampf noch weniger, Meister der erste Angriff nach dem Wechsel trifft genauer, göttlich einmal je Abklingzeit ein Wechsel ohne Zeit
++ Tiers: Lehrling der Wechsel kostet weniger Zeit, Geselle der Wechsel zwischen Fern- und Nahkampf noch weniger, Meister der erste Angriff nach dem Wechsel trifft genauer, göttlich einmal je Abklingzeit ein Wechsel ohne Zeit
 
 ### Fernkampf
 
@@ -455,8 +461,8 @@ Alle Fernwaffen folgen einem Modell, von der Schleuder bis zum Laser; was sie un
 + Eigenschaften: Gewandtheit, sekundär Körperlichkeit
 + Lernt aus: Wirkung mit dem Tag `wurf`
 + Steht allein: auch die Brau-Magierin ohne Fernkampf wirft ihre Tränke, ein wenig Werfen reicht ihr, weil Flächen verzeihen
-+ Grund: Genauigkeit und weniger Streuung
-+ Experte: Reichweite
++ Lehrling: Genauigkeit und weniger Streuung
++ Geselle: Reichweite
 + Meister: Tempo
 + Göttlich: Zerspringendes wirkt in größerem Umkreis
 + Wurfwaffen: Wurfmesser, Speer, Bumerang, später Granaten
@@ -467,7 +473,7 @@ Alle Fernwaffen folgen einem Modell, von der Schleuder bis zum Laser; was sie un
 + Schleuder, Bogen, Armbrust; die Jägerin
 + Munition: Pfeile, Bolzen und Steine landen und lassen sich aufheben, mit einer Chance zu brechen (Vorbild Brogue)
 + Schleuder und Bogen ohne Magazin, die Armbrust lässt sich vorladen und lädt lange nach wie eine Feuerwaffe
-+ Grund Genauigkeit, Experte Schaden, Meister Tempo des Spannens, göttlich Durchschuss (der Pfeil fliegt durch das erste Ziel weiter)
++ Lehrling Genauigkeit, Geselle Schaden, Meister Tempo des Spannens, göttlich Durchschuss (der Pfeil fliegt durch das erste Ziel weiter)
 
 #### Feuerwaffen
 
@@ -475,7 +481,7 @@ Alle Fernwaffen folgen einem Modell, von der Schleuder bis zum Laser; was sie un
 + Von der Muskete bis zum Maschinengewehr
 + Munition: Kugeln sind verbraucht; Lauf oder Magazin sind voll, angebrochen oder leer und lassen sich vorladen, Nachladen kostet viel Zeit
 + Laut: Ein Schuss ist weit zu hören, viel weiter als ein Nahkampf, aber nicht auf der ganzen Ebene; Wände dämpfen ihn, ein Schalldämpfer ist ein Gegenstand
-+ Grund Genauigkeit, Experte schneller nachladen, Meister Schaden, göttlich Salve (mehrere Schüsse in einer Aktion, wo die Waffe es kann); weicht vom Muster ab, weil das Nachladen das Tempo der Feuerwaffe bestimmt
++ Lehrling Genauigkeit, Geselle schneller nachladen, Meister Schaden, göttlich Salve (mehrere Schüsse in einer Aktion, wo die Waffe es kann); weicht vom Muster ab, weil das Nachladen das Tempo der Feuerwaffe bestimmt
 
 #### Druckwaffen
 
@@ -489,7 +495,7 @@ Alle Fernwaffen folgen einem Modell, von der Schleuder bis zum Laser; was sie un
 + Eigenschaften: Klugheit, sekundär Sinnlichkeit
 + Laser und Plasma
 + Munition: Zellen im Magazin; Hitze und Überhitzen gibt es nicht
-+ Tiers: Grund Genauigkeit, Experte schneller nachladen und sparsamer mit der Ladung, Meister Schaden, göttlich ein Strahl durch alle Ziele in einer Linie
++ Tiers: Lehrling Genauigkeit, Geselle schneller nachladen und sparsamer mit der Ladung, Meister Schaden, göttlich ein Strahl durch alle Ziele in einer Linie
 
 #### Spezialisierungen im Fernkampf
 
@@ -504,8 +510,8 @@ Alle Fernwaffen folgen einem Modell, von der Schleuder bis zum Laser; was sie un
 + Lernt aus: Blocken mit dem Schild (Tag `schild`)
 + Ein Schild blockt Angriffe im Nahkampf und Geschosse; besondere, magische Schilde auch Magie, Psi und Strahlen, wenn ihre Daten es sagen
 + Jeder Tier senkt nebenbei Gewicht und Verlangsamung des Schilds: Wer mit dem Schild blockt, lernt ihn auch zu tragen; Schilde brauchen so keine Rüstungsskills
-+ Grund: mehr Blocken
-+ Experte: Deckung, hinter dem Schild trifft Ninkasi von Flächen und Explosionen nur ein Teil
++ Lehrling: mehr Blocken
++ Geselle: Deckung, hinter dem Schild trifft Ninkasi von Flächen und Explosionen nur ein Teil
 + Meister: der Schildschlag wird stärker, eine Fähigkeit aus der Welt, die stößt oder kurz betäubt; Schildkampf ist ihre Voraussetzung
 + Göttlich: Zurückwerfen, ein geblocktes Geschoss oder ein geblockter Strahl prallt mit einer Chance auf die Schützin zurück; nur, was der Schild blocken kann
 + Schildarten in den Daten: Buckler (leicht, schnell, passt zum Fechten), Schild, Turmschild (schwer, viel Deckung, bremst), später etwa ein Energieschild
@@ -515,8 +521,8 @@ Alle Fernwaffen folgen einem Modell, von der Schleuder bis zum Laser; was sie un
 + Eigenschaften: Gewandtheit, sekundär Sinnlichkeit
 + Lernt aus: jedem Krit (Lernanlass Kritisch)
 + Nur für körperliche Angriffe (Nahkampf, Fernkampf, Wurf); Magie und Psi haben eigene Skills für Krits, sonst würde Präzision zum Pflichtskill jedes Builds
-+ Grund: Kritchance
-+ Experte: Kritfaktor
++ Lehrling: Kritchance
++ Geselle: Kritfaktor
 + Meister: gezielter Treffer, ein Teil des Ausweichens des Ziels zählt nicht
 + Göttlich: Schwachstelle, ein Krit macht das Ziel für kurze Zeit verwundbar (weniger Rüstung), auch für Verbündete
 
@@ -525,7 +531,7 @@ Alle Fernwaffen folgen einem Modell, von der Schleuder bis zum Laser; was sie un
 + Eigenschaften: Gewandtheit, sekundär Braukunde
 + Lernt aus: Wirkung mit dem Tag `anstrich`, einem Treffer mit bestrichener Waffe oder Munition
 + Elixiere und Gifte auf Waffen und Munition (siehe [Brauen.md](Brauen.md), Bestreichen); wie stark das Gebraute wirkt, bestimmt die Alchemie (siehe Magie, Wege), das Set bestimmt, wie lange und wie bequem; passt zur Meuchelmörderin (Vorbilder die Öle in The Witcher 3 und die Gifte in Skyrim)
-+ Tiers: Grund ein Anstrich hält mehr Treffer, Experte Auftragen kostet weniger Zeit, auch im Kampf, Meister ein Fläschchen reicht für einen ganzen Stapel Munition, göttlich ein Krit verbraucht den Anstrich nicht
++ Tiers: Lehrling ein Anstrich hält mehr Treffer, Geselle Auftragen kostet weniger Zeit, auch im Kampf, Meister ein Fläschchen reicht für einen ganzen Stapel Munition, göttlich ein Krit verbraucht den Anstrich nicht
 
 Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Kampfwerte (Profile mit Tags, Gattungen und Handhabung, Kampfwerte, Wehrlos, Bedingungen `gegenueber_ahnungslos`, `gegenueber_wehrlos` und `pegel_ab`), Skills und Lernen, Fernkampf (das Modell der Fernwaffen mit Munition, Magazin, Salve und Strahl) und Bewegung (Werfen mit Reichweite nach Gewicht und Streuung); offen: alle Sets, Tags der Waffentypen für die Spezialisierungen, Abzug der zweiten Hand, Waffenwechsel, Bestreichen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
@@ -533,7 +539,7 @@ Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Kampfwerte (Profile mit Tags, 
 
 Brauen ist die einzige Herstellung von Bier, Tränken und Giften: gebraut wird nur Bier im engen Sinn (siehe [Brauen.md](Brauen.md), Getränke), Tränke und Gifte entstehen als Absud; Magie hat keine eigene Alchemie neben dem Brauen: sie lenkt die Gärung des Absuds und steigert die Wirkung des Gebrauten (siehe Magie). Bauen und Reparieren gehören zum Handwerk (siehe Anlagen und Fallen). Brauen ist eine Gabe der Göttin, eine angeborene Fähigkeit jeder Ninkasi wie das Werfen (siehe [Charakter.md](Charakter.md), Fähigkeiten); die Skills heben Gelingen, Ausbeute und Güte und erweitern die Fähigkeiten in Ausbaustufen. Die Sets folgen den Schritten des Brauens und dem, was ein Sud ergibt, das Brausystem steht in [Brauen.md](Brauen.md). Vorbilder: EVE Online (Industry macht die Fertigung schneller), RimWorld (die Fertigkeit senkt die Gefahr verdorbener Speisen, die Sauberkeit wirkt daneben), Caves of Qud (Baupläne finden sich unterwegs, die Skills machen sie baubar).
 
-Muster der Tiers: Grund Gelingen, Experte Ausbeute, Meister Güte; einzelne Sets weichen ab. Die Schulen schließen sich so wenig aus wie die Waffengattungen. Die Kessel aufzustellen, zu bauen und zu pflegen gehört zu Anlagen und Fallen.
+Muster der Tiers: Lehrling Gelingen, Geselle Ausbeute, Meister Güte; einzelne Sets weichen ab. Die Schulen schließen sich so wenig aus wie die Waffengattungen. Die Kessel aufzustellen, zu bauen und zu pflegen gehört zu Anlagen und Fallen.
 
 ### Rezepte
 
@@ -545,8 +551,8 @@ Muster der Tiers: Grund Gelingen, Experte Ausbeute, Meister Güte; einzelne Sets
 
 + Eigenschaften: Braukunde, sekundär Klugheit
 + Lernt aus: jedem Rezept
-+ Grund: der Sud gelingt öfter
-+ Experte: mehr Ausbeute
++ Lehrling: der Sud gelingt öfter
++ Geselle: mehr Ausbeute
 + Meister: höhere Güte
 + Voraussetzung für alle anderen Sets der Kategorie
 
@@ -554,13 +560,13 @@ Muster der Tiers: Grund Gelingen, Experte Ausbeute, Meister Güte; einzelne Sets
 
 + Eigenschaften: Klugheit, sekundär Braukunde
 + Lernt aus: jedem Rezept
-+ Zwei Tiers: Grund seltener verdorbene Sude, Experte ein misslungener Sud bleibt öfter nur minderwertig, statt zu verderben
++ Zwei Tiers: Lehrling seltener verdorbene Sude, Geselle ein misslungener Sud bleibt öfter nur minderwertig, statt zu verderben
 + Gilt beim Brauen; was im Gepäck verdirbt, pflegt die Kennerschaft (siehe Wahrnehmung)
 + Querlernen zur Abhärtung gegen Ätzendes (siehe Kampf, Verteidigung)
 
 ### Rohstoffe
 
-Ein Set je Art von Rohstoffen mit drei Tiers: Ohne Skill gibt eine Art weniger Ausbeute und Güte; Grund mehr Ausbeute, Experte stärkere Wirkung, Meister höhere Güte. Jedes lernt aus den Rezepten mit seiner Art. Die Sets wirken beim Brauen, nicht beim Sammeln: Rohstoffe aufzulesen braucht keinen Skill, ein tiefes System des Sammelns ist nicht geplant.
+Ein Set je Art von Rohstoffen mit drei Tiers: Ohne Skill gibt eine Art weniger Ausbeute und Güte; Lehrling mehr Ausbeute, Geselle stärkere Wirkung, Meister höhere Güte. Jedes lernt aus den Rezepten mit seiner Art. Die Sets wirken beim Brauen, nicht beim Sammeln: Rohstoffe aufzulesen braucht keinen Skill, ein tiefes System des Sammelns ist nicht geplant.
 
 + Getreide: Gerste, Emmer, Weizen, Brot (Kvas, Bappir); Braukunde, sekundär Klugheit; die Grundlage, schon ohne Skill brauchbar; dazu ein göttlicher Tier, der mehr Stärke aus unvermälztem Getreide holt
 + Früchte: Datteln, Feigen, Trauben, Granatäpfel, Äpfel; Braukunde, sekundär Sinnlichkeit
@@ -575,8 +581,8 @@ Ein Set je Art von Rohstoffen mit drei Tiers: Ohne Skill gibt eine Art weniger A
 + Eigenschaften: Braukunde, sekundär Sinnlichkeit
 + Lernt aus: den Rezepten, nach dem Tag ihrer Kultur
 + Kulturen: Bierhefe, wilde Hefe, Brettanomyces, Kveik, Milchsäure- und Essigbakterien, Koji, Sauerteig; wie Ninkasi sie gewinnt und trägt, steht in [Brauen.md](Brauen.md), Kulturen
-+ Grund: höherer Vergärungsgrad, die Kultur verträgt mehr Alkohol
-+ Experte: Stämme veredeln, eine Kultur verbessert ihre Werte, je öfter sie gebraucht wird
++ Lehrling: höherer Vergärungsgrad, die Kultur verträgt mehr Alkohol
++ Geselle: Stämme veredeln, eine Kultur verbessert ihre Werte, je öfter sie gebraucht wird
 + Meister: höhere Güte der Gärung
 + Die Hefe als Wesen gehört nicht hierher (siehe Soziales, Wesenskunde)
 
@@ -594,8 +600,8 @@ Je Schule ein Set nach dem Muster der Kategorie, wirksam nur für Rezepte mit ih
 
 + Eigenschaften: Klugheit, sekundär Braukunde
 + Lernt aus: jedem Rezept
-+ Grund: die Vorschau des Suds wird enger, er trifft sein Zielgebiet genauer, das gibt Güte
-+ Experte: Rezepte abwandeln, eine Zutat gegen eine verwandte tauschen, ohne das Rezept zu verlassen
++ Lehrling: die Vorschau des Suds wird enger, er trifft sein Zielgebiet genauer, das gibt Güte
++ Geselle: Rezepte abwandeln, eine Zutat gegen eine verwandte tauschen, ohne das Rezept zu verlassen
 + Meister: freie Sude gelingen verlässlicher und werden leichter zum Hausrezept
 
 Umsetzung: offen, braucht das Brausystem (Spieldesign in [Brauen.md](Brauen.md), Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 23), Arbeit in Punkt 20
@@ -613,8 +619,8 @@ Falle und Wurf: Die Falle bestimmt die Form, das Gebraute die Wirkung. Ein Trank
 + Eigenschaften: Klugheit, sekundär Gewandtheit
 + Lernt aus: jeder entschärften Falle, mit dem Teil ihrer EP, den das Entdecken übrig lässt (siehe Wahrnehmung, Fallengespür)
 + Entschärfen ist eine Grundaktion wie Benutzen, keine Fähigkeit; misslingt es, kann die Falle auslösen
-+ Grund: höhere Chance
-+ Experte: ein Fehlschlag löst die Falle seltener aus
++ Lehrling: höhere Chance
++ Geselle: ein Fehlschlag löst die Falle seltener aus
 + Meister: Bergen, die entschärfte Falle wird ein Gegenstand, den Ninkasi wieder aufstellen kann
 + Göttlich: Umpolen, die Falle bleibt liegen und gehört nun Ninkasi
 
@@ -622,8 +628,8 @@ Falle und Wurf: Die Falle bestimmt die Form, das Gebraute die Wirkung. Ein Trank
 
 + Eigenschaften: Klugheit, sekundär Sinnlichkeit
 + Lernt aus: Wirkung mit dem Tag `falle`, wenn Ninkasi die Falle gestellt hat; sie ist die Urheberin, das Beitragsbuch zählt wie bei einer Waffe
-+ Grund: bessere Tarnung
-+ Experte: Laden, eine Falle wirkt mit Gebrautem, das Ninkasi in sie füllt (Trank, Gift, Bier), nach dessen Wirkung in der Form der Falle
++ Lehrling: bessere Tarnung
++ Geselle: Laden, eine Falle wirkt mit Gebrautem, das Ninkasi in sie füllt (Trank, Gift, Bier), nach dessen Wirkung in der Form der Falle
 + Meister: schneller aufstellen, auch kurz vor einem Kampf
 + Göttlich: Kettenfalle, eine ausgelöste Falle löst Ninkasis Fallen in der Nähe mit aus
 
@@ -631,8 +637,8 @@ Falle und Wurf: Die Falle bestimmt die Form, das Gebraute die Wirkung. Ein Trank
 
 + Eigenschaften: Klugheit, sekundär Gewandtheit
 + Lernt aus: jedem geöffneten Schloss
-+ Grund: höhere Chance
-+ Experte: leiser und schneller
++ Lehrling: höhere Chance
++ Geselle: leiser und schneller
 + Meister: Fallen an Schlössern und Truhen fallen beim Öffnen auf
 + Göttlich: Verschließen, Ninkasi schließt Türen hinter sich ab und hält Verfolger auf
 + Die Türen von Schatzräumen öffnet nur ihr Schlüssel (siehe [Ausblick.md](Ausblick.md), Schatzräume mit Schlüssel)
@@ -641,8 +647,8 @@ Falle und Wurf: Die Falle bestimmt die Form, das Gebraute die Wirkung. Ein Trank
 
 + Eigenschaften: Klugheit, sekundär Braukunde
 + Lernt aus: dem ersten Inbetriebnehmen jeder Art von Anlage, je Art einmal wie die Kennerschaft je Typ
-+ Grund: weniger Risiko beim Bedienen
-+ Experte: eine Anlage wirkt voll; ein Kessel aus edlem Material entfaltet sein Tier erst mit dem Skill, ohne ihn ist er nutzbar, aber riskant (siehe [Charakter.md](Charakter.md), Fähigkeiten, Fundstück ohne passenden Skill)
++ Lehrling: weniger Risiko beim Bedienen
++ Geselle: eine Anlage wirkt voll; ein Kessel aus edlem Material entfaltet sein Tier erst mit dem Skill, ohne ihn ist er nutzbar, aber riskant (siehe [Charakter.md](Charakter.md), Fähigkeiten, Fundstück ohne passenden Skill)
 + Meister: Überlasten, eine Anlage wird absichtlich zur Falle, etwa ein Druckkessel, der platzt
 + Die Kennerschaft erkennt eine Anlage, die Anlagenkunde bedient sie (siehe Wahrnehmung, Kennerschaft)
 
@@ -650,8 +656,8 @@ Falle und Wurf: Die Falle bestimmt die Form, das Gebraute die Wirkung. Ein Trank
 
 + Eigenschaften: Klugheit, sekundär Körperlichkeit
 + Lernt aus: freien EP und quer von der Anlagenkunde; Reparieren bringt keine gebundenen EP, sonst ließe es sich endlos wiederholen
-+ Grund: Reparieren mit Werkzeug und Material wirkt mehr, an Ausrüstung, Kesseln und Anlagen
-+ Experte: mobile Kessel und Fallen schneller aufstellen und abbauen
++ Lehrling: Reparieren mit Werkzeug und Material wirkt mehr, an Ausrüstung, Kesseln und Anlagen
++ Geselle: mobile Kessel und Fallen schneller aufstellen und abbauen
 + Meister: Bauen, Barrikaden und einfache Anlagen aus Teilen
 + Die Pflege bleibt bei der Kennerschaft, die Reparatur gehört hierher (siehe [Grundlagen.md](Grundlagen.md), Spielkern)
 
@@ -665,9 +671,9 @@ Kampflos bewältigt: Ein Wesen, das Ninkasi überredet, einschüchtert, verführ
 
 ### Gespräch
 
-Das Gespräch ist eine Grundaktion wie das Entschärfen, keine Fähigkeit: Jede Ninkasi kann mit Wesen sprechen, die verstehen, und dabei überreden, einschüchtern oder verführen, als Wahlen im Gespräch. Ohne Skill gelingt das kaum, außer gegen die Schwächsten; die Skills machen die Probe stärker und schalten weitere Wahlen frei (Bedingung Skillstufe). Besondere Fähigkeiten wie Bekehren, Bestechen oder eine Befehlsstimme kommen aus der Welt, die Skills sind ihre Voraussetzung. Aufbau wie im Nahkampf: ein allgemeines Set und drei Arten wie Gattungen, Muster der Arten Grund Probe, Experte Wirkung, Meister stärkste Wirkung.
+Das Gespräch ist eine Grundaktion wie das Entschärfen, keine Fähigkeit: Jede Ninkasi kann mit Wesen sprechen, die verstehen, und dabei überreden, einschüchtern oder verführen, als Wahlen im Gespräch. Ohne Skill gelingt das kaum, außer gegen die Schwächsten; die Skills machen die Probe stärker und schalten weitere Wahlen frei (Bedingung Skillstufe). Besondere Fähigkeiten wie Bekehren, Bestechen oder eine Befehlsstimme kommen aus der Welt, die Skills sind ihre Voraussetzung. Aufbau wie im Nahkampf: ein allgemeines Set und drei Arten wie Gattungen, Muster der Arten Lehrling Probe, Geselle Wirkung, Meister stärkste Wirkung.
 
-+ Gespräch allgemein: Sinnlichkeit, sekundär Klugheit; zwei Tiers, Grund Proben im Gespräch, Experte Neutrale umstimmen, das hebt den Ruf; Voraussetzung für die Arten
++ Gespräch allgemein: Sinnlichkeit, sekundär Klugheit; zwei Tiers, Lehrling Proben im Gespräch, Geselle Neutrale umstimmen, das hebt den Ruf; Voraussetzung für die Arten
 + Überreden: Sinnlichkeit, sekundär Klugheit; die Art der Vernunft, zuletzt zieht ein Feind ab; ein Fehlschlag schadet nicht; Voraussetzung für Bekehren
 + Einschüchtern: Sinnlichkeit, sekundär Körperlichkeit; die Art der Drohung, Schwächere fliehen, zuletzt ergibt sich ein Ziel und ist wehrlos oder lässt sich ausplündern
 + Verführen: Sinnlichkeit, sekundär Gewandtheit; die Art des Begehrens, ein Wesen hilft, solange der Reiz hält, zuletzt lässt es sich ausnutzen (Ware, Wissen, Schlüssel); ein Fehlschlag macht wütend
@@ -677,8 +683,8 @@ Das Gespräch ist eine Grundaktion wie das Entschärfen, keine Fähigkeit: Jede 
 
 + Eigenschaften: Sinnlichkeit, sekundär Klugheit
 + Lernt aus: dem ersten Handel mit jedem Händler, ein fester Betrag, je Händler einmal
-+ Grund: bessere Preise
-+ Experte: Händler zeigen mehr und seltenere Ware
++ Lehrling: bessere Preise
++ Geselle: Händler zeigen mehr und seltenere Ware
 + Meister: Händler nehmen Gebrautes zu seinem vollen Wert an
 + Göttlich: Händler ziehen leichter in den Hub (siehe [Spielverlauf.md](Spielverlauf.md), Hub)
 
@@ -686,8 +692,8 @@ Das Gespräch ist eine Grundaktion wie das Entschärfen, keine Fähigkeit: Jede 
 
 + Eigenschaften: Sinnlichkeit, sekundär Klugheit
 + Lernt aus: jeder Schwelle, die Ninkasi bei einer Fraktion zum ersten Mal erreicht
-+ Grund: gute Taten heben den Ruf stärker, schlechte senken ihn schwächer
-+ Experte: Beistand öfter
++ Lehrling: gute Taten heben den Ruf stärker, schlechte senken ihn schwächer
++ Geselle: Beistand öfter
 + Meister: Zorn verraucht schneller
 + Göttlich: Gesandte, verfeindete Fraktionen hören zuerst zu, bevor sie angreifen
 
@@ -695,8 +701,8 @@ Das Gespräch ist eine Grundaktion wie das Entschärfen, keine Fähigkeit: Jede 
 
 + Eigenschaften: Sinnlichkeit, sekundär Gewandtheit
 + Lernt aus: Wirkung unter Verkleidung und Lügen im Gespräch, je Wesen einmal
-+ Grund: Verkleidungen halten länger und fliegen später auf
-+ Experte: Lügen als Wahl im Gespräch
++ Lehrling: Verkleidungen halten länger und fliegen später auf
++ Geselle: Lügen als Wahl im Gespräch
 + Meister: Zeugen erkennen Ninkasi nicht, ihre Taten verschieben den Ruf nicht
 + Passt zur Meuchelmörderin, quer verwandt mit dem Schleichen (siehe Wahrnehmung)
 
@@ -705,15 +711,15 @@ Das Gespräch ist eine Grundaktion wie das Entschärfen, keine Fähigkeit: Jede 
 + Eigenschaften: Gewandtheit, sekundär Sinnlichkeit
 + Lernt aus: jedem bestohlenen Wesen, je Wesen einmal
 + Wesen tragen Gegenstände bei sich, etwa den Schlüssel eines Schatzraums (siehe [Ausblick.md](Ausblick.md), Schatzräume mit Schlüssel); Stehlen ist eine Grundaktion wie das Entschärfen, ein Fehlschlag macht das Wesen feindlich
-+ Tiers: Grund höhere Chance, Experte ein Fehlschlag fällt nicht auf, Meister auch Angelegtes, göttlich Unterjubeln, Ninkasi tauscht einen Gegenstand gegen einen eigenen, etwa Bier gegen Gift
++ Tiers: Lehrling höhere Chance, Geselle ein Fehlschlag fällt nicht auf, Meister auch Angelegtes, göttlich Unterjubeln, Ninkasi tauscht einen Gegenstand gegen einen eigenen, etwa Bier gegen Gift
 
 ### Zechen
 
 + Eigenschaften: Trinkfestigkeit, sekundär Sinnlichkeit
 + Lernt aus: jedem gewonnenen Wettrinken, je Wesen einmal
 + Das Wettrinken ist eine lange Aktion mit dem Pegel, kein eigenes Minispiel: Beide trinken Runde um Runde, wer zuerst über eine Schwelle kommt, verliert; wer Ninkasi unterliegt, wird Freund, verrät etwas oder gibt Rabatt
-+ Grund: mehr Pegel im Wettstreit verkraften
-+ Experte: die Gegnerin trinkt schneller, Ninkasi schenkt nach
++ Lehrling: mehr Pegel im Wettstreit verkraften
++ Geselle: die Gegnerin trinkt schneller, Ninkasi schenkt nach
 + Meister: ein unterlegenes Wesen bleibt Ninkasis Freund
 + Die Fähigkeit kommt aus der Welt, etwa von einem Wirt; Orte sind Tavernen als feste Strukturen oder Themenräume (siehe [Ausblick.md](Ausblick.md), Feste Strukturen) und der Wirt im Hub; wie das als Inhalt einzieht, entscheidet sich mit dem Inhalt
 
@@ -722,8 +728,8 @@ Das Gespräch ist eine Grundaktion wie das Entschärfen, keine Fähigkeit: Jede 
 + Eigenschaften: Sinnlichkeit, sekundär Klugheit
 + Lernt aus: Wirkung mit den Tags `begleiter` und `beschworen`; neben dem Skill der Beschwörung in Magie, die EP teilen sich gleich
 + Gilt für alle unter Ninkasis Befehl: Begleiter, Gezähmte, Bekehrte, Beschworene
-+ Grund: mehr Verbündete zugleich
-+ Experte: Verbündete werden stärker
++ Lehrling: mehr Verbündete zugleich
++ Geselle: Verbündete werden stärker
 + Meister: Vorrangbefehle wirken auch über Entfernung
 + Göttlich: Verbündete fliehen nie und halten bis zuletzt
 
@@ -731,8 +737,8 @@ Das Gespräch ist eine Grundaktion wie das Entschärfen, keine Fähigkeit: Jede 
 
 + Eigenschaften: Sinnlichkeit, sekundär Braukunde
 + Lernt aus: Wirkung mit dem Tag `begleiter`
-+ Grund: Verbündete lernen mit, ein Teil von Ninkasis EP fließt in ihre eigenen Skills (siehe [Systemausbau.md](Systemausbau.md), Punkt 21)
-+ Experte: sie lernen Fähigkeiten besiegter Gegner
++ Lehrling: Verbündete lernen mit, ein Teil von Ninkasis EP fließt in ihre eigenen Skills (siehe [Systemausbau.md](Systemausbau.md), Punkt 21)
++ Geselle: sie lernen Fähigkeiten besiegter Gegner
 + Meister: sie heilen nach dem Kampf schneller
 
 ### Ausschank
@@ -740,14 +746,14 @@ Das Gespräch ist eine Grundaktion wie das Entschärfen, keine Fähigkeit: Jede 
 + Eigenschaften: Sinnlichkeit, sekundär Braukunde
 + Lernt aus: Treffern Verbündeter, die unter einem Getränk aus Ninkasis Hand stehen (Tag `ausschank`)
 + Die Wirtin der Göttin: Getränke an Verbündete reichen statt selbst trinken
-+ Tiers: Grund ein Getränk einem Verbündeten in der Nähe reichen, er fängt es, Experte Getränke wirken auf Verbündete stärker, Meister eine Runde, ein Getränk wirkt auf alle Verbündeten in der Nähe
++ Tiers: Lehrling ein Getränk einem Verbündeten in der Nähe reichen, er fängt es, Geselle Getränke wirken auf Verbündete stärker, Meister eine Runde, ein Getränk wirkt auf alle Verbündeten in der Nähe
 
 ### Wesenskunde
 
 Aufbau wie im Nahkampf: ein allgemeines Set und Gattungen, das "Kreaturen verstehen" der Braukunde. Gezähmte lernen über den Tag `begleiter` mit dem Tag ihrer Gattung; die Gattungen lernen quer zu Führung und Ausbildung, was Gezähmte tun, stärkt so beide Seiten.
 
-+ Wesenskunde allgemein: Braukunde, sekundär Sinnlichkeit; zwei Tiers, Grund Tiere und Kleinstwesen bleiben öfter neutral, Experte Zähmen gelingt öfter (die Fähigkeit kommt aus der Welt, etwa mit Futter oder Würze); Voraussetzung für die Gattungen
-+ Muster der Gattungen: Grund Zähmen dieser Gattung, Experte Gezähmte stärker, Meister Gezähmte dieser Gattung zählen nur halb gegen die Obergrenze der Führung, göttlich je Gattung eigen, an ihrer Mechanik (siehe [Grundlagen.md](Grundlagen.md), Gegner)
++ Wesenskunde allgemein: Braukunde, sekundär Sinnlichkeit; zwei Tiers, Lehrling Tiere und Kleinstwesen bleiben öfter neutral, Geselle Zähmen gelingt öfter (die Fähigkeit kommt aus der Welt, etwa mit Futter oder Würze); Voraussetzung für die Gattungen
++ Muster der Gattungen: Lehrling Zähmen dieser Gattung, Geselle Gezähmte stärker, Meister Gezähmte dieser Gattung zählen nur halb gegen die Obergrenze der Führung, göttlich je Gattung eigen, an ihrer Mechanik (siehe [Grundlagen.md](Grundlagen.md), Gegner)
 + Hefen: Braukunde, sekundär Sinnlichkeit; göttlich sprosst eine verbündete Hefe für Ninkasi, die Kulturhefe als Verbündete
 + Bakterien: Braukunde, sekundär Klugheit; göttlich teilen sich Gezähmte für Ninkasi, als eigene Abstammungslinie
 + Schimmel: Braukunde, sekundär Körperlichkeit; göttlich wächst ein gezähmtes Myzel zum Schutzwall
@@ -764,7 +770,7 @@ Magie ist an Ritual, Schrift und Alchemie gebunden, kostet MP, Zeit und Material
 
 + Eigenschaften: Klugheit, sekundär Braukunde
 + Lernt aus: Wirkung mit dem Tag `magie`
-+ Zwei Tiers: Grund seltener Fehlschläge, Experte geringere Kosten an MP
++ Zwei Tiers: Lehrling seltener Fehlschläge, Geselle geringere Kosten an MP
 + Voraussetzung für Schulen, Wege und Ritual
 
 ### Meditation
@@ -773,8 +779,8 @@ Meditieren ist die angeborene Fähigkeit des MP-Vorrats (siehe [Charakter.md](Ch
 
 + Eigenschaften: Klugheit, sekundär Sinnlichkeit
 + Lernt aus: Wirkung mit dem Tag `sammlung`: der Schlag einer entladenen Sammlung und jeder Treffer unter ihrem Buff
-+ Grund: die Sammlung wächst schneller
-+ Experte: der Buff hält länger, der Schlag trifft härter
++ Lehrling: die Sammlung wächst schneller
++ Geselle: der Buff hält länger, der Schlag trifft härter
 + Meister: Ninkasi gilt früher als außerhalb des Kampfes und kann so zwischen zwei Kämpfen meditieren
 + Göttlich: die Sammlung entlädt sich auch auf Verbündete in der Nähe
 
@@ -783,11 +789,11 @@ Meditieren ist die angeborene Fähigkeit des MP-Vorrats (siehe [Charakter.md](Ch
 + Eigenschaften: Klugheit, sekundär Sinnlichkeit
 + Lernt aus: jedem Krit mit dem Tag `magie` (Lernanlass Kritisch)
 + Kritchance und Kritfaktor der Magie, das Gegenstück zur Präzision (siehe Kampf, Präzision)
-+ Tiers: Grund Kritchance, Experte Kritfaktor, Meister ein Krit verlängert die Zustände des Zaubers, göttlich ein Krit erstattet die MP
++ Tiers: Lehrling Kritchance, Geselle Kritfaktor, Meister ein Krit verlängert die Zustände des Zaubers, göttlich ein Krit erstattet die MP
 
 ### Schulen
 
-Muster: Grund Wirkung, Experte geringere Kosten, Meister Fläche und Reichweite, göttlich je Schule eigen.
+Muster: Lehrling Wirkung, Geselle geringere Kosten, Meister Fläche und Reichweite, göttlich je Schule eigen.
 
 + Zerstörung: Feuer, Säure und Lauge, Strom, reine Magie, Flächen; Klugheit, sekundär Braukunde; göttlich springt die Wirkung auf ein Ziel daneben über
 + Bann: Verwirrung, Schlaf, Verlangsamen, die Kontrolle der Magie; Klugheit, sekundär Sinnlichkeit; göttlich springt ein Bann bei seinem Ende auf einen Nachbarn über; Kontrolle wirkt bei Wiederholung weiter schwächer (siehe [Grundlagen.md](Grundlagen.md), Zeit und Tempo)
@@ -797,10 +803,10 @@ Muster: Grund Wirkung, Experte geringere Kosten, Meister Fläche und Reichweite,
 
 ### Wege
 
-+ Formel: Zauber aus Schriftrollen, Keilschrifttafeln und HACCP-Aushängen; Klugheit, sekundär Braukunde; Experte Schriftrollen schreiben gelingt (nur nüchtern), Meister eine gelesene Rolle bleibt mit einer Chance erhalten
-+ Alchemie: Braukunde, sekundär Klugheit; lernt aus den Tags `trank` und `gift`; Gebrautes wirkt stärker und länger, getrunken, geworfen und in Fallen gleich (siehe Anlagen und Fallen); sie stellt nichts her, das tut allein das Brauen; Tiers: Grund stärker, Experte länger (auch die festen Wirkungen der Kräuter im Sud, sonst ohne Weg zu längerer Dauer, siehe [Brauen.md](Brauen.md), Zutaten), Meister größere Fläche des Gebrauten; dazu verschiebt sie die Chance der Absicht im Absud und senkt sein Misslingen (siehe [Brauen.md](Brauen.md), Absud)
-+ Göttliche Gabe: Gaben von Altären und Nebengottheiten wirken stärker; Braukunde, sekundär Sinnlichkeit; hängt an der Gunst (Idee in [Ausblick.md](Ausblick.md), Gunst der Nebengottheiten); Tiers: Grund stärkere Gaben, Experte die Gunst wächst schneller, Meister der Zorn der Gottheit fällt milder aus
-+ Braupaddel: die Zauberstäbe der Welt sind verzauberte Braupaddel, in der Hand eine Wuchtwaffe, als Stab ein Zauber mit eigenen Ladungen; Klugheit, sekundär Gewandtheit; Grund Wirkung, Experte sparsamer mit Ladungen, Meister laden sich schneller wieder auf; schlägt Ninkasi mit dem Paddel, lernt sie Wuchtwaffen und die Spezialisierung Braupaddel (siehe Kampf, Nahkampf mit Waffen), zaubert sie damit, diesen Weg
++ Formel: Zauber aus Schriftrollen, Keilschrifttafeln und HACCP-Aushängen; Klugheit, sekundär Braukunde; Geselle Schriftrollen schreiben gelingt (nur nüchtern), Meister eine gelesene Rolle bleibt mit einer Chance erhalten
++ Alchemie: Braukunde, sekundär Klugheit; lernt aus den Tags `trank` und `gift`; Gebrautes wirkt stärker und länger, getrunken, geworfen und in Fallen gleich (siehe Anlagen und Fallen); sie stellt nichts her, das tut allein das Brauen; Tiers: Lehrling stärker, Geselle länger (auch die festen Wirkungen der Kräuter im Sud, sonst ohne Weg zu längerer Dauer, siehe [Brauen.md](Brauen.md), Zutaten), Meister größere Fläche des Gebrauten; dazu verschiebt sie die Chance der Absicht im Absud und senkt sein Misslingen (siehe [Brauen.md](Brauen.md), Absud)
++ Göttliche Gabe: Gaben von Altären und Nebengottheiten wirken stärker; Braukunde, sekundär Sinnlichkeit; hängt an der Gunst (Idee in [Ausblick.md](Ausblick.md), Gunst der Nebengottheiten); Tiers: Lehrling stärkere Gaben, Geselle die Gunst wächst schneller, Meister der Zorn der Gottheit fällt milder aus
++ Braupaddel: die Zauberstäbe der Welt sind verzauberte Braupaddel, in der Hand eine Wuchtwaffe, als Stab ein Zauber mit eigenen Ladungen; Klugheit, sekundär Gewandtheit; Lehrling Wirkung, Geselle sparsamer mit Ladungen, Meister laden sich schneller wieder auf; schlägt Ninkasi mit dem Paddel, lernt sie Wuchtwaffen und die Spezialisierung Braupaddel (siehe Kampf, Nahkampf mit Waffen), zaubert sie damit, diesen Weg
 
 ### Ritual
 
@@ -814,13 +820,13 @@ Muster: Grund Wirkung, Experte geringere Kosten, Meister Fläche und Reichweite,
 + Eigenschaften: Klugheit, sekundär Trinkfestigkeit
 + Lernt aus: erlittenem Schaden und erlittenen Zuständen mit dem Tag `magie`
 + Widerstand gegen die Schadensart `magie` und gegen magische Kontrolle, mit der Obergrenze aller Widerstände (siehe Kampf, Verteidigung)
-+ Tiers: Grund Widerstand, Experte magische Kontrolle hält kürzer, Meister Flüche halten kürzer
++ Tiers: Lehrling Widerstand, Geselle magische Kontrolle hält kürzer, Meister Flüche halten kürzer
 
 Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Kampfwerte (Schadensart und Tag `magie`) und [Wirkungen.md](Wirkungen.md), Fähigkeiten (Risikotabellen, Unterhalt, lange Aktionen, Lehren); offen: alle Sets, Meditieren und Sammlung, verzauberte Braupaddel, Schriftrollen schreiben, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Psi
 
-Psi wirkt sofort und rein geistig auf Einzelziele, mit hohem Risiko und hohem Ertrag; Wirksamkeit und Risiko steigen mit dem Pegel (siehe [Stoffwechsel.md](Stoffwechsel.md), Psi und Pegel). Psi-Fähigkeiten kommen aus der Welt, ohne Skill mit hohem Risiko (Risikotabelle nach den fehlenden Stufen). Aufbau wie bei der Magie: Psi allgemein, Disziplinen nach der Wirkung wie die Gattungen, dazu Sets quer zu ihnen für Risiko, Krits, Glimmer und Abwehr. Muster der Disziplinen: Grund Wirkung, Experte geringere Kosten, Meister qualitativ, göttlich je Disziplin eigen; Tiers für Fläche gibt es nicht. Die Kurve der PP gehört zu Stoffwechsel und Pegel (Rauschgeist). Vorbild Caves of Qud (Glimmer als Summe geistiger Macht, ab einer Schwelle jagen Psi-Jäger die Spielerin, häufiger und stärker mit wachsendem Glimmer; Präkognition als Vision, aus der man zurückkehrt).
+Psi wirkt sofort und rein geistig auf Einzelziele, mit hohem Risiko und hohem Ertrag; Wirksamkeit und Risiko steigen mit dem Pegel (siehe [Stoffwechsel.md](Stoffwechsel.md), Psi und Pegel). Psi-Fähigkeiten kommen aus der Welt, ohne Skill mit hohem Risiko (Risikotabelle nach den fehlenden Stufen). Aufbau wie bei der Magie: Psi allgemein, Disziplinen nach der Wirkung wie die Gattungen, dazu Sets quer zu ihnen für Risiko, Krits, Glimmer und Abwehr. Muster der Disziplinen: Lehrling Wirkung, Geselle geringere Kosten, Meister qualitativ, göttlich je Disziplin eigen; Tiers für Fläche gibt es nicht. Die Kurve der PP gehört zu Stoffwechsel und Pegel (Rauschgeist). Vorbild Caves of Qud (Glimmer als Summe geistiger Macht, ab einer Schwelle jagen Psi-Jäger die Spielerin, häufiger und stärker mit wachsendem Glimmer; Präkognition als Vision, aus der man zurückkehrt).
 
 Drei Wege zu den Vorräten des Geistes: Die Meditation ist aktiv und bei leichtem Pegel vor dem Kampf (siehe Magie), die Ekstase passiv und im Rausch während des Kampfes, das Zeitblinzeln die Rettung im Moment.
 
@@ -828,7 +834,7 @@ Drei Wege zu den Vorräten des Geistes: Die Meditation ist aktiv und bei leichte
 
 + Eigenschaften: Sinnlichkeit, sekundär Klugheit
 + Lernt aus: Wirkung mit dem Tag `psi`
-+ Zwei Tiers: Grund seltener Fehlschläge, Experte geringere Kosten an PP
++ Zwei Tiers: Lehrling seltener Fehlschläge, Geselle geringere Kosten an PP
 + Voraussetzung für Disziplinen und die Sets quer zu ihnen
 
 ### Ekstase
@@ -836,8 +842,8 @@ Drei Wege zu den Vorräten des Geistes: Die Meditation ist aktiv und bei leichte
 + Eigenschaften: Trinkfestigkeit, sekundär Sinnlichkeit
 + Lernt aus: Wirkung mit dem Tag `ekstase`: der Psi-Stoß einer entladenen Ekstase und jeder Treffer in der Raserei
 + Passiv, keine Fähigkeit: Ab einem hohen Pegel wächst die Ekstase im Kampf mit jedem Schaden, den Ninkasi nimmt oder austeilt, und entlädt sich als Psi-Stoß oder als Raserei; die Form des Kampfespegels, der die PP im Kampf füllt (siehe [Stoffwechsel.md](Stoffwechsel.md), Regeneration)
-+ Grund: wächst schneller
-+ Experte: hält länger
++ Lehrling: wächst schneller
++ Geselle: hält länger
 + Meister: stärkere Entladung
 + Göttlich: nach der Entladung bleibt die Strafe aus
 
@@ -852,14 +858,14 @@ Die angeborene Fähigkeit des PP-Vorrats (siehe [Charakter.md](Charakter.md), F�
 + Kontrolle: Sinnlichkeit, sekundär Klugheit; ein Wesen kämpft für Ninkasi, Zwietracht; göttlich springt die Kontrolle beim Tod des Ziels über; Voraussetzung, falls die Besessenheit kommt (Idee in [Ausblick.md](Ausblick.md), Steuerung anderer Wesen)
 + Ortswechsel: Sinnlichkeit, sekundär Gewandtheit; Blinzeln, Teleport; Meister nimmt ein Ziel mit, göttlich Platztausch mit einem Gegner
 + Psychokinese: Sinnlichkeit, sekundär Trinkfestigkeit; Stoßen, Geschosse ablenken, Pyrokinese (Getrunkenes oder Alkohol am Boden mit dem Geist entzünden); göttlich ein Kraftfeld
-+ Vorahnung: Sinnlichkeit, sekundär Klugheit; verbessert das Zeitblinzeln: Grund geringere Kosten, Experte mehrere Züge zurück, Meister kürzere Abklingzeit, göttlich Vision, Ninkasi spielt einige Züge voraus und entscheidet danach, ob sie gelten, stirbt sie in der Vision, ist sie zurück am Anfang
++ Vorahnung: Sinnlichkeit, sekundär Klugheit; verbessert das Zeitblinzeln: Lehrling geringere Kosten, Geselle mehrere Züge zurück, Meister kürzere Abklingzeit, göttlich Vision, Ninkasi spielt einige Züge voraus und entscheidet danach, ob sie gelten, stirbt sie in der Vision, ist sie zurück am Anfang
 
 ### Selbstbeherrschung
 
 + Eigenschaften: Sinnlichkeit, sekundär Trinkfestigkeit
 + Lernt aus: Fehlschlägen und Rückschlägen der Psi, die Ninkasi überlebt
-+ Grund: ein Rückschlag wird schwächer
-+ Experte: seltener
++ Lehrling: ein Rückschlag wird schwächer
++ Geselle: seltener
 + Meister: ein Kontrollverlust dauert kürzer
 + Göttlich: der Rückschlag trifft das Ziel statt Ninkasi
 
@@ -868,21 +874,21 @@ Die angeborene Fähigkeit des PP-Vorrats (siehe [Charakter.md](Charakter.md), F�
 + Eigenschaften: Sinnlichkeit, sekundär Klugheit
 + Lernt aus: jedem Krit mit dem Tag `psi` (Lernanlass Kritisch)
 + Kritchance und Kritfaktor der Psi, das Gegenstück zu Präzision und Fokus
-+ Tiers: Grund Kritchance, Experte Kritfaktor, Meister ein Krit verlängert die Zustände der Fähigkeit, göttlich ein Krit erstattet die PP
++ Tiers: Lehrling Kritchance, Geselle Kritfaktor, Meister ein Krit verlängert die Zustände der Fähigkeit, göttlich ein Krit erstattet die PP
 
 ### Abschirmen
 
 + Eigenschaften: Sinnlichkeit, sekundär Klugheit
 + Lernt aus: freien EP und quer von Psi allgemein
 + Der Glimmer wächst langsamer, Psi-Jägerinnen und Geister früherer Läufe finden Ninkasi später (siehe [Ausblick.md](Ausblick.md), Geister früherer Läufe), telepathische Gegner spüren sie schlechter; die Heimlichkeit gegen den Geist
-+ Tiers: Grund Glimmer langsamer, Experte Jägerinnen finden Ninkasi später, Meister telepathische Gegner spüren sie schlechter
++ Tiers: Lehrling Glimmer langsamer, Geselle Jägerinnen finden Ninkasi später, Meister telepathische Gegner spüren sie schlechter
 
 ### Willenskraft
 
 + Eigenschaften: Klugheit, sekundär Trinkfestigkeit
 + Lernt aus: Psi, das Ninkasi trifft oder das sie abwehrt
 + Hebt die Verteidigung `willenskraft` gegen Psi und den Widerstand gegen die Schadensart `psi`, mit der Obergrenze aller Widerstände (siehe Kampf, Verteidigung)
-+ Tiers: Grund Verteidigung, Experte Widerstand gegen Psi, Meister geistige Kontrolle hält kürzer
++ Tiers: Lehrling Verteidigung, Geselle Widerstand gegen Psi, Meister geistige Kontrolle hält kürzer
 
 Umsetzung: teilweise, siehe [Wirkungen.md](Wirkungen.md), Fähigkeiten (Risikotabelle `psi` mit Fehlschlag und Rückschlag, Glimmer als vorbereiteter Wert, Kontrolle über die Fraktion, Springen) und [Wesen.md](Wesen.md), Kampfwerte (`willenskraft`, Schadensart `psi`); Glimmer und Psi-Jägerinnen in [Wesen.md](Wesen.md), Glimmer; offen: alle Sets, Ekstase, Zeitblinzeln, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 

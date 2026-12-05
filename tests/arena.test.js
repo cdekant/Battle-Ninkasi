@@ -152,10 +152,10 @@ test("Verteilen ohne Wahl: Vorzüge der Reihe nach, die günstigste nächste Stu
   assert.equal(epVerteilen(spiel, ninkasi, 500, [{ sets: ["gibtesnicht"] }]), 500);
   assert.equal(epVerteilen(spiel, ninkasi, 500, [{ sets: ["gibtesnicht"] }, { vorzug: "guenstigste" }]), 0);
   assert.ok(stufen(spiel, ninkasi)[0] > 0);
-  // erst der Grund, der Experte nach Grund 3, dann jeweils die günstigere nächste Stufe; ohne Zufall
+  // erst der Lehrling, der Geselle nach Lehrling 3, dann jeweils die günstigere nächste Stufe; ohne Zufall
   ({ spiel, ninkasi } = frisch());
   assert.equal(epVerteilen(spiel, ninkasi, 450, [{ sets: ["testskill"] }]), 0);
-  assert.deepEqual(stufen(spiel, ninkasi), [3, 1], "nach Grund 3 ist Experte 1 billiger als Grund 4");
+  assert.deepEqual(stufen(spiel, ninkasi), [3, 1], "nach Lehrling 3 ist Geselle 1 billiger als Lehrling 4");
   const wieder = frisch();
   epVerteilen(wieder.spiel, wieder.ninkasi, 450, [{ sets: ["testskill"] }]);
   assert.deepEqual(wieder.ninkasi.skills, ninkasi.skills, "gleiche Eingaben, gleiche Lernstände");

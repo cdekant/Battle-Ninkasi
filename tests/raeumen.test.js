@@ -5,7 +5,7 @@ import "../src/kern/spiel.js"; // meldet Bausteine, Systeme und Verhaltensmodule
 import { rohdaten, texteDe as texte } from "../src/inhalt.js";
 import { datenLaden } from "../src/kern/spiel.js";
 import { spielerin } from "../src/kern/zustand.js";
-import { laufRaeumen, nachspielenPruefen, grundskillsAufFuenf } from "../werkzeuge/raeumen.js";
+import { laufRaeumen, nachspielenPruefen, lehrlingsskillsAufFuenf } from "../werkzeuge/raeumen.js";
 
 const daten = datenLaden(rohdaten, { texte });
 
@@ -32,12 +32,12 @@ test("Räumen: die EP nach Herkunft gehen in Lernstand und freie EP auf", () => 
   const lernende = Object.values(daten.skills).some((skill) => skill.lernt?.length);
   if (!lernende) assert.equal(gebunden, 0);
   assert.equal(ninkasi.freieEp, gesamt - gebunden);
-  assert.equal(lauf.grundskillsAufFuenf, grundskillsAufFuenf(daten, gesamt));
+  assert.equal(lauf.lehrlingsskillsAufFuenf, lehrlingsskillsAufFuenf(daten, gesamt));
 });
 
-test("Räumen: Grundskills auf Stufe 5 aus den EP einer durchschnittlichen Ninkasi", () => {
-  // Eigenschaften im Mittel 13 1/3, Lernpunkte = EP x 40 / 40; ein Grundskill auf 5 kostet 1250 Lernpunkte
-  assert.equal(grundskillsAufFuenf(daten, 1250), 1);
-  assert.equal(grundskillsAufFuenf(daten, 2500), 2);
-  assert.equal(grundskillsAufFuenf(daten, 0), 0);
+test("Räumen: Lehrlingsskills auf Stufe 5 aus den EP einer durchschnittlichen Ninkasi", () => {
+  // Eigenschaften im Mittel 13 1/3, Lernpunkte = EP x 40 / 40; ein Lehrlingsskill auf 5 kostet 1250 Lernpunkte
+  assert.equal(lehrlingsskillsAufFuenf(daten, 1250), 1);
+  assert.equal(lehrlingsskillsAufFuenf(daten, 2500), 2);
+  assert.equal(lehrlingsskillsAufFuenf(daten, 0), 0);
 });

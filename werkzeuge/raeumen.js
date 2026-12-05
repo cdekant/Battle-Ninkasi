@@ -247,7 +247,7 @@ export function laufRaeumen(daten, startwert, { ebenen = 1, rastenAb = 60, proto
   const gesamt = ep.start + ep.tiefe + ep.wissen + ep.gebunden + ep.freiAusBeute;
   return {
     startwert, ergebnis, todesursache, ebenen: ebenenListe, ep: { ...ep, gesamt },
-    grundskillsAufFuenf: grundskillsAufFuenf(daten, gesamt), skills, lp: ninkasi.werte.lp.aktuell,
+    lehrlingsskillsAufFuenf: lehrlingsskillsAufFuenf(daten, gesamt), skills, lp: ninkasi.werte.lp.aktuell,
     zeit: spiel.zustand.zeit, ...zaehler, spiel,
   };
 }
@@ -275,14 +275,14 @@ function treppeHinab(spiel) {
   return null;
 }
 
-// Für wie viele Grundskills auf Stufe 5 die EP bei einer durchschnittlichen Ninkasi reichen (Rang des Grund-Tiers,
+// Für wie viele Lehrlingsskills auf Stufe 5 die EP bei einer durchschnittlichen Ninkasi reichen (Rang des Tiers Lehrling,
 // Eigenschaften gleich verteilt, Lernpunkte = EP x 3 x Eigenschaft / bezugswert), auf Zehntel gerundet
-export function grundskillsAufFuenf(daten, ep) {
+export function lehrlingsskillsAufFuenf(daten, ep) {
   const { eigenschaftStart, eigenschaftPunkte, bezugswert, stufen, raengeNachTier } = daten.regeln.lernen;
   const anzahlEigenschaften = Object.keys(daten.eigenschaften).length;
   const lernpunkteJeEp = (3 * (eigenschaftStart * anzahlEigenschaften + eigenschaftPunkte)) / (anzahlEigenschaften * bezugswert);
-  const jeGrundskill = stufen.reduce((summe, kosten) => summe + kosten, 0) * raengeNachTier[0];
-  return Math.round((ep * lernpunkteJeEp * 10) / jeGrundskill) / 10;
+  const jeLehrlingsskill = stufen.reduce((summe, kosten) => summe + kosten, 0) * raengeNachTier[0];
+  return Math.round((ep * lernpunkteJeEp * 10) / jeLehrlingsskill) / 10;
 }
 
 // Nachspielen und vergleichen; wirft bei einer Abweichung
@@ -309,7 +309,7 @@ function hauptprogramm(argumente) {
   const daten = datenLaden(rohdaten, { texte });
   const ergebnisse = [];
   console.log(`Räumen: ${laeufe} Läufe ab Startwert ${ersterStartwert}, ${ebenen} Ebene(n), Rasten unter ${rastenAb} % LP`);
-  console.log("Start  Ergebnis  Tiefe  Feinde besiegt/erjagt/alle  Nachgerückt besiegt/erschienen  erkundet  EP Start/Tiefe/Wissen/gebunden/frei = gesamt  Grundskills auf 5  Skills  Befehle  Zeit  Getränke  Würfe  Rastzeit");
+  console.log("Start  Ergebnis  Tiefe  Feinde besiegt/erjagt/alle  Nachgerückt besiegt/erschienen  erkundet  EP Start/Tiefe/Wissen/gebunden/frei = gesamt  Lehrlingsskills auf 5  Skills  Befehle  Zeit  Getränke  Würfe  Rastzeit");
   for (let startwert = ersterStartwert; startwert < ersterStartwert + laeufe; startwert++) {
     const lauf = laufRaeumen(daten, startwert, { ebenen, rastenAb });
     nachspielenPruefen(daten, lauf.spiel);
@@ -320,7 +320,7 @@ function hauptprogramm(argumente) {
     const nachgerueckt = lauf.ebenen.map((ebene) => `${ebene.nachgerueckt.besiegt}/${ebene.nachgerueckt.erschienen}`).join(" ");
     const erkundet = lauf.ebenen.map((ebene) => `${Math.round((ebene.erkundet * 100) / Math.max(1, ebene.felder))} %`).join(" ");
     const { start, tiefe, wissen, gebunden, freiAusBeute, gesamt } = lauf.ep;
-    console.log(`${String(startwert).padEnd(6)} ${(lauf.ergebnis + (lauf.todesursache ? ` (${lauf.todesursache})` : "")).padEnd(9)} ${String(letzte.tiefe).padEnd(6)} ${feinde.padEnd(27)} ${nachgerueckt.padEnd(31)} ${erkundet.padEnd(9)} ${`${start}/${tiefe}/${wissen}/${gebunden}/${freiAusBeute} = ${gesamt}`.padEnd(44)} ${String(lauf.grundskillsAufFuenf).padEnd(18)} ${(Object.values(lauf.skills).join("/") || "-").padEnd(7)} ${String(lauf.befehle).padEnd(8)} ${String(lauf.zeit).padEnd(5)} ${String(lauf.getraenke).padEnd(9)} ${String(lauf.wuerfe).padEnd(6)} ${lauf.rastzeit}`);
+    console.log(`${String(startwert).padEnd(6)} ${(lauf.ergebnis + (lauf.todesursache ? ` (${lauf.todesursache})` : "")).padEnd(9)} ${String(letzte.tiefe).padEnd(6)} ${feinde.padEnd(27)} ${nachgerueckt.padEnd(31)} ${erkundet.padEnd(9)} ${`${start}/${tiefe}/${wissen}/${gebunden}/${freiAusBeute} = ${gesamt}`.padEnd(44)} ${String(lauf.lehrlingsskillsAufFuenf).padEnd(18)} ${(Object.values(lauf.skills).join("/") || "-").padEnd(7)} ${String(lauf.befehle).padEnd(8)} ${String(lauf.zeit).padEnd(5)} ${String(lauf.getraenke).padEnd(9)} ${String(lauf.wuerfe).padEnd(6)} ${lauf.rastzeit}`);
   }
   const ueberlebt = ergebnisse.filter((lauf) => lauf.ergebnis !== "tot");
   console.log(`\n${ueberlebt.length} von ${ergebnisse.length} überlebt, ${ergebnisse.filter((lauf) => lauf.ergebnis === "geraeumt").length} geräumt; Median/P10/P90 über alle Läufe:`);
@@ -328,7 +328,7 @@ function hauptprogramm(argumente) {
   console.log(`  erste Ebene: Feinde besiegt ${spanne(ersteEbene.map((ebene) => ebene.besiegt))} von ${spanne(ersteEbene.map((ebene) => ebene.feinde))}, erjagt ${spanne(ersteEbene.map((ebene) => ebene.erjagt))}, erkundet ${spanne(ersteEbene.map((ebene) => Math.round((ebene.erkundet * 100) / Math.max(1, ebene.felder))))} %`);
   console.log(`  erste Ebene, nachgerückt: erschienen ${spanne(ersteEbene.map((ebene) => ebene.nachgerueckt.erschienen))}, besiegt ${spanne(ersteEbene.map((ebene) => ebene.nachgerueckt.besiegt))}, EP ${spanne(ersteEbene.map((ebene) => ebene.nachgerueckt.ep))}`);
   for (const feld of ["tiefe", "wissen", "gebunden", "freiAusBeute", "gesamt"]) console.log(`  EP ${feld}: ${spanne(ergebnisse.map((lauf) => lauf.ep[feld]))}`);
-  console.log(`  Grundskills auf Stufe 5: ${spanne(ergebnisse.map((lauf) => lauf.grundskillsAufFuenf))}; Zeit ${spanne(ergebnisse.map((lauf) => lauf.zeit))}, Rastzeit ${spanne(ergebnisse.map((lauf) => lauf.rastzeit))}, Getränke ${spanne(ergebnisse.map((lauf) => lauf.getraenke))}, Würfe ${spanne(ergebnisse.map((lauf) => lauf.wuerfe))}`);
+  console.log(`  Lehrlingsskills auf Stufe 5: ${spanne(ergebnisse.map((lauf) => lauf.lehrlingsskillsAufFuenf))}; Zeit ${spanne(ergebnisse.map((lauf) => lauf.zeit))}, Rastzeit ${spanne(ergebnisse.map((lauf) => lauf.rastzeit))}, Getränke ${spanne(ergebnisse.map((lauf) => lauf.getraenke))}, Würfe ${spanne(ergebnisse.map((lauf) => lauf.wuerfe))}`);
   const tode = ergebnisse.filter((lauf) => lauf.ergebnis === "tot").map((lauf) => `${lauf.startwert} (Tiefe ${lauf.ebenen.at(-1).tiefe}, ${lauf.todesursache})`);
   if (tode.length) console.log(`  Tode: ${tode.join(", ")}`);
   if (json) writeFileSync(json, JSON.stringify(ergebnisse, null, 2));

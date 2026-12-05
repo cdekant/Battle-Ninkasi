@@ -202,7 +202,7 @@ export default {
     eigenschaftHoechstens: 20, // Höchstwert bei der Erstellung; dauerhafte Gaben dürfen darüber heben
     bezugswert: 40, // Lernpunkte = EP x (2 x primär + sekundär) / bezugswert
     stufen: [50, 100, 200, 350, 550], // Kosten der Stufen 1 bis 5 in Lernpunkten bei Rang 1
-    raengeNachTier: [1, 2, 4, 8], // Grund, Experte, Meister, göttlich
+    raengeNachTier: [1, 2, 4, 8], // Lehrling, Geselle, Meister, göttlich
     tierVoraussetzungen: [[], [3], [4, 3], [5, 4, 3]], // je Tier die nötigen Stufen der Tiers darunter im selben Set
     startEp: 300, // Startguthaben freier EP statt Startskills
     // freie EP beim ersten Betreten einer Tiefe (Kurve über der Tiefe, darüber gleich); vorläufig so hoch, weil der

@@ -1,6 +1,6 @@
 # Battle Ninkasi - Wesen
 
-Stand: 2026-12-04
+Stand: 2026-12-05
 
 Zuständig für: `src/systeme/kampf.js`, `src/systeme/kampfzustand.js`, `src/systeme/fraktionen.js`, `src/systeme/wahrnehmung.js`, `src/systeme/sinne.js`, `src/systeme/bewegung.js`, `src/systeme/verschieben.js`, `src/systeme/werfen.js`, `src/systeme/fernkampf.js`, `src/systeme/skills.js`, `src/systeme/lernen.js`, `src/systeme/eigenheiten.js`, `src/systeme/wissen.js`, `src/systeme/stoffwechsel.js`, `src/systeme/durst.js`, `src/systeme/glimmer.js`, `src/ki/*`, `daten/ninkasi.js`, `daten/fraktionen.js`, `daten/schadensarten.js`, `daten/eigenschaften.js`, `daten/skills.js`, `daten/taktiken.js`, `daten/gattungen.js`
 
@@ -80,7 +80,7 @@ Daten:
 | 5 | Elite, ein Duell | 8 | 6 | 560 |
 
 + `regeneration`: Weltticks von leer bis voll außerhalb des Kampfes für Ninkasi zu Beginn, LP sehr langsam, nüchtern 770, im Optimum der Kurve 295 und bei `pegelRausch` (12 ‰, Ninkasis Stufe `im_rausch`) 770, MP nüchtern 200 und im Optimum der Kurve 150, das bei leichterem Pegel liegt als das der LP (bei Ninkasi 3 ‰, angeheitert); `tests/stoffwechsel.test.js` prüft Ninkasis Kurven dagegen
-+ Die EP der Stärken sind so bemessen, dass die erste Ebene das Ziel in [Charakter.md](Charakter.md), Anfangsbalance erreicht: auf der Probeebene bringen rund 25 Wesen der Stärken 1 und 2 geräumt rund 800 EP, mit Startguthaben, Wissen und den Tiefen-EP beim Abstieg knapp zwei Grundskills auf Stufe 5 (1,8, siehe [Entwicklung.md](Entwicklung.md), Messwerte); nachgeregelt wird mit dem Inhalt
++ Die EP der Stärken sind so bemessen, dass die erste Ebene das Ziel in [Charakter.md](Charakter.md), Anfangsbalance erreicht: auf der Probeebene bringen rund 25 Wesen der Stärken 1 und 2 geräumt rund 800 EP, mit Startguthaben, Wissen und den Tiefen-EP beim Abstieg knapp zwei Lehrlingsskills auf Stufe 5 (1,8, siehe [Entwicklung.md](Entwicklung.md), Messwerte); nachgeregelt wird mit dem Inhalt
 + Weitere Normen, nach denen sich Inhalt richtet: `kontrolle` kurz 100, mittel 200, lang 400 Zeiteinheiten; `abklingzeit` kurz 300, mittel 1000, lang 3000; `verbrauch` Standardzauber 10 MP, Psi-Fähigkeit 10 PP; Bezug fürs Tragen ist `regeln.tragen.tragkraft` (20 kg)
 + Normwesen (`datenproben/gegner.js`, Vorlage `normwesen`, in keiner Population, Sichtweite 7): `normwesen_1` bis `normwesen_5` mit 15, 22, 30, 45 und 60 LP (die Treffer des Dolchs der Grundausstattung, Mittel 7,5), Genauigkeit 47, stumpfer Schlag mit 2W3, 1W6+2, 2W6+1, 2W8+2 und 3W8+3 (Mittel 4, 5,5, 8, 11, 16,5), Tempo 100; Arenen `normwesen` und `normwesen_drei` mit den Varianten `s1` bis `s5`
 
@@ -365,10 +365,10 @@ Spieldesign in [Charakter.md](Charakter.md); hier die Umsetzung. Alle Zahlen vor
 Daten:
 
 + Eigenschaften (`daten/eigenschaften.js`): Körperlichkeit, Trinkfestigkeit, Gewandtheit, Sinnlichkeit, Klugheit, Braukunde; Grundwerte an Ninkasi als `eigenschaften: { koerperlichkeit: 14, ... }`, vorläufig 14, 14, 13, 13, 13, 13 als ausgewogene Vorgabe der Charaktererstellung
-+ Skills (`daten/skills.js`, Grundgerüst, heute leer; die Tests nutzen eigene Testskills): `{ text, set, tier, rang?, primaer, sekundaer, voraussetzungen?, freischaltung?, jeStufe?, abStufe?, lernt?, verwandt? }`; Tier 1 bis 4 (Grund, Experte, Meister, göttlich), je Set jeder Tier einmal; `rang` ohne Angabe aus `raengeNachTier`; `voraussetzungen: [{ skill, stufe }]`; `jeStufe` (nur `plus` und `prozent`); `abStufe: { 3: { modifikatoren?, ausloeser? } }`; `lernt: [{ anlass, tags? }]`; `verwandt: [{ skill, anteil }]`
++ Skills (`daten/skills.js`, Grundgerüst, heute leer; die Tests nutzen eigene Testskills): `{ text, set, tier, rang?, primaer, sekundaer, voraussetzungen?, freischaltung?, jeStufe?, abStufe?, lernt?, verwandt? }`; Tier 1 bis 4 (Lehrling, Geselle, Meister, göttlich), je Set jeder Tier einmal; `rang` ohne Angabe aus `raengeNachTier`; `voraussetzungen: [{ skill, stufe }]`; `jeStufe` (nur `plus` und `prozent`); `abStufe: { 3: { modifikatoren?, ausloeser? } }`; `lernt: [{ anlass, tags? }]`; `verwandt: [{ skill, anteil }]`
 + Lernstand an Ninkasi: `skills: { name: { lernpunkte, rest } }`, `freieEp`, `freigeschaltet: [name]`, `erkundet`; gebundene EP an Wesen: `ep` in den Daten, Beitragsbuch `beitraege: [{ anlass, tags }]`, `topfId`; Töpfe in `zustand.toepfe`
 + Anforderungen an Ausrüstung: `ausruestung.anforderung: { koerperlichkeit: 15 }`, wahlweise `abzugJePunkt`
-+ Regelwerte `regeln.lernen`: `eigenschaftStart` 10, `eigenschaftPunkte` 20, `eigenschaftHoechstens` 20, `bezugswert` 40, `stufen` (50, 100, 200, 350, 550), `raengeNachTier` (1, 2, 4, 8), `tierVoraussetzungen` (Experte: Grund 3; Meister: 4, 3; göttlich: 5, 4, 3), `startEp` 300, `tiefenEp` (Kurve über der Tiefe: Tiefe 1 0, 2 1000, 5 2500, darüber gleich; vorläufig hoch, weil der Probeinhalt nur zwei Wesenarten hat), `wissenWesenart` 100 (Prozent der EP der Art), `wissenGegenstand` 50, `wissenZutat` 20, `wissenKultur` 50, `anteilGebunden` 25 (Prozent), `verrechnung` ("multiplizieren" oder "addieren"), `gewichtung` ("erste"), `topfFaktor` 3, `ort` ("jederzeit"), `anforderungAbzug` (Genauigkeit und Schaden je -5 %)
++ Regelwerte `regeln.lernen`: `eigenschaftStart` 10, `eigenschaftPunkte` 20, `eigenschaftHoechstens` 20, `bezugswert` 40, `stufen` (50, 100, 200, 350, 550), `raengeNachTier` (1, 2, 4, 8), `tierVoraussetzungen` (Geselle: Lehrling 3; Meister: 4, 3; göttlich: 5, 4, 3), `startEp` 300, `tiefenEp` (Kurve über der Tiefe: Tiefe 1 0, 2 1000, 5 2500, darüber gleich; vorläufig hoch, weil der Probeinhalt nur zwei Wesenarten hat), `wissenWesenart` 100 (Prozent der EP der Art), `wissenGegenstand` 50, `wissenZutat` 20, `wissenKultur` 50, `anteilGebunden` 25 (Prozent), `verrechnung` ("multiplizieren" oder "addieren"), `gewichtung` ("erste"), `topfFaktor` 3, `ort` ("jederzeit"), `anforderungAbzug` (Genauigkeit und Schaden je -5 %)
 
 Schnittstellen:
 

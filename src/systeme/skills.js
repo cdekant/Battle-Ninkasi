@@ -4,7 +4,7 @@
 //   Anforderungen und Bedingungen mit dem wirksamen Wert (eigenschaftWirksam).
 // Skills (daten/skills.js):
 //   name: { text, set, tier, rang?, primaer, sekundaer, voraussetzungen?, freischaltung?, jeStufe?, abStufe?, lernt?, verwandt? }
-//   tier:            1 Grund, 2 Experte, 3 Meister, 4 göttlich; rang ohne Angabe aus regeln.lernen.raengeNachTier
+//   tier:            1 Lehrling, 2 Geselle, 3 Meister, 4 göttlich; rang ohne Angabe aus regeln.lernen.raengeNachTier
 //   voraussetzungen: [{ skill, stufe }] zusätzlich zu denen der Tiers (regeln.lernen.tierVoraussetzungen im selben Set)
 //   freischaltung:   true heißt, erst der Baustein skill_freischalten macht den Skill lernbar
 //   jeStufe:         Modifikatoren je Stufe, nur plus und prozent; plus wächst mit der Stufe, prozent wird bei

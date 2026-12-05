@@ -1,6 +1,6 @@
 # Battle Ninkasi - Charakter und Lernen
 
-Stand: 2026-12-04
+Stand: 2026-12-05
 
 Mitprüfen bei Änderungen: [Wesen.md](Wesen.md), [Bedienung.md](Bedienung.md), [Grundlagen.md](Grundlagen.md), [Entwicklung.md](Entwicklung.md), [Ausblick.md](Ausblick.md), [Spielverlauf.md](Spielverlauf.md), [Skills.md](Skills.md), [Stoffwechsel.md](Stoffwechsel.md), [Welt.md](Welt.md)
 
@@ -83,9 +83,9 @@ Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Skills und Lernen, der Faktor 
 
 ### Aufbau
 
-+ Skill-Sets (z.B. Zähigkeit für LP) mit bis zu vier Tiers: Grund-, Experten-, Meister-Skill, göttliches Skill-Niveau; jeder Tier ist ein eigener Skill mit eigener Wirkung; ein Set darf schon nach drei, zwei oder einem Tier enden
++ Skill-Sets (z.B. Zähigkeit für LP) mit bis zu vier Tiers: Lehrlings-, Gesellen-, Meister-Skill, göttliches Skill-Niveau; jeder Tier ist ein eigener Skill mit eigener Wirkung; ein Set darf schon nach drei, zwei oder einem Tier enden
 + Stufen 0 bis 5 je Skill
-+ Voraussetzungen innerhalb eines Sets ergeben sich aus der Regel: Experten-Skill verlangt Grundskill 3, Meister-Skill Grundskill 4 und Experte 3, göttliches Niveau Grundskill 5, Experte 4 und Meister 3
++ Voraussetzungen innerhalb eines Sets ergeben sich aus der Regel: Gesellen-Skill verlangt Lehrling 3, Meister-Skill Lehrling 4 und Geselle 3, göttliches Niveau Lehrling 5, Geselle 4 und Meister 3
 + Darüber hinaus kann jeder Skill beliebige andere Skills voraussetzen, auch aus anderen Sets, z.B. Zweihandspezialisierung die allgemeine Waffenfertigkeit, Anstürmen die körperliche Grundfertigkeit, Schildschlag-Schaden die Schildgrundfertigkeit; alle Voraussetzungen müssen erfüllt sein (eine Oder-Gruppe ist später möglich)
 + Die Skills bilden so einen Graphen; die Datenprüfung erkennt Kreise und unbekannte Namen, das Skillfenster zeigt die Abhängigkeiten
 + Optional `freischaltung`: Ein besonderer Skill, den man unterwegs findet, wird erst durch das Fundstück lernbar; bis dahin zeigt ihn das Skillfenster nicht. Braubücher und Rezepturen lehren eher Rezepte und Fähigkeiten als Skills; so kommen auch die Keystones, im Lauf aus Vorlagen erzeugt (siehe [Skills.md](Skills.md), Keystones)
@@ -107,14 +107,14 @@ Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Skills und Lernen, der Faktor 
 
 + Spezialisierung ist merklich stärker als Breite (Vorbild EVE Online): In ihrem Feld schlägt eine spezialisierte Ninkasi eine breit gelernte klar
 + Breite heißt mehrere Spezialisierungen nebeneinander, nicht Alleskönnerin: Wer viele Skills hat, ist vielseitiger und kann zwischen seinen Spezialisierungen wählen
-+ Spezialisierung lohnt am Anfang: Erst ein paar günstige Grundskills, dann früh eine Richtung, oft angestoßen durch ein Fundstück
++ Spezialisierung lohnt am Anfang: Erst ein paar günstige Lehrlingsskills, dann früh eine Richtung, oft angestoßen durch ein Fundstück
 + Mit der Tiefe wird eine zweite Spezialisierung nebenbei leichter, weil die unteren Tiers im Verhältnis zu den EP der Tiefe billig werden: Das gute Schwert, das auf einer frühen Ebene neben dem Dolch nicht lohnte, ist später schnell gelernt, und es muss dann sofort nützlich sein
 + Eine Spezialisierung bis ins göttliche Niveau ist die stärkste in ihrem Feld, engt aber Flexibilität ein
 + Zeigen Simulation und Arena, dass es stärker ist, die EP immer in den gerade billigsten Skill zu stecken, als sich zu spezialisieren, wird zugunsten der Spezialisierung nachgeregelt
 
 ### Anfangsbalance
 
-+ Ziel der ersten Ebene: Startguthaben, Bewältigtes, Wissen und die Tiefen-EP beim Abstieg in die zweite Tiefe reichen zusammen für zwei Grundskills auf Stufe 5; der weitaus größte Teil davon ist frei verteilbar
++ Ziel der ersten Ebene: Startguthaben, Bewältigtes, Wissen und die Tiefen-EP beim Abstieg in die zweite Tiefe reichen zusammen für zwei Lehrlingsskills auf Stufe 5; der weitaus größte Teil davon ist frei verteilbar
 + Ziel festlegen: was eine ausgewogene und eine spezialisierte Ninkasi am Ende des ersten Kapitels erreicht haben sollen (siehe [Spielverlauf.md](Spielverlauf.md), Erstes Kapitel), z.B. zwei Sets bis Meister und ein göttliches Niveau; danach je weiteres Kapitel
 + EP-Budget messen: Der Bot zählt die EP je Ebene aus Erkundung und Bewältigtem (Messwerte in [Entwicklung.md](Entwicklung.md), Messwerte); das Verhältnis ist noch festzulegen; der räumende Bot misst das gründliche Spiel (alles erkundet, alle Gegner besiegt) als Obergrenze; vorgesehen ist dazu eine eilige Strategie (zielstrebig zur Treppe) als Untergrenze, damit die Spanne zwischen gründlichem und eiligem Spiel sichtbar wird
 + Die Stufentabelle danach ausrichten, dass Budget und Ziel zusammenpassen
