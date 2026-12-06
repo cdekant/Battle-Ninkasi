@@ -31,7 +31,7 @@ Die Archetypen aus [Spielverlauf.md](Spielverlauf.md), Was zwei Läufe untersche
 + Brauserkerin: Nahkampf allgemein, Wuchtwaffen, Zweihand, Spezialisierung Braupaddel, Schwere Rüstung, Zähigkeit, Rauschkraft, Kampftrinken, Standfestigkeit, Bierbauch
 + Meuchelmörderin: Nahkampf allgemein, Kurze Klingen, Spezialisierung Dolch, Schleichen, Präzision, Bestreichen, Leichte Rüstung, Ausweichen, Werfen
 + Jägerin: Fernkampf allgemein, Spannwaffen, Spezialisierung Bogen, Fernsicht, Dauerlauf, Leichte Rüstung; das Tier mit Wesenskunde allgemein, Tiere und Führung, sobald es Begleiter gibt
-+ Brau-Magierin: Magie allgemein, Bann, Zerstörung, Alchemie, Werfen, Klarer Kopf, Meditation, Brauen allgemein
++ Brau-Magierin: Magie allgemein, Bann, Zerstörung, Alchemie, Werfen, MP-Regeneration, Meditation, Brauen allgemein
 + Rausch-Seherin: Psi allgemein, Kontrolle, Furcht, Selbstbeherrschung, Schärfe, Rauschgeist, Kampfrausch, Abschirmen
 + Allen gemeinsam sind die günstigen Sets des Körpers und der Wahrnehmung (Zähigkeit, Dauerlauf, Fernsicht, Kennerschaft, Fallengespür)
 
@@ -45,7 +45,7 @@ Umsetzung: teilweise, siehe [Entwicklung.md](Entwicklung.md), Grundgerüst und P
 
 + Eigenschaften: Körperlichkeit, sekundär Trinkfestigkeit
 + Mehr LP, über alle Tiers bis etwa das Dreifache des Startwerts
-+ Die Regeneration der LP gehört zu den Sets Regeneration und Kampfregeneration (siehe Stoffwechsel und Pegel)
++ Die Regeneration der LP gehört zu den Sets LP-Regeneration und Kampf-LP-Regeneration (siehe Stoffwechsel und Pegel)
 + Vier Tiers, jeder gleich viel mehr LP im Verhältnis; die Tiers vervielfachen sich, so bleibt auch der teure göttliche Tier spürbar
 
 ### Letzter Stand
@@ -122,29 +122,40 @@ Die Kategorie hält alle Skills, die den Stoffwechsel verändern: Abbau des Pege
 + Die Hebel stehen: die Chancen von Torkeln, Danebenschlagen und Fehlschlägen lassen sich senken (siehe [Wesen.md](Wesen.md), Stoffwechsel, und [Wirkungen.md](Wirkungen.md), Fähigkeiten), die des Filmrisses ebenso
 + Tiers: je eine Strafe des Rauschs, Lehrling Torkeln milder, Geselle seltener Fehlschläge, Meister seltener Filmriss, göttlich Ortsgedächtnis: nach einem Filmriss bleibt die Karte der Ebene, vergessen ist nur, was sich in der verlorenen Zeit verändert hat
 
-### Regeneration
+### LP-Regeneration
 
 **Im Spiel**
 
 + Eigenschaften: Körperlichkeit, sekundär Trinkfestigkeit
 + Die LP regenerieren schneller, bei jedem Pegel im gleichen Verhältnis; über alle Tiers so viel mehr, wie Zähigkeit an LP gibt, so braucht Ninkasi mit beiden Sets so lange bis voll wie zu Beginn (siehe [Stoffwechsel.md](Stoffwechsel.md), Regeneration)
-+ Das Optimum bleibt, wo es ist: wo Ninkasi am besten heilt, bleibt eine Entscheidung über den Pegel für alle Builds (siehe [Spielverlauf.md](Spielverlauf.md), Spannungen); ein Optimum, das zu einem Build wandert, ist kein Skill, sondern eine Idee für erzeugte Gegenstände (siehe [Ausblick.md](Ausblick.md), Erzeugte Gegenstände)
++ Das Optimum bleibt, wo es ist: wo Ninkasi am besten regeneriert, bleibt eine Entscheidung über den Pegel für alle Builds (siehe [Spielverlauf.md](Spielverlauf.md), Spannungen); ein Optimum, das zu einem Build wandert, ist kein Skill, sondern eine Idee für erzeugte Gegenstände (siehe [Ausblick.md](Ausblick.md), Erzeugte Gegenstände); das gilt für LP und MP
 + Vier Tiers, jeder gleich viel mehr im Verhältnis
 
-### Kampfregeneration
+### Kampf-LP-Regeneration
 
 **Im Spiel**
 
 + Eigenschaften: Trinkfestigkeit, sekundär Körperlichkeit
-+ Die LP regenerieren auch im Kampf, wo sie sonst ruhen; ein Anteil der Rate außerhalb, so wächst Kampfregeneration mit Regeneration und Pegel
-+ Setzt Regeneration fort: nur die Tiers Meister und göttlich, die Stufen der Tiers darunter verlangt sie aus Regeneration
++ Die LP regenerieren auch im Kampf, wo sie sonst ruhen; ein Anteil der Rate außerhalb, so wächst Kampf-LP-Regeneration mit LP-Regeneration und Pegel
++ Setzt LP-Regeneration fort: nur die Tiers Meister und göttlich, die Stufen der Tiers darunter verlangt sie aus LP-Regeneration
 + Tiers: Meister die Hälfte der Rate im Kampf, göttlich die ganze, dann heilen die Wunden im Kampf wie in der Ruhe
 
-### Klarer Kopf
+### MP-Regeneration
+
+**Im Spiel**
 
 + Eigenschaften: Klugheit, sekundär Trinkfestigkeit
-+ MP regenerieren auch bei mittlerem Pegel noch gut, die Kurve wandert zu höherem Pegel; erleichtert Mischbuilds aus Magie und Rausch
-+ Zwei Tiers, jeder verschiebt die Kurve
++ Wie LP-Regeneration für die MP: schneller bei jedem Pegel im gleichen Verhältnis, das Optimum bleibt, wo es ist; über alle Tiers gleich viel mehr wie bei den LP, aber kein Set vergrößert den Vorrat der MP, so ist es ein echter Gewinn an Tempo
++ Vier Tiers, jeder gleich viel mehr im Verhältnis
+
+### Kampf-MP-Regeneration
+
+**Im Spiel**
+
++ Eigenschaften: Trinkfestigkeit, sekundär Klugheit
++ Die MP regenerieren auch im Kampf, wo sie sonst ruhen; ein Anteil der Rate außerhalb
++ Setzt MP-Regeneration fort wie Kampf-LP-Regeneration die LP-Regeneration
++ Tiers: Meister die Hälfte der Rate im Kampf, göttlich die ganze
 
 ### Rauschgeist
 
@@ -721,7 +732,7 @@ Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Fraktionen (Ruf, Zorn, Beistan
 
 ## Magie
 
-Magie ist an Ritual, Schrift und Alchemie gebunden, kostet MP, Zeit und Material und wirkt eher über die Zeit und als Kontrolle (siehe [Grundlagen.md](Grundlagen.md), Spielkern). Zauber sind Fähigkeiten aus der Welt; ohne Skill sind sie nutzbar, aber mit hohem Risiko des Fehlschlags (Risikotabelle nach den fehlenden Stufen, siehe [Charakter.md](Charakter.md), Fähigkeiten). Aufbau wie im Kampf: Magie allgemein, Schulen nach der Wirkung wie die Gattungen, Wege nach der Quelle wie die Handhabung, dazu das Ritual quer zu beiden; ein Zauber trägt die Tags seiner Schule und seines Wegs und beide wirken, wie beim Dolch Gattung und Handhabung. Die Kurve der MP gehört zu Stoffwechsel und Pegel (Klarer Kopf). Vorbilder: DCSS (Schulen nach Wirkung, die Fehlschlagrate folgt dem allgemeinen Skill und den Schulen des Zaubers), Brogue (Stäbe laden sich mit der Zeit wieder auf).
+Magie ist an Ritual, Schrift und Alchemie gebunden, kostet MP, Zeit und Material und wirkt eher über die Zeit und als Kontrolle (siehe [Grundlagen.md](Grundlagen.md), Spielkern). Zauber sind Fähigkeiten aus der Welt; ohne Skill sind sie nutzbar, aber mit hohem Risiko des Fehlschlags (Risikotabelle nach den fehlenden Stufen, siehe [Charakter.md](Charakter.md), Fähigkeiten). Aufbau wie im Kampf: Magie allgemein, Schulen nach der Wirkung wie die Gattungen, Wege nach der Quelle wie die Handhabung, dazu das Ritual quer zu beiden; ein Zauber trägt die Tags seiner Schule und seines Wegs und beide wirken, wie beim Dolch Gattung und Handhabung. Die Regeneration der MP gehört zu Stoffwechsel und Pegel (MP-Regeneration, Kampf-MP-Regeneration). Vorbilder: DCSS (Schulen nach Wirkung, die Fehlschlagrate folgt dem allgemeinen Skill und den Schulen des Zaubers), Brogue (Stäbe laden sich mit der Zeit wieder auf).
 
 ### Magie allgemein
 
@@ -852,7 +863,7 @@ Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Offen
 
-+ Rasten: Ninkasi heilt schneller, solange sie rastet; ein Set neben Kampfregeneration, braucht eine Bedingung "rastet"
++ Rasten: Ninkasi heilt schneller, solange sie rastet; ein Set neben Kampf-LP-Regeneration, braucht eine Bedingung "rastet"
 + Zweiter Wind: unter einem Anteil ihrer LP regeneriert Ninkasi schneller; braucht eine Bedingung auf den Anteil eines Vorrats
 + Erholung: der Kampf endet für Ninkasi früher, alle Regeneration setzt früher ein; derselbe Modifikator wie bei Meditieren (Meister), ob als eigenes Set oder nur dort, ist offen
 + Rituale: wie sie als lange Aktionen außerhalb des Kampfes ins Spiel kommen und was sie lohnend macht; danach die Tiers des Sets Ritual (siehe Magie)

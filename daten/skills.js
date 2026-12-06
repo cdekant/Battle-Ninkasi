@@ -53,20 +53,35 @@ const LEBER = {
   jeStufe: [{ ziel: "abbau.pegel", art: "prozent", betrag: 8 }],
 };
 
-// Regeneration: die LP regenerieren schneller, +7 % je Stufe wie bei Zähigkeit; bei "multiplizieren" mal 1,35 je
+// LP-Regeneration: die LP regenerieren schneller, +7 % je Stufe wie bei Zähigkeit; bei "multiplizieren" mal 1,35 je
 // vollendetem Tier, über alle vier rund mal 3,3: Ninkasi ist im Optimum der Kurve in rund 89 statt 295 Weltticks voll,
 // nüchtern in 233 statt 770; mit voller Zähigkeit braucht sie so lange wie zu Beginn. Das Optimum bleibt, wo es ist
-const REGENERATION = {
-  set: "regeneration", primaer: "koerperlichkeit", sekundaer: "trinkfestigkeit",
+const LP_REGENERATION = {
+  set: "lp_regeneration", primaer: "koerperlichkeit", sekundaer: "trinkfestigkeit",
   jeStufe: [{ ziel: "regeneration.lp", art: "prozent", betrag: 7 }],
 };
 
-// Kampfregeneration: setzt Regeneration fort, beginnt bei Meister und verlangt die Stufen der Tiers darunter aus der
-// Regeneration (wie regeln.lernen.tierVoraussetzungen); je Stufe 10 Prozentpunkte mehr Anteil der Rate im Kampf, wo
-// die LP sonst ruhen (imKampf.lp 0): Meister bis 50 %, göttlich bis 100 %, dann heilen die Wunden im Kampf wie in der Ruhe
-const KAMPFREGENERATION = {
-  set: "kampfregeneration", primaer: "trinkfestigkeit", sekundaer: "koerperlichkeit",
+// Kampf-LP-Regeneration: setzt LP-Regeneration fort, beginnt bei Meister und verlangt die Stufen der Tiers darunter aus
+// der LP-Regeneration (wie regeln.lernen.tierVoraussetzungen); je Stufe 10 Prozentpunkte mehr Anteil der Rate im Kampf,
+// wo die LP sonst ruhen (imKampf.lp 0): Meister bis 50 %, göttlich bis 100 %, dann heilen die Wunden im Kampf wie in der Ruhe
+const KAMPF_LP_REGENERATION = {
+  set: "kampf_lp_regeneration", primaer: "trinkfestigkeit", sekundaer: "koerperlichkeit",
   jeStufe: [{ ziel: "imKampf.lp", art: "plus", betrag: 10 }],
+};
+
+// MP-Regeneration: wie LP-Regeneration für die MP, +7 % je Stufe, über alle vier Tiers rund mal 3,3: Ninkasi ist
+// nüchtern in rund 60 statt 200 Weltticks voll, im Optimum (3 ‰) in rund 45 statt 150, bei 8 ‰ in rund 120 statt 400;
+// anders als bei den LP wächst kein Set den Vorrat, das Tempo ist ein echter Gewinn. Das Optimum bleibt, wo es ist
+const MP_REGENERATION = {
+  set: "mp_regeneration", primaer: "klugheit", sekundaer: "trinkfestigkeit",
+  jeStufe: [{ ziel: "regeneration.mp", art: "prozent", betrag: 7 }],
+};
+
+// Kampf-MP-Regeneration: setzt MP-Regeneration fort wie Kampf-LP-Regeneration die LP-Regeneration; je Stufe 10
+// Prozentpunkte mehr Anteil der Rate im Kampf, wo die MP sonst ruhen (imKampf.mp 0): Meister bis 50 %, göttlich bis 100 %
+const KAMPF_MP_REGENERATION = {
+  set: "kampf_mp_regeneration", primaer: "trinkfestigkeit", sekundaer: "klugheit",
+  jeStufe: [{ ziel: "imKampf.mp", art: "plus", betrag: 10 }],
 };
 
 export default {
@@ -92,16 +107,28 @@ export default {
   schwere_ruestung_goettlich: { ...SCHWERE_RUESTUNG, text: "skill.schwere_ruestung_goettlich", tier: 4 },
   leber_lehrling: { ...LEBER, text: "skill.leber_lehrling", tier: 1 },
   leber_geselle: { ...LEBER, text: "skill.leber_geselle", tier: 2 },
-  regeneration_lehrling: { ...REGENERATION, text: "skill.regeneration_lehrling", tier: 1 },
-  regeneration_geselle: { ...REGENERATION, text: "skill.regeneration_geselle", tier: 2 },
-  regeneration_meister: { ...REGENERATION, text: "skill.regeneration_meister", tier: 3 },
-  regeneration_goettlich: { ...REGENERATION, text: "skill.regeneration_goettlich", tier: 4 },
-  kampfregeneration_meister: {
-    ...KAMPFREGENERATION, text: "skill.kampfregeneration_meister", tier: 3,
-    voraussetzungen: [{ skill: "regeneration_lehrling", stufe: 4 }, { skill: "regeneration_geselle", stufe: 3 }],
+  lp_regeneration_lehrling: { ...LP_REGENERATION, text: "skill.lp_regeneration_lehrling", tier: 1 },
+  lp_regeneration_geselle: { ...LP_REGENERATION, text: "skill.lp_regeneration_geselle", tier: 2 },
+  lp_regeneration_meister: { ...LP_REGENERATION, text: "skill.lp_regeneration_meister", tier: 3 },
+  lp_regeneration_goettlich: { ...LP_REGENERATION, text: "skill.lp_regeneration_goettlich", tier: 4 },
+  kampf_lp_regeneration_meister: {
+    ...KAMPF_LP_REGENERATION, text: "skill.kampf_lp_regeneration_meister", tier: 3,
+    voraussetzungen: [{ skill: "lp_regeneration_lehrling", stufe: 4 }, { skill: "lp_regeneration_geselle", stufe: 3 }],
   },
-  kampfregeneration_goettlich: {
-    ...KAMPFREGENERATION, text: "skill.kampfregeneration_goettlich", tier: 4,
-    voraussetzungen: [{ skill: "regeneration_lehrling", stufe: 5 }, { skill: "regeneration_geselle", stufe: 4 }],
+  kampf_lp_regeneration_goettlich: {
+    ...KAMPF_LP_REGENERATION, text: "skill.kampf_lp_regeneration_goettlich", tier: 4,
+    voraussetzungen: [{ skill: "lp_regeneration_lehrling", stufe: 5 }, { skill: "lp_regeneration_geselle", stufe: 4 }],
+  },
+  mp_regeneration_lehrling: { ...MP_REGENERATION, text: "skill.mp_regeneration_lehrling", tier: 1 },
+  mp_regeneration_geselle: { ...MP_REGENERATION, text: "skill.mp_regeneration_geselle", tier: 2 },
+  mp_regeneration_meister: { ...MP_REGENERATION, text: "skill.mp_regeneration_meister", tier: 3 },
+  mp_regeneration_goettlich: { ...MP_REGENERATION, text: "skill.mp_regeneration_goettlich", tier: 4 },
+  kampf_mp_regeneration_meister: {
+    ...KAMPF_MP_REGENERATION, text: "skill.kampf_mp_regeneration_meister", tier: 3,
+    voraussetzungen: [{ skill: "mp_regeneration_lehrling", stufe: 4 }, { skill: "mp_regeneration_geselle", stufe: 3 }],
+  },
+  kampf_mp_regeneration_goettlich: {
+    ...KAMPF_MP_REGENERATION, text: "skill.kampf_mp_regeneration_goettlich", tier: 4,
+    voraussetzungen: [{ skill: "mp_regeneration_lehrling", stufe: 5 }, { skill: "mp_regeneration_geselle", stufe: 4 }],
   },
 };

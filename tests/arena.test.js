@@ -169,11 +169,12 @@ test("Verteilen ohne Wahl: Vorzüge der Reihe nach, die günstigste nächste Stu
   const liegen = epVerteilen(spiel, ninkasi, 100000, [{ sets: ["testskill"] }]);
   assert.deepEqual(stufen(spiel, ninkasi), [5, 5]);
   assert.ok(liegen > 0 && liegen < 100000);
-  // die beiden höchsten Eigenschaften: Körperlichkeit gehört bei 14, 14, 13 ... dazu, nach höherer Klugheit und Sinnlichkeit nicht mehr
+  // die beiden höchsten Eigenschaften: Körperlichkeit gehört bei 14, 14, 13 ... dazu, nach höherer Sinnlichkeit und Braukunde
+  // nicht mehr (kein Skill des Grundgerüsts hat sie primär)
   ({ spiel, ninkasi } = frisch());
   assert.equal(epVerteilen(spiel, ninkasi, 100, [{ vorzug: "eigenschaften" }]), 0);
   ({ spiel, ninkasi } = frisch());
-  Object.assign(ninkasi.eigenschaften, { klugheit: 18, sinnlichkeit: 17 });
+  Object.assign(ninkasi.eigenschaften, { sinnlichkeit: 18, braukunde: 17 });
   assert.equal(epVerteilen(spiel, ninkasi, 100, [{ vorzug: "eigenschaften" }]), 100);
   // ohne: das Set fällt für alle folgenden Vorzüge aus der Wahl, auch für die günstigsten; davor gilt es nicht
   ({ spiel, ninkasi } = frisch());
