@@ -156,7 +156,7 @@ test("Befehl lernen: Ablehnungen, keine Spielzeit, mehr EP als nötig bleiben fr
   const { spiel, ninkasi, meldungen } = aufstellen();
   akteurEinreihen(spiel.zustand, ninkasi.id, 0);
   const lernen = (skill, ep) => befehlGeben(spiel, { art: "lernen", skill, ep });
-  assert.equal(ninkasi.freieEp, 300, "Startguthaben");
+  assert.equal(ninkasi.epGuthaben, 300, "Startguthaben");
   assert.equal(lernen("gibtsnicht", 10).grund, "unbekannter_skill");
   assert.equal(lernen("kraft_grund", 0).grund, "ungueltig");
   assert.equal(lernen("kraft_grund", "viel").grund, "ungueltig");
@@ -166,12 +166,12 @@ test("Befehl lernen: Ablehnungen, keine Spielzeit, mehr EP als nötig bleiben fr
   assert.equal(spiel.befehle.length, 0, "Abgelehntes wird nicht aufgezeichnet");
   const zeit = spiel.zustand.zeit, zuege = ninkasi.zuege, warteschlange = structuredClone(spiel.zustand.warteschlange);
   assert.equal(lernen("kraft_grund", 100).ok, true);
-  assert.deepEqual([ninkasi.freieEp, ninkasi.skills.kraft_grund.lernpunkte, stufeVon(spiel, ninkasi, "kraft_grund")], [200, 75, 1]);
+  assert.deepEqual([ninkasi.epGuthaben, ninkasi.skills.kraft_grund.lernpunkte, stufeVon(spiel, ninkasi, "kraft_grund")], [200, 75, 1]);
   assert.deepEqual([spiel.zustand.zeit, ninkasi.zuege, spiel.zustand.warteschlange], [zeit, zuege, warteschlange], "keine Zeit, kein Zug");
   assert.equal(meldungen.find((meldung) => meldung.art === "gelernt").ep, 100);
-  ninkasi.freieEp = 5000;
+  ninkasi.epGuthaben = 5000;
   assert.equal(lernen("kraft_grund", 5000).ok, true);
-  assert.deepEqual([ninkasi.freieEp, stufeVon(spiel, ninkasi, "kraft_grund")], [5000 - 1567, 5], "abgebucht wird nur bis Stufe 5");
+  assert.deepEqual([ninkasi.epGuthaben, stufeVon(spiel, ninkasi, "kraft_grund")], [5000 - 1567, 5], "abgebucht wird nur bis Stufe 5");
   assert.equal(lernen("kraft_grund", 1).grund, "hoechststufe");
   assert.equal(spiel.befehle.length, 2);
 });
@@ -263,7 +263,7 @@ test("Startoption eigenschaften: geprüft, im Spielstand, Lernen wird gleich nac
   const nachgespielt = nachspielen(daten, JSON.parse(JSON.stringify(spielstand(spiel))));
   const [vorher, nachher] = [spielerin(spiel.zustand), spielerin(nachgespielt.zustand)];
   assert.deepEqual(nachher.eigenschaften, eigenschaften);
-  assert.deepEqual([nachher.skills, nachher.freieEp], [vorher.skills, vorher.freieEp]);
+  assert.deepEqual([nachher.skills, nachher.epGuthaben], [vorher.skills, vorher.epGuthaben]);
   assert.equal(vorher.skills.testskill_grund.lernpunkte, 187, "150 x 50 / 40, abgerundet");
 });
 
@@ -306,11 +306,11 @@ test("Lesefunktionen des Skillfensters: EP bis zu einer Stufe, Lerntempo, ermög
 
 test("Lernvorschau rechnet wie epAufSkill und ändert nichts", () => {
   const { spiel, ninkasi } = aufstellen();
-  ninkasi.freieEp = 500;
+  ninkasi.epGuthaben = 500;
   const vorschau = lernvorschau(spiel, ninkasi, "kraft_grund", 300);
   assert.deepEqual(ninkasi.skills, {}, "nichts geändert");
   assert.equal(vorschau.ok, true);
-  assert.equal(vorschau.freieEpDanach, 200);
+  assert.equal(vorschau.epGuthabenDanach, 200);
   epAufSkill(spiel, ninkasi, "kraft_grund", 300);
   assert.equal(vorschau.stufe, stufeVon(spiel, ninkasi, "kraft_grund"));
   const zuViel = lernvorschau(spiel, ninkasi, "kraft_grund", 5000);

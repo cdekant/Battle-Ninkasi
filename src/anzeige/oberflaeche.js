@@ -1,5 +1,5 @@
 // Seitenleiste (docs/Oberflaeche.md, Seitenleiste): Kopf mit Ort und Zeit, Ninkasi (LP, MP, PP, Pegel als logarithmische
-// Leiste mit Schwellen, freie EP, Heimlichkeit, Ausrüstung als Zeile von Bildern, laufende Aktion, Zustände, Last), Zielen und Untersuchen, Gefährten
+// Leiste mit Schwellen, EP, Heimlichkeit, Ausrüstung als Zeile von Bildern, laufende Aktion, Zustände, Last), Zielen und Untersuchen, Gefährten
 // mit LP, Wesen in Sicht nach Abstand. Liest den Zustand nur. Inventar, Fähigkeiten, Charakter, Verlauf, Spielmenü und
 // Hilfe sind Fenster über der Karte (anzeige/fenster.js), die Fähigkeiten stehen in der Schnellleiste
 // (anzeige/bedienzeile.js); Startwert und Version zeigt das Spielmenü. Im Zielmodus (eingabe/zielmodus.js)
@@ -319,7 +319,7 @@ export class Oberflaeche {
         ${pegelLeiste(text("ui.promille"), werte.pegel.aktuell, (gesteuerte.stoffwechsel.stufen || []).map((stufe) => stufe.ab), optimalerPegel(spiel, gesteuerte, "lp"), text(`rausch.${rauschstufe(gesteuerte)}`))}
         ${(werte.glimmer?.aktuell ?? 0) > 0 ? `<div class="glimmer">${text("ui.glimmer")}: <b>${werte.glimmer.aktuell}</b></div>` : ""}
         ${durststufe(gesteuerte) ? `<div class="durst schlimm">${text(`durst.${durststufe(gesteuerte).name}`)}</div>` : ""}
-        <div class="freie-ep">${text("ui.freie_ep")}: <b>${spielerin(zustand).freieEp ?? 0}</b> <span class="leise">${text("ui.freie_ep_hinweis")}</span></div>
+        <div class="freie-ep">${text("ui.ep")}: <b>${spielerin(zustand).epGuthaben ?? 0}</b> <span class="leise">${text("ui.ep_hinweis")}</span></div>
         ${this.lageHtml(spiel, gesteuerte)}
         <div class="leise last">${lastText(spiel, this.texte, gesteuerte)}</div>
       </section>

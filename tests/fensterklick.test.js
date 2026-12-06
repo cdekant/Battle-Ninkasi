@@ -49,7 +49,7 @@ function attributwerte(html, name) {
 function aufstellen(spieldaten = daten) {
   const spiel = neuesSpiel(spieldaten, 5);
   const ninkasi = spielerin(spiel.zustand);
-  ninkasi.freieEp = 500;
+  ninkasi.epGuthaben = 500;
   const bier = gegenstandTragen(spiel, ninkasi, { typ: "bier", text: "gegenstand.bier", trinkbar: true });
   const helm = gegenstandTragen(spiel, ninkasi, { typ: "kupferhelm", text: "gegenstand.kupferhelm", ausruestung: { platz: "kopf" } });
   const plaetze = [{ vorschau: { tiefe: 2, zuege: 40, gespeichertAm: 1 } }, { grund: "version", version: "0.31.0" }, null];

@@ -88,7 +88,7 @@ test("Skillfenster: wählen mit Pfeilen und Buchstaben, Enter bis zur nächsten 
   assert.ok(befehlGeben(spiel, naechste.befehl).ok);
   assert.equal(stufeVon(spiel, ninkasi, "kraft_grund"), 1);
   const alles = charakterTaste(zustand, taste("Enter", undefined, true), spiel);
-  assert.equal(alles.befehl.ep, ninkasi.freieEp, "300 Start-EP reichen nicht bis Stufe 5: alles, was da ist");
+  assert.equal(alles.befehl.ep, ninkasi.epGuthaben, "300 Start-EP reichen nicht bis Stufe 5: alles, was da ist");
 });
 
 test("Skillfenster: Ziffern tippen eine Zahl, Rücktaste und Esc löschen, Esc ohne Zahl schließt", () => {
@@ -105,11 +105,11 @@ test("Skillfenster: Ziffern tippen eine Zahl, Rücktaste und Esc löschen, Esc o
   assert.equal(ergebnis.zustand.eingabe, "", "nach dem Verteilen ist die Zahl weg");
   zustand = charakterTaste(zustand, taste("Numpad9", "9"), spiel).zustand;
   assert.equal(zustand.eingabe, "129", "Ziffernblock mit Num-Lock tippt auch");
-  assert.equal(charakterTaste({ ...zustand, eingabe: "9999" }, taste("Enter"), spiel).befehl.ep, ninkasi.freieEp, "höchstens die freien EP");
+  assert.equal(charakterTaste({ ...zustand, eingabe: "9999" }, taste("Enter"), spiel).befehl.ep, ninkasi.epGuthaben, "höchstens die vorhandenen EP");
   const geloescht = charakterTaste(zustand, taste("Escape"), spiel).zustand;
   assert.equal(geloescht.eingabe, "");
   assert.equal(charakterTaste(geloescht, taste("Escape"), spiel).zustand, null);
-  ninkasi.freieEp = 0;
+  ninkasi.epGuthaben = 0;
   assert.equal(charakterTaste(charakterfensterOeffnen(), taste("Enter"), spiel).grund, "zu_wenig_ep");
 });
 
@@ -128,10 +128,10 @@ test("Skillfenster: Bild auf und ab blättern um eine Seite, Buchstaben gelten a
 
 test("Geplante EP: Zahl, nächste oder höchste Stufe, nie mehr als frei", () => {
   const eintrag = { epBisNaechste: 40, epBisHoechste: 900 };
-  assert.equal(geplanteEp({ freieEp: 100 }, eintrag, "", false), 40);
-  assert.equal(geplanteEp({ freieEp: 100 }, eintrag, "", true), 100);
-  assert.equal(geplanteEp({ freieEp: 1000 }, eintrag, "", true), 900);
-  assert.equal(geplanteEp({ freieEp: 100 }, eintrag, "70", false), 70);
+  assert.equal(geplanteEp({ epGuthaben: 100 }, eintrag, "", false), 40);
+  assert.equal(geplanteEp({ epGuthaben: 100 }, eintrag, "", true), 100);
+  assert.equal(geplanteEp({ epGuthaben: 1000 }, eintrag, "", true), 900);
+  assert.equal(geplanteEp({ epGuthaben: 100 }, eintrag, "70", false), 70);
 });
 
 test("Charaktererstellung: Grenzen, Restpunkte, ausgewogene Vorgabe, Start nur ohne Rest", () => {

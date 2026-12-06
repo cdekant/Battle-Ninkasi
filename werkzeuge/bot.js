@@ -208,24 +208,24 @@ function invariantenPruefen(spiel) {
   lernstandPruefen(spiel);
 }
 
-// Skills und EP (src/systeme/skills.js, src/systeme/lernen.js): ganzzahlig, Stufe höchstens 5, und die freien EP
-// ändern sich nur durch Meldungen: ep_frei (Tiefe, Wissen, Rezept, Sieg) und Lernbefehle
+// Skills und EP (src/systeme/skills.js, src/systeme/lernen.js): ganzzahlig, Stufe höchstens 5, und die EP
+// ändern sich nur durch Meldungen: ep_gewonnen (Tiefe, Wissen, Rezept, Sieg) und Lernbefehle
 let epBuch = null;
 const epJeTiefe = {};
 
 function lernstandPruefen(spiel) {
   const ninkasi = spielerin(spiel.zustand);
   const { bezugswert, stufen, raengeNachTier } = spiel.daten.regeln.lernen;
-  if (!(Number.isInteger(ninkasi.freieEp) && ninkasi.freieEp >= 0)) throw new Error(`freie EP ungültig: ${ninkasi.freieEp}`);
+  if (!(Number.isInteger(ninkasi.epGuthaben) && ninkasi.epGuthaben >= 0)) throw new Error(`EP ungültig: ${ninkasi.epGuthaben}`);
   for (const [name, { lernpunkte, rest }] of Object.entries(ninkasi.skills)) {
     const definition = spiel.daten.skills[name];
     const hoechst = stufen.reduce((summe, kosten) => summe + kosten, 0) * (definition.rang ?? raengeNachTier[definition.tier - 1]);
     if (!(Number.isInteger(lernpunkte) && lernpunkte >= 0 && lernpunkte <= hoechst)) throw new Error(`${name}: Lernpunkte ${lernpunkte}`);
     if (!(Number.isInteger(rest) && rest >= 0 && rest < bezugswert)) throw new Error(`${name}: Rest ${rest}`);
   }
-  const unerklaert = ninkasi.freieEp - epBuch.erwartet;
-  if (unerklaert < 0) throw new Error(`${-unerklaert} freie EP verloren`);
-  if (unerklaert > 0) throw new Error(`${unerklaert} freie EP ohne Meldung`);
+  const unerklaert = ninkasi.epGuthaben - epBuch.erwartet;
+  if (unerklaert < 0) throw new Error(`${-unerklaert} EP verloren`);
+  if (unerklaert > 0) throw new Error(`${unerklaert} EP ohne Meldung`);
 }
 
 const epTopf = (spiel) => (epJeTiefe[spiel.zustand.tiefe] ??= { tiefe: 0, wissen: 0, rezept: 0, sieg: 0 });
@@ -233,7 +233,7 @@ const epTopf = (spiel) => (epJeTiefe[spiel.zustand.tiefe] ??= { tiefe: 0, wissen
 // Lernmeldungen ins Buch
 function lernmeldungBuchen(spiel, meldung) {
   if (meldung.art === "gelernt") epBuch.erwartet -= meldung.ep;
-  if (meldung.art === "ep_frei") {
+  if (meldung.art === "ep_gewonnen") {
     epBuch.erwartet += meldung.ep;
     epTopf(spiel)[meldung.quelle] += meldung.ep;
   }
@@ -283,17 +283,17 @@ function zufallsbefehl(botZufall, spiel) {
   if (wurf === 24) return { art: "nachladen" };
   // Brauen (src/systeme/brauen.js) über das Fenster: neben einem Kessel oft, sonst selten, dann ohne Kessel abgelehnt
   if (wurf === 25 || (wurf > 25 && wurf <= 40 && kesselBei(spiel, gesteuerte))) return brauenUeberFenster(botZufall, spiel);
-  if (wurf === 22 && gesteuerte.freieEp > 0) {
+  if (wurf === 22 && gesteuerte.epGuthaben > 0) {
     const befehl = lernenUeberSkillfenster(botZufall, spiel);
     if (befehl) return befehl;
   }
-  if (wurf === 21 && gesteuerte.freieEp > 0) {
-    // freie EP auf einen zufälligen Skill, auch gesperrte, so werden die Ablehnungen mitgeprüft; ohne Skills auf
+  if (wurf === 21 && gesteuerte.epGuthaben > 0) {
+    // EP auf einen zufälligen Skill, auch gesperrte, so werden die Ablehnungen mitgeprüft; ohne Skills auf
     // einen unbekannten Namen, der abgelehnt wird
     const namen = Object.keys(spiel.daten.skills);
     if (namen.length === 0) namen.push("gibt_es_nicht");
     anzahlLernbefehle++;
-    return { art: "lernen", skill: namen[zufallsGanzzahl(botZufall, 0, namen.length - 1)], ep: zufallsGanzzahl(botZufall, 1, gesteuerte.freieEp) };
+    return { art: "lernen", skill: namen[zufallsGanzzahl(botZufall, 0, namen.length - 1)], ep: zufallsGanzzahl(botZufall, 1, gesteuerte.epGuthaben) };
   }
   return { art: "bewegen", dx: zufallsGanzzahl(botZufall, -1, 1), dy: zufallsGanzzahl(botZufall, -1, 1) };
 }
@@ -334,7 +334,7 @@ function allmachtsbefehl(botZufall, spiel, wurf) {
   return { art: "erzeugen", typ: typen[zufallsGanzzahl(botZufall, 0, typen.length - 1)] };
 }
 
-// Freie EP wie im Browser über das Skillfenster (eingabe/charakter.js): einen Skill wählen, dann Enter, Umschalt+Enter
+// EP wie im Browser über das Skillfenster (eingabe/charakter.js): einen Skill wählen, dann Enter, Umschalt+Enter
 // oder eine getippte Zahl; zeichnet das Fenster dabei; null, wenn das Fenster nichts ausgibt (gesperrt, keine EP)
 let anzahlUeberFenster = 0;
 function lernenUeberSkillfenster(botZufall, spiel) {
@@ -514,8 +514,8 @@ for (let startwert = ersterStartwert; startwert < ersterStartwert + anzahlLaeufe
     botLog.leeren(spiel);
     hoererAnmelden(spiel, (meldung) => mitWarnungen(() => botLog.melden(meldung)));
     // was Ninkasi beim Start schon sieht, bringt Wissens-EP, bevor der Hörer angemeldet ist
-    epBuch = { erwartet: spielerin(spiel.zustand).freieEp };
-    epTopf(spiel).wissen += spielerin(spiel.zustand).freieEp - daten.regeln.lernen.startEp;
+    epBuch = { erwartet: spielerin(spiel.zustand).epGuthaben };
+    epTopf(spiel).wissen += spielerin(spiel.zustand).epGuthaben - daten.regeln.lernen.startEp;
     // Chronik wie im Browser: Meldungen und Sichtungen zählen, am Ende ein Eintrag (eingabe/chronik.js)
     const botChronik = neueChronik();
     const gesehen = new Set();

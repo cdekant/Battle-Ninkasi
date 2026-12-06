@@ -23,7 +23,7 @@ import { anmelden } from "../kern/register.js";
 import { melden, bezugAuf } from "../kern/ereignisse.js";
 import { bausteinAnmelden } from "../kern/bausteine.js";
 import { wissenVon } from "./wissen.js";
-import { freieEpGeben } from "./lernen.js";
+import { epGeben } from "./lernen.js";
 import { profilBerechnen, profilRunden, imZielgebiet, gueteImZielgebiet } from "./sud.js";
 import { getraenkFuer, absudRechnen, wahreBeitraege } from "./absud.js";
 
@@ -138,13 +138,13 @@ bausteinAnmelden("rezept_lernen", { rezept: "rezept" }, (spiel, kontext, paramet
   if (wesen) rezeptLernen(spiel, wesen, parameter.rezept);
 }, { brauchtZiel: true });
 
-// Erstes Gelingen eines gefundenen Rezepts: einmal die freien EP aus daten.rezepte.<name>.ep
+// Erstes Gelingen eines gefundenen Rezepts: einmal die EP aus daten.rezepte.<name>.ep
 function erstesGelingen(spiel, schluessel) {
   const nach = spiel.zustand.rezepte[schluessel];
   if (nach.art !== "gefunden" || nach.gelungen) return;
   nach.gelungen = true;
   const daten = spiel.daten.rezepte[schluessel];
-  freieEpGeben(spiel, "rezept", daten.ep ?? 0, { text: daten.text });
+  epGeben(spiel, "rezept", daten.ep ?? 0, { text: daten.text });
 }
 
 // Nach einem gelungenen Sud (systeme/brauen.js): Zielgebiet aufdecken, erstes Gelingen eines gefundenen Rezepts,

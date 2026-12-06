@@ -1,5 +1,5 @@
-// Wissens-EP (siehe docs/Wesen.md, Skills und Lernen; Spieldesign in docs/Charakter.md, Freie EP): das erste Mal im Lauf
-// bringt freie EP (Vorbild Sil), jede Sache einmal; vergeben über freieEpGeben (systeme/lernen.js, Quelle "wissen").
+// Wissens-EP (siehe docs/Wesen.md, Skills und Lernen; Spieldesign in docs/Charakter.md, EP sammeln und verteilen): das erste Mal im Lauf
+// bringt EP (Vorbild Sil), jede Sache einmal; vergeben über epGeben (systeme/lernen.js, Quelle "wissen").
 //   Wesenart: Ninkasi sieht zum ersten Mal ein Wesen dieser Art (Wahrnehmungsart "gesehen", nicht gespürt oder gehört),
 //     regeln.lernen.wissenWesenart Prozent der EP der Art; nur Arten mit ep; gemerkt in zustand.wissen.gesehen
 //   Gegenstand: Ninkasi erkennt einen unbekannten Typ (Meldung "erkannt", systeme/kennen.js), regeln.lernen.wissenGegenstand
@@ -11,7 +11,7 @@
 
 import { anmelden } from "../kern/register.js";
 import { spielerin, entitaetenMitPosition, istWesen } from "../kern/zustand.js";
-import { freieEpGeben } from "./lernen.js";
+import { epGeben } from "./lernen.js";
 import { wahrnehmungsart } from "./sinne.js";
 
 export const wissenVon = (zustand) => (zustand.wissen ??= { etiketten: {}, erkannt: [], vertrautheit: {} });
@@ -20,7 +20,7 @@ export const wissenVon = (zustand) => (zustand.wissen ??= { etiketten: {}, erkan
 anmelden("nachSicht", "wissen_wesenart", (spiel) => {
   const zustand = spiel.zustand;
   const ninkasi = spielerin(zustand);
-  if (!ninkasi?.position || ninkasi.freieEp === undefined) return;
+  if (!ninkasi?.position || ninkasi.epGuthaben === undefined) return;
   const wissen = wissenVon(zustand);
   wissen.gesehen ??= [];
   for (const wesen of entitaetenMitPosition(zustand)) {
@@ -28,18 +28,18 @@ anmelden("nachSicht", "wissen_wesenart", (spiel) => {
     if (wahrnehmungsart(spiel, ninkasi, wesen) !== "gesehen") continue;
     wissen.gesehen.push(wesen.typ);
     const ep = Math.floor((wesen.ep * spiel.daten.regeln.lernen.wissenWesenart) / 100);
-    freieEpGeben(spiel, "wissen", ep, { typ: wesen.typ, text: wesen.text });
+    epGeben(spiel, "wissen", ep, { typ: wesen.typ, text: wesen.text });
   }
 });
 
 // Einmal je Lauf und Sache: liste in zustand.wissen, nur für Ninkasi mit Lernstand
 function einmalBuchen(spiel, wesen, liste, name, ep, bezug) {
-  if (wesen.id !== spiel.zustand.spielerinId || wesen.freieEp === undefined) return;
+  if (wesen.id !== spiel.zustand.spielerinId || wesen.epGuthaben === undefined) return;
   const wissen = wissenVon(spiel.zustand);
   wissen[liste] ??= [];
   if (wissen[liste].includes(name)) return;
   wissen[liste].push(name);
-  freieEpGeben(spiel, "wissen", ep, bezug);
+  epGeben(spiel, "wissen", ep, bezug);
 }
 
 export function zutatGebucht(spiel, wesen, typ) {
@@ -53,5 +53,5 @@ export function kulturGebucht(spiel, wesen, kultur, bezug) {
 
 // Ein erkannter Gegenstandstyp; die Meldung "erkannt" kommt nur einmal je Typ (systeme/kennen.js erkennen)
 export function erkanntGebucht(spiel, typ) {
-  freieEpGeben(spiel, "wissen", spiel.daten.regeln.lernen.wissenGegenstand, { typ, text: spiel.daten.gegenstaende[typ]?.text });
+  epGeben(spiel, "wissen", spiel.daten.regeln.lernen.wissenGegenstand, { typ, text: spiel.daten.gegenstaende[typ]?.text });
 }

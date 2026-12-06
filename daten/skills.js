@@ -2,7 +2,7 @@
 // docs/Skills.md). Grundgerüst, kein Probeinhalt: die Skills entstehen Set für Set nach docs/Skills.md
 // (docs/Systemausbau.md, Punkt 20). Alle Zahlen vorläufig.
 //   name: { text, set, tier, rang?, primaer, sekundaer, voraussetzungen?, freischaltung?, jeStufe?, abStufe? }
-//   Felder im Einzelnen: src/systeme/skills.js; Skills wachsen nur aus freien EP (src/systeme/lernen.js)
+//   Felder im Einzelnen: src/systeme/skills.js; Skills wachsen nur aus EP (src/systeme/lernen.js)
 
 // Zähigkeit: je Tier gleich viel mehr LP im Verhältnis, +7 % je Stufe; bei regeln.lernen.verrechnung "multiplizieren"
 // mal 1,35 je vollendetem Tier, über alle vier mal 1,35^4 (rund 3,3)

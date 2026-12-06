@@ -204,17 +204,17 @@ export default {
     stufen: [50, 100, 200, 350, 550], // Kosten der Stufen 1 bis 5 in Lernpunkten bei Rang 1
     raengeNachTier: [1, 2, 4, 8], // Lehrling, Geselle, Meister, göttlich
     tierVoraussetzungen: [[], [3], [4, 3], [5, 4, 3]], // je Tier die nötigen Stufen der Tiers darunter im selben Set
-    startEp: 300, // Startguthaben freier EP statt Startskills
-    // freie EP beim ersten Betreten einer Tiefe (Kurve über der Tiefe, darüber gleich); vorläufig so hoch, weil der
+    startEp: 300, // Startguthaben an EP statt Startskills
+    // EP beim ersten Betreten einer Tiefe (Kurve über der Tiefe, darüber gleich); vorläufig so hoch, weil der
     // Probeinhalt wenig Wissen bietet (zwei Gegnerarten), siehe docs/Charakter.md, Anfangsbalance
     tiefenEp: [[1, 0], [2, 1000], [5, 2500]],
-    wissenWesenart: 100, // freie EP beim ersten Sehen einer Wesenart, in Prozent ihrer EP (systeme/wissen.js)
-    wissenGegenstand: 50, // freie EP beim Erkennen eines unbekannten Gegenstandstyps (systeme/wissen.js)
-    wissenZutat: 20, // freie EP beim ersten Aufheben einer Zutatenart im Lauf (systeme/wissen.js)
-    wissenKultur: 50, // freie EP beim Gewinn einer neuen Kultur (systeme/wissen.js)
+    wissenWesenart: 100, // EP beim ersten Sehen einer Wesenart, in Prozent ihrer EP (systeme/wissen.js)
+    wissenGegenstand: 50, // EP beim Erkennen eines unbekannten Gegenstandstyps (systeme/wissen.js)
+    wissenZutat: 20, // EP beim ersten Aufheben einer Zutatenart im Lauf (systeme/wissen.js)
+    wissenKultur: 50, // EP beim Gewinn einer neuen Kultur (systeme/wissen.js)
     verrechnung: "multiplizieren", // Prozente verschiedener Skills: "multiplizieren" (ein mal je Eintrag) oder "addieren"
     topfFaktor: 3, // ein Topf je Abstammungslinie fasst so viele Male die EP der Mutter
-    ort: "jederzeit", // wo freie EP verteilt werden dürfen; Orte (Altar, Hub) folgen vielleicht später
+    ort: "jederzeit", // wo EP verteilt werden dürfen; Orte (Altar, Hub) folgen vielleicht später
     // Abzug je fehlendem Punkt einer Anforderung an angelegter Ausrüstung (ohne eigenes abzugJePunkt)
     anforderungAbzug: [{ ziel: "genauigkeit", art: "prozent", betrag: -5 }, { ziel: "schaden", art: "prozent", betrag: -5 }],
   },

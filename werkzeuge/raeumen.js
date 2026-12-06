@@ -84,21 +84,21 @@ export function laufRaeumen(daten, startwert, { ebenen = 1, rastenAb = 60, proto
   const spiel = neuesSpiel(daten, startwert);
   const ninkasi = spielerin(spiel.zustand);
   const taktik = daten.taktiken[TAKTIK];
-  // freie EP nach Quelle (Meldung ep_frei: tiefe, wissen, rezept, sieg)
+  // EP nach Quelle (Meldung ep_gewonnen: tiefe, wissen, rezept, sieg)
   const ep = { start: daten.regeln.lernen.startEp, tiefe: 0, wissen: 0, rezept: 0, sieg: 0 };
   // was Ninkasi beim Start schon sieht, bringt Wissens-EP, bevor der Hörer angemeldet ist
-  ep.wissen = ninkasi.freieEp - ep.start;
-  let erwarteteFreieEp = ninkasi.freieEp;
+  ep.wissen = ninkasi.epGuthaben - ep.start;
+  let erwartetesEpGuthaben = ninkasi.epGuthaben;
   const zaehler = { befehle: 0, getraenke: 0, wuerfe: 0, rastzeit: 0 };
   let phase = "erkunden", ebeneJetzt = null, letzteTodesursache = null;
   const nachgerueckteIds = new Set();
   const ebenenListe = [];
 
   hoererAnmelden(spiel, (meldung) => {
-    if (meldung.art === "gelernt") erwarteteFreieEp -= meldung.ep;
-    if (meldung.art === "ep_frei") {
+    if (meldung.art === "gelernt") erwartetesEpGuthaben -= meldung.ep;
+    if (meldung.art === "ep_gewonnen") {
       ep[meldung.quelle] = (ep[meldung.quelle] ?? 0) + meldung.ep;
-      erwarteteFreieEp += meldung.ep;
+      erwartetesEpGuthaben += meldung.ep;
       if (meldung.quelle === "sieg" && nachgerueckteIds.has(meldung.was?.id) && ebeneJetzt) ebeneJetzt.nachgerueckt.ep += meldung.ep;
     }
     if (meldung.art === "nachgerueckt" && ebeneJetzt) {
@@ -111,9 +111,9 @@ export function laufRaeumen(daten, startwert, { ebenen = 1, rastenAb = 60, proto
       else if (phase === "jagd") ebeneJetzt.erjagt++;
     }
   });
-  // jede Änderung der freien EP kommt mit einer Meldung; was sie nicht erklären, ist ein Fehler
+  // jede Änderung der EP kommt mit einer Meldung; was sie nicht erklären, ist ein Fehler
   const erkundungBuchen = () => {
-    if (ninkasi.freieEp !== erwarteteFreieEp) throw new Error(`Startwert ${startwert}: ${ninkasi.freieEp - erwarteteFreieEp} freie EP ohne Meldung`);
+    if (ninkasi.epGuthaben !== erwartetesEpGuthaben) throw new Error(`Startwert ${startwert}: ${ninkasi.epGuthaben - erwartetesEpGuthaben} EP ohne Meldung`);
   };
   const geben = (befehl) => {
     const antwort = befehlGeben(spiel, befehl);

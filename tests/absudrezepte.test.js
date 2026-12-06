@@ -84,8 +84,8 @@ function spielBauen(absud = {}) {
 }
 const tragen = (spiel, ninkasi, typ, anzahl = 1) => gegenstandTragen(spiel, ninkasi, { typ, ...structuredClone(GEGENSTAENDE[typ]), ...(anzahl > 1 && { anzahl }) });
 const lernen = (spiel, ninkasi, effekt) => befehlGeben(spiel, { art: "lesen", gegenstandId: gegenstandTragen(spiel, ninkasi, { typ: "tafel", ...structuredClone(GEGENSTAENDE.tafel), lesbar: { effekt } }).id });
-// freie EP aus Rezepten (andere Quellen wie das Wissen zählen nicht)
-const rezeptEp = (meldungen) => meldungen.filter((meldung) => meldung.art === "ep_frei" && meldung.quelle === "rezept").reduce((summe, meldung) => summe + meldung.ep, 0);
+// EP aus Rezepten (andere Quellen wie das Wissen zählen nicht)
+const rezeptEp = (meldungen) => meldungen.filter((meldung) => meldung.art === "ep_gewonnen" && meldung.quelle === "rezept").reduce((summe, meldung) => summe + meldung.ep, 0);
 const imGepaeck = (spiel, ninkasi, typ) => ninkasi.inventar.map((id) => entitaetMitId(spiel.zustand, id)).filter((gegenstand) => gegenstand.typ === typ);
 const vorschau = (spiel, ninkasi, zutaten, zusatz = {}) => sudVorbereiten(spiel, ninkasi, { art: "brauen", zutaten, kultur: null, portionen: 1, ...zusatz });
 const brauen = (spiel, zutaten, zusatz = {}) => befehlGeben(spiel, { art: "brauen", zutaten, kultur: null, portionen: 1, ...zusatz });

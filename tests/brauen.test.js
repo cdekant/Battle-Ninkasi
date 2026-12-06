@@ -351,22 +351,22 @@ test("Kulturen und Zutaten aufheben: die Probe gibt ihre Kultur und vergeht, bei
   akteurEinreihen(spiel.zustand, ninkasi.id, 0);
   const meldungen = meldungenMitschneiden(spiel);
   const { wissenKultur, wissenZutat } = spiel.daten.regeln.lernen;
-  const vorher = ninkasi.freieEp;
+  const vorher = ninkasi.epGuthaben;
   ausDatenErzeugen(spiel, "gegenstaende", "krug", { x: 1, y: 1 });
   assert.equal(befehlGeben(spiel, { art: "aufheben" }).ok, true);
   assert.deepEqual(ninkasi.kulturen, ["schwach"]);
   assert.deepEqual(ninkasi.inventar, [], "der Krug vergeht");
-  assert.equal(ninkasi.freieEp, vorher + wissenKultur);
+  assert.equal(ninkasi.epGuthaben, vorher + wissenKultur);
   assert.ok(meldungen.some((meldung) => meldung.art === "kultur_gewonnen"));
   ausDatenErzeugen(spiel, "gegenstaende", "krug", { x: 1, y: 1 });
   befehlGeben(spiel, { art: "aufheben" });
-  assert.deepEqual([ninkasi.kulturen, ninkasi.freieEp], [["schwach"], vorher + wissenKultur], "dieselbe Kultur zweimal: nichts Neues");
+  assert.deepEqual([ninkasi.kulturen, ninkasi.epGuthaben], [["schwach"], vorher + wissenKultur], "dieselbe Kultur zweimal: nichts Neues");
   assert.ok(meldungen.some((meldung) => meldung.art === "kultur_bekannt"));
   for (let i = 0; i < 2; i++) {
     ausDatenErzeugen(spiel, "gegenstaende", "malz", { x: 1, y: 1 });
     befehlGeben(spiel, { art: "aufheben" });
   }
-  assert.equal(ninkasi.freieEp, vorher + wissenKultur + wissenZutat, "je Zutatenart einmal im Lauf");
+  assert.equal(ninkasi.epGuthaben, vorher + wissenKultur + wissenZutat, "je Zutatenart einmal im Lauf");
 });
 
 test("Spinnennetz: Speichen je Achse, Band der Vorschau, Profil, Umrisse nur auf genannten Achsen", () => {

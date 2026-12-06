@@ -12,7 +12,7 @@
 //   abStufe:         { 3: { modifikatoren?, ausloeser? } } gilt ab dieser Stufe unverändert
 // Lernstand an Ninkasi: skills: { name: { lernpunkte, rest } }, rest in Bruchteilen von regeln.lernen.bezugswert;
 //   die Stufe ergibt sich aus den Schwellen (regeln.lernen.stufen x Rang, aufsummiert), Stufen gehen nie verloren.
-// Befehl { art: "lernen", skill, ep } verteilt freie EP ohne Zeitkosten (ohneZeit, siehe kern/spiel.js befehlGeben);
+// Befehl { art: "lernen", skill, ep } verteilt EP ohne Zeitkosten (ohneZeit, siehe kern/spiel.js befehlGeben);
 //   Ablehnungen: ungueltig, unbekannter_skill, nicht_freigeschaltet, skill_voraussetzung, hoechststufe, zu_wenig_ep.
 // Bedingungen: skill_ab { skill, stufe }, eigenschaft_ab { eigenschaft, wert }, eigenschaft_unter { eigenschaft, wert };
 //   die beiden letzten lesen den wirksamen Wert samt Modifikatoren (Ausnahme von der Rohwert-Regel, die Datenprüfung
@@ -177,12 +177,12 @@ function lernstandNach(spiel, wesen, name, ep) {
   return { aufgenommen, lernpunkte, rest, stufe };
 }
 
-// Vorschau des Befehls lernen (Skillfenster): { ok, grund?, ep, stufe, freieEpDanach }; ändert nichts
+// Vorschau des Befehls lernen (Skillfenster): { ok, grund?, ep, stufe, epGuthabenDanach }; ändert nichts
 export function lernvorschau(spiel, wesen, name, ep) {
-  const grund = skillGesperrt(spiel, wesen, name) ?? (!(ep > 0) ? "ungueltig" : (wesen.freieEp ?? 0) < ep ? "zu_wenig_ep" : null);
-  if (grund) return { ok: false, grund, ep: 0, stufe: stufeVon(spiel, wesen, name), freieEpDanach: wesen.freieEp ?? 0 };
+  const grund = skillGesperrt(spiel, wesen, name) ?? (!(ep > 0) ? "ungueltig" : (wesen.epGuthaben ?? 0) < ep ? "zu_wenig_ep" : null);
+  if (grund) return { ok: false, grund, ep: 0, stufe: stufeVon(spiel, wesen, name), epGuthabenDanach: wesen.epGuthaben ?? 0 };
   const nachher = lernstandNach(spiel, wesen, name, ep);
-  return { ok: true, ep: nachher.aufgenommen, stufe: nachher.stufe, freieEpDanach: wesen.freieEp - nachher.aufgenommen };
+  return { ok: true, ep: nachher.aufgenommen, stufe: nachher.stufe, epGuthabenDanach: wesen.epGuthaben - nachher.aufgenommen };
 }
 
 // Skills, die diesen voraussetzen (umgekehrte Voraussetzungen), in der Reihenfolge der Daten
@@ -312,18 +312,18 @@ bedingungAnmelden("eigenschaft_ab", { eigenschaft: "eigenschaft", wert: "ganzzah
 
 bedingungAnmelden("eigenschaft_unter", { eigenschaft: "eigenschaft", wert: "ganzzahl" }, (spiel, entitaet, { eigenschaft, wert }) => eigenschaftWirksam(spiel, entitaet, eigenschaft) < wert);
 
-// Freie EP verteilen, ohne Spielzeit; mehr EP als bis Stufe 5 nötig werden nicht abgebucht
+// EP verteilen, ohne Spielzeit; mehr EP als bis Stufe 5 nötig werden nicht abgebucht
 anmelden("befehle", "lernen", {
   ohneZeit: true,
   pruefen(spiel, akteur, befehl) {
-    if (typeof befehl.skill !== "string" || !Number.isInteger(befehl.ep) || befehl.ep <= 0 || akteur.freieEp === undefined) return "ungueltig";
+    if (typeof befehl.skill !== "string" || !Number.isInteger(befehl.ep) || befehl.ep <= 0 || akteur.epGuthaben === undefined) return "ungueltig";
     const grund = skillGesperrt(spiel, akteur, befehl.skill);
     if (grund) return grund;
-    return akteur.freieEp < befehl.ep ? "zu_wenig_ep" : null;
+    return akteur.epGuthaben < befehl.ep ? "zu_wenig_ep" : null;
   },
   ausfuehren(spiel, akteur, befehl) {
     const abgebucht = Math.min(befehl.ep, epBisHoechststufe(spiel, akteur, befehl.skill));
-    akteur.freieEp -= abgebucht;
+    akteur.epGuthaben -= abgebucht;
     epAufSkill(spiel, akteur, befehl.skill, abgebucht);
     melden(spiel, "gelernt", { wer: bezugAuf(akteur), skill: befehl.skill, text: skillVon(spiel, befehl.skill).text, ep: abgebucht });
   },

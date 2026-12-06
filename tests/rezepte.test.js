@@ -112,16 +112,16 @@ test("Nach Rezept gebraut: enge Vorschau, Kniff beim Treffer, EP nur beim ersten
   assert.deepEqual([eng.rezept, eng.bereich.malz], ["helles_rezept", [78, 82]], "Unschärfe 8 x 30 % = 2");
   assert.deepEqual(eng.erreichbar, ["helles"], "nur Aufgedecktes ist erreichbar");
 
-  const vorher = ninkasi.freieEp;
+  const vorher = ninkasi.epGuthaben;
   brauen(spiel, [{ gegenstandId: malz.id, menge: 2 }], { portionen: 1 });
   const [bier] = getraenke(spiel, ninkasi);
   assert.deepEqual([bier.sud.zielgebiet, bier.sud.rezept], ["helles", "helles_rezept"]);
-  assert.equal(ninkasi.freieEp, vorher + 70);
+  assert.equal(ninkasi.epGuthaben, vorher + 70);
   assert.ok(spiel.zustand.rezepte.helles_rezept.gelungen);
   const mitKniff = wirkungBerechnen(spiel.daten, bier.sud), ohneKniff = wirkungBerechnen(spiel.daten, { ...bier.sud, rezept: undefined });
   assert.ok(mitKniff.mengen.lp > ohneKniff.mengen.lp, "der Kniff hebt das Budget");
   brauen(spiel, [{ gegenstandId: ninkasi.inventar.map((id) => entitaetMitId(spiel.zustand, id)).find((g) => g.typ === "malz").id, menge: 2 }], { portionen: 1 });
-  assert.equal(ninkasi.freieEp, vorher + 70, "das zweite Gelingen bringt nichts");
+  assert.equal(ninkasi.epGuthaben, vorher + 70, "das zweite Gelingen bringt nichts");
   assert.equal(spiel.zustand.rezepte["haus:helles"], undefined, "nach einem gefundenen Rezept entsteht kein Hausrezept");
 });
 
@@ -130,11 +130,11 @@ test("Kniff nur, wenn der Sud das Zielgebiet seines Rezepts trifft", () => {
   const malz = tragen(spiel, ninkasi, "malz", 2), kraut = tragen(spiel, ninkasi, "kraut");
   tragen(spiel, ninkasi, "flasche");
   lernen(spiel, ninkasi, "lerne_weit");
-  const vorher = ninkasi.freieEp;
+  const vorher = ninkasi.epGuthaben;
   brauen(spiel, [{ gegenstandId: malz.id, menge: 2 }, { gegenstandId: kraut.id, menge: 1 }], { portionen: 1 });
   const [bier] = getraenke(spiel, ninkasi);
   assert.deepEqual([bier.sud.zielgebiet, bier.sud.rezept], ["helles", undefined], "das engere helle Bier gewinnt");
-  assert.equal(ninkasi.freieEp, vorher);
+  assert.equal(ninkasi.epGuthaben, vorher);
   assert.equal(spiel.zustand.rezepte.weit_rezept.gelungen, false);
 });
 

@@ -53,7 +53,7 @@ export function miniSpiel(kartenzeilen, { gelaende: testgelaende = {}, schichten
   return { zustand, daten: { gelaende: { ...gelaende, ...testgelaende }, schichten, aktionen, fraktionen: fraktionsdaten, effekte, schadensarten, zustaende, wesen: wesensdaten, faehigkeiten, risiken, gegenstaende, etiketten, eigenschaften: eigenschaftsdaten, skills, kulturen, zielgebiete, brauschulen, absudrichtungen, regeln: testregeln }, befehle: [], hoerer: [], zwischenspeicher: {}, anstehendeAusloeser: [] };
 }
 
-// Ninkasi, die lernt (skills, freieEp, freigeschaltet); eigenschaften ohne Prüfung der Erstellungsregeln, Vorgabe alle 10
+// Ninkasi, die lernt (skills, epGuthaben, freigeschaltet); eigenschaften ohne Prüfung der Erstellungsregeln, Vorgabe alle 10
 export function lernendeSpielerin(spiel, x, y, { eigenschaften = {}, lp = 100 } = {}) {
   const ninkasi = spielerinSetzen(spiel, x, y, lp);
   ninkasi.eigenschaften = { ...Object.fromEntries(Object.keys(eigenschaftsdaten).map((name) => [name, 10])), ...eigenschaften };

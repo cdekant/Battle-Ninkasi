@@ -1,6 +1,6 @@
 # Battle Ninkasi - Spielverlauf
 
-Stand: 2026-12-04
+Stand: 2026-12-06
 
 Mitprüfen bei Änderungen: [Grundlagen.md](Grundlagen.md), [Charakter.md](Charakter.md), [Ausblick.md](Ausblick.md), [Fundus.md](Fundus.md), [Brauen.md](Brauen.md), [Stoffwechsel.md](Stoffwechsel.md), [Wesen.md](Wesen.md), [Welt.md](Welt.md)
 
@@ -79,7 +79,7 @@ Umsetzung: offen; Bossphasen gehen aus Daten, siehe [Grundlagen.md](Grundlagen.m
 
 ## Was zwei Läufe unterscheidet
 
-+ Vor allem der klassenlose Build zusammen mit den Fundstücken: Freie EP lassen auf das eingehen, was ein Lauf bietet
++ Vor allem der klassenlose Build zusammen mit den Fundstücken: EP zum freien Verteilen lassen auf das eingehen, was ein Lauf bietet
 + Archetypen als Beispiele und als Prüfsteine der Machtkurve: die Jägerin mit Fernwaffe und Tier, die Brau-Magierin mit Verwirrung und Flächenschaden, die Meuchelmörderin mit Schleichen und Dolch, die Brauserkerin mit Zweihand-Braupaddel, schwerer Rüstung, Anstürmen und Rundumschlag, die Rausch-Seherin mit Psi bei hohem Pegel; ihre Kernsets stehen in [Skills.md](Skills.md), Archetypen
 + Jeder Archetyp ist tragfähig, darf aber verschieden schwer zu spielen sein
 + Fundstücke verändern das Spiel, nicht nur Zahlen: Ein Braupaddel macht Rundumschlag und Anstürmen erst lohnend
@@ -111,7 +111,7 @@ Jede Entscheidung soll zwei echte Seiten haben statt einer Wahl, die immer gewin
 
 + Zug: schnelle Waffe (mehr Würfe, mehr Wirkungen beim Treffer) gegen schwere (Durchschlag gegen Rüstung); im Kampf trinken (heilen, Pegel heben) gegen schlagen; der Sprint als Flucht gegen seine Abklingzeit; den Kampfplatz suchen gegen Zeit und Weg; die Waffe wechseln gegen die Zeit dafür; Fernkampf ohne Berührung gegen Munition, Nachladen und Gewicht; Psi stark und sofort gegen den Glimmer, der den ganzen Lauf bleibt; das Zeitblinzeln gegen Kosten und Abklingzeit
 + Ebene: erkunden gegen absteigen; rasten gegen Durst, sinkenden Pegel und nachrückende Gegner; den Pegel einstellen (das Optimum der LP, leicht für Magie, hoch für Psi) gegen Getränke, Strafen des Rauschs und Glimmer; ein Bier jetzt trinken oder für den Kampf aufheben; reifen lassen gegen Verderben; Licht tragen (weiter sehen) gegen gesehen werden; schleichen gegen Tempo; Unbekanntes ausprobieren gegen Gift und Fluch; tragen gegen die Last; Rüstung gegen Last und Verlangsamung
-+ Lauf: spezialisieren gegen breit lernen; freie EP sparen gegen jetzt stärker sein; Eigenheiten, Punkte gegen Nachteil oder Preis; Magie, Psi oder gemischt, jede mit eigenem Band des Pegels; beim Brauen wenige starke Flaschen gegen viele, Rezept gegen freie Entdeckung, vielschichtig gegen gebündelt, die Brauschule und ihre Bedingungen, spontane Gärung gegen Verderben, ein mobiler Kessel gegen sein Gewicht
++ Lauf: spezialisieren gegen breit lernen; EP sparen gegen jetzt stärker sein; Eigenheiten, Punkte gegen Nachteil oder Preis; Magie, Psi oder gemischt, jede mit eigenem Band des Pegels; beim Brauen wenige starke Flaschen gegen viele, Rezept gegen freie Entdeckung, vielschichtig gegen gebündelt, die Brauschule und ihre Bedingungen, spontane Gärung gegen Verderben, ein mobiler Kessel gegen sein Gewicht
 + Gründlich erkunden ist die Norm: Beute, Wissen und EP lohnen es, und eine voll erkundete Ebene führt bei normalem Spiel nicht in Not mit Pegel und Durst; Eile ist die Antwort auf Not, nicht der bessere Weg; die Not kommt ab der zweiten Ebene über knappe Vorräte (siehe Offen, Ökonomie)
 + Nachrückende Gegner sind die allgemeine Uhr je Ebene: von Zeit zu Zeit erscheinen neue Gegner nach der Population der Tiefe, außer Sicht, mit Abstand zu Ninkasi, nicht in Themenräumen und festen Strukturen, nie unbewegliche Wesen (Vorbild Brogue); sie treffen jede Spielweise, auch eine, die nie dürstet; ein teurer Skill lässt sie langsamer laufen, hält sie aber nie an (siehe [Skills.md](Skills.md), Unauffälligkeit); die Uhr läuft so mild, dass gründliches Erkunden in ihr Platz hat und nur Trödeln teuer wird; sie bringen EP mit eigenem Faktor (siehe [Charakter.md](Charakter.md), Erfahrungspunkte (EP))
 + Hoher Pegel auf Dauer: Builds dürfen ihn über Skills leichter halten, er bleibt aber nie ganz ohne Folgen; Eigenheiten, die eine Gegenkraft ausschalten (wie der Aldehyd-Dehydrogenase-Mangel den Durst), bekommen ihre Gegenkraft mit dem Katalog, wenn sie echter Inhalt werden (siehe [Charakter.md](Charakter.md), Charaktererstellung)

@@ -113,7 +113,7 @@ function pruefeWesen(daten, sprache, name, wesen, fehler) {
   pruefeKampfwerte(daten, wesen, ort, fehler);
   if (wesen.faehigkeiten !== undefined) pruefeFaehigkeitsliste(daten, wesen.faehigkeiten, ort, fehler);
   pruefeParameter(daten, { bewegung: BEWEGUNGSARTEN, tueren: ["oeffnen", "nicht"], tragkraft: "ganzzahl?", folgt: "wahrheitswert?" }, wesen, ort, fehler);
-  // gebundene EP und Eigenschaften, siehe systeme/lernen.js und systeme/skills.js
+  // EP des Wesens (Lohn eines Siegs) und Eigenschaften, siehe systeme/lernen.js und systeme/skills.js
   pruefeParameter(daten, { ep: "ganzzahl?" }, wesen, ort, fehler);
   if (wesen.eigenschaften !== undefined) {
     if (!istObjekt(wesen.eigenschaften)) fehler.push(`${ort}: eigenschaften muss ein Objekt { eigenschaft: wert } sein`);

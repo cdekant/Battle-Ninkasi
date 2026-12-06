@@ -20,7 +20,7 @@ test("Räumen: die erste Ebene wird geräumt und erkundet, der Lauf lässt sich 
   nachspielenPruefen(daten, lauf.spiel);
 });
 
-test("Räumen: die EP nach Herkunft gehen in Lernstand und freie EP auf", () => {
+test("Räumen: die EP nach Herkunft gehen in Lernstand und Guthaben auf", () => {
   const lauf = laufRaeumen(daten, 2);
   const ninkasi = spielerin(lauf.spiel.zustand);
   const { start, tiefe, wissen, rezept, sieg, gesamt } = lauf.ep;
@@ -28,7 +28,7 @@ test("Räumen: die EP nach Herkunft gehen in Lernstand und freie EP auf", () => 
   assert.equal(gesamt, start + tiefe + wissen + rezept + sieg);
   assert.equal(tiefe, 0, "nur die erste Ebene, keine neue Tiefe");
   assert.ok(wissen > 0 && sieg > 0);
-  assert.equal(ninkasi.freieEp, gesamt, "alle EP sind frei, der Bot verteilt nichts");
+  assert.equal(ninkasi.epGuthaben, gesamt, "alle EP sind frei, der Bot verteilt nichts");
   assert.equal(lauf.lehrlingsskillsAufFuenf, lehrlingsskillsAufFuenf(daten, gesamt));
 });
 

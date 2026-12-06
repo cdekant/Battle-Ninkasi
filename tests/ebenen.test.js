@@ -186,9 +186,10 @@ test("Datenprüfung: Abfolge, Starttiefe, feste Karte, Population und Tabellen",
 // (Wert und Stufen an Ninkasi, Zweck durst der Getränke) und die halbierte Regeneration der LP (ohne sie blieben die
 // Werte gleich); neu für die kleinere Probeebene (90x38 statt 120x40, weniger Wesen, Biere, Fallen und Fackeln); neu
 // mit 0.100.0 für die Gattungen an Faust, Kelle und Fasshammer und die Fackel im Keller (mit den alten Tags und ohne
-// die Fackel blieben die Werte gleich).
+// die Fackel blieben die Werte gleich); neu mit 0.100.9 für die Umbenennung von freieEp in epGuthaben an Ninkasi (mit
+// dem alten Namen blieben die Werte gleich).
 test("Erzeugung in Schritten: dieselben Ebenen wie vorher", () => {
-  const erwartet = { 1: "15d1469a59ebe5dc", 2: "6e11590c6136f75f", 3: "d3808ed9b73431c8", 42: "aef0007b0ba7cc9c", 4711: "fad295287196ff04" };
+  const erwartet = { 1: "2fd56ed372c3e20c", 2: "9d670020b994aa97", 3: "ecab27f9f9cb3673", 42: "e68c5296954aeec9", 4711: "ace7e0deebb7179f" };
   for (const [startwert, fingerabdruck] of Object.entries(erwartet)) {
     const spiel = neuesSpiel(DATEN, Number(startwert));
     for (const tiefe of [2, 3, 0]) ebeneWechseln(spiel, tiefe);

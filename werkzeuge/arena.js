@@ -41,7 +41,7 @@ export function kampfAusfuehren(daten, aufstellung, startwert, taktikName = aufs
   const spiel = neuesSpiel(daten, startwert, { spielart: "arena", arena: aufstellung });
   const ninkasi = spielerin(spiel.zustand);
   const lpVorher = ninkasi.werte.lp.aktuell, mpVorher = ninkasi.werte.mp?.aktuell ?? 0;
-  // Stufen zu Beginn, denn gebundene EP fließen auch in der Arena
+  // Stufen zu Beginn, wie das Muster die EP verteilt hat
   const stufen = Object.fromEntries(Object.keys(ninkasi.skills ?? {}).map((name) => [name, stufeVon(spiel, ninkasi, name)]).filter(([, stufe]) => stufe > 0));
   const zaehler = { schadenErlitten: 0, schadenAusgeteilt: 0, geheilt: 0, getraenke: 0, wuerfe: 0, faehigkeiten: 0, treffer: 0, fehlschlaege: 0 };
   const vonNinkasi = (bezug) => bezug?.id === ninkasi.id;

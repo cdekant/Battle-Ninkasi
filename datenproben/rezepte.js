@@ -1,5 +1,5 @@
 // Gefundene Rezepte des Probeinhalts (siehe docs/Sude.md, Nebel und Rezepte): Zutaten im Verhältnis zu den Portionen, Verfahren,
-// Kultur, ein Kniff und die freien EP beim ersten Gelingen; gelehrt von der Tontafel (datenproben/zutaten.js). Zahlen
+// Kultur, ein Kniff und die EP beim ersten Gelingen; gelehrt von der Tontafel (datenproben/zutaten.js). Zahlen
 // vorläufig.
 //   kniff: { bonus?, effekt? }: bonus sind Prozentpunkte auf das Budget der Wirkung, effekt wirkt beim Trinken zusätzlich
 // Ein Rezept des Absuds nennt richtung und pol statt zielgebiet, verfahren und kultur; die Zutaten müssen zu der Richtung

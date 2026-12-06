@@ -1,6 +1,6 @@
 # Battle Ninkasi - Charakter und Lernen
 
-Stand: 2026-12-05
+Stand: 2026-12-06
 
 Mitprüfen bei Änderungen: [Wesen.md](Wesen.md), [Bedienung.md](Bedienung.md), [Grundlagen.md](Grundlagen.md), [Entwicklung.md](Entwicklung.md), [Ausblick.md](Ausblick.md), [Spielverlauf.md](Spielverlauf.md), [Skills.md](Skills.md), [Stoffwechsel.md](Stoffwechsel.md), [Welt.md](Welt.md)
 
@@ -10,7 +10,7 @@ Vorbilder: EVE Online als primäres Vorbild (Rang als Kostenfaktor, primäre und
 
 + Alle sechs Eigenschaften starten gleich, die Spielerin verteilt eine feste Zahl von Punkten, mit einer Obergrenze je Eigenschaft (Werte in [Wesen.md](Wesen.md), Skills und Lernen)
 + Die Charaktererstellung erscheint vor jedem Lauf als Fenster über der Karte, vorbelegt mit der letzten Verteilung (siehe Fenster in [Bedienung.md](Bedienung.md))
-+ Keine festen Startskills: Ninkasi beginnt mit einem Startguthaben freier EP und verteilt es selbst
++ Keine festen Startskills: Ninkasi beginnt mit einem Startguthaben an EP und verteilt es selbst
 + Makel und Vorzüge gehören zur Charaktererstellung: ein Makel bringt zusätzliche Punkte für die Eigenschaften, ein Vorzug kostet welche; beide dürfen zweischneidig sein, als Eigenheit mit Preis
 + Idee, noch nicht bestätigt: Makel und Vorzüge werden vor der Punkteverteilung gewählt, die zu verteilenden Punkte ergeben sich daraus (Grundpunkte + Makel - Vorzüge); die Oberfläche rechnet sie an einer Stelle (`punkteZuVerteilen` in `src/eingabe/erstellung.js`), der Hilfetext nennt sie über Platzhalter statt einer festen Zahl
 + Beispiele für Makel: Blindheit (Sichtweite stark eingeschränkt), dysfunktionale Alkoholdehydrogenase
@@ -43,7 +43,7 @@ Umsetzung: teilweise, siehe [Entwicklung.md](Entwicklung.md), Grundgerüst und P
 
 + Grundwert: Wert aus der Erstellung plus dauerhafte Änderungen, z.B. durch ein seltenes Bier oder die Gabe einer Nebengottheit (Baustein `eigenschaft_aendern`)
 + Vorübergehend ändern Ausrüstung, Zustände und Verbrauchsgüter die Eigenschaften über Modifikatoren (Vorbild Caves of Qud), z.B. ein Kraftbier für einige Zeit
-+ Das Lerntempo richtet sich nur nach dem Grundwert, ohne Ausrüstung, Zustände und Verbrauchsgüter; sonst lohnte es, vor dem Verteilen freier EP ein Klugheitsbier zu trinken
++ Das Lerntempo richtet sich nur nach dem Grundwert, ohne Ausrüstung, Zustände und Verbrauchsgüter; sonst lohnte es, vor dem Verteilen von EP ein Klugheitsbier zu trinken
 + Anforderungen rechnen mit dem vollen Wert samt vorübergehender Boni: Das Kraftbier macht den Zweihänder für eine Weile ohne Abzug nutzbar
 + Eingeschränkte Neuverteilung im Lauf (Vorbild: Remap in EVE) später; sie ändert nur das künftige Lerntempo, siehe Lernpunkte
 
@@ -146,19 +146,19 @@ Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Skills und Lernen; offen: Skil
 
 ## Erfahrungspunkte (EP)
 
-### Freie EP
+### EP sammeln und verteilen
 
-+ Alle EP sind frei, die Spielerin verteilt sie selbst: aus Fortschritt, Wissen und Bewältigtem; Vorbilder Sil (Erfahrung für den Abstieg, die erste Begegnung mit einer Gegnerart und das Erkennen von Gegenständen) und Caves of Qud (Erfahrung für entdeckte Orte)
++ Die Spielerin verteilt alle EP selbst: aus Fortschritt, Wissen und Bewältigtem; Vorbilder Sil (Erfahrung für den Abstieg, die erste Begegnung mit einer Gegnerart und das Erkennen von Gegenständen) und Caves of Qud (Erfahrung für entdeckte Orte)
 + Tiefe: das erste Betreten einer neuen Tiefe bringt einen festen Betrag, der mit der Tiefe wächst; es zählt das Betreten, nicht der Weg dorthin, auch ein Sturz
 + Wissen: das erste Mal im Lauf bringt EP, wenn Ninkasi eine Wesenart sieht, einen Gegenstand erkennt, eine Zutat oder Kultur kennt oder einen besonderen Ort findet (Brauraum, Schrein, Geheimtür); jede Sache einmal
 + Rätsel: jedes Rätsel bringt seine EP nur einmal; Rätsel löst die Spielerin, kein Skill löst sie für sie (siehe [Skills.md](Skills.md), Anlagen und Fallen)
 + Das Erkunden selbst bringt keine EP: mit dem Auto-Erkunden wäre das Ablaufen jeder Ecke Pflicht statt Entscheidung, und die Menge hinge an der Größe der Karte; so lohnt das gründliche Spiel über Gegner, Wissen und Funde, das eilige über die Tiefe
-+ Freie EP lassen sich sparen, etwa bis entscheidende Fundstücke auftauchen
-+ Freie EP lassen sich jederzeit verteilen, das Lernen kostet keine Spielzeit; Orte, an die das Verteilen gebunden ist (Altar, Hub), kommen vielleicht später, ein Schalter in den Regeln hält das offen
++ EP lassen sich sparen, etwa bis entscheidende Fundstücke auftauchen
++ EP lassen sich jederzeit verteilen, das Lernen kostet keine Spielzeit; Orte, an die das Verteilen gebunden ist (Altar, Hub), kommen vielleicht später, ein Schalter in den Regeln hält das offen
 
 ### EP aus Bewältigtem
 
-+ Bewältigtes, das es je Ebene endlich oft gibt, bringt freie EP: besiegte Gegner, kampflos bewältigte Wesen (überredet, eingeschüchtert, verführt, unter den Tisch getrunken, gezähmt, bekehrt; je Wesen einmal, siehe [Skills.md](Skills.md), Soziales), entschärfte Fallen, geöffnete Schlösser, ein gefundenes Rezept beim ersten Gelingen (Hausrezepte nicht, siehe [Skills.md](Skills.md), Brauen); jedes davon trägt in den Daten einen festen Wert `ep`
++ Bewältigtes, das es je Ebene endlich oft gibt, bringt EP: besiegte Gegner, kampflos bewältigte Wesen (überredet, eingeschüchtert, verführt, unter den Tisch getrunken, gezähmt, bekehrt; je Wesen einmal, siehe [Skills.md](Skills.md), Soziales), entschärfte Fallen, geöffnete Schlösser, ein gefundenes Rezept beim ersten Gelingen (Hausrezepte nicht, siehe [Skills.md](Skills.md), Brauen); jedes davon trägt in den Daten einen festen Wert `ep`
 + Ein Sieg zählt, wenn er Ninkasi zugerechnet wird: Sie selbst, ihre Beschworenen, ihre Fallen und was sie gelegt hat; stirbt ein Gegner durch andere, bringt er nichts
 + Kein Lernen durch Gebrauch: Was Ninkasi tut, lenkt keine EP in Skills; Skills wachsen nur, wohin die Spielerin die EP verteilt; so plant sie ihren Build wie in EVE Online, statt dass er nebenbei abdriftet, und die Mechanik jedes Skills braucht keinen eigenen Anlass zum Lernen
 + Ein Skill hat einen einzigen Zähler in Lernpunkten, die verteilten EP fließen hinein, die Stufe ergibt sich aus den Schwellen
@@ -178,7 +178,7 @@ Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Skills und Lernen; offen: Wiss
 ## Offen
 
 + Übersicht der Skills in der Oberfläche: Liste nach Set und Tier mit Voraussetzungen und "ermöglicht" (siehe Fenster in [Bedienung.md](Bedienung.md)); offen sind Filter, Suche und ein Graph der Abhängigkeiten, wenn der Katalog groß ist
-+ Idee, noch nicht bestätigt: Zielstufe je Skill wie in DCSS, eingehende freie EP fließen von selbst dorthin (Mechanik, nicht Oberfläche)
++ Idee, noch nicht bestätigt: Zielstufe je Skill wie in DCSS, eingehende EP fließen von selbst dorthin (Mechanik, nicht Oberfläche)
 + Skillkatalog: alle Skills mit Set, Tier, Rang, primärer und sekundärer Eigenschaft, Wirkung und Abhängigkeiten, als eigene Sitzung; Entwurf in [Skills.md](Skills.md)
 + Höhe des Abzugs je fehlendem Punkt einer Anforderung (vorläufiger Wert in [Wesen.md](Wesen.md), Skills und Lernen)
 + Katalog der Makel und Vorzüge und ihr Punktwert

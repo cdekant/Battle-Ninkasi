@@ -4,7 +4,7 @@
 //   Pfeil hoch und runter wählen, Bild auf und ab blättern um eine Seite (26), A bis Z wählt auf der Seite;
 //   Ziffern tippen eine Zahl EP, Rücktaste löscht die letzte;
 //   Enter verteilt die getippte Zahl, ohne Zahl bis zur nächsten Stufe, Umschalt+Enter bis Stufe 5, jeweils höchstens
-//   die freien EP (Befehl lernen, ohne Spielzeit), die Leertaste wie Enter; Esc löscht erst die Zahl, dann schließt es.
+//   die EP (Befehl lernen, ohne Spielzeit), die Leertaste wie Enter; Esc löscht erst die Zahl, dann schließt es.
 // Was Enter täte, zeigt das Fenster vorher (geplanteEp, lernvorschau in systeme/skills.js).
 
 import { spielerin } from "../kern/zustand.js";
@@ -26,10 +26,10 @@ function zifferDerTaste(tastencode, zeichen) {
   return /^Digit([0-9])$/.exec(tastencode)?.[1] ?? null;
 }
 
-// EP, die Enter verteilen würde: die getippte Zahl, sonst bis zur nächsten bzw. höchsten Stufe; höchstens die freien EP
+// EP, die Enter verteilen würde: die getippte Zahl, sonst bis zur nächsten bzw. höchsten Stufe; höchstens die vorhandenen EP
 export function geplanteEp(ninkasi, eintrag, eingabe, bisHoechste) {
   const gewuenscht = eingabe ? Number(eingabe) : bisHoechste ? eintrag.epBisHoechste : eintrag.epBisNaechste;
-  return Math.min(gewuenscht, ninkasi.freieEp ?? 0);
+  return Math.min(gewuenscht, ninkasi.epGuthaben ?? 0);
 }
 
 function verteilen(spiel, zustand, umschalt) {

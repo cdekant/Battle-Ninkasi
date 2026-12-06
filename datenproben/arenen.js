@@ -172,7 +172,7 @@ export default {
       },
     },
   },
-  // Die Archetypen (datenproben/arenamuster.js) mit gleichem Budget freier EP, ohne die Grundausstattung; das Werkzeug setzt
+  // Die Archetypen (datenproben/arenamuster.js) mit gleichem Budget an EP, ohne die Grundausstattung; das Werkzeug setzt
   // ein anderes Budget mit --ep
   archetypen: {
     text: "arena.archetypen", karte: "arena_offen", taktik: "nahkampf",

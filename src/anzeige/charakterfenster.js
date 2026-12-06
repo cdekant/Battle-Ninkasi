@@ -36,7 +36,7 @@ function vorschauText(spiel, texte, ninkasi, eintrag, eingabe) {
   const zeile = (schluessel, ep) => {
     const vorschau = lernvorschau(spiel, ninkasi, eintrag.name, ep);
     if (!vorschau.ok) return `<li class="leise">${text(schluessel)}: ${textOder(texte, `log.abgelehnt.${vorschau.grund}`, vorschau.grund)}</li>`;
-    return `<li>${text(schluessel)}: ${text("ui.skill_vorschau", { ep: vorschau.ep, stufe: vorschau.stufe, frei: vorschau.freieEpDanach })}</li>`;
+    return `<li>${text(schluessel)}: ${text("ui.skill_vorschau", { ep: vorschau.ep, stufe: vorschau.stufe, frei: vorschau.epGuthabenDanach })}</li>`;
   };
   if (eingabe) return zeile("ui.skill_eingabe", geplanteEp(ninkasi, eintrag, eingabe, false));
   return zeile("ui.skill_enter", geplanteEp(ninkasi, eintrag, "", false)) + zeile("ui.skill_umschalt_enter", geplanteEp(ninkasi, eintrag, "", true));
@@ -101,7 +101,7 @@ fensterinhaltAnmelden("charakter", ({ spiel, texte }, zustand) => {
   return {
     titel: text("ui.charakter"),
     kopf: `<ul class="eigenschaften">${eigenschaften.join("")}</ul>
-      <div class="freie-ep">${text("ui.freie_ep")}: <b>${ninkasi.freieEp ?? 0}</b>${eingabe}${seitenText}</div>`,
+      <div class="freie-ep">${text("ui.ep")}: <b>${ninkasi.epGuthaben ?? 0}</b>${eingabe}${seitenText}</div>`,
     liste: `<ul class="skills">${zeilen.length ? zeilen.join("") : `<li class="leise">${text("ui.skills_keine")}</li>`}</ul>`,
     details: gewaehlt ? skillDetails(spiel, texte, ninkasi, gewaehlt, zustand.eingabe) : "",
     knoepfe: [

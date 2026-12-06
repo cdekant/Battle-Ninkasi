@@ -76,13 +76,13 @@ test("Formen: Schlüssel mit sortierten Merkmalen, die Änderungen wirken in Rei
 test("Gewinnen neben dem Wesen: nach dem eigenen Zug und nach dem Zug der Quelle, nicht auf Abstand 2, Bekanntes bleibt still", () => {
   const { spiel, ninkasi } = spielBauen();
   const meldungen = meldungenMitschneiden(spiel);
-  const vorher = ninkasi.freieEp;
+  const vorher = ninkasi.epGuthaben;
   const hefe = hefeStellen(spiel, 4, 1);
   befehlGeben(spiel, { art: "bewegen", dx: 1, dy: 0 });
   assert.deepEqual(ninkasi.kulturen, [], "Abstand 2: nichts");
   befehlGeben(spiel, { art: "bewegen", dx: 1, dy: 0 });
   assert.deepEqual(ninkasi.kulturen, ["hefe"], "daneben: gewonnen");
-  assert.equal(ninkasi.freieEp, vorher + spiel.daten.regeln.lernen.wissenKultur);
+  assert.equal(ninkasi.epGuthaben, vorher + spiel.daten.regeln.lernen.wissenKultur);
   const gewonnen = meldungen.find((meldung) => meldung.art === "kultur_gewonnen");
   assert.deepEqual(gewonnen.kultur, { name: "hefe", text: "k.hefe" });
   befehlGeben(spiel, { art: "warten" });
@@ -93,7 +93,7 @@ test("Gewinnen neben dem Wesen: nach dem eigenen Zug und nach dem Zug der Quelle
   zustandSetzen(spiel, starke, "stark", {});
   hakenAusloesen(spiel, "zug_ende", { quelleId: starke.id, zielId: starke.id, akteurId: starke.id, kettentiefe: 0 });
   assert.deepEqual(ninkasi.kulturen, ["hefe", "hefe~stark"], "eine Form ist eine eigene Kultur");
-  assert.equal(ninkasi.freieEp, vorher + 2 * spiel.daten.regeln.lernen.wissenKultur);
+  assert.equal(ninkasi.epGuthaben, vorher + 2 * spiel.daten.regeln.lernen.wissenKultur);
   assert.equal(hefe.werte.lp.aktuell, 5, "ohne Angriff");
 });
 

@@ -1,8 +1,8 @@
 // Erfahrungspunkte (siehe docs/Wesen.md, Skills und Lernen; Spieldesign in docs/Charakter.md).
-// Ninkasi lernt, sobald lernenEinrichten ihr skills, freieEp und freigeschaltet gegeben hat (kern/spiel.js neuesSpiel);
+// Ninkasi lernt, sobald lernenEinrichten ihr skills, epGuthaben und freigeschaltet gegeben hat (kern/spiel.js neuesSpiel);
 //   ohne diese Komponenten (z.B. in Unittests mit eigener Ninkasi) bleibt alles hier still.
 // Alle EP sind frei, die Spielerin verteilt sie mit dem Befehl lernen (systeme/skills.js): das Startguthaben
-//   regeln.lernen.startEp und, vergeben über freieEpGeben (Meldung "ep_frei" { wer, quelle, ep, was? }, nur in der
+//   regeln.lernen.startEp und, vergeben über epGeben (Meldung "ep_gewonnen" { wer, quelle, ep, was? }, nur in der
 //   Spielart normal), die Quellen:
 //     tiefe        beim ersten Betreten einer Tiefe (Kurve regeln.lernen.tiefenEp über der Tiefe, je neu erreichter
 //                  Tiefe, auch übersprungene; tiefsteTiefe an Ninkasi)
@@ -36,7 +36,7 @@ export function lernenEinrichten(spiel, ninkasi, eigenschaften) {
     ninkasi.eigenschaften = { ...eigenschaften };
   }
   ninkasi.skills = {};
-  ninkasi.freieEp = lernregeln(spiel).startEp;
+  ninkasi.epGuthaben = lernregeln(spiel).startEp;
   ninkasi.freigeschaltet = [];
   ninkasi.tiefsteTiefe = spiel.zustand.tiefe;
 }
@@ -44,16 +44,16 @@ export function lernenEinrichten(spiel, ninkasi, eigenschaften) {
 // Die lernende Ninkasi oder null
 function lernende(spiel) {
   const ninkasi = spielerin(spiel.zustand);
-  return ninkasi && ninkasi.freieEp !== undefined ? ninkasi : null;
+  return ninkasi && ninkasi.epGuthaben !== undefined ? ninkasi : null;
 }
 
-// Freie EP aus einer Quelle ("tiefe", "wissen", "rezept", "sieg"), nur im gewöhnlichen Lauf (nicht in Arena und Testkammer);
+// EP aus einer Quelle ("tiefe", "wissen", "rezept", "sieg"), nur im gewöhnlichen Lauf (nicht in Arena und Testkammer);
 // was: wofür, für die Meldung (z.B. { typ, text } einer Wesenart); gibt die vergebenen EP zurück
-export function freieEpGeben(spiel, quelle, ep, was = null) {
+export function epGeben(spiel, quelle, ep, was = null) {
   const ninkasi = lernende(spiel);
   if (!ninkasi || !(ep > 0) || (spiel.optionen?.spielart ?? "normal") !== "normal") return 0;
-  ninkasi.freieEp += ep;
-  melden(spiel, "ep_frei", { wer: bezugAuf(ninkasi), quelle, ep, was });
+  ninkasi.epGuthaben += ep;
+  melden(spiel, "ep_gewonnen", { wer: bezugAuf(ninkasi), quelle, ep, was });
   return ep;
 }
 
@@ -106,7 +106,7 @@ export function epVerteilen(spiel, wesen, ep, vorzuege) {
 anmelden("haken", "ebene_betreten", (spiel, kontext) => {
   const ninkasi = lernende(spiel);
   if (!ninkasi || kontext.tiefe <= (ninkasi.tiefsteTiefe ?? kontext.tiefe)) return;
-  for (let tiefe = ninkasi.tiefsteTiefe + 1; tiefe <= kontext.tiefe; tiefe++) freieEpGeben(spiel, "tiefe", wertAufKurve(lernregeln(spiel).tiefenEp, tiefe), { tiefe });
+  for (let tiefe = ninkasi.tiefsteTiefe + 1; tiefe <= kontext.tiefe; tiefe++) epGeben(spiel, "tiefe", wertAufKurve(lernregeln(spiel).tiefenEp, tiefe), { tiefe });
   ninkasi.tiefsteTiefe = kontext.tiefe;
 });
 
@@ -135,5 +135,5 @@ anmelden("haken", "nach_tod", (spiel, kontext) => {
   const ninkasi = lernende(spiel);
   const opfer = spiel.zustand.entitaeten[kontext.zielId];
   if (!ninkasi || !opfer || opfer === ninkasi || kontext.urheberId !== ninkasi.id || !(opfer.ep > 0)) return;
-  freieEpGeben(spiel, "sieg", epDesOpfers(spiel, opfer), bezugAuf(opfer));
+  epGeben(spiel, "sieg", epDesOpfers(spiel, opfer), bezugAuf(opfer));
 });
