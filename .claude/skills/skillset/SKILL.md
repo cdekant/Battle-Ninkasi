@@ -22,7 +22,7 @@ Zuständiges Dokument: docs/Entwicklung.md, Ablauf einer Version. Ein Set ist ei
 
 ## 3. Umsetzen
 
-+ Tiers nur so viele, wie das Set in `docs/Skills.md` hat, ohne Lücke von unten
++ Tiers nur so viele, wie das Set in `docs/Skills.md` hat, ohne Lücke von unten; Ausnahme ist ein Set, das ein anderes fortsetzt (Kampfregeneration nach Regeneration): es beginnt höher und trägt die Stufen der fehlenden Tiers nach `regeln.lernen.tierVoraussetzungen` als `voraussetzungen` auf das andere Set
 + Kennungen: `<set>_lehrling`, `<set>_geselle`, `<set>_meister`, `<set>_goettlich`; ein Set mit nur einem Tier heißt schlicht `<set>`
 + Gemeinsame Felder eines Sets als Konstante, die Tiers mit `...`; Zahlen mit Kommentar, was sie über die Tiers ergeben
 + Das Set in `daten/skillgruppen.js` unter seiner Kategorie aus `docs/Skills.md` eintragen (Reihenfolge wie dort), sonst meldet die Datenprüfung es

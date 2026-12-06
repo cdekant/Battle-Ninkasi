@@ -41,6 +41,7 @@ Abgrenzung: [Systemausbau.md](Systemausbau.md) ist die Arbeitsliste beschlossene
 | Kennzeichen in Sicht | ungeklärt | gering | nein |
 | Spielstände als Dateien | ungeklärt | gering | ja (Ablage als Schnittstelle) |
 | Schutz gegen Krits | ungeklärt | gering | nein |
+| Erzeugte Gegenstände | hoch | gering bis mittel | ja (Werte am Stück lesen) |
 
 Umsetzung: keine
 
@@ -398,6 +399,19 @@ Umsetzung: offen
 + Berührt: Kampf (`src/systeme/kampf.js`), Hinterhalt (sein sicherer Krit), Skills der Verteidigung, Magie und Psi in [Skills.md](Skills.md)
 + Umbaurisiko: gering, ein Modifikatorziel mehr
 + Vorkehrung: keine
+
+Umsetzung: offen
+
+## Erzeugte Gegenstände
+
++ Wichtigkeit: hoch (2026-12-06): eine große Vielfalt an Gegenständen, ohne jeden einzeln zu entwerfen; angestoßen von der Frage, wohin ein Optimum der Regeneration gehört, das zu einem Build wandert (siehe [Skills.md](Skills.md), Regeneration)
++ Vorbilder: Diablo (Präfixe und Suffixe mit Wertebereichen); Path of Exile (Affixe in Stufen, auch einzigartige Stücke mit Wertebereichen); Brogue (Runen an Waffen und Rüstung, gute wie schlechte); DCSS (zufällige Artefakte mit erzeugtem Namen); Caves of Qud (Mods an Gegenständen, Relikte aus der erzeugten Geschichte); alle aus der Erinnerung, nicht nachgeprüft
++ Idee: Vorlagen nennen Ziele, Wertebereiche, Bedingungen und Nachteile mit Platzhaltern, der Lauf würfelt sie beim Erzeugen aus; erstes Beispiel ein Schmuckstück, das eine Pegelstufe bevorzugt (die LP regenerieren dort schneller oder das Optimum wandert dorthin) und andere benachteiligt, Stufe, Stärke und Nachteil gewürfelt
++ Vorhanden: jeder Gegenstand ist eine eigene Entität, seine Komponenten liegen im Zustand (`entitaetErzeugen` in `src/kern/zustand.js`), die Ausrüstung liest Modifikatoren am Stück, nicht am Typ (siehe [Gegenstaende.md](Gegenstaende.md), Ausrüstung); Bedingungen `pegel_ab` und `pegel_unter` an Modifikatoren; Ziele `regeneration.<wert>` und `kurvenverschiebung.<wert>` (siehe [Wesen.md](Wesen.md), Stoffwechsel); Haken `beimErzeugen`; freie Sude als Einzelstücke mit eigenem Profil (siehe [Sude.md](Sude.md))
++ Braucht: Vorlagen als Daten mit Datenprüfung; Würfeln beim Erzeugen über den Spielzufall, damit der Lauf wiederholbar bleibt; einen Namen aus der Grammatik (siehe [Texte.md](Texte.md)); eine Regel für Unbekanntes (Etiketten gelten je Typ, gewürfelte Werte vielleicht erst beim Anlegen bekannt wie Flüche); die Anzeige der Werte im Inventar und im Kompendium; Wertebereiche, die der Machtkurve folgen (Tiefe, Stärke)
++ Berührt: Keystones (dasselbe Muster aus Vorlage und Platzhaltern, ein gemeinsamer Erzeuger statt zweier, siehe [Skills.md](Skills.md), Keystones), Unbekanntes, Stapeln (Stücke mit verschiedenen Werten stapeln nicht), Beute und Population, Erzeugte Geschichte (Relikte)
++ Umbaurisiko: gering bis mittel; gering, solange jedes System Werte eines Gegenstands am Stück liest; mittel, wo eines sie aus dem Typ in `spiel.daten` holt
++ Vorkehrung: ja; Systeme lesen Werte eines Gegenstands am Stück statt am Typ; wird die Idee beschlossen, bekommt sie ein eigenes Design-Dokument
 
 Umsetzung: offen
 

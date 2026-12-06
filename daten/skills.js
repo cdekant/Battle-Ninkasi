@@ -53,6 +53,22 @@ const LEBER = {
   jeStufe: [{ ziel: "abbau.pegel", art: "prozent", betrag: 8 }],
 };
 
+// Regeneration: die LP regenerieren schneller, +7 % je Stufe wie bei Zähigkeit; bei "multiplizieren" mal 1,35 je
+// vollendetem Tier, über alle vier rund mal 3,3: Ninkasi ist im Optimum der Kurve in rund 89 statt 295 Weltticks voll,
+// nüchtern in 233 statt 770; mit voller Zähigkeit braucht sie so lange wie zu Beginn. Das Optimum bleibt, wo es ist
+const REGENERATION = {
+  set: "regeneration", primaer: "koerperlichkeit", sekundaer: "trinkfestigkeit",
+  jeStufe: [{ ziel: "regeneration.lp", art: "prozent", betrag: 7 }],
+};
+
+// Kampfregeneration: setzt Regeneration fort, beginnt bei Meister und verlangt die Stufen der Tiers darunter aus der
+// Regeneration (wie regeln.lernen.tierVoraussetzungen); je Stufe 10 Prozentpunkte mehr Anteil der Rate im Kampf, wo
+// die LP sonst ruhen (imKampf.lp 0): Meister bis 50 %, göttlich bis 100 %, dann heilen die Wunden im Kampf wie in der Ruhe
+const KAMPFREGENERATION = {
+  set: "kampfregeneration", primaer: "trinkfestigkeit", sekundaer: "koerperlichkeit",
+  jeStufe: [{ ziel: "imKampf.lp", art: "plus", betrag: 10 }],
+};
+
 export default {
   zaehigkeit_lehrling: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_lehrling", tier: 1 },
   zaehigkeit_geselle: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_geselle", tier: 2 },
@@ -76,4 +92,16 @@ export default {
   schwere_ruestung_goettlich: { ...SCHWERE_RUESTUNG, text: "skill.schwere_ruestung_goettlich", tier: 4 },
   leber_lehrling: { ...LEBER, text: "skill.leber_lehrling", tier: 1 },
   leber_geselle: { ...LEBER, text: "skill.leber_geselle", tier: 2 },
+  regeneration_lehrling: { ...REGENERATION, text: "skill.regeneration_lehrling", tier: 1 },
+  regeneration_geselle: { ...REGENERATION, text: "skill.regeneration_geselle", tier: 2 },
+  regeneration_meister: { ...REGENERATION, text: "skill.regeneration_meister", tier: 3 },
+  regeneration_goettlich: { ...REGENERATION, text: "skill.regeneration_goettlich", tier: 4 },
+  kampfregeneration_meister: {
+    ...KAMPFREGENERATION, text: "skill.kampfregeneration_meister", tier: 3,
+    voraussetzungen: [{ skill: "regeneration_lehrling", stufe: 4 }, { skill: "regeneration_geselle", stufe: 3 }],
+  },
+  kampfregeneration_goettlich: {
+    ...KAMPFREGENERATION, text: "skill.kampfregeneration_goettlich", tier: 4,
+    voraussetzungen: [{ skill: "regeneration_lehrling", stufe: 5 }, { skill: "regeneration_geselle", stufe: 4 }],
+  },
 };

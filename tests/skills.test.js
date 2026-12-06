@@ -14,6 +14,7 @@ import { spielerin } from "../src/kern/zustand.js";
 import { vorbereiten } from "../src/kern/daten.js";
 import { faehigkeitVon, faehigkeitFuer } from "../src/systeme/faehigkeiten.js";
 import { gefuehltesGewicht, verlangsamungDes, ausweichabzugDes } from "../src/systeme/ausruestung.js";
+import { rateBeimPegel, anteilImKampf, optimalerPegel } from "../src/systeme/stoffwechsel.js";
 import {
   schwellenVon, stufeVon, skillVon, epAufSkill, epBisHoechststufe, skillGesperrt, voraussetzungenVon,
   eigenschaftGrundwert, eigenschaftWirksam, epBisStufe, bezahlbareStufe, lernvorschau, ermoeglicht, skillUebersicht, lerntempoProzent,
@@ -466,6 +467,47 @@ test("Grundgerüst Leber: zwei Tiers verdoppeln etwa den Abbau des Pegels", () =
   const abbau = modifiziert(spiel, ninkasi, "abbau.pegel", grundabbau);
   assert.equal(abbau, Math.round(grundabbau * anteil), "multipliziert, nicht addiert");
   assert.ok(abbau >= grundabbau * 1.9 && abbau <= grundabbau * 2, "etwa doppelt so schnell, nicht mehr");
+});
+
+test("Grundgerüst Regeneration: vier Tiers verdreifachen etwa die Rate der LP, das Optimum bleibt", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "regeneration");
+  assert.equal(tiers.length, 4);
+  const optimum = optimalerPegel(spiel, ninkasi, "lp");
+  ninkasi.werte.pegel.aktuell = optimum;
+  const vorher = rateBeimPegel(spiel, ninkasi, "lp");
+  let anteil = 1;
+  for (const name of tiers) {
+    stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
+    anteil = (anteil * (100 + skillVon(spiel, name).jeStufe[0].betrag * 5)) / 100;
+  }
+  assert.equal(optimalerPegel(spiel, ninkasi, "lp"), optimum, "das Optimum wandert nicht");
+  const nachher = rateBeimPegel(spiel, ninkasi, "lp");
+  assert.equal(nachher, Math.round(vorher * anteil), "multipliziert, nicht addiert");
+  assert.ok(nachher >= vorher * 3 && nachher <= vorher * 3.5, "rund das Dreifache, so viel wie Zähigkeit an LP gibt");
+});
+
+test("Grundgerüst Kampfregeneration: setzt Regeneration fort, göttlich heilt im Kampf wie in der Ruhe", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "kampfregeneration");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [3, 4], "beginnt bei Meister");
+  // die Leiter der Tiers (regeln.lernen.tierVoraussetzungen) verteilt sich auf beide Sets
+  const leiter = spiel.daten.regeln.lernen.tierVoraussetzungen;
+  const stufeVerlangt = (name, skill) => voraussetzungenVon(spiel, name).find((eintrag) => eintrag.skill === skill)?.stufe;
+  assert.equal(stufeVerlangt("kampfregeneration_meister", "regeneration_lehrling"), leiter[2][0]);
+  assert.equal(stufeVerlangt("kampfregeneration_meister", "regeneration_geselle"), leiter[2][1]);
+  assert.equal(stufeVerlangt("kampfregeneration_goettlich", "regeneration_lehrling"), leiter[3][0]);
+  assert.equal(stufeVerlangt("kampfregeneration_goettlich", "regeneration_geselle"), leiter[3][1]);
+  assert.equal(stufeVerlangt("kampfregeneration_goettlich", "kampfregeneration_meister"), leiter[3][2]);
+  assert.equal(skillGesperrt(spiel, ninkasi, "kampfregeneration_meister"), "skill_voraussetzung");
+  ninkasi.kampfZuletzt = spiel.zustand.zeit;
+  assert.equal(anteilImKampf(spiel, ninkasi, "lp"), 0, "ohne Skill ruhen die LP im Kampf");
+  stufeSetzen(ninkasi, "kampfregeneration_meister", schwellenVon(spiel, skillVon(spiel, "kampfregeneration_meister"))[4]);
+  assert.equal(anteilImKampf(spiel, ninkasi, "lp"), 50);
+  stufeSetzen(ninkasi, "kampfregeneration_goettlich", schwellenVon(spiel, skillVon(spiel, "kampfregeneration_goettlich"))[4]);
+  assert.equal(anteilImKampf(spiel, ninkasi, "lp"), 100, "göttlich: im Kampf wie in der Ruhe");
 });
 
 test("Skillübersicht: nach Set und Tier, Skills mit freischaltung erst nach der Freischaltung", () => {

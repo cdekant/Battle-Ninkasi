@@ -45,7 +45,7 @@ Umsetzung: teilweise, siehe [Entwicklung.md](Entwicklung.md), Grundgerüst und P
 
 + Eigenschaften: Körperlichkeit, sekundär Trinkfestigkeit
 + Mehr LP, über alle Tiers bis etwa das Dreifache des Startwerts
-+ Die Regeneration der LP gehört zur Rauschheilung (siehe Stoffwechsel und Pegel), als Versuch
++ Die Regeneration der LP gehört zu den Sets Regeneration und Kampfregeneration (siehe Stoffwechsel und Pegel)
 + Vier Tiers, jeder gleich viel mehr LP im Verhältnis; die Tiers vervielfachen sich, so bleibt auch der teure göttliche Tier spürbar
 
 ### Letzter Stand
@@ -122,11 +122,23 @@ Die Kategorie hält alle Skills, die den Stoffwechsel verändern: Abbau des Pege
 + Die Hebel stehen: die Chancen von Torkeln, Danebenschlagen und Fehlschlägen lassen sich senken (siehe [Wesen.md](Wesen.md), Stoffwechsel, und [Wirkungen.md](Wirkungen.md), Fähigkeiten), die des Filmrisses ebenso
 + Tiers: je eine Strafe des Rauschs, Lehrling Torkeln milder, Geselle seltener Fehlschläge, Meister seltener Filmriss, göttlich Ortsgedächtnis: nach einem Filmriss bleibt die Karte der Ebene, vergessen ist nur, was sich in der verlorenen Zeit verändert hat
 
-### Rauschheilung
+### Regeneration
+
+**Im Spiel**
+
++ Eigenschaften: Körperlichkeit, sekundär Trinkfestigkeit
++ Die LP regenerieren schneller, bei jedem Pegel im gleichen Verhältnis; über alle Tiers so viel mehr, wie Zähigkeit an LP gibt, so braucht Ninkasi mit beiden Sets so lange bis voll wie zu Beginn (siehe [Stoffwechsel.md](Stoffwechsel.md), Regeneration)
++ Das Optimum bleibt, wo es ist: wo Ninkasi am besten heilt, bleibt eine Entscheidung über den Pegel für alle Builds (siehe [Spielverlauf.md](Spielverlauf.md), Spannungen); ein Optimum, das zu einem Build wandert, ist kein Skill, sondern eine Idee für erzeugte Gegenstände (siehe [Ausblick.md](Ausblick.md), Erzeugte Gegenstände)
++ Vier Tiers, jeder gleich viel mehr im Verhältnis
+
+### Kampfregeneration
+
+**Im Spiel**
 
 + Eigenschaften: Trinkfestigkeit, sekundär Körperlichkeit
-+ Das Optimum der Regeneration der LP wandert zu höherem Pegel, höhere Tiers heben auch die Rate; ein höherer Tier lässt die LP auch im Kampf regenerieren, wo sie sonst ruhen (siehe [Stoffwechsel.md](Stoffwechsel.md), Regeneration)
-+ Tiers: Lehrling und Geselle verschieben das Optimum, Meister hebt die Rate
++ Die LP regenerieren auch im Kampf, wo sie sonst ruhen; ein Anteil der Rate außerhalb, so wächst Kampfregeneration mit Regeneration und Pegel
++ Setzt Regeneration fort: nur die Tiers Meister und göttlich, die Stufen der Tiers darunter verlangt sie aus Regeneration
++ Tiers: Meister die Hälfte der Rate im Kampf, göttlich die ganze, dann heilen die Wunden im Kampf wie in der Ruhe
 
 ### Klarer Kopf
 
@@ -840,6 +852,9 @@ Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Offen
 
++ Rasten: Ninkasi heilt schneller, solange sie rastet; ein Set neben Kampfregeneration, braucht eine Bedingung "rastet"
++ Zweiter Wind: unter einem Anteil ihrer LP regeneriert Ninkasi schneller; braucht eine Bedingung auf den Anteil eines Vorrats
++ Erholung: der Kampf endet für Ninkasi früher, alle Regeneration setzt früher ein; derselbe Modifikator wie bei Meditieren (Meister), ob als eigenes Set oder nur dort, ist offen
 + Rituale: wie sie als lange Aktionen außerhalb des Kampfes ins Spiel kommen und was sie lohnend macht; danach die Tiers des Sets Ritual (siehe Magie)
 + Verwandlung als mögliche Schule der Magie (Idee in [Ausblick.md](Ausblick.md), Verwandlung)
 + Mehrere Kessel zugleich (Vorbild Mass Production in EVE Online), nur als Konzept: ein späterer Tier von Brauen allgemein, wenn das Brausystem es trägt; nebeneinander stehende Kessel widersprechen dem Bleiben am Kessel nicht

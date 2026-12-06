@@ -1,6 +1,6 @@
 # Battle Ninkasi - Stoffwechsel
 
-Stand: 2026-12-04
+Stand: 2026-12-06
 
 Mitprüfen bei Änderungen: [Grundlagen.md](Grundlagen.md), [Spielverlauf.md](Spielverlauf.md), [Wesen.md](Wesen.md), [Brauen.md](Brauen.md), [Skills.md](Skills.md), [Charakter.md](Charakter.md), [Ausblick.md](Ausblick.md), [Sude.md](Sude.md), [Wirkungen.md](Wirkungen.md)
 
@@ -35,14 +35,14 @@ Umsetzung: teilweise, siehe [Sude.md](Sude.md), Wirkung; offen: Wein und Brand a
 ## Regeneration
 
 + Jeder Vorrat regeneriert mit eigenem Verlauf über den Pegel, LP und MP außerhalb des Kampfes, die PP im Kampf
-+ LP regenerieren außerhalb des Kampfes sehr langsam; ohne Pegel etwas langsamer, am schnellsten bei einem optimalen Pegel weit über dem von Normalsterblichen, darüber wieder abnehmend; im Kampf ruhen sie, ein Skill lässt sie später auch dort fließen (siehe [Skills.md](Skills.md), Rauschheilung); im Kampf heilt das Bier, außerhalb die Zeit
++ LP regenerieren außerhalb des Kampfes sehr langsam; ohne Pegel etwas langsamer, am schnellsten bei einem optimalen Pegel weit über dem von Normalsterblichen, darüber wieder abnehmend; im Kampf ruhen sie, Skills heben die Rate und lassen sie auch dort fließen (siehe [Skills.md](Skills.md), Regeneration und Kampfregeneration); im Kampf heilt das Bier, außerhalb die Zeit
 + MP regenerieren außerhalb des Kampfes, am schnellsten bei leichtem Pegel, nüchtern etwas langsamer, darüber immer langsamer; im Kampf ruhen sie
 + PP sind der Kampfespegel: Ninkasi gewinnt sie im Kampf mit jedem Treffer, ausgeteilt wie erlitten, je höher der Pegel, desto mehr, unter einer niedrigen Schwelle gar nicht; außerhalb des Kampfes schwinden sie langsam, bei hohem Pegel kaum; je Treffer statt nach der Höhe des Schadens, damit der Gewinn nicht mit der Tiefe wächst; jeder Treffer zählt nach der Dauer des Schlags, ein Zweihandhieb also mehr als ein Dolchstich, so gewinnen schnelle und schwere Waffen je Zeit gleich viel; erlittene Treffer zählen nach der Waffe der Angreiferin
 + Regeneration und Schwund sind für jeden Vorrat möglich; Skills, Schriftrollen, Items und Zustände passen Rate, Schwund, Gewinn im Kampf und Lage der Verläufe an
 + Wie lange die Leisten bis voll brauchen, gibt eine Norm vor (nüchtern, im Optimum, im Rausch), siehe [Wesen.md](Wesen.md), Normierung
 + Raten, Lage der Optima und Form der Verläufe (etwa ob die LP bei sehr hohem Pegel schwinden oder die MP auf null fallen) sind Balance und werden in Tests geregelt, nicht im Design
 
-Umsetzung: siehe [Wesen.md](Wesen.md), Stoffwechsel; offen: Regeneration der LP im Kampf über einen Skill, Brand füllt PP
+Umsetzung: siehe [Wesen.md](Wesen.md), Stoffwechsel; offen: Brand füllt PP
 
 ## Durst
 
