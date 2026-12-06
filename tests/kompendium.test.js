@@ -4,8 +4,9 @@ import assert from "node:assert/strict";
 import { rohdaten, texteDe as texte } from "../src/inhalt.js";
 import { vorbereiten } from "../src/kern/daten.js";
 import { ARTEN, eintragsnamen, steckbrief, vorkommenVon, angriffKurz, modifikatorKurz, schrittKurz } from "../src/anzeige/beschreibung.js";
-import { lueckenFinden } from "../werkzeuge/luecken.js";
-import { quellenLaden, lueckenText } from "../werkzeuge/kompendium.js";
+import { lueckenFinden, lueckenDesEintrags, herkunftDesEintrags } from "../werkzeuge/luecken.js";
+import { quellenLaden, lueckenText, berichtText } from "../werkzeuge/kompendium.js";
+import version from "../src/version.js";
 
 const { daten } = vorbereiten(rohdaten, { texte });
 
@@ -96,4 +97,37 @@ test("Kompendium: ein Schlüssel, der in einer Übersetzung fehlt, ist eine Lüc
     uebersetzungen: { en: Object.fromEntries(Object.keys(texte).filter((schluessel) => schluessel !== "wesen.essigbakterium").map((schluessel) => [schluessel, texte[schluessel]])) },
   }).filter((luecke) => luecke.gruppe === "texte" && luecke.meldung === "fehlt in en");
   assert.deepEqual(luecken.map(({ ort, stufe }) => [ort, stufe]), [["wesen.essigbakterium", "warnung"], ["ui.neu", "fehler"]]);
+});
+
+test("Kompendium: Herkunft und Lücken eines Eintrags, Oberflächen und Gase unter schichten", () => {
+  const probenamen = { wesen: ["essigbakterium"], "schichten.gase": ["rauch"] };
+  assert.equal(herkunftDesEintrags(probenamen, "wesen", "essigbakterium"), "Probe");
+  assert.equal(herkunftDesEintrags(probenamen, "wesen", "ninkasi"), "echt");
+  assert.equal(herkunftDesEintrags(probenamen, "gase", "rauch"), "Probe");
+  assert.equal(herkunftDesEintrags(undefined, "wesen", "essigbakterium"), "echt");
+  const luecken = [
+    { ort: "wesen.essig" }, { ort: "wesen.essig.werte" }, { ort: "wesen.essig[0]" }, { ort: "wesen.essigbakterium" },
+    { ort: "schichten.rauch" }, { ort: "gase.rauch" }, { ort: "korpus.de/a.md" },
+  ];
+  assert.deepEqual(lueckenDesEintrags(luecken, "wesen", "essig").map(({ ort }) => ort), ["wesen.essig", "wesen.essig.werte", "wesen.essig[0]"]);
+  assert.deepEqual(lueckenDesEintrags(luecken, "gase", "rauch").map(({ ort }) => ort), ["schichten.rauch", "gase.rauch"]);
+  assert.deepEqual(lueckenDesEintrags(luecken, "korpus", "de/a.md").map(({ ort }) => ort), ["korpus.de/a.md"]);
+});
+
+test("Kompendium: der Bericht zählt je Art, führt jede Art und jeden Eintrag und listet den Korpus", () => {
+  const quellen = quellenLaden();
+  const zeilen = berichtText(quellen);
+  assert.equal(zeilen[0], `# Kompendium, Version ${version}`);
+  for (const art of Object.keys(ARTEN)) {
+    const namen = eintragsnamen(daten, art);
+    assert.ok(zeilen.some((zeile) => zeile.startsWith(`| ${art} | ${namen.length} |`)), `Übersicht ${art}`);
+    assert.ok(zeilen.includes(`## ${art} (${namen.length})`), `Abschnitt ${art}`);
+    for (const name of namen) assert.ok(zeilen.some((zeile) => zeile.startsWith(`### \`${name}\``)), `${art}.${name}`);
+  }
+  assert.ok(zeilen.includes("### `essigbakterium` Essigbakterium (Probe)"));
+  assert.ok(zeilen.includes("### `bakterium` (Vorlage, Probe)"));
+  assert.ok(zeilen.includes(`## korpus (${quellen.korpus.length})`));
+  assert.ok(zeilen.some((zeile) => zeile.startsWith("+ `de/ninkasi-hymne.md`: ") && zeile.endsWith(" Verse")));
+  const fehlerzahl = lueckenFinden(quellen).filter((luecke) => luecke.stufe === "fehler").length;
+  assert.ok(zeilen.some((zeile) => zeile.startsWith(`| zusammen | ${fehlerzahl} |`)));
 });

@@ -38,6 +38,18 @@ export const TILES_AUSSTEHEND = ["gelaende.tuer_zu", "gelaende.tuer_offen", "gel
 // Sammlung der Namen in probenamen (src/inhalt.js) je Bereich der Tiles und Verweise
 const PROBENSAMMLUNG = { oberflaechen: "schichten.oberflaechen", gase: "schichten.gase" };
 
+// Herkunft eines Eintrags einer Art aus ARTEN (src/anzeige/beschreibung.js): "Probe" (datenproben/) oder "echt" (daten/)
+export function herkunftDesEintrags(probenamen, art, name) {
+  return (probenamen?.[PROBENSAMMLUNG[art] ?? art] ?? []).includes(name) ? "Probe" : "echt";
+}
+
+// Lücken eines Eintrags: Ort "art.name" oder "art.name.feld…"; Oberflächen und Gase stehen in den Daten unter
+// schichten, Tiles und Verweise nennen die Art wie ARTEN; für den Korpus ist die Art "korpus" und der Name die Datei
+export function lueckenDesEintrags(luecken, art, name) {
+  const anfaenge = [`${art === "oberflaechen" || art === "gase" ? "schichten" : art}.${name}`, `${art}.${name}`];
+  return luecken.filter(({ ort }) => anfaenge.some((vorne) => ort === vorne || ort.startsWith(vorne + ".") || ort.startsWith(vorne + "[")));
+}
+
 // quellen: { rohdaten, sprache: { texte, nomenPruefen? }, tileset?, korpus?: [{ name, kopf }], literatur?: [{ id }],
 //            probenamen?: { <sammlung>: [name] }, probentexte?: [schluessel], uebersetzungen?: { <sprache>: texte } }
 // uebersetzungen: weitere Sprachen; jeder Schlüssel der deutschen Texte, der dort fehlt, ist eine Lücke der Gruppe texte

@@ -91,7 +91,7 @@
   import { korpustextZerlegen } from "../src/anzeige/korpus.js";
   import { pixelZuRgba } from "../src/anzeige/tilebilder.js";
   import { ARTEN, eintragsnamen, steckbrief } from "../src/anzeige/beschreibung.js";
-  import { lueckenFinden } from "./luecken.js";
+  import { lueckenFinden, lueckenDesEintrags, herkunftDesEintrags } from "./luecken.js";
 
   // Quellen wie werkzeuge/kompendium.js, Korpus und Literatur per fetch
   const sprachregeln = erstelleGrammatik(grammatik);
@@ -110,12 +110,8 @@
     anzeige.hidden = false;
   }
 
-  // Lücken je Eintrag: Ort "art.name" oder "art.name.feld…"; Tiles und Verweise nennen die Art wie ARTEN
-  function lueckenVon(art, name) {
-    const anfang = `${art === "oberflaechen" || art === "gase" ? "schichten" : art}.${name}`;
-    const auchAls = `${art}.${name}`;
-    return luecken.filter(({ ort }) => [anfang, auchAls].some((vorne) => ort === vorne || ort.startsWith(vorne + ".") || ort.startsWith(vorne + "[")));
-  }
+  // Lücken je Eintrag (werkzeuge/luecken.js)
+  const lueckenVon = (art, name) => lueckenDesEintrags(luecken, art, name);
 
   function element(name, eigenschaften = {}, ...kinder) {
     const knoten = Object.assign(document.createElement(name), eigenschaften);
@@ -186,7 +182,7 @@
   const listenwert = (wert) => (Array.isArray(wert) ? wert.join(" ") : wert);
 
   // Herkunft eines Eintrags: Probeinhalt (datenproben/) oder echter Inhalt (daten/)
-  const herkunftVon = (art, name) => ((probenamen[art === "oberflaechen" || art === "gase" ? `schichten.${art}` : art] ?? []).includes(name) ? "Probe" : "echt");
+  const herkunftVon = (art, name) => herkunftDesEintrags(probenamen, art, name);
 
   function artAnzeigen(art) {
     const briefe = eintragsnamen(daten, art).map((name) => ({ ...steckbrief(daten, art, name), luecken: lueckenVon(art, name) }));
