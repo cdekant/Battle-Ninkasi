@@ -29,7 +29,7 @@ import { anzahlVon, ladungenVon, lastVon, tragkraftVon, lastZuschlag, laststufeV
 import { stueckeJePortionIm, wirkungDerTrinkerin } from "../systeme/brauen.js";
 import { wirkungBerechnen, kulturBezug, kulturdatenVon } from "../systeme/sud.js";
 import { faehigkeitFuer, faehigkeitenVon, herkunftDer, verbrauchVon, zeitBisBereit } from "../systeme/faehigkeiten.js";
-import { BUCHSTABEN, REITER, gewaehlterGegenstand, gegenstaendeImReiter, kulturenImReiter } from "../eingabe/inventar.js";
+import { BUCHSTABEN, INVENTARBUCHSTABEN, REITER, gewaehlterGegenstand, gegenstaendeImReiter, kulturenImReiter } from "../eingabe/inventar.js";
 import { hilfeGruppen } from "../eingabe/hilfe.js";
 import { stellenVon } from "../eingabe/schnellleiste.js";
 import { spinnennetzSvg, achsenBeschriftungen } from "./spinnennetz.js";
@@ -41,7 +41,8 @@ export function fensterinhaltAnmelden(art, inhalt) {
   inhalte.set(art, inhalt);
 }
 
-export const buchstabeHtml = (stelle) => `<span class="buchstabe">${BUCHSTABEN[stelle] ?? " "})</span> `;
+// Buchstabe vor einer Zeile; das Inventar gibt seine 52 Buchstaben mit (INVENTARBUCHSTABEN)
+export const buchstabeHtml = (stelle, buchstaben = BUCHSTABEN) => `<span class="buchstabe">${buchstaben[stelle] ?? " "})</span> `;
 
 const attributwert = (wert) => JSON.stringify(wert).replace(/&/g, "&amp;").replace(/"/g, "&quot;");
 // data-taste für ein klickbares Element: { code, zeichen?, umschalt? }
@@ -160,7 +161,7 @@ fensterinhaltAnmelden("inventar", (umgebung, zustand) => {
     const angelegt = istAngelegt(gesteuerte, gegenstand.id) ? ` <span class="angelegt" title="${text("ui.angelegt")}">•</span>` : "";
     const gewaehlt = zustand.gewaehlt === gegenstand.id ? ' class="gewaehlt"' : "";
     const ladungen = gegenstand.ladungen ? ` (${ladungenVon(gegenstand)}/${gegenstand.ladungen.hoechstens})` : "";
-    return `<li${gewaehlt}${zielAttribut({ stelle })}${ziehbar(`gegenstand:${gegenstand.typ}`)}>${buchstabeHtml(stelle)}${symbolHtml(spiel.daten, umgebung.symbole, gegenstand)} ${nomenForm(gegenstand, "nom", "zahl")}${ladungen}${verschleissText(texte, gegenstand)}${angelegt}</li>`;
+    return `<li${gewaehlt}${zielAttribut({ stelle })}${ziehbar(`gegenstand:${gegenstand.typ}`)}>${buchstabeHtml(stelle, INVENTARBUCHSTABEN)}${symbolHtml(spiel.daten, umgebung.symbole, gegenstand)} ${nomenForm(gegenstand, "nom", "zahl")}${ladungen}${verschleissText(texte, gegenstand)}${angelegt}</li>`;
   });
   const liste = `<ul>${zeilen.length ? zeilen.join("") : `<li class="leise">${text("ui.leer")}</li>`}</ul>`;
   const gewaehlt = gewaehlterGegenstand(zustand, spiel);
@@ -223,7 +224,7 @@ export function ausruestungsschemaHtml(umgebung, wesen, zustand = {}) {
 function kulturenInhalt(spiel, texte, zustand) {
   const { text, nomenForm } = texte;
   const kulturen = kulturenImReiter(spiel);
-  const zeilen = kulturen.map((kultur, stelle) => `<li${zustand.kultur === kultur ? ' class="gewaehlt"' : ""}${zielAttribut({ stelle })}>${buchstabeHtml(stelle)}${nomenForm(kulturBezug(spiel.daten, kultur), "nom", "ohne")}</li>`);
+  const zeilen = kulturen.map((kultur, stelle) => `<li${zustand.kultur === kultur ? ' class="gewaehlt"' : ""}${zielAttribut({ stelle })}>${buchstabeHtml(stelle, INVENTARBUCHSTABEN)}${nomenForm(kulturBezug(spiel.daten, kultur), "nom", "ohne")}</li>`);
   const liste = zeilen.length ? `<ul>${zeilen.join("")}</ul>` : `<p class="leise">${text("ui.kulturen_keine")}</p>`;
   if (!kulturen.includes(zustand.kultur)) return { liste };
   const kultur = kulturdatenVon(spiel.daten, zustand.kultur);

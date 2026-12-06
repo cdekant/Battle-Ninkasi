@@ -7,7 +7,9 @@
 //   sortierung: der Getränke, "gepaeck" (Vorgabe), "wirkung" (nach der stärksten Wirkung gruppiert) oder "menge"
 //               (absteigend); Umschalt+S wechselt im Reiter Getränke
 //   zu:                 Taste i öffnet; d und w öffnen mit absicht "fallenlassen" bzw. "werfen"
-//   offen, nichts gewählt: a bis z wählt den Gegenstand an dieser Stelle des Gepäcks, Esc oder i schließt;
+//   offen, nichts gewählt: a bis z, dann A bis Z wählt den Gegenstand an dieser Stelle des Gepäcks (52 Stellen,
+//                       INVENTARBUCHSTABEN; ein Inventar hat keine Höchstzahl an Stapeln, darüber nur Pfeile und
+//                       Klicks), Esc oder i schließt; im Reiter Getränke bleibt Umschalt+S die Sortierung;
 //                       mit absicht lässt der Buchstabe den Gegenstand gleich fallen bzw. wirft ihn
 //   offen, gewählt:     t trinken, l lesen, a anlegen oder ablegen (je nachdem), f fallen lassen (der ganze Stapel),
 //                       w werfen (schließt und gibt die Auswahl für den Zielmodus zurück, eingabe/zielmodus.js),
@@ -23,7 +25,7 @@
 // Maus (klick mit { stelle }): wählt die Zeile; mit Absicht wirkt sie gleich; die schon gewählte Zeile wirkt wie Enter;
 //   { reiter } wechselt den Reiter, { gegenstandId } (ein Platz im Schema der Ausrüstung) wählt das angelegte Stück
 // Buchstaben gelten nach dem Zeichen der Taste (KeyboardEvent.key), so passen sie zu jeder Tastaturbelegung;
-// ohne Zeichen (Tests, Bot) nach dem Tastencode der US-Belegung.
+// ohne Zeichen (Tests, Bot) nach dem Tastencode der US-Belegung, groß mit Umschalt.
 
 import { gesteuerteEntitaet, entitaetMitId } from "../kern/zustand.js";
 import { wirkungBerechnen } from "../systeme/sud.js";
@@ -40,6 +42,9 @@ export const SORTIERUNGEN = ["gepaeck", "wirkung", "menge"];
 
 export const BUCHSTABEN = "abcdefghijklmnopqrstuvwxyz";
 
+// Inventar und Kulturen: erst die kleinen, dann die großen Buchstaben
+export const INVENTARBUCHSTABEN = BUCHSTABEN + BUCHSTABEN.toUpperCase();
+
 // Buchstabe a bis z einer Taste oder null; zeichen ist KeyboardEvent.key
 export function buchstabeDerTaste(tastencode, zeichen) {
   if (typeof zeichen === "string" && zeichen.length === 1) {
@@ -47,6 +52,14 @@ export function buchstabeDerTaste(tastencode, zeichen) {
     return BUCHSTABEN.includes(klein) ? klein : null;
   }
   return /^Key([A-Z])$/.exec(tastencode)?.[1]?.toLowerCase() ?? null;
+}
+
+// Stelle in INVENTARBUCHSTABEN einer Taste oder -1: nach dem Zeichen, groß und klein verschieden; ohne Zeichen nach
+// dem Tastencode, mit Umschalt groß
+export function inventarstelleDerTaste(tastencode, zeichen, umschalt = false) {
+  if (typeof zeichen === "string" && zeichen.length === 1) return INVENTARBUCHSTABEN.indexOf(zeichen);
+  const klein = /^Key([A-Z])$/.exec(tastencode)?.[1]?.toLowerCase();
+  return klein ? BUCHSTABEN.indexOf(klein) + (umschalt ? BUCHSTABEN.length : 0) : -1;
 }
 
 const reiterVon = (fenster) => fenster.reiter ?? "alles";
@@ -106,9 +119,9 @@ function auswahlBereinigt(fenster, spiel) {
 
 // Verarbeitet eine Taste (KeyboardEvent.code, dazu KeyboardEvent.key) bei offenem Fenster;
 // gibt { fenster, befehl?, auswahl?, leiste? } zurück
-export function inventarTaste(fensterVorher, tastencode, spiel, zeichen, belegung) {
+export function inventarTaste(fensterVorher, tastencode, spiel, zeichen, belegung, umschalt = false) {
   const fenster = auswahlBereinigt(fensterVorher, spiel);
-  if (reiterVon(fenster) === "kulturen") return kulturenTaste(fenster, tastencode, spiel, zeichen);
+  if (reiterVon(fenster) === "kulturen") return kulturenTaste(fenster, tastencode, spiel, zeichen, umschalt);
   if (tastencode === "Escape" || tastencode === "KeyI") return { fenster: fenster.gewaehlt !== null ? { ...fenster, gewaehlt: null } : null };
   const richtung = richtungDerTaste({ code: tastencode });
   if (richtung === "links" || richtung === "rechts") return { fenster: reiterWechseln(fenster, richtung) };
@@ -117,7 +130,7 @@ export function inventarTaste(fensterVorher, tastencode, spiel, zeichen, belegun
     const stelle = stelleVerschieben(fenster.gewaehlt === null ? null : liste.indexOf(fenster.gewaehlt), liste.length, richtung);
     return { fenster: stelle === null ? fenster : { ...fenster, gewaehlt: liste[stelle] } };
   }
-  if (zeichen === "S" && reiterVon(fenster) === "getraenke") return { fenster: sortierungWechseln(fenster) };
+  if ((zeichen === "S" || (zeichen === undefined && tastencode === "KeyS" && umschalt)) && reiterVon(fenster) === "getraenke") return { fenster: sortierungWechseln(fenster) };
   const wirken = BESTAETIGEN.includes(tastencode) || tastencode === LEERTASTE;
   if (fenster.gewaehlt !== null && wirken) return fenster.absicht ? absichtAusfuehren(fenster.absicht, fenster.gewaehlt) : standardhandlung(fenster, spiel);
   if (fenster.gewaehlt !== null && !fenster.absicht) {
@@ -126,14 +139,9 @@ export function inventarTaste(fensterVorher, tastencode, spiel, zeichen, belegun
     const stelle = typ && belegung ? platzDerTaste(belegung, tastencode) : null;
     if (stelle !== null) return { fenster, leiste: { belegen: { stelle, platz: { art: "gegenstand", typ } } } };
   }
+  if (fenster.gewaehlt === null || fenster.absicht) return stelleWaehlen(fenster, spiel, inventarstelleDerTaste(tastencode, zeichen, umschalt));
   const buchstabe = buchstabeDerTaste(tastencode, zeichen);
   if (!buchstabe) return { fenster };
-  if (fenster.gewaehlt === null || fenster.absicht) {
-    const gegenstand = gegenstandAnStelle(spiel, BUCHSTABEN.indexOf(buchstabe), fenster);
-    if (!gegenstand) return { fenster };
-    if (fenster.absicht) return absichtAusfuehren(fenster.absicht, gegenstand.id);
-    return { fenster: { ...fenster, gewaehlt: gegenstand.id } };
-  }
   const gesteuerte = gesteuerteEntitaet(spiel.zustand);
   if (buchstabe === "t") return { fenster: null, befehl: { art: "trinken", gegenstandId: fenster.gewaehlt } };
   if (buchstabe === "l") return { fenster, befehl: { art: "lesen", gegenstandId: fenster.gewaehlt } };
@@ -144,6 +152,15 @@ export function inventarTaste(fensterVorher, tastencode, spiel, zeichen, belegun
     return { fenster, befehl: { art, gegenstandId: fenster.gewaehlt } };
   }
   return { fenster };
+}
+
+// Ohne Wahl oder mit Absicht: den Gegenstand an dieser Stelle des Reiters wählen, mit Absicht gleich fallen lassen
+// oder werfen
+function stelleWaehlen(fenster, spiel, stelle) {
+  const gegenstand = stelle >= 0 ? gegenstandAnStelle(spiel, stelle, fenster) : null;
+  if (!gegenstand) return { fenster };
+  if (fenster.absicht) return absichtAusfuehren(fenster.absicht, gegenstand.id);
+  return { fenster: { ...fenster, gewaehlt: gegenstand.id } };
 }
 
 // Nächster Reiter nach links oder rechts, rundum; mit Absicht ohne Kulturen (dort gibt es nichts zu werfen); die
@@ -163,7 +180,7 @@ function sortierungWechseln(fenster) {
 }
 
 // Reiter Kulturen: nur zum Lesen; Buchstaben und Pfeile wählen eine Kultur, Esc nimmt die Wahl zurück, dann schließt es
-function kulturenTaste(fenster, tastencode, spiel, zeichen) {
+function kulturenTaste(fenster, tastencode, spiel, zeichen, umschalt) {
   const kulturen = kulturenImReiter(spiel);
   const kultur = kulturen.includes(fenster.kultur) ? fenster.kultur : null;
   if (tastencode === "Escape" || tastencode === "KeyI") {
@@ -177,8 +194,8 @@ function kulturenTaste(fenster, tastencode, spiel, zeichen) {
     const stelle = stelleVerschieben(kultur === null ? null : kulturen.indexOf(kultur), kulturen.length, richtung);
     return { fenster: stelle === null ? fenster : { ...fenster, kultur: kulturen[stelle] } };
   }
-  const buchstabe = buchstabeDerTaste(tastencode, zeichen);
-  const gewaehlt = buchstabe ? kulturen[BUCHSTABEN.indexOf(buchstabe)] : undefined;
+  const stelle = inventarstelleDerTaste(tastencode, zeichen, umschalt);
+  const gewaehlt = stelle >= 0 ? kulturen[stelle] : undefined;
   return { fenster: gewaehlt ? { ...fenster, kultur: gewaehlt } : fenster };
 }
 
@@ -220,15 +237,14 @@ export function inventarKlick(fensterVorher, ziel, spiel, belegung) {
   if (!gegenstand) return { fenster };
   if (fenster.gewaehlt === gegenstand.id) return standardhandlung(fenster, spiel);
   if (ziel.gegenstandId !== undefined) return fenster.absicht ? absichtAusfuehren(fenster.absicht, gegenstand.id) : { fenster: { ...fenster, gewaehlt: gegenstand.id } };
-  const buchstabe = BUCHSTABEN[ziel.stelle];
-  if ((fenster.gewaehlt === null || fenster.absicht) && buchstabe) return inventarTaste(fenster, `Key${buchstabe.toUpperCase()}`, spiel, buchstabe, belegung);
+  if (fenster.absicht) return absichtAusfuehren(fenster.absicht, gegenstand.id);
   return { fenster: { ...fenster, gewaehlt: gegenstand.id } };
 }
 
 // Als Fensterart im Fensterstapel (eingabe/fenster.js); Zustand { gewaehlt }
 fensterartAnmelden("inventar", {
   taste(zustand, taste, { spiel, belegung }) {
-    const { fenster, befehl, auswahl, leiste, oeffnen } = inventarTaste(zustand, taste.code, spiel, taste.zeichen, belegung);
+    const { fenster, befehl, auswahl, leiste, oeffnen } = inventarTaste(zustand, taste.code, spiel, taste.zeichen, belegung, Boolean(taste.umschalt));
     return { zustand: fenster, ...(befehl && { befehl }), ...(auswahl && { auswahl }), ...(leiste && { leiste }), ...(oeffnen && { oeffnen }) };
   },
   klick(zustand, ziel, { spiel, belegung }) {

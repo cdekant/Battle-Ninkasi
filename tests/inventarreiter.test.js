@@ -60,6 +60,22 @@ test("Reiter: links und rechts wechseln rundum, Getränke zeigt nur Trinkbares, 
   assert.deepEqual(inventarKlick({ gewaehlt: elixier.id }, { reiter: "getraenke" }, spiel).fenster, { gewaehlt: null, reiter: "getraenke" }, "ein Klick auf den Reiter");
 });
 
+test("Großbuchstaben: nach a bis z wählen A bis Z die Stellen 27 bis 52, nach dem Zeichen oder mit Umschalt; Klicks auch dort", () => {
+  const { spiel, tragen } = aufstellen();
+  for (let nummer = 0; nummer < 30; nummer++) tragen("dolch");
+  const liste = gegenstaendeImReiter(spiel, {});
+  assert.ok(liste.length > 28, "mehr als 26 Stapel");
+  assert.equal(inventarTaste({ gewaehlt: null }, "KeyA", spiel, "A").fenster.gewaehlt, liste[26].id, "A ist die 27.");
+  assert.equal(inventarTaste({ gewaehlt: null }, "KeyB", spiel, undefined, belegung, true).fenster.gewaehlt, liste[27].id, "ohne Zeichen: Umschalt+B");
+  assert.equal(inventarTaste({ gewaehlt: null }, "KeyB", spiel, "b").fenster.gewaehlt, liste[1].id, "klein bleibt die erste Seite");
+  assert.equal(inventarTaste({ gewaehlt: null }, "KeyZ", spiel, "Z").fenster.gewaehlt ?? null, liste[51]?.id ?? null, "hinter dem letzten Stapel nichts");
+  assert.deepEqual(inventarTaste({ gewaehlt: null, absicht: "fallenlassen" }, "KeyC", spiel, "C").befehl, { art: "fallenlassen", gegenstandId: liste[28].id });
+  assert.deepEqual(inventarKlick({ gewaehlt: null, absicht: "werfen" }, { stelle: 28 }, spiel).auswahl, { zweck: "werfen", gegenstandId: liste[28].id }, "Klick mit Absicht wirkt auch hinter z");
+  assert.equal(inventarTaste({ gewaehlt: liste[0].id }, "KeyT", spiel, "T").befehl?.art, "trinken", "mit Wahl sind Buchstaben Handlungen, groß wie klein");
+  const html = fensterHtml({ spiel, daten, texte, belegung }, fensterOeffnen([], "inventar", { gewaehlt: null }));
+  assert.match(html, /<span class="buchstabe">A\)<\/span>/);
+});
+
 test("Sortierung der Getränke: Umschalt+S wechselt, nach Wirkung gruppiert, nach Menge absteigend, ohne Wirkung zuletzt", () => {
   const { spiel, tragen } = aufstellen();
   const ohne = tragen("dolch", { trinkbar: { effekt: "absud_trinken" } });
