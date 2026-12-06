@@ -13,6 +13,7 @@ import { modifiziert, modifikatorHinzufuegen, bedingungenErfuellt } from "../src
 import { spielerin } from "../src/kern/zustand.js";
 import { vorbereiten } from "../src/kern/daten.js";
 import { faehigkeitVon, faehigkeitFuer } from "../src/systeme/faehigkeiten.js";
+import { gefuehltesGewicht, verlangsamungDes, ausweichabzugDes } from "../src/systeme/ausruestung.js";
 import {
   schwellenVon, stufeVon, skillVon, epAufSkill, epBisHoechststufe, skillGesperrt, voraussetzungenVon,
   eigenschaftGrundwert, eigenschaftWirksam, epBisStufe, lernvorschau, ermoeglicht, skillUebersicht, lerntempoProzent,
@@ -383,6 +384,32 @@ test("Grundgerüst Tragen: vier Tiers rund das Dreifache an Tragkraft, überlade
   }
   const bewegen = modifiziert(spiel, ninkasi, "kosten.bewegen", ninkasi.kosten.bewegen);
   assert.ok(Math.round((bewegen * (100 + zuschlag)) / 100) < 100, "mit vollem Dauerlauf auch in der höchsten Überladung schneller als die Norm 100");
+});
+
+test("Grundgerüst Leichte Rüstung: vier Tiers mindern Gewicht und Verlangsamung auf rund ein Viertel, den Ausweichabzug auf ein Zehntel", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const rock = gegenstandTragen(spiel, ninkasi, { typ: "polsterrock", ...structuredClone(spiel.daten.gegenstaende.polsterrock) });
+  ninkasi.ausgeruestet = [rock.id];
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "leichte_ruestung");
+  assert.equal(tiers.length, 4);
+  const gewichtVorher = gefuehltesGewicht(spiel, ninkasi, rock), verlangsamungVorher = verlangsamungDes(spiel, ninkasi, rock);
+  const abzugVorher = ausweichabzugDes(spiel, ninkasi, rock);
+  assert.ok(verlangsamungVorher > 0 && abzugVorher > 0, "der Polsterrock bremst und kostet Ausweichen");
+  const betragAuf = (definition, ziel) => definition.jeStufe.find((modifikator) => modifikator.ziel === ziel).betrag;
+  let anteilGewicht = 1, anteilAbzug = 1;
+  for (const name of tiers) {
+    const definition = skillVon(spiel, name);
+    stufeSetzen(ninkasi, name, schwellenVon(spiel, definition)[4]);
+    anteilGewicht = (anteilGewicht * (100 + betragAuf(definition, "gewicht.ruestung_leicht") * 5)) / 100;
+    anteilAbzug = (anteilAbzug * (100 + betragAuf(definition, "ausweichabzug.ruestung_leicht") * 5)) / 100;
+  }
+  assert.equal(gefuehltesGewicht(spiel, ninkasi, rock), Math.round(gewichtVorher * anteilGewicht), "multipliziert, nicht addiert");
+  assert.equal(ausweichabzugDes(spiel, ninkasi, rock), Math.round(abzugVorher * anteilAbzug));
+  assert.ok(anteilGewicht >= 0.2 && anteilGewicht <= 0.3, `Gewicht rund ein Viertel, nicht ${anteilGewicht}`);
+  assert.ok(anteilAbzug >= 0.08 && anteilAbzug <= 0.12, `Ausweichabzug rund ein Zehntel, nicht ${anteilAbzug}`);
+  assert.ok(verlangsamungDes(spiel, ninkasi, rock) <= Math.ceil(verlangsamungVorher / 4), "bremst kaum noch");
+  assert.ok(ausweichabzugDes(spiel, ninkasi, rock) <= Math.ceil(abzugVorher / 10), "kostet kaum noch Ausweichen");
 });
 
 test("Skillübersicht: nach Set und Tier, Skills mit freischaltung erst nach der Freischaltung", () => {

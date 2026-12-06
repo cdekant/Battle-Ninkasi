@@ -1,7 +1,8 @@
 // Ausrüstung (Aufbau siehe src/systeme/ausruestung.js); alle Zahlen vorläufig.
 // Waffen in den Händen ersetzen die Faust; Kupferteile bilden ein Set (traegt_tag kupfer, anzahl 2).
 // Rüstung trägt den Tag ruestung_leicht oder ruestung_schwer, danach lernen die Rüstungsskills (src/systeme/lernen.js).
-// zeit: An- und Ablegen je Stück; verlangsamung: eine volle leichte Rüstung bremst um 10 %, eine volle schwere um 30 %.
+// zeit: An- und Ablegen je Stück; Rüstung bremst angelegt nach ihrem Gewicht (daten/regeln.js ausruestung.verlangsamungJeKg)
+// statt zur Last zu zählen; ausweichabzug: so viele Punkte weniger Ausweichen, solange das Stück angelegt ist.
 // Haltbarkeit (src/systeme/verschleiss.js): Säure frisst an Rüstung, angefressen schützt sie weniger, bei 0 bleiben Reste;
 // Leder ist gegen Säure unempfindlich (haltbarkeit.unempfindlich) und schützt ein wenig vor ihr (ruestung.saeure).
 const KUPFERSET = { ziel: "willenskraft", art: "plus", betrag: 10, wenn: [{ bedingung: "traegt_tag", tag: "kupfer", anzahl: 2 }] };
@@ -18,12 +19,12 @@ export default {
     ausruestung: {
       platz: "hand", belegt: 2, zeit: 150,
       angriffe: [{ name: "fasshammer", genauigkeit: 70, effekt: "hammerschlag", kosten: 100, tags: ["nahkampf", "wucht"] }],
-      modifikatoren: [{ ziel: "ausweichen", art: "plus", betrag: -5 }],
+      ausweichabzug: 5,
     },
   },
   lederschuerze: {
     text: "gegenstand.lederschuerze", aufhebbar: true, gewicht: 2000, tags: ["ruestung_leicht"], haltbarkeit: { hoechstens: 20, wirdZu: "lederfetzen", unempfindlich: { saeure: 75 } },
-    ausruestung: { platz: "brust", zeit: 200, verlangsamung: 6, modifikatoren: [{ ziel: "ruestung", art: "plus", betrag: 2 }, { ziel: "ruestung.saeure", art: "plus", betrag: 1 }, { ziel: "ausweichen", art: "plus", betrag: -5 }] },
+    ausruestung: { platz: "brust", zeit: 200, ausweichabzug: 5, modifikatoren: [{ ziel: "ruestung", art: "plus", betrag: 2 }, { ziel: "ruestung.saeure", art: "plus", betrag: 1 }] },
   },
   // leuchtet angelegt vom Feld der Trägerin aus, am Boden auch, im Gepäck nicht (src/systeme/licht.js)
   laterne: {
@@ -40,11 +41,11 @@ export default {
   },
   kupferhelm: {
     text: "gegenstand.kupferhelm", aufhebbar: true, gewicht: 1500, tags: ["kupfer", "ruestung_schwer"], haltbarkeit: { hoechstens: 40, wirdZu: "kupferschrott" },
-    ausruestung: { platz: "kopf", zeit: 100, verlangsamung: 6, modifikatoren: [{ ziel: "ruestung", art: "plus", betrag: 1 }, KUPFERSET] },
+    ausruestung: { platz: "kopf", zeit: 100, modifikatoren: [{ ziel: "ruestung", art: "plus", betrag: 1 }, KUPFERSET] },
   },
   lederhose: {
     text: "gegenstand.lederhose", aufhebbar: true, gewicht: 1500, tags: ["ruestung_leicht"], haltbarkeit: { hoechstens: 20, wirdZu: "lederfetzen", unempfindlich: { saeure: 75 } },
-    ausruestung: { platz: "beine", zeit: 200, verlangsamung: 4, modifikatoren: [{ ziel: "ruestung", art: "plus", betrag: 1 }, { ziel: "ruestung.saeure", art: "plus", betrag: 1 }] },
+    ausruestung: { platz: "beine", zeit: 200, modifikatoren: [{ ziel: "ruestung", art: "plus", betrag: 1 }, { ziel: "ruestung.saeure", art: "plus", betrag: 1 }] },
   },
   hopfenkette: {
     text: "gegenstand.hopfenkette", aufhebbar: true, gewicht: 100,
@@ -77,7 +78,7 @@ export default {
     ausruestung: {
       platz: "hand", belegt: 2, zeit: 150,
       angriffe: [{ name: "pruefzweihaender", genauigkeit: 70, effekt: "pruefzweihaender_schlag", kosten: 100, tags: ["nahkampf", "lange_klinge"] }],
-      modifikatoren: [{ ziel: "ausweichen", art: "plus", betrag: -5 }],
+      ausweichabzug: 5,
     },
   },
   // Rüstung in zwei Familien (leicht, schwer), das Gewicht ist ein eigener Wert; Leder ist gegen Säure unempfindlich
@@ -85,22 +86,22 @@ export default {
   lederwams: {
     text: "gegenstand.lederwams", aufhebbar: true, gewicht: 3000, tags: ["ruestung_leicht"],
     haltbarkeit: { hoechstens: 20, wirdZu: "lederfetzen", unempfindlich: { saeure: 75 } },
-    ausruestung: { platz: "brust", zeit: 200, verlangsamung: 4, modifikatoren: [{ ziel: "ruestung", art: "plus", betrag: 2 }, { ziel: "ruestung.saeure", art: "plus", betrag: 1 }, { ziel: "ausweichen", art: "plus", betrag: -3 }] },
+    ausruestung: { platz: "brust", zeit: 200, ausweichabzug: 3, modifikatoren: [{ ziel: "ruestung", art: "plus", betrag: 2 }, { ziel: "ruestung.saeure", art: "plus", betrag: 1 }] },
   },
   polsterrock: {
     text: "gegenstand.polsterrock", aufhebbar: true, gewicht: 6000, tags: ["ruestung_leicht"],
     haltbarkeit: { hoechstens: 30, wirdZu: "lederfetzen", unempfindlich: { saeure: 75 } },
-    ausruestung: { platz: "brust", zeit: 200, verlangsamung: 6, modifikatoren: [{ ziel: "ruestung", art: "plus", betrag: 3 }, { ziel: "ruestung.saeure", art: "plus", betrag: 1 }, { ziel: "ausweichen", art: "plus", betrag: -5 }] },
+    ausruestung: { platz: "brust", zeit: 200, ausweichabzug: 5, modifikatoren: [{ ziel: "ruestung", art: "plus", betrag: 3 }, { ziel: "ruestung.saeure", art: "plus", betrag: 1 }] },
   },
   schuppenhemd: {
     text: "gegenstand.schuppenhemd", aufhebbar: true, gewicht: 8000, tags: ["ruestung_schwer"],
     haltbarkeit: { hoechstens: 40, wirdZu: "kupferschrott" },
-    ausruestung: { platz: "brust", zeit: 300, verlangsamung: 12, modifikatoren: [{ ziel: "ruestung", art: "plus", betrag: 4 }, { ziel: "ausweichen", art: "plus", betrag: -8 }] },
+    ausruestung: { platz: "brust", zeit: 300, ausweichabzug: 8, modifikatoren: [{ ziel: "ruestung", art: "plus", betrag: 4 }] },
   },
   plattenharnisch: {
     text: "gegenstand.plattenharnisch", aufhebbar: true, gewicht: 14000, tags: ["ruestung_schwer"],
     haltbarkeit: { hoechstens: 60, wirdZu: "kupferschrott" },
-    ausruestung: { platz: "brust", zeit: 400, verlangsamung: 18, modifikatoren: [{ ziel: "ruestung", art: "plus", betrag: 6 }, { ziel: "ausweichen", art: "plus", betrag: -12 }] },
+    ausruestung: { platz: "brust", zeit: 400, ausweichabzug: 12, modifikatoren: [{ ziel: "ruestung", art: "plus", betrag: 6 }] },
   },
   // Reste zerfressener Rüstung; Ballast, später vielleicht Material
   lederfetzen: { text: "gegenstand.lederfetzen", aufhebbar: true, stapelbar: true, gewicht: 300 },

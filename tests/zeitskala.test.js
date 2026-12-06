@@ -13,7 +13,7 @@ import { vorgangAbschliessen } from "../src/kern/vorgang.js";
 import { holen } from "../src/kern/register.js";
 import { bedingungenErfuellt } from "../src/kern/werte.js";
 import { kontrollDauer, zustandSetzen, istWehrlos } from "../src/systeme/zustaende.js";
-import { trefferwurf } from "../src/systeme/kampf.js";
+import { trefferwurf, kampfwert } from "../src/systeme/kampf.js";
 import { trefferchanceVorschau } from "../src/systeme/vorschau.js";
 import { verlangsamungVon } from "../src/systeme/ausruestung.js";
 import { lastVon } from "../src/systeme/inventar.js";
@@ -153,29 +153,46 @@ test("Kampfzustand als Voraussetzung: ausser_kampf und im_kampf", () => {
   assert.equal(pruefen(), null);
 });
 
-const LEDER = { typ: "leder", text: "g.leder", gewicht: 2000, tags: ["ruestung_leicht"], ausruestung: { platz: "brust", zeit: 200, verlangsamung: 6 } };
-const HELM = { typ: "helm", text: "g.helm", gewicht: 1000, tags: ["ruestung_schwer"], ausruestung: { platz: "kopf", verlangsamung: 10 } };
+const LEDER = { typ: "leder", text: "g.leder", gewicht: 6000, tags: ["ruestung_leicht"], ausruestung: { platz: "brust", zeit: 200, ausweichabzug: 5 } };
+const HELM = { typ: "helm", text: "g.helm", gewicht: 7000, tags: ["ruestung_schwer"], ausruestung: { platz: "kopf" } };
+const KEULE = { typ: "keule", text: "g.keule", gewicht: 4000, ausruestung: { platz: "hand", ausweichabzug: 2 } };
 const DOLCH = { typ: "dolch", text: "g.dolch", ausruestung: { platz: "hand", zeit: 50 } };
 const ZWEIHAENDER = { typ: "zweihaender", text: "g.zweihaender", ausruestung: { platz: "hand", belegt: 2, zeit: 150 } };
 
-test("Rüstung verlangsamt jede Aktion; Modifikatoren je Tag mindern das und das gefühlte Gewicht, nie unter 0", () => {
+test("Rüstung bremst angelegt nach Gewicht und Faktor ihrer Art statt zur Last zu zählen; gewicht je Tag mindert das", () => {
   const { spiel, ninkasi } = aufstellen();
+  const { ruestung_leicht: faktorLeicht, ruestung_schwer: faktorSchwer } = spiel.daten.regeln.ausruestung.verlangsamungJeKg;
   const leder = gegenstandTragen(spiel, ninkasi, structuredClone(LEDER));
   const helm = gegenstandTragen(spiel, ninkasi, structuredClone(HELM));
-  assert.equal(lastVon(spiel, ninkasi), 3000);
-  ninkasi.ausgeruestet = [leder.id, helm.id];
-  assert.equal(verlangsamungVon(spiel, ninkasi), 16);
-  assert.equal(zeitkosten(spiel, ninkasi, "warten"), 116);
-  assert.equal(zeitkosten(spiel, ninkasi, "bewegen"), 139, "120 + 16 %");
+  const keule = gegenstandTragen(spiel, ninkasi, structuredClone(KEULE));
+  assert.equal(lastVon(spiel, ninkasi), 17000, "im Gepäck zählt alles voll");
+  ninkasi.ausgeruestet = [leder.id, helm.id, keule.id];
+  assert.equal(lastVon(spiel, ninkasi), 4000, "angelegte Rüstung zählt nicht zur Last, die Keule schon");
+  const verlangsamung = Math.round((6000 * faktorLeicht) / 10000) + Math.round((7000 * faktorSchwer) / 10000);
+  assert.equal(verlangsamungVon(spiel, ninkasi), verlangsamung);
+  assert.equal(zeitkosten(spiel, ninkasi, "warten"), 100 + verlangsamung);
   ninkasi.modifikatoren = [
-    { ziel: "verlangsamung.ruestung_leicht", art: "prozent", betrag: -50, quelle: "test" },
-    { ziel: "verlangsamung.ruestung_schwer", art: "plus", betrag: -20, quelle: "test" },
     { ziel: "gewicht.ruestung_leicht", art: "prozent", betrag: -50, quelle: "test" },
+    { ziel: "gewicht.ruestung_schwer", art: "plus", betrag: -20000, quelle: "test" },
   ];
-  assert.equal(verlangsamungVon(spiel, ninkasi), 3);
-  assert.equal(lastVon(spiel, ninkasi), 2000, "die Lederrüstung fühlt sich halb so schwer an");
-  ninkasi.ausgeruestet = [helm.id];
-  assert.equal(lastVon(spiel, ninkasi), 3000, "im Gepäck zählt das volle Gewicht");
+  assert.equal(verlangsamungVon(spiel, ninkasi), Math.round((3000 * faktorLeicht) / 10000), "halb so schwer, die schwere nie unter 0");
+  assert.equal(lastVon(spiel, ninkasi), 4000);
+});
+
+test("Ausweichabzug: angelegt weniger Ausweichen, Modifikatoren je Tag mindern ihn, nie unter 0, voll auch angefressen", () => {
+  const { spiel, ninkasi } = aufstellen();
+  ninkasi.kampfwerte = { ...ninkasi.kampfwerte, ausweichen: 20 };
+  const leder = gegenstandTragen(spiel, ninkasi, { ...structuredClone(LEDER), haltbarkeit: { hoechstens: 20, aktuell: 5 } });
+  const keule = gegenstandTragen(spiel, ninkasi, structuredClone(KEULE));
+  assert.equal(kampfwert(spiel, ninkasi, "ausweichen"), 20, "im Gepäck kein Abzug");
+  ninkasi.ausgeruestet = [leder.id, keule.id];
+  assert.equal(kampfwert(spiel, ninkasi, "ausweichen"), 13, "angefressen bleibt der Nachteil voll");
+  ninkasi.modifikatoren = [{ ziel: "ausweichabzug.ruestung_leicht", art: "prozent", betrag: -40, quelle: "test" }];
+  assert.equal(kampfwert(spiel, ninkasi, "ausweichen"), 15, "nur der Abzug der leichten Rüstung sinkt");
+  ninkasi.modifikatoren = [{ ziel: "ausweichabzug.ruestung_leicht", art: "plus", betrag: -10, quelle: "test" }];
+  assert.equal(kampfwert(spiel, ninkasi, "ausweichen"), 18, "nie unter 0");
+  ninkasi.kampfwerte.ausweichen = 1;
+  assert.equal(kampfwert(spiel, ninkasi, "ausweichen"), 0, "Ausweichen nie unter 0");
 });
 
 test("Wechselzeit: jedes Stück kostet seine zeit, ein Tausch die Summe; ohne zeit die Kosten der Trägerin", () => {
@@ -189,7 +206,7 @@ test("Wechselzeit: jedes Stück kostet seine zeit, ein Tausch die Summe; ohne ze
   assert.equal(kosten("anlegen", zweiterDolch), 50);
   assert.equal(kosten("anlegen", zweihaender), 250, "150 + zweimal 50 fürs Ablegen");
   assert.equal(kosten("ablegen", zweihaender), 150);
-  assert.equal(kosten("anlegen", helm), 110, "die Vorgabe 100, dazu die Verlangsamung des Helms");
+  assert.equal(kosten("anlegen", helm), 109, "die Vorgabe 100, dazu die Verlangsamung des Helms");
 });
 
 test("Tür: der Schritt auf eine geschlossene Tür kostet den Aufschlag auf die eigenen Grundkosten", () => {
@@ -202,7 +219,7 @@ test("Tür: der Schritt auf eine geschlossene Tür kostet den Aufschlag auf die 
   assert.equal(befehlAusfuehren(spiel, ninkasi, { art: "bewegen", dx: 1, dy: 0 }), 120, "aus der offenen Tür heraus ohne Aufschlag");
 });
 
-test("Datenprüfung: ohneZeit, Wechselzeit, Verlangsamung, Aufschlag der Tür, Regeln der Kontrolle", () => {
+test("Datenprüfung: ohneZeit, Wechselzeit, Ausweichabzug, Verlangsamung je kg, Aufschlag der Tür, Regeln der Kontrolle", () => {
   const pruefen = (aendern) => {
     const daten = rohdatenMitTesteintraegen();
     aendern(daten);
@@ -213,7 +230,8 @@ test("Datenprüfung: ohneZeit, Wechselzeit, Verlangsamung, Aufschlag der Tür, R
     [(daten) => { daten.faehigkeiten.testritual.ohneZeit = true; }, "ohneZeit gibt es nicht mit dauer"],
     [(daten) => { daten.faehigkeiten.testgeschoss.ohneZeit = "ja"; }, "ohneZeit"],
     [(daten) => { daten.gegenstaende.testkeule.ausruestung.zeit = 0; }, "zeit muss eine ganze Zahl > 0 sein"],
-    [(daten) => { daten.gegenstaende.testkeule.ausruestung.verlangsamung = -5; }, "verlangsamung muss"],
+    [(daten) => { daten.gegenstaende.testkeule.ausruestung.ausweichabzug = -5; }, "ausweichabzug muss"],
+    [(daten) => { daten.regeln.ausruestung.verlangsamungJeKg = { ruestung_leicht: -1 }; }, "verlangsamungJeKg"],
     [(daten) => { daten.gelaende.testtuer.tuer = { offen: "boden", aufschlag: -10 }; }, "aufschlag muss"],
     [(daten) => { daten.gelaende.testtuer.tuer = { zu: "boden", aufschlag: 10 }; }, "tuer muss"],
     [(daten) => { daten.regeln.kontrolle = { stufen: [100, -50], erholung: 1000 }; }, "regeln.kontrolle.stufen"],

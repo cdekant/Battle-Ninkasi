@@ -379,6 +379,10 @@ function pruefeRegeln(daten, regeln, fehler) {
   if (!istObjekt(regeln.feuer)) fehler.push("regeln.feuer fehlt");
   else pruefeParameter(daten, { brennen: "effekt", dauer: "ganzzahl", rauch: "gas?", rauchMenge: "ganzzahl" }, regeln.feuer, "regeln.feuer", fehler);
   if (!istTextliste(regeln.ausruestung?.plaetze)) fehler.push("regeln.ausruestung.plaetze muss eine Liste von Namen sein");
+  const verlangsamungJeKg = regeln.ausruestung?.verlangsamungJeKg;
+  if (!istObjekt(verlangsamungJeKg) || !Object.values(verlangsamungJeKg).every((faktor) => istZahlAbNull(faktor))) {
+    fehler.push("regeln.ausruestung.verlangsamungJeKg muss ein Objekt { <tag>: Zehntelprozent je kg >= 0 } sein");
+  }
   const tragen = regeln.tragen;
   if (!istZahlAbNull(tragen?.tragkraft)) fehler.push("regeln.tragen.tragkraft muss eine ganze Zahl >= 0 sein");
   if (!Array.isArray(tragen?.stufen) || !tragen.stufen.every((stufe, nummer) => istZahlAbNull(stufe?.ab) && istZahlAbNull(stufe?.kosten) && (nummer === 0 || stufe.ab > tragen.stufen[nummer - 1].ab))) {
@@ -644,9 +648,9 @@ function pruefeGegenstand(daten, sprache, name, gegenstand, fehler) {
       const plaetze = daten.regeln?.ausruestung?.plaetze || [];
       if (!plaetze.includes(ausruestung.platz)) fehler.push(`${ort}.ausruestung: platz muss eines von ${plaetze.join(", ")} sein`);
       if (ausruestung.belegt !== undefined && !(istGanzzahl(ausruestung.belegt) && ausruestung.belegt > 0)) fehler.push(`${ort}.ausruestung: belegt muss eine ganze Zahl > 0 sein`);
-      // Zeit des Wechsels und Verlangsamung durch Rüstung
+      // Zeit des Wechsels und Abzug aufs Ausweichen
       if (ausruestung.zeit !== undefined && !(istGanzzahl(ausruestung.zeit) && ausruestung.zeit > 0)) fehler.push(`${ort}.ausruestung: zeit muss eine ganze Zahl > 0 sein`);
-      if (ausruestung.verlangsamung !== undefined && !istZahlAbNull(ausruestung.verlangsamung)) fehler.push(`${ort}.ausruestung: verlangsamung muss eine ganze Zahl >= 0 sein`);
+      if (ausruestung.ausweichabzug !== undefined && !istZahlAbNull(ausruestung.ausweichabzug)) fehler.push(`${ort}.ausruestung: ausweichabzug muss eine ganze Zahl >= 0 sein`);
       if (ausruestung.angriffe !== undefined) pruefeAngriffe(daten, ausruestung.angriffe, `${ort}.ausruestung`, fehler);
       if (ausruestung.modifikatoren !== undefined) pruefeModifikatoren(daten, ausruestung.modifikatoren, `${ort}.ausruestung.modifikatoren`, fehler);
       if (ausruestung.ausloeser !== undefined) pruefeAusloeser(daten, ausruestung.ausloeser, `${ort}.ausruestung`, fehler);

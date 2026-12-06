@@ -1,6 +1,6 @@
 # Battle Ninkasi - Grundlagen
 
-Stand: 2026-12-02
+Stand: 2026-12-06
 
 Mitprüfen bei Änderungen: [Charakter.md](Charakter.md), [Architektur.md](Architektur.md), [Wesen.md](Wesen.md), [Wirkungen.md](Wirkungen.md), [Welt.md](Welt.md), [Gegenstaende.md](Gegenstaende.md), [Tileset.md](Tileset.md), [Entwicklung.md](Entwicklung.md), [Ausblick.md](Ausblick.md), [Spielverlauf.md](Spielverlauf.md), [Fundus.md](Fundus.md), [Brauen.md](Brauen.md), [Stoffwechsel.md](Stoffwechsel.md), [Anzeige.md](Anzeige.md)
 
@@ -55,7 +55,7 @@ Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Stoffwechsel; siehe [Wirkungen
 + Abklingzeiten laufen in Weltzeit, nicht in eigenen Aktionen: Schnelle Waffen beschleunigen nicht nebenbei alle Fähigkeiten
 + Eine Abklingzeit, die länger als ein Kampf dauert, macht eine Fähigkeit zu einer für einmal je Kampf; sie darf dafür entsprechend mächtig sein
 + Betäubung schiebt die nächste Aktion des Ziels hinaus; Kontrollwirkungen wirken bei Wiederholung schwächer, bis eine Weile ohne sie vergangen ist, damit niemand dauerhaft festgehalten wird
-+ Rüstung bremst doppelt: Ihr Gewicht zählt zur Last, und sie verlangsamt alle Aktionen gleichmäßig; Skills für leichte und schwere Rüstung mindern beides, das Gewicht fühlt sich leichter an, und bei voller Spezialisierung bremst leichte Rüstung kaum noch, schwere spürbar weniger, aber nie gar nicht
++ Rüstung bremst nach ihrem Gewicht: Angelegt zählt sie nicht zur Last, sondern verlangsamt alle Aktionen gleichmäßig, je schwerer, desto mehr, schwere Rüstung je Kilo stärker als leichte; im Gepäck ist sie Last wie alles andere. Skills für leichte und schwere Rüstung lassen das Gewicht leichter wirken und mindern den Abzug aufs Ausweichen; bei voller Spezialisierung bremst leichte Rüstung kaum noch, schwere spürbar weniger, aber nie gar nicht
 + Magie in zwei Arten: Kampfzauber etwa so schnell wie ein Wurf; Rituale sind lange Aktionen, die nur außerhalb des Kampfes beginnen und dafür mächtig oder lange wirken
 + Fernkämpfer bewegen sich oder schießen, nie beides zugleich; ihr Fernangriff hat eine Abklingzeit oder begrenzte Munition, bei Schützen beides; so wechseln sie zwischen Schießen und Ausweichen und halten Ninkasi nicht dauerhaft auf Abstand
 + Wesen fliehen nur vor Langsameren

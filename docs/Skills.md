@@ -84,10 +84,12 @@ Umsetzung: teilweise, siehe [Entwicklung.md](Entwicklung.md), Grundgerüst und P
 
 ### Leichte Rüstung
 
+**Im Spiel**
+
 + Eigenschaften: Gewandtheit, sekundär Körperlichkeit
-+ Gefühltes Gewicht und Verlangsamung sinken; bei voller Spezialisierung bremst leichte Rüstung kaum noch
-+ Der Abzug aufs Ausweichen sinkt, bei voller Spezialisierung fast auf null
-+ Tiers: Lehrling weniger Gewicht und Verlangsamung, Geselle weniger Abzug aufs Ausweichen, Meister bremst kaum noch
++ Das gefühlte Gewicht sinkt und mit ihm die Verlangsamung, die angelegte Rüstung aus ihrem Gewicht bringt; bei voller Spezialisierung bremst leichte Rüstung kaum noch
++ Der Abzug aufs Ausweichen sinkt stärker als das Gewicht, bei voller Spezialisierung auf ein Zehntel, kaum noch wahrnehmbar
++ Vier Tiers, jeder wirkt gleich auf Gewicht und Abzug; die Tiers vervielfachen sich
 
 ### Schwere Rüstung
 

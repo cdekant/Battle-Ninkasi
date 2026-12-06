@@ -37,7 +37,7 @@ import { beziehungZwischen, urheberVon } from "./fraktionen.js";
 import { istAhnungslos, laermMachen } from "./wahrnehmung.js";
 import { istWehrlos } from "./zustaende.js";
 import { abstand } from "../welt/karte.js";
-import { waffenprofile } from "./ausruestung.js";
+import { waffenprofile, ausweichabzugVon } from "./ausruestung.js";
 
 export const KAMPFWERTE = ["ausweichen", "willenskraft", "blocken", "ruestung", "kritchance", "heimlichkeit", "entdecken", "kennerschaft", "kraeuterkunde"];
 export const VERTEIDIGUNGEN = ["ausweichen", "willenskraft"];
@@ -54,9 +54,11 @@ export function feindlich(spiel, erstesWesen, zweitesWesen) {
 
 const kampfregeln = (spiel) => spiel.daten.regeln.kampf;
 
-// Kampfwert eines Wesens aus Daten und Modifikatoren, nie unter 0; zusatz kommt zur Basis (z.B. kritchance am Angriff)
+// Kampfwert eines Wesens aus Daten und Modifikatoren, nie unter 0; zusatz kommt zur Basis (z.B. kritchance am Angriff),
+// beim Ausweichen geht der Abzug der angelegten Stücke von ihr ab (systeme/ausruestung.js ausweichabzugVon)
 export function kampfwert(spiel, wesen, name, umstaende = {}, zusatz = 0) {
-  return Math.max(0, modifiziert(spiel, wesen, name, (wesen.kampfwerte?.[name] ?? 0) + zusatz, umstaende));
+  const abzug = name === "ausweichen" ? ausweichabzugVon(spiel, wesen) : 0;
+  return Math.max(0, modifiziert(spiel, wesen, name, (wesen.kampfwerte?.[name] ?? 0) + zusatz - abzug, umstaende));
 }
 
 // Anteil in Prozent, gerundet; nur für Anzeige und Vorschau, gewürfelt wird exakt (mitAnteil)

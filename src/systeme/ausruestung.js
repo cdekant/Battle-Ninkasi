@@ -1,15 +1,18 @@
 // Ausrüstung (siehe docs/Gegenstaende.md, Ausrüstung): Plätze, anlegen und ablegen, Modifikatoren, Waffen, Sets.
 // Plätze am Wesen: plaetze: { hand: 2, kopf: 1, brust: 1, beine: 1, hals: 1, finger: 2 } (Namen aus
 //   regeln.ausruestung.plaetze); angelegt ist, was in ausgeruestet: [IDs] steht, der Gegenstand bleibt im Inventar.
-// Gegenstand: ausruestung: { platz, belegt?, zeit?, verlangsamung?, angriffe?, modifikatoren?, ausloeser?, faehigkeiten? },
+// Gegenstand: ausruestung: { platz, belegt?, zeit?, ausweichabzug?, angriffe?, modifikatoren?, ausloeser?, faehigkeiten? },
 //   dazu tags für Sets und die Art der Rüstung (ruestung_leicht, ruestung_schwer)
 //   belegt:        so viele Stellen des Platzes (Vorgabe 1), ein Zweihänder belegt beide Hände
 //   zeit:          Zeiteinheiten, um dieses Stück an- oder abzulegen (Vorgabe die Kosten anlegen bzw. ablegen der
 //                  Trägerin); ein Waffenwechsel kostet so die Summe der Stücke, die ab- und angelegt werden
-//   verlangsamung: Prozent Aufschlag auf jede Aktion, solange das Stück angelegt ist (kern/spiel.js zeitkosten);
-//                  Modifikatoren auf verlangsamung.<tag> für jeden Tag des Stücks mindern ihn (Rüstungsskills), nie unter 0
-// Gefühltes Gewicht: ein angelegtes Stück wiegt für die Last nach Modifikatoren auf gewicht.<tag> für jeden seiner Tags
-//   (systeme/inventar.js lastVon); im Gepäck zählt das volle Gewicht.
+//   ausweichabzug: so viele Punkte weniger Ausweichen, solange das Stück angelegt ist (systeme/kampf.js kampfwert);
+//                  Modifikatoren auf ausweichabzug.<tag> für jeden Tag des Stücks mindern ihn (Rüstungsskills), nie
+//                  unter 0; ein Nachteil, er bleibt bei Verschleiß voll
+// Rüstung: ein Stück mit einem Tag aus regeln.ausruestung.verlangsamungJeKg (Art der Rüstung). Angelegt zählt es nicht
+//   zur Last (systeme/inventar.js lastVon), sondern bremst jede Aktion (kern/spiel.js zeitkosten) um sein gefühltes
+//   Gewicht mal den Faktor seiner Art (Zehntelprozent je kg); das gefühlte Gewicht folgt aus Modifikatoren auf
+//   gewicht.<tag> für jeden Tag des Stücks (Rüstungsskills), nie unter 0. Im Gepäck zählt das volle Gewicht zur Last.
 //   angriffe:      Angriffsprofile; angelegte Waffen ersetzen die eigenen Profile des Wesens (die Faust), zwei Waffen
 //                  sind zwei Profile (die Aktion kostet so viel wie das langsamste, systeme/kampf.js angriffeVon)
 //                  Handhabung: Profile mit dem Tag nahkampf bekommen einen Tag nach dem, was die Hände halten
@@ -48,7 +51,7 @@ export function istAngelegt(wesen, gegenstandId) {
 
 const belegtVon = (gegenstand) => gegenstand.ausruestung.belegt ?? 1;
 
-// Modifikatorziele je Tag eines Stücks, z.B. verlangsamung.ruestung_leicht
+// Modifikatorziele je Tag eines Stücks, z.B. gewicht.ruestung_leicht
 const zieleNachTags = (gegenstand, ziel) => (gegenstand.tags || []).map((tag) => `${ziel}.${tag}`);
 
 // Zeiteinheiten, um ein Stück anzulegen oder abzulegen (art "anlegen" oder "ablegen")
@@ -56,10 +59,29 @@ export function wechselzeit(spiel, wesen, gegenstand, art) {
   return gegenstand.ausruestung.zeit ?? grundkostenVon(spiel, wesen, art);
 }
 
-// Verlangsamung eines Stücks in Prozent für diese Trägerin, nach den Modifikatoren je Tag (0 ohne)
+// Art der Rüstung eines Stücks: der erste seiner Tags mit einem Faktor in regeln.ausruestung.verlangsamungJeKg
+export function ruestungsartVon(spiel, gegenstand) {
+  const faktoren = spiel.daten.regeln.ausruestung.verlangsamungJeKg || {};
+  return (gegenstand.tags || []).find((tag) => faktoren[tag] !== undefined);
+}
+
+// Ob ein Stück zur Last der Trägerin zählt: alles außer angelegter Rüstung, die bremst auf eigene Weise
+export function zaehltZurLast(spiel, traegerin, gegenstand) {
+  return !(istAngelegt(traegerin, gegenstand.id) && ruestungsartVon(spiel, gegenstand));
+}
+
+// Gefühltes Gewicht eines Stücks in Gramm für diese Trägerin, nach den Modifikatoren auf gewicht.<tag>
+export function gefuehltesGewicht(spiel, traegerin, gegenstand) {
+  const gewicht = gegenstand.gewicht ?? 0;
+  if (!gewicht || !gegenstand.tags?.length) return gewicht;
+  return Math.max(0, modifiziert(spiel, traegerin, zieleNachTags(gegenstand, "gewicht"), gewicht));
+}
+
+// Verlangsamung eines Rüstungsstücks in Prozent für diese Trägerin: gefühltes Gewicht mal Faktor der Art (0 ohne)
 export function verlangsamungDes(spiel, wesen, gegenstand) {
-  const grundwert = gegenstand.ausruestung?.verlangsamung;
-  return grundwert ? Math.max(0, modifiziert(spiel, wesen, zieleNachTags(gegenstand, "verlangsamung"), grundwert)) : 0;
+  const art = gegenstand.ausruestung && ruestungsartVon(spiel, gegenstand);
+  if (!art) return 0;
+  return Math.round((gefuehltesGewicht(spiel, wesen, gegenstand) * spiel.daten.regeln.ausruestung.verlangsamungJeKg[art]) / 10000);
 }
 
 // Aufschlag in Prozent auf jede Aktion aus der angelegten Rüstung (0 ohne)
@@ -68,10 +90,16 @@ export function verlangsamungVon(spiel, wesen) {
   return ausgeruestete(spiel, wesen).reduce((summe, gegenstand) => summe + verlangsamungDes(spiel, wesen, gegenstand), 0);
 }
 
-// Gefühltes Gewicht eines Stücks in Gramm: angelegt nach Modifikatoren auf gewicht.<tag>, sonst unverändert
-export function gefuehltesGewicht(spiel, traegerin, gegenstand, gewicht) {
-  if (!gegenstand.tags?.length || !istAngelegt(traegerin, gegenstand.id)) return gewicht;
-  return Math.max(0, modifiziert(spiel, traegerin, zieleNachTags(gegenstand, "gewicht"), gewicht));
+// Abzug eines Stücks aufs Ausweichen in Punkten für diese Trägerin, nach den Modifikatoren je Tag (0 ohne)
+export function ausweichabzugDes(spiel, wesen, gegenstand) {
+  const grundwert = gegenstand.ausruestung?.ausweichabzug;
+  return grundwert ? Math.max(0, modifiziert(spiel, wesen, zieleNachTags(gegenstand, "ausweichabzug"), grundwert)) : 0;
+}
+
+// Abzug aufs Ausweichen aus allem Angelegten (0 ohne)
+export function ausweichabzugVon(spiel, wesen) {
+  if (!wesen?.ausgeruestet?.length) return 0;
+  return ausgeruestete(spiel, wesen).reduce((summe, gegenstand) => summe + ausweichabzugDes(spiel, wesen, gegenstand), 0);
 }
 
 // Ob ein Fluch das Wesen hindert, den Gegenstand loszuwerden (nur angelegt wirkt er)

@@ -27,6 +27,15 @@ const TRAGEN = {
   jeStufe: [{ ziel: "tragkraft", art: "prozent", betrag: 6 }, { ziel: "ueberladung", art: "prozent", betrag: -9 }],
 };
 
+// Leichte Rüstung: angelegte leichte Rüstung bremst nach ihrem gefühlten Gewicht (daten/regeln.js
+// ausruestung.verlangsamungJeKg); je Stufe -6 % auf das gefühlte Gewicht, bei "multiplizieren" mal 0,7 je vollendetem
+// Tier, über alle vier rund mal 0,24, und -9 % auf den Abzug aufs Ausweichen, mal 0,55 je Tier, über alle vier rund
+// mal 0,09: der Polsterrock (6 kg, 6 %, Abzug 5) bremst dann um 1 % und kostet kaum noch Ausweichen
+const LEICHTE_RUESTUNG = {
+  set: "leichte_ruestung", primaer: "gewandtheit", sekundaer: "koerperlichkeit",
+  jeStufe: [{ ziel: "gewicht.ruestung_leicht", art: "prozent", betrag: -6 }, { ziel: "ausweichabzug.ruestung_leicht", art: "prozent", betrag: -9 }],
+};
+
 export default {
   zaehigkeit_lehrling: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_lehrling", tier: 1 },
   zaehigkeit_geselle: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_geselle", tier: 2 },
@@ -40,4 +49,8 @@ export default {
   tragen_geselle: { ...TRAGEN, text: "skill.tragen_geselle", tier: 2 },
   tragen_meister: { ...TRAGEN, text: "skill.tragen_meister", tier: 3 },
   tragen_goettlich: { ...TRAGEN, text: "skill.tragen_goettlich", tier: 4 },
+  leichte_ruestung_lehrling: { ...LEICHTE_RUESTUNG, text: "skill.leichte_ruestung_lehrling", tier: 1 },
+  leichte_ruestung_geselle: { ...LEICHTE_RUESTUNG, text: "skill.leichte_ruestung_geselle", tier: 2 },
+  leichte_ruestung_meister: { ...LEICHTE_RUESTUNG, text: "skill.leichte_ruestung_meister", tier: 3 },
+  leichte_ruestung_goettlich: { ...LEICHTE_RUESTUNG, text: "skill.leichte_ruestung_goettlich", tier: 4 },
 };

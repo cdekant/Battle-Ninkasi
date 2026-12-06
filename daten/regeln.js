@@ -117,6 +117,9 @@ export default {
   // Ausrüstung, siehe src/systeme/ausruestung.js: die Namen der Plätze, die Wesen und Gegenstände nennen dürfen
   ausruestung: {
     plaetze: ["hand", "kopf", "brust", "beine", "hals", "finger"],
+    // Arten der Rüstung nach Tag: angelegt bremst ein Stück jede Aktion um so viele Zehntelprozent je kg gefühltes
+    // Gewicht, statt zur Last zu zählen (src/systeme/ausruestung.js); 14 kg Plattenharnisch bremsen um 18 %
+    verlangsamungJeKg: { ruestung_leicht: 10, ruestung_schwer: 13 },
   },
   // Tragen, siehe src/systeme/inventar.js; das Set Tragen wirkt auf "tragkraft" und "ueberladung"
   tragen: {
