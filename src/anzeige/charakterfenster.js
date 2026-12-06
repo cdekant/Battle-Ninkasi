@@ -5,7 +5,7 @@
 
 import { spielerin } from "../kern/zustand.js";
 import { lernvorschau, ermoeglicht, skillVon, eigenschaftGrundwert, eigenschaftWirksam, HOECHSTE_STUFE } from "../systeme/skills.js";
-import { fensterzeilen, geplanteEp } from "../eingabe/charakter.js";
+import { fensterzeilen, zielstufe } from "../eingabe/charakter.js";
 import { namenDerEigenschaften, namenDerEigenheiten, restpunkte, erstellungHilfewerte } from "../eingabe/erstellung.js";
 import { fensterinhaltAnmelden, zielAttribut } from "./fenster.js";
 
@@ -30,20 +30,21 @@ function jeStufeText(texte, modifikator, stufe) {
   return `${ziel}${tag}: ${texte.text("ui.skill_je_stufe", { wert: `${zeichen(modifikator.betrag)}${einheit}` })}${jetzt}`;
 }
 
-// Was Enter (und Umschalt+Enter) täte
-function vorschauText(spiel, texte, ninkasi, eintrag, eingabe) {
+// Was Enter (und Umschalt+Enter) täte; Umschalt+Enter nur, wenn es weiter als eine Stufe reicht
+function vorschauText(spiel, texte, ninkasi, eintrag) {
   const { text } = texte;
   if (eintrag.gesperrt) return `<li class="schlimm">${textOder(texte, `log.abgelehnt.${eintrag.gesperrt}`, eintrag.gesperrt)}</li>`;
-  const zeile = (schluessel, ep) => {
-    const vorschau = lernvorschau(spiel, ninkasi, eintrag.name, ep);
+  const zeile = (schluessel, stufe) => {
+    const vorschau = lernvorschau(spiel, ninkasi, eintrag.name, stufe);
     if (!vorschau.ok) return `<li class="leise">${text(schluessel)}: ${textOder(texte, `log.abgelehnt.${vorschau.grund}`, vorschau.grund)}</li>`;
     return `<li>${text(schluessel)}: ${text("ui.skill_vorschau", { ep: vorschau.ep, stufe: vorschau.stufe, frei: vorschau.epGuthabenDanach })}</li>`;
   };
-  if (eingabe) return zeile("ui.skill_eingabe", geplanteEp(ninkasi, eintrag, eingabe, false));
-  return zeile("ui.skill_enter", geplanteEp(ninkasi, eintrag, "", false)) + zeile("ui.skill_umschalt_enter", geplanteEp(ninkasi, eintrag, "", true));
+  const naechste = zielstufe(spiel, ninkasi, eintrag, false);
+  const hoechste = zielstufe(spiel, ninkasi, eintrag, true);
+  return zeile("ui.skill_enter", naechste) + (hoechste > naechste ? zeile("ui.skill_umschalt_enter", hoechste) : "");
 }
 
-function skillDetails(spiel, texte, ninkasi, eintrag, eingabe) {
+function skillDetails(spiel, texte, ninkasi, eintrag) {
   const { text } = texte;
   const { definition, stufe } = eintrag;
   const eigenschaft = (name) => text(spiel.daten.eigenschaften[name].text);
@@ -70,7 +71,7 @@ function skillDetails(spiel, texte, ninkasi, eintrag, eingabe) {
     ${abschnitt("ui.skill_wirkung", wirkung)}
     ${abschnitt("ui.skill_voraussetzungen", voraussetzungen)}
     ${abschnitt("ui.skill_ermoeglicht", folgende)}
-    <h3>${text("ui.skill_verteilen")}</h3><ul>${vorschauText(spiel, texte, ninkasi, eintrag, eingabe)}</ul>`;
+    <h3>${text("ui.skill_verteilen")}</h3><ul>${vorschauText(spiel, texte, ninkasi, eintrag)}</ul>`;
 }
 
 fensterinhaltAnmelden("charakter", ({ spiel, texte, einstellungen = {} }, zustand) => {
@@ -99,16 +100,15 @@ fensterinhaltAnmelden("charakter", ({ spiel, texte, einstellungen = {} }, zustan
     ...(gruppe.text ? [`<li class="skillgruppe">${text(gruppe.text)}</li>`] : []),
     ...gruppe.zeilen.map(zeileHtml),
   ]);
-  const eingabe = zustand.eingabe ? ` <span class="eingabe">${text("ui.skill_eingabe")}: ${zustand.eingabe}</span>` : "";
   const gewaehlt = skillzeilen[gewaehlteStelle];
   const schalterText = (name) => text(einstellungen[name] ? "ui.knopf.verbergen" : "ui.knopf.zeigen");
   return {
     titel: text("ui.charakter"),
     kopf: `<ul class="eigenschaften">${eigenschaften.join("")}</ul>
-      <div class="freie-ep">${text("ui.ep")}: <b>${ninkasi.epGuthaben ?? 0}</b>${eingabe}</div>`,
+      <div class="freie-ep">${text("ui.ep")}: <b>${ninkasi.epGuthaben ?? 0}</b></div>`,
     liste: `<ul class="skills">${zeilen.length ? zeilen.join("") : `<li class="leise">${text("ui.skills_keine")}</li>`}</ul>`,
     fest: true,
-    details: gewaehlt?.art === "skill" ? skillDetails(spiel, texte, ninkasi, gewaehlt.eintrag, zustand.eingabe) : "",
+    details: gewaehlt?.art === "skill" ? skillDetails(spiel, texte, ninkasi, gewaehlt.eintrag) : "",
     knoepfe: [
       { taste: { code: "Enter" }, text: text("ui.knopf.naechste_stufe") },
       { taste: { code: "Enter", umschalt: true }, text: text("ui.knopf.hoechste_stufe") },

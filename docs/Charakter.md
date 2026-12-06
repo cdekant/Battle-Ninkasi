@@ -154,6 +154,7 @@ Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Skills und Lernen; offen: Skil
 + Rätsel: jedes Rätsel bringt seine EP nur einmal; Rätsel löst die Spielerin, kein Skill löst sie für sie (siehe [Skills.md](Skills.md), Anlagen und Fallen)
 + Das Erkunden selbst bringt keine EP: mit dem Auto-Erkunden wäre das Ablaufen jeder Ecke Pflicht statt Entscheidung, und die Menge hinge an der Größe der Karte; so lohnt das gründliche Spiel über Gegner, Wissen und Funde, das eilige über die Tiefe
 + EP lassen sich sparen, etwa bis entscheidende Fundstücke auftauchen
++ Verteilt wird immer eine volle Stufe: Ein Skill nimmt EP nur auf, wenn sie bis zur nächsten Stufe reichen; halb gefüllte Skills binden EP, ohne zu wirken, und weil Verteilen nicht zurückzunehmen ist, fehlten sie dann woanders
 + EP lassen sich jederzeit verteilen, das Lernen kostet keine Spielzeit; Orte, an die das Verteilen gebunden ist (Altar, Hub), kommen vielleicht später, ein Schalter in den Regeln hält das offen
 
 ### EP aus Bewältigtem

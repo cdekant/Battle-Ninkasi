@@ -82,8 +82,10 @@ function mitWarnungen(zeichnen) {
     console.warn = warnen;
   }
 }
-function fensterZeichnen(spiel, art, zustand) {
-  mitWarnungen(() => fensterHtml(botUmgebung(spiel), fensterOeffnen([], art, zustand)));
+// Zeichnet ein Fenster; fensterEinstellungen ersetzt die Einstellungen der Umgebung (Skillfenster)
+function fensterZeichnen(spiel, art, zustand, fensterEinstellungen = null) {
+  const umgebung = botUmgebung(spiel);
+  mitWarnungen(() => fensterHtml(fensterEinstellungen ? { ...umgebung, einstellungen: { ...umgebung.einstellungen, ...fensterEinstellungen } } : umgebung, fensterOeffnen([], art, zustand)));
 }
 function botUmgebung(spiel) {
   const plaetze = [{ vorschau: vorschauAusSpiel(spiel, 0) }, { grund: "version", version: "0.0.0" }, null];
@@ -288,12 +290,12 @@ function zufallsbefehl(botZufall, spiel) {
     if (befehl) return befehl;
   }
   if (wurf === 21 && gesteuerte.epGuthaben > 0) {
-    // EP auf einen zufälligen Skill, auch gesperrte, so werden die Ablehnungen mitgeprüft; ohne Skills auf
-    // einen unbekannten Namen, der abgelehnt wird
+    // Lernen bis zu einer zufälligen Stufe von 0 bis 6 auf einen zufälligen Skill, auch gesperrte, so werden die
+    // Ablehnungen mitgeprüft (ungueltig, zu_wenig_ep); ohne Skills auf einen unbekannten Namen, der abgelehnt wird
     const namen = Object.keys(spiel.daten.skills);
     if (namen.length === 0) namen.push("gibt_es_nicht");
     anzahlLernbefehle++;
-    return { art: "lernen", skill: namen[zufallsGanzzahl(botZufall, 0, namen.length - 1)], ep: zufallsGanzzahl(botZufall, 1, gesteuerte.epGuthaben) };
+    return { art: "lernen", skill: namen[zufallsGanzzahl(botZufall, 0, namen.length - 1)], stufe: zufallsGanzzahl(botZufall, 0, 6) };
   }
   return { art: "bewegen", dx: zufallsGanzzahl(botZufall, -1, 1), dy: zufallsGanzzahl(botZufall, -1, 1) };
 }
@@ -334,18 +336,17 @@ function allmachtsbefehl(botZufall, spiel, wurf) {
   return { art: "erzeugen", typ: typen[zufallsGanzzahl(botZufall, 0, typen.length - 1)] };
 }
 
-// EP wie im Browser über das Skillfenster (eingabe/charakter.js): einen Skill wählen, dann Enter, Umschalt+Enter
-// oder eine getippte Zahl; zeichnet das Fenster dabei; null, wenn das Fenster nichts ausgibt (gesperrt, keine EP)
+// EP wie im Browser über das Skillfenster (eingabe/charakter.js): alle Sets offen, gesperrte Skills mal sichtbar, mal
+// nicht; einen Skill wählen, dann Enter oder Umschalt+Enter; zeichnet das Fenster dabei; null, wenn das Fenster nichts
+// ausgibt (Kopfzeile, gesperrt, zu wenig EP)
 let anzahlUeberFenster = 0;
 function lernenUeberSkillfenster(botZufall, spiel) {
+  const sets = [...new Set(Object.values(spiel.daten.skills).map((definition) => definition.set))];
+  const skillfenster = { gesperrteSkillsZeigen: zufallsGanzzahl(botZufall, 0, 1) === 1, skillsetsOffen: Object.fromEntries(sets.map((set) => [set, true])) };
   let zustand = charakterfensterOeffnen();
-  for (let schritt = zufallsGanzzahl(botZufall, 0, 4); schritt > 0; schritt--) zustand = charakterTaste(zustand, { code: "ArrowDown" }, spiel).zustand;
-  const art = zufallsGanzzahl(botZufall, 1, 3);
-  if (art === 3) {
-    for (const ziffer of String(zufallsGanzzahl(botZufall, 1, 200))) zustand = charakterTaste(zustand, { code: `Digit${ziffer}`, zeichen: ziffer }, spiel).zustand;
-  }
-  fensterZeichnen(spiel, "charakter", zustand);
-  const ergebnis = charakterTaste(zustand, { code: "Enter", umschalt: art === 2 }, spiel);
+  for (let schritt = zufallsGanzzahl(botZufall, 0, 6); schritt > 0; schritt--) zustand = charakterTaste(zustand, { code: "ArrowDown" }, spiel, skillfenster).zustand;
+  fensterZeichnen(spiel, "charakter", zustand, skillfenster);
+  const ergebnis = charakterTaste(zustand, { code: "Enter", umschalt: zufallsGanzzahl(botZufall, 0, 1) === 1 }, spiel, skillfenster);
   if (!ergebnis.befehl) return null;
   anzahlLernbefehle++;
   anzahlUeberFenster++;

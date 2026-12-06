@@ -110,7 +110,7 @@ test("Charakter, Erstellung, Einstellungen und Befehlszeile: Klick wählt, der z
   const charakter = fensterOeffnen([], "charakter", charakterfensterOeffnen());
   assert.equal(fensterKlick(charakter, { zeile: "set:testskill" }, umgebung).einstellungen.skillsetsOffen.testskill, true, "Klick auf den Kopf klappt auf");
   const offen = { ...umgebung, einstellungen: { ...umgebung.einstellungen, skillsetsOffen: { testskill: true } } };
-  const amKopf = fensterOeffnen([], "charakter", { gewaehlt: "set:testskill", eingabe: "" });
+  const amKopf = fensterOeffnen([], "charakter", { gewaehlt: "set:testskill" });
   const skillGewaehlt = fensterKlick(amKopf, { zeile: "skill:testskill_grund" }, offen).stapel;
   assert.equal(skillGewaehlt[0].zustand.gewaehlt, "skill:testskill_grund");
   assert.equal(fensterKlick(skillGewaehlt, { zeile: "skill:testskill_grund" }, offen).befehl?.art, "lernen", "zweiter Klick verteilt");

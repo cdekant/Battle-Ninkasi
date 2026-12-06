@@ -301,7 +301,6 @@ html, body {
 .fenster-rahmen li.set.gewaehlt { color: var(--bier); }
 .fenster-rahmen li.gesperrt { opacity: 0.5; }
 .fenster-rahmen .stufe { color: var(--bier); letter-spacing: 0.1em; }
-.fenster-rahmen .eingabe { color: var(--hinweis); margin-left: 12px; }
 .fenster-rahmen ul.eigenschaften { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px 24px; margin-bottom: 6px; }
 .fenster-rahmen ul.eigenschaften li { display: flex; justify-content: space-between; }
 .fenster-rahmen ul.hilfe li { display: flex; gap: 12px; }

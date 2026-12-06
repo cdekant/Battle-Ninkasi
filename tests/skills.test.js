@@ -16,7 +16,7 @@ import { faehigkeitVon, faehigkeitFuer } from "../src/systeme/faehigkeiten.js";
 import { gefuehltesGewicht, verlangsamungDes, ausweichabzugDes } from "../src/systeme/ausruestung.js";
 import {
   schwellenVon, stufeVon, skillVon, epAufSkill, epBisHoechststufe, skillGesperrt, voraussetzungenVon,
-  eigenschaftGrundwert, eigenschaftWirksam, epBisStufe, lernvorschau, ermoeglicht, skillUebersicht, lerntempoProzent,
+  eigenschaftGrundwert, eigenschaftWirksam, epBisStufe, bezahlbareStufe, lernvorschau, ermoeglicht, skillUebersicht, lerntempoProzent,
 } from "../src/systeme/skills.js";
 
 const KARTE = [
@@ -153,28 +153,41 @@ test("Bedingungen: skill_ab mit der Stufe, eigenschaft_ab und eigenschaft_unter 
   assert.equal(ninkasi.skills.kraft_grund.lernpunkte, 7, "das Lerntempo bleibt beim Grundwert");
 });
 
-test("Befehl lernen: Ablehnungen, keine Spielzeit, mehr EP als nötig bleiben frei", () => {
+test("Befehl lernen: nur volle Stufen, Ablehnungen, keine Spielzeit, abgebucht genau bis zur Stufe", () => {
   const { spiel, ninkasi, meldungen } = aufstellen();
   akteurEinreihen(spiel.zustand, ninkasi.id, 0);
-  const lernen = (skill, ep) => befehlGeben(spiel, { art: "lernen", skill, ep });
+  const lernen = (skill, stufe) => befehlGeben(spiel, { art: "lernen", skill, stufe });
   assert.equal(ninkasi.epGuthaben, 300, "Startguthaben");
-  assert.equal(lernen("gibtsnicht", 10).grund, "unbekannter_skill");
+  assert.equal(lernen("gibtsnicht", 1).grund, "unbekannter_skill");
   assert.equal(lernen("kraft_grund", 0).grund, "ungueltig");
   assert.equal(lernen("kraft_grund", "viel").grund, "ungueltig");
-  assert.equal(lernen("geheim", 10).grund, "nicht_freigeschaltet");
-  assert.equal(lernen("kraft_experte", 10).grund, "skill_voraussetzung");
-  assert.equal(lernen("kraft_grund", 301).grund, "zu_wenig_ep");
+  assert.equal(lernen("kraft_grund", 6).grund, "ungueltig");
+  assert.equal(lernen("geheim", 1).grund, "nicht_freigeschaltet");
+  assert.equal(lernen("kraft_experte", 1).grund, "skill_voraussetzung");
+  assert.equal(lernen("kraft_grund", 5).grund, "zu_wenig_ep", "1567 EP bis Stufe 5");
   assert.equal(spiel.befehle.length, 0, "Abgelehntes wird nicht aufgezeichnet");
   const zeit = spiel.zustand.zeit, zuege = ninkasi.zuege, warteschlange = structuredClone(spiel.zustand.warteschlange);
-  assert.equal(lernen("kraft_grund", 100).ok, true);
-  assert.deepEqual([ninkasi.epGuthaben, ninkasi.skills.kraft_grund.lernpunkte, stufeVon(spiel, ninkasi, "kraft_grund")], [200, 75, 1]);
+  assert.equal(lernen("kraft_grund", 1).ok, true);
+  assert.deepEqual([ninkasi.epGuthaben, stufeVon(spiel, ninkasi, "kraft_grund")], [233, 1], "67 EP bis Stufe 1");
   assert.deepEqual([spiel.zustand.zeit, ninkasi.zuege, spiel.zustand.warteschlange], [zeit, zuege, warteschlange], "keine Zeit, kein Zug");
-  assert.equal(meldungen.find((meldung) => meldung.art === "gelernt").ep, 100);
+  assert.equal(meldungen.find((meldung) => meldung.art === "gelernt").ep, 67);
+  assert.equal(lernen("kraft_grund", 1).grund, "ungueltig", "die Stufe muss über der jetzigen liegen");
   ninkasi.epGuthaben = 5000;
-  assert.equal(lernen("kraft_grund", 5000).ok, true);
-  assert.deepEqual([ninkasi.epGuthaben, stufeVon(spiel, ninkasi, "kraft_grund")], [5000 - 1567, 5], "abgebucht wird nur bis Stufe 5");
-  assert.equal(lernen("kraft_grund", 1).grund, "hoechststufe");
+  const bisOben = epBisStufe(spiel, ninkasi, "kraft_grund", 5);
+  assert.equal(lernen("kraft_grund", 5).ok, true);
+  assert.deepEqual([ninkasi.epGuthaben, stufeVon(spiel, ninkasi, "kraft_grund")], [5000 - bisOben, 5]);
+  assert.equal(lernen("kraft_grund", 5).grund, "hoechststufe");
   assert.equal(spiel.befehle.length, 2);
+});
+
+test("Bezahlbare Stufe: die höchste, die die EP bezahlen, sonst die jetzige", () => {
+  const { spiel, ninkasi } = aufstellen();
+  ninkasi.epGuthaben = 66;
+  assert.equal(bezahlbareStufe(spiel, ninkasi, "kraft_grund"), 0, "67 EP bis Stufe 1");
+  ninkasi.epGuthaben = epBisStufe(spiel, ninkasi, "kraft_grund", 3);
+  assert.equal(bezahlbareStufe(spiel, ninkasi, "kraft_grund"), 3);
+  ninkasi.epGuthaben = 100000;
+  assert.equal(bezahlbareStufe(spiel, ninkasi, "kraft_grund"), 5);
 });
 
 test("Baustein skill_freischalten macht einen Skill lernbar, einmal gemeldet", () => {
@@ -184,7 +197,7 @@ test("Baustein skill_freischalten macht einen Skill lernbar, einmal gemeldet", (
   effektAnwenden(spiel, "freischalten", { quelleId: ninkasi.id, zielId: ninkasi.id });
   assert.deepEqual(ninkasi.freigeschaltet, ["geheim"]);
   assert.equal(meldungen.filter((meldung) => meldung.art === "skill_freigeschaltet").length, 1);
-  assert.equal(befehlGeben(spiel, { art: "lernen", skill: "geheim", ep: 10 }).ok, true);
+  assert.equal(befehlGeben(spiel, { art: "lernen", skill: "geheim", stufe: 1 }).ok, true);
 });
 
 test("Baustein eigenschaft_aendern: dauerhaft am Grundwert, mindestens 1, nur an Wesen mit Eigenschaften", () => {
@@ -258,14 +271,14 @@ test("Startoption eigenschaften: geprüft, im Spielstand, Lernen wird gleich nac
   assert.throws(() => neuesSpiel(daten, 5, { eigenschaften: { ...eigenschaften, braukunde: 11 } }), /Eigenschaften ungültig/);
   assert.throws(() => neuesSpiel(daten, 5, { eigenschaften: { ...eigenschaften, koerperlichkeit: 21, gewandtheit: 14 } }), /Eigenschaften ungültig/);
   const spiel = neuesSpiel(daten, 5, { eigenschaften });
-  assert.equal(befehlGeben(spiel, { art: "lernen", skill: "testskill_grund", ep: 100 }).ok, true);
+  assert.equal(befehlGeben(spiel, { art: "lernen", skill: "testskill_grund", stufe: 1 }).ok, true);
   befehlGeben(spiel, { art: "warten" });
-  assert.equal(befehlGeben(spiel, { art: "lernen", skill: "testskill_grund", ep: 50 }).ok, true);
+  assert.equal(befehlGeben(spiel, { art: "lernen", skill: "testskill_grund", stufe: 2 }).ok, true);
   const nachgespielt = nachspielen(daten, JSON.parse(JSON.stringify(spielstand(spiel))));
   const [vorher, nachher] = [spielerin(spiel.zustand), spielerin(nachgespielt.zustand)];
   assert.deepEqual(nachher.eigenschaften, eigenschaften);
   assert.deepEqual([nachher.skills, nachher.epGuthaben], [vorher.skills, vorher.epGuthaben]);
-  assert.equal(vorher.skills.testskill_grund.lernpunkte, 187, "150 x 50 / 40, abgerundet");
+  assert.equal(stufeVon(nachgespielt, nachher, "testskill_grund"), 2);
 });
 
 test("Datenprüfung: Skills, Kreise, Tiers je Set, Eigenschaften und Anforderungen", () => {
@@ -277,6 +290,9 @@ test("Datenprüfung: Skills, Kreise, Tiers je Set, Eigenschaften und Anforderung
   const enthaelt = (fehler, teil) => assert.ok(fehler.some((meldung) => meldung.includes(teil)), `erwartet: ${teil}\n${fehler.join("\n")}`);
   enthaelt(fehlerMit((daten) => { daten.skills.testskill_grund.voraussetzungen = [{ skill: "testskill_experte", stufe: 1 }]; }), "Kreis");
   enthaelt(fehlerMit((daten) => { daten.skills.testskill_zweiter = { ...daten.skills.testskill_experte, tier: 1 }; }), "hat Tier 1 schon");
+  enthaelt(fehlerMit((daten) => { daten.skillgruppen.kampf.sets.push("gibtesnicht"); }), 'Set "gibtesnicht" hat keine Skills');
+  enthaelt(fehlerMit((daten) => { daten.skillgruppen.kampf.sets.push("testskill"); }), "steht schon in koerper_und_bewegung");
+  enthaelt(fehlerMit((daten) => { daten.skillgruppen.koerper_und_bewegung.sets.pop(); }), 'Set "testskill" steht in keiner Skillgruppe');
   enthaelt(fehlerMit((daten) => { daten.skills.testskill_grund.jeStufe = [{ ziel: "lp", art: "mal", betrag: 110 }]; }), "plus oder prozent");
   enthaelt(fehlerMit((daten) => { daten.skills.testskill_grund.lernt = [{ anlass: "wirkung" }]; }), 'unbekanntes Feld "lernt"');
   enthaelt(fehlerMit((daten) => { daten.skills.testskill_grund.primaer = "schoenheit"; }), "Eigenschaft \"schoenheit\"");
@@ -305,23 +321,19 @@ test("Lesefunktionen des Skillfensters: EP bis zu einer Stufe, Lerntempo, ermög
   assert.deepEqual(ermoeglicht(spiel, "zaeh"), []);
 });
 
-test("Lernvorschau rechnet wie epAufSkill und ändert nichts", () => {
+test("Lernvorschau bis zu einer Stufe rechnet wie epAufSkill und ändert nichts", () => {
   const { spiel, ninkasi } = aufstellen();
   ninkasi.epGuthaben = 500;
-  const vorschau = lernvorschau(spiel, ninkasi, "kraft_grund", 300);
+  const kosten = epBisStufe(spiel, ninkasi, "kraft_grund", 2);
+  const vorschau = lernvorschau(spiel, ninkasi, "kraft_grund", 2);
   assert.deepEqual(ninkasi.skills, {}, "nichts geändert");
-  assert.equal(vorschau.ok, true);
-  assert.equal(vorschau.epGuthabenDanach, 200);
-  epAufSkill(spiel, ninkasi, "kraft_grund", 300);
-  assert.equal(vorschau.stufe, stufeVon(spiel, ninkasi, "kraft_grund"));
-  const zuViel = lernvorschau(spiel, ninkasi, "kraft_grund", 5000);
-  assert.equal(zuViel.ok, false);
-  assert.equal(zuViel.grund, "zu_wenig_ep");
-  const bisOben = lernvorschau(spiel, ninkasi, "kraft_grund", 500);
-  assert.equal(bisOben.ep, Math.min(500, epBisHoechststufe(spiel, ninkasi, "kraft_grund")), "über Stufe 5 hinaus wird nichts abgebucht");
-  assert.equal(lernvorschau(spiel, ninkasi, "zaeh", 10).ok, true, "Kraft hat jetzt Stufe 2, Zähigkeit ist frei");
-  assert.equal(lernvorschau(spiel, ninkasi, "kraft_experte", 10).grund, "skill_voraussetzung");
-  assert.equal(lernvorschau(spiel, ninkasi, "kraft_grund", 0).grund, "ungueltig");
+  assert.deepEqual([vorschau.ok, vorschau.ep, vorschau.stufe, vorschau.epGuthabenDanach], [true, kosten, 2, 500 - kosten]);
+  epAufSkill(spiel, ninkasi, "kraft_grund", kosten);
+  assert.equal(stufeVon(spiel, ninkasi, "kraft_grund"), 2, "genau die EP bis zur Stufe reichen");
+  assert.equal(lernvorschau(spiel, ninkasi, "kraft_grund", 5).grund, "zu_wenig_ep");
+  assert.equal(lernvorschau(spiel, ninkasi, "kraft_grund", 2).grund, "ungueltig", "schon erreicht");
+  assert.equal(lernvorschau(spiel, ninkasi, "zaeh", 1).ok, true, "Kraft hat jetzt Stufe 2, Zähigkeit ist frei");
+  assert.equal(lernvorschau(spiel, ninkasi, "kraft_experte", 1).grund, "skill_voraussetzung");
 });
 
 test("Grundgerüst Zähigkeit: vier Tiers vervielfachen die LP, vollendet rund das Dreifache", () => {
