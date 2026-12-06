@@ -450,6 +450,24 @@ test("Grundgerüst Schwere Rüstung: vier Tiers mindern Gewicht und Verlangsamun
   assert.ok(ausweichabzugDes(spiel, ninkasi, harnisch) >= abzugVorher / 2, "Panzern kostet weiter Ausweichen");
 });
 
+test("Grundgerüst Leber: zwei Tiers verdoppeln etwa den Abbau des Pegels", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "leber");
+  assert.equal(tiers.length, 2);
+  const grundabbau = ninkasi.stoffwechsel.abbauHundertstel;
+  assert.equal(modifiziert(spiel, ninkasi, "abbau.pegel", grundabbau), grundabbau);
+  let anteil = 1;
+  for (const name of tiers) {
+    const definition = skillVon(spiel, name);
+    stufeSetzen(ninkasi, name, schwellenVon(spiel, definition)[4]);
+    anteil = (anteil * (100 + definition.jeStufe.find((modifikator) => modifikator.ziel === "abbau.pegel").betrag * 5)) / 100;
+  }
+  const abbau = modifiziert(spiel, ninkasi, "abbau.pegel", grundabbau);
+  assert.equal(abbau, Math.round(grundabbau * anteil), "multipliziert, nicht addiert");
+  assert.ok(abbau >= grundabbau * 1.9 && abbau <= grundabbau * 2, "etwa doppelt so schnell, nicht mehr");
+});
+
 test("Skillübersicht: nach Set und Tier, Skills mit freischaltung erst nach der Freischaltung", () => {
   const { spiel, ninkasi } = aufstellen();
   const namen = () => skillUebersicht(spiel, ninkasi).map((eintrag) => eintrag.name);

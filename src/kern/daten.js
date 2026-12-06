@@ -1926,7 +1926,7 @@ function pruefeArenaPopulation(daten, population, ort, fehler) {
   if (!tabelle || !daten.populationen?.[tabelle]) fehler.push(`${ort}: keine Populationstabelle ${population.tabelle ? `"${population.tabelle}"` : "für diese Tiefe"}`);
 }
 
-// Muster der Arena (datenproben/arenamuster.js): { text, eigenschaften, verteilung: [{ sets: [set] } | { vorzug }], ausruestung?, gepaeck?,
+// Muster der Arena (datenproben/arenamuster.js): { text, eigenschaften, verteilung: [{ sets: [set] } | { vorzug } | { ohne: [set] }], ausruestung?, gepaeck?,
 // faehigkeiten?, werte?, taktik? }; die Eigenschaften sind eine gültige Charaktererstellung, die übrigen Felder wie
 // Ninkasis Teil einer Arena; taktik ersetzt die der Arena. Ein Set, das es noch nicht gibt, ist kein Fehler, sondern eine Warnung (arenamusterWarnungen)
 const ARENAMUSTER_FELDER = ["text", "eigenschaften", "verteilung", "ausruestung", "gepaeck", "faehigkeiten", "werte", "taktik"];
@@ -1942,8 +1942,9 @@ function pruefeArenamuster(daten, sprache, fehler) {
     if (!Array.isArray(muster.verteilung) || !muster.verteilung.length) fehler.push(`${ort}: verteilung muss eine nicht leere Liste von Vorzügen sein`);
     else muster.verteilung.forEach((vorzug, nummer) => {
       const gueltig = istObjekt(vorzug) && Object.keys(vorzug).length === 1
-        && ((vorzug.sets !== undefined && istTextliste(vorzug.sets) && vorzug.sets.length) || VORZUEGE.includes(vorzug.vorzug));
-      if (!gueltig) fehler.push(`${ort}.verteilung[${nummer}]: ein Vorzug ist { sets: [set] } oder { vorzug } mit ${VORZUEGE.join(" oder ")}`);
+        && ((vorzug.sets !== undefined && istTextliste(vorzug.sets) && vorzug.sets.length)
+          || (vorzug.ohne !== undefined && istTextliste(vorzug.ohne) && vorzug.ohne.length) || VORZUEGE.includes(vorzug.vorzug));
+      if (!gueltig) fehler.push(`${ort}.verteilung[${nummer}]: ein Vorzug ist { sets: [set] }, { ohne: [set] } oder { vorzug } mit ${VORZUEGE.join(" oder ")}`);
     });
     if (muster.taktik !== undefined && !daten.taktiken?.[muster.taktik]) fehler.push(`${ort}: Taktik "${muster.taktik}" gibt es nicht`);
     const { text, eigenschaften, verteilung, taktik, ...teil } = muster;

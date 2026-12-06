@@ -4,11 +4,14 @@
 // Arena Builds mit gleichem Budget. Probeinhalt, weil Ausrüstung und Fähigkeiten Prüfstücke sind; die Namen der Sets
 // sind die, unter denen sie in daten/skills.js entstehen. Ein Set, das es noch nicht gibt, ist eine Warnung
 // (arenamusterWarnungen in src/kern/daten.js), sein Budget fließt in die folgenden Vorzüge oder bleibt liegen.
-//   name: { text, eigenschaften, verteilung: [{ sets: [set] } | { vorzug: "eigenschaften" | "guenstigste" }],
+//   name: { text, eigenschaften, verteilung: [{ sets: [set] } | { vorzug: "eigenschaften" | "guenstigste" } | { ohne: [set] }],
 //           ausruestung?, gepaeck?, faehigkeiten?, werte?, taktik? }; taktik ersetzt die der Arena (daten/taktiken.js)
 
 // Nach den Kernsets erst die Skills der beiden höchsten Eigenschaften, dann die günstigsten
 const DANACH = [{ vorzug: "eigenschaften" }, { vorzug: "guenstigste" }];
+
+// Builds, die von Psi leben, lernen nichts, was Psi schadet: Leber senkt den Pegel schneller
+const OHNE_GEGEN_PSI = { ohne: ["leber"] };
 
 // Primäre Eigenschaft 18, sekundäre 16, die übrigen 12, 12, 12 und 10 (Summe wie in der Charaktererstellung)
 function eigenschaften(primaer, sekundaer, schwaechste) {
@@ -51,7 +54,7 @@ export default {
   rausch_seherin: {
     text: "arenamuster.rausch_seherin",
     eigenschaften: eigenschaften("sinnlichkeit", "trinkfestigkeit", "koerperlichkeit"),
-    verteilung: [{ sets: ["psi_allgemein", "kontrolle", "furcht", "selbstbeherrschung", "schaerfe", "rauschgeist", "kampfrausch", "abschirmen"] }, ...DANACH],
+    verteilung: [{ sets: ["psi_allgemein", "kontrolle", "furcht", "selbstbeherrschung", "schaerfe", "rauschgeist", "kampfrausch", "abschirmen"] }, OHNE_GEGEN_PSI, ...DANACH],
     faehigkeiten: ["gedankenstich"],
     taktik: "fernkampf",
     gepaeck: [{ typ: "bier", anzahl: 3 }],

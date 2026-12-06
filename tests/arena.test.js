@@ -129,6 +129,7 @@ test("Arena: Varianten der Aufstellung, Fehler in Aufstellung und Daten", () => 
     [(roh) => { roh.arenamuster.jaegerin.eigenschaften.gewandtheit = 20; }, "arenamuster.jaegerin.eigenschaften: die Summe"],
     [(roh) => { roh.arenamuster.jaegerin.verteilung = [{ vorzug: "zufall" }]; }, "arenamuster.jaegerin.verteilung[0]: ein Vorzug"],
     [(roh) => { roh.arenamuster.jaegerin.verteilung = []; }, "verteilung muss eine nicht leere Liste"],
+    [(roh) => { roh.arenamuster.jaegerin.verteilung = [{ ohne: [] }]; }, "arenamuster.jaegerin.verteilung[0]: ein Vorzug"],
     [(roh) => { roh.arenamuster.jaegerin.taktik = "zaubern"; }, 'arenamuster.jaegerin: Taktik "zaubern"'],
     [(roh) => { roh.arenamuster.jaegerin.ausruestung = ["bier"]; }, 'arenamuster.jaegerin.ausruestung: "bier" ist kein Gegenstand zum Anlegen'],
     [(roh) => { roh.arenamuster.jaegerin.farbe = "grün"; }, 'arenamuster.jaegerin: unbekanntes Feld "farbe"'],
@@ -174,6 +175,15 @@ test("Verteilen ohne Wahl: Vorzüge der Reihe nach, die günstigste nächste Stu
   ({ spiel, ninkasi } = frisch());
   Object.assign(ninkasi.eigenschaften, { klugheit: 18, sinnlichkeit: 17 });
   assert.equal(epVerteilen(spiel, ninkasi, 100, [{ vorzug: "eigenschaften" }]), 100);
+  // ohne: das Set fällt für alle folgenden Vorzüge aus der Wahl, auch für die günstigsten; davor gilt es nicht
+  ({ spiel, ninkasi } = frisch());
+  epVerteilen(spiel, ninkasi, 500, [{ ohne: ["testskill"] }, { sets: ["testskill"] }, { vorzug: "guenstigste" }]);
+  assert.equal(ninkasi.skills.testskill_grund, undefined);
+  assert.equal(ninkasi.skills.testskill_experte, undefined);
+  assert.ok(Object.keys(ninkasi.skills).length > 0, "das Budget geht an andere Sets");
+  ({ spiel, ninkasi } = frisch());
+  epVerteilen(spiel, ninkasi, 100, [{ sets: ["testskill"] }, { ohne: ["testskill"] }]);
+  assert.ok(ninkasi.skills.testskill_grund.lernpunkte > 0, "vorher Gewähltes bleibt");
 });
 
 test("Arena mit Muster: Eigenschaften, Fähigkeiten, Taktik und Budget aus dem Muster, die Aufstellung ergänzt; EP liegen", () => {

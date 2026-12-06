@@ -62,6 +62,8 @@ export function epGeben(spiel, quelle, ep, was = null) {
 //   { vorzug: "eigenschaften" } die Skills, deren primäre Eigenschaft eine der beiden höchsten des Wesens ist
 //                               (bei Gleichstand die frühere in daten/eigenschaften.js)
 //   { vorzug: "guenstigste" }   alle Skills
+//   { ohne: [set] }             wählt nichts, nimmt die Skills dieser Sets für alle folgenden Vorzüge aus der Wahl
+//                               (z.B. Leber für Builds, die von Psi leben)
 export const VORZUEGE = ["eigenschaften", "guenstigste"];
 
 function kandidatenDes(spiel, wesen, vorzug) {
@@ -83,8 +85,10 @@ function kandidatenDes(spiel, wesen, vorzug) {
 // der Stufe. Ohne Zufall, gleiche Eingaben geben gleiche Stufen. Gibt die EP zurück, die kein Skill aufnimmt.
 export function epVerteilen(spiel, wesen, ep, vorzuege) {
   let rest = ep;
+  const ausgeschlosseneSets = new Set();
   for (const vorzug of vorzuege) {
-    const kandidaten = kandidatenDes(spiel, wesen, vorzug);
+    if (vorzug.ohne) { for (const set of vorzug.ohne) ausgeschlosseneSets.add(set); continue; }
+    const kandidaten = kandidatenDes(spiel, wesen, vorzug).filter((name) => !ausgeschlosseneSets.has(spiel.daten.skills[name].set));
     while (rest > 0) {
       let gewaehlt = null, kosten = Infinity;
       for (const name of kandidaten) {

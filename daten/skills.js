@@ -45,6 +45,14 @@ const SCHWERE_RUESTUNG = {
   jeStufe: [{ ziel: "gewicht.ruestung_schwer", art: "prozent", betrag: -4 }, { ziel: "ausweichabzug.ruestung_schwer", art: "prozent", betrag: -2 }],
 };
 
+// Leber: der Pegel baut schneller ab, +8 % auf den Abbau je Stufe; bei "multiplizieren" mal 1,4 je vollendetem Tier,
+// über beide mal 1,96: Ninkasis 2 Pegelpunkte (0,02 ‰) je Welttick werden zu 2,8 und 3,92 (0,039 ‰); zweischneidig,
+// hilft Magie und schadet Psi
+const LEBER = {
+  set: "leber", primaer: "trinkfestigkeit", sekundaer: "koerperlichkeit",
+  jeStufe: [{ ziel: "abbau.pegel", art: "prozent", betrag: 8 }],
+};
+
 export default {
   zaehigkeit_lehrling: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_lehrling", tier: 1 },
   zaehigkeit_geselle: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_geselle", tier: 2 },
@@ -66,4 +74,6 @@ export default {
   schwere_ruestung_geselle: { ...SCHWERE_RUESTUNG, text: "skill.schwere_ruestung_geselle", tier: 2 },
   schwere_ruestung_meister: { ...SCHWERE_RUESTUNG, text: "skill.schwere_ruestung_meister", tier: 3 },
   schwere_ruestung_goettlich: { ...SCHWERE_RUESTUNG, text: "skill.schwere_ruestung_goettlich", tier: 4 },
+  leber_lehrling: { ...LEBER, text: "skill.leber_lehrling", tier: 1 },
+  leber_geselle: { ...LEBER, text: "skill.leber_geselle", tier: 2 },
 };
