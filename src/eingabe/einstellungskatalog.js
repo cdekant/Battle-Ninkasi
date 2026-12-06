@@ -33,6 +33,8 @@ export const EINSTELLUNGEN = {
   haltBeiGegenstand: { reiter: "spiel", art: "listenschalter", liste: "reiseHalt", eintrag: "gegenstand" },
   sofortAusloesen: { reiter: "spiel", art: "schalter" },
   neustartNachfragen: { reiter: "spiel", art: "schalter" },
+  gesperrteSkillsZeigen: { reiter: "spiel", art: "schalter" },
+  vollendeteSkillsZeigen: { reiter: "spiel", art: "schalter" },
   bewegungReduzieren: { reiter: "barrierefreiheit", art: "schalter" },
   hoherKontrast: { reiter: "barrierefreiheit", art: "schalter" },
   farbenblind: { reiter: "barrierefreiheit", art: "schalter" },

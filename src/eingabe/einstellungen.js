@@ -29,6 +29,11 @@ export default {
   rastenHoechstens: 1000,     // höchstens so viele Schritte warten
   sofortAusloesen: false,     // Schnellleiste: mit vorbelegtem Ziel ohne zweiten Tastendruck wirken
   neustartNachfragen: true,   // Neuer Lauf im Spielmenü fragt nach
+  // Skillfenster (eingabe/charakter.js): gesperrte und vollendete Skills zeigen; offene und zugeklappte Sets nach eigener
+  // Wahl { set: true oder false }, ein Set ohne Wahl ist offen, wenn darin schon ein Skill gelernt ist
+  gesperrteSkillsZeigen: false,
+  vollendeteSkillsZeigen: true,
+  skillsetsOffen: {},
   bewegungReduzieren: false,  // schaltet alle bewegten Effekte ab (Geschossbahn, Effekte des Titelbilds)
   hoherKontrast: false,
   farbenblind: false,         // Blau und Orange statt Grün und Rot (Kampflog, Gut und Schlimm, LP)

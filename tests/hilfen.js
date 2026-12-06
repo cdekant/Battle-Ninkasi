@@ -102,6 +102,7 @@ export function rohdatenMitTesteintraegen() {
     jeStufe: [{ ziel: "lp", art: "prozent", betrag: 1 }], abStufe: { 2: { modifikatoren: [{ ziel: "ruestung", art: "plus", betrag: 1 }] } },
   };
   daten.skills.testskill_experte = { text: "skill.testskill_experte", set: "testskill", tier: 2, primaer: "koerperlichkeit", sekundaer: "klugheit" };
+  daten.skillgruppen.koerper_und_bewegung.sets.push("testskill");
   daten.faehigkeiten.testkunst = {
     text: "faehigkeit.testkunst", ziel: { art: "selbst" }, wirkung: "testeffekt",
     skill: { name: "testskill_grund", stufe: 1, risiko: "ohne_skill" }, anforderung: { eigenschaften: { klugheit: 12 }, risiko: "anforderung" },

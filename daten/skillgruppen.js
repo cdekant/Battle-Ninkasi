@@ -1,0 +1,16 @@
+// Skillgruppen (siehe docs/Wesen.md, Skills und Lernen): die Kategorien des Katalogs in docs/Skills.md, in der
+// Reihenfolge des Skillfensters, je mit ihren Sets in dieser Reihenfolge. Grundgerüst: eine Gruppe steht auch ohne
+// Sets im Fenster, ihre Sets kommen Set für Set dazu (docs/Systemausbau.md, Punkt 20).
+//   name: { text, sets: [set] }; jedes Set aus daten/skills.js steht in genau einer Gruppe
+
+export default {
+  koerper_und_bewegung: { text: "skillgruppe.koerper_und_bewegung", sets: ["zaehigkeit", "dauerlauf", "tragen", "leichte_ruestung"] },
+  stoffwechsel_und_pegel: { text: "skillgruppe.stoffwechsel_und_pegel", sets: [] },
+  wahrnehmung: { text: "skillgruppe.wahrnehmung", sets: [] },
+  kampf: { text: "skillgruppe.kampf", sets: [] },
+  brauen: { text: "skillgruppe.brauen", sets: [] },
+  anlagen_und_fallen: { text: "skillgruppe.anlagen_und_fallen", sets: [] },
+  soziales: { text: "skillgruppe.soziales", sets: [] },
+  magie: { text: "skillgruppe.magie", sets: [] },
+  psi: { text: "skillgruppe.psi", sets: [] },
+};

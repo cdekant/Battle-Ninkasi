@@ -108,8 +108,12 @@ test("Charakter, Erstellung, Einstellungen und Befehlszeile: Klick wählt, der z
   // Skills aus den Testeinträgen (ohne Texte), denn der Spielinhalt hat noch keine
   const { umgebung } = aufstellen(datenLaden(rohdatenMitTesteintraegen()));
   const charakter = fensterOeffnen([], "charakter", charakterfensterOeffnen());
-  assert.equal(fensterKlick(charakter, { stelle: 1 }, umgebung).stapel[0].zustand.gewaehlt, 1);
-  assert.equal(fensterKlick(charakter, { stelle: 0 }, umgebung).befehl?.art, "lernen", "zweiter Klick verteilt");
+  assert.equal(fensterKlick(charakter, { zeile: "set:testskill" }, umgebung).einstellungen.skillsetsOffen.testskill, true, "Klick auf den Kopf klappt auf");
+  const offen = { ...umgebung, einstellungen: { ...umgebung.einstellungen, skillsetsOffen: { testskill: true } } };
+  const amKopf = fensterOeffnen([], "charakter", { gewaehlt: "set:testskill", eingabe: "" });
+  const skillGewaehlt = fensterKlick(amKopf, { zeile: "skill:testskill_grund" }, offen).stapel;
+  assert.equal(skillGewaehlt[0].zustand.gewaehlt, "skill:testskill_grund");
+  assert.equal(fensterKlick(skillGewaehlt, { zeile: "skill:testskill_grund" }, offen).befehl?.art, "lernen", "zweiter Klick verteilt");
   const erstellung = fensterOeffnen([], "erstellung", erstellungOeffnen(daten, null));
   const geaendert = fensterKlick(erstellung, { stelle: 1, aendern: -1 }, umgebung).stapel[0].zustand;
   assert.equal(geaendert.gewaehlt, 1);

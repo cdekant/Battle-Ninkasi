@@ -19,6 +19,7 @@ import zustaende from "./zustaende.js";
 import sude from "./sude.js";
 import gattungen from "./gattungen.js";
 import skills from "./skills.js";
+import skillgruppen from "./skillgruppen.js";
 
 export default {
   wesen: { ...ninkasi },
@@ -40,6 +41,7 @@ export default {
   // Eigenheiten der Charaktererstellung (src/systeme/eigenheiten.js) bringt der Inhalt mit
   eigenheiten: {},
   skills,
+  skillgruppen,
   arenen: {},
   // Muster der Arena (src/systeme/arena.js, Verteilung in src/systeme/lernen.js) bringt der Inhalt mit
   arenamuster: {},

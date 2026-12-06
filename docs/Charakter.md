@@ -89,8 +89,8 @@ Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Skills und Lernen, der Faktor 
 + Darüber hinaus kann jeder Skill beliebige andere Skills voraussetzen, auch aus anderen Sets, z.B. Zweihandspezialisierung die allgemeine Waffenfertigkeit, Anstürmen die körperliche Grundfertigkeit, Schildschlag-Schaden die Schildgrundfertigkeit; alle Voraussetzungen müssen erfüllt sein (eine Oder-Gruppe ist später möglich)
 + Die Skills bilden so einen Graphen; die Datenprüfung erkennt Kreise und unbekannte Namen, das Skillfenster zeigt die Abhängigkeiten
 + Optional `freischaltung`: Ein besonderer Skill, den man unterwegs findet, wird erst durch das Fundstück lernbar; bis dahin zeigt ihn das Skillfenster nicht. Braubücher und Rezepturen lehren eher Rezepte und Fähigkeiten als Skills; so kommen auch die Keystones, im Lauf aus Vorlagen erzeugt (siehe [Skills.md](Skills.md), Keystones)
-+ Alle gewöhnlichen Skills sind im Skillfenster immer sichtbar, solche mit fehlenden Voraussetzungen ausgegraut: Der Katalog ist die Grundlage zum Planen von Builds
-+ Für Anfänger lässt sich das Skillfenster umschalten, etwa auf das, was gerade lernbar ist; Skills späterer Epochen sind erst mit dem ersten Fund freigeschaltet (siehe [Skills.md](Skills.md), Kampf)
++ Das Skillfenster zeigt, was gerade lernbar oder schon gelernt ist, gegliedert nach Sets zum Auf- und Zuklappen; gesperrte Skills und auf Wunsch vollendete bleiben verborgen, damit die Liste auch mit sehr vielen Skills übersichtlich bleibt; wer einen Build plant, blendet die gesperrten ausgegraut ein, und die Kopfzeile jedes Sets zählt, was verborgen ist
++ Skills späterer Epochen sind erst mit dem ersten Fund freigeschaltet (siehe [Skills.md](Skills.md), Kampf)
 + Keine künstliche Begrenzung göttlicher Niveaus: Weil die Tiefe offen ist (siehe [Spielverlauf.md](Spielverlauf.md), Kapitel), begrenzt das Balancing nicht, was ein Lauf erreicht, sondern was je Kapitel zu erwarten ist (siehe Anfangsbalance)
 
 ### Kosten

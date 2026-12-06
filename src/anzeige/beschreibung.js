@@ -20,6 +20,7 @@ export const ARTEN = {
   faehigkeiten: { eintraege: (daten) => daten.faehigkeiten },
   effekte: { eintraege: (daten) => daten.effekte },
   skills: { eintraege: (daten) => daten.skills },
+  skillgruppen: { eintraege: (daten) => daten.skillgruppen },
   eigenschaften: { eintraege: (daten) => daten.eigenschaften },
   fraktionen: { eintraege: (daten) => daten.fraktionen },
   schadensarten: { eintraege: (daten) => daten.schadensarten },

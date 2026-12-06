@@ -1,12 +1,13 @@
 // Inhalte der Fenster Charakter (Skillfenster, eingabe/charakter.js) und Charaktererstellung (eingabe/erstellung.js),
-// angemeldet bei anzeige/fenster.js. Liest den Zustand nur; Zahlen aus systeme/skills.js (skillUebersicht, lernvorschau).
+// angemeldet bei anzeige/fenster.js. Liest den Zustand nur; Zeilen aus eingabe/charakter.js (fensterzeilen), Zahlen aus
+// systeme/skills.js (lernvorschau).
 // Kosten erscheinen in EP ("noch 120 EP bis Stufe 3"), nie als Formel (docs/Charakter.md, Kosten).
 
 import { spielerin } from "../kern/zustand.js";
-import { skillUebersicht, lernvorschau, ermoeglicht, skillVon, eigenschaftGrundwert, eigenschaftWirksam, HOECHSTE_STUFE } from "../systeme/skills.js";
-import { SEITENLAENGE, geplanteEp } from "../eingabe/charakter.js";
+import { lernvorschau, ermoeglicht, skillVon, eigenschaftGrundwert, eigenschaftWirksam, HOECHSTE_STUFE } from "../systeme/skills.js";
+import { fensterzeilen, geplanteEp } from "../eingabe/charakter.js";
 import { namenDerEigenschaften, namenDerEigenheiten, restpunkte, erstellungHilfewerte } from "../eingabe/erstellung.js";
-import { fensterinhaltAnmelden, buchstabeHtml, zielAttribut } from "./fenster.js";
+import { fensterinhaltAnmelden, zielAttribut } from "./fenster.js";
 
 const stufenpunkte = (stufe) => `<span class="stufe">${"●".repeat(stufe)}${"○".repeat(HOECHSTE_STUFE - stufe)}</span>`;
 
@@ -72,7 +73,7 @@ function skillDetails(spiel, texte, ninkasi, eintrag, eingabe) {
     <h3>${text("ui.skill_verteilen")}</h3><ul>${vorschauText(spiel, texte, ninkasi, eintrag, eingabe)}</ul>`;
 }
 
-fensterinhaltAnmelden("charakter", ({ spiel, texte }, zustand) => {
+fensterinhaltAnmelden("charakter", ({ spiel, texte, einstellungen = {} }, zustand) => {
   const { text } = texte;
   const ninkasi = spielerin(spiel.zustand);
   const eigenschaften = Object.entries(spiel.daten.eigenschaften).map(([name, eigenschaft]) => {
@@ -81,33 +82,38 @@ fensterinhaltAnmelden("charakter", ({ spiel, texte }, zustand) => {
     const abweichung = wirksam !== grundwert ? ` <span class="${wirksam > grundwert ? "gut" : "schlimm"}">(${wirksam})</span>` : "";
     return `<li>${text(eigenschaft.text)} <span class="wert-zahl">${grundwert}${abweichung}</span></li>`;
   });
-  const uebersicht = skillUebersicht(spiel, ninkasi);
-  const seite = Math.floor(zustand.gewaehlt / SEITENLAENGE);
-  const zeilen = [];
-  let letztesSet = null;
-  uebersicht.slice(seite * SEITENLAENGE, (seite + 1) * SEITENLAENGE).forEach((eintrag, stelle) => {
-    if (eintrag.set !== letztesSet) {
-      zeilen.push(`<li class="set">${textOder(texte, `skillset.${eintrag.set}`, eintrag.set)}</li>`);
-      letztesSet = eintrag.set;
+  const { gliederung, zeilen: skillzeilen, stelle: gewaehlteStelle } = fensterzeilen(spiel, zustand, einstellungen);
+  const zeileHtml = (zeile) => {
+    const gewaehlt = zeile === skillzeilen[gewaehlteStelle];
+    if (zeile.art === "set") {
+      const verborgen = zeile.verborgen ? ` · ${text("ui.skills_verborgen", { anzahl: zeile.verborgen })}` : "";
+      return `<li class="set${gewaehlt ? " gewaehlt" : ""}"${zielAttribut({ zeile: zeile.schluessel })}>${zeile.offen ? "▾" : "▸"} ${textOder(texte, `skillset.${zeile.set}`, zeile.set)} <span class="leise">${text("ui.skills_gelernt", { gelernt: zeile.gelernt, anzahl: zeile.anzahl })}${verborgen}</span></li>`;
     }
-    const klassen = [eintrag.gesperrt && eintrag.gesperrt !== "hoechststufe" ? "gesperrt" : "", seite * SEITENLAENGE + stelle === zustand.gewaehlt ? "gewaehlt" : ""].filter(Boolean).join(" ");
+    const { eintrag } = zeile;
+    const klassen = [eintrag.gesperrt && eintrag.gesperrt !== "hoechststufe" ? "gesperrt" : "", gewaehlt ? "gewaehlt" : ""].filter(Boolean).join(" ");
     const rest = eintrag.stufe >= HOECHSTE_STUFE ? "" : eintrag.gesperrt ? "" : ` <span class="leise">${text("ui.skill_ep_kurz", { ep: eintrag.epBisNaechste })}</span>`;
-    zeilen.push(`<li${klassen ? ` class="${klassen}"` : ""}${zielAttribut({ stelle: seite * SEITENLAENGE + stelle })}>${buchstabeHtml(stelle)}${text(eintrag.definition.text)} ${stufenpunkte(eintrag.stufe)}${rest}</li>`);
-  });
-  const seiten = Math.max(1, Math.ceil(uebersicht.length / SEITENLAENGE));
-  const seitenText = seiten > 1 ? ` <span class="leise">${text("ui.seite", { seite: seite + 1, seiten })}</span>` : "";
+    return `<li${klassen ? ` class="${klassen}"` : ""}${zielAttribut({ zeile: zeile.schluessel })}>${text(eintrag.definition.text)} ${stufenpunkte(eintrag.stufe)}${rest}</li>`;
+  };
+  // Gruppen als Überschriften, auch ohne Sets; die letzte ohne Namen (Sets ohne Gruppe) ohne Überschrift
+  const zeilen = gliederung.flatMap((gruppe) => [
+    ...(gruppe.text ? [`<li class="skillgruppe">${text(gruppe.text)}</li>`] : []),
+    ...gruppe.zeilen.map(zeileHtml),
+  ]);
   const eingabe = zustand.eingabe ? ` <span class="eingabe">${text("ui.skill_eingabe")}: ${zustand.eingabe}</span>` : "";
-  const gewaehlt = uebersicht[zustand.gewaehlt];
+  const gewaehlt = skillzeilen[gewaehlteStelle];
+  const schalterText = (name) => text(einstellungen[name] ? "ui.knopf.verbergen" : "ui.knopf.zeigen");
   return {
     titel: text("ui.charakter"),
     kopf: `<ul class="eigenschaften">${eigenschaften.join("")}</ul>
-      <div class="freie-ep">${text("ui.ep")}: <b>${ninkasi.epGuthaben ?? 0}</b>${eingabe}${seitenText}</div>`,
+      <div class="freie-ep">${text("ui.ep")}: <b>${ninkasi.epGuthaben ?? 0}</b>${eingabe}</div>`,
     liste: `<ul class="skills">${zeilen.length ? zeilen.join("") : `<li class="leise">${text("ui.skills_keine")}</li>`}</ul>`,
-    details: gewaehlt ? skillDetails(spiel, texte, ninkasi, gewaehlt, zustand.eingabe) : "",
+    fest: true,
+    details: gewaehlt?.art === "skill" ? skillDetails(spiel, texte, ninkasi, gewaehlt.eintrag, zustand.eingabe) : "",
     knoepfe: [
       { taste: { code: "Enter" }, text: text("ui.knopf.naechste_stufe") },
       { taste: { code: "Enter", umschalt: true }, text: text("ui.knopf.hoechste_stufe") },
-      ...(seiten > 1 ? [{ taste: { code: "PageUp" }, text: text("ui.knopf.seite_zurueck") }, { taste: { code: "PageDown" }, text: text("ui.knopf.seite_vor") }] : []),
+      { taste: { code: "KeyG", zeichen: "g" }, text: text("ui.knopf.gesperrte_skills", { wie: schalterText("gesperrteSkillsZeigen") }) },
+      { taste: { code: "KeyV", zeichen: "v" }, text: text("ui.knopf.vollendete_skills", { wie: schalterText("vollendeteSkillsZeigen") }) },
     ],
   };
 });

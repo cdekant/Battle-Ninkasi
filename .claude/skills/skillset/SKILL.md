@@ -25,6 +25,7 @@ Zuständiges Dokument: docs/Entwicklung.md, Ablauf einer Version. Ein Set ist ei
 + Tiers nur so viele, wie das Set in `docs/Skills.md` hat, ohne Lücke von unten
 + Kennungen: `<set>_lehrling`, `<set>_geselle`, `<set>_meister`, `<set>_goettlich`; ein Set mit nur einem Tier heißt schlicht `<set>`
 + Gemeinsame Felder eines Sets als Konstante, die Tiers mit `...`; Zahlen mit Kommentar, was sie über die Tiers ergeben
++ Das Set in `daten/skillgruppen.js` unter seiner Kategorie aus `docs/Skills.md` eintragen (Reihenfolge wie dort), sonst meldet die Datenprüfung es
 + Texte in `sprache/de/texte.js` und `sprache/en/texte.js` bei den Skills: `skillset.<set>` und je Skill `skill.<name>` ("Zähigkeit (Lehrling)", "Toughness (apprentice)")
 + `node werkzeuge/namensbuch.js`
 + Ein Test in `tests/skills.test.js` mit den echten Daten, der die Absicht des Sets prüft (z.B. "vier Tiers vervielfachen die LP"), Erwartungen aus den Daten abgeleitet

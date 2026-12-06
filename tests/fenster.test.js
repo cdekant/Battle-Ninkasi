@@ -18,7 +18,7 @@ import { fensterartAnmelden, fensterOeffnen, fensterTaste, oberstesFenster } fro
 import "../src/eingabe/inventar.js";
 import "../src/eingabe/faehigkeiten.js";
 import "../src/eingabe/hilfe.js";
-import { charakterTaste, charakterfensterOeffnen, geplanteEp, SEITENLAENGE } from "../src/eingabe/charakter.js";
+import { charakterTaste, charakterfensterOeffnen, geplanteEp, skillzeilen } from "../src/eingabe/charakter.js";
 import { erstellungOeffnen, erstellungTaste, restpunkte, vorgabeEigenschaften } from "../src/eingabe/erstellung.js";
 import { fensterHtml } from "../src/anzeige/fenster.js";
 import "../src/anzeige/charakterfenster.js";
@@ -71,59 +71,88 @@ function aufstellen() {
   return { spiel, ninkasi };
 }
 
-test("Skillfenster: wählen mit Pfeilen und Buchstaben, Enter bis zur nächsten Stufe, Umschalt+Enter bis Stufe 5", () => {
+// Einstellungen des Skillfensters: Set kraft offen, gesperrte Skills sichtbar
+const KRAFT_OFFEN = { skillsetsOffen: { kraft: true }, gesperrteSkillsZeigen: true };
+
+test("Skillfenster: wählen mit Pfeilen, Enter bis zur nächsten Stufe, Umschalt+Enter bis Stufe 5", () => {
   const { spiel, ninkasi } = aufstellen();
   let zustand = charakterfensterOeffnen();
   assert.deepEqual(skillUebersicht(spiel, ninkasi).map((eintrag) => eintrag.name), ["kraft_grund", "kraft_experte"], "nicht freigeschaltet bleibt unsichtbar");
-  zustand = charakterTaste(zustand, taste("ArrowDown"), spiel).zustand;
-  assert.equal(zustand.gewaehlt, 1);
-  zustand = charakterTaste(zustand, taste("ArrowDown"), spiel).zustand;
-  assert.equal(zustand.gewaehlt, 1, "am Ende bleibt die Wahl stehen");
-  assert.equal(charakterTaste(zustand, taste("Enter"), spiel).grund, "skill_voraussetzung", "gesperrt: nichts verteilt");
-  zustand = charakterTaste(zustand, taste("KeyA", "a"), spiel).zustand;
-  assert.equal(zustand.gewaehlt, 0);
-  assert.equal(charakterTaste(zustand, taste("KeyZ", "z"), spiel).zustand.gewaehlt, 0, "an Z liegt nichts");
-  const naechste = charakterTaste(zustand, taste("Enter"), spiel);
+  zustand = charakterTaste(zustand, taste("ArrowDown"), spiel, KRAFT_OFFEN).zustand;
+  assert.equal(zustand.gewaehlt, "skill:kraft_experte", "ohne Wahl gilt der erste Skill als gewählt");
+  zustand = charakterTaste(zustand, taste("KeyJ", "j"), spiel, KRAFT_OFFEN).zustand;
+  assert.equal(zustand.gewaehlt, "skill:kraft_experte", "am Ende bleibt die Wahl stehen");
+  assert.equal(charakterTaste(zustand, taste("Enter"), spiel, KRAFT_OFFEN).grund, "skill_voraussetzung", "gesperrt: nichts verteilt");
+  zustand = charakterTaste(zustand, taste("KeyK", "k"), spiel, KRAFT_OFFEN).zustand;
+  assert.equal(zustand.gewaehlt, "skill:kraft_grund");
+  const naechste = charakterTaste(zustand, taste("Enter"), spiel, KRAFT_OFFEN);
   assert.deepEqual(naechste.befehl, { art: "lernen", skill: "kraft_grund", ep: 67 }, "50 Lernpunkte bei Lerntempo 75 %");
   assert.ok(befehlGeben(spiel, naechste.befehl).ok);
   assert.equal(stufeVon(spiel, ninkasi, "kraft_grund"), 1);
-  const alles = charakterTaste(zustand, taste("Enter", undefined, true), spiel);
+  const alles = charakterTaste(zustand, taste("Enter", undefined, true), spiel, KRAFT_OFFEN);
   assert.equal(alles.befehl.ep, ninkasi.epGuthaben, "300 Start-EP reichen nicht bis Stufe 5: alles, was da ist");
+});
+
+test("Skillfenster: Zeilen nach Set, verborgen sind gesperrte und auf Wunsch vollendete, offen nach Wahl oder Gelerntem", () => {
+  const eintrag = (name, set, stufe, gesperrt = null) => ({ name, set, stufe, gesperrt });
+  const uebersicht = [eintrag("a1", "a", 1), eintrag("a2", "a", 0, "skill_voraussetzung"), eintrag("a3", "a", 5, "hoechststufe"), eintrag("b1", "b", 0)];
+  const schluessel = (einstellungen) => skillzeilen(uebersicht, einstellungen).map((zeile) => zeile.schluessel);
+  assert.deepEqual(schluessel({}), ["set:a", "skill:a1", "set:b"], "a offen (gelernt), b zu; gesperrte und vollendete verborgen");
+  assert.deepEqual(schluessel({ vollendeteSkillsZeigen: true }), ["set:a", "skill:a1", "skill:a3", "set:b"]);
+  assert.deepEqual(schluessel({ gesperrteSkillsZeigen: true, vollendeteSkillsZeigen: true, skillsetsOffen: { a: false, b: true } }), ["set:a", "set:b", "skill:b1"], "die gemerkte Wahl geht vor");
+  const kopf = skillzeilen(uebersicht, {})[0];
+  assert.deepEqual([kopf.gelernt, kopf.anzahl, kopf.verborgen], [2, 3, 2]);
+});
+
+test("Skillfenster: links und rechts klappen, Enter auf dem Kopf schaltet um, g und v schalten die Einstellungen", () => {
+  const { spiel } = aufstellen();
+  const zu = charakterTaste(charakterfensterOeffnen(), taste("ArrowLeft"), spiel, KRAFT_OFFEN);
+  assert.equal(zu.zustand.gewaehlt, "set:kraft", "die Wahl springt auf den Kopf");
+  assert.equal(zu.einstellungen.skillsetsOffen.kraft, false);
+  const auf = charakterTaste(zu.zustand, taste("Enter"), spiel, zu.einstellungen);
+  assert.equal(auf.einstellungen.skillsetsOffen.kraft, true);
+  assert.equal(charakterTaste(zu.zustand, taste("KeyL", "l"), spiel, zu.einstellungen).einstellungen.skillsetsOffen.kraft, true);
+  assert.equal(charakterTaste(charakterfensterOeffnen(), taste("KeyG", "g"), spiel, KRAFT_OFFEN).einstellungen.gesperrteSkillsZeigen, false);
+  assert.equal(charakterTaste(charakterfensterOeffnen(), taste("KeyV", "v"), spiel, {}).einstellungen.vollendeteSkillsZeigen, true);
+  const ohneGesperrte = { skillsetsOffen: { kraft: true } };
+  assert.equal(charakterTaste({ gewaehlt: "skill:kraft_experte", eingabe: "" }, taste("ArrowUp"), spiel, ohneGesperrte).zustand.gewaehlt, "set:kraft", "verborgener Skill: die Wahl steht auf dem Kopf seines Sets");
 });
 
 test("Skillfenster: Ziffern tippen eine Zahl, Rücktaste und Esc löschen, Esc ohne Zahl schließt", () => {
   const { spiel, ninkasi } = aufstellen();
   let zustand = charakterfensterOeffnen();
-  zustand = charakterTaste(zustand, taste("Digit0", "0"), spiel).zustand;
+  zustand = charakterTaste(zustand, taste("Digit0", "0"), spiel, KRAFT_OFFEN).zustand;
   assert.equal(zustand.eingabe, "", "keine führende Null");
-  for (const ziffer of ["1", "2", "5"]) zustand = charakterTaste(zustand, taste(`Digit${ziffer}`, ziffer), spiel).zustand;
+  for (const ziffer of ["1", "2", "5"]) zustand = charakterTaste(zustand, taste(`Digit${ziffer}`, ziffer), spiel, KRAFT_OFFEN).zustand;
   assert.equal(zustand.eingabe, "125");
-  zustand = charakterTaste(zustand, taste("Backspace"), spiel).zustand;
+  zustand = charakterTaste(zustand, taste("Backspace"), spiel, KRAFT_OFFEN).zustand;
   assert.equal(zustand.eingabe, "12");
-  const ergebnis = charakterTaste(zustand, taste("Enter"), spiel);
+  const ergebnis = charakterTaste(zustand, taste("Enter"), spiel, KRAFT_OFFEN);
   assert.deepEqual(ergebnis.befehl, { art: "lernen", skill: "kraft_grund", ep: 12 });
   assert.equal(ergebnis.zustand.eingabe, "", "nach dem Verteilen ist die Zahl weg");
-  zustand = charakterTaste(zustand, taste("Numpad9", "9"), spiel).zustand;
+  zustand = charakterTaste(zustand, taste("Numpad9", "9"), spiel, KRAFT_OFFEN).zustand;
   assert.equal(zustand.eingabe, "129", "Ziffernblock mit Num-Lock tippt auch");
-  assert.equal(charakterTaste({ ...zustand, eingabe: "9999" }, taste("Enter"), spiel).befehl.ep, ninkasi.epGuthaben, "höchstens die vorhandenen EP");
-  const geloescht = charakterTaste(zustand, taste("Escape"), spiel).zustand;
+  assert.equal(charakterTaste({ ...zustand, eingabe: "9999" }, taste("Enter"), spiel, KRAFT_OFFEN).befehl.ep, ninkasi.epGuthaben, "höchstens die vorhandenen EP");
+  const geloescht = charakterTaste(zustand, taste("Escape"), spiel, KRAFT_OFFEN).zustand;
   assert.equal(geloescht.eingabe, "");
-  assert.equal(charakterTaste(geloescht, taste("Escape"), spiel).zustand, null);
+  assert.equal(charakterTaste(geloescht, taste("Escape"), spiel, KRAFT_OFFEN).zustand, null);
   ninkasi.epGuthaben = 0;
-  assert.equal(charakterTaste(charakterfensterOeffnen(), taste("Enter"), spiel).grund, "zu_wenig_ep");
+  assert.equal(charakterTaste(charakterfensterOeffnen(), taste("Enter"), spiel, KRAFT_OFFEN).grund, "zu_wenig_ep");
 });
 
-test("Skillfenster: Bild auf und ab blättern um eine Seite, Buchstaben gelten auf der Seite", () => {
-  const viele = Object.fromEntries(Array.from({ length: 30 }, (_, nummer) => [`s${nummer}`, { text: `s.${nummer}`, set: `set${nummer}`, tier: 1, primaer: "klugheit", sekundaer: "braukunde" }]));
+test("Skillfenster: Bild auf und ab springen von Set zu Set, Pos1 und Ende an die Ränder", () => {
+  const viele = Object.fromEntries(Array.from({ length: 6 }, (_, nummer) => [`s${nummer}`, { text: `s.${nummer}`, set: `set${nummer % 3}`, tier: 1, primaer: "klugheit", sekundaer: "braukunde" }]));
   const spiel = miniSpiel(KARTE, { skills: viele });
   lernendeSpielerin(spiel, 1, 1);
-  let zustand = charakterTaste(charakterfensterOeffnen(), taste("PageDown"), spiel).zustand;
-  assert.equal(zustand.gewaehlt, SEITENLAENGE);
-  zustand = charakterTaste(zustand, taste("KeyC", "c"), spiel).zustand;
-  assert.equal(zustand.gewaehlt, SEITENLAENGE + 2);
-  assert.equal(charakterTaste(zustand, taste("KeyZ", "z"), spiel).zustand.gewaehlt, SEITENLAENGE + 2, "auf Seite 2 gibt es nur vier");
-  assert.equal(charakterTaste(zustand, taste("PageDown"), spiel).zustand.gewaehlt, 29);
-  assert.equal(charakterTaste(zustand, taste("PageUp"), spiel).zustand.gewaehlt, 2);
+  const offen = { skillsetsOffen: { set0: true, set1: true, set2: true } };
+  let zustand = charakterTaste(charakterfensterOeffnen(), taste("PageDown"), spiel, offen).zustand;
+  assert.equal(zustand.gewaehlt, "set:set1");
+  zustand = charakterTaste(zustand, taste("PageDown"), spiel, offen).zustand;
+  assert.equal(zustand.gewaehlt, "set:set2");
+  assert.equal(charakterTaste(zustand, taste("PageDown"), spiel, offen).zustand.gewaehlt, "skill:s5", "nach dem letzten Set ans Ende");
+  assert.equal(charakterTaste(zustand, taste("PageUp"), spiel, offen).zustand.gewaehlt, "set:set1");
+  assert.equal(charakterTaste(zustand, taste("Home"), spiel, offen).zustand.gewaehlt, "set:set0");
+  assert.equal(charakterTaste(zustand, taste("End"), spiel, offen).zustand.gewaehlt, "skill:s5");
 });
 
 test("Geplante EP: Zahl, nächste oder höchste Stufe, nie mehr als frei", () => {
@@ -200,9 +229,15 @@ test("Anzeige: jedes Fenster entsteht mit dem Spielinhalt ohne fehlende Texte", 
   assert.doesNotMatch(hilfeZumInventar, /class="thema"/, "ohne eigenen Text");
   assert.ok(hilfeZumInventar.includes(texteDe["hilfe.fenster"]), "dafür die allgemeine Erklärung der Fenster");
   assert.match(zeigen("hilfe", {}), /Charakter und Skills/, "die allgemeine Hilfe nennt alle Tasten");
-  for (let gewaehlt = 0; gewaehlt < skillUebersicht(spiel, ninkasi).length; gewaehlt++) {
-    assert.match(zeigen("charakter", { gewaehlt, eingabe: gewaehlt === 1 ? "30" : "" }), /Lerntempo/);
-  }
+  const alleSkills = skillUebersicht(spiel, ninkasi);
+  const alleOffen = { gesperrteSkillsZeigen: true, vollendeteSkillsZeigen: true, skillsetsOffen: Object.fromEntries(alleSkills.map((eintrag) => [eintrag.set, true])) };
+  alleSkills.forEach((eintrag, stelle) => {
+    const html = fensterHtml({ ...umgebung, einstellungen: alleOffen }, fensterOeffnen([], "charakter", { gewaehlt: `skill:${eintrag.name}`, eingabe: stelle === 1 ? "30" : "" }));
+    assert.match(html, /Lerntempo/);
+  });
+  const amKopf = zeigen("charakter", { gewaehlt: `set:${alleSkills[0].set}`, eingabe: "" });
+  assert.match(amKopf, /class="fenster-details"><\/div>/, "auf einer Kopfzeile bleibt die rechte Spalte leer, aber da");
+  assert.match(amKopf, /verborgen/);
   // Braufenster am Tonkessel mit Zutaten und Flasche, danach das gebraute Getränk mit seinem Profil im Inventar
   const ebene = spiel.zustand.ebene;
   let kessel = null;

@@ -1121,6 +1121,33 @@ function pruefeSkills(daten, sprache, fehler) {
     fertig.add(name);
   };
   for (const name of Object.keys(skills)) besuchen(name, [name]);
+  pruefeSkillgruppen(daten, sprache, Object.keys(tiersJeSet), fehler);
+}
+
+// Skillgruppen: { text, sets: [set] }; jedes Set der Skills in genau einer Gruppe, jedes Set einer Gruppe mit Skills
+function pruefeSkillgruppen(daten, sprache, sets, fehler) {
+  const gruppen = daten.skillgruppen || {};
+  const gruppeDesSets = {};
+  for (const [name, gruppe] of Object.entries(gruppen)) {
+    const ort = `skillgruppen.${name}`;
+    if (!istObjekt(gruppe)) {
+      fehler.push(`${ort}: muss ein Objekt { text, sets } sein`);
+      continue;
+    }
+    for (const feld of Object.keys(gruppe)) if (!["text", "sets"].includes(feld)) fehler.push(`${ort}: unbekanntes Feld "${feld}"`);
+    pruefeText(sprache.texte, gruppe.text, ort, fehler);
+    if (!Array.isArray(gruppe.sets)) {
+      fehler.push(`${ort}: sets muss eine Liste sein`);
+      continue;
+    }
+    for (const set of gruppe.sets) {
+      if (!sets.includes(set)) fehler.push(`${ort}: Set "${set}" hat keine Skills`);
+      else if (gruppeDesSets[set]) fehler.push(`${ort}: Set "${set}" steht schon in ${gruppeDesSets[set]}`);
+      else gruppeDesSets[set] = name;
+    }
+  }
+  if (!Object.keys(gruppen).length) return;
+  for (const set of sets) if (!gruppeDesSets[set]) fehler.push(`skills: Set "${set}" steht in keiner Skillgruppe`);
 }
 
 // Auren: [{ reichweite, trifft, selbst?, sichtlinie?, modifikatoren }], siehe systeme/modifikatoren.js

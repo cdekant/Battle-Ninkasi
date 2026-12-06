@@ -295,6 +295,10 @@ html, body {
 .spinnennetz .netz-text { fill: var(--leise); font-size: 11px; }
 .fenster-rahmen li.set { margin-top: 10px; font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.08em; color: var(--leise); }
 .fenster-rahmen li.set:first-child { margin-top: 0; }
+.fenster-rahmen li.skillgruppe { margin-top: 16px; font-size: 1.15em; font-weight: bold; color: var(--text); border-bottom: 1px solid var(--linie); }
+.fenster-rahmen li.skillgruppe:first-child { margin-top: 0; }
+.fenster-rahmen li.skillgruppe + li.set { margin-top: 4px; }
+.fenster-rahmen li.set.gewaehlt { color: var(--bier); }
 .fenster-rahmen li.gesperrt { opacity: 0.5; }
 .fenster-rahmen .stufe { color: var(--bier); letter-spacing: 0.1em; }
 .fenster-rahmen .eingabe { color: var(--hinweis); margin-left: 12px; }

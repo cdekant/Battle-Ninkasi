@@ -76,11 +76,13 @@ export function fensterHtml(umgebung, stapel) {
     if (!oben.ebene) titel.push(oben.titel);
   }
   if (oben.ebene) return "";
-  const details = oben.details || oben.fest ? `<div class="fenster-details">${oben.details ?? ""}</div>` : "";
-  // ohne Einzelheiten ist das Fenster schmal, sonst stünde eine kurze Liste allein in der Breite
+  // Wer das Feld details liefert, bekommt die Spalte immer, auch leer, damit das Fenster beim Wählen nicht springt;
+  // ohne das Feld ist das Fenster schmal, sonst stünde eine kurze Liste allein in der Breite
+  const mitDetails = typeof oben.details === "string" || oben.fest;
+  const details = mitDetails ? `<div class="fenster-details">${oben.details ?? ""}</div>` : "";
   const schliessen = oben.ohneSchliessen ? "" : `<button class="schliessen" tabindex="-1" title="${umgebung.texte.text("ui.schliessen")}"${tasteAttribut({ code: "Escape" })}>×</button>`;
   const knoepfe = oben.knoepfe?.length ? `<div class="fenster-knoepfe">${oben.knoepfe.map((knopf) => knopfHtml(umgebung.texte, knopf)).join("")}</div>` : "";
-  const groesse = oben.fest ? " fest" : oben.details || oben.breit ? "" : " schmal";
+  const groesse = oben.fest ? " fest" : mitDetails || oben.breit ? "" : " schmal";
   const rechts = oben.titelZusatz || schliessen ? `<span class="titel-rechts">${oben.titelZusatz ?? ""}${schliessen}</span>` : "";
   // eine mittlere Spalte (Braufenster) steht zwischen Liste und Einzelheiten
   const mitte = oben.mitte ? `<div class="fenster-mitte">${oben.mitte}</div>` : "";
