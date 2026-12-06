@@ -18,7 +18,7 @@ export default {
   },
   skills: {
     fest: [],
-    vorlaeufig: ["zaehigkeit_lehrling", "zaehigkeit_geselle", "zaehigkeit_meister", "zaehigkeit_goettlich", "dauerlauf_lehrling", "dauerlauf_geselle", "dauerlauf_meister", "dauerlauf_goettlich"],
+    vorlaeufig: ["zaehigkeit_lehrling", "zaehigkeit_geselle", "zaehigkeit_meister", "zaehigkeit_goettlich", "dauerlauf_lehrling", "dauerlauf_geselle", "dauerlauf_meister", "dauerlauf_goettlich", "tragen_lehrling", "tragen_geselle", "tragen_meister", "tragen_goettlich"],
   },
   faehigkeiten: {
     fest: [],

@@ -1,6 +1,6 @@
 # Battle Ninkasi - Gegenstände
 
-Stand: 2026-12-04
+Stand: 2026-12-06
 
 Zuständig für: `src/systeme/inventar.js`, `src/systeme/ausruestung.js`, `src/systeme/verschleiss.js`, `src/systeme/kennen.js`
 
@@ -21,7 +21,7 @@ Daten:
 + Ausstattung in den Daten eines Wesens: `ausstattung: [{ typ, anzahl?, angelegt?, geladen? }]` (Vorgabe `anzahl` 1), keine Komponente; beim Erzeugen aus Daten liegt sie im Gepäck, mit `angelegt: true` ist das Stück schon angelegt (ohne Zeit, Meldung und Haken, `anlegenOhneZeit` in `src/systeme/ausruestung.js`); die Datenprüfung verlangt dafür Ausrüstung, `anzahl` 1 und genug freie Stellen am Platz des Wesens, ohne etwas zu verdrängen; mit `geladen: munitionstyp` hat eine angelegte Fernwaffe mit Magazin ein volles Magazin dieser Munition, ohne sie aus dem Gepäck zu nehmen (Handler `ausstattung_geladen` in `src/systeme/fernkampf.js`, siehe [Wesen.md](Wesen.md), Fernkampf)
 + Munition: `geschoss: { sorte, bruchchance?, effekt?, genauigkeit?, kritchance? }` an einem stapelbaren Gegenstand; an einer Fernwaffe mit Magazin der Inhalt `geladen: { typ, anzahl, gewichtJe }` (siehe [Wesen.md](Wesen.md), Fernkampf)
 + Zweck für die KI: `zweck: [name]` an `trinkbar` (und an `wurf`, siehe [Wesen.md](Wesen.md), KI)
-+ Regelwert `regeln.tragen.stufen`: ab 100 % der Tragkraft kostet Bewegen 25 % mehr, ab 150 % 100 % mehr
++ Regelwert `regeln.tragen.stufen`: ab 100 % der Tragkraft kostet Bewegen 25 % mehr, ab 150 % 100 % mehr; der Zuschlag mit Modifikatoren auf `ueberladung` (`lastZuschlag`, nie unter 0)
 + Getränke in `datenproben/getraenke.js`, Wurfgegenstände in `datenproben/wurfgegenstaende.js`, Fernwaffen und Munition in `datenproben/fernwaffen.js`
 
 Schnittstellen (`src/systeme/inventar.js`):
@@ -40,7 +40,7 @@ Regeln:
 + Ausstattung geht über `insInventar`, stapelbare fließen also zu einem Stapel zusammen; ein Wesen lässt sie beim Tod fallen wie alles im Gepäck (siehe [Wirkungen.md](Wirkungen.md), Tod und Zustandsprüfung)
 + Nach dem letzten Gebrauch kommt `wirdZu` ins Gepäck (Bier zu leerer Flasche, Bierfass zu Fass), Grundlage für das Brauen; der Ballast ist gewollt
 + Gewicht mit Ladungen zuzüglich `gewichtJe` je Ladung, eine Fernwaffe zuzüglich `geladen.gewichtJe` je Schuss im Magazin; die Last ist die Summe über das Gepäck, Angelegtes eingeschlossen, dieses mit seinem gefühlten Gewicht (siehe Ausrüstung)
-+ Tragkraft mit Modifikatoren auf `tragkraft` (Skills folgen); verboten ist nichts, Überladung verteuert nur das Bewegen, nach allen Modifikatoren
++ Tragkraft mit Modifikatoren auf `tragkraft`, der Zuschlag der Überladung auf `ueberladung` (beides das Set Tragen, siehe [Entwicklung.md](Entwicklung.md), Grundgerüst); verboten ist nichts, Überladung verteuert nur das Bewegen, nach allen Modifikatoren; die Stufe der Überladung für die Anzeige hängt nur an Last und Tragkraft
 + Anzeige: das Inventarfenster zeigt Stapel (x 3), Ladungen (19/20), Angelegtes und die Last in der Titelzeile (3,2 / 20,0 kg, leise, ab der ersten Stufe der Überladung gelb, ab der letzten rot, `laststufeVon`), die Seitenleiste nur die Last (Last 3,2 / 20,0 kg, rot "überladen"); an einem Kessel seine Portionen, Stück je Portion, Punkte aufs Verderben, Streuung und den Hinweis, ihn zum Brauen abzustellen
 
 ## Ausrüstung

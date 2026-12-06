@@ -18,7 +18,8 @@
 //   z.B. Bier zum Heilen für einen Gegner; stapelbare fließen zu einem Stapel zusammen
 // Nutzung für die KI (Register "nutzungen", ki/nutzen.js): trinkbar.zweck sagt, wozu ein Wesen den Gegenstand selbst trinkt
 // Tragkraft: wesen.tragkraft, sonst regeln.tragen.tragkraft, mit Modifikatoren auf "tragkraft"; Überladung verteuert das
-//   Bewegen in Stufen (regeln.tragen.stufen: [{ ab: Prozent der Tragkraft, kosten: Prozent mehr }]), verboten ist nichts.
+//   Bewegen in Stufen (regeln.tragen.stufen: [{ ab: Prozent der Tragkraft, kosten: Prozent mehr }]), der Zuschlag mit
+//   Modifikatoren auf "ueberladung"; verboten ist nichts.
 
 import { anmelden } from "../kern/register.js";
 import { entitaetenAuf, entitaetMitId, entitaetEntfernen, entitaetErzeugen, entitaetAusDatensatz, ausDatenErzeugen, positionSetzen, ausDemInventarNehmen } from "../kern/zustand.js";
@@ -87,10 +88,12 @@ export function laststufeVon(spiel, traegerin) {
   return spiel.daten.regeln.tragen.stufen.filter((stufe) => last * 100 >= tragkraft * stufe.ab).length;
 }
 
-// Zuschlag aufs Bewegen in Prozent nach der höchsten erreichten Stufe der Überladung (0 ohne)
+// Zuschlag aufs Bewegen in Prozent nach der höchsten erreichten Stufe der Überladung (0 ohne), mit Modifikatoren auf
+// "ueberladung" (Set Tragen)
 export function lastZuschlag(spiel, traegerin) {
   const laststufe = laststufeVon(spiel, traegerin);
-  return laststufe ? spiel.daten.regeln.tragen.stufen[laststufe - 1].kosten : 0;
+  if (!laststufe) return 0;
+  return Math.max(0, modifiziert(spiel, traegerin, "ueberladung", spiel.daten.regeln.tragen.stufen[laststufe - 1].kosten));
 }
 
 // Komponenten, in denen zwei Gegenstände gleich sein müssen, um einen Stapel zu bilden; der Zeitpunkt des Verderbens

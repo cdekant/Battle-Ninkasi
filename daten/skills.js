@@ -18,6 +18,15 @@ const DAUERLAUF = {
   jeStufe: [{ ziel: "kosten.bewegen", art: "prozent", betrag: -2 }],
 };
 
+// Tragen: mehr Tragkraft und weniger Behinderung durch Überladung, je Stufe +6 % Tragkraft und -9 % auf den Zuschlag
+// der Überladung; bei "multiplizieren" je vollendetem Tier mal 1,3 bzw. mal 0,55: 20 kg werden zu 26, 33,8, 43,9 und
+// 57,1 kg, die Zuschläge +25 % und +100 % zu rund +2 % und +9 % (ein Elftel), so läuft Ninkasi mit vollem Dauerlauf
+// auch überladen normal schnellen Wesen davon
+const TRAGEN = {
+  set: "tragen", primaer: "koerperlichkeit", sekundaer: "gewandtheit",
+  jeStufe: [{ ziel: "tragkraft", art: "prozent", betrag: 6 }, { ziel: "ueberladung", art: "prozent", betrag: -9 }],
+};
+
 export default {
   zaehigkeit_lehrling: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_lehrling", tier: 1 },
   zaehigkeit_geselle: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_geselle", tier: 2 },
@@ -27,4 +36,8 @@ export default {
   dauerlauf_geselle: { ...DAUERLAUF, text: "skill.dauerlauf_geselle", tier: 2 },
   dauerlauf_meister: { ...DAUERLAUF, text: "skill.dauerlauf_meister", tier: 3 },
   dauerlauf_goettlich: { ...DAUERLAUF, text: "skill.dauerlauf_goettlich", tier: 4 },
+  tragen_lehrling: { ...TRAGEN, text: "skill.tragen_lehrling", tier: 1 },
+  tragen_geselle: { ...TRAGEN, text: "skill.tragen_geselle", tier: 2 },
+  tragen_meister: { ...TRAGEN, text: "skill.tragen_meister", tier: 3 },
+  tragen_goettlich: { ...TRAGEN, text: "skill.tragen_goettlich", tier: 4 },
 };

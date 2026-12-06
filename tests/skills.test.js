@@ -357,6 +357,34 @@ test("Grundgerüst Dauerlauf: zwei Tiers holen die Norm auf, vier machen schnell
   assert.ok(kostenJeTier[3] >= 75 && kostenJeTier[3] <= 85, `alle vier rund 80, nicht ${kostenJeTier[3]}`);
 });
 
+test("Grundgerüst Tragen: vier Tiers rund das Dreifache an Tragkraft, überladen schneller als normal schnelle Wesen", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const { tragkraft, stufen } = spiel.daten.regeln.tragen;
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "tragen");
+  assert.equal(tiers.length, 4);
+  const betragAuf = (definition, ziel) => definition.jeStufe.find((modifikator) => modifikator.ziel === ziel).betrag;
+  let erwarteteTragkraft = ninkasi.tragkraft ?? tragkraft, anteilUeberladung = 1;
+  for (const name of tiers) {
+    const definition = skillVon(spiel, name);
+    stufeSetzen(ninkasi, name, schwellenVon(spiel, definition)[4]);
+    erwarteteTragkraft = (erwarteteTragkraft * (100 + betragAuf(definition, "tragkraft") * 5)) / 100;
+    anteilUeberladung = (anteilUeberladung * (100 + betragAuf(definition, "ueberladung") * 5)) / 100;
+  }
+  const tragkraftNachher = modifiziert(spiel, ninkasi, "tragkraft", ninkasi.tragkraft ?? tragkraft);
+  assert.equal(tragkraftNachher, Math.round(erwarteteTragkraft), "multipliziert, nicht addiert");
+  assert.ok(tragkraftNachher >= 2.7 * tragkraft && tragkraftNachher <= 3.3 * tragkraft, `rund das Dreifache, nicht ${tragkraftNachher}`);
+  const hoechsterZuschlag = stufen.at(-1).kosten;
+  const zuschlag = modifiziert(spiel, ninkasi, "ueberladung", hoechsterZuschlag);
+  assert.equal(zuschlag, Math.round(hoechsterZuschlag * anteilUeberladung));
+  assert.ok(zuschlag <= hoechsterZuschlag / 10, `rund ein Zehntel der Behinderung, nicht ${zuschlag}`);
+  for (const name of Object.keys(spiel.daten.skills).filter((skill) => skillVon(spiel, skill).set === "dauerlauf")) {
+    stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
+  }
+  const bewegen = modifiziert(spiel, ninkasi, "kosten.bewegen", ninkasi.kosten.bewegen);
+  assert.ok(Math.round((bewegen * (100 + zuschlag)) / 100) < 100, "mit vollem Dauerlauf auch in der höchsten Überladung schneller als die Norm 100");
+});
+
 test("Skillübersicht: nach Set und Tier, Skills mit freischaltung erst nach der Freischaltung", () => {
   const { spiel, ninkasi } = aufstellen();
   const namen = () => skillUebersicht(spiel, ninkasi).map((eintrag) => eintrag.name);

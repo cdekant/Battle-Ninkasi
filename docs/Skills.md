@@ -1,12 +1,12 @@
 # Battle Ninkasi - Skills
 
-Stand: 2026-12-05
+Stand: 2026-12-06
 
 Mitprüfen bei Änderungen: [Charakter.md](Charakter.md), [Wesen.md](Wesen.md), [Welt.md](Welt.md), [Gegenstaende.md](Gegenstaende.md), [Wirkungen.md](Wirkungen.md), [Texte.md](Texte.md), [Brauen.md](Brauen.md), [Stoffwechsel.md](Stoffwechsel.md), [Entwicklung.md](Entwicklung.md)
 
 Dieses Designdokument ist der Skillkatalog im Entwurf, die Vision eines tiefen Skillsystems für Ninkasi. Die Regeln des Systems (Aufbau, Kosten, Wirkung, Fähigkeiten) stehen in [Charakter.md](Charakter.md), Skills.
 
-Form: Die Kategorien ordnen nach Themen, nicht nach Eigenschaften. Jedes Set nennt seine primäre und sekundäre Eigenschaft und was seine Tiers bewirken; ein Set hat einen bis vier Tiers. Die Wirkungen stehen in Worten und Verhältnissen; geratene Zahlen stehen als Probewerte in [Systemausbau.md](Systemausbau.md), Punkt 20, bis der Skill umgesetzt ist, danach im Grundgerüst in `daten/skills.js` (siehe [Entwicklung.md](Entwicklung.md), Grundgerüst). Alle Wirkungen sind erste Einschätzungen und werden in Arena und Simulation balanciert.
+Form: Die Kategorien ordnen nach Themen, nicht nach Eigenschaften. Jedes Set nennt seine primäre und sekundäre Eigenschaft und was seine Tiers bewirken; ein Set hat einen bis vier Tiers. Ein Set, das im Spiel ist, trägt unter seiner Überschrift als erste Zeile **Im Spiel**; die Zeile "Umsetzung" einer Kategorie nennt nur noch, was an Systemen fehlt. Die Wirkungen stehen in Worten und Verhältnissen; geratene Zahlen stehen als Probewerte in [Systemausbau.md](Systemausbau.md), Punkt 20, bis der Skill umgesetzt ist, danach im Grundgerüst in `daten/skills.js` (siehe [Entwicklung.md](Entwicklung.md), Grundgerüst). Alle Wirkungen sind erste Einschätzungen und werden in Arena und Simulation balanciert.
 
 ## Vorbilder
 
@@ -41,6 +41,8 @@ Umsetzung: teilweise, siehe [Entwicklung.md](Entwicklung.md), Grundgerüst und P
 
 ### Zähigkeit
 
+**Im Spiel**
+
 + Eigenschaften: Körperlichkeit, sekundär Trinkfestigkeit
 + Mehr LP, über alle Tiers bis etwa das Dreifache des Startwerts
 + Die Regeneration der LP gehört zur Rauschheilung (siehe Stoffwechsel und Pegel), als Versuch
@@ -53,6 +55,8 @@ Umsetzung: teilweise, siehe [Entwicklung.md](Entwicklung.md), Grundgerüst und P
 + Offen: Eigenschaften; wie oft er greift (eine Chance, die mit der Stufe wächst, eine Abklingzeit in Spielzeit oder beides; "einmal je Ebene" ist wenig nachvollziehbar); ohne Abklingzeit darf die Chance nie sicher werden, sonst wäre Ninkasi unsterblich; was die Stufen unterscheidet
 
 ### Dauerlauf
+
+**Im Spiel**
 
 + Eigenschaften: Gewandtheit, sekundär Körperlichkeit
 + Bewegen wird schneller: Ninkasi beginnt etwa ein Fünftel langsamer als ein normal schnelles Wesen, die unteren Tiers holen das auf, die oberen machen sie schneller als normal schnelle Wesen (siehe [Grundlagen.md](Grundlagen.md), Zeit und Tempo)
@@ -72,9 +76,11 @@ Umsetzung: teilweise, siehe [Entwicklung.md](Entwicklung.md), Grundgerüst und P
 
 ### Tragen
 
+**Im Spiel**
+
 + Eigenschaften: Körperlichkeit, sekundär Gewandtheit
-+ Mehr Tragkraft, über alle Tiers etwa das Doppelte; die Last bremst weniger, bei voller Spezialisierung etwa halb so stark
-+ Tiers: Lehrling und Geselle mehr Tragkraft, Meister die Last bremst halb so stark
++ Mehr Tragkraft, über alle Tiers etwa das Dreifache; Überladung bremst weniger, bei voller Spezialisierung nur noch ein Bruchteil, damit Ninkasi mit dem Dauerlauf auch überladen normal schnellen Wesen davonläuft; das volle Set ist eine starke Festlegung und wird belohnt
++ Vier Tiers, jeder hebt die Tragkraft und senkt die Behinderung durch Überladung gleich viel im Verhältnis
 
 ### Leichte Rüstung
 
@@ -90,7 +96,7 @@ Umsetzung: teilweise, siehe [Entwicklung.md](Entwicklung.md), Grundgerüst und P
 + Der Abzug aufs Ausweichen sinkt nur etwas; so bleibt die Wahl zwischen Panzern und Ausweichen (Vorbild Caves of Qud)
 + Tiers: Lehrling weniger Gewicht, Geselle weniger Verlangsamung, Meister etwas weniger Abzug aufs Ausweichen, göttlich schützt schwere Rüstung auch gegen Krits
 
-Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Skills und Lernen; Zähigkeit und Dauerlauf im Grundgerüst (siehe [Entwicklung.md](Entwicklung.md), Grundgerüst); offen: Letzter Stand, Sprint, Schwimmen (mit dem tiefen Wasser), Tragen, Rüstungsskills, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
+Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Skills und Lernen, Zahlen der Sets im Spiel in [Entwicklung.md](Entwicklung.md), Grundgerüst; offen: Ersatzwirkung aus einem Skill (Letzter Stand), die angeborene Fähigkeit Sprint, das tiefe Wasser (Schwimmen), Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Stoffwechsel und Pegel
 

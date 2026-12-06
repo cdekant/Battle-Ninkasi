@@ -131,6 +131,19 @@ test("Überladung verteuert das Bewegen in Stufen; mehr Tragkraft hebt sie auf",
   assert.equal(laststufeVon(spiel, ninkasi), 0);
 });
 
+test("Modifikatoren auf ueberladung mildern den Zuschlag, die Stufe der Überladung bleibt", () => {
+  const { spiel, ninkasi } = aufstellen();
+  ninkasi.tragkraft = 8000;
+  const fass = entitaetErzeugen(spiel.zustand, { ...structuredClone(GEGENSTAENDE.testfass), typ: "testfass", getragenVon: ninkasi.id });
+  ninkasi.inventar.push(fass.id);
+  modifikatorHinzufuegen(ninkasi, { ziel: "ueberladung", art: "prozent", betrag: -50, quelle: "test" });
+  assert.equal(lastZuschlag(spiel, ninkasi), 50, "die Hälfte von 100");
+  assert.equal(zeitkosten(spiel, ninkasi, "bewegen"), 150);
+  assert.equal(laststufeVon(spiel, ninkasi), 2, "die Anzeige färbt weiter nach der Stufe");
+  modifikatorHinzufuegen(ninkasi, { ziel: "ueberladung", art: "prozent", betrag: -100, quelle: "test2" });
+  assert.equal(lastZuschlag(spiel, ninkasi), 0, "nie unter 0");
+});
+
 test("Material für Fähigkeiten kommt auch aus Stapeln", () => {
   const spiel = miniSpiel(RAUM, { effekte: EFFEKTE, gegenstaende: GEGENSTAENDE, faehigkeiten: { brauen: { text: "f.brauen", material: [{ typ: "testbier", anzahl: 2 }], ziel: { art: "selbst" }, wirkung: "nichts" } } });
   const ninkasi = spielerinSetzen(spiel, 1, 1);

@@ -118,7 +118,7 @@ export default {
   ausruestung: {
     plaetze: ["hand", "kopf", "brust", "beine", "hals", "finger"],
   },
-  // Tragen, siehe src/systeme/inventar.js; Skills auf "tragkraft" folgen mit dem Skillsystem
+  // Tragen, siehe src/systeme/inventar.js; das Set Tragen wirkt auf "tragkraft" und "ueberladung"
   tragen: {
     tragkraft: 20000, // in Gramm, ohne eigene tragkraft am Wesen
     stufen: [{ ab: 100, kosten: 25 }, { ab: 150, kosten: 100 }], // ab Prozent der Tragkraft kostet Bewegen so viel mehr
