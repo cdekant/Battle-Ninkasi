@@ -4,7 +4,7 @@
 //   name: { text, sets: [set] }; jedes Set aus daten/skills.js steht in genau einer Gruppe
 
 export default {
-  koerper_und_bewegung: { text: "skillgruppe.koerper_und_bewegung", sets: ["zaehigkeit", "dauerlauf", "tragen", "leichte_ruestung"] },
+  koerper_und_bewegung: { text: "skillgruppe.koerper_und_bewegung", sets: ["zaehigkeit", "dauerlauf", "tragen", "leichte_ruestung", "schwere_ruestung"] },
   stoffwechsel_und_pegel: { text: "skillgruppe.stoffwechsel_und_pegel", sets: [] },
   wahrnehmung: { text: "skillgruppe.wahrnehmung", sets: [] },
   kampf: { text: "skillgruppe.kampf", sets: [] },

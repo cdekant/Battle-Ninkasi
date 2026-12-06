@@ -424,6 +424,32 @@ test("Grundgerüst Leichte Rüstung: vier Tiers mindern Gewicht und Verlangsamun
   assert.ok(ausweichabzugDes(spiel, ninkasi, rock) <= Math.ceil(abzugVorher / 10), "kostet kaum noch Ausweichen");
 });
 
+test("Grundgerüst Schwere Rüstung: vier Tiers mindern Gewicht und Verlangsamung spürbar, nie ganz, den Ausweichabzug nur etwas", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const harnisch = gegenstandTragen(spiel, ninkasi, { typ: "plattenharnisch", ...structuredClone(spiel.daten.gegenstaende.plattenharnisch) });
+  ninkasi.ausgeruestet = [harnisch.id];
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "schwere_ruestung");
+  assert.equal(tiers.length, 4);
+  const gewichtVorher = gefuehltesGewicht(spiel, ninkasi, harnisch), verlangsamungVorher = verlangsamungDes(spiel, ninkasi, harnisch);
+  const abzugVorher = ausweichabzugDes(spiel, ninkasi, harnisch);
+  assert.ok(verlangsamungVorher > 0 && abzugVorher > 0, "der Plattenharnisch bremst und kostet Ausweichen");
+  const betragAuf = (definition, ziel) => definition.jeStufe.find((modifikator) => modifikator.ziel === ziel).betrag;
+  let anteilGewicht = 1, anteilAbzug = 1;
+  for (const name of tiers) {
+    const definition = skillVon(spiel, name);
+    stufeSetzen(ninkasi, name, schwellenVon(spiel, definition)[4]);
+    anteilGewicht = (anteilGewicht * (100 + betragAuf(definition, "gewicht.ruestung_schwer") * 5)) / 100;
+    anteilAbzug = (anteilAbzug * (100 + betragAuf(definition, "ausweichabzug.ruestung_schwer") * 5)) / 100;
+  }
+  assert.equal(gefuehltesGewicht(spiel, ninkasi, harnisch), Math.round(gewichtVorher * anteilGewicht), "multipliziert, nicht addiert");
+  assert.equal(ausweichabzugDes(spiel, ninkasi, harnisch), Math.round(abzugVorher * anteilAbzug));
+  const verlangsamungNachher = verlangsamungDes(spiel, ninkasi, harnisch);
+  assert.ok(verlangsamungNachher > 0 && verlangsamungNachher <= verlangsamungVorher / 2, "bremst spürbar weniger, aber nie gar nicht");
+  assert.ok(anteilAbzug > anteilGewicht, "der Ausweichabzug sinkt schwächer als das Gewicht");
+  assert.ok(ausweichabzugDes(spiel, ninkasi, harnisch) >= abzugVorher / 2, "Panzern kostet weiter Ausweichen");
+});
+
 test("Skillübersicht: nach Set und Tier, Skills mit freischaltung erst nach der Freischaltung", () => {
   const { spiel, ninkasi } = aufstellen();
   const namen = () => skillUebersicht(spiel, ninkasi).map((eintrag) => eintrag.name);

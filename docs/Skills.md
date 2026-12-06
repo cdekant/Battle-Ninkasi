@@ -93,10 +93,13 @@ Umsetzung: teilweise, siehe [Entwicklung.md](Entwicklung.md), Grundgerüst und P
 
 ### Schwere Rüstung
 
+**Im Spiel**
+
 + Eigenschaften: Körperlichkeit, sekundär Trinkfestigkeit
-+ Gefühltes Gewicht und Verlangsamung sinken; bei voller Spezialisierung bremst schwere Rüstung spürbar weniger, aber nie gar nicht
-+ Der Abzug aufs Ausweichen sinkt nur etwas; so bleibt die Wahl zwischen Panzern und Ausweichen (Vorbild Caves of Qud)
-+ Tiers: Lehrling weniger Gewicht, Geselle weniger Verlangsamung, Meister etwas weniger Abzug aufs Ausweichen, göttlich schützt schwere Rüstung auch gegen Krits
++ Wie Leichte Rüstung, nur schwächer: gefühltes Gewicht und mit ihm die Verlangsamung sinken; bei voller Spezialisierung bremst schwere Rüstung spürbar weniger, aber nie gar nicht
++ Der Abzug aufs Ausweichen sinkt nur etwas, schwächer als das Gewicht; so bleibt die Wahl zwischen Panzern und Ausweichen (Vorbild Caves of Qud)
++ Vier Tiers, jeder wirkt gleich auf Gewicht und Abzug; die Tiers vervielfachen sich
++ Schutz gegen Krits gehört nicht zu den Rüstungsskills: gegen magische und psionische Krits hilft keine Panzerung (Idee in [Ausblick.md](Ausblick.md), Schutz gegen Krits)
 
 Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Skills und Lernen, Zahlen der Sets im Spiel in [Entwicklung.md](Entwicklung.md), Grundgerüst; offen: Ersatzwirkung aus einem Skill (Letzter Stand), die angeborene Fähigkeit Sprint, das tiefe Wasser (Schwimmen), Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 

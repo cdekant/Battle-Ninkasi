@@ -40,6 +40,7 @@ Abgrenzung: [Systemausbau.md](Systemausbau.md) ist die Arbeitsliste beschlossene
 | Geister früherer Läufe | hoch | gering | erledigt (Glimmer und Psi-Jägerin) |
 | Kennzeichen in Sicht | ungeklärt | gering | nein |
 | Spielstände als Dateien | ungeklärt | gering | ja (Ablage als Schnittstelle) |
+| Schutz gegen Krits | ungeklärt | gering | nein |
 
 Umsetzung: keine
 
@@ -386,6 +387,17 @@ Umsetzung: offen
 + Berührt: Speichern (siehe [Architektur.md](Architektur.md), Speichern), Startskript; auf itch.io zu prüfen, wie lange der Browserspeicher je Spiel hält und ob er sich mit anderen Spielen eine Grenze teilt
 + Umbaurisiko: gering
 + Vorkehrung: die Ablage als Schnittstelle, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 12
+
+Umsetzung: offen
+
+## Schutz gegen Krits
+
++ Wichtigkeit: ungeklärt (2026-12-06): ein Skill oder Gegenstand, der Krits gegen Ninkasi mildert; nicht Teil der Rüstungsskills, denn gegen magische und psionische Krits hilft keine Panzerung (siehe [Skills.md](Skills.md), Schwere Rüstung)
++ Vorbilder: D&D 5e (Adamantrüstung macht aus Krits normale Treffer); Pathfinder (Verzauberung Fortification hebt einen Krit mit einer Chance auf); Caves of Qud (Panzerung schützt nicht gegen Krits); alle aus der Erinnerung, nicht nachgeprüft
++ Braucht: einen Modifikator am Ziel, der den Zuschlag eines Krits mindert (heute hängt der Faktor nur am Angreifer, `kritfaktor` am Haken `vor_schaden`, siehe [Wesen.md](Wesen.md), Kampfwerte), mit Tag nach der Art des Angriffs (`nahkampf`, `magie`, `psi`), damit ein Schutz nur gegen bestimmte Krits wirken kann; offen, ob ein Krit dann noch als kritisch zählt (Auslöser, Log)
++ Berührt: Kampf (`src/systeme/kampf.js`), Hinterhalt (sein sicherer Krit), Skills der Verteidigung, Magie und Psi in [Skills.md](Skills.md)
++ Umbaurisiko: gering, ein Modifikatorziel mehr
++ Vorkehrung: keine
 
 Umsetzung: offen
 

@@ -36,6 +36,15 @@ const LEICHTE_RUESTUNG = {
   jeStufe: [{ ziel: "gewicht.ruestung_leicht", art: "prozent", betrag: -6 }, { ziel: "ausweichabzug.ruestung_leicht", art: "prozent", betrag: -9 }],
 };
 
+// Schwere Rüstung: wie Leichte Rüstung, aber schwächer; je Stufe -4 % auf das gefühlte Gewicht, bei "multiplizieren"
+// mal 0,8 je vollendetem Tier, über alle vier rund mal 0,41, und -2 % auf den Abzug aufs Ausweichen, mal 0,9 je Tier,
+// über alle vier rund mal 0,66: der Plattenharnisch (14 kg, 18 %, Abzug 12) bremst dann noch um 7 % und kostet 8
+// Ausweichen; schwere Rüstung bremst nie gar nicht, und die Wahl zwischen Panzern und Ausweichen bleibt
+const SCHWERE_RUESTUNG = {
+  set: "schwere_ruestung", primaer: "koerperlichkeit", sekundaer: "trinkfestigkeit",
+  jeStufe: [{ ziel: "gewicht.ruestung_schwer", art: "prozent", betrag: -4 }, { ziel: "ausweichabzug.ruestung_schwer", art: "prozent", betrag: -2 }],
+};
+
 export default {
   zaehigkeit_lehrling: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_lehrling", tier: 1 },
   zaehigkeit_geselle: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_geselle", tier: 2 },
@@ -53,4 +62,8 @@ export default {
   leichte_ruestung_geselle: { ...LEICHTE_RUESTUNG, text: "skill.leichte_ruestung_geselle", tier: 2 },
   leichte_ruestung_meister: { ...LEICHTE_RUESTUNG, text: "skill.leichte_ruestung_meister", tier: 3 },
   leichte_ruestung_goettlich: { ...LEICHTE_RUESTUNG, text: "skill.leichte_ruestung_goettlich", tier: 4 },
+  schwere_ruestung_lehrling: { ...SCHWERE_RUESTUNG, text: "skill.schwere_ruestung_lehrling", tier: 1 },
+  schwere_ruestung_geselle: { ...SCHWERE_RUESTUNG, text: "skill.schwere_ruestung_geselle", tier: 2 },
+  schwere_ruestung_meister: { ...SCHWERE_RUESTUNG, text: "skill.schwere_ruestung_meister", tier: 3 },
+  schwere_ruestung_goettlich: { ...SCHWERE_RUESTUNG, text: "skill.schwere_ruestung_goettlich", tier: 4 },
 };
