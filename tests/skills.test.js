@@ -14,7 +14,7 @@ import { spielerin } from "../src/kern/zustand.js";
 import { vorbereiten } from "../src/kern/daten.js";
 import { faehigkeitVon, faehigkeitFuer, risikochance } from "../src/systeme/faehigkeiten.js";
 import { gefuehltesGewicht, verlangsamungDes, ausweichabzugDes } from "../src/systeme/ausruestung.js";
-import { reichweiteSicht } from "../src/systeme/sicht.js";
+import { reichweiteSicht, sichtJeStufe } from "../src/systeme/sicht.js";
 import { rateBeimPegel, anteilImKampf, optimalerPegel, rauschchance, filmrisschance } from "../src/systeme/stoffwechsel.js";
 import {
   schwellenVon, stufeVon, skillVon, epAufSkill, epBisHoechststufe, skillGesperrt, voraussetzungenVon,
@@ -467,6 +467,26 @@ test("Grundgerüst Fernsicht: jede Stufe ein Stück weiter, ab Lehrling 3 weiter
   for (const name of tiers) stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
   assert.equal(reichweiteSicht(spiel, ninkasi), startweite + 20 * jeStufe, "addiert, je Stufe gleich viel");
   assert.ok(reichweiteSicht(spiel, ninkasi) >= 5 * weiteWesen, `ein Vielfaches eines Wesens, nicht ${reichweiteSicht(spiel, ninkasi)}`);
+});
+
+test("Grundgerüst Dämmersicht: zwei Tiers, danach sieht sie dämmrige und dunkle Felder so weit wie helle", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "daemmersicht");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2]);
+  for (const name of Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "fernsicht")) {
+    stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
+  }
+  const vorher = sichtJeStufe(spiel, ninkasi);
+  assert.ok(vorher.daemmrig < vorher.hell && vorher.dunkel < vorher.daemmrig, "ohne das Set sieht sie im Halbdunkel weniger weit");
+  stufeSetzen(ninkasi, tiers[0], schwellenVon(spiel, skillVon(spiel, tiers[0]))[4]);
+  const mitLehrling = sichtJeStufe(spiel, ninkasi);
+  assert.equal(mitLehrling.daemmrig, mitLehrling.hell, "Lehrling voll: dämmrig wie hell");
+  assert.equal(mitLehrling.dunkel, vorher.dunkel);
+  stufeSetzen(ninkasi, tiers[1], schwellenVon(spiel, skillVon(spiel, tiers[1]))[4]);
+  const voll = sichtJeStufe(spiel, ninkasi);
+  assert.equal(voll.dunkel, voll.hell, "Geselle voll: dunkel wie hell");
+  assert.equal(voll.finster, vorher.finster, "finster bleibt der Nachtsicht");
 });
 
 test("Grundgerüst Leber: zwei Tiers verdoppeln etwa den Abbau des Pegels", () => {

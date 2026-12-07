@@ -109,6 +109,11 @@ const FERNSICHT = {
   jeStufe: [{ ziel: "reichweiteSicht", art: "plus", betrag: 2 }],
 };
 
+// Dämmersicht: Ninkasi sieht auf dämmrigen und dunklen Feldern weiter, bis sie sie wie helle sieht; Lehrling +5
+// Prozentpunkte je Stufe auf den Anteil dämmrig (75 → 100), Geselle +10 je Stufe auf dunkel (50 → 100); finstere Felder
+// bleiben der Nachtsicht
+const DAEMMERSICHT = { set: "daemmersicht", primaer: "sinnlichkeit", sekundaer: "klugheit" };
+
 export default {
   zaehigkeit_lehrling: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_lehrling", tier: 1 },
   zaehigkeit_geselle: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_geselle", tier: 2 },
@@ -140,6 +145,8 @@ export default {
   fernsicht_geselle: { ...FERNSICHT, text: "skill.fernsicht_geselle", tier: 2 },
   fernsicht_meister: { ...FERNSICHT, text: "skill.fernsicht_meister", tier: 3 },
   fernsicht_goettlich: { ...FERNSICHT, text: "skill.fernsicht_goettlich", tier: 4 },
+  daemmersicht_lehrling: { ...DAEMMERSICHT, text: "skill.daemmersicht_lehrling", tier: 1, jeStufe: [{ ziel: "sichtAnteil.daemmrig", art: "plus", betrag: 5 }] },
+  daemmersicht_geselle: { ...DAEMMERSICHT, text: "skill.daemmersicht_geselle", tier: 2, jeStufe: [{ ziel: "sichtAnteil.dunkel", art: "plus", betrag: 10 }] },
   lp_regeneration_lehrling: { ...LP_REGENERATION, text: "skill.lp_regeneration_lehrling", tier: 1 },
   lp_regeneration_geselle: { ...LP_REGENERATION, text: "skill.lp_regeneration_geselle", tier: 2 },
   lp_regeneration_meister: { ...LP_REGENERATION, text: "skill.lp_regeneration_meister", tier: 3 },

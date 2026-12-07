@@ -232,6 +232,8 @@ Die Kategorie hält die eigenen Sinne der Göttin: Sehen, Spüren und Hören in 
 
 ### Dämmersicht
 
+**Im Spiel**
+
 + Eigenschaften: Sinnlichkeit, sekundär Klugheit
 + Ninkasi sieht auf dämmrigen und dunklen Feldern weiter, bis sie sie wie helle sieht
 + Zwei Tiers: Lehrling dämmrig wie hell, Geselle dunkel wie hell
