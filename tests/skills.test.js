@@ -14,6 +14,7 @@ import { spielerin } from "../src/kern/zustand.js";
 import { vorbereiten } from "../src/kern/daten.js";
 import { faehigkeitVon, faehigkeitFuer, risikochance } from "../src/systeme/faehigkeiten.js";
 import { gefuehltesGewicht, verlangsamungDes, ausweichabzugDes } from "../src/systeme/ausruestung.js";
+import { reichweiteSicht } from "../src/systeme/sicht.js";
 import { rateBeimPegel, anteilImKampf, optimalerPegel, rauschchance, filmrisschance } from "../src/systeme/stoffwechsel.js";
 import {
   schwellenVon, stufeVon, skillVon, epAufSkill, epBisHoechststufe, skillGesperrt, voraussetzungenVon,
@@ -449,6 +450,23 @@ test("Grundgerüst Schwere Rüstung: vier Tiers mindern Gewicht und Verlangsamun
   assert.ok(verlangsamungNachher > 0 && verlangsamungNachher <= verlangsamungVorher / 2, "bremst spürbar weniger, aber nie gar nicht");
   assert.ok(anteilAbzug > anteilGewicht, "der Ausweichabzug sinkt schwächer als das Gewicht");
   assert.ok(ausweichabzugDes(spiel, ninkasi, harnisch) >= abzugVorher / 2, "Panzern kostet weiter Ausweichen");
+});
+
+test("Grundgerüst Fernsicht: jede Stufe ein Stück weiter, ab Lehrling 3 weiter als ein gewöhnliches Wesen, voll ein Vielfaches", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const { ninkasi: startweite, wesen: weiteWesen } = spiel.daten.regeln.normierung.sicht;
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "fernsicht");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  assert.equal(reichweiteSicht(spiel, ninkasi), startweite);
+  assert.ok(startweite < weiteWesen, "zu Beginn wird Ninkasi zuerst gesehen");
+  const jeStufe = skillVon(spiel, tiers[0]).jeStufe[0].betrag;
+  stufeSetzen(ninkasi, tiers[0], schwellenVon(spiel, skillVon(spiel, tiers[0]))[2]);
+  assert.equal(reichweiteSicht(spiel, ninkasi), startweite + 3 * jeStufe);
+  assert.ok(reichweiteSicht(spiel, ninkasi) > weiteWesen, "Lehrling 3 dreht das um");
+  for (const name of tiers) stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
+  assert.equal(reichweiteSicht(spiel, ninkasi), startweite + 20 * jeStufe, "addiert, je Stufe gleich viel");
+  assert.ok(reichweiteSicht(spiel, ninkasi) >= 5 * weiteWesen, `ein Vielfaches eines Wesens, nicht ${reichweiteSicht(spiel, ninkasi)}`);
 });
 
 test("Grundgerüst Leber: zwei Tiers verdoppeln etwa den Abbau des Pegels", () => {

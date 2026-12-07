@@ -69,7 +69,7 @@ Maßstab für Gegner und später für die Machtkurve (Spieldesign in [Grundlagen
 
 Daten:
 
-+ Regelwerte `regeln.normierung` (vorläufig): `toleranz` 10 % der Treffer; `trefferchance` Ninkasi 80 %, Wesen 70 %, für alle Stärken gleich, Stärke wächst nur über LP und Schaden; `sicht` Ninkasi 6, Wesen 7, also je Lichtstufe (siehe [Welt.md](Welt.md), Sichtweite) Ninkasi dämmrig 4, dunkel 3, finster 2, ein Wesen 5, 3 und 1; `staerken` je Stufe Treffer bis zum Tod in beide Richtungen und EP:
++ Regelwerte `regeln.normierung` (vorläufig): `toleranz` 10 % der Treffer; `trefferchance` Ninkasi 80 %, Wesen 70 %, für alle Stärken gleich, Stärke wächst nur über LP und Schaden; `sicht` Ninkasi 3, Wesen 7, also je Lichtstufe (siehe [Welt.md](Welt.md), Sichtweite) Ninkasi dämmrig, dunkel und finster je 2 (ihre Sicht im Finstern), ein Wesen 5, 3 und 1; `staerken` je Stufe Treffer bis zum Tod in beide Richtungen und EP:
 
 | Stärke | Rolle | Ninkasi braucht | Wesen braucht | EP |
 |---|---|---|---|---|

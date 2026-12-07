@@ -102,6 +102,13 @@ const STANDFESTIGKEIT_JE_TIER = [
   [{ ziel: "filmriss.erinnerung", art: "plus", betrag: 20 }],
 ];
 
+// Fernsicht: Ninkasi sieht weiter, +2 Felder Sichtweite je Stufe; aus 3 Feldern (daten/ninkasi.js) werden 13, 23, 33
+// und 43, ab Lehrling 3 sieht sie weiter als ein gewöhnliches Wesen (7); je Lichtstufe nach regeln.licht der Anteil davon
+const FERNSICHT = {
+  set: "fernsicht", primaer: "sinnlichkeit", sekundaer: "gewandtheit",
+  jeStufe: [{ ziel: "reichweiteSicht", art: "plus", betrag: 2 }],
+};
+
 export default {
   zaehigkeit_lehrling: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_lehrling", tier: 1 },
   zaehigkeit_geselle: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_geselle", tier: 2 },
@@ -129,6 +136,10 @@ export default {
   standfestigkeit_geselle: { ...STANDFESTIGKEIT, text: "skill.standfestigkeit_geselle", tier: 2, jeStufe: STANDFESTIGKEIT_JE_TIER[1] },
   standfestigkeit_meister: { ...STANDFESTIGKEIT, text: "skill.standfestigkeit_meister", tier: 3, jeStufe: STANDFESTIGKEIT_JE_TIER[2] },
   standfestigkeit_goettlich: { ...STANDFESTIGKEIT, text: "skill.standfestigkeit_goettlich", tier: 4, jeStufe: STANDFESTIGKEIT_JE_TIER[3] },
+  fernsicht_lehrling: { ...FERNSICHT, text: "skill.fernsicht_lehrling", tier: 1 },
+  fernsicht_geselle: { ...FERNSICHT, text: "skill.fernsicht_geselle", tier: 2 },
+  fernsicht_meister: { ...FERNSICHT, text: "skill.fernsicht_meister", tier: 3 },
+  fernsicht_goettlich: { ...FERNSICHT, text: "skill.fernsicht_goettlich", tier: 4 },
   lp_regeneration_lehrling: { ...LP_REGENERATION, text: "skill.lp_regeneration_lehrling", tier: 1 },
   lp_regeneration_geselle: { ...LP_REGENERATION, text: "skill.lp_regeneration_geselle", tier: 2 },
   lp_regeneration_meister: { ...LP_REGENERATION, text: "skill.lp_regeneration_meister", tier: 3 },

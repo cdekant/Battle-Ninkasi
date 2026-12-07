@@ -16,6 +16,7 @@ import { epVerteilen } from "../src/systeme/lernen.js";
 import { arenamusterWarnungen } from "../src/kern/daten.js";
 import { abstand } from "../src/welt/karte.js";
 import { taktikbefehl } from "../src/ki/taktik.js";
+import { sichtfeldAktualisieren } from "../src/systeme/sicht.js";
 import { arenakampfBeginnen, naechsterArenaschritt } from "../src/eingabe/arenakampf.js";
 import { arenawahlOeffnen, arenawahlTaste, arenenListe } from "../src/eingabe/arenawahl.js";
 import { laeufeTaste } from "../src/eingabe/titel.js";
@@ -170,12 +171,15 @@ test("Verteilen ohne Wahl: Vorzüge der Reihe nach, die günstigste nächste Stu
   assert.deepEqual(stufen(spiel, ninkasi), [5, 5]);
   assert.ok(liegen > 0 && liegen < 100000);
   // die beiden höchsten Eigenschaften: Körperlichkeit gehört bei 14, 14, 13 ... dazu, nach höherer Sinnlichkeit und Braukunde
-  // nicht mehr (kein Skill des Grundgerüsts hat sie primär)
+  // nicht mehr; dann lernt sie nur Skills mit einer der beiden primär
+  const primaerGelernt = (spiel, ninkasi) => new Set(Object.keys(ninkasi.skills).map((name) => spiel.daten.skills[name].primaer));
   ({ spiel, ninkasi } = frisch());
   assert.equal(epVerteilen(spiel, ninkasi, 100, [{ vorzug: "eigenschaften" }]), 0);
+  assert.ok(primaerGelernt(spiel, ninkasi).has("koerperlichkeit"));
   ({ spiel, ninkasi } = frisch());
   Object.assign(ninkasi.eigenschaften, { sinnlichkeit: 18, braukunde: 17 });
-  assert.equal(epVerteilen(spiel, ninkasi, 100, [{ vorzug: "eigenschaften" }]), 100);
+  assert.equal(epVerteilen(spiel, ninkasi, 100, [{ vorzug: "eigenschaften" }]), 0);
+  assert.ok([...primaerGelernt(spiel, ninkasi)].every((eigenschaft) => ["sinnlichkeit", "braukunde"].includes(eigenschaft)));
   // ohne: das Set fällt für alle folgenden Vorzüge aus der Wahl, auch für die günstigsten; davor gilt es nicht
   ({ spiel, ninkasi } = frisch());
   epVerteilen(spiel, ninkasi, 500, [{ ohne: ["testskill"] }, { sets: ["testskill"] }, { vorzug: "guenstigste" }]);
@@ -232,6 +236,9 @@ test("Arena: Nachspielen ergibt denselben Zustand; die Chronik trägt sie ein, z
 test("Taktik: trinkt bei wenig LP, geht zum nächsten Feind außer Sicht, wartet ohne Feinde", () => {
   const spiel = arena({ karte: "arena_offen", taktik: "nahkampf", ninkasi: { grundausstattung: false, gepaeck: [{ typ: "bier" }] }, wellen: [[{ typ: "essigbakterium" }]] });
   const ninkasi = spielerin(spiel.zustand);
+  // die Taktik handelt gegen sichtbare Feinde: Sichtweite wie ein gewöhnliches Wesen, die Startweite reicht nicht über die Arena
+  ninkasi.sicht = { ...ninkasi.sicht, reichweite: daten.regeln.normierung.sicht.wesen };
+  sichtfeldAktualisieren(spiel);
   const taktik = daten.taktiken.nahkampf;
   const nah = taktikbefehl(spiel, taktik);
   assert.equal(nah.art, "bewegen", "volle LP: auf den Feind zu");

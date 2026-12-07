@@ -217,10 +217,12 @@ Die Kategorie hält die eigenen Sinne der Göttin: Sehen, Spüren und Hören in 
 
 ### Fernsicht
 
+**Im Spiel**
+
 + Eigenschaften: Sinnlichkeit, sekundär Gewandtheit
-+ Ninkasi beginnt knapp unter der Sichtweite eines gewöhnlichen Gegners und wird zuerst gesehen; schon wenige Lehrlingsstufen drehen das um, mit vertretbarem Aufwand sieht sie etwa doppelt so weit wie ein gewöhnlicher Gegner (siehe [Grundlagen.md](Grundlagen.md), Licht und Wahrnehmung)
-+ Darüber bringt mehr Reichweite wenig, weil nur Beleuchtetes zu sehen ist; der göttliche Tier spezialisiert anders: Werte und Ausrüstung eines Wesens auf volle Sichtweite erkennen, weniger Abzug im Fernkampf auf große Entfernung
-+ Tiers: Lehrling leicht weiter, Geselle und Meister bis etwa doppelt so weit wie ein gewöhnlicher Gegner, göttlich wie oben
++ Ninkasi beginnt weit unter der Sichtweite eines gewöhnlichen Gegners und wird zuerst gesehen; schon wenige Lehrlingsstufen holen das auf und drehen es um (siehe [Grundlagen.md](Grundlagen.md), Licht und Wahrnehmung)
++ Jede Stufe macht sie gleich viel weiter, ohne Sonderwirkung; voll ausgebaut sieht sie ein Vielfaches eines gewöhnlichen Gegners, was in engen Ebenen wenig bringt, weil nur Beleuchtetes zu sehen ist, aber zusammen mit den übrigen Sets der Wahrnehmung, mit Licht und mit dem Fernkampf trägt
++ Vier Tiers, jeder wirkt gleich; weniger Abzug im Fernkampf auf große Entfernung gehört zu Fernkampf allgemein
 
 ### Nachtsicht
 
@@ -288,7 +290,7 @@ Die Kategorie hält die eigenen Sinne der Göttin: Sehen, Spüren und Hören in 
 + Ein Skill gegen die Uhr der nachrückenden Gegner (siehe [Spielverlauf.md](Spielverlauf.md), Spannungen), mit doppeltem Rang; die Uhr läuft weiter, nur langsamer
 + Tiers: Lehrling Gegner rücken seltener nach, Geselle weniger zugleich, Meister sie erscheinen weiter von Ninkasi entfernt
 
-Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Wahrnehmung (Sichtweite, Sicht je Lichtstufe und im Finstern, Spüren, Heimlichkeit als Werte mit Modifikatoren), [Welt.md](Welt.md), Gelände (Entdecken) und [Gegenstaende.md](Gegenstaende.md), Unbekanntes (Kennerschaft); offen: alle Skills, Unauffälligkeit auf die nachrückenden Gegner, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
+Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Wahrnehmung (Sichtweite, Sicht je Lichtstufe und im Finstern, Spüren, Heimlichkeit als Werte mit Modifikatoren), [Welt.md](Welt.md), Gelände (Entdecken) und [Gegenstaende.md](Gegenstaende.md), Unbekanntes (Kennerschaft), Zahlen der Sets im Spiel in [Entwicklung.md](Entwicklung.md), Grundgerüst; offen: ein Sinn für Gegenstände (Gespür für Schätze und für Magie), Lauschen über den Lärm, Unauffälligkeit auf die nachrückenden Gegner, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Kampf
 
@@ -447,7 +449,7 @@ Alle Fernwaffen folgen einem Modell, von der Schleuder bis zum Laser; was sie un
 #### Fernkampf allgemein
 
 + Eigenschaften: Gewandtheit, sekundär Sinnlichkeit
-+ Zwei Tiers wie Nahkampf allgemein: Genauigkeit auf Entfernung, dann etwas Schaden
++ Zwei Tiers wie Nahkampf allgemein: Genauigkeit auf Entfernung (weniger Abzug auf große Entfernung), dann etwas Schaden
 + Voraussetzung für die Schusswaffen, nicht für das Werfen
 
 #### Werfen

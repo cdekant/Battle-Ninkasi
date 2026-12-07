@@ -176,7 +176,7 @@ export default {
   normierung: {
     toleranz: 10,
     trefferchance: { ninkasi: 80, wesen: 70 },
-    sicht: { ninkasi: 6, wesen: 7 }, // Sichtweite zu Beginn und eines gewöhnlichen Wesens, je Lichtstufe nach regeln.licht
+    sicht: { ninkasi: 3, wesen: 7 }, // Sichtweite zu Beginn und eines gewöhnlichen Wesens, je Lichtstufe nach regeln.licht
     staerken: [
       { ninkasiTreffer: 2, wesenTreffer: 25, ep: 35 }, // Futter
       { ninkasiTreffer: 3, wesenTreffer: 18, ep: 70 }, // gewöhnlich

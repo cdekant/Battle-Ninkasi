@@ -189,9 +189,10 @@ test("Datenprüfung: Abfolge, Starttiefe, feste Karte, Population und Tabellen",
 // die Fackel blieben die Werte gleich); neu mit 0.100.9 für die Umbenennung von freieEp in epGuthaben an Ninkasi (mit
 // dem alten Namen blieben die Werte gleich); neu mit 0.100.10 für Ausweichabzug statt Modifikator und Verlangsamung aus
 // dem Gewicht an der Ausrüstung (mit den alten Feldern blieben die Werte gleich); neu mit 0.100.19 für nurSchritte am
-// Torkeln Ninkasis (ohne das Feld blieben die Werte gleich).
+// Torkeln Ninkasis (ohne das Feld blieben die Werte gleich); neu mit 0.100.20 für die Sichtweite 3 statt 6 Ninkasis
+// (mit 6 blieben die Werte gleich; es ändern sich nur ihr Wert, die erkundeten Felder und die EP fürs erste Sehen).
 test("Erzeugung in Schritten: dieselben Ebenen wie vorher", () => {
-  const erwartet = { 1: "175f997bcd393460", 2: "73f1522a221fca97", 3: "766b9c20a1186acd", 42: "95acc5d1f2f2fb5c", 4711: "157343447587112b" };
+  const erwartet = { 1: "418d725d12a6566a", 2: "7be164f3b335dd3e", 3: "792f4d4c376f53b3", 42: "7508e74f4861d3ad", 4711: "d11858414b32d49f" };
   for (const [startwert, fingerabdruck] of Object.entries(erwartet)) {
     const spiel = neuesSpiel(DATEN, Number(startwert));
     for (const tiefe of [2, 3, 0]) ebeneWechseln(spiel, tiefe);
