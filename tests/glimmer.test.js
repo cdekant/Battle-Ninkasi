@@ -172,6 +172,27 @@ test("Filmriss: nicht im Kampf, nicht ohne Chance; rausch.filmriss mildert", () 
   assert.equal(hatZustand(gemildert.ninkasi, "filmriss"), false);
 });
 
+test("Filmriss: filmriss.erinnerung lässt einen Anteil der Karte in zusammenhängenden Brocken stehen, 100 die ganze", () => {
+  const nachFilmriss = (anteil) => {
+    const { spiel, ninkasi } = aufstellen({ tiefe: 0 });
+    trinkerinMitFilmriss(spiel, ninkasi);
+    spiel.zustand.sichtbareFelder = [ninkasi.position.y * RAUM[0].length + ninkasi.position.x];
+    if (anteil) modifikatorHinzufuegen(ninkasi, { ziel: "filmriss.erinnerung", art: "plus", betrag: anteil, quelle: "skill:standfestigkeit" });
+    holen("welttick", "stoffwechsel")(spiel);
+    const ebene = spiel.zustand.ebene;
+    const behalten = ebene.erinnerung.map((kennung, index) => (kennung === null ? null : index)).filter((index) => index !== null && !spiel.zustand.sichtbareFelder.includes(index));
+    return { behalten, breite: ebene.breite, gesamt: ebene.breite * ebene.hoehe - 1 };
+  };
+  const { behalten, breite, gesamt } = nachFilmriss(40);
+  assert.equal(behalten.length, Math.floor((gesamt * 40) / 100));
+  const menge = new Set(behalten);
+  const hatNachbarn = (index) => [index - 1, index + 1, index - breite, index + breite].some((nachbar) => menge.has(nachbar));
+  assert.ok(behalten.every(hatNachbarn), "Brocken statt einzelner Felder");
+  assert.deepEqual(nachFilmriss(40).behalten, behalten, "wiederholbar aus dem Startwert");
+  assert.equal(nachFilmriss(100).behalten.length, gesamt, "voll ausgebaut bleibt die ganze Karte");
+  assert.equal(nachFilmriss(0).behalten.length, 0);
+});
+
 test("Geführte Züge: mit fuehrungZeigen hält die Warteschlange davor an, ohne läuft sie durch; dieselbe Folge", () => {
   const ablauf = (zeigen) => {
     const { spiel, ninkasi } = aufstellen({ tiefe: 0 });

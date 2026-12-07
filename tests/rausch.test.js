@@ -1,9 +1,10 @@
-// Strafen des Rauschs (systeme/stoffwechsel.js): Befehlsveränderer und Modifikatoren über dem Pegel, Danebenschlagen
-// (systeme/befehlsveraenderer.js), Schlag ins Leere (systeme/bewegung.js) und der Modifikator risiko.<ausgang>
+// Strafen des Rauschs (systeme/stoffwechsel.js): Befehlsveränderer und Modifikatoren über dem Pegel, Torkeln nur bei
+// Schritten, Danebenschlagen auch beim Werfen und Schießen (systeme/befehlsveraenderer.js), Schlag ins Leere (systeme/bewegung.js) und der Modifikator risiko.<ausgang>
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import "../src/kern/spiel.js"; // meldet Bausteine, Systeme, Zustände und Verhaltensmodule an
-import { miniSpiel, wesen, spielerinSetzen, meldungenMitschneiden, allesSichtbar } from "./hilfen.js";
+import { miniSpiel, wesen, spielerinSetzen, meldungenMitschneiden, allesSichtbar, gegenstandTragen } from "./hilfen.js";
+import { holen } from "../src/kern/register.js";
 import { befehlGeben, datenLaden } from "../src/kern/spiel.js";
 import { akteurEinreihen } from "../src/kern/zeit.js";
 import { werteAusDaten, modifiziert, modifikatorHinzufuegen } from "../src/kern/werte.js";
@@ -97,6 +98,41 @@ test("Danebenschlagen: Schritte ohne Angriff und andere Befehle bleiben unverän
   befehlGeben(spiel, { art: "bewegen", dx: 1, dy: 0 });
   assert.deepEqual(ninkasi.position, { x: 2, y: 2 });
   assert.equal(befehlGeben(spiel, { art: "warten" }).ok, true);
+});
+
+test("Torkeln mit nurSchritte: ein Angriff durch Hineinlaufen bleibt, ein Schritt weicht ab", () => {
+  const befehle = [{ veraenderer: "abweichen", nurSchritte: true, chance: SICHER }];
+  const spiel = spielBauen(RAUM);
+  const ninkasi = trinkerinAmZug(spiel, 1, 2, { pegel: 2000, befehle });
+  const feind = wesen(spiel, 2, 2, "feinde");
+  befehlGeben(spiel, { art: "bewegen", dx: 1, dy: 0 });
+  assert.deepEqual([ninkasi.position, feind.werte.lp.aktuell], [{ x: 1, y: 2 }, 7], "der Schlag geht aufs Ziel");
+
+  const ohneFeind = spielBauen(RAUM);
+  const torkelnde = trinkerinAmZug(ohneFeind, 1, 2, { pegel: 2000, befehle });
+  befehlGeben(ohneFeind, { art: "bewegen", dx: 1, dy: 0 });
+  assert.notDeepEqual(torkelnde.position, { x: 2, y: 2 }, "der Schritt geht woandershin");
+
+  const verwirrt = spielBauen(RAUM);
+  const ohneNurSchritte = trinkerinAmZug(verwirrt, 1, 2, { pegel: 2000, befehle: [{ veraenderer: "abweichen", chance: SICHER }] });
+  const zielfeind = wesen(verwirrt, 2, 2, "feinde");
+  befehlGeben(verwirrt, { art: "bewegen", dx: 1, dy: 0 });
+  assert.notDeepEqual([ohneNurSchritte.position, zielfeind.werte.lp.aktuell], [{ x: 1, y: 2 }, 7], "ohne nurSchritte weicht auch der Angriff ab");
+});
+
+test("Danebenschlagen beim Werfen: der Wurf zielt auf ein Feld neben dem Ziel", () => {
+  const spiel = spielBauen(["#######", "#.....#", "#.....#", "#.....#", "#######"]);
+  const ninkasi = trinkerinAmZug(spiel, 1, 2, { pegel: 2000 });
+  const feind = wesen(spiel, 4, 2, "feinde");
+  const stein = gegenstandTragen(spiel, ninkasi, { typ: "stein", text: "g.stein", gewicht: 1 });
+  const meldungen = meldungenMitschneiden(spiel);
+  const befehl = { art: "werfen", gegenstandId: stein.id, ziel: { id: feind.id } };
+  const veraendert = holen("befehlsveraenderer", "daneben_schlagen")(spiel, ninkasi, befehl, { chance: 100 }, 100);
+  const { x, y } = veraendert.ziel;
+  assert.ok(Math.max(Math.abs(x - 4), Math.abs(y - 2)) === 1, "ein Nachbarfeld des Ziels");
+  assert.equal(veraendert.gegenstandId, stein.id);
+  assert.ok(meldungen.some((meldung) => meldung.art === "daneben_gezielt"));
+  assert.equal(holen("befehlsveraenderer", "daneben_schlagen")(spiel, ninkasi, befehl, { chance: 0 }, 100), befehl, "ohne Chance bleibt der Wurf");
 });
 
 test("Schlag ins Leere: nur mit Angriffsprofilen gültig, steht doch ein Wesen dort, wird es angegriffen", () => {

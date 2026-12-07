@@ -12,9 +12,9 @@ import { vorgangAbschliessen } from "../src/kern/vorgang.js";
 import { modifiziert, modifikatorHinzufuegen, bedingungenErfuellt } from "../src/kern/werte.js";
 import { spielerin } from "../src/kern/zustand.js";
 import { vorbereiten } from "../src/kern/daten.js";
-import { faehigkeitVon, faehigkeitFuer } from "../src/systeme/faehigkeiten.js";
+import { faehigkeitVon, faehigkeitFuer, risikochance } from "../src/systeme/faehigkeiten.js";
 import { gefuehltesGewicht, verlangsamungDes, ausweichabzugDes } from "../src/systeme/ausruestung.js";
-import { rateBeimPegel, anteilImKampf, optimalerPegel } from "../src/systeme/stoffwechsel.js";
+import { rateBeimPegel, anteilImKampf, optimalerPegel, rauschchance, filmrisschance } from "../src/systeme/stoffwechsel.js";
 import {
   schwellenVon, stufeVon, skillVon, epAufSkill, epBisHoechststufe, skillGesperrt, voraussetzungenVon,
   eigenschaftGrundwert, eigenschaftWirksam, epBisStufe, bezahlbareStufe, lernvorschau, ermoeglicht, skillUebersicht, lerntempoProzent,
@@ -467,6 +467,41 @@ test("Grundgerüst Leber: zwei Tiers verdoppeln etwa den Abbau des Pegels", () =
   const abbau = modifiziert(spiel, ninkasi, "abbau.pegel", grundabbau);
   assert.equal(abbau, Math.round(grundabbau * anteil), "multipliziert, nicht addiert");
   assert.ok(abbau >= grundabbau * 1.9 && abbau <= grundabbau * 2, "etwa doppelt so schnell, nicht mehr");
+});
+
+test("Grundgerüst Standfestigkeit: je Tier eine Strafe des Rauschs milder, die Schwellen bleiben, göttlich behält die Karte", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "standfestigkeit");
+  assert.equal(tiers.length, 4);
+  const [torkeln, danebenSchlagen] = ninkasi.stoffwechsel.rausch.befehle;
+  const verpatzt = spiel.daten.risiken.magie.find((ausgang) => ausgang.name === "verpatzt");
+  const strafen = (pegel) => {
+    ninkasi.werte.pegel.aktuell = pegel;
+    return {
+      torkeln: rauschchance(spiel, ninkasi, torkeln), daneben: rauschchance(spiel, ninkasi, danebenSchlagen),
+      verpatzt: risikochance(spiel, ninkasi, verpatzt, pegel), filmriss: filmrisschance(spiel, ninkasi),
+      genauigkeit: modifiziert(spiel, ninkasi, "genauigkeit", 0), erinnerung: modifiziert(spiel, ninkasi, "filmriss.erinnerung", 0),
+    };
+  };
+  const vorher = { voll: strafen(6400), schwelle: strafen(1199), berauscht: strafen(800) };
+  const nachTier = [];
+  for (const name of tiers) {
+    stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
+    nachTier.push(strafen(6400));
+  }
+  const [lehrling, geselle, meister, goettlich] = nachTier;
+  assert.ok(lehrling.torkeln < vorher.voll.torkeln && lehrling.daneben === vorher.voll.daneben, "Lehrling: nur das Torkeln");
+  assert.ok(geselle.daneben < vorher.voll.daneben && geselle.verpatzt < vorher.voll.verpatzt && geselle.genauigkeit > vorher.voll.genauigkeit, "Geselle: Danebenschlagen, Magie, Genauigkeit");
+  assert.equal(geselle.filmriss, vorher.voll.filmriss);
+  assert.ok(meister.filmriss < vorher.voll.filmriss && meister.filmriss > 0, "Meister: seltener Filmriss, nie keiner");
+  assert.equal(meister.erinnerung, 0);
+  assert.equal(goettlich.erinnerung, 100, "göttlich voll ausgebaut: die ganze Karte bleibt");
+  assert.ok(goettlich.torkeln > vorher.voll.torkeln / 2 - 1 && goettlich.torkeln < vorher.voll.torkeln, "Torkeln etwa halbiert, nie ganz weg");
+  const imRausch = ({ torkeln: t, daneben, filmriss }) => ({ torkeln: t, daneben, filmriss });
+  assert.deepEqual(imRausch(strafen(1199)), imRausch(vorher.schwelle), "unter der Schwelle des Rauschs (12 ‰) bleibt es bei 0");
+  assert.equal(strafen(800).genauigkeit, 0, "der erste Abzug auf Genauigkeit ist ausgeglichen");
+  assert.ok(vorher.berauscht.genauigkeit < 0);
 });
 
 // LP und MP regenerieren nach demselben Muster: vier Tiers vervielfachen die Rate, ein zweites Set setzt fort und lässt

@@ -16,6 +16,7 @@ import taktiken from "./taktiken.js";
 import glossar from "./glossar.js";
 import bierstile from "./bierstile.js";
 import zustaende from "./zustaende.js";
+import risiken from "./risiken.js";
 import sude from "./sude.js";
 import gattungen from "./gattungen.js";
 import skills from "./skills.js";
@@ -30,7 +31,7 @@ export default {
   schadensarten,
   zustaende,
   faehigkeiten: {},
-  risiken: {},
+  risiken,
   fraktionen,
   aktionen,
   gelaende,

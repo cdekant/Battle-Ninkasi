@@ -1,17 +1,20 @@
 // Befehlsveränderer aus Zuständen (Register "befehlsveraenderer", aufgerufen am Haken "vor_befehl",
 // siehe systeme/zustaende.js): (spiel, akteur, befehl, parameter, staerkeProzent) => befehl
 // Jeder Veränderer beschreibt seine Parameter in "parameter" für die Datenprüfung (wie die Bausteine).
-//   abweichen: { chance, freundeAngreifen? } Torkeln und Verwirrung. Ein Schritt geht mit der Chance
+//   abweichen: { chance, freundeAngreifen?, nurSchritte? } Torkeln und Verwirrung. Ein Schritt geht mit der Chance
 //              (skaliert mit der Stärke des Zustands) auf ein zufälliges anderes freies Nachbarfeld;
 //              gibt es keins, bleibt der Befehl. Ein Feind auf dem Feld wird angegriffen, ein Verbündeter
-//              nur mit freundeAngreifen, sonst zählt sein Feld nicht als frei. Andere Befehle bleiben unverändert.
+//              nur mit freundeAngreifen, sonst zählt sein Feld nicht als frei. Mit nurSchritte (Torkeln im Rausch)
+//              bleibt ein Angriff durch Hineinlaufen unverändert, ihn trifft daneben_schlagen; ohne (Verwirrung)
+//              weicht auch er ab. Andere Befehle bleiben unverändert.
 //   ziel_verfehlen: { chance } Verwirrung beim Befehl "faehigkeit": mit der Chance (skaliert mit der Stärke) verrutscht
 //              das Ziel, ein Wesen auf ein anderes Wesen daneben, ein Feld auf ein Nachbarfeld, eine Richtung um 45°;
 //              nur auf Ziele, die der Befehl zulässt; gibt es keins, bleibt der Befehl. Andere Befehle bleiben unverändert.
-//   daneben_schlagen: { chance } Fehlschlag im Rausch beim Angriff durch Hineinlaufen: mit der Chance (skaliert mit der
-//              Stärke) trifft der Schlag ein Nachbarfeld um 45° daneben; steht dort ein Wesen, Feind wie Verbündeter,
-//              wird es angegriffen, sonst geht der Schlag ins Leere (insLeere, systeme/bewegung.js). Schritte ohne
-//              Angriff und andere Befehle bleiben unverändert.
+//   daneben_schlagen: { chance } Fehlschlag im Rausch beim Angriff: mit der Chance (skaliert mit der Stärke) trifft
+//              ein Schlag durch Hineinlaufen ein Nachbarfeld um 45° daneben; steht dort ein Wesen, Feind wie
+//              Verbündeter, wird es angegriffen, sonst geht der Schlag ins Leere (insLeere, systeme/bewegung.js).
+//              Schießen und Werfen zielen auf ein Feld neben dem Ziel (Meldung daneben_gezielt); die Bahn trifft
+//              dann, was auf ihr steht. Schritte ohne Angriff und andere Befehle bleiben unverändert.
 
 import { anmelden, holen } from "../kern/register.js";
 import { wurfProzent, wurfAuswahl } from "../kern/wurf.js";
@@ -31,8 +34,8 @@ function trittEin(spiel, wurfname, chance) {
   return chance >= 100 || wurfProzent(spiel, wurfname, chance);
 }
 
-veraendererAnmelden("abweichen", { chance: "ganzzahl", freundeAngreifen: "wahrheitswert?" }, (spiel, akteur, befehl, parameter, staerkeProzent) => {
-  if (befehl?.art !== "bewegen") return befehl;
+veraendererAnmelden("abweichen", { chance: "ganzzahl", freundeAngreifen: "wahrheitswert?", nurSchritte: "wahrheitswert?" }, (spiel, akteur, befehl, parameter, staerkeProzent) => {
+  if (befehl?.art !== "bewegen" || (parameter.nurSchritte && istAngriff(spiel, akteur, befehl))) return befehl;
   if (!trittEin(spiel, "abweichen", prozentVon(parameter.chance, staerkeProzent))) return befehl;
   const bewegen = holen("befehle", "bewegen");
   const kandidaten = [];
@@ -96,9 +99,34 @@ function istAngriff(spiel, akteur, befehl) {
   return Boolean(wesenDort) && (befehl.angreifen === true || feindlich(spiel, akteur, wesenDort));
 }
 
+// Befehle des Fernkampfs, die daneben_schlagen auf ein Feld neben dem Ziel lenkt
+const FERNKAMPFBEFEHLE = ["schiessen", "werfen"];
+
+// Das Feld, auf das ein Befehl des Fernkampfs zielt, oder null
+function zielfeldVon(spiel, ziel) {
+  if (Number.isInteger(ziel?.id)) return spiel.zustand.entitaeten[ziel.id]?.position ?? null;
+  return Number.isInteger(ziel?.x) && Number.isInteger(ziel?.y) ? ziel : null;
+}
+
+// Schuss oder Wurf auf ein Nachbarfeld des Ziels, unter den Feldern, die der Befehl zulässt
+function danebenGezielt(spiel, akteur, befehl) {
+  const zielfeld = zielfeldVon(spiel, befehl.ziel);
+  if (!zielfeld) return befehl;
+  const befehlsart = holen("befehle", befehl.art);
+  const kandidaten = verrutschteZiele(spiel, akteur, { x: zielfeld.x, y: zielfeld.y })
+    .filter((feld) => feld.x !== akteur.position.x || feld.y !== akteur.position.y)
+    .map((feld) => ({ ...befehl, ziel: feld }))
+    .filter((kandidat) => !befehlsart.pruefen(spiel, akteur, kandidat));
+  if (!kandidaten.length) return befehl;
+  melden(spiel, "daneben_gezielt", { wer: bezugAuf(akteur) });
+  return wurfAuswahl(spiel, "daneben_zielen_wohin", kandidaten);
+}
+
 veraendererAnmelden("daneben_schlagen", { chance: "ganzzahl" }, (spiel, akteur, befehl, parameter, staerkeProzent) => {
-  if (!istAngriff(spiel, akteur, befehl)) return befehl;
+  const fernkampf = FERNKAMPFBEFEHLE.includes(befehl?.art) && befehl.ziel !== undefined;
+  if (!fernkampf && !istAngriff(spiel, akteur, befehl)) return befehl;
   if (!trittEin(spiel, "daneben_schlagen", prozentVon(parameter.chance, staerkeProzent))) return befehl;
+  if (fernkampf) return danebenGezielt(spiel, akteur, befehl);
   const bewegen = holen("befehle", "bewegen");
   const kandidaten = verrutschteZiele(spiel, akteur, { dx: befehl.dx, dy: befehl.dy })
     .map(({ dx, dy }) => {

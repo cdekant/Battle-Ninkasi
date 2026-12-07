@@ -16,7 +16,7 @@
 //   wirkung:         benannter Effekt; mit muster im Ziel auf jede betroffene Entität, bei durchdringendem
 //                    Geschoss auf jedes Wesen der Bahn, sonst einmal auf das Ziel (oder das Feld)
 //   zustand:         bei "aufrecht" der Zustand, meist mit unterhalt (MP je Welttick, siehe systeme/zustaende.js)
-//   risiko:          Name einer Risikotabelle (datenproben/risiken.js), gewürfelt vor der Wirkung über den Pegel
+//   risiko:          Name einer Risikotabelle (daten/risiken.js, datenproben/risiken.js), gewürfelt vor der Wirkung über den Pegel
 //   skill:           { name, stufe, risiko } der Skill, den die Fähigkeit verlangt; die Tabelle risiko wird über die
 //                    fehlenden Stufen gewürfelt (Fundstück ohne passenden Skill, systeme/skills.js)
 //   anforderung:     { eigenschaften: { koerperlichkeit: 15 }, risiko } weiche Anforderung; die Tabelle wird über die

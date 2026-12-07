@@ -44,10 +44,11 @@ export default {
       // gewöhnlicher Kampf (etwa 3 Normschläge ausgeteilt, also 6 Dolchstiche, 1 bis 2 erlitten) bei 6 ‰ für eine
       // Psi-Fähigkeit (10 PP)
       kampfgewinn: { pp: { jeTreffer: 200, kurve: [[200, 0], [600, 100], [1600, 200]] } },
-      // Strafen des Rauschs: ab berauscht (8 ‰) sinkt die Genauigkeit, im Rausch (ab 12 ‰) torkelt sie und schlägt daneben
+      // Strafen des Rauschs: ab berauscht (8 ‰) sinkt die Genauigkeit, im Rausch (ab 12 ‰) torkelt sie (nur Schritte) und
+      // schlägt daneben (im Nahkampf, beim Schießen und Werfen)
       rausch: {
         befehle: [
-          { veraenderer: "abweichen", chance: [[1199, 0], [1200, 5], [2000, 15], [3200, 30]] },
+          { veraenderer: "abweichen", nurSchritte: true, chance: [[1199, 0], [1200, 5], [2000, 15], [3200, 30]] },
           { veraenderer: "daneben_schlagen", chance: [[1199, 0], [1200, 5], [2000, 15], [3200, 30]] },
         ],
         modifikatoren: [800, 1200, 2000, 3200].map((wert) => ({ ziel: "genauigkeit", art: "plus", betrag: -5, wenn: [{ bedingung: "pegel_ab", wert }] })),

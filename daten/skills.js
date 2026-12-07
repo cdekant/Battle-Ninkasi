@@ -84,6 +84,24 @@ const KAMPF_MP_REGENERATION = {
   jeStufe: [{ ziel: "imKampf.mp", art: "plus", betrag: 10 }],
 };
 
+// Standfestigkeit: mildert die Strafen des Rauschs, ohne die Schwellen zu verschieben, je Tier eine (daten/ninkasi.js,
+// stoffwechsel.rausch und filmriss). Lehrling: Torkeln -9 % je Stufe, bei "multiplizieren" mal 0,55 (30 % ab 32 ‰
+// werden 16,5 %). Geselle: Danebenschlagen (Nahkampf, Schießen, Werfen) und verpatzte Magie (daten/risiken.js) je
+// -9 % je Stufe, mal 0,55 (Magie bei 32 ‰ 50 → 27,5 %), dazu +1 Genauigkeit je Stufe ab 8 ‰, der Abzug von bis zu -20
+// wird -15 und verschwindet bei 8 bis 12 ‰ ganz. Meister: Filmriss -12 % je Stufe, mal 0,4 (25 % ab 64 ‰ werden 10 %).
+// Göttlich: nach dem Filmriss bleiben je Stufe 20 % der erinnerten Karte in Brocken stehen, voll ausgebaut die ganze
+const STANDFESTIGKEIT = { set: "standfestigkeit", primaer: "trinkfestigkeit", sekundaer: "gewandtheit" };
+const STANDFESTIGKEIT_JE_TIER = [
+  [{ ziel: "rausch.abweichen", art: "prozent", betrag: -9 }],
+  [
+    { ziel: "rausch.daneben_schlagen", art: "prozent", betrag: -9 },
+    { ziel: "risiko.verpatzt", art: "prozent", betrag: -9 },
+    { ziel: "genauigkeit", art: "plus", betrag: 1, wenn: [{ bedingung: "pegel_ab", wert: 800 }] },
+  ],
+  [{ ziel: "rausch.filmriss", art: "prozent", betrag: -12 }],
+  [{ ziel: "filmriss.erinnerung", art: "plus", betrag: 20 }],
+];
+
 export default {
   zaehigkeit_lehrling: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_lehrling", tier: 1 },
   zaehigkeit_geselle: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_geselle", tier: 2 },
@@ -107,6 +125,10 @@ export default {
   schwere_ruestung_goettlich: { ...SCHWERE_RUESTUNG, text: "skill.schwere_ruestung_goettlich", tier: 4 },
   leber_lehrling: { ...LEBER, text: "skill.leber_lehrling", tier: 1 },
   leber_geselle: { ...LEBER, text: "skill.leber_geselle", tier: 2 },
+  standfestigkeit_lehrling: { ...STANDFESTIGKEIT, text: "skill.standfestigkeit_lehrling", tier: 1, jeStufe: STANDFESTIGKEIT_JE_TIER[0] },
+  standfestigkeit_geselle: { ...STANDFESTIGKEIT, text: "skill.standfestigkeit_geselle", tier: 2, jeStufe: STANDFESTIGKEIT_JE_TIER[1] },
+  standfestigkeit_meister: { ...STANDFESTIGKEIT, text: "skill.standfestigkeit_meister", tier: 3, jeStufe: STANDFESTIGKEIT_JE_TIER[2] },
+  standfestigkeit_goettlich: { ...STANDFESTIGKEIT, text: "skill.standfestigkeit_goettlich", tier: 4, jeStufe: STANDFESTIGKEIT_JE_TIER[3] },
   lp_regeneration_lehrling: { ...LP_REGENERATION, text: "skill.lp_regeneration_lehrling", tier: 1 },
   lp_regeneration_geselle: { ...LP_REGENERATION, text: "skill.lp_regeneration_geselle", tier: 2 },
   lp_regeneration_meister: { ...LP_REGENERATION, text: "skill.lp_regeneration_meister", tier: 3 },

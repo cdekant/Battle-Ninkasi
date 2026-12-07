@@ -13,8 +13,6 @@ export default {
   eingeklemmt: {
     schritte: [{ baustein: "schaden", art: "stumpf", wuerfel: "2W6" }],
   },
-  // Filmriss im Vollrausch (src/systeme/stoffwechsel.js): die Karte der Ebene ist vergessen bis auf das Sichtbare, dann
-  // eine Weile ohne eigenes Handeln (Zustand filmriss in daten/zustaende.js)
   // ein gebrauter Sud: die Wirkung folgt aus seinem Profil (Baustein sud_wirken, src/systeme/brauen.js)
   sud_trinken: {
     schritte: [{ baustein: "sud_wirken" }],
@@ -37,7 +35,10 @@ export default {
   gestaerkt_heilen: {
     schritte: [{ baustein: "heilen", wertName: "lp", menge: 1, mitStaerke: true }],
   },
+  // Filmriss im Vollrausch (src/systeme/stoffwechsel.js): die Karte der Ebene ist vergessen bis auf das Sichtbare und
+  // was filmriss.erinnerung (Standfestigkeit) in Brocken von bis zu 25 Feldern stehen lässt, dann eine Weile ohne
+  // eigenes Handeln (Zustand filmriss in daten/zustaende.js)
   filmriss: {
-    schritte: [{ baustein: "vergessen" }, { baustein: "zustand_setzen", zustand: "filmriss" }],
+    schritte: [{ baustein: "vergessen", brocken: 25 }, { baustein: "zustand_setzen", zustand: "filmriss" }],
   },
 };

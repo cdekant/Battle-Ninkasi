@@ -188,9 +188,10 @@ test("Datenprüfung: Abfolge, Starttiefe, feste Karte, Population und Tabellen",
 // mit 0.100.0 für die Gattungen an Faust, Kelle und Fasshammer und die Fackel im Keller (mit den alten Tags und ohne
 // die Fackel blieben die Werte gleich); neu mit 0.100.9 für die Umbenennung von freieEp in epGuthaben an Ninkasi (mit
 // dem alten Namen blieben die Werte gleich); neu mit 0.100.10 für Ausweichabzug statt Modifikator und Verlangsamung aus
-// dem Gewicht an der Ausrüstung (mit den alten Feldern blieben die Werte gleich).
+// dem Gewicht an der Ausrüstung (mit den alten Feldern blieben die Werte gleich); neu mit 0.100.19 für nurSchritte am
+// Torkeln Ninkasis (ohne das Feld blieben die Werte gleich).
 test("Erzeugung in Schritten: dieselben Ebenen wie vorher", () => {
-  const erwartet = { 1: "87654f0279cc7702", 2: "3829a17308efa401", 3: "1001574325d08a36", 42: "fb55a377d2f0b5d3", 4711: "5a71e0f21b4488f7" };
+  const erwartet = { 1: "175f997bcd393460", 2: "73f1522a221fca97", 3: "766b9c20a1186acd", 42: "95acc5d1f2f2fb5c", 4711: "157343447587112b" };
   for (const [startwert, fingerabdruck] of Object.entries(erwartet)) {
     const spiel = neuesSpiel(DATEN, Number(startwert));
     for (const tiefe of [2, 3, 0]) ebeneWechseln(spiel, tiefe);

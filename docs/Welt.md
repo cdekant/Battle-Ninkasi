@@ -1,6 +1,6 @@
 # Battle Ninkasi - Welt
 
-Stand: 2026-12-05
+Stand: 2026-12-07
 
 Zuständig für: `src/welt/ebene.js`, `src/welt/ebenenschritte.js`, `src/welt/plan.js`, `src/welt/population.js`, `src/welt/karte.js`, `src/welt/schichten.js`, `src/welt/wege.js`, `src/systeme/gelaende.js`, `src/systeme/fallen.js`, `src/systeme/schichten.js`, `src/systeme/ebenen.js`, `src/systeme/nachruecken.js`, `src/systeme/sicht.js`, `src/systeme/licht.js`, `src/systeme/duft.js`, `src/systeme/erinnerung.js`, `src/systeme/gefahr.js`, `daten/gelaende.js`, `daten/schichten.js`, `daten/ebenen.js`
 
@@ -187,7 +187,7 @@ Daten (an der Ebene):
 Schnittstellen:
 
 + `sichtfeldAktualisieren` (`src/systeme/sicht.js`) schreibt bei jeder Neuberechnung die bis dahin sichtbaren und die jetzt sichtbaren Felder in die Erinnerung; so bleibt der letzte gesehene Stand stehen, und für sichtbare Felder ist die Erinnerung immer das echte Gelände; beim Ebenenwechsel hält `ebeneWechseln` vor dem Ablegen noch einmal fest, was Ninkasi zuletzt sah
-+ `src/systeme/erinnerung.js`: `erinnerungAuffrischen(spiel, feldIndizes)`, `kartieren(spiel, feldIndizes, { mitDingen })` (bekannt, aber nicht erkundet: die EP kommen erst beim Sehen), `vergessen(spiel, feldIndizes)` (nur die Erinnerung, `erkundet` bleibt: Wiedersehen bringt keine EP), `erinnerteDingeAuf(ebene, index)`; Baustein `vergessen {}` für den Filmriss (siehe [Wesen.md](Wesen.md), Stoffwechsel): die gesteuerte Entität vergisst die ganze Karte der Ebene bis auf die gerade sichtbaren Felder, bei jedem anderen Ziel geschieht nichts; der Baustein zum Kartieren kommt mit der Hellsicht
++ `src/systeme/erinnerung.js`: `erinnerungAuffrischen(spiel, feldIndizes)`, `kartieren(spiel, feldIndizes, { mitDingen })` (bekannt, aber nicht erkundet: die EP kommen erst beim Sehen), `vergessen(spiel, feldIndizes)` (nur die Erinnerung, `erkundet` bleibt: Wiedersehen bringt keine EP), `erinnerteDingeAuf(ebene, index)`; Baustein `vergessen { brocken? }` für den Filmriss (siehe [Wesen.md](Wesen.md), Stoffwechsel): die gesteuerte Entität vergisst die ganze Karte der Ebene bis auf die gerade sichtbaren Felder, bei jedem anderen Ziel geschieht nichts; der Modifikator `filmriss.erinnerung` (Prozent der erinnerten Felder außer den sichtbaren, Vorgabe 0, bis 100; Standfestigkeit) lässt so viele stehen, gewählt in zusammenhängenden Brocken von bis zu `brocken` Feldern (Vorgabe 25): je Brocken ein zufälliges Startfeld, das an zufälligen Stellen seines Rands über die vier geraden Nachbarn wächst (Würfe `erinnerung_brocken`, `erinnerung_wachsen`), bei 0 und 100 ohne Wurf; der Baustein zum Kartieren kommt mit der Hellsicht
 + `src/welt/karte.js`: `feldBekannt(ebene, x, y)`, `bekanntesGelaendeAuf(spiel, x, y)`, `bekannterGelaendeName(spiel, x, y)`
 + Leser: Renderer, Minikarte und Untersuchen zeigen außer Sicht das Erinnerte (siehe [Anzeige.md](Anzeige.md), Oberfläche und [Bedienung.md](Bedienung.md), Untersuchen), Reise, Erkunden, Laufen und Wegvorschau planen nach dem bekannten Gelände (siehe [Bedienung.md](Bedienung.md), Maus, Reise, Laufen, Rasten und Erkunden)
 
