@@ -15,7 +15,8 @@ import { vorbereiten } from "../src/kern/daten.js";
 import { faehigkeitVon, faehigkeitFuer, risikochance } from "../src/systeme/faehigkeiten.js";
 import { gefuehltesGewicht, verlangsamungDes, ausweichabzugDes } from "../src/systeme/ausruestung.js";
 import { reichweiteSicht, sichtJeStufe } from "../src/systeme/sicht.js";
-import { trefferanteil, anteilInProzent } from "../src/systeme/kampf.js";
+import { trefferanteil, anteilInProzent, widerstandGegen, schadenNachWiderstand } from "../src/systeme/kampf.js";
+import { zustandSetzen } from "../src/systeme/zustaende.js";
 import { rateBeimPegel, anteilImKampf, optimalerPegel, rauschchance, filmrisschance } from "../src/systeme/stoffwechsel.js";
 import {
   schwellenVon, stufeVon, skillVon, epAufSkill, epBisHoechststufe, skillGesperrt, voraussetzungenVon,
@@ -529,6 +530,38 @@ test("Grundgerüst Ausweichen: vier gleiche Tiers, jeder senkt die Trefferchance
   assert.equal(chance(["fernkampf"]), vorher, "gegen Schüsse gleich");
   assert.equal(chance(["wurf"]), vorher, "gegen Würfe gleich");
   assert.ok(vorher > 33 && vorher < 50, `voll ausgebaut deutlich seltener getroffen, nie unverwundbar (${vorher} %)`);
+});
+
+test("Grundgerüst Abhärtung: drei Sets, Lehrling und Geselle halbieren den Schaden ihrer Arten, Meister halbiert den Folgeschaden", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const halbwert = spiel.daten.regeln.kampf.halbwertWiderstand;
+  const ARTEN = { abhaertung_hitze: ["feuer"], abhaertung_aetzendes: ["saeure", "lauge"], abhaertung_strom: ["elektrisch"] };
+  const alleArten = Object.values(ARTEN).flat();
+  const schadenVon100 = (art) => schadenNachWiderstand(100, widerstandGegen(spiel, ninkasi, art, { tags: [art] }), halbwert);
+  const dauerVon = (instanz) => instanz.ende - instanz.beginn;
+  const grunddauer = 1000;
+  const geschuetzt = [];
+  for (const [set, arten] of Object.entries(ARTEN)) {
+    const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === set);
+    assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3], `${set}: drei Tiers`);
+    const [lehrling, geselle, meister] = tiers;
+    stufeSetzen(ninkasi, lehrling, schwellenVon(spiel, skillVon(spiel, lehrling))[4]);
+    for (const art of arten) assert.ok(schadenVon100(art) < 100 && schadenVon100(art) > 50, `${lehrling} mildert ${art}`);
+    stufeSetzen(ninkasi, geselle, schwellenVon(spiel, skillVon(spiel, geselle))[4]);
+    for (const art of arten) assert.equal(schadenVon100(art), 50, `${geselle}: halber Schaden durch ${art}`);
+    geschuetzt.push(...arten);
+    for (const art of alleArten.filter((andere) => !geschuetzt.includes(andere))) assert.equal(schadenVon100(art), 100, `${set} schützt nicht gegen ${art}`);
+    stufeSetzen(ninkasi, meister, schwellenVon(spiel, skillVon(spiel, meister))[4]);
+    for (const art of arten) {
+      const dauer = modifiziert(spiel, ninkasi, "dauer.zustand", grunddauer, { tags: [art] });
+      assert.equal(dauer, grunddauer / 2, `${meister}: Folgeschaden mit ${art} halb so lang`);
+    }
+  }
+  assert.equal(dauerVon(zustandSetzen(spiel, ninkasi, "brennend", { dauer: grunddauer })), grunddauer / 2, "brennend halb so lang");
+  assert.equal(dauerVon(zustandSetzen(spiel, ninkasi, "veraetzt", { dauer: grunddauer })), grunddauer / 2, "verätzt halb so lang");
+  assert.equal(dauerVon(zustandSetzen(spiel, ninkasi, "gelassen")), spiel.daten.zustaende.gelassen.dauer, "Buffs bleiben, wie sie sind");
+  assert.equal(schadenVon100("stumpf"), 100, "gegen Körperliches hilft die Abhärtung nicht");
 });
 
 test("Grundgerüst Leber: zwei Tiers verdoppeln etwa den Abbau des Pegels", () => {

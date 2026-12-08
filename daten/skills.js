@@ -128,6 +128,25 @@ const AUSWEICHEN = {
   jeStufe: [{ ziel: "ausweichen", art: "plus", betrag: 4 }],
 };
 
+// Abhärtung, drei Sets mit je drei Tiers gegen die äußeren Schadensarten (Hitze: Feuer, Ätzendes: Säure und Lauge,
+// Strom: Elektrisch). Lehrling und Geselle +10 Widerstand je Stufe: nach Lehrling 50 Punkte (Schaden mal 2/3), nach
+// Geselle 100 (bei regeln.kampf.halbwertWiderstand 100 der halbe Schaden), so viel tragen Skills allein. Meister -10 %
+// je Stufe auf die Dauer des Folgeschadens (Zustände mit dem Tag der Schadensart, src/systeme/zustaende.js,
+// zustandsdauer), bei "multiplizieren" mal 0,5: brennend und verätzt halten halb so lang
+function abhaertungJeTier(schadensarten) {
+  return [
+    schadensarten.map((schadensart) => ({ ziel: "widerstand", tag: schadensart, art: "plus", betrag: 10 })),
+    schadensarten.map((schadensart) => ({ ziel: "widerstand", tag: schadensart, art: "plus", betrag: 10 })),
+    schadensarten.map((schadensart) => ({ ziel: "dauer.zustand", tag: schadensart, art: "prozent", betrag: -10 })),
+  ];
+}
+const ABHAERTUNG_HITZE = { set: "abhaertung_hitze", primaer: "koerperlichkeit", sekundaer: "trinkfestigkeit" };
+const ABHAERTUNG_HITZE_JE_TIER = abhaertungJeTier(["feuer"]);
+const ABHAERTUNG_AETZENDES = { set: "abhaertung_aetzendes", primaer: "koerperlichkeit", sekundaer: "braukunde" };
+const ABHAERTUNG_AETZENDES_JE_TIER = abhaertungJeTier(["saeure", "lauge"]);
+const ABHAERTUNG_STROM = { set: "abhaertung_strom", primaer: "koerperlichkeit", sekundaer: "gewandtheit" };
+const ABHAERTUNG_STROM_JE_TIER = abhaertungJeTier(["elektrisch"]);
+
 export default {
   zaehigkeit_lehrling: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_lehrling", tier: 1 },
   zaehigkeit_geselle: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_geselle", tier: 2 },
@@ -168,6 +187,15 @@ export default {
   ausweichen_geselle: { ...AUSWEICHEN, text: "skill.ausweichen_geselle", tier: 2 },
   ausweichen_meister: { ...AUSWEICHEN, text: "skill.ausweichen_meister", tier: 3 },
   ausweichen_goettlich: { ...AUSWEICHEN, text: "skill.ausweichen_goettlich", tier: 4 },
+  abhaertung_hitze_lehrling: { ...ABHAERTUNG_HITZE, text: "skill.abhaertung_hitze_lehrling", tier: 1, jeStufe: ABHAERTUNG_HITZE_JE_TIER[0] },
+  abhaertung_hitze_geselle: { ...ABHAERTUNG_HITZE, text: "skill.abhaertung_hitze_geselle", tier: 2, jeStufe: ABHAERTUNG_HITZE_JE_TIER[1] },
+  abhaertung_hitze_meister: { ...ABHAERTUNG_HITZE, text: "skill.abhaertung_hitze_meister", tier: 3, jeStufe: ABHAERTUNG_HITZE_JE_TIER[2] },
+  abhaertung_aetzendes_lehrling: { ...ABHAERTUNG_AETZENDES, text: "skill.abhaertung_aetzendes_lehrling", tier: 1, jeStufe: ABHAERTUNG_AETZENDES_JE_TIER[0] },
+  abhaertung_aetzendes_geselle: { ...ABHAERTUNG_AETZENDES, text: "skill.abhaertung_aetzendes_geselle", tier: 2, jeStufe: ABHAERTUNG_AETZENDES_JE_TIER[1] },
+  abhaertung_aetzendes_meister: { ...ABHAERTUNG_AETZENDES, text: "skill.abhaertung_aetzendes_meister", tier: 3, jeStufe: ABHAERTUNG_AETZENDES_JE_TIER[2] },
+  abhaertung_strom_lehrling: { ...ABHAERTUNG_STROM, text: "skill.abhaertung_strom_lehrling", tier: 1, jeStufe: ABHAERTUNG_STROM_JE_TIER[0] },
+  abhaertung_strom_geselle: { ...ABHAERTUNG_STROM, text: "skill.abhaertung_strom_geselle", tier: 2, jeStufe: ABHAERTUNG_STROM_JE_TIER[1] },
+  abhaertung_strom_meister: { ...ABHAERTUNG_STROM, text: "skill.abhaertung_strom_meister", tier: 3, jeStufe: ABHAERTUNG_STROM_JE_TIER[2] },
   lp_regeneration_lehrling: { ...LP_REGENERATION, text: "skill.lp_regeneration_lehrling", tier: 1 },
   lp_regeneration_geselle: { ...LP_REGENERATION, text: "skill.lp_regeneration_geselle", tier: 2 },
   lp_regeneration_meister: { ...LP_REGENERATION, text: "skill.lp_regeneration_meister", tier: 3 },

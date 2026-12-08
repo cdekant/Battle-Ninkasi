@@ -30,6 +30,8 @@
 // Instanz an der Entität: zustaende: [{ nummer, name, quelleId, urheberId, urheberFraktion, beginn, ende, staerke, stapel }]
 //   dazu ausFaehigkeit, wenn eine aufrechte Fähigkeit ihn gesetzt hat (systeme/faehigkeiten.js)
 // Tags mit Mechanik: "kontrolle" (abnehmende Kontrolle, kontrollDauer), "wehrlos" (sicher getroffen, systeme/kampf.js)
+//   eine Schadensart als Tag macht den Zustand zu ihrem Folgeschaden (brennend "feuer"), den Modifikatoren auf
+//   "dauer.zustand" mit diesem Tag kürzen (zustandsdauer); Buffs tragen keine Schadensart als Tag
 // Takt: Weltuhr (je Welttick, solange zeit < ende); Hast und Verlangsamung der Trägerin ändern daran nichts.
 // Ende: Zeitereignis "zustand_ende", gebunden an die Trägerin; wurde der Zustand inzwischen verlängert,
 // reiht es sich zum neuen Ende wieder ein. Modifikatoren liefert die Modifikatorquelle "zustaende" bei jeder
@@ -177,19 +179,28 @@ function dauerErneuern(spiel, instanz, angaben, ende) {
   instanz.ende = ende;
 }
 
+// Dauer eines Zustands an der Trägerin: Modifikatoren auf "dauer.zustand" mit den Tags des Zustands (Abhärtung kürzt so
+// Folgeschaden mit dem Tag seiner Schadensart, z.B. brennend mit "feuer"); unbegrenzt bleibt unbegrenzt, eine Dauer
+// über 0 wird nie kürzer als 1
+export function zustandsdauer(spiel, traegerin, definition, dauer) {
+  if (dauer === undefined || dauer <= 0) return dauer;
+  return Math.max(1, modifiziert(spiel, traegerin, "dauer.zustand", dauer, { tags: definition.tags || [] }));
+}
+
 // Setzt einen Zustand nach seiner Stapelregel; angaben: { quelleId, urheberId, urheberFraktion, dauer?, staerke?, kettentiefe?,
 // kontrolleGeprueft? }. Ein Zustand mit dem Tag "kontrolle" und einer Dauer wirkt nach kontrollDauer kürzer oder gar
-// nicht, außer die Dauer ist schon so bemessen (kontrolleGeprueft, Betäubung).
+// nicht, außer die Dauer ist schon so bemessen (kontrolleGeprueft, Betäubung). Vorher verrechnet zustandsdauer die
+// Modifikatoren der Trägerin auf die Dauer.
 // Gibt die betroffene Instanz zurück oder null, wenn die Anwendung nichts geändert hat.
 export function zustandSetzen(spiel, traegerin, name, angaben = {}) {
   const definition = definitionVon(spiel, name);
-  if ((definition.tags || []).includes("kontrolle") && !angaben.kontrolleGeprueft) {
-    const grunddauer = angaben.dauer ?? definition.dauer;
-    if (grunddauer !== undefined) {
+  if (!angaben.kontrolleGeprueft) {
+    const grunddauer = zustandsdauer(spiel, traegerin, definition, angaben.dauer ?? definition.dauer);
+    if (grunddauer !== undefined && (definition.tags || []).includes("kontrolle")) {
       const wirksam = kontrollDauer(spiel, traegerin, grunddauer);
       if (wirksam === 0) return null;
       angaben = { ...angaben, dauer: wirksam };
-    }
+    } else if (grunddauer !== undefined) angaben = { ...angaben, dauer: grunddauer };
   }
   const vollstaendig = {
     quelleId: angaben.quelleId ?? null, urheberId: angaben.urheberId ?? angaben.quelleId ?? null,

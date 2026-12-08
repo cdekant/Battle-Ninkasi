@@ -1,6 +1,6 @@
 # Battle Ninkasi - Wirkungen
 
-Stand: 2026-12-07
+Stand: 2026-12-08
 
 Zuständig für: `src/kern/effekte.js`, `src/kern/bausteine.js`, `src/kern/ausloeser.js`, `src/kern/vorgang.js`, `src/kern/werte.js`, `src/systeme/modifikatoren.js`, `src/systeme/zustaende.js`, `src/systeme/betaeubung.js`, `src/systeme/befehlsveraenderer.js`, `src/systeme/beschwoerung.js`, `src/systeme/zielauswahl.js`, `src/systeme/zielbausteine.js`, `src/systeme/faehigkeiten.js`, `src/systeme/laufendeAktionen.js`, `src/systeme/tod.js`, `src/systeme/ersatz.js`, `src/welt/geometrie.js`, `daten/effekte.js`, `daten/zustaende.js`, `daten/risiken.js`
 
@@ -68,7 +68,7 @@ Regeln:
 Daten:
 
 + Modifikator: `{ ziel, art, betrag, quelle, tag?, wenn? }`, z.B. `{ ziel: "kosten.bewegen", art: "prozent", betrag: -5 }`
-+ Ziele sind Namen wie `lp`, `genauigkeit`, `ausweichen`, `ruestung`, `ruestung.<art>`, `widerstand`, `schaden`, `kritfaktor`, `immunitaet` und jeder Kampfwert unter seinem Namen (siehe [Wesen.md](Wesen.md), Kampfwerte), `tragkraft` und `ueberladung` (siehe [Gegenstaende.md](Gegenstaende.md), Inventar), `reichweiteSicht`, `sichtImFinstern`, `sichtAnteil.<stufe>` (siehe [Welt.md](Welt.md), Sichtweite), `reichweiteSpueren` (siehe [Wesen.md](Wesen.md), Wahrnehmung), `kosten.<aktion>`, `kosten.alle`, `gewicht.<tag>`, `ausweichabzug.<tag>` (siehe [Gegenstaende.md](Gegenstaende.md), Ausrüstung), `verbrauch.<wert>`, `verbrauch.alle`, `abklingzeit`, `unterhalt.<wert>` (siehe Fähigkeiten), `regeneration.<wert>`, `schwund.<wert>`, `kurvenverschiebung.<wert>`, `abbau.pegel`, `imKampf.<wert>`, `kampfgewinn.<wert>` (siehe [Wesen.md](Wesen.md), Stoffwechsel), `eigenschaft.<name>` (siehe [Wesen.md](Wesen.md), Skills und Lernen), die Werte des Brauens unter `brauen.*`, darunter `brauen.wirkung`, `brauen.wirkung.<name>`, `brauen.zusaetze` und `brauen.zusatzdauer`, und `trinken.wirkung`, `trinken.wirkung.<name>` beim Trinken (siehe [Sude.md](Sude.md), Wirkung)
++ Ziele sind Namen wie `lp`, `genauigkeit`, `ausweichen`, `ruestung`, `ruestung.<art>`, `widerstand`, `schaden`, `kritfaktor`, `immunitaet` und jeder Kampfwert unter seinem Namen (siehe [Wesen.md](Wesen.md), Kampfwerte), `tragkraft` und `ueberladung` (siehe [Gegenstaende.md](Gegenstaende.md), Inventar), `reichweiteSicht`, `sichtImFinstern`, `sichtAnteil.<stufe>` (siehe [Welt.md](Welt.md), Sichtweite), `reichweiteSpueren` (siehe [Wesen.md](Wesen.md), Wahrnehmung), `kosten.<aktion>`, `kosten.alle`, `gewicht.<tag>`, `ausweichabzug.<tag>` (siehe [Gegenstaende.md](Gegenstaende.md), Ausrüstung), `verbrauch.<wert>`, `verbrauch.alle`, `abklingzeit`, `unterhalt.<wert>` (siehe Fähigkeiten), `dauer.zustand` (siehe Zustände), `regeneration.<wert>`, `schwund.<wert>`, `kurvenverschiebung.<wert>`, `abbau.pegel`, `imKampf.<wert>`, `kampfgewinn.<wert>` (siehe [Wesen.md](Wesen.md), Stoffwechsel), `eigenschaft.<name>` (siehe [Wesen.md](Wesen.md), Skills und Lernen), die Werte des Brauens unter `brauen.*`, darunter `brauen.wirkung`, `brauen.wirkung.<name>`, `brauen.zusaetze` und `brauen.zusatzdauer`, und `trinken.wirkung`, `trinken.wirkung.<name>` beim Trinken (siehe [Sude.md](Sude.md), Wirkung)
 + Arten (`MODIFIKATORARTEN` in `src/kern/werte.js`): `plus`, `prozent`, `mal` (Betrag in Prozent, `150` heißt x1,5), `mindestens`, `hoechstens`, `setzen` (zählt als `mindestens` und `hoechstens` mit demselben Betrag); alle Beträge ganzzahlig
 + Bedingungen: `wenn: [{ bedingung, ...parameter }]`, alle müssen gelten
 + Auren: `auren: [{ reichweite, trifft, selbst?, sichtlinie?, modifikatoren }]` an Wesen und Zuständen
@@ -152,14 +152,14 @@ Regeln:
 Daten:
 
 + Zustand (`datenproben/zustaende.js`, mit Vorlagen): `{ text, adjektiv, tags, dauer, stapel, hoechstStapel, verlauf, modifikatoren, auren, jeTick, beimBeginn, beimEnde, beimAblauf, ausloeser, ersatz, gebundenAnQuelle, unterhalt, handlungsunfaehig, befehl, ki, fraktion, faehigkeiten }`
-  + `dauer` in Zeiteinheiten, ohne Angabe unbegrenzt bis zum Entfernen
+  + `dauer` in Zeiteinheiten, ohne Angabe unbegrenzt bis zum Entfernen; beim Setzen verrechnet `zustandsdauer` die Modifikatoren der Trägerin auf `dauer.zustand` mit den Tags des Zustands, vor der abnehmenden Kontrolle, nie unter 1; eine schon bemessene Dauer (`kontrolleGeprueft`) bleibt
   + `stapel`: `erneuern` (Vorgabe: eine Instanz, höhere Stärke, längere Dauer), `aufaddieren` (Stärken addiert bis `hoechstStapel` Anwendungen, Dauer erneuert), `staerkster` (nur eine mindestens gleich starke Anwendung ersetzt, sonst nichts), `einzeln` (eigene Instanzen mit eigenem Ende, höchstens `hoechstStapel`)
   + `verlauf`: `gleichbleibend` (Vorgabe), `abklingend`, `ansteigend` oder eine eigene Kurve `[[anteilProzent, staerkeProzent], ...]` über den Anteil der verstrichenen Dauer
   + `unterhalt: { mp: 2 }` kostet die Trägerin je Welttick (aufrechterhaltene Zauber); `gebundenAnQuelle: true` endet mit dem Tod oder Verschwinden der Quelle
   + `faehigkeiten: [name]` gewährt der Trägerin diese Fähigkeiten, solange der Zustand wirkt (siehe Fähigkeiten)
   + `adjektiv`: Textschlüssel eines Adjektivs, das vor dem Namen der Trägerin steht, solange der Zustand wirkt (Affix, siehe [Texte.md](Texte.md), Grammatik); die Instanz trägt es mit, wie Fraktion und KI
   + `kulturmerkmal`: macht den Zustand zum Merkmal der Kultur seiner Trägerin (siehe [Sude.md](Sude.md), Kulturen)
-  + `tags` mit Mechanik: `kontrolle` (abnehmende Kontrolle) und `wehrlos` (sicher getroffen), siehe Kontrolle
+  + `tags` mit Mechanik: `kontrolle` (abnehmende Kontrolle) und `wehrlos` (sicher getroffen), siehe Kontrolle; eine Schadensart als Tag macht den Zustand zu ihrem Folgeschaden (brennend `feuer`, verätzt `saeure`), den Modifikatoren auf `dauer.zustand` mit diesem Tag kürzen (Abhärtung, siehe [Skills.md](Skills.md)); Buffs tragen keine Schadensart als Tag
   + `handlungsunfaehig: true` (Lähmung, Filmriss; die Betäubung schiebt stattdessen den Zug hinaus, siehe Kontrolle); `befehl: { veraenderer, ...parameter }`; `ki: { modul, ...parameter }`; `fraktion`: `"urheber"` (Psi-Kontrolle), `"eigene"` (Zwietracht, mit allen verfeindet) oder ein Fraktionsname
 + Instanzen an der Entität: `zustaende: [{ nummer, name, quelleId, urheberId, urheberFraktion, beginn, ende, staerke, stapel, ausFaehigkeit? }]` (`ausFaehigkeit`: gesetzt von einer aufrechten Fähigkeit); die Nummer zählt `naechsteZustandsnummer` im Zustand des Spiels hoch; `staerke` Vorgabe 1; Fraktion und KI werden beim Beginn in die Instanz geschrieben
 

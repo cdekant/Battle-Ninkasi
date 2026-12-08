@@ -4,7 +4,7 @@ import "../src/kern/spiel.js"; // meldet Bausteine, Systeme und Zustände an
 import { miniSpiel, wesen, meldungenMitschneiden, weltLaufenLassen } from "./hilfen.js";
 import { effektAnwenden } from "../src/kern/effekte.js";
 import { vorgangAbschliessen } from "../src/kern/vorgang.js";
-import { modifiziert } from "../src/kern/werte.js";
+import { modifiziert, modifikatorHinzufuegen } from "../src/kern/werte.js";
 import { zustandSetzen, hatZustand } from "../src/systeme/zustaende.js";
 
 const KARTE = ["#######", "#.....#", "#######"];
@@ -30,6 +30,9 @@ const ZUSTAENDE = {
   vorstufe: { text: "zustand.vorstufe", tags: ["gift"], dauer: 300, beimEnde: "erfrischen", beimAblauf: "panzern" },
   dornenhaut: { text: "zustand.dornenhaut", dauer: 500, ausloeser: [{ bei: "nach_schaden", rolle: "ziel", ziel: "quelle", effekt: "dornen" }] },
   gebannt: { text: "zustand.gebannt", gebundenAnQuelle: true },
+  brennend: { text: "zustand.brennend", tags: ["feuer"], dauer: 400 },
+  gelaehmt: { text: "zustand.gelaehmt", tags: ["kontrolle", "feuer"], dauer: 400 },
+  ewig_brennend: { text: "zustand.ewig_brennend", tags: ["feuer"] },
 };
 
 const spielBauen = () => miniSpiel(KARTE, { effekte: EFFEKTE, zustaende: ZUSTAENDE });
@@ -176,4 +179,22 @@ test("gebundenAnQuelle: Zustand endet mit dem Tod der Wirkenden", () => {
   vorgangAbschliessen(spiel);
   assert.ok(!hatZustand(opfer, "gebannt"));
   assert.equal(meldungen.find((meldung) => meldung.art === "zustand_endet").grund, "quelle_tot");
+});
+
+test("dauer.zustand: Modifikatoren mit dem Tag des Zustands kürzen ihn, vor der Kontrolle; unbegrenzt bleibt unbegrenzt", () => {
+  const spiel = spielBauen();
+  const opfer = wesen(spiel, 2, 1, "feinde", 100);
+  modifikatorHinzufuegen(opfer, { ziel: "dauer.zustand", tag: "feuer", art: "prozent", betrag: -50, quelle: "test" });
+  const dauerVon = (instanz) => instanz.ende - instanz.beginn;
+  assert.equal(dauerVon(zustandSetzen(spiel, opfer, "brennend")), 200, "Grunddauer aus den Daten halbiert");
+  assert.equal(dauerVon(zustandSetzen(spiel, opfer, "vergiftet")), 300, "ohne den Tag unverändert");
+  assert.equal(zustandSetzen(spiel, opfer, "ewig_brennend").ende, null, "unbegrenzt bleibt unbegrenzt");
+  assert.equal(dauerVon(zustandSetzen(spiel, opfer, "gelaehmt")), 200, "erste Kontrollwirkung voll, von der gekürzten Dauer");
+  assert.equal(opfer.kontrolle.ende, spiel.zustand.zeit + 200, "die Kontrolle rechnet mit der gekürzten Dauer");
+  const anderes = wesen(spiel, 3, 1, "feinde", 100);
+  modifikatorHinzufuegen(anderes, { ziel: "dauer.zustand", tag: "feuer", art: "prozent", betrag: -100, quelle: "test" });
+  assert.equal(dauerVon(zustandSetzen(spiel, anderes, "brennend", { dauer: 50 })), 1, "eine Dauer wird nie kürzer als 1");
+  const betaeubt = wesen(spiel, 4, 1, "feinde", 100);
+  modifikatorHinzufuegen(betaeubt, { ziel: "dauer.zustand", tag: "kontrolle", art: "prozent", betrag: -50, quelle: "test" });
+  assert.equal(dauerVon(zustandSetzen(spiel, betaeubt, "gelaehmt", { dauer: 80, kontrolleGeprueft: true })), 80, "schon bemessene Dauer bleibt");
 });
