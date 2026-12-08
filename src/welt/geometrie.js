@@ -30,6 +30,14 @@ export function inReichweite(von, nach, reichweite) {
   return abstandQuadrat(von, nach) <= kreisgrenze(reichweite);
 }
 
+// Entfernung im Maß der Reichweiten: die kleinste Reichweite, in der "nach" von "von" aus liegt
+export function entfernung(von, nach) {
+  const quadrat = abstandQuadrat(von, nach);
+  let radius = 0;
+  while (kreisgrenze(radius) < quadrat) radius++;
+  return radius;
+}
+
 // Ganzzahlige Division, zur nächsten ganzen Zahl gerundet (Hälfte aufwärts); nenner > 0
 function geteiltZurNaechsten(zaehler, nenner) {
   return Math.floor((2 * zaehler + nenner) / (2 * nenner));

@@ -362,6 +362,8 @@ function pruefeRegeln(daten, regeln, fehler) {
     fehler.push("regeln.werfen.streuung muss { chance: 0 bis 100, weite >= 0 } sein");
   }
   if (!istProzent(regeln.fernkampf?.bruchchance)) fehler.push("regeln.fernkampf.bruchchance muss eine ganze Zahl von 0 bis 100 sein");
+  const entfernung = regeln.fernkampf?.entfernung;
+  if (!istObjekt(entfernung) || !istZahlAbNull(entfernung.frei) || !istZahlAbNull(entfernung.amRand)) fehler.push("regeln.fernkampf.entfernung muss { frei >= 0, amRand >= 0 } sein");
   if (!istGanzzahl(regeln.population?.hoechstWesen) || regeln.population.hoechstWesen < 1) fehler.push("regeln.population.hoechstWesen muss eine ganze Zahl >= 1 sein");
   if (!istProzent(regeln.population?.tieferChance)) fehler.push("regeln.population.tieferChance muss eine ganze Zahl von 0 bis 100 sein");
   if (!istZahlAbNull(regeln.population?.tieferBis)) fehler.push("regeln.population.tieferBis muss eine ganze Zahl >= 0 sein");
@@ -665,7 +667,7 @@ function pruefeGegenstand(daten, sprache, name, gegenstand, fehler) {
   if (gegenstand.ersatz !== undefined) pruefeErsatz(daten, gegenstand.ersatz, ort, fehler);
   // Werfen, siehe systeme/werfen.js
   if (gegenstand.wurf !== undefined) {
-    if (!istObjekt(gegenstand.wurf)) fehler.push(`${ort}: wurf muss ein Objekt { effekt?, reichweite?, genauigkeit?, kritchance?, kosten?, bruchchance? } sein`);
+    if (!istObjekt(gegenstand.wurf)) fehler.push(`${ort}: wurf muss ein Objekt { effekt?, reichweite?, genauigkeit?, kritchance?, kosten?, bruchchance?, entfernung? } sein`);
     else {
       pruefeParameter(daten, { effekt: "effekt?", reichweite: "ganzzahl?", genauigkeit: "ganzzahl?", kritchance: "ganzzahl?", kosten: "ganzzahl?" }, gegenstand.wurf, `${ort}.wurf`, fehler);
       if (gegenstand.wurf.reichweite === 0) fehler.push(`${ort}.wurf: reichweite muss eine ganze Zahl >= 1 sein`);
@@ -675,6 +677,8 @@ function pruefeGegenstand(daten, sprache, name, gegenstand, fehler) {
       // eine Wurfwaffe: genauigkeit macht den Trefferwurf, effekt wirkt beim Treffer (systeme/werfen.js)
       if (gegenstand.wurf.genauigkeit !== undefined && !gegenstand.wurf.effekt) fehler.push(`${ort}.wurf: genauigkeit braucht einen effekt (die Wirkung beim Treffer)`);
       if (gegenstand.wurf.kritchance !== undefined && gegenstand.wurf.genauigkeit === undefined) fehler.push(`${ort}.wurf: kritchance gilt nur mit genauigkeit`);
+      pruefeEntfernung(gegenstand.wurf.entfernung, `${ort}.wurf`, fehler);
+      if (gegenstand.wurf.entfernung !== undefined && gegenstand.wurf.genauigkeit === undefined) fehler.push(`${ort}.wurf: entfernung gilt nur mit genauigkeit`);
     }
   }
   pruefeFernkampf(daten, gegenstand, ort, fehler);
@@ -690,6 +694,16 @@ function pruefeGegenstand(daten, sprache, name, gegenstand, fehler) {
     else if (!istZahlAbNull(unbekannt.schwierigkeit)) fehler.push(`${ort}.unbekannt: schwierigkeit muss eine ganze Zahl >= 0 sein`);
   }
   if (!daten.zeichen.gegenstaende[name]) fehler.push(`${ort}: kein Zeichen in daten/zeichen.js`);
+}
+
+// Abzug nach Entfernung an Schuss oder Wurf, siehe systeme/flug.js: { frei?, amRand? }
+function pruefeEntfernung(entfernung, stelle, fehler) {
+  if (entfernung === undefined) return;
+  if (!istObjekt(entfernung)) return fehler.push(`${stelle}: entfernung muss ein Objekt { frei?, amRand? } sein`);
+  for (const [feld, wert] of Object.entries(entfernung)) {
+    if (!["frei", "amRand"].includes(feld)) fehler.push(`${stelle}.entfernung: ${feld} gibt es nicht (frei, amRand)`);
+    else if (!istZahlAbNull(wert)) fehler.push(`${stelle}.entfernung: ${feld} muss eine ganze Zahl >= 0 sein`);
+  }
 }
 
 // Fernwaffen und Munition, siehe systeme/fernkampf.js
@@ -712,6 +726,7 @@ function pruefeFernkampf(daten, gegenstand, ort, fehler) {
   for (const feld of ["reichweite", "kosten", "schuesse"]) {
     if (schuss[feld] !== undefined && !(istGanzzahl(schuss[feld]) && schuss[feld] > 0)) fehler.push(`${stelle}: ${feld} muss eine ganze Zahl > 0 sein`);
   }
+  pruefeEntfernung(schuss.entfernung, stelle, fehler);
   if (schuss.tags !== undefined && !istTextliste(schuss.tags)) fehler.push(`${stelle}: tags muss eine Liste von Texten sein`);
   else pruefeGattung(daten, "fernkampf", schuss.tags || [], stelle, fehler);
   if (schuss.sorte !== undefined && !munitionssorten(daten).has(schuss.sorte)) fehler.push(`${stelle}: keine Munition mit geschoss.sorte "${schuss.sorte}"`);

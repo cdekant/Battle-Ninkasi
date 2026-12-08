@@ -251,12 +251,12 @@ test("Wurfwaffe (wurf.genauigkeit): ein Treffer wirkt, danach landet sie unter d
   assert.ok(!meldungen.some((meldung) => meldung.art === "gelandet"), "zerbrochen statt gelandet");
   assert.equal(spiel.zustand.entitaeten[getragen.id].anzahl, 1);
 
-  // genauigkeit 0 verfehlt sicher: die Wurfwaffe landet beim Ziel und lässt sich aufheben
+  // genauigkeit 0 verfehlt sicher: die Wurfwaffe fliegt weiter bis zur Reichweite, landet dort und lässt sich aufheben
   spiel.zustand.entitaeten[getragen.id].wurf = { effekt: "splitter", genauigkeit: 0, reichweite: 4, bruchchance: 0 };
   const vorher = getroffen.werte.lp.aktuell;
   assert.equal(befehlGeben(spiel, { art: "werfen", gegenstandId: getragen.id, ziel: { id: getroffen.id } }).ok, true);
   assert.equal(getroffen.werte.lp.aktuell, vorher, "verfehlt");
   assert.ok(meldungen.some((meldung) => meldung.art === "verfehlt"));
   const gelandet = meldungen.find((meldung) => meldung.art === "gelandet");
-  assert.deepEqual(spiel.zustand.entitaeten[gelandet.was.id].position, { x: 4, y: 2 });
+  assert.deepEqual(spiel.zustand.entitaeten[gelandet.was.id].position, { x: 5, y: 2 });
 });

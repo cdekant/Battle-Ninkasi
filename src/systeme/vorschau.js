@@ -2,8 +2,9 @@
 // Eine Auswahl sagt, womit gezielt wird:
 //   { zweck: "werfen", gegenstandId }       ein Gegenstand aus dem Gepäck (systeme/werfen.js)
 //   { zweck: "schiessen", waffeId }         eine angelegte Fernwaffe (systeme/fernkampf.js)
-// Wurfwaffen und Schüsse zeigen die Chance ihres eigenen Trefferwurfs; ein zerspringender Wurf zeigt die Felder, auf die
-// er streuen kann (streuung).
+// Wurfwaffen und Schüsse zeigen die Chance ihres eigenen Trefferwurfs nach dem Abzug der Entfernung je Ziel und die
+// Felder, über die ein Fehlschuss weiterfliegt (weiterflug, systeme/flug.js); ein zerspringender Wurf zeigt die Felder,
+// auf die er streuen kann (streuung).
 //   { zweck: "faehigkeit", faehigkeit }     eine Fähigkeit der Akteurin (systeme/faehigkeiten.js)
 // Trefferchance: nur, wenn die Wirkung unmittelbar mit einem Baustein trefferwurf beginnt; ein Trefferwurf, der erst
 // verschachtelt kommt (z.B. in fuer_jedes_ziel), ist ohne Simulation nicht vorherzusagen, die Chance bleibt dann offen.
@@ -16,8 +17,9 @@ import { istWehrlos } from "./zustaende.js";
 import { istSichtbar } from "./sicht.js";
 import { zielAufloesen } from "./zielauswahl.js";
 import { faehigkeitFuer, faehigkeitPruefen, wirkungsziele } from "./faehigkeiten.js";
-import { wurfbahn, streufelder } from "./werfen.js";
-import { fernwaffeVon, schussbahn, schussZiele, schusswerte, naechsteMunition } from "./fernkampf.js";
+import { wurfbahn, streufelder, wurfflug, wurfReichweite, anvisiertesFeld } from "./werfen.js";
+import { fernwaffeVon, schussbahn, schussZiele, schusswerte, naechsteMunition, schussflug, schussZielart } from "./fernkampf.js";
+import { genauigkeitAufEntfernung, weiterflugFelder } from "./flug.js";
 
 const ohneDoppelte = (liste) => [...new Set(liste)];
 const tagsDesEffekts = (spiel, effektName) => spiel.daten.effekte?.[effektName]?.tags || [];
@@ -72,21 +74,33 @@ function betroffeneMitChance(spiel, akteur, zielIds, effektName, tags) {
     .map((entitaet) => ({ id: entitaet.id, chance: trefferchanceVorschau(spiel, akteur, entitaet, effektName, tags) }));
 }
 
-// Chance eines eigenen Trefferwurfs mit dieser Genauigkeit (Wurfwaffe, Schuss): { prozent, hinterhalt? }
-function chanceMitGenauigkeit(spiel, quelle, ziel, genauigkeit, effektName, tags) {
+// Chance eines eigenen Trefferwurfs mit dieser Genauigkeit (Wurfwaffe, Schuss) nach dem Abzug der Entfernung
+// (systeme/flug.js, flug wie dort): { prozent, hinterhalt? }
+function chanceMitGenauigkeit(spiel, quelle, ziel, genauigkeit, effektName, tags, flug) {
   if (istAhnungslos(ziel)) return { prozent: 100, hinterhalt: true };
   if (istWehrlos(spiel, ziel)) return { prozent: 100 };
-  const { zaehler, nenner } = trefferanteil(spiel, { quelle, ziel, genauigkeit, tags: ohneDoppelte([...tags, ...tagsDesEffekts(spiel, effektName)]) });
+  const wirksam = genauigkeitAufEntfernung(spiel, quelle, ziel, genauigkeit, flug);
+  const { zaehler, nenner } = trefferanteil(spiel, { quelle, ziel, genauigkeit: wirksam, tags: ohneDoppelte([...tags, ...tagsDesEffekts(spiel, effektName)]) });
   return { prozent: anteilInProzent(zaehler, nenner) };
 }
 
 // Sichtbare Wesen unter den Zielen mit der Chance eines eigenen Trefferwurfs
-function betroffeneMitGenauigkeit(spiel, akteur, zielIds, genauigkeit, effektName, tags) {
+function betroffeneMitGenauigkeit(spiel, akteur, zielIds, genauigkeit, effektName, tags, flug) {
   const zustand = spiel.zustand;
   return zielIds.map((id) => entitaetMitId(zustand, id))
     .filter((entitaet) => entitaet && istWesen(entitaet) && entitaet.position)
     .filter((entitaet) => !istGesteuert(zustand, akteur) || istSichtbar(zustand, entitaet.position.x, entitaet.position.y))
-    .map((entitaet) => ({ id: entitaet.id, chance: chanceMitGenauigkeit(spiel, akteur, entitaet, genauigkeit, effektName, tags) }));
+    .map((entitaet) => ({ id: entitaet.id, chance: chanceMitGenauigkeit(spiel, akteur, entitaet, genauigkeit, effektName, tags, flug) }));
+}
+
+// Felder, über die ein Fehlschuss hinter dem ersten Wesen weiterfliegt (systeme/flug.js); Ninkasi nur hinter einem
+// Wesen, das sie sieht, sonst verriete die Vorschau es
+function weiterflugVorschau(spiel, akteur, aufloesung, zielangabe, reichweite) {
+  if (!aufloesung.ok) return [];
+  const erstes = entitaetMitId(spiel.zustand, aufloesung.bahn.getroffene[0]);
+  if (!erstes?.position) return [];
+  if (istGesteuert(spiel.zustand, akteur) && !istSichtbar(spiel.zustand, erstes.position.x, erstes.position.y)) return [];
+  return weiterflugFelder(spiel, { x: akteur.position.x, y: akteur.position.y }, anvisiertesFeld(spiel, zielangabe), reichweite, aufloesung.bahn);
 }
 
 function wurfVorschau(spiel, akteur, auswahl, zielangabe) {
@@ -97,10 +111,12 @@ function wurfVorschau(spiel, akteur, auswahl, zielangabe) {
   // ohne effekt landet der Gegenstand nur, es trifft niemanden
   const getroffen = aufloesung.ok && gegenstand.wurf?.effekt ? aufloesung.bahn.getroffene.slice(0, 1) : [];
   const streuung = aufloesung.ok ? streufelder(spiel, akteur, gegenstand, aufloesung.bahn) : [];
-  const betroffene = gegenstand?.wurf?.genauigkeit !== undefined
-    ? betroffeneMitGenauigkeit(spiel, akteur, getroffen, gegenstand.wurf.genauigkeit, gegenstand.wurf.effekt, ["wurf"])
+  const wurfwaffe = gegenstand?.wurf?.genauigkeit !== undefined;
+  const betroffene = wurfwaffe
+    ? betroffeneMitGenauigkeit(spiel, akteur, getroffen, gegenstand.wurf.genauigkeit, gegenstand.wurf.effekt, ["wurf"], wurfflug(spiel, gegenstand))
     : betroffeneMitChance(spiel, akteur, getroffen, gegenstand?.wurf?.effekt, []);
-  return { grund, aufloesung, betroffene, befehl, streuung };
+  const weiterflug = wurfwaffe ? weiterflugVorschau(spiel, akteur, aufloesung, zielangabe, wurfReichweite(spiel, akteur, gegenstand)) : [];
+  return { grund, aufloesung, betroffene, befehl, streuung, weiterflug };
 }
 
 function schussVorschau(spiel, akteur, auswahl, zielangabe) {
@@ -112,7 +128,9 @@ function schussVorschau(spiel, akteur, auswahl, zielangabe) {
   const schuss = waffe.ausruestung.schuss;
   const { genauigkeit } = schusswerte(waffe, naechsteMunition(spiel, akteur, waffe));
   const zielIds = aufloesung.ok ? schussZiele(waffe, aufloesung.bahn) : [];
-  return { grund, aufloesung, betroffene: betroffeneMitGenauigkeit(spiel, akteur, zielIds, genauigkeit, schuss.effekt, schuss.tags || []), befehl };
+  const betroffene = betroffeneMitGenauigkeit(spiel, akteur, zielIds, genauigkeit, schuss.effekt, schuss.tags || [], schussflug(waffe));
+  const weiterflug = schuss.zielart === "strahl" ? [] : weiterflugVorschau(spiel, akteur, aufloesung, zielangabe, schussZielart(spiel, akteur, waffe).reichweite);
+  return { grund, aufloesung, betroffene, befehl, weiterflug };
 }
 
 function faehigkeitVorschau(spiel, akteur, auswahl, zielangabe) {
@@ -127,9 +145,9 @@ function faehigkeitVorschau(spiel, akteur, auswahl, zielangabe) {
 
 // Vorschau einer Auswahl auf eine Zielangabe ({ x, y } | { id } | { dx, dy }):
 // { ok, grund (null, wenn der Befehl ginge), aufloesung (aus zielAufloesen, mit felder und bahn), betroffene: [{ id, chance }],
-// befehl, streuung: [{ x, y }] }
+// befehl, streuung: [{ x, y }], weiterflug: [{ x, y }] (wohin ein Fehlschuss hinter dem ersten Wesen fliegt) }
 const VORSCHAUEN = { werfen: wurfVorschau, schiessen: schussVorschau, faehigkeit: faehigkeitVorschau };
 export function zielvorschau(spiel, akteur, auswahl, zielangabe) {
   const vorschau = VORSCHAUEN[auswahl.zweck](spiel, akteur, auswahl, zielangabe);
-  return { ok: vorschau.grund === null, streuung: [], ...vorschau };
+  return { ok: vorschau.grund === null, streuung: [], weiterflug: [], ...vorschau };
 }

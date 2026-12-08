@@ -1,6 +1,7 @@
 // Fernkampf (src/systeme/fernkampf.js) und die Änderungen am Werfen (src/systeme/werfen.js): Schuss aus dem Gepäck und
 // aus dem Magazin, Nachladen, Auffüllen über die Zeit, Salve, Strahl, Wirkung der Munition, Lärm, Reichweite nach
-// Gewicht, Streuung, KI-Handlungen, Fernangriff der Eingabe, Vorschau und Datenprüfung.
+// Gewicht, Streuung, Abzug nach Entfernung und Weiterflug (src/systeme/flug.js), KI-Handlungen, Fernangriff der Eingabe,
+// Vorschau und Datenprüfung.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import "../src/kern/spiel.js"; // meldet Bausteine, Systeme und Verhaltensmodule an
@@ -10,11 +11,13 @@ import { rohdaten } from "../src/inhalt.js";
 import { vorbereiten } from "../src/kern/daten.js";
 import { akteurEinreihen } from "../src/kern/zeit.js";
 import { holen } from "../src/kern/register.js";
-import { ausDatenErzeugen, grundkostenVon } from "../src/kern/zustand.js";
+import { ausDatenErzeugen, grundkostenVon, positionSetzen } from "../src/kern/zustand.js";
 import { magazinStand, munitionsvorrat, fernwaffeVon } from "../src/systeme/fernkampf.js";
 import { wurfReichweite, streufelder, wurfbahn } from "../src/systeme/werfen.js";
 import { lastVon } from "../src/systeme/inventar.js";
 import { zielvorschau } from "../src/systeme/vorschau.js";
+import { entfernungsabzug } from "../src/systeme/flug.js";
+import { entfernung, inReichweite } from "../src/welt/geometrie.js";
 import { fernangriffAuswahl } from "../src/eingabe/fernangriff.js";
 import { zielmodusBeginnen } from "../src/eingabe/zielmodus.js";
 import { handlungWaehlen } from "../src/ki/handlungen.js";
@@ -283,4 +286,86 @@ test("Datenprüfung: Schuss, Magazin, Munition, Wurf und Ausstattung mit geladen
   assert.ok(fehlerMit((daten) => { daten.gegenstaende.wurfmesser.wurf.kosten = 0; }, "kosten muss eine ganze Zahl > 0"));
   assert.ok(fehlerMit((daten) => { daten.wesen.schuetzin_test.ausstattung[0].geladen = "schleuderstein"; }, "geladen geht nur mit einer Fernwaffe"));
   assert.ok(fehlerMit((daten) => { daten.ebenen.keller.gegenstaende.push({ typ: "kurzbogen", anzahl: 1, stapel: 3 }); }, "stapel von"));
+  assert.ok(fehlerMit((daten) => { bogen(daten).entfernung = { frei: -1 }; }, "entfernung: frei muss"));
+  assert.ok(fehlerMit((daten) => { bogen(daten).entfernung = { weit: 3 }; }, "weit gibt es nicht"));
+  assert.ok(fehlerMit((daten) => { daten.gegenstaende.brandflasche.wurf.entfernung = { amRand: 5 }; }, "entfernung gilt nur mit genauigkeit"));
+  assert.ok(fehlerMit((daten) => { delete daten.regeln.fernkampf.entfernung; }, "regeln.fernkampf.entfernung"));
+});
+
+test("Entfernung im Maß der Reichweiten: die kleinste Reichweite, in der das Feld liegt", () => {
+  const von = { x: 0, y: 0 };
+  assert.deepEqual([[0, 0], [1, 0], [1, 1], [5, 0], [6, 6], [7, 7]].map(([x, y]) => entfernung(von, { x, y })), [0, 1, 1, 5, 8, 10]);
+  for (const [x, y] of [[3, 2], [6, 6], [9, 4]]) {
+    const weite = entfernung(von, { x, y });
+    assert.ok(inReichweite(von, { x, y }, weite) && !inReichweite(von, { x, y }, weite - 1));
+  }
+});
+
+test("Abzug nach Entfernung: frei ohne Abzug, am Rand der Grundreichweite amRand, die Waffe überschreibt, Modifikatoren mindern", () => {
+  const { spiel, ninkasi } = spielBauen({ fernkampf: { entfernung: { frei: 2, amRand: 20 } } });
+  const ziel = (x) => wesen(spiel, x, 2, "feinde", 20);
+  const flug = (grundreichweite, eigene) => ({ grundreichweite, entfernung: eigene, tags: ["fernkampf"] });
+  // Ninkasi steht auf x 1: Entfernung = x - 1
+  const abzuegeBei = (eigenerFlug) => [2, 3, 6, 11].map((x) => entfernungsabzug(spiel, ninkasi, ziel(x), eigenerFlug));
+  assert.deepEqual(abzuegeBei(flug(10)), [0, 0, 7, 20], "Reichweite 10: frei bis 2, am Rand 20");
+  assert.deepEqual(abzuegeBei(flug(20)), [0, 0, 3, 8], "Reichweite 20 bleibt länger genau");
+  assert.deepEqual(abzuegeBei(flug(6)), [0, 0, 15, 40], "über die Grundreichweite hinaus im selben Takt");
+  assert.deepEqual(abzuegeBei(flug(5, { frei: 1, amRand: 60 })), [0, 15, 60, 135], "Schrotflinte: kurz und steil");
+  // Modifikatoren auf entfernungsabzug mit den Tags des Angriffs; nie unter 0
+  const fernrohr = gegenstandTragen(spiel, ninkasi, { typ: "fernrohr", text: "g.fernrohr", ausruestung: { platz: "kopf", modifikatoren: [{ ziel: "entfernungsabzug", tag: "fernkampf", art: "prozent", betrag: -50 }] } });
+  ninkasi.ausgeruestet = [fernrohr.id];
+  assert.deepEqual(abzuegeBei(flug(10)), [0, 0, 4, 10], "halbiert, gerundet");
+  assert.deepEqual(abzuegeBei({ grundreichweite: 10, tags: ["wurf"] }), [0, 0, 7, 20], "nur mit dem Tag");
+  fernrohr.ausruestung.modifikatoren = [{ ziel: "entfernungsabzug", art: "plus", betrag: -100 }];
+  assert.deepEqual(abzuegeBei(flug(10)), [0, 0, 0, 0]);
+});
+
+test("Abzug im Wurf und in der Vorschau: Schuss und Wurfwaffe treffen auf Entfernung schlechter, je Ziel", () => {
+  const { spiel, ninkasi } = spielBauen({ fernkampf: { entfernung: { frei: 2, amRand: 50 } } });
+  const bogen = anlegen(spiel, ninkasi, "bogen");
+  bogen.ausruestung.schuss = { ...bogen.ausruestung.schuss, genauigkeit: 100 };
+  tragen(spiel, ninkasi, "pfeil", 3);
+  // Grundverteidigung 0 in Testspielen: 100 gegen Ausweichen 100 trifft zu 50 %, mit Abzug 50 zu einem Drittel
+  const nah = wesen(spiel, 3, 1, "feinde", 20, { kampfwerte: { ausweichen: 100 } });
+  const fern = wesen(spiel, 9, 3, "feinde", 20, { kampfwerte: { ausweichen: 100 } });
+  const chance = (ziel) => zielvorschau(spiel, ninkasi, { zweck: "schiessen", waffeId: bogen.id }, { id: ziel.id }).betroffene[0].chance.prozent;
+  assert.equal(chance(nah), 50);
+  assert.equal(chance(fern), 33, "auf 8 Felder, am Rand der Reichweite 8");
+  const messer = gegenstandTragen(spiel, ninkasi, { typ: "messer", text: "g.messer", wurf: { effekt: "splitter", genauigkeit: 100, reichweite: 8, entfernung: { frei: 8 } } });
+  assert.equal(zielvorschau(spiel, ninkasi, { zweck: "werfen", gegenstandId: messer.id }, { id: fern.id }).betroffene[0].chance.prozent, 50, "eigene Angabe der Wurfwaffe");
+});
+
+test("Weiterflug: ein Fehlschuss fliegt zum nächsten Wesen dahinter, auch einem Verbündeten, und landet am Ende; die Vorschau zeigt die Bahn", () => {
+  const { spiel, ninkasi, meldungen } = spielBauen();
+  anlegen(spiel, ninkasi, "bogen");
+  tragen(spiel, ninkasi, "pfeil", 3);
+  // das erste Ziel weicht praktisch sicher aus, das Wesen dahinter wird praktisch sicher getroffen
+  const flink = wesen(spiel, 3, 2, "feinde", 20, { kampfwerte: { ausweichen: 10 ** 8 } });
+  const dahinter = wesen(spiel, 6, 2, "ninkasi", 20);
+  const vorschau = zielvorschau(spiel, ninkasi, { zweck: "schiessen" }, { id: flink.id });
+  assert.deepEqual(vorschau.weiterflug.map(({ x }) => x), [4, 5, 6, 7, 8, 9], "bis zur Reichweite 8");
+  assert.equal(schiessen(spiel, { id: flink.id }).ok, true);
+  assert.equal(flink.werte.lp.aktuell, 20);
+  assert.equal(dahinter.werte.lp.aktuell, 15, "der Verbündete dahinter");
+  const bahnen = meldungen.filter((meldung) => meldung.art === "geschoss").map((meldung) => meldung.bahn.map(({ x }) => x));
+  assert.deepEqual(bahnen, [[2, 3], [4, 5, 6]], "je Stück der Bahn eine Meldung");
+  const gelandet = meldungen.find((meldung) => meldung.art === "gelandet");
+  assert.deepEqual(spiel.zustand.entitaeten[gelandet.was.id].position, { x: 6, y: 2 }, "unter dem Getroffenen");
+
+  // ohne Wesen dahinter fliegt er bis zur Reichweite; auch die Wurfwaffe
+  positionSetzen(spiel.zustand, dahinter, { x: 12, y: 1 });
+  meldungen.length = 0;
+  akteurEinreihen(spiel.zustand, ninkasi.id, spiel.zustand.zeit);
+  assert.equal(schiessen(spiel, { id: flink.id }).ok, true);
+  const zweiterPfeil = meldungen.find((meldung) => meldung.art === "gelandet");
+  assert.deepEqual(spiel.zustand.entitaeten[zweiterPfeil.was.id].position, { x: 9, y: 2 });
+  const messer = gegenstandTragen(spiel, ninkasi, { typ: "messer", text: "g.messer", wurf: { effekt: "splitter", genauigkeit: 100, reichweite: 5, bruchchance: 0 } });
+  meldungen.length = 0;
+  akteurEinreihen(spiel.zustand, ninkasi.id, spiel.zustand.zeit);
+  assert.equal(befehlGeben(spiel, { art: "werfen", gegenstandId: messer.id, ziel: { id: flink.id } }).ok, true);
+  assert.deepEqual(spiel.zustand.entitaeten[messer.id].position, { x: 6, y: 2 });
+  // der Strahl fliegt ohnehin durch, ohne eigene Weiterflugbahn
+  ninkasi.ausgeruestet = [];
+  anlegen(spiel, ninkasi, "laser");
+  assert.deepEqual(zielvorschau(spiel, ninkasi, { zweck: "schiessen" }, { id: flink.id }).weiterflug, []);
 });

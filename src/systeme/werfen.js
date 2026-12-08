@@ -5,13 +5,15 @@
 //   regeln.werfen.reichweiteNachGewicht, danach Modifikatoren auf "reichweite" mit dem Tag "wurf" und den Tags des
 //   Gegenstands (ein Skill wirft so etwa nur Tränke weiter); mindestens 1.
 // Zeitkosten: wurf.kosten am Gegenstand, sonst aktionen.werfen.
-// Daten am Gegenstand: wurf: { effekt?, reichweite?, genauigkeit?, kritchance?, kosten?, bruchchance? }
+// Daten am Gegenstand: wurf: { effekt?, reichweite?, genauigkeit?, kritchance?, kosten?, bruchchance?, entfernung? }
 //   mit effekt und ohne genauigkeit zerspringt er am Aufschlag (Meldung "zerbrochen") und der Effekt wirkt dort: Ziel
 //   ist das getroffene Wesen, sonst wirkt er nur aufs Feld (Ursache "wurf"); ob er treffen muss, sagen seine Daten
 //   (trefferwurf); ein solcher Wurf streut (streuung)
 //   mit effekt und genauigkeit ist er eine Wurfwaffe (Vorbild Brogue): Trefferwurf gegen das erste Wesen der Bahn (Tag
-//   "wurf", systeme/kampf.js trefferwurfMitFolgen), ein Treffer wirkt den Effekt; danach landet sie, nach einem Treffer
-//   unter dem Ziel, oder zerbricht nach bruchchance (Vorgabe regeln.fernkampf.bruchchance, landenOderBrechen)
+//   "wurf", systeme/kampf.js trefferwurfMitFolgen) mit dem Abzug nach Entfernung (systeme/flug.js, Grundreichweite die
+//   ohne Modifikatoren, entfernung überschreibt die Vorgabe), ein Treffer wirkt den Effekt, ein Fehlwurf fliegt weiter
+//   zum nächsten Wesen; danach landet sie, nach einem Treffer unter dem Ziel, oder zerbricht nach bruchchance (Vorgabe
+//   regeln.fernkampf.bruchchance, landenOderBrechen)
 //   ohne effekt landet der Gegenstand auf dem Aufschlagfeld (Meldung "gelandet"), ist es nicht passierbar, auf dem letzten
 //   passierbaren Feld der Bahn davor
 // Streuung: ein zerspringender Wurf geht mit regeln.werfen.streuung.chance (Prozent, Modifikator "streuung.chance" mit
@@ -35,11 +37,18 @@ import { flugbahn } from "../welt/geometrie.js";
 import { modifiziert } from "../kern/werte.js";
 import { wertAufKurve } from "../kern/kurven.js";
 import { wurfProzent, wurfGanzzahl } from "../kern/wurf.js";
+import { genauigkeitAufEntfernung, geschossFliegen } from "./flug.js";
 
 // Richtungen der Streuung in fester Reihenfolge, im Uhrzeigersinn ab Norden
 const RICHTUNGEN = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]];
 // Umstände der Modifikatoren eines Wurfs: der Tag "wurf" und die Tags des Gegenstands
 const umstaendeDesWurfs = (gegenstand) => ({ tags: ["wurf", ...(gegenstand?.tags || [])] });
+
+// Das anvisierte Feld einer Zielangabe: das Feld des Wesens bzw. das Feld selbst (auch systeme/fernkampf.js)
+export function anvisiertesFeld(spiel, zielangabe) {
+  const ziel = zielangabe?.id !== undefined ? entitaetMitId(spiel.zustand, zielangabe.id) : null;
+  return ziel?.position ? { x: ziel.position.x, y: ziel.position.y } : { x: zielangabe.x, y: zielangabe.y };
+}
 
 function geworfenerGegenstand(spiel, akteur, befehl) {
   if (!Number.isInteger(befehl.gegenstandId) || !(akteur.inventar || []).includes(befehl.gegenstandId)) return null;
@@ -72,10 +81,19 @@ export function landenOderBrechen(spiel, akteur, gegenstand, bahn, bruchchance) 
 
 export const bruchchanceVorgabe = (spiel) => spiel.daten.regeln.fernkampf.bruchchance;
 
+// Reichweite eines Wurfs ohne Modifikatoren: wurf.reichweite, sonst nach dem Gewicht
+function wurfGrundreichweite(spiel, gegenstand) {
+  return gegenstand.wurf?.reichweite ?? wertAufKurve(spiel.daten.regeln.werfen.reichweiteNachGewicht, einzelgewicht(gegenstand));
+}
+
 // Reichweite eines Wurfs für diese Werferin
 export function wurfReichweite(spiel, akteur, gegenstand) {
-  const grundwert = gegenstand.wurf?.reichweite ?? wertAufKurve(spiel.daten.regeln.werfen.reichweiteNachGewicht, einzelgewicht(gegenstand));
-  return Math.max(1, modifiziert(spiel, akteur, "reichweite", grundwert, umstaendeDesWurfs(gegenstand)));
+  return Math.max(1, modifiziert(spiel, akteur, "reichweite", wurfGrundreichweite(spiel, gegenstand), umstaendeDesWurfs(gegenstand)));
+}
+
+// Angaben des Flugs für den Abzug nach Entfernung (systeme/flug.js)
+export function wurfflug(spiel, gegenstand) {
+  return { grundreichweite: wurfGrundreichweite(spiel, gegenstand), entfernung: gegenstand.wurf?.entfernung, tags: umstaendeDesWurfs(gegenstand).tags };
 }
 
 export function wurfbahn(spiel, akteur, gegenstand, zielangabe) {
@@ -139,25 +157,37 @@ anmelden("befehle", "werfen", {
   ausfuehren(spiel, akteur, befehl) {
     const imGepaeck = geworfenerGegenstand(spiel, akteur, befehl);
     let { bahn } = wurfbahn(spiel, akteur, imGepaeck, befehl.ziel);
+    const anvisiert = anvisiertesFeld(spiel, befehl.ziel);
     // vom Stapel einer, sonst der Gegenstand selbst; auch eine angelegte Waffe lässt sich werfen
     const gegenstand = einenAbnehmen(spiel, akteur, imGepaeck);
     const wurf = gegenstand.wurf;
     melden(spiel, "geworfen", { wer: bezugAuf(akteur), was: bezugAuf(gegenstand) });
     hakenAusloesen(spiel, "gegenstand_benutzt", { quelleId: akteur.id, zielId: akteur.id, gegenstandId: gegenstand.id, art: "werfen", kettentiefe: 0 });
     if (zerspringt(gegenstand)) bahn = gestreuteBahn(spiel, akteur, gegenstand, bahn);
+    if (wurf?.genauigkeit !== undefined) {
+      // eine Wurfwaffe: Trefferwurf gegen das erste Wesen der Bahn, nach einem Fehlwurf gegen das nächste dahinter
+      // (systeme/flug.js), danach landet sie oder zerbricht
+      const flugdaten = wurfflug(spiel, gegenstand);
+      const trefferwurfAuf = (zielId) => {
+        const ziel = entitaetMitId(spiel.zustand, zielId);
+        if (!ziel?.position) return "ausgewichen";
+        const zielfeld = { x: ziel.position.x, y: ziel.position.y };
+        return trefferwurfMitFolgen(spiel, kontextVervollstaendigen(spiel, {
+          quelleId: akteur.id, zielId, ursprung: zielfeld, zielfeld, tags: ["wurf"],
+          ursache: "wurf", mittel: { art: "gegenstand", name: gegenstand.typ }, dauer: wurf.kosten ?? grundkostenVon(spiel, akteur, "werfen"),
+        }), { genauigkeit: genauigkeitAufEntfernung(spiel, akteur, ziel, wurf.genauigkeit, flugdaten), effekt: wurf.effekt, kritchance: wurf.kritchance });
+      };
+      const start = { x: akteur.position.x, y: akteur.position.y };
+      const reichweite = wurfReichweite(spiel, akteur, gegenstand);
+      bahn = geschossFliegen(spiel, akteur, { start, zielfeld: anvisiert, reichweite, bahn }, trefferwurfAuf).bahn;
+      landenOderBrechen(spiel, akteur, gegenstand, bahn, wurf.bruchchance ?? bruchchanceVorgabe(spiel));
+      laermMachen(spiel, { x: bahn.aufschlag.x, y: bahn.aufschlag.y }, spiel.daten.regeln.wahrnehmung.laermWurf, akteur.id, "aufschlag");
+      return { aktion: "werfen", grundkosten: wurf.kosten };
+    }
     const aufschlag = { x: bahn.aufschlag.x, y: bahn.aufschlag.y };
     const getroffenId = bahn.getroffene[0] ?? null;
     melden(spiel, "geschoss", { quelle: bezugAuf(akteur), bahn: bahn.felder, aufschlag });
-    if (wurf?.genauigkeit !== undefined) {
-      // eine Wurfwaffe: Trefferwurf gegen das erste Wesen der Bahn, danach landet sie oder zerbricht
-      if (getroffenId !== null) {
-        trefferwurfMitFolgen(spiel, kontextVervollstaendigen(spiel, {
-          quelleId: akteur.id, zielId: getroffenId, ursprung: aufschlag, zielfeld: aufschlag, tags: ["wurf"],
-          ursache: "wurf", mittel: { art: "gegenstand", name: gegenstand.typ }, dauer: wurf.kosten ?? grundkostenVon(spiel, akteur, "werfen"),
-        }), { genauigkeit: wurf.genauigkeit, effekt: wurf.effekt, kritchance: wurf.kritchance });
-      }
-      landenOderBrechen(spiel, akteur, gegenstand, bahn, wurf.bruchchance ?? bruchchanceVorgabe(spiel));
-    } else if (wurf?.effekt) {
+    if (wurf?.effekt) {
       // erst entfernen, damit der Gegenstand nicht von seiner eigenen Wirkung getroffen wird
       entitaetEntfernen(spiel.zustand, gegenstand.id);
       melden(spiel, "zerbrochen", { was: bezugAuf(gegenstand), feld: aufschlag });

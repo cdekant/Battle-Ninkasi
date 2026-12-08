@@ -136,6 +136,10 @@ export default {
   // Fernkampf, siehe src/systeme/fernkampf.js; alle Zahlen vorläufig
   fernkampf: {
     bruchchance: 15, // Prozent, mit der ein Geschoss oder eine Wurfwaffe nach dem Flug zerbricht, ohne eigene bruchchance
+    // Abzug auf die Genauigkeit nach Entfernung (src/systeme/flug.js): bis frei Felder keiner, am Rand der Grundreichweite
+    // amRand, dazwischen gleichmäßig; ein Kurzbogen (8) verliert so 3 bis 4 je Feld, eine Waffe mit 20 nur 1; die Waffe
+    // kann beides in schuss.entfernung bzw. wurf.entfernung überschreiben
+    entfernung: { frei: 2, amRand: 20 },
   },
   // Lange Aktionen (Rituale, Brauen), siehe src/systeme/laufendeAktionen.js:
   // Gefahrenprüfungen (Register "gefahren"), die Ninkasi unterbrechen und fragen

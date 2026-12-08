@@ -389,6 +389,7 @@ function spielZeichnen() {
     bahn: zielvorschau.aufloesung?.bahn?.felder ?? [],
     felder: zielvorschau.aufloesung?.ok && !zielvorschau.aufloesung.bahn ? zielvorschau.aufloesung.felder : [],
     streuung: zielvorschau.streuung,
+    weiterflug: zielvorschau.weiterflug,
     betroffene: zielvorschau.betroffene.map(({ id }) => spiel.zustand.entitaeten[id].position),
   };
   // Untersuchen: nur der Cursor, ohne Bahn und Fläche
