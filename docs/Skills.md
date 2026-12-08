@@ -1,6 +1,6 @@
 # Battle Ninkasi - Skills
 
-Stand: 2026-12-08
+Stand: 2026-12-09
 
 Mitprüfen bei Änderungen: [Charakter.md](Charakter.md), [Wesen.md](Wesen.md), [Welt.md](Welt.md), [Gegenstaende.md](Gegenstaende.md), [Wirkungen.md](Wirkungen.md), [Texte.md](Texte.md), [Brauen.md](Brauen.md), [Stoffwechsel.md](Stoffwechsel.md), [Entwicklung.md](Entwicklung.md)
 
@@ -470,9 +470,15 @@ Alle Fernwaffen folgen einem Modell, von der Schleuder bis zum Laser; was sie un
 
 #### Fernkampf allgemein
 
+**Im Spiel**
+
 + Eigenschaften: Gewandtheit, sekundär Sinnlichkeit
-+ Grundset mit vier Tiers wie Nahkampf allgemein: Lehrling Genauigkeit auf Entfernung (weniger Abzug auf große Entfernung), Geselle etwas Schaden; Meister und göttlich offen, unabhängig von der Gattung und anders als ihr Muster
-+ Voraussetzung für die Schusswaffen, nicht für das Werfen
++ Grundset mit vier Tiers wie Nahkampf allgemein, für alle Schusswaffen, nicht für das Werfen
++ Lehrling: Genauigkeit auf Entfernung, voll ausgebaut bleibt nur ein kleiner Teil des Abzugs
++ Geselle: etwas Schaden
++ Meister: Reichweite; die neuen Felder kosten Genauigkeit wie die alten, dazu passt der Lehrling
++ Göttlich: Kritfaktor, der Krit trifft doppelt; vor allem der erste Schuss auf ein ahnungsloses Ziel aus der Ferne
++ Voraussetzung für die Schusswaffen; Meister und göttlich wirken unabhängig von der Gattung und außerhalb ihres Musters (Genauigkeit, Schaden, Tempo)
 
 #### Werfen
 

@@ -596,6 +596,32 @@ test("Grundgerüst Nahkampf allgemein: vier Tiers, Genauigkeit, Schaden, Kritcha
   assert.deepEqual({ ...werte(["wurf"]), ...werte(["fernkampf"]) }, unberuehrt, "Würfe und Schüsse bleiben, wie sie sind");
 });
 
+test("Grundgerüst Fernkampf allgemein: vier Tiers, Abzug nach Entfernung, Schaden, Reichweite und Kritfaktor nur für Schüsse", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "fernkampf_allgemein");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  const { kritfaktor } = spiel.daten.regeln.kampf;
+  const werte = (tags) => ({
+    abzug: modifiziert(spiel, ninkasi, "entfernungsabzug", 20, { tags }),
+    schaden: modifiziert(spiel, ninkasi, "schaden", 100, { tags }),
+    reichweite: modifiziert(spiel, ninkasi, "reichweite", 8, { tags }),
+    kritfaktor: modifiziert(spiel, ninkasi, "kritfaktor", kritfaktor, { tags }),
+  });
+  const unberuehrt = { ...werte(["wurf"]), ...werte(["nahkampf"]) };
+  const voll = (name) => stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  voll(lehrling);
+  assert.equal(werte(["fernkampf", "spann"]).abzug, 5, "Lehrling: ein Viertel des Abzugs bleibt");
+  voll(geselle);
+  assert.equal(werte(["fernkampf"]).schaden, 115, "Geselle: Schaden mal 1,15");
+  voll(meister);
+  assert.equal(werte(["fernkampf"]).reichweite, 13, "Meister: +5 Felder");
+  voll(goettlich);
+  assert.equal(werte(["fernkampf"]).kritfaktor, kritfaktor + 50, "göttlich: Kritfaktor +50");
+  assert.deepEqual({ ...werte(["wurf"]), ...werte(["nahkampf"]) }, unberuehrt, "Würfe und Nahkampf bleiben, wie sie sind");
+});
+
 test("Grundgerüst Leber: zwei Tiers verdoppeln etwa den Abbau des Pegels", () => {
   const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
   const ninkasi = spielerin(spiel.zustand);

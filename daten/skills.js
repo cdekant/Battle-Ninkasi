@@ -161,6 +161,20 @@ const NAHKAMPF_ALLGEMEIN_JE_TIER = [
   [{ ziel: "kritfaktor", tag: "nahkampf", art: "plus", betrag: 10 }],
 ];
 
+// Fernkampf allgemein: Grundset mit vier Tiers, wirkt für jeden Schuss mit dem Tag fernkampf, nicht für Würfe (wurf).
+// Lehrling -15 % Abzug nach Entfernung je Stufe (src/systeme/flug.js; voll bleibt ein Viertel: der Kurzbogen verliert
+// auf 8 Felder 5 statt 20), Geselle +3 % Schaden je Stufe (mal 1,15), Meister +1 Reichweite je Stufe (+5, der
+// Kurzbogen reicht 13 statt 8 Felder; der Abzug wächst dort im selben Takt weiter), göttlich +10 Kritfaktor je Stufe
+// (150 → 200, macht vor allem den ersten Schuss auf ein ahnungsloses Ziel stark, der immer krittet); Meister und
+// göttlich gelten unabhängig von der Gattung und gehen nicht in ihr Muster (Genauigkeit, Schaden, Tempo)
+const FERNKAMPF_ALLGEMEIN = { set: "fernkampf_allgemein", primaer: "gewandtheit", sekundaer: "sinnlichkeit" };
+const FERNKAMPF_ALLGEMEIN_JE_TIER = [
+  [{ ziel: "entfernungsabzug", tag: "fernkampf", art: "prozent", betrag: -15 }],
+  [{ ziel: "schaden", tag: "fernkampf", art: "prozent", betrag: 3 }],
+  [{ ziel: "reichweite", tag: "fernkampf", art: "plus", betrag: 1 }],
+  [{ ziel: "kritfaktor", tag: "fernkampf", art: "plus", betrag: 10 }],
+];
+
 export default {
   zaehigkeit_lehrling: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_lehrling", tier: 1 },
   zaehigkeit_geselle: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_geselle", tier: 2 },
@@ -214,6 +228,10 @@ export default {
   nahkampf_allgemein_geselle: { ...NAHKAMPF_ALLGEMEIN, text: "skill.nahkampf_allgemein_geselle", tier: 2, jeStufe: NAHKAMPF_ALLGEMEIN_JE_TIER[1] },
   nahkampf_allgemein_meister: { ...NAHKAMPF_ALLGEMEIN, text: "skill.nahkampf_allgemein_meister", tier: 3, jeStufe: NAHKAMPF_ALLGEMEIN_JE_TIER[2] },
   nahkampf_allgemein_goettlich: { ...NAHKAMPF_ALLGEMEIN, text: "skill.nahkampf_allgemein_goettlich", tier: 4, jeStufe: NAHKAMPF_ALLGEMEIN_JE_TIER[3] },
+  fernkampf_allgemein_lehrling: { ...FERNKAMPF_ALLGEMEIN, text: "skill.fernkampf_allgemein_lehrling", tier: 1, jeStufe: FERNKAMPF_ALLGEMEIN_JE_TIER[0] },
+  fernkampf_allgemein_geselle: { ...FERNKAMPF_ALLGEMEIN, text: "skill.fernkampf_allgemein_geselle", tier: 2, jeStufe: FERNKAMPF_ALLGEMEIN_JE_TIER[1] },
+  fernkampf_allgemein_meister: { ...FERNKAMPF_ALLGEMEIN, text: "skill.fernkampf_allgemein_meister", tier: 3, jeStufe: FERNKAMPF_ALLGEMEIN_JE_TIER[2] },
+  fernkampf_allgemein_goettlich: { ...FERNKAMPF_ALLGEMEIN, text: "skill.fernkampf_allgemein_goettlich", tier: 4, jeStufe: FERNKAMPF_ALLGEMEIN_JE_TIER[3] },
   lp_regeneration_lehrling: { ...LP_REGENERATION, text: "skill.lp_regeneration_lehrling", tier: 1 },
   lp_regeneration_geselle: { ...LP_REGENERATION, text: "skill.lp_regeneration_geselle", tier: 2 },
   lp_regeneration_meister: { ...LP_REGENERATION, text: "skill.lp_regeneration_meister", tier: 3 },
