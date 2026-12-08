@@ -903,5 +903,6 @@ Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 + Erholung: der Kampf endet für Ninkasi früher, alle Regeneration setzt früher ein; derselbe Modifikator wie bei Meditieren (Meister), ob als eigenes Set oder nur dort, ist offen
 + Rituale: wie sie als lange Aktionen außerhalb des Kampfes ins Spiel kommen und was sie lohnend macht; danach die Tiers des Sets Ritual (siehe Magie)
 + Verwandlung als mögliche Schule der Magie (Idee in [Ausblick.md](Ausblick.md), Verwandlung)
++ Durchschuss als findbarer Skill: ein Schuss durchschlägt das erste Wesen und trifft auch die dahinter; außer in den göttlichen Tiers von Spannwaffen und Energiewaffen auch als Fund denkbar, etwa als Vorlage eines Keystones mit Nachteil (siehe Keystones) oder als Gabe eines Fundstücks; offen, welche der beiden Formen und ob für alle Schusswaffen oder je Gattung
 + Brauen im Rausch: betrunken braut Ninkasi am besten; ein Brauskill, der beim Brauen mit Pegel Gelingen oder Güte hebt statt einer Strafe, als Set oder als Kniff einer Schule; das Brauen kennt heute keinen Abzug durch den Pegel (siehe [Brauen.md](Brauen.md), Brauen und Pegel)
 + Mehrere Kessel zugleich (Vorbild Mass Production in EVE Online), nur als Konzept: ein späterer Tier von Brauen allgemein, wenn das Brausystem es trägt; nebeneinander stehende Kessel widersprechen dem Bleiben am Kessel nicht
