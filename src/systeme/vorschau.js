@@ -18,7 +18,7 @@ import { istSichtbar } from "./sicht.js";
 import { zielAufloesen } from "./zielauswahl.js";
 import { faehigkeitFuer, faehigkeitPruefen, wirkungsziele } from "./faehigkeiten.js";
 import { wurfbahn, streufelder, wurfflug, wurfReichweite, anvisiertesFeld } from "./werfen.js";
-import { fernwaffeVon, schussbahn, schussZiele, schusswerte, naechsteMunition, schussflug, schussZielart } from "./fernkampf.js";
+import { fernwaffeVon, schussbahn, schusswerte, naechsteMunition, schussflug, schussZielart } from "./fernkampf.js";
 import { genauigkeitAufEntfernung, weiterflugFelder } from "./flug.js";
 
 const ohneDoppelte = (liste) => [...new Set(liste)];
@@ -127,9 +127,9 @@ function schussVorschau(spiel, akteur, auswahl, zielangabe) {
   const aufloesung = schussbahn(spiel, akteur, waffe, zielangabe);
   const schuss = waffe.ausruestung.schuss;
   const { genauigkeit } = schusswerte(waffe, naechsteMunition(spiel, akteur, waffe));
-  const zielIds = aufloesung.ok ? schussZiele(waffe, aufloesung.bahn) : [];
+  const zielIds = aufloesung.ok ? aufloesung.bahn.getroffene.slice(0, 1) : [];
   const betroffene = betroffeneMitGenauigkeit(spiel, akteur, zielIds, genauigkeit, schuss.effekt, schuss.tags || [], schussflug(waffe));
-  const weiterflug = schuss.zielart === "strahl" ? [] : weiterflugVorschau(spiel, akteur, aufloesung, zielangabe, schussZielart(spiel, akteur, waffe).reichweite);
+  const weiterflug = weiterflugVorschau(spiel, akteur, aufloesung, zielangabe, schussZielart(spiel, akteur, waffe).reichweite);
   return { grund, aufloesung, betroffene, befehl, weiterflug };
 }
 

@@ -1,5 +1,5 @@
 // Fernkampf (src/systeme/fernkampf.js) und die Änderungen am Werfen (src/systeme/werfen.js): Schuss aus dem Gepäck und
-// aus dem Magazin, Nachladen, Auffüllen über die Zeit, Salve, Strahl, Wirkung der Munition, Lärm, Reichweite nach
+// aus dem Magazin, Nachladen, Auffüllen über die Zeit, Salve, Strahl wie ein Geschoss, Wirkung der Munition, Lärm, Reichweite nach
 // Gewicht, Streuung, Abzug nach Entfernung und Weiterflug (src/systeme/flug.js), KI-Handlungen, Fernangriff der Eingabe,
 // Vorschau und Datenprüfung.
 import { test } from "node:test";
@@ -42,7 +42,7 @@ const GEGENSTAENDE = {
   pistole: { text: "g.pistole", aufhebbar: true, gewicht: 1000, ausruestung: { platz: "hand", schuss: schuss({ sorte: "kugel", kosten: 70, laerm: 15, magazin: { fasst: 3, nachladen: 200 }, tags: ["fernkampf", "feuer"] }) } },
   salve: { text: "g.salve", aufhebbar: true, ausruestung: { platz: "hand", schuss: schuss({ sorte: "kugel", schuesse: 2, magazin: { fasst: 3 } }) } },
   druck: { text: "g.druck", aufhebbar: true, ausruestung: { platz: "hand", schuss: schuss({ magazin: { fasst: 2, auffuellen: { je: 300 } } }) } },
-  laser: { text: "g.laser", aufhebbar: true, ausruestung: { platz: "hand", schuss: schuss({ zielart: "strahl", sorte: "zelle", magazin: { fasst: 5 } }) } },
+  laser: { text: "g.laser", aufhebbar: true, ausruestung: { platz: "hand", schuss: schuss({ sorte: "zelle", magazin: { fasst: 5 } }) } },
   pfeil: { text: "g.pfeil", aufhebbar: true, stapelbar: true, gewicht: 30, geschoss: { sorte: "pfeil", bruchchance: 0 } },
   brandpfeil: { text: "g.brandpfeil", aufhebbar: true, stapelbar: true, gewicht: 40, geschoss: { sorte: "pfeil", effekt: "glut", bruchchance: 100 } },
   kugel: { text: "g.kugel", aufhebbar: true, stapelbar: true, gewicht: 20, geschoss: { sorte: "kugel", bruchchance: 100 } },
@@ -152,15 +152,17 @@ test("Salve: jeder Schuss mit eigener Munition, sie endet mit dem leeren Magazin
   assert.equal(laerm[0].lautstaerke, spiel.daten.regeln.wahrnehmung.laermSchuss, "ohne laerm an der Waffe die Vorgabe");
 });
 
-test("Strahl: trifft alle Wesen auf der Linie bis zur Reichweite", () => {
-  const { spiel, ninkasi } = spielBauen();
+test("Strahl: trifft wie jeder Schuss nur das erste Wesen der Linie, die Zelle ist verbraucht", () => {
+  const { spiel, ninkasi, meldungen } = spielBauen();
   const laser = anlegen(spiel, ninkasi, "laser");
   laser.geladen = { typ: "zelle", anzahl: 5, gewichtJe: 200 };
   const vorne = wesen(spiel, 3, 2, "feinde", 20), hinten = wesen(spiel, 6, 2, "feinde", 20);
   assert.equal(schiessen(spiel, { id: vorne.id }).ok, true);
-  assert.deepEqual([vorne.werte.lp.aktuell, hinten.werte.lp.aktuell], [15, 15]);
+  assert.deepEqual([vorne.werte.lp.aktuell, hinten.werte.lp.aktuell], [15, 20]);
+  assert.ok(!meldungen.some((meldung) => meldung.art === "gelandet" || meldung.art === "zerbrochen"));
   const vorschau = zielvorschau(spiel, ninkasi, { zweck: "schiessen", waffeId: laser.id }, { id: vorne.id });
-  assert.deepEqual(vorschau.betroffene.map(({ id }) => id), [vorne.id, hinten.id]);
+  assert.deepEqual(vorschau.betroffene.map(({ id }) => id), [vorne.id]);
+  assert.ok(vorschau.weiterflug.length > 0, "ein Fehlschuss fliegt weiter");
 });
 
 test("Auffüllen über die Zeit: beginnt leer, ein Schuss je Abschnitt, höchstens fasst, nachladen geht nicht", () => {
@@ -277,7 +279,6 @@ test("Datenprüfung: Schuss, Magazin, Munition, Wurf und Ausstattung mit geladen
   assert.ok(!fehlerMit(() => {}, "schuss"), "der Probeinhalt ist gültig");
   assert.ok(fehlerMit((daten) => { delete bogen(daten).sorte; }, "ohne magazin braucht der Schuss eine sorte"));
   assert.ok(fehlerMit((daten) => { bogen(daten).sorte = "kiesel"; }, "keine Munition mit geschoss.sorte"));
-  assert.ok(fehlerMit((daten) => { bogen(daten).zielart = "bogen"; }, "zielart muss eines von"));
   assert.ok(fehlerMit((daten) => { bogen(daten).magazin = { fasst: 0 }; }, "magazin muss"));
   assert.ok(fehlerMit((daten) => { bogen(daten).magazin = { fasst: 2, auffuellen: { je: 10 } }; }, "entweder aus Munition"));
   assert.ok(fehlerMit((daten) => { delete daten.gegenstaende.druckkanone.ausruestung.schuss.magazin.auffuellen; }, "über auffuellen selbst füllen"));
@@ -364,8 +365,4 @@ test("Weiterflug: ein Fehlschuss fliegt zum nächsten Wesen dahinter, auch einem
   akteurEinreihen(spiel.zustand, ninkasi.id, spiel.zustand.zeit);
   assert.equal(befehlGeben(spiel, { art: "werfen", gegenstandId: messer.id, ziel: { id: flink.id } }).ok, true);
   assert.deepEqual(spiel.zustand.entitaeten[messer.id].position, { x: 6, y: 2 });
-  // der Strahl fliegt ohnehin durch, ohne eigene Weiterflugbahn
-  ninkasi.ausgeruestet = [];
-  anlegen(spiel, ninkasi, "laser");
-  assert.deepEqual(zielvorschau(spiel, ninkasi, { zweck: "schiessen" }, { id: flink.id }).weiterflug, []);
 });

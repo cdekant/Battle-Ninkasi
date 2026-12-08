@@ -1,11 +1,11 @@
 // Fernkampf (siehe docs/Wesen.md, Fernkampf): Schießen und Nachladen mit angelegten Fernwaffen, ein Modell für alle
 // Gattungen von der Schleuder bis zum Laser; was sie unterscheidet, sind die Werte.
 // Daten an der Waffe: ausruestung.schuss: { name, genauigkeit, effekt, reichweite, sorte?, kosten?, kritchance?,
-//   zielart?: "geschoss" | "strahl", schuesse?, laerm?, tags?, magazin?, entfernung? }
+//   schuesse?, laerm?, tags?, magazin?, entfernung? }
 //   sorte:    welche Munition sie verschießt (geschoss.sorte); fehlt nur bei einem Magazin, das sich selbst füllt
 //   kosten:   Zeitkosten eines Schusses (Vorgabe aktionen.schiessen); ohne Magazin steckt das Laden darin
-//   zielart:  geschoss trifft das erste Wesen der Bahn und fliegt nach einem Fehlschuss weiter, strahl alle auf der
-//             Linie bis zur Reichweite (Durchschuss); jeder Trefferwurf mit dem Abzug seiner Entfernung (systeme/flug.js)
+//   Jeder Schuss trifft das erste Wesen der Bahn und fliegt nach einem Fehlschuss weiter, auch ein Laserstrahl; jeder
+//   Trefferwurf mit dem Abzug seiner Entfernung (systeme/flug.js)
 //   entfernung: { frei?, amRand? } überschreibt die Vorgabe des Abzugs nach Entfernung (regeln.fernkampf.entfernung)
 //   schuesse: Salve, so viele Schüsse in einer Aktion, jeder mit eigener Munition und eigenem Wurf (Vorgabe 1)
 //   laerm:    Lautstärke am Abschuss (Vorgabe regeln.wahrnehmung.laermSchuss), Modifikatoren auf "laerm" (Schalldämpfer)
@@ -159,17 +159,11 @@ export function munitionsvorrat(spiel, wesen, waffe) {
 // Zielart des Schusses für diese Schützin: Reichweite nach Modifikatoren auf "reichweite" mit den Tags des Schusses
 export function schussZielart(spiel, wesen, waffe) {
   const schuss = schussVon(waffe);
-  const reichweite = Math.max(1, modifiziert(spiel, wesen, "reichweite", schuss.reichweite, { tags: schuss.tags || [] }));
-  return schuss.zielart === "strahl" ? { art: "geschoss", reichweite, durchdringend: true, ueberZielHinaus: true } : { art: "geschoss", reichweite };
+  return { art: "geschoss", reichweite: Math.max(1, modifiziert(spiel, wesen, "reichweite", schuss.reichweite, { tags: schuss.tags || [] })) };
 }
 
 export function schussbahn(spiel, wesen, waffe, zielangabe) {
   return zielAufloesen(spiel, wesen, schussZielart(spiel, wesen, waffe), zielangabe);
-}
-
-// Wen ein Schuss auf dieser Bahn trifft: ein Geschoss das erste Wesen, ein Strahl alle
-export function schussZiele(waffe, bahn) {
-  return schussVon(waffe).zielart === "strahl" ? [...bahn.getroffene] : bahn.getroffene.slice(0, 1);
 }
 
 // Genauigkeit und Krit eines Schusses mit dieser Munition
@@ -204,23 +198,14 @@ function einSchuss(spiel, akteur, waffe, munition, bahn, zielangabe) {
     const ziel = entitaetMitId(spiel.zustand, zielId);
     if (!ziel?.position) return "ausgewichen";
     const zielfeld = { x: ziel.position.x, y: ziel.position.y };
-    // Ursprung der Wirkung ist der Aufschlag: beim Geschoss das getroffene Wesen, beim Strahl das Ende der Linie
-    const ursprung = schuss.zielart === "strahl" ? { x: bahn.aufschlag.x, y: bahn.aufschlag.y } : zielfeld;
     return trefferwurfMitFolgen(spiel, kontextVervollstaendigen(spiel, {
-      quelleId: akteur.id, zielId, ursprung, zielfeld, tags: [...(schuss.tags || [])],
+      quelleId: akteur.id, zielId, ursprung: zielfeld, zielfeld, tags: [...(schuss.tags || [])],
       ursache: "schuss", mittel: { art: "gegenstand", name: waffe.typ }, dauer: dauerEinesSchusses(spiel, akteur, schuss),
     }), { genauigkeit: genauigkeitAufEntfernung(spiel, akteur, ziel, genauigkeit, flugdaten), effekt: schuss.effekt, kritchance, dazu: munition.daten.effekt });
   };
-  let geflogen = bahn;
-  if (schuss.zielart === "strahl") {
-    // der Strahl trifft alle auf seiner Linie, jedes Wesen mit eigenem Wurf
-    melden(spiel, "geschoss", { quelle: bezugAuf(akteur), bahn: bahn.felder, aufschlag: { ...bahn.aufschlag } });
-    for (const zielId of schussZiele(waffe, bahn)) trefferwurfAuf(zielId);
-  } else {
-    const start = { x: akteur.position.x, y: akteur.position.y };
-    const reichweite = schussZielart(spiel, akteur, waffe).reichweite;
-    geflogen = geschossFliegen(spiel, akteur, { start, zielfeld: anvisiertesFeld(spiel, zielangabe), reichweite, bahn }, trefferwurfAuf).bahn;
-  }
+  const start = { x: akteur.position.x, y: akteur.position.y };
+  const reichweite = schussZielart(spiel, akteur, waffe).reichweite;
+  const geflogen = geschossFliegen(spiel, akteur, { start, zielfeld: anvisiertesFeld(spiel, zielangabe), reichweite, bahn }, trefferwurfAuf).bahn;
   if (munition.gegenstand) {
     landenOderBrechen(spiel, akteur, munition.gegenstand, geflogen, munition.daten.bruchchance ?? bruchchanceVorgabe(spiel));
     laermMachen(spiel, { x: geflogen.aufschlag.x, y: geflogen.aufschlag.y }, spiel.daten.regeln.wahrnehmung.laermWurf, akteur.id, "aufschlag");

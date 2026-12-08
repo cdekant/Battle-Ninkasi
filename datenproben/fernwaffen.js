@@ -1,7 +1,7 @@
 // Fernwaffen und Munition (Modell siehe src/systeme/fernkampf.js, Spieldesign in docs/Skills.md, Kampf, Fernkampf);
 // Zahlen vorläufig, Normierung in docs/Wesen.md, Normierung. Schleuder, Bogen, Steine und Pfeile liegen im Keller
 // (datenproben/ebenen.js); Armbrust, Pistole, Druckkanone, Laser und Brandpfeil nur in Tests und Arena, je ein Teil des
-// Modells: Magazin aus Munition, Salve, Magazin, das sich selbst füllt, Strahl, Munition mit eigener Wirkung.
+// Modells: Magazin aus Munition, Salve, Magazin, das sich selbst füllt, Munition mit eigener Wirkung.
 const spannwaffe = (tags = []) => ["fernkampf", "spann", ...tags];
 
 export default {
@@ -45,12 +45,12 @@ export default {
       schuss: { name: "druckstoss", genauigkeit: 75, effekt: "druckstoss", reichweite: 6, kosten: 100, laerm: 6, magazin: { fasst: 3, auffuellen: { je: 300 } }, tags: ["fernkampf", "druck"] },
     },
   },
-  // Energie: Zellen im Magazin, ein Strahl durch alle Ziele in einer Linie
+  // Energie: Zellen im Magazin, verbraucht nach dem Schuss; der Strahl trifft wie jeder Schuss das erste Wesen
   laser: {
     text: "gegenstand.laser", aufhebbar: true, gewicht: 3000,
     ausruestung: {
       platz: "hand", belegt: 2,
-      schuss: { name: "laserstrahl", genauigkeit: 95, effekt: "laserstrahl", reichweite: 10, zielart: "strahl", sorte: "zelle", kosten: 100, laerm: 3, magazin: { fasst: 20, nachladen: 150 }, tags: ["fernkampf", "energie"] },
+      schuss: { name: "laserstrahl", genauigkeit: 95, effekt: "laserstrahl", reichweite: 10, sorte: "zelle", kosten: 100, laerm: 3, magazin: { fasst: 20, nachladen: 150 }, tags: ["fernkampf", "energie"] },
     },
   },
 

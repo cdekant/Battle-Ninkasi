@@ -707,7 +707,6 @@ function pruefeEntfernung(entfernung, stelle, fehler) {
 }
 
 // Fernwaffen und Munition, siehe systeme/fernkampf.js
-const SCHUSS_ZIELARTEN = ["geschoss", "strahl"];
 const munitionssorten = (daten) => new Set(Object.values(daten.gegenstaende).map((gegenstand) => gegenstand.geschoss?.sorte).filter(Boolean));
 function pruefeFernkampf(daten, gegenstand, ort, fehler) {
   if (gegenstand.geschoss !== undefined) {
@@ -722,7 +721,7 @@ function pruefeFernkampf(daten, gegenstand, ort, fehler) {
   if (schuss === undefined) return;
   const stelle = `${ort}.ausruestung.schuss`;
   if (!istObjekt(schuss)) return fehler.push(`${stelle}: schuss muss ein Objekt { name, genauigkeit, effekt, reichweite, ... } sein`);
-  pruefeParameter(daten, { name: "text", genauigkeit: "ganzzahl", effekt: "effekt", reichweite: "ganzzahl", sorte: "text?", kritchance: "ganzzahl?", laerm: "ganzzahl?", zielart: SCHUSS_ZIELARTEN }, schuss, stelle, fehler);
+  pruefeParameter(daten, { name: "text", genauigkeit: "ganzzahl", effekt: "effekt", reichweite: "ganzzahl", sorte: "text?", kritchance: "ganzzahl?", laerm: "ganzzahl?" }, schuss, stelle, fehler);
   for (const feld of ["reichweite", "kosten", "schuesse"]) {
     if (schuss[feld] !== undefined && !(istGanzzahl(schuss[feld]) && schuss[feld] > 0)) fehler.push(`${stelle}: ${feld} muss eine ganze Zahl > 0 sein`);
   }
