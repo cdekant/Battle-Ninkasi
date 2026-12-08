@@ -1,6 +1,6 @@
 # Battle Ninkasi - Welt
 
-Stand: 2026-12-07
+Stand: 2026-12-08
 
 Zuständig für: `src/welt/ebene.js`, `src/welt/ebenenschritte.js`, `src/welt/plan.js`, `src/welt/population.js`, `src/welt/karte.js`, `src/welt/schichten.js`, `src/welt/wege.js`, `src/systeme/gelaende.js`, `src/systeme/fallen.js`, `src/systeme/schichten.js`, `src/systeme/ebenen.js`, `src/systeme/nachruecken.js`, `src/systeme/sicht.js`, `src/systeme/licht.js`, `src/systeme/duft.js`, `src/systeme/erinnerung.js`, `src/systeme/gefahr.js`, `daten/gelaende.js`, `daten/schichten.js`, `daten/ebenen.js`
 
@@ -171,8 +171,8 @@ Regeln:
 ## Sichtweite
 
 + Die Sichtweite (`reichweiteSicht` in `src/systeme/sicht.js`, Modifikatoren auf `reichweiteSicht`) ergibt sich aus Grundwert (`sicht.reichweite` über `sichtVon`), Skills und Zuständen; Hindernisse begrenzt der Schattenwurf des Sichtfelds
-+ Die Sicht im Finstern (`sichtImFinstern`, Modifikatoren auf `sichtImFinstern`, die Nachtsicht) aus `sicht.imFinstern`, Vorgabe `regeln.licht.imFinstern` (1), Ninkasi 2: so weit sieht ein Wesen auf finstere Felder, und nie weniger auf Felder jeder Stufe (siehe Licht)
-+ Die Sicht je Lichtstufe (`sichtAufStufe`, `sichtJeStufe`): der Anteil `sichtAnteil` der Stufe an der Sichtweite, mit Modifikatoren auf `sichtAnteil.<stufe>` (die Dämmersicht) höchstens 100 %, abgerundet; Ninkasi zu Beginn (6) dämmrig 4, dunkel 3, finster 2, ein gewöhnliches Wesen (7) 5, 3 und 1
++ Die Sicht im Finstern (`sichtImFinstern`, Modifikatoren auf `sichtImFinstern`) aus `sicht.imFinstern`, Vorgabe `regeln.licht.imFinstern` (1), Ninkasi 2: so weit sieht ein Wesen mindestens auf finstere Felder, und nie weniger auf Felder jeder Stufe (siehe Licht); darüber hinaus wirkt auf finstere Felder ihr Anteil wie bei jeder Stufe
++ Die Sicht je Lichtstufe (`sichtAufStufe`, `sichtJeStufe`): der Anteil `sichtAnteil` der Stufe an der Sichtweite, mit Modifikatoren auf `sichtAnteil.<stufe>` (die Dämmersicht auf dämmrig und dunkel, die Nachtsicht auf finster, Anteil dort 0) höchstens 100 %, abgerundet, nie unter der Sicht im Finstern; Ninkasi zu Beginn (3) dämmrig, dunkel und finster je 2, ein gewöhnliches Wesen (7) 5, 3 und 1
 + Ist sie größer als der Ausschnitt, wird nicht herausgezoomt; die Liste "In Sicht" der Seitenleiste nennt alle sichtbaren Wesen; Markierungen am Kartenrand siehe [Anzeige.md](Anzeige.md), Kamera
 
 ## Sicht und Erinnerung

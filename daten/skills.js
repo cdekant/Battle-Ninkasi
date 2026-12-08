@@ -114,6 +114,12 @@ const FERNSICHT = {
 // bleiben der Nachtsicht
 const DAEMMERSICHT = { set: "daemmersicht", primaer: "sinnlichkeit", sekundaer: "klugheit" };
 
+// Nachtsicht: Ninkasi sieht auf finstere Felder einen Anteil ihrer Sichtweite (sichtAnteil.finster, Vorgabe 0), nie
+// weniger als sicht.imFinstern (2); Lehrling und Geselle je Stufe +4 Prozentpunkte (20, 40), Meister +2 (50): voll die
+// halbe Sichtweite, so weit wie dunkel ohne Dämmersicht; mit voller Fernsicht (43) 8, 17 und 21 Felder, mit der
+// Startsicht (3) bleibt es bei 2
+const NACHTSICHT = { set: "nachtsicht", primaer: "sinnlichkeit", sekundaer: "trinkfestigkeit" };
+
 export default {
   zaehigkeit_lehrling: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_lehrling", tier: 1 },
   zaehigkeit_geselle: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_geselle", tier: 2 },
@@ -147,6 +153,9 @@ export default {
   fernsicht_goettlich: { ...FERNSICHT, text: "skill.fernsicht_goettlich", tier: 4 },
   daemmersicht_lehrling: { ...DAEMMERSICHT, text: "skill.daemmersicht_lehrling", tier: 1, jeStufe: [{ ziel: "sichtAnteil.daemmrig", art: "plus", betrag: 5 }] },
   daemmersicht_geselle: { ...DAEMMERSICHT, text: "skill.daemmersicht_geselle", tier: 2, jeStufe: [{ ziel: "sichtAnteil.dunkel", art: "plus", betrag: 10 }] },
+  nachtsicht_lehrling: { ...NACHTSICHT, text: "skill.nachtsicht_lehrling", tier: 1, jeStufe: [{ ziel: "sichtAnteil.finster", art: "plus", betrag: 4 }] },
+  nachtsicht_geselle: { ...NACHTSICHT, text: "skill.nachtsicht_geselle", tier: 2, jeStufe: [{ ziel: "sichtAnteil.finster", art: "plus", betrag: 4 }] },
+  nachtsicht_meister: { ...NACHTSICHT, text: "skill.nachtsicht_meister", tier: 3, jeStufe: [{ ziel: "sichtAnteil.finster", art: "plus", betrag: 2 }] },
   lp_regeneration_lehrling: { ...LP_REGENERATION, text: "skill.lp_regeneration_lehrling", tier: 1 },
   lp_regeneration_geselle: { ...LP_REGENERATION, text: "skill.lp_regeneration_geselle", tier: 2 },
   lp_regeneration_meister: { ...LP_REGENERATION, text: "skill.lp_regeneration_meister", tier: 3 },

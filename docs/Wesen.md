@@ -1,6 +1,6 @@
 # Battle Ninkasi - Wesen
 
-Stand: 2026-12-07
+Stand: 2026-12-08
 
 Zuständig für: `src/systeme/kampf.js`, `src/systeme/kampfzustand.js`, `src/systeme/fraktionen.js`, `src/systeme/wahrnehmung.js`, `src/systeme/sinne.js`, `src/systeme/bewegung.js`, `src/systeme/verschieben.js`, `src/systeme/werfen.js`, `src/systeme/fernkampf.js`, `src/systeme/skills.js`, `src/systeme/lernen.js`, `src/systeme/eigenheiten.js`, `src/systeme/wissen.js`, `src/systeme/stoffwechsel.js`, `src/systeme/durst.js`, `src/systeme/glimmer.js`, `src/ki/*`, `daten/ninkasi.js`, `daten/fraktionen.js`, `daten/schadensarten.js`, `daten/eigenschaften.js`, `daten/skills.js`, `daten/skillgruppen.js`, `daten/taktiken.js`, `daten/gattungen.js`
 
@@ -153,7 +153,7 @@ Regeln:
 + Ahnungslos ist ein Wesen mit KI, das nicht jagt; Angriffe darauf sind ein Hinterhalt (siehe Kampfwerte)
 + Lärm breitet sich aus wie eine Wegsuche mit Kosten: ein passierbares Feld kostet 1, anderes Gelände seine `laermdaempfung`, ohne Angabe dringt nichts durch; wer innerhalb der Lautstärke liegt, hört ihn: Schlafende werden wach, Wache gehen der Quelle nach, wer jagt, bleibt dabei; jeder Nahkampf macht Lärm
 + Dichter Rauch versperrt Ninkasis Sichtfeld und die Sichtlinie aller anderen (siehe [Welt.md](Welt.md), Feldschichten)
-+ Sehen braucht Licht: auf ein Feld sieht ein Wesen nur den Anteil seiner Sichtweite, den die Lichtstufe dort erlaubt, auf ein finsteres nur bis `sichtImFinstern`; Nachtsicht, Dämmersicht und Fernsicht wirken als Modifikatoren auf `sichtImFinstern`, `sichtAnteil.<stufe>` und `reichweiteSicht` (siehe [Welt.md](Welt.md), Licht und Sichtweite)
++ Sehen braucht Licht: auf ein Feld sieht ein Wesen nur den Anteil seiner Sichtweite, den die Lichtstufe dort erlaubt, auf ein finsteres nur bis `sichtImFinstern`; Nachtsicht und Dämmersicht wirken als Modifikatoren auf `sichtAnteil.<stufe>`, Fernsicht auf `reichweiteSicht` (siehe [Welt.md](Welt.md), Licht und Sichtweite)
 + Arten der Wahrnehmung: ein Ziel ist gesehen, gespürt oder gar nicht wahrgenommen; die KI jagt, bemerkt und flieht nach allem, was sie auf irgendeine Art wahrnimmt; Ninkasis Sehen ist ihr Sichtfeld, ihr Spüren dasselbe wie bei allen anderen
 + Spüren: ein Ziel innerhalb von `reichweiteSpueren` Schritten, ohne Licht und ohne Rücksicht auf Rauch, entlang dessen, was offen ist: jeder Schritt auf ein Nachbarfeld (auch schräg) kostet 1, offen ist ein Feld, das Gas durchlässt oder für irgendeine Bewegungsart passierbar ist (Wasser, Abgrund); Wände und geschlossene Türen halten es auf; das Feld des Ziels selbst muss nicht offen sein
 + Durch Wände spüren nur künftige Sinne wie Telepathie (siehe [Ausblick.md](Ausblick.md), Hellsicht, Spüren, Unsichtbarkeit)

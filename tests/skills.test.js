@@ -489,6 +489,25 @@ test("Grundgerüst Dämmersicht: zwei Tiers, danach sieht sie dämmrige und dunk
   assert.equal(voll.finster, vorher.finster, "finster bleibt der Nachtsicht");
 });
 
+test("Grundgerüst Nachtsicht: drei Tiers, voll die halbe Sichtweite im Finstern, ohne Fernsicht die Untergrenze", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "nachtsicht");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3]);
+  const untergrenze = sichtJeStufe(spiel, ninkasi).finster;
+  for (const name of tiers) stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
+  assert.equal(sichtJeStufe(spiel, ninkasi).finster, untergrenze, "mit der Startsicht bleibt die Untergrenze");
+  for (const name of Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "fernsicht")) {
+    stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
+  }
+  const voll = sichtJeStufe(spiel, ninkasi);
+  assert.equal(voll.finster, Math.floor(reichweiteSicht(spiel, ninkasi) / 2), "voll die halbe Sichtweite");
+  assert.ok(voll.finster < voll.hell, "nie ganz wie im Licht");
+  assert.equal(voll.finster, voll.dunkel, "so weit wie dunkel ohne Dämmersicht");
+  stufeSetzen(ninkasi, tiers[2], 0);
+  assert.ok(sichtJeStufe(spiel, ninkasi).finster < voll.finster, "der Meister bringt die letzte Strecke");
+});
+
 test("Grundgerüst Leber: zwei Tiers verdoppeln etwa den Abbau des Pegels", () => {
   const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
   const ninkasi = spielerin(spiel.zustand);

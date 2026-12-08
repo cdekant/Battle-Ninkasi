@@ -6,7 +6,7 @@
 export default {
   koerper_und_bewegung: { text: "skillgruppe.koerper_und_bewegung", sets: ["zaehigkeit", "dauerlauf", "tragen", "leichte_ruestung", "schwere_ruestung"] },
   stoffwechsel_und_pegel: { text: "skillgruppe.stoffwechsel_und_pegel", sets: ["leber", "standfestigkeit", "lp_regeneration", "kampf_lp_regeneration", "mp_regeneration", "kampf_mp_regeneration"] },
-  wahrnehmung: { text: "skillgruppe.wahrnehmung", sets: ["fernsicht", "daemmersicht"] },
+  wahrnehmung: { text: "skillgruppe.wahrnehmung", sets: ["fernsicht", "nachtsicht", "daemmersicht"] },
   kampf: { text: "skillgruppe.kampf", sets: [] },
   brauen: { text: "skillgruppe.brauen", sets: [] },
   anlagen_und_fallen: { text: "skillgruppe.anlagen_und_fallen", sets: [] },

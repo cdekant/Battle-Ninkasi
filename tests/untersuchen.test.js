@@ -151,8 +151,12 @@ test("Zustände mit Restdauer in Zeiteinheiten, laufende Aktion, Aufschlüsselun
   const mitSicht = werteAufschluesseln(spiel, ninkasi);
   const namenMitSicht = mitSicht.map((eintrag) => eintrag.name);
   const stelle = namenMitSicht.indexOf("reichweiteSicht");
-  assert.deepEqual(namenMitSicht.slice(stelle, stelle + 4), ["reichweiteSicht", "sicht.daemmrig", "sicht.dunkel", "sichtImFinstern"]);
+  assert.deepEqual(namenMitSicht.slice(stelle, stelle + 4), ["reichweiteSicht", "sicht.daemmrig", "sicht.dunkel", "sicht.finster"]);
   assert.deepEqual(mitSicht.slice(stelle, stelle + 4).map((eintrag) => eintrag.wert), [6, 4, 3, 2]);
+  // Nachtsicht hebt die Sicht im Finstern über sicht.imFinstern hinaus, angezeigt wird die tatsächliche Weite
+  ninkasi.sicht = { reichweite: 20, imFinstern: 2 };
+  ninkasi.modifikatoren.push({ ziel: "sichtAnteil.finster", art: "plus", betrag: 50 });
+  assert.equal(werteAufschluesseln(spiel, ninkasi).find((eintrag) => eintrag.name === "sicht.finster").wert, 10);
 });
 
 test("Untersuchen mit X: Cursor ohne Befehl, Enter bleibt, X und Esc schließen, Tab springt", () => {
@@ -241,7 +245,7 @@ test("Texte für Untersuchen, Zustände, Geräusche und Gelände sind vorhanden"
     ...["n", "no", "o", "so", "s", "sw", "w", "nw", "nah"].map((richtung) => `richtung.${richtung}`),
     ...["schlaeft", "wach", "jagt"].map((wachzustand) => `ui.wachzustand.${wachzustand}`),
     ...["eigen", "aura", "sonstige"].map((herkunft) => `ui.herkunft.${herkunft}`),
-    ...["lp", "mp", "pp", "genauigkeit", ...KAMPFWERTE, "reichweiteSicht", "sicht.daemmrig", "sicht.dunkel", "sichtImFinstern", "reichweiteSpueren"].map((wert) => `ui.wert.${wert}`),
+    ...["lp", "mp", "pp", "genauigkeit", ...KAMPFWERTE, "reichweiteSicht", "sicht.daemmrig", "sicht.dunkel", "sicht.finster", "reichweiteSpueren"].map((wert) => `ui.wert.${wert}`),
     "ui.gespuert",
     ...Object.values(rohdaten.gelaende).map((gelaende) => gelaende.text),
   ];

@@ -1,6 +1,6 @@
 # Battle Ninkasi - Skills
 
-Stand: 2026-12-07
+Stand: 2026-12-08
 
 Mitprüfen bei Änderungen: [Charakter.md](Charakter.md), [Wesen.md](Wesen.md), [Welt.md](Welt.md), [Gegenstaende.md](Gegenstaende.md), [Wirkungen.md](Wirkungen.md), [Texte.md](Texte.md), [Brauen.md](Brauen.md), [Stoffwechsel.md](Stoffwechsel.md), [Entwicklung.md](Entwicklung.md)
 
@@ -226,8 +226,11 @@ Die Kategorie hält die eigenen Sinne der Göttin: Sehen, Spüren und Hören in 
 
 ### Nachtsicht
 
+**Im Spiel**
+
 + Eigenschaften: Sinnlichkeit, sekundär Trinkfestigkeit
-+ Ninkasi sieht im Finstern weiter, zuletzt etwa halb so weit wie im Licht, nie ganz; das Licht behält seinen Wert
++ Ninkasi sieht im Finstern weiter, zuletzt halb so weit wie im Licht, nie ganz; das Licht behält seinen Wert
++ Die Nachtsicht wächst mit der Sichtweite: ohne Fernsicht bringt sie kaum etwas, mit ihr trägt sie weit ins Finstere
 + Drei Tiers: Lehrling und Geselle stufenweise weiter, Meister bis zur halben Sichtweite
 
 ### Dämmersicht

@@ -2,8 +2,9 @@
 // Ergebnis im Zustand: zustand.sichtbareFelder (Feldindizes), zustand.ebene.erkundet und die Erinnerung der Karte
 // (systeme/erinnerung.js).
 // Komponente in den Daten: sicht: { reichweite: 6, imFinstern? } (imFinstern: so weit sieht das Wesen auf finstere
-// Felder, Vorgabe regeln.licht.imFinstern; Modifikatorziel sichtImFinstern, die Nachtsicht); auf Felder jeder Lichtstufe
-// sieht es den Anteil stufe.sichtAnteil seiner Sichtweite (Modifikatorziel sichtAnteil.<stufe>, die Dämmersicht);
+// Felder mindestens, Vorgabe regeln.licht.imFinstern; Modifikatorziel sichtImFinstern); auf Felder jeder Lichtstufe
+// sieht es den Anteil stufe.sichtAnteil seiner Sichtweite (Modifikatorziel sichtAnteil.<stufe>, die Dämmersicht auf
+// dämmrig und dunkel, die Nachtsicht auf finster);
 // Licht siehe systeme/licht.js
 
 import PreciseShadowcasting from "../../lib/rot/fov/precise-shadowcasting.js";
@@ -25,7 +26,7 @@ export function sichtImFinstern(spiel, entitaet) {
 }
 
 // Wie weit ein Wesen auf Felder einer Lichtstufe sieht: der Anteil stufe.sichtAnteil seiner Sichtweite in Prozent, mit
-// Modifikatoren auf sichtAnteil.<stufe> (Dämmersicht) höchstens 100, abgerundet, nie unter sichtImFinstern
+// Modifikatoren auf sichtAnteil.<stufe> (Dämmersicht, Nachtsicht) höchstens 100, abgerundet, nie unter sichtImFinstern
 export function sichtAufStufe(spiel, entitaet, stufe) {
   const anteil = stufe.sichtAnteil >= 100 ? 100 : Math.min(100, modifiziert(spiel, entitaet, `sichtAnteil.${stufe.name}`, stufe.sichtAnteil));
   return Math.max(sichtImFinstern(spiel, entitaet), Math.floor((reichweiteSicht(spiel, entitaet) * anteil) / 100));
