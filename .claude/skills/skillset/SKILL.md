@@ -22,6 +22,7 @@ Zuständiges Dokument: docs/Entwicklung.md, Ablauf einer Version. Ein Set ist ei
 
 ## 3. Umsetzen
 
++ Grundsets ("... allgemein", Voraussetzung für Gattungen, Schulen oder Arten) haben immer vier Tiers (Regel in `docs/Skills.md`, Form): Lehrling und Geselle billiger Einstieg, Meister und göttlich unabhängig von Waffe, Schule oder Art und anders als deren Muster; steht im Entwurf noch kein Meister oder göttlich, gehört ein Vorschlag in den Plan, und mit Sets quer zur Kategorie (etwa Präzision für Krits) abgleichen, damit nichts doppelt wirkt
 + Tiers nur so viele, wie das Set in `docs/Skills.md` hat, ohne Lücke von unten; Ausnahme ist ein Set, das ein anderes fortsetzt (Kampf-LP-Regeneration nach LP-Regeneration): es beginnt höher und trägt die Stufen der fehlenden Tiers nach `regeln.lernen.tierVoraussetzungen` als `voraussetzungen` auf das andere Set
 + Kennungen: `<set>_lehrling`, `<set>_geselle`, `<set>_meister`, `<set>_goettlich`; ein Set mit nur einem Tier heißt schlicht `<set>`
 + Gemeinsame Felder eines Sets als Konstante, die Tiers mit `...`; Zahlen mit Kommentar, was sie über die Tiers ergeben

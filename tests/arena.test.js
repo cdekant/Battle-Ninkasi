@@ -153,7 +153,7 @@ test("Verteilen ohne Wahl: Vorzüge der Reihe nach, die günstigste nächste Stu
   let { spiel, ninkasi } = frisch();
   assert.equal(epVerteilen(spiel, ninkasi, 500, [{ sets: ["gibtesnicht"] }]), 500);
   assert.equal(epVerteilen(spiel, ninkasi, 500, [{ sets: ["gibtesnicht"] }, { vorzug: "guenstigste" }]), 0);
-  assert.ok(stufen(spiel, ninkasi)[0] > 0);
+  assert.ok(Object.keys(ninkasi.skills).some((name) => stufeVon(spiel, ninkasi, name) > 0), "das Budget ging an die günstigsten");
   // erst der Lehrling, der Geselle nach Lehrling 3, dann jeweils die günstigere nächste Stufe; ohne Zufall
   ({ spiel, ninkasi } = frisch());
   assert.equal(epVerteilen(spiel, ninkasi, 450, [{ sets: ["testskill"] }]), 0);

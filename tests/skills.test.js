@@ -15,7 +15,7 @@ import { vorbereiten } from "../src/kern/daten.js";
 import { faehigkeitVon, faehigkeitFuer, risikochance } from "../src/systeme/faehigkeiten.js";
 import { gefuehltesGewicht, verlangsamungDes, ausweichabzugDes } from "../src/systeme/ausruestung.js";
 import { reichweiteSicht, sichtJeStufe } from "../src/systeme/sicht.js";
-import { trefferanteil, anteilInProzent, widerstandGegen, schadenNachWiderstand } from "../src/systeme/kampf.js";
+import { trefferanteil, anteilInProzent, widerstandGegen, schadenNachWiderstand, kampfwert } from "../src/systeme/kampf.js";
 import { zustandSetzen } from "../src/systeme/zustaende.js";
 import { rateBeimPegel, anteilImKampf, optimalerPegel, rauschchance, filmrisschance } from "../src/systeme/stoffwechsel.js";
 import {
@@ -562,6 +562,38 @@ test("Grundgerüst Abhärtung: drei Sets, Lehrling und Geselle halbieren den Sch
   assert.equal(dauerVon(zustandSetzen(spiel, ninkasi, "veraetzt", { dauer: grunddauer })), grunddauer / 2, "verätzt halb so lang");
   assert.equal(dauerVon(zustandSetzen(spiel, ninkasi, "gelassen")), spiel.daten.zustaende.gelassen.dauer, "Buffs bleiben, wie sie sind");
   assert.equal(schadenVon100("stumpf"), 100, "gegen Körperliches hilft die Abhärtung nicht");
+});
+
+test("Grundgerüst Nahkampf allgemein: vier Tiers, Genauigkeit, Schaden, Kritchance und Kritfaktor nur im Nahkampf", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const ziel = wesen(spiel, 0, 0);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "nahkampf_allgemein");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  const { kritfaktor } = spiel.daten.regeln.kampf;
+  const trefferInProzent = (tags) => {
+    const { zaehler, nenner } = trefferanteil(spiel, { quelle: ninkasi, ziel, genauigkeit: 90, tags });
+    return anteilInProzent(zaehler, nenner);
+  };
+  const werte = (tags) => ({
+    treffer: trefferInProzent(tags),
+    schaden: modifiziert(spiel, ninkasi, "schaden", 100, { tags }),
+    kritchance: kampfwert(spiel, ninkasi, "kritchance", { tags }, 10),
+    kritfaktor: modifiziert(spiel, ninkasi, "kritfaktor", kritfaktor, { tags }),
+  });
+  const vorher = werte(["nahkampf"]);
+  const unberuehrt = { ...werte(["wurf"]), ...werte(["fernkampf"]) };
+  const voll = (name) => stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  voll(lehrling);
+  assert.ok(werte(["nahkampf"]).treffer > vorher.treffer, "Lehrling trifft öfter");
+  voll(geselle);
+  assert.equal(werte(["nahkampf"]).schaden, 115, "Geselle: Schaden mal 1,15");
+  voll(meister);
+  assert.equal(werte(["nahkampf"]).kritchance, 20, "Meister: +10 Kritchance");
+  voll(goettlich);
+  assert.equal(werte(["nahkampf", "waffenlos"]).kritfaktor, kritfaktor + 50, "göttlich: Kritfaktor +50, auch mit der Faust");
+  assert.deepEqual({ ...werte(["wurf"]), ...werte(["fernkampf"]) }, unberuehrt, "Würfe und Schüsse bleiben, wie sie sind");
 });
 
 test("Grundgerüst Leber: zwei Tiers verdoppeln etwa den Abbau des Pegels", () => {

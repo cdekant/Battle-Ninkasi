@@ -147,6 +147,20 @@ const ABHAERTUNG_AETZENDES_JE_TIER = abhaertungJeTier(["saeure", "lauge"]);
 const ABHAERTUNG_STROM = { set: "abhaertung_strom", primaer: "koerperlichkeit", sekundaer: "gewandtheit" };
 const ABHAERTUNG_STROM_JE_TIER = abhaertungJeTier(["elektrisch"]);
 
+// Nahkampf allgemein: Grundset mit vier Tiers, wirkt für jeden Angriff mit dem Tag nahkampf, die Faust eingeschlossen.
+// Lehrling +4 Genauigkeit je Stufe (+20, hebt einen vollen Tier Ausweichen auf: der Dolch mit 90 trifft ein Ziel mit 80
+// Ausweichen zu 55 statt 47 %), Geselle +3 % Schaden je Stufe (bei "multiplizieren" mal 1,15), Meister +2 Kritchance je
+// Stufe (+10, bei regeln.kampf.halbwertKritchance 50 krittet der Dolch mit 10 zu 29 statt 17 %, die Faust zu 17 statt
+// 0 %), göttlich +10 Kritfaktor je Stufe (regeln.kampf.kritfaktor 150 → 200, der Krit verdoppelt); Meister und
+// göttlich gelten unabhängig von der Waffe und stärken die Krits, an denen die göttlichen Tiers der Gattungen hängen
+const NAHKAMPF_ALLGEMEIN = { set: "nahkampf_allgemein", primaer: "koerperlichkeit", sekundaer: "gewandtheit" };
+const NAHKAMPF_ALLGEMEIN_JE_TIER = [
+  [{ ziel: "genauigkeit", tag: "nahkampf", art: "plus", betrag: 4 }],
+  [{ ziel: "schaden", tag: "nahkampf", art: "prozent", betrag: 3 }],
+  [{ ziel: "kritchance", tag: "nahkampf", art: "plus", betrag: 2 }],
+  [{ ziel: "kritfaktor", tag: "nahkampf", art: "plus", betrag: 10 }],
+];
+
 export default {
   zaehigkeit_lehrling: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_lehrling", tier: 1 },
   zaehigkeit_geselle: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_geselle", tier: 2 },
@@ -196,6 +210,10 @@ export default {
   abhaertung_strom_lehrling: { ...ABHAERTUNG_STROM, text: "skill.abhaertung_strom_lehrling", tier: 1, jeStufe: ABHAERTUNG_STROM_JE_TIER[0] },
   abhaertung_strom_geselle: { ...ABHAERTUNG_STROM, text: "skill.abhaertung_strom_geselle", tier: 2, jeStufe: ABHAERTUNG_STROM_JE_TIER[1] },
   abhaertung_strom_meister: { ...ABHAERTUNG_STROM, text: "skill.abhaertung_strom_meister", tier: 3, jeStufe: ABHAERTUNG_STROM_JE_TIER[2] },
+  nahkampf_allgemein_lehrling: { ...NAHKAMPF_ALLGEMEIN, text: "skill.nahkampf_allgemein_lehrling", tier: 1, jeStufe: NAHKAMPF_ALLGEMEIN_JE_TIER[0] },
+  nahkampf_allgemein_geselle: { ...NAHKAMPF_ALLGEMEIN, text: "skill.nahkampf_allgemein_geselle", tier: 2, jeStufe: NAHKAMPF_ALLGEMEIN_JE_TIER[1] },
+  nahkampf_allgemein_meister: { ...NAHKAMPF_ALLGEMEIN, text: "skill.nahkampf_allgemein_meister", tier: 3, jeStufe: NAHKAMPF_ALLGEMEIN_JE_TIER[2] },
+  nahkampf_allgemein_goettlich: { ...NAHKAMPF_ALLGEMEIN, text: "skill.nahkampf_allgemein_goettlich", tier: 4, jeStufe: NAHKAMPF_ALLGEMEIN_JE_TIER[3] },
   lp_regeneration_lehrling: { ...LP_REGENERATION, text: "skill.lp_regeneration_lehrling", tier: 1 },
   lp_regeneration_geselle: { ...LP_REGENERATION, text: "skill.lp_regeneration_geselle", tier: 2 },
   lp_regeneration_meister: { ...LP_REGENERATION, text: "skill.lp_regeneration_meister", tier: 3 },

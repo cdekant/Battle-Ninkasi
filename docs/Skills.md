@@ -6,7 +6,7 @@ Mitprüfen bei Änderungen: [Charakter.md](Charakter.md), [Wesen.md](Wesen.md), 
 
 Dieses Designdokument ist der Skillkatalog im Entwurf, die Vision eines tiefen Skillsystems für Ninkasi. Die Regeln des Systems (Aufbau, Kosten, Wirkung, Fähigkeiten) stehen in [Charakter.md](Charakter.md), Skills.
 
-Form: Die Kategorien ordnen nach Themen, nicht nach Eigenschaften. Jedes Set nennt seine primäre und sekundäre Eigenschaft und was seine Tiers bewirken; ein Set hat einen bis vier Tiers. Ein Set, das im Spiel ist, trägt unter seiner Überschrift als erste Zeile **Im Spiel**; die Zeile "Umsetzung" einer Kategorie nennt nur noch, was an Systemen fehlt. Die Wirkungen stehen in Worten und Verhältnissen; geratene Zahlen stehen als Probewerte in [Systemausbau.md](Systemausbau.md), Punkt 20, bis der Skill umgesetzt ist, danach im Grundgerüst in `daten/skills.js` (siehe [Entwicklung.md](Entwicklung.md), Grundgerüst). Alle Wirkungen sind erste Einschätzungen und werden in Arena und Simulation balanciert.
+Form: Die Kategorien ordnen nach Themen, nicht nach Eigenschaften. Jedes Set nennt seine primäre und sekundäre Eigenschaft und was seine Tiers bewirken; ein Set hat einen bis vier Tiers. Grundsets (die Sets "... allgemein", Voraussetzung für die Gattungen, Schulen oder Arten ihrer Kategorie) haben immer vier Tiers: Lehrling und Geselle sind der billige Einstieg und die Voraussetzung, Meister und göttlich das teure Bekenntnis zur ganzen Kategorie; sie wirken unabhängig von Waffe, Schule oder Art und in eine andere Richtung als deren Muster, damit das Grundset die Gattungen stärkt, statt sie zu ersetzen. Ein Set, das im Spiel ist, trägt unter seiner Überschrift als erste Zeile **Im Spiel**; die Zeile "Umsetzung" einer Kategorie nennt nur noch, was an Systemen fehlt. Die Wirkungen stehen in Worten und Verhältnissen; geratene Zahlen stehen als Probewerte in [Systemausbau.md](Systemausbau.md), Punkt 20, bis der Skill umgesetzt ist, danach im Grundgerüst in `daten/skills.js` (siehe [Entwicklung.md](Entwicklung.md), Grundgerüst). Alle Wirkungen sind erste Einschätzungen und werden in Arena und Simulation balanciert.
 
 ## Vorbilder
 
@@ -303,7 +303,7 @@ Die breiteste Kategorie, in sechs Unterkategorien: Verteidigung, waffenloser Kam
 
 Gattungen ordnen nach ihrem Prinzip, nicht nach der Epoche: Spätere Waffen (Steampunk, Motoren, Schusswaffen, Science-Fiction, siehe [Spielverlauf.md](Spielverlauf.md), Epochen und Wertschöpfungskette) passen im Nahkampf in dieselben Gattungen und zeigen ihre Epoche über Schadensart und Spezialisierung; im Fernkampf ändert die Epoche die Mechanik und bekommt eigene Gattungen. Gattungen späterer Epochen werden erst mit dem ersten Fund einer solchen Waffe lernbar, damit ein Lauf in Sumer keine Laser-Skills zeigt.
 
-Muster der Tiers einer Gattung, einzelne Sets weichen ab: Lehrling Genauigkeit, Geselle Schaden, Meister Tempo (geringere Kosten des Angriffs), göttlich qualitativ und je Gattung eigen. Waffen tragen Tags für Gattung und Handhabung, über die die Skills wirken. Fähigkeiten wie Kopfstoß, Festhalten, Anstürmen, Rundumschlag oder Schildschlag kommen aus der Welt; die Skills sind ihre Voraussetzung und machen sie wirksamer.
+Muster der Tiers einer Gattung, einzelne Sets weichen ab: Lehrling Genauigkeit, Geselle Schaden, Meister Tempo (geringere Kosten des Angriffs), göttlich qualitativ und je Gattung eigen. Die Krits gehören den oberen Tiers von Nahkampf allgemein; die Gattungen und die Handhabung geben keine Kritchance und keinen Kritfaktor, ihre göttlichen Tiers knüpfen aber eigene Folgen an den Krit (bluten, betäuben, ein zweiter Schlag). Waffen tragen Tags für Gattung und Handhabung, über die die Skills wirken. Fähigkeiten wie Kopfstoß, Festhalten, Anstürmen, Rundumschlag oder Schildschlag kommen aus der Welt; die Skills sind ihre Voraussetzung und machen sie wirksamer.
 
 Wehrlos: Ein Gegner, der betäubt, gefesselt oder umgeworfen ist, wird sicher und ohne Blocken getroffen, aber nicht von selbst kritisch; der Hinterhalt gegen Ahnungslose bleibt wehrlos und kritisch. Skills dürfen gegen Wehrlose stärker machen. Wer festgehalten wird, ist nicht wehrlos: Er kann sich nicht bewegen und weicht schlechter aus, wehrt sich aber noch (siehe Waffenloser Kampf, Ringen).
 
@@ -389,9 +389,15 @@ Drei Schichten: Nahkampf allgemein, vier Gattungen, Spezialisierungen je Waffent
 
 #### Nahkampf allgemein
 
+**Im Spiel**
+
 + Eigenschaften: Körperlichkeit, sekundär Gewandtheit
-+ Zwei Tiers: Lehrling Genauigkeit, Geselle etwas Schaden für alles im Nahkampf
-+ Voraussetzung für jede Gattung; die Tiefe liegt in den Gattungen, die allgemeine Fertigkeit bleibt billig
++ Grundset mit vier Tiers für alles im Nahkampf, die Faust eingeschlossen wie jede Waffe
++ Lehrling: Genauigkeit, so viel, wie ein Tier Ausweichen beim Gegner nimmt
++ Geselle: etwas Schaden
++ Meister: Kritchance
++ Göttlich: Kritfaktor, der Krit trifft doppelt
++ Voraussetzung für jede Gattung; die Tiefe liegt in den Gattungen, Lehrling und Geselle bleiben billig, Meister und göttlich stärken die Krits, an denen die göttlichen Tiers der Gattungen hängen
 
 #### Gattungen
 
@@ -419,7 +425,7 @@ Quer zu den Gattungen: Bei einer Waffe wirken beide Seiten, das Braupaddel als W
 
 + Eigenschaften: Körperlichkeit, sekundär Gewandtheit
 + Lehrling: der Abzug fehlender Körperlichkeit sinkt, schwere Waffen werden früher führbar
-+ Geselle: mehr Kritfaktor, wuchtige Hiebe
++ Geselle: der Abzug zweihändiger Waffen aufs Ausweichen sinkt, wie bei den Rüstungsskills; der Kritfaktor gehört zu Nahkampf allgemein (göttlich)
 + Meister: Rundumschlag und Anstürmen werden stärker, mit kürzerer Abklingzeit
 + Göttlich: Durchschlag, was ein tödlicher Hieb an Schaden übrig hat, trifft einen Feind daneben
 + Voraussetzung für Rundumschlag und Anstürmen, Fähigkeiten aus der Welt
@@ -463,7 +469,7 @@ Alle Fernwaffen folgen einem Modell, von der Schleuder bis zum Laser; was sie un
 #### Fernkampf allgemein
 
 + Eigenschaften: Gewandtheit, sekundär Sinnlichkeit
-+ Zwei Tiers wie Nahkampf allgemein: Genauigkeit auf Entfernung (weniger Abzug auf große Entfernung), dann etwas Schaden
++ Grundset mit vier Tiers wie Nahkampf allgemein: Lehrling Genauigkeit auf Entfernung (weniger Abzug auf große Entfernung), Geselle etwas Schaden; Meister und göttlich offen, unabhängig von der Gattung und anders als ihr Muster
 + Voraussetzung für die Schusswaffen, nicht für das Werfen
 
 #### Werfen
@@ -531,6 +537,7 @@ Alle Fernwaffen folgen einem Modell, von der Schleuder bis zum Laser; was sie un
 + Geselle: Kritfaktor
 + Meister: gezielter Treffer, ein Teil des Ausweichens des Ziels zählt nicht
 + Göttlich: Schwachstelle, ein Krit macht das Ziel für kurze Zeit verwundbar (weniger Rüstung), auch für Verbündete
++ Offen, vor der Umsetzung neu zu planen: Kritchance und Kritfaktor im Nahkampf geben schon Meister und göttlich von Nahkampf allgemein, Lehrling und Geselle doppeln sie heute; ob Präzision nur noch für Fernkampf und Wurf gilt, andere Tiers bekommt oder ganz anders gehalten wird
 
 ### Bestreichen
 
@@ -558,6 +565,8 @@ Muster der Tiers: Lehrling Gelingen, Geselle Ausbeute, Meister Güte; einzelne S
 + Lehrling: der Sud gelingt öfter
 + Geselle: mehr Ausbeute
 + Meister: höhere Güte
++ Göttlich: offen
++ Grundset mit vier Tiers; offen: Meister und göttlich sollen unabhängig von der Schule wirken und anders als das Muster der Schulen, die höhere Güte ist heute dasselbe wie deren Meister (ein Kandidat ist der zweite Kessel, siehe Offen)
 + Voraussetzung für alle anderen Sets der Kategorie
 
 ### Hygiene
@@ -668,7 +677,7 @@ Kampflos bewältigt: Ein Wesen, das Ninkasi überredet, einschüchtert, verführ
 
 Das Gespräch ist eine Grundaktion wie das Entschärfen, keine Fähigkeit: Jede Ninkasi kann mit Wesen sprechen, die verstehen, und dabei überreden, einschüchtern oder verführen, als Wahlen im Gespräch. Ohne Skill gelingt das kaum, außer gegen die Schwächsten; die Skills machen die Probe stärker und schalten weitere Wahlen frei (Bedingung Skillstufe). Besondere Fähigkeiten wie Bekehren, Bestechen oder eine Befehlsstimme kommen aus der Welt, die Skills sind ihre Voraussetzung. Aufbau wie im Nahkampf: ein allgemeines Set und drei Arten wie Gattungen, Muster der Arten Lehrling Probe, Geselle Wirkung, Meister stärkste Wirkung.
 
-+ Gespräch allgemein: Sinnlichkeit, sekundär Klugheit; zwei Tiers, Lehrling Proben im Gespräch, Geselle Neutrale umstimmen, das hebt den Ruf; Voraussetzung für die Arten
++ Gespräch allgemein: Sinnlichkeit, sekundär Klugheit; Grundset mit vier Tiers, Lehrling Proben im Gespräch, Geselle Neutrale umstimmen, das hebt den Ruf, Meister und göttlich offen; Voraussetzung für die Arten
 + Überreden: Sinnlichkeit, sekundär Klugheit; die Art der Vernunft, zuletzt zieht ein Feind ab; ein Fehlschlag schadet nicht; Voraussetzung für Bekehren
 + Einschüchtern: Sinnlichkeit, sekundär Körperlichkeit; die Art der Drohung, Schwächere fliehen, zuletzt ergibt sich ein Ziel und ist wehrlos oder lässt sich ausplündern
 + Verführen: Sinnlichkeit, sekundär Gewandtheit; die Art des Begehrens, ein Wesen hilft, solange der Reiz hält, zuletzt lässt es sich ausnutzen (Ware, Wissen, Schlüssel); ein Fehlschlag macht wütend
@@ -738,7 +747,7 @@ Das Gespräch ist eine Grundaktion wie das Entschärfen, keine Fähigkeit: Jede 
 
 Aufbau wie im Nahkampf: ein allgemeines Set und Gattungen, das "Kreaturen verstehen" der Braukunde. Gezähmte tragen den Tag `begleiter` und den Tag ihrer Gattung, über die die Sets wirken.
 
-+ Wesenskunde allgemein: Braukunde, sekundär Sinnlichkeit; zwei Tiers, Lehrling Tiere und Kleinstwesen bleiben öfter neutral, Geselle Zähmen gelingt öfter (die Fähigkeit kommt aus der Welt, etwa mit Futter oder Würze); Voraussetzung für die Gattungen
++ Wesenskunde allgemein: Braukunde, sekundär Sinnlichkeit; Grundset mit vier Tiers (Meister und göttlich offen), Lehrling Tiere und Kleinstwesen bleiben öfter neutral, Geselle Zähmen gelingt öfter (die Fähigkeit kommt aus der Welt, etwa mit Futter oder Würze); Voraussetzung für die Gattungen
 + Muster der Gattungen: Lehrling Zähmen dieser Gattung, Geselle Gezähmte stärker, Meister Gezähmte dieser Gattung zählen nur halb gegen die Obergrenze der Führung, göttlich je Gattung eigen, an ihrer Mechanik (siehe [Grundlagen.md](Grundlagen.md), Gegner)
 + Hefen: Braukunde, sekundär Sinnlichkeit; göttlich sprosst eine verbündete Hefe für Ninkasi, die Kulturhefe als Verbündete
 + Bakterien: Braukunde, sekundär Klugheit; göttlich teilen sich Gezähmte für Ninkasi, als eigene Abstammungslinie
@@ -755,7 +764,7 @@ Magie ist an Ritual, Schrift und Alchemie gebunden, kostet MP, Zeit und Material
 ### Magie allgemein
 
 + Eigenschaften: Klugheit, sekundär Braukunde
-+ Zwei Tiers: Lehrling seltener Fehlschläge, Geselle geringere Kosten an MP
++ Grundset mit vier Tiers: Lehrling seltener Fehlschläge, Geselle geringere Kosten an MP; Meister und göttlich offen, unabhängig von Schule und Weg
 + Voraussetzung für Schulen, Wege und Ritual
 
 ### Meditation
@@ -814,7 +823,7 @@ Drei Wege zu den Vorräten des Geistes: Die Meditation ist aktiv und bei leichte
 ### Psi allgemein
 
 + Eigenschaften: Sinnlichkeit, sekundär Klugheit
-+ Zwei Tiers: Lehrling seltener Fehlschläge, Geselle geringere Kosten an PP
++ Grundset mit vier Tiers: Lehrling seltener Fehlschläge, Geselle geringere Kosten an PP; Meister und göttlich offen, unabhängig von der Disziplin und ohne die Krits, die ein Set quer zu den Disziplinen trägt
 + Voraussetzung für Disziplinen und die Sets quer zu ihnen
 
 ### Ekstase
