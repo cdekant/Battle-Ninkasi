@@ -2,7 +2,7 @@
 // Zielmuster im Register "zielmuster": (spiel, auswahl, parameter) => [{x, y}]
 //   auswahl = { ursprung, zielpunkt, quelleId }; in den Daten z.B. muster: { art: "kreis", radius: 1 }
 //   jedes Muster beschreibt seine Parameter in "parameter" für die Datenprüfung (wie die Bausteine)
-//   Kreis, Kegel und angrenzend nur mit Sichtlinie vom Ursprung (keine Explosion um die Ecke),
+//   Kreis, Kegel, Quadrat und angrenzend nur mit Sichtlinie vom Ursprung (keine Explosion um die Ecke),
 //   abschaltbar mit durchWaende: true; Linie und Strahl enden an undurchsichtigen Feldern
 // Getroffen werden Entitäten auf den Feldern nach trifft, aus Sicht der Urheberin:
 //   "alle" (auch Gegenstände), "wesen", "feinde", "verbuendete" (nach der Beziehung, systeme/fraktionen.js)
@@ -55,7 +55,20 @@ export function musterFelder(spiel, muster, auswahl) {
   return felderOrdnen(spiel.zustand.ebene, auswahl.ursprung, felder);
 }
 
-export const TRIFFT_ARTEN = ["alle", "wesen", "feinde", "verbuendete"];
+// Quadrat mit der Kantenlänge kante, eine Ecke am Zielpunkt, nach der Seite, die von der Wirkenden (quelleId) weg zeigt;
+// steht sie in einer Achse des Zielpunkts oder fehlt sie, zur positiven Seite; nur mit Sichtlinie vom Ursprung
+musterAnmelden("quadrat", { kante: "ganzzahl", ...DURCH_WAENDE }, (spiel, auswahl, parameter) => {
+  const wirkende = spiel.zustand.entitaeten[auswahl.quelleId]?.position;
+  const seite = (zielwert, eigenerWert) => (wirkende && zielwert < eigenerWert ? -1 : 1);
+  const richtungX = seite(auswahl.zielpunkt.x, wirkende?.x), richtungY = seite(auswahl.zielpunkt.y, wirkende?.y);
+  const felder = [];
+  for (let dy = 0; dy < parameter.kante; dy++) {
+    for (let dx = 0; dx < parameter.kante; dx++) felder.push({ x: auswahl.zielpunkt.x + dx * richtungX, y: auswahl.zielpunkt.y + dy * richtungY });
+  }
+  return vomUrsprungErreichbar(spiel, auswahl, parameter, felder);
+});
+
+export const TRIFFT_ARTEN =["alle", "wesen", "feinde", "verbuendete"];
 
 // urheber: { id, fraktion }; feinde und verbuendete nach der Beziehung (systeme/fraktionen.js), Neutrale sind keins von beiden
 export function trifftZu(spiel, trifft, urheber, entitaet) {

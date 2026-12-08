@@ -25,6 +25,13 @@ export default {
   },
   // Angekündigter Angriff auf das Feld, auf dem das Ziel beim Beginn stand; Schaden an der Wirkenden bricht ab.
   // Der erste Schritt läuft sofort, drei Schritte lassen dem Ziel also zwei Züge, um aus dem Kreis zu kommen
+  // Angekündigter Schaumstoß des Schaummonsters, wie der Säureschwall: 2x2 Felder bis 2 weit, die Ecke am Feld des Ziels,
+  // weg vom Monster; wer beim letzten Schritt darin steht, nimmt leichten Schaden und ist eingeschäumt
+  schaumstoss: {
+    text: "faehigkeit.schaumstoss", tags: ["koerper"], zweck: ["angriff"], abklingzeit: 450,
+    dauer: { schritte: 3 }, ankuendigung: "faehigkeit.schaumstoss.ankuendigung", unterbrechbar: true,
+    ziel: { art: "feld", reichweite: 2, muster: { art: "quadrat", kante: 2 }, trifft: "wesen" }, wirkung: "schaumstoss",
+  },
   saeureschwall: {
     text: "faehigkeit.saeureschwall", tags: ["koerper"], zweck: ["angriff"], abklingzeit: 900,
     dauer: { schritte: 3 }, ankuendigung: "faehigkeit.saeureschwall.ankuendigung", unterbrechbar: true,

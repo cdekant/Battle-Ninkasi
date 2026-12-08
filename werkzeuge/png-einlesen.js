@@ -1,10 +1,11 @@
 // Liest ein gemaltes PNG als Tile ein und schreibt die Datendatei nach grafik/tiles/<Größe>/<tilename>.js.
-// Aufruf: node werkzeuge/png-einlesen.js <bild.png> <tilename> [--ueberschreiben]
+// Aufruf: node werkzeuge/png-einlesen.js <bild.png> <tilename> [--ueberschreiben] [--von <kürzel>]
 //   die Kantenlänge des Bildes bestimmt den Satz (64, 48, 32 oder 16 px), das Bild muss quadratisch sein
 //   ohne --ueberschreiben bleibt eine vorhandene Datei unberührt
 // Je Pixel: Deckkraft 0 wird durchsichtig, Deckkraft 255 das Zeichen der Palettenfarbe mit genau diesem RGB-Wert.
 // Teildeckung und Farben außerhalb der Palette sind Fehler (mit der nächsten Palettenfarbe als Hinweis), nichts wird geraten.
-// Das Tile bekommt die Quellenangabe { art: "chd" }, auch beim Überschreiben; der Kopfkommentar einer vorhandenen
+// Das Tile bekommt die Quellenangabe { art: "chd" }, mit --von <kürzel> die einer anderen Person { art: "von", wer },
+// auch beim Überschreiben; der Kopfkommentar einer vorhandenen
 // Datei bleibt, Tiles der kleinen Sätze tragen darin "nicht überschreiben" (Handnacharbeit, siehe docs/Tileset.md, Werkzeuge).
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
@@ -16,6 +17,11 @@ import { hexZuRgb, farbabstand, tileDateiText } from "./tiles-ableiten.js";
 
 export const SATZGROESSEN = [64, 48, 32, 16];
 export const QUELLENANGABE_EIGEN = { art: "chd" };
+
+// Quellenangabe des eingelesenen Tiles: eigene oder mit Kürzel die einer anderen Person (src/anzeige/quellenangabe.js)
+export function quellenangabeEingelesen(kuerzel = null) {
+  return kuerzel ? { art: "von", wer: kuerzel } : QUELLENANGABE_EIGEN;
+}
 export const MARKE_NACHARBEIT = "nicht überschreiben";
 const HOECHSTE_FEHLERZAHL = 10; // mehr Pixelfehler werden nur gezählt
 
@@ -94,9 +100,11 @@ function vorhandenerKommentar(dateiText) {
 function hauptprogramm() {
   const argumente = process.argv.slice(2);
   const ueberschreiben = argumente.includes("--ueberschreiben");
-  const [bildDatei, tilename] = argumente.filter((argument) => !argument.startsWith("--"));
-  if (!bildDatei || !tilename) {
-    console.error("Aufruf: node werkzeuge/png-einlesen.js <bild.png> <tilename> [--ueberschreiben]");
+  const stelleVon = argumente.indexOf("--von");
+  const kuerzel = stelleVon >= 0 ? argumente[stelleVon + 1] : null;
+  const [bildDatei, tilename] = argumente.filter((argument, stelle) => !argument.startsWith("--") && (stelleVon < 0 || stelle !== stelleVon + 1));
+  if (!bildDatei || !tilename || (stelleVon >= 0 && (!kuerzel || kuerzel.startsWith("--")))) {
+    console.error("Aufruf: node werkzeuge/png-einlesen.js <bild.png> <tilename> [--ueberschreiben] [--von <kürzel>]");
     process.exit(1);
   }
   if (!tilenameGueltig(tilename)) {
@@ -127,7 +135,7 @@ function hauptprogramm() {
   }
   const kommentar = tileKommentar(vorhanden ? vorhandenerKommentar(readFileSync(zielDatei, "utf8")) : null, tilename, groesse);
   mkdirSync(zielOrdner, { recursive: true });
-  writeFileSync(zielDatei, tileDateiText(kommentar, groesse, zeilen, QUELLENANGABE_EIGEN));
+  writeFileSync(zielDatei, tileDateiText(kommentar, groesse, zeilen, quellenangabeEingelesen(kuerzel)));
   console.log(`geschrieben: ${ort}`);
   if (!vorhanden) console.log(`  Kopfkommentar in ${ort} nachtragen`);
   console.log(`weiter: node werkzeuge/tiles-ableiten.js ${tilename}   (leitet fehlende Sätze ab, schreibt grafik/tileset.js)`);

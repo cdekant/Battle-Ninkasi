@@ -9,6 +9,7 @@ export default {
     essigbakterium: { zeichen: "e", farbe: "#b4bd62" },
     wilde_hefe: { zeichen: "h", farbe: "#e0c890" },
     fernkaempfer_test: { zeichen: "F", farbe: "#d2763a" },
+    schaummonster: { zeichen: "M", farbe: "#efe3c0" },
     schuetzin_test: { zeichen: "S", farbe: "#c8a070" },
     psi_jaegerin: { zeichen: "J", farbe: "#b07ad8" },
     normwesen_1: { zeichen: "1", farbe: "#9a9a9a" },

@@ -35,6 +35,7 @@ test("Quellenangabe: Kopf eines Korpustexts, Fehler, Kurzbeleg", () => {
     { art: "chd", beteiligt: [{ wer: "Grok", anteil: "dampf" }, { wer: "Grok", anteil: "masken" }, { wer: "Claude" }] });
   assert.deepEqual(quellenangabeAusKopf({ titel: "T" }), {});
   assert.deepEqual(quellenangabeFehler({ art: "chd" }), [], "selbst gemacht braucht nichts weiter");
+  assert.deepEqual(quellenangabeFehler({ art: "von" }), ["von ohne wer"], "von braucht das Kürzel");
   const fehler = quellenangabeFehler({ art: "generiert", quelle: "unbekannt" }, { literatur, texte: texteJeSprache.de });
   assert.deepEqual(fehler, ["generiert ohne beteiligt", 'Quelle "unbekannt" fehlt in sprache/literatur.json']);
   assert.match(quellenangabeFehler({ art: "eigen" })[0], /art "eigen" ist keine/);
@@ -54,6 +55,8 @@ test("Quellenangabe als Zeile: Vorlage, vgl. und KI je nach Angabe; Anteile je W
   assert.equal(quellenangabeText(texte, TITELBILDER[0].quellenangabe), "mit KI erstellt: ChatGPT (Motiv), Grok (Dampf, Masken, Format), Claude (Animation)");
   assert.equal(quellenangabeText(texte, TITELBILDER[0].quellenangabe, literatur, { was: "Titelbild" }), "Titelbild mit KI erstellt: ChatGPT (Motiv), Grok (Dampf, Masken, Format), Claude (Animation)");
   assert.equal(quellenangabeText(texte, { art: "chd" }), "chd", "selbst gemacht");
+  assert.equal(quellenangabeText(texte, { art: "von", wer: "dpd" }), "dpd", "von einer anderen Person");
+  assert.equal(quellenangabeText(texte, { art: "von", wer: "dpd", beteiligt: [{ wer: "Claude", anteil: "ausarbeitung" }] }), "dpd · mit KI: Claude (Ausarbeitung)");
   assert.equal(quellenangabeText(texte, { art: "chd", beteiligt: [{ wer: "Claude", anteil: "ausarbeitung" }] }), "chd · mit KI: Claude (Ausarbeitung)", "selbst gemacht mit KI");
   assert.equal(quellenangabeText(texte, undefined), "");
 });

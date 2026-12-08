@@ -849,6 +849,7 @@ export default {
   "quellenangabe.nach.frei": "frei nach {nach}",
   "quellenangabe.nach.gemeinfrei": "nach {nach}",
   "quellenangabe.nach.chd": "nach {nach}",
+  "quellenangabe.nach.von": "nach {nach}",
   "quellenangabe.nach.generiert": "nach {nach}",
   "quellenangabe.vgl": "vgl. {beleg}",
   "quellenangabe.und_andere": "u. a.",

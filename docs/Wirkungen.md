@@ -216,7 +216,7 @@ Vorbilder: Dungeon Crawl Stone Soup (Zielarten smite, bolt, beam, cone, explosio
 
 Daten:
 
-+ Zielmuster: `{ art, ...parameter }` aus dem Register `zielmuster`; mitgeliefert `selbst` (Ursprung), `feld` (Zielpunkt), `angrenzend`, `linie` (`laenge`), `strahl` (bis zum Hindernis, `laenge` freiwillig), `kreis` (`radius`), `kegel` (`laenge`, `oeffnung`); dazu `durchWaende: true`
++ Zielmuster: `{ art, ...parameter }` aus dem Register `zielmuster`; mitgeliefert `selbst` (Ursprung), `feld` (Zielpunkt), `angrenzend`, `linie` (`laenge`), `strahl` (bis zum Hindernis, `laenge` freiwillig), `kreis` (`radius`), `kegel` (`laenge`, `oeffnung`), `quadrat` (`kante`: ein Quadrat mit einer Ecke am Zielpunkt, zur Seite weg von der Wirkenden, in einer Achse oder ohne Wirkende zur positiven Seite; Schaumstoß 2x2); dazu `durchWaende: true`
 + Zielarten: `selbst`, `wesen` (per ID), `feld` (smite), `richtung` (`dx`, `dy`), `geschoss`; dazu `reichweite`, `brauchtSichtlinie` (Vorgabe ja), `muster`, `trifft`, `ohneUrheber`, `durchdringend`, `ueberZielHinaus`, `ueberVerbuendete` (das Geschoss fliegt über Verbündete der Akteurin hinweg)
 + `trifft` aus Sicht der Urheberin: `alle` (auch Gegenstände, Vorgabe), `wesen`, `feinde`, `verbuendete` (nach der Beziehung der Fraktionen, Neutrale sind keins von beiden, siehe [Wesen.md](Wesen.md), Fraktionen); `ohneUrheber: true` nimmt die Urheberin aus
 + Zielangabe `{ x, y }`, `{ id }` oder `{ dx, dy }`; Ursprung und Zielpunkt je Zielart: bei `selbst` die Akteurin, bei `wesen` und `feld` das Ziel selbst, bei `richtung` die Akteurin und das Feld daneben, bei `geschoss` der Aufschlag

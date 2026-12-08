@@ -60,6 +60,26 @@ export default {
     },
   },
 
+  // Schaummonster (Tile von dpd): Stärke 4 der Normierung, doppelt so stark wie der Fernkämpfer-Test, aber sehr langsam
+  // (Bewegen 300 gegen die Norm 100, Ninkasi 120) und immer allein; kündigt in bis zu 2 Feldern Abstand den Schaumstoß
+  // an, der auf 2x2 Feldern leicht trifft und verlangsamt, damit es aufholt; vorläufig
+  schaummonster: {
+    text: "wesen.schaummonster",
+    fraktion: "verderber",
+    tueren: "nicht",
+    werte: { lp: { grundwert: 45 } },
+    ep: 280,
+    kosten: { bewegen: 300 },
+    angriffe: [{ name: "schaumwalze", genauigkeit: 47, effekt: "normschlag_4" }],
+    faehigkeiten: ["schaumstoss"],
+    sicht: { reichweite: 7 },
+    spueren: { reichweite: 3 },
+    ki: {
+      modul: "jagen", letzteBekanntePosition: null,
+      handlungen: [{ handlung: "faehigkeit", name: "schaumstoss", chance: 50, abstandBis: 2 }],
+    },
+  },
+
   // Schützin mit Schleuder (src/systeme/fernkampf.js): Stärke 2 der Normierung im Nahkampf, dazu der Schuss; schießt aus
   // Abstand, hält ihn, wenn sie kann, und schlägt zu, wenn Ninkasi daneben steht; in keiner Population, nur in der Arena
   schuetzin_test: {

@@ -9,6 +9,8 @@ import probeinhalt from "../datenproben/index.js";
 import texteGrund from "../sprache/de/texte.js";
 import { datenLaden, neuesSpiel } from "../src/kern/spiel.js";
 import { lueckenFinden } from "../werkzeuge/luecken.js";
+import { miniSpiel, wesen } from "./hilfen.js";
+import { zielAufloesen } from "../src/systeme/zielauswahl.js";
 
 const grundstock = {
   wesen: { held: { text: "a", werte: { lp: 3 } } },
@@ -78,4 +80,28 @@ test("Lücken: an echtem Inhalt Fehler, am Probeinhalt und ohne Angabe der Probe
   assert.equal(stufe(streng, "effekte.echt_unbenutzt"), "fehler");
   assert.equal(stufe(streng, "effekte.probe_unbenutzt"), "warnung");
   assert.equal(stufe(lueckenFinden({ rohdaten: daten }), "effekte.echt_unbenutzt"), "warnung");
+});
+
+test("Probegegner Schaummonster: sehr langsam, immer allein und so häufig wie die Essigbakterien, Schaumstoß angekündigt auf 2x2 Felder", () => {
+  const daten = datenLaden(rohdaten, { texte: texteDe });
+  const monster = daten.wesen.schaummonster;
+  assert.ok(monster.kosten.bewegen >= 2.5 * daten.wesen.ninkasi.kosten.bewegen, "Ninkasi läuft ihm leicht davon");
+  const eintraege = daten.populationen.keller.filter((eintrag) => eintrag.typ === "schaummonster");
+  const bakterien = daten.populationen.keller.filter((eintrag) => eintrag.typ === "essigbakterium");
+  assert.ok(eintraege.length > 0 && eintraege.every((eintrag) => !eintrag.rudel), "kein Rudel");
+  const gewichtJeTiefe = (liste, tiefe) => liste.filter(({ tiefe: [von, bis] }) => von <= tiefe && tiefe <= bis).reduce((summe, { gewicht }) => summe + gewicht, 0);
+  for (const tiefe of [1, 2, 3]) assert.ok(gewichtJeTiefe(eintraege, tiefe) >= gewichtJeTiefe(bakterien, tiefe), `Tiefe ${tiefe}`);
+  const schaumstoss = daten.faehigkeiten.schaumstoss;
+  assert.equal(schaumstoss.dauer.schritte, 3, "angekündigt: zwei Züge, um auszuweichen");
+  assert.ok(schaumstoss.abklingzeit >= 400 && schaumstoss.abklingzeit <= 500, "Abklingzeit 4 bis 5 Runden");
+  const eingeschaeumt = daten.zustaende.eingeschaeumt;
+  assert.ok(eingeschaeumt.dauer >= 200 && eingeschaeumt.dauer <= 300, "verlangsamt 2 bis 3 Runden");
+  assert.ok(eingeschaeumt.modifikatoren.some(({ ziel, betrag }) => ziel === "kosten.bewegen" && betrag > 0));
+  const spiel = miniSpiel(["#######", "#.....#", "#.....#", "#.....#", "#######"]);
+  const schaeumer = wesen(spiel, 1, 1, "verderber"), ziel = wesen(spiel, 3, 2, "ninkasi");
+  const aufloesung = zielAufloesen(spiel, schaeumer, schaumstoss.ziel, { x: 3, y: 2 });
+  assert.ok(aufloesung.ok);
+  assert.deepEqual(aufloesung.felder.map(({ x, y }) => `${x},${y}`).sort(), ["3,2", "3,3", "4,2", "4,3"], "2x2 weg vom Monster");
+  assert.deepEqual(aufloesung.betroffene, [ziel.id]);
+  assert.equal(zielAufloesen(spiel, schaeumer, schaumstoss.ziel, { x: 4, y: 1 }).ok, false, "nicht weiter als zwei Felder");
 });

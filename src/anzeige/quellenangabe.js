@@ -1,15 +1,17 @@
 // Quellenangabe eines Inhalts (siehe docs/Texte.md, Quellenangabe): wer ihn gemacht hat, wonach, wo man nachlesen kann
 // und welche KI beteiligt war; gleiches Format für Korpustexte, Titelbilder, Tiles, Klänge und später Fundtexte. Ohne DOM.
-//   { art, nach?, quelle?, beteiligt?, gespielt? }
-//   art:       chd (selbst gemacht, auch eine nur digitalisierte eigene Vorlage), generiert (von einer KI erstellt,
-//              ausgewählt und abgenommen), nachdichtung, frei (frei nach einer Vorlage), gemeinfrei
+//   { art, wer?, nach?, quelle?, beteiligt?, gespielt? }
+//   art:       chd (selbst gemacht, auch eine nur digitalisierte eigene Vorlage), von (von einer anderen Person gemacht,
+//              ihr Kürzel in wer), generiert (von einer KI erstellt, ausgewählt und abgenommen), nachdichtung, frei (frei
+//              nach einer Vorlage), gemeinfrei
+//   wer:       bei von das Kürzel der Person, die den Inhalt gemacht hat (z.B. dpd)
 //   nach:      die Vorlage kurz, im Dativ mit Artikel, so dass sie hinter "nach" passt
 //   quelle:    Schlüssel in sprache/literatur.json
 //   beteiligt: [{ wer, anteil? }] beteiligte KI; anteil ist ein Schlüssel unter quellenangabe.anteil. in den Texten
 //   gespielt:  [{ wer, instrument }] wer einen Klang eingespielt hat, auch mehrere; instrument ist ein Schlüssel unter
 //              quellenangabe.instrument. in den Texten
 
-export const QUELLENANGABE_ARTEN = ["chd", "generiert", "nachdichtung", "frei", "gemeinfrei"];
+export const QUELLENANGABE_ARTEN = ["chd", "von", "generiert", "nachdichtung", "frei", "gemeinfrei"];
 
 // Quellenangabe aus dem Kopf eines Korpustexts; beteiligt steht dort als Text "Wer (anteil, anteil); Wer"
 export function quellenangabeAusKopf(kopf) {
@@ -32,6 +34,7 @@ export function quellenangabeFehler(angabe, { literatur = null, texte = null } =
   const fehler = [];
   if (!QUELLENANGABE_ARTEN.includes(angabe.art)) fehler.push(`art "${angabe.art}" ist keine von ${QUELLENANGABE_ARTEN.join(", ")}`);
   if (angabe.art === "generiert" && !angabe.beteiligt?.length) fehler.push("generiert ohne beteiligt");
+  if (angabe.art === "von" && !angabe.wer) fehler.push("von ohne wer");
   if (literatur && angabe.quelle && !literatur.some((eintrag) => eintrag.id === angabe.quelle)) fehler.push(`Quelle "${angabe.quelle}" fehlt in sprache/literatur.json`);
   for (const { wer, anteil } of angabe.beteiligt ?? []) {
     if (!wer) fehler.push("beteiligt ohne wer");
@@ -70,17 +73,19 @@ function beteiligteText(texte, beteiligt, feld = "anteil", art = "anteil") {
 
 // Quellenangabe als eine Zeile: "frei nach … · vgl. Name Jahr · mit KI erstellt: … · gespielt von …"; was fehlt, fällt weg, auch das
 // "vgl.", wenn das Literaturverzeichnis die Quelle nicht kennt; was (wahlweise) benennt den Inhalt vor der KI-Angabe,
-// z.B. "Titelbild mit KI erstellt: …", wo die Zeile ohne Zusammenhang steht. Selbst Gemachtes beginnt mit "chd"; ist
-// dabei eine KI beteiligt, heißt es "mit KI:" statt "mit KI erstellt:", denn gemacht hat es dann chd
+// z.B. "Titelbild mit KI erstellt: …", wo die Zeile ohne Zusammenhang steht. Selbst Gemachtes beginnt mit "chd", das
+// einer anderen Person mit ihrem Kürzel; ist dabei eine KI beteiligt, heißt es "mit KI:" statt "mit KI erstellt:", denn
+// gemacht hat es dann die Person
 export function quellenangabeText(texte, angabe, literatur = [], { was = null } = {}) {
   if (!angabe) return "";
   const teile = [];
   if (angabe.art === "chd") teile.push("chd");
+  if (angabe.art === "von") teile.push(angabe.wer);
   if (angabe.nach && angabe.art) teile.push(texte.text(`quellenangabe.nach.${angabe.art}`, { nach: angabe.nach }));
   const eintrag = angabe.quelle ? literatur.find((kandidat) => kandidat.id === angabe.quelle) : null;
   if (eintrag) teile.push(texte.text("quellenangabe.vgl", { beleg: kurzbeleg(eintrag, texte.text("quellenangabe.und_andere")) }));
   const beteiligte = angabe.beteiligt?.length ? beteiligteText(texte, angabe.beteiligt) : null;
-  if (beteiligte && angabe.art === "chd") teile.push(texte.text("quellenangabe.mit_ki_beteiligt", { beteiligte }));
+  if (beteiligte && (angabe.art === "chd" || angabe.art === "von")) teile.push(texte.text("quellenangabe.mit_ki_beteiligt", { beteiligte }));
   else if (beteiligte) teile.push(was ? texte.text("quellenangabe.mit_ki_was", { was, beteiligte }) : texte.text("quellenangabe.mit_ki", { beteiligte }));
   if (angabe.gespielt?.length) teile.push(texte.text("quellenangabe.gespielt", { gespielte: beteiligteText(texte, angabe.gespielt, "instrument", "instrument") }));
   return teile.join(" · ");

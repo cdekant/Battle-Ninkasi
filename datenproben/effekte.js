@@ -30,6 +30,10 @@ export default {
   saeurespritzer_treffer: {
     schritte: [{ baustein: "schaden", art: "saeure", wuerfel: "1W4+1" }, { baustein: "abnutzen", art: "saeure", menge: 1 }],
   },
+  // Schaumstoß des Schaummonsters: schwach, verlangsamt aber (Zustand eingeschaeumt)
+  schaumstoss: {
+    schritte: [{ baustein: "schaden", art: "stumpf", wuerfel: "1W3" }, { baustein: "zustand_setzen", zustand: "eingeschaeumt" }],
+  },
   saeureschwall: {
     schritte: [{ baustein: "schaden", art: "saeure", wuerfel: "2W4" }, { baustein: "abnutzen", art: "saeure", menge: 2 }],
   },

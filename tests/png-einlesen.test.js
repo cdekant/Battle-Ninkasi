@@ -4,7 +4,7 @@ import { readdirSync, readFileSync, writeFileSync, mkdtempSync, rmSync } from "n
 import { tmpdir } from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path";
-import { tileAusBild, tileKommentar, tilenameGueltig, MARKE_NACHARBEIT } from "../werkzeuge/png-einlesen.js";
+import { tileAusBild, tileKommentar, tilenameGueltig, quellenangabeEingelesen, MARKE_NACHARBEIT } from "../werkzeuge/png-einlesen.js";
 import { bildAusTile, pngDateienSchreiben } from "../werkzeuge/png-ausgeben.js";
 import { pngLesen, pngSchreiben } from "../werkzeuge/png.js";
 import palette from "../grafik/palette.js";
@@ -94,4 +94,9 @@ test("pngDateienSchreiben: ein vorhandenes Bild bleibt ohne ueberschreiben unber
   } finally {
     rmSync(ordner, { recursive: true, force: true });
   }
+});
+
+test("quellenangabeEingelesen: ohne Kürzel eigene, mit Kürzel die einer anderen Person", () => {
+  assert.deepEqual(quellenangabeEingelesen(), { art: "chd" });
+  assert.deepEqual(quellenangabeEingelesen("dpd"), { art: "von", wer: "dpd" });
 });

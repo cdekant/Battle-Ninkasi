@@ -1,6 +1,6 @@
 # Battle Ninkasi - Texte und Textkorpus
 
-Stand: 2026-11-30
+Stand: 2026-12-08
 
 Zuständig für: `sprache/*`, `src/anzeige/texte.js`, `src/anzeige/grammatik.js`, `src/anzeige/korpus.js`, `src/anzeige/quellenangabe.js`, `src/anzeige/glossar.js`, `daten/glossar.js`, `daten/bierstile.js`
 
@@ -179,16 +179,16 @@ Vorbild: Caves of Qud füllt Bücher aus einem Textkorpus.
 
 Jeder Inhalt sagt, wer ihn gemacht hat, wonach, wo man nachlesen kann welche KI beteiligt war und wer einen Klang gespielt hat; Korpustexte, Titelbilder, Tiles und Klänge tun das schon, Fundtexte folgen demselben Format; das Fenster der Mitwirkenden sammelt alle Angaben (siehe [Titelbildschirm.md](Titelbildschirm.md), Mitwirkende). Aus der Git-Historie lässt sich das nicht ablesen, es steht deshalb ausdrücklich in den Daten.
 
-+ Format (`src/anzeige/quellenangabe.js`): `{ art, nach?, quelle?, beteiligt?, gespielt? }`
++ Format (`src/anzeige/quellenangabe.js`): `{ art, wer?, nach?, quelle?, beteiligt?, gespielt? }`
 + `gespielt`: `[{ wer, instrument }]`, wer einen Klang eingespielt hat, auch mehrere Musiker; `instrument` ist ein Schlüssel unter `quellenangabe.instrument.` in den Texten (z.B. `horn`)
-+ `art`: `chd` (selbst gemacht; auch eine eigene Vorlage, die nur digitalisiert wurde), `generiert` (von einer KI erstellt, ausgewählt und abgenommen), `nachdichtung`, `frei` (frei nach einer Vorlage), `gemeinfrei`; bei Texten sagt `art` das Verhältnis zur Vorlage, wer geschrieben hat, sagt `beteiligt`
++ `art`: `chd` (selbst gemacht; auch eine eigene Vorlage, die nur digitalisiert wurde), `von` (von einer anderen Person gemacht, ihr Kürzel in `wer`, z.B. das Tile des Schaummonsters von dpd), `generiert` (von einer KI erstellt, ausgewählt und abgenommen), `nachdichtung`, `frei` (frei nach einer Vorlage), `gemeinfrei`; bei Texten sagt `art` das Verhältnis zur Vorlage, wer geschrieben hat, sagt `beteiligt`
 + `nach`: die Vorlage kurz, im Dativ mit Artikel, so dass sie hinter "nach" passt, z.B. `der akkadischen Beschwörungsserie Maqlû`
 + `quelle`: Schlüssel im Literaturverzeichnis, angezeigt als Kurzbeleg "Name Jahr" (Familiennamen der Autorschaft, sonst der Herausgeberschaft, sonst die Körperschaft; ab drei Namen der erste mit "u. a.", zwei mit "/")
 + `beteiligt`: `[{ wer, anteil? }]`, die beteiligte KI mit ihrem Anteil (Schlüssel unter `quellenangabe.anteil.` in den Texten, z.B. `motiv`, `dampf`, `masken`, `format`, `animation`, `ausarbeitung`); ein Anteil lässt sich jederzeit nachtragen; Werkzeuge ohne eigenen Beitrag (Editor, eine reine Digitalisierung) werden nicht genannt
-+ Zeile (`quellenangabeText`): bei `chd` zuerst "chd", dann je nach `art` "nachgedichtet nach", "frei nach" oder "nach" mit `nach`, dann "vgl." mit dem Kurzbeleg, dann "mit KI erstellt:" mit den Beteiligten, je Werkzeug einmal mit seinen Anteilen; bei `chd` heißt es "mit KI:", denn gemacht hat es dann chd ("chd · mit KI: Claude (Ausarbeitung)"); was fehlt, fällt weg; wo die Zeile ohne Zusammenhang steht, benennt `was` den Inhalt ("Titelbild mit KI erstellt: …"); am Ende "gespielt von" mit den Musikern, je Name einmal mit seinen Instrumenten ("chd · gespielt von dpd (Horn)")
++ Zeile (`quellenangabeText`): bei `chd` zuerst "chd", bei `von` das Kürzel aus `wer`, dann je nach `art` "nachgedichtet nach", "frei nach" oder "nach" mit `nach`, dann "vgl." mit dem Kurzbeleg, dann "mit KI erstellt:" mit den Beteiligten, je Werkzeug einmal mit seinen Anteilen; bei `chd` und `von` heißt es "mit KI:", denn gemacht hat es dann die Person ("chd · mit KI: Claude (Ausarbeitung)"); was fehlt, fällt weg; wo die Zeile ohne Zusammenhang steht, benennt `was` den Inhalt ("Titelbild mit KI erstellt: …"); am Ende "gespielt von" mit den Musikern, je Name einmal mit seinen Instrumenten ("chd · gespielt von dpd (Horn)")
 + Volle Literaturangabe (`literaturangabe`) für das Verzeichnis der Mitwirkenden: "Familienname, Vorname; … (Jahr): Titel. In: Herausgeber (Hrsg.): Sammelwerk. Ort: Verlag."; ohne Autorschaft stehen die Herausgeber vorn, was fehlt, fällt weg
-+ Prüfung (`quellenangabeFehler`): bekannte `art`, `generiert` nur mit `beteiligt`, `quelle` im Literaturverzeichnis, Anteile mit Text, `gespielt` mit `wer` und einem Instrument mit Text; für Korpustexte und Titelbilder in `tests/quellenangabe.test.js`, für den Korpus auch im Kompendium, für Tiles in `tilesetPruefen` (siehe [Tileset.md](Tileset.md), Ablage und Lizenz), für die Rollen der Mitwirkenden in `tests/mitwirkende.test.js`, für Klänge in `tests/klangplan.test.js`
-+ Stand: alle Korpustexte sind mit Claude geschrieben (`beteiligt: Claude`), die bestehenden Tiles von Claude gezeichnet (`generiert` mit Claude, als Vorgabe in `grafik/quellenangabe.js`), die von Hand gemalten Tiles und die Klänge von chd, das Titelbild siehe [Titelbildschirm.md](Titelbildschirm.md)
++ Prüfung (`quellenangabeFehler`): bekannte `art`, `generiert` nur mit `beteiligt`, `von` nur mit `wer`, `quelle` im Literaturverzeichnis, Anteile mit Text, `gespielt` mit `wer` und einem Instrument mit Text; für Korpustexte und Titelbilder in `tests/quellenangabe.test.js`, für den Korpus auch im Kompendium, für Tiles in `tilesetPruefen` (siehe [Tileset.md](Tileset.md), Ablage und Lizenz), für die Rollen der Mitwirkenden in `tests/mitwirkende.test.js`, für Klänge in `tests/klangplan.test.js`
++ Stand: alle Korpustexte sind mit Claude geschrieben (`beteiligt: Claude`), die bestehenden Tiles von Claude gezeichnet (`generiert` mit Claude, als Vorgabe in `grafik/quellenangabe.js`), die von Hand gemalten Tiles und die Klänge von chd, das Tile des Schaummonsters von dpd, das Titelbild siehe [Titelbildschirm.md](Titelbildschirm.md)
 
 ## Offen
 

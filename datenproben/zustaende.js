@@ -9,6 +9,8 @@ export default {
   // Vorläufig: Affix mit Adjektiv (ein gereiztes Essigbakterium), aus der Arena essigbakterien, Variante gereizt
   // Vorläufig: Sprint (datenproben/faehigkeiten.js), Bewegen in der halben Zeit, der Pegel sinkt doppelt so schnell
   sprint: { text: "zustand.sprint", dauer: 750, modifikatoren: [{ ziel: "kosten.bewegen", art: "prozent", betrag: -50 }, { ziel: "abbau.pegel", art: "prozent", betrag: 100 }] },
+  // Vorläufig: Schaum des Schaummonsters (datenproben/faehigkeiten.js, schaumstoss), Bewegen +50 % für zweieinhalb Runden
+  eingeschaeumt: { text: "zustand.eingeschaeumt", adjektiv: "adjektiv.eingeschaeumt", dauer: 250, modifikatoren: [{ ziel: "kosten.bewegen", art: "prozent", betrag: 50 }] },
   // Vorläufig: Betäubung (src/systeme/betaeubung.js), die Dauer setzt der Baustein betaeuben; wehrlos bis zum nächsten Zug
   betaeubt: { text: "zustand.betaeubt", adjektiv: "adjektiv.betaeubt", tags: ["kontrolle", "wehrlos"] },
   // Vorläufig: Kontrollverlust der Psi (datenproben/risiken.js), Schritte weichen ab und treffen auch Verbündete

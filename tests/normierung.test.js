@@ -34,9 +34,9 @@ test("Normwesen: jede Stärke trifft ihre Zielwerte innerhalb der Toleranz", () 
   for (let stelle = 1; stelle < zeilen.length; stelle++) assert.ok(zeilen[stelle].wesen.zeit < zeilen[stelle - 1].wesen.zeit, "jede Stärke tötet schneller");
 });
 
-test("Probegegner: das Essigbakterium ist Stärke 1, der Fernkämpfer-Test im Nahkampf Stärke 2", () => {
-  const zeilen = normwerte(DATEN, ["essigbakterium", "fernkaempfer_test"]);
-  assert.deepEqual(zeilen.map((zeile) => zeile.staerke), [1, 2]);
+test("Probegegner: das Essigbakterium ist Stärke 1, der Fernkämpfer-Test im Nahkampf Stärke 2, das Schaummonster Stärke 4", () => {
+  const zeilen = normwerte(DATEN, ["essigbakterium", "fernkaempfer_test", "schaummonster"]);
+  assert.deepEqual(zeilen.map((zeile) => zeile.staerke), [1, 2, 4]);
   for (const zeile of zeilen) assert.deepEqual(abweichungenVon(DATEN, zeile), [], zeile.typ);
 });
 

@@ -27,6 +27,23 @@ test("Linie, Strahl und angrenzend; Linie und Strahl enden an der Wand", () => {
   assert.deepEqual(muster(spiel, "feld", {}, { x: 2, y: 2 }, { x: 5, y: 1 }), ["5,1"]);
 });
 
+test("Quadrat: Ecke am Zielpunkt, nach der Seite weg von der Wirkenden, nicht durch Wände", () => {
+  const spiel = miniSpiel(KARTE);
+  const quadrat = (wirkendePosition, zielpunkt, parameter = { kante: 2 }) => {
+    const wirkende = wesen(spiel, wirkendePosition.x, wirkendePosition.y, "verderber");
+    const felder = alsText(musterFelder(spiel, { art: "quadrat", ...parameter }, { ursprung: zielpunkt, zielpunkt, quelleId: wirkende.id })).sort();
+    delete spiel.zustand.entitaeten[wirkende.id];
+    return felder;
+  };
+  assert.deepEqual(quadrat({ x: 1, y: 1 }, { x: 2, y: 2 }), ["2,2", "2,3", "3,2", "3,3"], "von links oben: nach rechts unten");
+  assert.deepEqual(quadrat({ x: 6, y: 4 }, { x: 6, y: 2 }), ["6,1", "6,2", "7,1", "7,2"], "von unten: nach oben, in der Achse nach rechts");
+  assert.deepEqual(quadrat({ x: 7, y: 1 }, { x: 6, y: 2 }), ["5,2", "5,3", "6,2", "6,3"], "von rechts oben: nach links unten");
+  assert.deepEqual(alsText(musterFelder(spiel, { art: "quadrat", kante: 2 }, { ursprung: { x: 2, y: 2 }, zielpunkt: { x: 2, y: 2 } })).sort(),
+    ["2,2", "2,3", "3,2", "3,3"], "ohne Wirkende zur positiven Seite");
+  assert.ok(!quadrat({ x: 1, y: 2 }, { x: 3, y: 3 }, { kante: 3 }).includes("5,3"), "hinter der Wand nicht");
+  assert.equal(quadrat({ x: 1, y: 1 }, { x: 2, y: 2 }, { kante: 3 }).length, 9);
+});
+
 test("Kreis und Kegel: keine Explosion um die Ecke, außer mit durchWaende", () => {
   const spiel = miniSpiel(KARTE);
   const mitte = { x: 5, y: 3 };
