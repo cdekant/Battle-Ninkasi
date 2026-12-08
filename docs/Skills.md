@@ -313,12 +313,19 @@ Jede Schadensart hat ihre Abwehr an genau einer Stelle: Stumpf und Schnitt Rüst
 
 #### Ausweichen
 
+**Im Spiel**
+
 + Eigenschaften: Gewandtheit, sekundär Sinnlichkeit
-+ Lehrling: mehr Ausweichen
-+ Geselle: gegen Flächen und Explosionen bleibt Ninkasi bei gelungenem Rettungswurf ganz ohne Schaden statt mit halbem (Vorbild Evasion in D&D)
-+ Meister: mehr Ausweichen gegen Geschosse
-+ Göttlich: Ausweichschritt, nach einem Ausweichen im Nahkampf tritt Ninkasi ohne Zeit auf ein freies Feld vom Angreifer weg; bricht Umzingelungen
++ Ein Set allein für das Ausweichen, gegen Nahkampf und Fernkampf gleich; jede Stufe macht Ninkasi gleich viel schwerer zu treffen, der Gewinn je Stufe wird von selbst kleiner, unverwundbar wird sie nie
++ Vier Tiers, jeder wirkt gleich
 + Der Abzug der Rüstung aufs Ausweichen gehört den Rüstungsskills (siehe Körper und Bewegung)
++ Der Ausweichschritt (nach einem Ausweichen im Nahkampf tritt Ninkasi ohne Zeit auf ein freies Feld vom Angreifer weg und bricht Umzingelungen) ist eine Fähigkeit aus der Welt, die Ninkasi findet; Ausweichen ist ihre Voraussetzung
+
+#### Entrinnen
+
++ Eigenschaften: Gewandtheit, sekundär Sinnlichkeit
++ Gegen Flächen und Explosionen: Weicht Ninkasi aus, nimmt sie weniger als den halben Schaden, manchmal gar keinen, aber nie sicher keinen (Vorbild Evasion in D&D)
++ Zwei Tiers, die sich stapeln: Lehrling gleichmäßig weniger Schaden nach dem Ausweichen, Geselle eine gedeckelte Chance, ganz ohne Schaden zu bleiben
 
 #### Reaktion
 
@@ -529,7 +536,7 @@ Alle Fernwaffen folgen einem Modell, von der Schleuder bis zum Laser; was sie un
 + Elixiere und Gifte auf Waffen und Munition (siehe [Brauen.md](Brauen.md), Bestreichen); wie stark das Gebraute wirkt, bestimmt die Alchemie (siehe Magie, Wege), das Set bestimmt, wie lange und wie bequem; passt zur Meuchelmörderin (Vorbilder die Öle in The Witcher 3 und die Gifte in Skyrim)
 + Tiers: Lehrling ein Anstrich hält mehr Treffer, Geselle Auftragen kostet weniger Zeit, auch im Kampf, Meister ein Fläschchen reicht für einen ganzen Stapel Munition, göttlich ein Krit verbraucht den Anstrich nicht
 
-Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Kampfwerte (Profile mit Tags, Gattungen und Handhabung, Kampfwerte, Wehrlos, Bedingungen `gegenueber_ahnungslos`, `gegenueber_wehrlos` und `pegel_ab`), Skills und Lernen, Fernkampf (das Modell der Fernwaffen mit Munition, Magazin, Salve und Strahl) und Bewegung (Werfen mit Reichweite nach Gewicht und Streuung); offen: alle Sets, Tags der Waffentypen für die Spezialisierungen, Abzug der zweiten Hand, Waffenwechsel, Bestreichen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
+Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Kampfwerte (Profile mit Tags, Gattungen und Handhabung, Kampfwerte, Wehrlos, Bedingungen `gegenueber_ahnungslos`, `gegenueber_wehrlos` und `pegel_ab`), Skills und Lernen, Fernkampf (das Modell der Fernwaffen mit Munition, Magazin, Salve und Strahl) und Bewegung (Werfen mit Reichweite nach Gewicht und Streuung); offen: Schaden nach dem Ausweichen (Entrinnen), der Ausweichschritt als Fähigkeit aus der Welt, Tags der Waffentypen für die Spezialisierungen, Abzug der zweiten Hand, Waffenwechsel, Bestreichen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Brauen
 

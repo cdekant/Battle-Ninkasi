@@ -15,6 +15,7 @@ import { vorbereiten } from "../src/kern/daten.js";
 import { faehigkeitVon, faehigkeitFuer, risikochance } from "../src/systeme/faehigkeiten.js";
 import { gefuehltesGewicht, verlangsamungDes, ausweichabzugDes } from "../src/systeme/ausruestung.js";
 import { reichweiteSicht, sichtJeStufe } from "../src/systeme/sicht.js";
+import { trefferanteil, anteilInProzent } from "../src/systeme/kampf.js";
 import { rateBeimPegel, anteilImKampf, optimalerPegel, rauschchance, filmrisschance } from "../src/systeme/stoffwechsel.js";
 import {
   schwellenVon, stufeVon, skillVon, epAufSkill, epBisHoechststufe, skillGesperrt, voraussetzungenVon,
@@ -506,6 +507,28 @@ test("Grundgerüst Nachtsicht: drei Tiers, voll die halbe Sichtweite im Finstern
   assert.equal(voll.finster, voll.dunkel, "so weit wie dunkel ohne Dämmersicht");
   stufeSetzen(ninkasi, tiers[2], 0);
   assert.ok(sichtJeStufe(spiel, ninkasi).finster < voll.finster, "der Meister bringt die letzte Strecke");
+});
+
+test("Grundgerüst Ausweichen: vier gleiche Tiers, jeder senkt die Trefferchance gegen Nahkampf und Fernkampf weiter", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "ausweichen");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  const genauigkeit = spiel.daten.regeln.normierung.trefferchance.wesen;
+  const chance = (tags) => {
+    const { zaehler, nenner } = trefferanteil(spiel, { ziel: ninkasi, genauigkeit, tags });
+    return anteilInProzent(zaehler, nenner);
+  };
+  let vorher = chance(["nahkampf"]);
+  for (const name of tiers) {
+    stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
+    const nachher = chance(["nahkampf"]);
+    assert.ok(nachher < vorher, `${name} senkt die Trefferchance (${vorher} → ${nachher})`);
+    vorher = nachher;
+  }
+  assert.equal(chance(["fernkampf"]), vorher, "gegen Schüsse gleich");
+  assert.equal(chance(["wurf"]), vorher, "gegen Würfe gleich");
+  assert.ok(vorher > 33 && vorher < 50, `voll ausgebaut deutlich seltener getroffen, nie unverwundbar (${vorher} %)`);
 });
 
 test("Grundgerüst Leber: zwei Tiers verdoppeln etwa den Abbau des Pegels", () => {

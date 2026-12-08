@@ -120,6 +120,14 @@ const DAEMMERSICHT = { set: "daemmersicht", primaer: "sinnlichkeit", sekundaer: 
 // Startsicht (3) bleibt es bei 2
 const NACHTSICHT = { set: "nachtsicht", primaer: "sinnlichkeit", sekundaer: "trinkfestigkeit" };
 
+// Ausweichen: +4 Ausweichen je Stufe in jedem Tier, gegen jeden Trefferwurf gegen Ausweichen (Nahkampf, Schüsse, Würfe,
+// zielende Zauber); aus 0 werden 20, 40, 60 und 80, ein Angriff mit Genauigkeit 70 trifft so (mit der Grundverteidigung
+// 20) statt zu 78 % zu 64, 54, 47 und 41 %
+const AUSWEICHEN = {
+  set: "ausweichen", primaer: "gewandtheit", sekundaer: "sinnlichkeit",
+  jeStufe: [{ ziel: "ausweichen", art: "plus", betrag: 4 }],
+};
+
 export default {
   zaehigkeit_lehrling: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_lehrling", tier: 1 },
   zaehigkeit_geselle: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_geselle", tier: 2 },
@@ -156,6 +164,10 @@ export default {
   nachtsicht_lehrling: { ...NACHTSICHT, text: "skill.nachtsicht_lehrling", tier: 1, jeStufe: [{ ziel: "sichtAnteil.finster", art: "plus", betrag: 4 }] },
   nachtsicht_geselle: { ...NACHTSICHT, text: "skill.nachtsicht_geselle", tier: 2, jeStufe: [{ ziel: "sichtAnteil.finster", art: "plus", betrag: 4 }] },
   nachtsicht_meister: { ...NACHTSICHT, text: "skill.nachtsicht_meister", tier: 3, jeStufe: [{ ziel: "sichtAnteil.finster", art: "plus", betrag: 2 }] },
+  ausweichen_lehrling: { ...AUSWEICHEN, text: "skill.ausweichen_lehrling", tier: 1 },
+  ausweichen_geselle: { ...AUSWEICHEN, text: "skill.ausweichen_geselle", tier: 2 },
+  ausweichen_meister: { ...AUSWEICHEN, text: "skill.ausweichen_meister", tier: 3 },
+  ausweichen_goettlich: { ...AUSWEICHEN, text: "skill.ausweichen_goettlich", tier: 4 },
   lp_regeneration_lehrling: { ...LP_REGENERATION, text: "skill.lp_regeneration_lehrling", tier: 1 },
   lp_regeneration_geselle: { ...LP_REGENERATION, text: "skill.lp_regeneration_geselle", tier: 2 },
   lp_regeneration_meister: { ...LP_REGENERATION, text: "skill.lp_regeneration_meister", tier: 3 },
