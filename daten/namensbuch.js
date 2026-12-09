@@ -26,7 +26,7 @@ export default {
   },
   zustaende: {
     fest: [],
-    vorlaeufig: ["filmriss", "unwohl", "gestaerkt"],
+    vorlaeufig: ["filmriss", "unwohl", "blutung", "gestaerkt"],
   },
   fallen: {
     fest: [],

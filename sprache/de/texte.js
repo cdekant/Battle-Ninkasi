@@ -42,6 +42,7 @@ export default {
   "log.daneben_gezielt": "{wer.nom} zielt daneben.",
   "zustand.filmriss": "Filmriss",
   "zustand.gestaerkt": "Gestärkt",
+  "zustand.blutung": "Blutung",
   "zustand.unwohl": "Unwohl",
   "log.jaegerin_naht": "Ein fremder Geist hat {wer.akk} gewittert. {was.nom.ein} ist auf der Jagd.",
   "log.ins_leere": "{wer.nom} schlägt ins Leere.",
@@ -378,6 +379,7 @@ export default {
   "adjektiv.truebe": { adjektiv: "trüb" },
   "adjektiv.duenn": { adjektiv: "dünn" },
   "adjektiv.konzentriert": { adjektiv: "konzentriert" },
+  "adjektiv.blutend": { adjektiv: "blutend" },
   "adjektiv.unwohl": { adjektiv: "unwohl" },
 
   // Feldschichten

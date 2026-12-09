@@ -33,6 +33,7 @@ const ZUSTAENDE = {
   brennend: { text: "zustand.brennend", tags: ["feuer"], dauer: 400 },
   gelaehmt: { text: "zustand.gelaehmt", tags: ["kontrolle", "feuer"], dauer: 400 },
   ewig_brennend: { text: "zustand.ewig_brennend", tags: ["feuer"] },
+  ausblutend: { text: "zustand.ausblutend", tags: ["blutung"], dauer: 300, jeTick: "giftschaden" },
 };
 
 const spielBauen = () => miniSpiel(KARTE, { effekte: EFFEKTE, zustaende: ZUSTAENDE });
@@ -197,4 +198,14 @@ test("dauer.zustand: Modifikatoren mit dem Tag des Zustands kürzen ihn, vor der
   const betaeubt = wesen(spiel, 4, 1, "feinde", 100);
   modifikatorHinzufuegen(betaeubt, { ziel: "dauer.zustand", tag: "kontrolle", art: "prozent", betrag: -50, quelle: "test" });
   assert.equal(dauerVon(zustandSetzen(spiel, betaeubt, "gelaehmt", { dauer: 80, kontrolleGeprueft: true })), 80, "schon bemessene Dauer bleibt");
+});
+
+test("immunGegenZustaende: kein Zustand mit einem dieser Tags haftet, auch keine Kontrolle wird gezählt; andere schon", () => {
+  const spiel = spielBauen();
+  const automat = wesen(spiel, 2, 1, "feinde", 100, { immunGegenZustaende: ["blutung", "kontrolle"] });
+  assert.equal(zustandSetzen(spiel, automat, "ausblutend"), null);
+  assert.equal(zustandSetzen(spiel, automat, "gelaehmt"), null);
+  assert.equal(automat.kontrolle, undefined, "die abnehmende Kontrolle zählt nichts mit");
+  assert.ok(zustandSetzen(spiel, automat, "vergiftet"), "Zustände ohne diese Tags wirken wie sonst");
+  assert.deepEqual(automat.zustaende.map((instanz) => instanz.name), ["vergiftet"]);
 });

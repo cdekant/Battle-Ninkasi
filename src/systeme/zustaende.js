@@ -29,6 +29,7 @@
 //   Adjektiv steht so im Bezug der Meldungen (kern/ereignisse.js bezugAuf), ohne die Daten zu fragen
 // Instanz an der Entität: zustaende: [{ nummer, name, quelleId, urheberId, urheberFraktion, beginn, ende, staerke, stapel }]
 //   dazu ausFaehigkeit, wenn eine aufrechte Fähigkeit ihn gesetzt hat (systeme/faehigkeiten.js)
+// Immunität: Wesen mit immunGegenZustaende: ["blutung"] (Tags) bekommen keinen Zustand mit einem dieser Tags
 // Tags mit Mechanik: "kontrolle" (abnehmende Kontrolle, kontrollDauer), "wehrlos" (sicher getroffen, systeme/kampf.js)
 //   eine Schadensart als Tag macht den Zustand zu ihrem Folgeschaden (brennend "feuer"), den Modifikatoren auf
 //   "dauer.zustand" mit diesem Tag kürzen (zustandsdauer); Buffs tragen keine Schadensart als Tag
@@ -187,13 +188,20 @@ export function zustandsdauer(spiel, traegerin, definition, dauer) {
   return Math.max(1, modifiziert(spiel, traegerin, "dauer.zustand", dauer, { tags: definition.tags || [] }));
 }
 
+// Immun gegen einen Zustand ist, wer einen seiner Tags in immunGegenZustaende trägt (ein Wesen ohne Blut blutet nicht)
+export function istImmunGegen(traegerin, definition) {
+  const immun = traegerin.immunGegenZustaende;
+  return Boolean(immun?.length) && (definition.tags || []).some((tag) => immun.includes(tag));
+}
+
 // Setzt einen Zustand nach seiner Stapelregel; angaben: { quelleId, urheberId, urheberFraktion, dauer?, staerke?, kettentiefe?,
 // kontrolleGeprueft? }. Ein Zustand mit dem Tag "kontrolle" und einer Dauer wirkt nach kontrollDauer kürzer oder gar
 // nicht, außer die Dauer ist schon so bemessen (kontrolleGeprueft, Betäubung). Vorher verrechnet zustandsdauer die
 // Modifikatoren der Trägerin auf die Dauer.
-// Gibt die betroffene Instanz zurück oder null, wenn die Anwendung nichts geändert hat.
+// Gibt die betroffene Instanz zurück oder null, wenn die Anwendung nichts geändert hat (auch bei Immunität).
 export function zustandSetzen(spiel, traegerin, name, angaben = {}) {
   const definition = definitionVon(spiel, name);
+  if (istImmunGegen(traegerin, definition)) return null;
   if (!angaben.kontrolleGeprueft) {
     const grunddauer = zustandsdauer(spiel, traegerin, definition, angaben.dauer ?? definition.dauer);
     if (grunddauer !== undefined && (definition.tags || []).includes("kontrolle")) {

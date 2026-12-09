@@ -41,6 +41,7 @@ export default {
   "log.daneben_gezielt": "{wer.nom} aims off target.",
   "zustand.filmriss": "Blackout",
   "zustand.gestaerkt": "Fortified",
+  "zustand.blutung": "Bleeding",
   "zustand.unwohl": "Queasy",
   "log.jaegerin_naht": "A foreign mind has caught the scent of {wer.akk}. {was.nom.ein} is on the hunt.",
   "log.ins_leere": "{wer.nom} punches thin air.",
@@ -351,6 +352,7 @@ export default {
   "adjektiv.truebe": { adjektiv: "murky" },
   "adjektiv.duenn": { adjektiv: "thin" },
   "adjektiv.konzentriert": { adjektiv: "concentrated" },
+  "adjektiv.blutend": { adjektiv: "bleeding" },
   "adjektiv.unwohl": { adjektiv: "queasy" },
 
   // Feldschichten

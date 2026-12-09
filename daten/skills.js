@@ -188,9 +188,9 @@ const EIN_DURCHSCHUSS = { modifikatoren: [{ ziel: "durchschuss", tag: "spann", a
 // Kurze Klingen: Gattung des Nahkampfs (Hopfenmesser, Dolch, Sichel), wirkt für jeden Angriff mit dem Tag kurze_klinge.
 // Lehrling +4 Genauigkeit je Stufe (+20, der Dolch trifft mit 110 statt 90), Geselle +5 % Schaden je Stufe (mal 1,25,
 // der Dolchstich 1W6+4 im Mittel 7,5 → 9,4), Meister -4 % Zeit je Stufe für den Angriff (mal 0,8, Dolch 50 → 40),
-// göttlich je Stufe +10 Kritfaktor gegen Ahnungslose (der Hinterhalt krittet immer: x1,5 → x2,0, mit Nahkampf
-// allgemein göttlich x2,5) und +10 kritchance_wehrlos (gegen Wehrlose, die sonst nie kritisch getroffen werden, voll
-// 50 Punkte: bei regeln.kampf.halbwertKritchance 50 jeder zweite Stich; src/systeme/kampf.js trefferwurf). Staffel
+// göttlich Blutung: jeder Treffer mit kurzer Klinge setzt mit 20 % je Stufe (voll sicher) einen Stapel (daten/zustaende.js
+// blutung, 1 Schnittschaden je Stapel und Welttick an der Rüstung vorbei, bis 10); der Dolch mit Meister sticht 2,5-mal
+// je Welttick, nach rund 4 Weltticks sind es 10 Stapel und gut 40 % mehr Schaden, gegen Rüstung mehr. Staffel
 // zum Grundset: der Lehrling braucht Nahkampf allgemein (Lehrling) 3, der Meister Nahkampf allgemein (Geselle) 3
 const KURZE_KLINGEN = { set: "kurze_klingen", primaer: "gewandtheit", sekundaer: "sinnlichkeit" };
 
@@ -287,10 +287,7 @@ export default {
   },
   kurze_klingen_goettlich: {
     ...KURZE_KLINGEN, text: "skill.kurze_klingen_goettlich", tier: 4,
-    jeStufe: [
-      { ziel: "kritfaktor", tag: "kurze_klinge", art: "plus", betrag: 10, wenn: [{ bedingung: "gegenueber_ahnungslos" }] },
-      { ziel: "kritchance_wehrlos", tag: "kurze_klinge", art: "plus", betrag: 10 },
-    ],
+    ausloeserJeStufe: [{ bei: "nach_treffer", rolle: "quelle", tag: "kurze_klinge", ziel: "ziel", effekt: "bluten_lassen", chance: 20 }],
   },
   lange_klingen_lehrling: {
     ...LANGE_KLINGEN, text: "skill.lange_klingen_lehrling", tier: 1,

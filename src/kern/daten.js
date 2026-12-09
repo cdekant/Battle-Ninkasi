@@ -244,7 +244,7 @@ function pruefeGattungen(daten, fehler) {
   for (const art of Object.keys(gattungen)) if (!["nahkampf", "fernkampf"].includes(art)) fehler.push(`gattungen.${art}: gibt es nicht (nahkampf, fernkampf)`);
 }
 
-// Kampfwerte, Widerstände und Immunität, siehe systeme/kampf.js
+// Kampfwerte, Widerstände und Immunität, siehe systeme/kampf.js; Immunität gegen Zustände, siehe systeme/zustaende.js
 function pruefeKampfwerte(daten, wesen, ort, fehler) {
   if (wesen.kampfwerte !== undefined) {
     if (!istObjekt(wesen.kampfwerte)) fehler.push(`${ort}: kampfwerte muss ein Objekt sein`);
@@ -263,6 +263,11 @@ function pruefeKampfwerte(daten, wesen, ort, fehler) {
   if (wesen.immun !== undefined) {
     if (!istTextliste(wesen.immun)) fehler.push(`${ort}: immun muss eine Liste von Schadensarten sein`);
     else for (const art of wesen.immun) if (!daten.schadensarten?.[art]) fehler.push(`${ort}: immun: Schadensart "${art}" gibt es nicht`);
+  }
+  if (wesen.immunGegenZustaende !== undefined) {
+    const tagsDerZustaende = new Set(Object.values(daten.zustaende || {}).flatMap((zustand) => zustand.tags || []));
+    if (!istTextliste(wesen.immunGegenZustaende)) fehler.push(`${ort}: immunGegenZustaende muss eine Liste von Tags der Zustände sein`);
+    else for (const tag of wesen.immunGegenZustaende) if (!tagsDerZustaende.has(tag)) fehler.push(`${ort}: immunGegenZustaende: kein Zustand trägt den Tag "${tag}"`);
   }
 }
 

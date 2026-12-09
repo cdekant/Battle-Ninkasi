@@ -7,6 +7,14 @@ export default {
   nachsetzen: {
     schritte: [{ baustein: "angreifen", tag: "lange_klinge" }],
   },
+  // Blutung (daten/zustaende.js): je Welttick 1 Schnittschaden je Stapel; der Tag ignoriert_ruestung kommt vom Zustand
+  bluten: {
+    schritte: [{ baustein: "schaden", art: "schnitt", menge: 1, mitStaerke: true }],
+  },
+  // ein Stapel Blutung je Treffer der kurzen Klinge (daten/skills.js, kurze_klingen_goettlich)
+  bluten_lassen: {
+    schritte: [{ baustein: "zustand_setzen", zustand: "blutung" }],
+  },
   rauch_husten: {
     schritte: [{ baustein: "schaden", art: "gift", menge: 1 }],
   },

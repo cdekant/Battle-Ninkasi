@@ -115,6 +115,7 @@ function wesenMerkmale(daten, name, wesen) {
     kampfwerte: Object.entries(wesen.kampfwerte ?? {}).map(([wert, punkte]) => `${wert} ${punkte}`),
     widerstaende: Object.entries(wesen.widerstaende ?? {}).map(([art, punkte]) => `${art} ${punkte}`),
     immun: wesen.immun ?? [],
+    immunGegenZustaende: wesen.immunGegenZustaende ?? [],
     sicht: wesen.sicht?.reichweite,
     bewegung: wesen.bewegung,
     verhalten: wesen.ki?.modul,

@@ -7,5 +7,12 @@ export default {
   // Süße eines Suds (regeln.brauen.wirkungen): je Welttick 1 LP, die Dauer setzt der Sud; jeder Schluck läuft für sich
   // milde Krankheit aus der trüben Brühe eines misslungenen Absuds (daten/sude.js)
   unwohl: { text: "zustand.unwohl", adjektiv: "adjektiv.unwohl", dauer: 2000, modifikatoren: [{ ziel: "genauigkeit", art: "plus", betrag: -5 }, { ziel: "ausweichen", art: "plus", betrag: -2 }] },
+  // Blutung (daten/skills.js, kurze_klingen_goettlich): je Stapel 1 Schnittschaden je Welttick an der Rüstung vorbei,
+  // bis 10 Stapel; jeder neue Stapel setzt die Dauer wieder auf 300 (3 Weltticks); immun ist ein Wesen mit
+  // immunGegenZustaende: ["blutung"]
+  blutung: {
+    text: "zustand.blutung", adjektiv: "adjektiv.blutend", tags: ["blutung", "ignoriert_ruestung"],
+    stapel: "aufaddieren", hoechstStapel: 10, dauer: 300, jeTick: "bluten",
+  },
   gestaerkt: { text: "zustand.gestaerkt", stapel: "einzeln", hoechstStapel: 10, jeTick: "gestaerkt_heilen" },
 };

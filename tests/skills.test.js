@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import "../src/kern/spiel.js"; // meldet Bausteine, Systeme und Verhaltensmodule an
 import { rohdaten, texteDe as texte } from "../src/inhalt.js";
-import { miniSpiel, wesen, lernendeSpielerin, gegenstandTragen, meldungenMitschneiden, rohdatenMitTesteintraegen, hakenFuerTest } from "./hilfen.js";
+import { miniSpiel, wesen, lernendeSpielerin, gegenstandTragen, meldungenMitschneiden, rohdatenMitTesteintraegen, hakenFuerTest, weltLaufenLassen } from "./hilfen.js";
 import { datenLaden, neuesSpiel, befehlGeben, befehlAusfuehren, spielstand, nachspielen } from "../src/kern/spiel.js";
 import { akteurEinreihen } from "../src/kern/zeit.js";
 import { effektAnwenden } from "../src/kern/effekte.js";
@@ -653,26 +653,20 @@ test("Grundgerüst Spannwaffen: vier Tiers machen Spannwaffen genauer, härter, 
   assert.deepEqual({ ...werte(["fernkampf", "feuer"]), ...werte(["wurf"]) }, unberuehrt, "andere Schüsse und Würfe bleiben, wie sie sind");
 });
 
-test("Grundgerüst Kurze Klingen: vier Tiers machen kurze Klingen genauer, härter, schneller und kritischer gegen Ahnungslose und Wehrlose", () => {
+test("Grundgerüst Kurze Klingen: vier Tiers machen kurze Klingen genauer, härter, schneller und lassen bluten", () => {
   const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
   const ninkasi = spielerin(spiel.zustand);
   const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "kurze_klingen");
   assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
   assert.deepEqual(skillVon(spiel, tiers[0]).voraussetzungen, [{ skill: "nahkampf_allgemein_lehrling", stufe: 3 }], "Einstieg über den Lehrling des Grundsets");
   assert.deepEqual(skillVon(spiel, tiers[2]).voraussetzungen, [{ skill: "nahkampf_allgemein_geselle", stufe: 3 }], "Meister über den Gesellen des Grundsets");
-  const { kritfaktor } = spiel.daten.regeln.kampf;
-  const ahnungslos = { id: 9001, ki: { wachzustand: "wach" } }, wachsam = { id: 9002, ki: { wachzustand: "jagt" } };
-  spiel.zustand.entitaeten[ahnungslos.id] = ahnungslos;
-  spiel.zustand.entitaeten[wachsam.id] = wachsam;
-  const werte = (tags, gegenueberId = wachsam.id) => ({
+  const werte = (tags) => ({
     genauigkeit: modifiziert(spiel, ninkasi, "genauigkeit", 90, { tags }),
     schaden: modifiziert(spiel, ninkasi, "schaden", 100, { tags }),
     kosten: modifiziert(spiel, ninkasi, "kosten.nahkampf", 50, { tags }),
-    kritfaktor: modifiziert(spiel, ninkasi, "kritfaktor", kritfaktor, { tags, gegenueberId }),
-    kritchanceWehrlos: modifiziert(spiel, ninkasi, "kritchance_wehrlos", 0, { tags }),
   });
-  const dolch = ["nahkampf", "kurze_klinge"];
-  const unberuehrt = { ...werte(["nahkampf", "lange_klinge"], ahnungslos.id), ...werte(["wurf"], ahnungslos.id) };
+  const dolch = ["nahkampf", "kurze_klinge"], schwert = ["nahkampf", "lange_klinge"];
+  const unberuehrt = { ...werte(schwert), ...werte(["wurf"]) };
   const schwellen = (name) => schwellenVon(spiel, skillVon(spiel, name));
   const [lehrling, geselle, meister, goettlich] = tiers;
   stufeSetzen(ninkasi, lehrling, schwellen(lehrling)[4]);
@@ -681,11 +675,45 @@ test("Grundgerüst Kurze Klingen: vier Tiers machen kurze Klingen genauer, härt
   assert.equal(werte(dolch).schaden, 125, "Geselle: Schaden mal 1,25");
   stufeSetzen(ninkasi, meister, schwellen(meister)[4]);
   assert.equal(werte(dolch).kosten, 40, "Meister: Stich mal 0,8");
-  stufeSetzen(ninkasi, goettlich, schwellen(goettlich)[4]);
-  assert.equal(werte(dolch, ahnungslos.id).kritfaktor, kritfaktor + 50, "göttlich: Hinterhalt mit Kritfaktor +50");
-  assert.equal(werte(dolch).kritfaktor, kritfaktor, "gegen Wachsame kein Kritfaktor mehr");
-  assert.equal(werte(dolch).kritchanceWehrlos, 50, "göttlich: 50 Punkte Krit gegen Wehrlose");
-  assert.deepEqual({ ...werte(["nahkampf", "lange_klinge"], ahnungslos.id), ...werte(["wurf"], ahnungslos.id) }, unberuehrt, "andere Gattungen und Würfe bleiben, wie sie sind");
+  assert.deepEqual({ ...werte(schwert), ...werte(["wurf"]) }, unberuehrt, "andere Gattungen und Würfe bleiben, wie sie sind");
+
+  // göttlich: jeder Treffer mit kurzer Klinge setzt mit 20 % je Stufe einen Stapel Blutung
+  const kampf = miniSpiel(["#####", "#...#", "#####"], {
+    skills: spiel.daten.skills, zustaende: spiel.daten.zustaende,
+    effekte: { ...spiel.daten.effekte, stich: { schritte: [{ baustein: "schaden", art: "schnitt", menge: 1 }] } },
+  });
+  const blutung = kampf.daten.zustaende.blutung;
+  const meuchlerin = wesen(kampf, 1, 1, "ninkasi", 100, { angriffe: [{ name: "dolch", genauigkeit: 1000, effekt: "stich", tags: dolch }] });
+  const stufeGoettlich = (stufe) => { meuchlerin.skills = { [goettlich]: { lernpunkte: schwellen(goettlich)[stufe - 1], rest: 0 } }; };
+  const zustechen = (ziel, mal) => { for (let i = 0; i < mal; i++) { nahkampf(kampf, meuchlerin, ziel); vorgangAbschliessen(kampf); } };
+  const stapelAn = (ziel) => ziel.zustaende?.find((instanz) => instanz.name === "blutung")?.stapel ?? 0;
+  const gepanzert = wesen(kampf, 2, 1, "feinde", 100000, { kampfwerte: { ruestung: 5 } });
+  stufeGoettlich(5);
+  zustechen(gepanzert, blutung.hoechstStapel + 2);
+  assert.equal(stapelAn(gepanzert), blutung.hoechstStapel, "Stufe 5: jeder Treffer ein Stapel, bis zur Obergrenze");
+  const vorher = gepanzert.werte.lp.aktuell;
+  weltLaufenLassen(kampf, 100);
+  assert.equal(vorher - gepanzert.werte.lp.aktuell, blutung.hoechstStapel, "je Stapel 1 Schaden im Welttick, die Rüstung hält nichts ab");
+  weltLaufenLassen(kampf, blutung.dauer + 100);
+  assert.equal(stapelAn(gepanzert), 0, "ohne neue Treffer endet sie nach ihrer Dauer");
+
+  stufeGoettlich(1);
+  let gesetzt = 0;
+  for (let i = 0; i < 1000; i++) {
+    zustechen(gepanzert, 1);
+    gesetzt += stapelAn(gepanzert);
+    delete gepanzert.zustaende;
+  }
+  assert.ok(gesetzt > 160 && gesetzt < 240, `Stufe 1: rund jeder fünfte Treffer, gemessen ${gesetzt} von 1000`);
+
+  stufeGoettlich(5);
+  const ohneBlut = wesen(kampf, 3, 1, "feinde", 100000, { immunGegenZustaende: ["blutung"] });
+  zustechen(ohneBlut, 5);
+  assert.equal(stapelAn(ohneBlut), 0, "ein Wesen ohne Blut blutet nicht");
+  meuchlerin.angriffe[0].tags = schwert;
+  delete gepanzert.zustaende;
+  zustechen(gepanzert, 5);
+  assert.equal(stapelAn(gepanzert), 0, "andere Gattungen lassen nicht bluten");
 });
 
 test("Grundgerüst Lange Klingen: vier Tiers machen lange Klingen genauer, härter, schneller und lassen sie nachsetzen", (t) => {
