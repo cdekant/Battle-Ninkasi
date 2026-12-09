@@ -91,7 +91,7 @@ test("Tötet eine beschworene Hefe, zählt der Tod für die Beschwörerin", () =
   const spiel = spielBauen();
   const meldungen = meldungenMitschneiden(spiel);
   const ninkasi = spielerinSetzen(spiel, 2, 2);
-  const bakterium = wesen(spiel, 4, 1, "verderber");
+  const bakterium = wesen(spiel, 3, 1, "verderber");
   effektAnwenden(spiel, "hefe_rufen", { quelleId: ninkasi.id, zielId: ninkasi.id });
   const [hefe] = beschworene(spiel, "bierhefe");
   nahkampf(spiel, hefe, bakterium);

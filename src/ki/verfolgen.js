@@ -1,5 +1,7 @@
 // Verfolgen für das Modul "jagen" (siehe docs/Wesen.md, KI): zur letzten bekannten Position der Beute gehen und
 // angreifen, wer im Weg steht und ein Ziel ist; ein unbewegliches Wesen greift nur an, wer daneben steht.
+// Steht die Beute in Reichweite einer Waffe mit Reichweite (systeme/kampf.js, reichweite), greift es sie dort an
+// (Befehl angreifen), statt heranzugehen; auch unbeweglich.
 // Steht auf dem nächsten Feld ein Wesen, das kein Ziel ist (z.B. ein Verbündeter im Gang), sucht es einen Weg um alle
 // Wesen herum und nimmt ihn, wenn er höchstens regeln.bewegung.umwegHoechstens Felder länger ist; sonst wartet es.
 // Führt kein Weg zur letzten bekannten Position (etwa nur durch Gas, das es meidet): nimmt es die Beute wahr oder ist
@@ -16,6 +18,7 @@ import { duftfeld } from "../systeme/duft.js";
 import { spurweite } from "../systeme/wahrnehmung.js";
 import { gefahrenMeiden, meidenZusammen } from "../systeme/schichten.js";
 import { istUnbeweglich } from "../systeme/bewegung.js";
+import { angriffAufAbstand } from "../systeme/kampf.js";
 import { abwarten } from "./abwarten.js";
 import { istZielFuer } from "./ziele.js";
 
@@ -57,6 +60,10 @@ export function verfolgungsbefehl(spiel, jaeger, ki, beute, trifft, befohlenId =
   const position = jaeger.position;
   const ziel = ki.letzteBekanntePosition;
   if (!ziel) return abwarten();
+  if (beute && istAngriffsziel(spiel, jaeger, beute, trifft, befohlenId)) {
+    const angriff = angriffAufAbstand(spiel, jaeger, beute);
+    if (angriff) return angriff;
+  }
   if (gleichesFeld(ziel, position)) return spurAufgeben(jaeger, ki);
   if (istUnbeweglich(jaeger)) return angriffDaneben(spiel, jaeger, beute, trifft, befohlenId);
   const wegOptionen = wegOptionenFuer(spiel, jaeger);

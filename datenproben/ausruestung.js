@@ -70,7 +70,7 @@ export default {
     text: "gegenstand.pruefspeer", aufhebbar: true, gewicht: 2500,
     ausruestung: {
       platz: "hand", belegt: 2, zeit: 100,
-      angriffe: [{ name: "pruefspeer", genauigkeit: 80, effekt: "pruefspeer_stoss", kosten: 70, muster: { art: "linie", laenge: 2 }, tags: ["nahkampf", "stange"] }],
+      angriffe: [{ name: "pruefspeer", genauigkeit: 80, effekt: "pruefspeer_stoss", kosten: 70, reichweite: 2, muster: { art: "linie", laenge: 2 }, tags: ["nahkampf", "stange"] }],
     },
   },
   pruefzweihaender: {

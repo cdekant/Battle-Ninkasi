@@ -6,13 +6,16 @@
 
 import { gesteuerteEntitaet, entitaetenAuf } from "../kern/zustand.js";
 import { abstand, aufDerKarte, bekanntesGelaendeAuf } from "../welt/karte.js";
-import { feindlich } from "../systeme/kampf.js";
+import { feindlich, angriffsgrund } from "../systeme/kampf.js";
 import { istSichtbar } from "../systeme/sicht.js";
 import { kesselBei } from "../systeme/brauen.js";
 
 export function feldAnPixel(pixelX, pixelY, kamera, zoom) {
   return { x: kamera.x + Math.floor(pixelX / zoom), y: kamera.y + Math.floor(pixelY / zoom) };
 }
+
+const feindAufFeldInReichweite = (spiel, feld, gesteuerte) => entitaetenAuf(spiel.zustand, feld.x, feld.y)
+  .find((entitaet) => feindlich(spiel, gesteuerte, entitaet) && !angriffsgrund(spiel, gesteuerte, entitaet)) ?? null;
 
 export const KLICKREGELN = [
   {
@@ -28,6 +31,13 @@ export const KLICKREGELN = [
       abstand(feld, gesteuerte.position) === 1 && istSichtbar(spiel.zustand, feld.x, feld.y)
       && entitaetenAuf(spiel.zustand, feld.x, feld.y).some((entitaet) => feindlich(spiel, gesteuerte, entitaet)),
     aktion: (spiel, feld, gesteuerte) => ({ befehl: { art: "bewegen", dx: feld.x - gesteuerte.position.x, dy: feld.y - gesteuerte.position.y } }),
+  },
+  {
+    // ein sichtbarer Feind weiter weg, aber in Reichweite einer Waffe mit Reichweite (systeme/kampf.js)
+    name: "angreifen_weit",
+    passt: (spiel, feld, gesteuerte) => abstand(feld, gesteuerte.position) >= 2 && istSichtbar(spiel.zustand, feld.x, feld.y)
+      && Boolean(feindAufFeldInReichweite(spiel, feld, gesteuerte)),
+    aktion: (spiel, feld, gesteuerte) => ({ befehl: { art: "angreifen", zielId: feindAufFeldInReichweite(spiel, feld, gesteuerte).id } }),
   },
   {
     name: "brauen",

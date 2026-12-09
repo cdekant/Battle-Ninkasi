@@ -62,11 +62,11 @@ test("anzahl_unter: zählt Wesen des eigenen oder genannten Typs, mit linie nur 
 
 test("gegenueber_tag: Genauigkeit nur gegen Bakterien, im Nahkampf über die Umstände", () => {
   const spiel = miniSpiel(KARTE, { effekte: { biss: { schritte: [{ baustein: "schaden", menge: 1 }] } } });
-  const jaegerin = wesen(spiel, 1, 1, "ninkasi", 10, {
+  const jaegerin = wesen(spiel, 2, 1, "ninkasi", 10, {
     angriffe: [{ name: "biss", genauigkeit: 0, effekt: "biss" }],
     modifikatoren: [bonus(100, { ziel: "genauigkeit", wenn: [{ bedingung: "gegenueber_tag", tag: "bakterium" }] })],
   });
-  const hefe = wesen(spiel, 2, 1, "feinde", 10, { tags: ["hefe"] });
+  const hefe = wesen(spiel, 1, 1, "feinde", 10, { tags: ["hefe"] });
   const bakterium = wesen(spiel, 3, 1, "feinde", 10, { tags: ["bakterium", "essig"] });
   assert.equal(modifiziert(spiel, jaegerin, "genauigkeit", 0, { gegenueberId: bakterium.id }), 100);
   nahkampf(spiel, jaegerin, hefe);

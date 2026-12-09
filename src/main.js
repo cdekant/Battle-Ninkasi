@@ -931,7 +931,7 @@ window.addEventListener("keydown", (tastenereignis) => {
     const art = vorsatz;
     vorsatz = null;
     if (art === "angreifen") {
-      const angriff = angriffInRichtung(ergebnis);
+      const angriff = angriffInRichtung(ergebnis, spiel);
       if (angriff) return befehlGebenUndZeichnen(angriff.befehl);
     } else {
       const feld = kesselInRichtung(spiel, ergebnis);

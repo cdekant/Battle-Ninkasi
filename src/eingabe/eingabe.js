@@ -3,6 +3,9 @@
 
 import { gesteuerteEntitaet } from "../kern/zustand.js";
 import { erstesGetraenk } from "../systeme/inventar.js";
+import { groessteReichweite, angriffsgrund } from "../systeme/kampf.js";
+import { istSichtbar } from "../systeme/sicht.js";
+import { flugbahn, wesenAufFeld } from "../welt/geometrie.js";
 import { aktionDerTaste, befehlDerAktion } from "./aktionskatalog.js";
 
 // Gibt { aktion, befehl? } oder null zurück; befehl nur bei Aktionen mit Vorlage.
@@ -19,10 +22,27 @@ export function uebersetzen(tastenereignis, belegung, spiel) {
 }
 
 // Vorsatz "angreifen": aus dem Ergebnis der nächsten Taste wird ein Angriff in ihre Richtung auf jedes Wesen dort
-// (bewegen mit angreifen: true, systeme/bewegung.js); jede andere Taste bricht ab (null)
-export function angriffInRichtung(ergebnis) {
+// (bewegen mit angreifen: true, systeme/bewegung.js); ist das Feld daneben leer und reicht eine Waffe weiter
+// (systeme/kampf.js, reichweite), auf das erste sichtbare Wesen in dieser Richtung in Reichweite (Befehl angreifen);
+// jede andere Taste bricht ab (null)
+export function angriffInRichtung(ergebnis, spiel) {
   if (ergebnis?.befehl?.art !== "bewegen") return null;
-  return { aktion: "angreifen", befehl: { ...ergebnis.befehl, angreifen: true } };
+  const weit = spiel ? angriffWeitInRichtung(spiel, ergebnis.befehl) : null;
+  return { aktion: "angreifen", befehl: weit ?? { ...ergebnis.befehl, angreifen: true } };
+}
+
+function angriffWeitInRichtung(spiel, { dx, dy }) {
+  const gesteuerte = gesteuerteEntitaet(spiel.zustand);
+  const position = gesteuerte?.position;
+  if (!position) return null;
+  if (wesenAufFeld(spiel, { x: position.x + dx, y: position.y + dy }).length) return null;
+  const reichweite = groessteReichweite(spiel, gesteuerte);
+  if (reichweite < 2) return null;
+  const fern = { x: position.x + dx * reichweite, y: position.y + dy * reichweite };
+  const zielId = flugbahn(spiel, position, fern, { reichweite }).getroffene[0];
+  const ziel = zielId === undefined ? null : spiel.zustand.entitaeten[zielId];
+  if (!ziel || !istSichtbar(spiel.zustand, ziel.position.x, ziel.position.y)) return null;
+  return angriffsgrund(spiel, gesteuerte, ziel) ? null : { art: "angreifen", zielId };
 }
 
 // { aktion, befehl? } zu einer Aktion, der Befehl vervollständigt (z.B. welches Getränk); auch für die Befehlszeile

@@ -53,7 +53,7 @@ Schnittstellen:
   + `src/systeme/verschleiss.js`: `abnutzen`; `src/systeme/ausruestung.js`: `fluch_aufheben` (siehe [Gegenstaende.md](Gegenstaende.md))
   + `src/systeme/faehigkeiten.js`: `faehigkeit_lehren` (siehe Fähigkeiten); `src/systeme/brauen.js`: `sud_wirken` (siehe [Sude.md](Sude.md), Wirkung)
 + Baustein `zufall { chance, effekt, sonst? }`: mit `chance` Prozent wirkt `effekt`, sonst `sonst` (oder nichts), mit demselben Kontext und derselben Ablage; Wurf `zufall`, für eine Chance innerhalb eines Effekts (die Vorstufe einer Krankheit heilt von selbst aus, ein Treffer betäubt manchmal); Chancen an Ereignissen haben schon die Auslöser, Chancen über den Pegel die Risikotabellen
-+ Baustein `angreifen { profil?, tag? }`: die Quelle greift das Ziel mit ihren Angriffsprofilen an wie bei einer Angriffsaktion, ohne Zeitkosten, mit `profil` nur dieses eine, mit `tag` nur die Profile der Aktion mit diesem Tag (Nachsetzen der langen Klinge, nicht die Waffe der zweiten Hand), ohne passendes kein Angriff; nur gegen ein Ziel daneben; für Konter aus Auslösern, z.B. `{ bei: "verfehlt", rolle: "ziel", ziel: "quelle", effekt: "konter" }`; die Angriffe laufen auf der Kettentiefe des Effekts, gegenseitige Konter enden so an der Kettengrenze
++ Baustein `angreifen { profil?, tag? }`: die Quelle greift das Ziel mit ihren Angriffsprofilen an wie bei einer Angriffsaktion, ohne Zeitkosten, mit `profil` nur dieses eine, mit `tag` nur die Profile der Aktion mit diesem Tag (Nachsetzen der langen Klinge, nicht die Waffe der zweiten Hand), ohne passendes kein Angriff; nur gegen ein Ziel in Reichweite der Profile mit freier Bahn (siehe [Wesen.md](Wesen.md), Kampfwerte, Reichweite), mit den Profilen, die es erreichen; für Konter aus Auslösern, z.B. `{ bei: "verfehlt", rolle: "ziel", ziel: "quelle", effekt: "konter" }`; die Angriffe laufen auf der Kettentiefe des Effekts, gegenseitige Konter enden so an der Kettengrenze
 
 Regeln:
 
@@ -233,7 +233,7 @@ Schnittstellen:
   + `auf_feld`: `{ muster, effekt }` auf jedes Feld, auch leere (Ziel null); Grundlage für Feldschichten
   + `geschoss`: `{ reichweite, effekt, durchdringend, ueberZielHinaus, ueberVerbuendete }` vom Ursprung zum Zielfeld, der Effekt wirkt am ersten Wesen oder am Aufschlag, dort liegen dann Ursprung und Zielfeld (z.B. Explosion mit `fuer_jedes_ziel`); durchdringend auf jedes Wesen der Bahn
   + `springen` (Kettenblitz): `{ anzahl, reichweite, effekt, trifft, ohneUrheber, wahl }` wirkt auf das Ziel und springt bis zu `anzahl` Mal zum nächsten noch nicht getroffenen lebenden Wesen im Kreis mit Sichtlinie (`wahl`: `naechstes` als Vorgabe oder `zufaellig`), `trifft` hier Vorgabe `wesen`; auch für springende Krankheit oder übergreifende Psi-Kontrolle
-+ Nahkampf mit Muster: `muster` am Angriffsprofil vom Angreifer in Richtung des Ziels, z.B. Rundumschlag `{ art: "angrenzend" }`, Speer `{ art: "linie", laenge: 2 }`; jedes getroffene Wesen bekommt einen eigenen Trefferwurf (siehe [Wesen.md](Wesen.md), Kampfwerte), `trifft` am Profil Vorgabe `wesen`, der Angreifer nie selbst
++ Nahkampf mit Muster: `muster` am Angriffsprofil vom Angreifer in Richtung des Ziels, z.B. Rundumschlag `{ art: "angrenzend" }`, Speer `{ art: "linie", laenge: 2 }` (mit `reichweite` 2 greift er auch ein Ziel zwei Felder weit an, siehe [Wesen.md](Wesen.md), Kampfwerte); jedes getroffene Wesen bekommt einen eigenen Trefferwurf (siehe [Wesen.md](Wesen.md), Kampfwerte), `trifft` am Profil Vorgabe `wesen`, der Angreifer nie selbst
 
 Regeln:
 

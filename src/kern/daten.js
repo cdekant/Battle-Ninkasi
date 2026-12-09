@@ -209,6 +209,7 @@ function pruefeAngriffe(daten, angriffe, ort, fehler) {
     namen.add(profil.name);
     if (profil.kosten !== undefined && !(istGanzzahl(profil.kosten) && profil.kosten > 0)) fehler.push(`${stelle}: kosten muss eine ganze Zahl > 0 sein`);
     if (profil.chance !== undefined && !istProzent(profil.chance)) fehler.push(`${stelle}: chance muss eine ganze Zahl von 0 bis 100 sein`);
+    if (profil.reichweite !== undefined && !(istGanzzahl(profil.reichweite) && profil.reichweite >= 1)) fehler.push(`${stelle}: reichweite muss eine ganze Zahl >= 1 sein`);
     if (profil.muster !== undefined) pruefeMuster(daten, profil.muster, `${stelle}.muster`, fehler);
     if (profil.tags !== undefined && !istTextliste(profil.tags)) fehler.push(`${stelle}: tags muss eine Liste von Texten sein`);
     else if (profil.tags?.includes("nahkampf")) pruefeGattung(daten, "nahkampf", profil.tags, stelle, fehler);

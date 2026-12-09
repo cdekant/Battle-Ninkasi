@@ -1,7 +1,7 @@
 // Kampf (siehe docs/Wesen.md, Kampfwerte): Trefferwurf, Blocken, Krit, Nahkampf und die Schadensrechnung
 // über Rüstung, Widerstand und Immunität.
 //
-// Angriffsprofile in den Daten: angriffe: [{ name, genauigkeit, effekt, kosten?, chance?, tags?, kritchance?, muster?, trifft? }]
+// Angriffsprofile in den Daten: angriffe: [{ name, genauigkeit, effekt, kosten?, chance?, tags?, kritchance?, muster?, trifft?, reichweite? }]
 //   Eine Angriffsaktion führt die Profile nacheinander in der Reihenfolge der Daten aus, jedes mit eigenem Wurf;
 //   ein Profil mit chance (Prozent) wird nur so oft mitgenommen, kommt keines zum Zug, das erste.
 //   kosten: Zeitkosten des Profils (Vorgabe kosten.nahkampf des Wesens, sonst aktionen.nahkampf); die Aktion kostet so
@@ -12,6 +12,9 @@
 //   { art: "angrenzend" } oder Speer { art: "linie", laenge: 2 }; jedes getroffene Wesen bekommt einen
 //   eigenen Trefferwurf, in der Reihenfolge der Felder; trifft Vorgabe "wesen", der Angreifer nie selbst.
 //   Wessen Lebenswert schon bei 0 liegt, wird von weiteren Profilen derselben Aktion nicht mehr angegriffen.
+//   reichweite (Vorgabe 1, Maß der Reichweiten wie beim Kreis, welt/geometrie.js): wie weit das Ziel stehen darf, z.B.
+//   2 für den Speer; ein Ziel weiter weg braucht eine Bahn, auf der es das erste Wesen ist (angriffsbahnFrei), und den
+//   Befehl angreifen; eine Aktion führt nur die Profile aus, die das Ziel erreichen.
 //   Vor jedem einzelnen Angriff läuft der Haken vor_angriff; ein Abbruch lässt diesen Angriff aus.
 // Zugriff auf die Profile nur über angriffeVon: angelegte Waffen ersetzen die eigenen Profile (systeme/ausruestung.js).
 // Kampfwerte am Wesen: kampfwerte: { ausweichen?, willenskraft?, blocken?, ruestung?, kritchance?, heimlichkeit? } als Punkte
@@ -38,6 +41,7 @@ import { beziehungZwischen, urheberVon } from "./fraktionen.js";
 import { istAhnungslos, laermMachen } from "./wahrnehmung.js";
 import { istWehrlos } from "./zustaende.js";
 import { abstand } from "../welt/karte.js";
+import { flugbahn, inReichweite } from "../welt/geometrie.js";
 import { waffenprofile, ausweichabzugVon } from "./ausruestung.js";
 
 export const KAMPFWERTE = ["ausweichen", "willenskraft", "blocken", "ruestung", "kritchance", "heimlichkeit", "entdecken", "kennerschaft", "kraeuterkunde"];
@@ -142,6 +146,39 @@ export function angriffskosten(spiel, angreifer) {
   return angriffsdauer(spiel, angreifer)?.grundkosten ?? null;
 }
 
+// Reichweite eines Profils (Vorgabe 1) und die größte aller Profile eines Wesens (0 ohne Profile)
+export const reichweiteDesProfils = (profil) => profil.reichweite ?? 1;
+export function groessteReichweite(spiel, wesen) {
+  return Math.max(0, ...angriffeVon(spiel, wesen).map(reichweiteDesProfils));
+}
+
+// Die Profile, deren Reichweite das Ziel erreicht
+export function profileInReichweite(spiel, angreifer, ziel) {
+  if (!angreifer?.position || !ziel?.position) return [];
+  return angriffeVon(spiel, angreifer).filter((profil) => inReichweite(angreifer.position, ziel.position, reichweiteDesProfils(profil)));
+}
+
+// Ob das Ziel auf der Bahn vom Angreifer das erste Wesen ist (Wände und Wandecken halten auf wie bei Geschossen);
+// daneben immer
+export function angriffsbahnFrei(spiel, angreifer, ziel) {
+  if (abstand(angreifer.position, ziel.position) <= 1) return true;
+  return flugbahn(spiel, angreifer.position, ziel.position).getroffene[0] === ziel.id;
+}
+
+// Grund, warum der Angreifer dieses Ziel nicht angreifen kann, oder null (Befehl angreifen, Baustein angreifen)
+export function angriffsgrund(spiel, angreifer, ziel) {
+  if (!ziel?.position || !istWesen(ziel) || ziel.id === angreifer.id) return "kein_ziel";
+  if (!angreifer.position || !kannAngreifen(spiel, angreifer)) return "ungueltig";
+  if (profileInReichweite(spiel, angreifer, ziel).length === 0) return "zu_weit";
+  return angriffsbahnFrei(spiel, angreifer, ziel) ? null : "keine_sichtlinie";
+}
+
+// Für KI und Taktik: der Befehl angreifen gegen eine Beute auf Abstand (ab 2) in Reichweite, sonst null
+export function angriffAufAbstand(spiel, wesen, beute) {
+  if (!wesen?.position || !beute?.position || abstand(wesen.position, beute.position) < 2) return null;
+  return angriffsgrund(spiel, wesen, beute) ? null : { art: "angreifen", zielId: beute.id };
+}
+
 // Welche Profile eine Aktion ausführt: ohne chance immer, sonst nach Wurf; kommt keines zum Zug, das erste
 function profileDerAktion(spiel, profile) {
   const gewaehlt = profile.filter((profil) => profil.chance === undefined || wurfProzent(spiel, "angriffsprofil", profil.chance));
@@ -172,12 +209,24 @@ function profileAusfuehren(spiel, angreifer, ziel, ausgefuehrt, kettentiefe) {
 // Angriffsaktion gegen ein Ziel mit allen Profilen; gibt { grundkosten, umstaende } nach den ausgeführten Profilen
 // zurück (dauerDerProfile), für das Ergebnis eines Befehls (kern/spiel.js)
 export function nahkampfAusfuehren(spiel, angreifer, ziel) {
-  const profile = angriffeVon(spiel, angreifer);
+  const profile = profileInReichweite(spiel, angreifer, ziel);
   if (profile.length === 0) return { grundkosten: grundkostenVon(spiel, angreifer, "nahkampf"), umstaende: {} };
   const ausgefuehrt = profileDerAktion(spiel, profile);
   profileAusfuehren(spiel, angreifer, ziel, ausgefuehrt, 0);
   return dauerDerProfile(spiel, angreifer, ausgefuehrt);
 }
+
+// Befehl { art: "angreifen", zielId }: Angriffsaktion gegen ein Wesen in Reichweite (auch daneben, dann wie
+// Hineinlaufen mit angreifen: true, systeme/bewegung.js), jedes Wesen, Feind oder nicht; mit freier Bahn
+anmelden("befehle", "angreifen", {
+  pruefen(spiel, akteur, befehl) {
+    if (!Number.isInteger(befehl.zielId)) return "ungueltig";
+    return angriffsgrund(spiel, akteur, spiel.zustand.entitaeten[befehl.zielId]);
+  },
+  ausfuehren(spiel, akteur, befehl) {
+    return { aktion: "nahkampf", ...nahkampfAusfuehren(spiel, akteur, spiel.zustand.entitaeten[befehl.zielId]) };
+  },
+});
 
 // Angriffsaktion wie nahkampfAusfuehren; gibt nur die Grundkosten zurück (das langsamste ausgeführte Profil)
 export function nahkampf(spiel, angreifer, ziel) {
@@ -205,14 +254,14 @@ function einzelangriff(spiel, angreifer, profil, ziel, kettentiefe = 0) {
 // Angriff als Baustein, z.B. Konter aus einem Auslöser: { baustein: "angreifen", profil?, tag? }
 //   Die Quelle greift das Ziel mit ihren Angriffsprofilen an wie bei einer Angriffsaktion, ohne Zeitkosten;
 //   mit profil nur dieses eine Profil, mit tag nur die Profile der Aktion mit diesem Tag (Nachsetzen der langen
-//   Klinge, nicht die zweite Waffe); fehlt ein passendes, passiert nichts. Nur gegen ein Ziel daneben.
+//   Klinge, nicht die zweite Waffe); fehlt ein passendes, passiert nichts. Nur gegen ein Ziel in Reichweite der
+//   Profile mit freier Bahn (angriffsgrund).
 //   Die Angriffe laufen auf der Kettentiefe des Effekts, so enden gegenseitige Konter an der höchsten Kettentiefe.
 bausteinAnmelden("angreifen", { profil: "text?", tag: "text?" }, (spiel, kontext, parameter) => {
   const entitaeten = spiel.zustand.entitaeten;
   const angreifer = entitaeten[kontext.quelleId], ziel = entitaeten[kontext.zielId];
-  if (!angreifer?.position || !ziel?.position || angreifer.id === ziel.id) return;
-  if (abstand(angreifer.position, ziel.position) > 1) return;
-  const profile = angriffeVon(spiel, angreifer);
+  if (!angreifer || angriffsgrund(spiel, angreifer, ziel)) return;
+  const profile = profileInReichweite(spiel, angreifer, ziel);
   let ausgefuehrt = parameter.profil === undefined ? profileDerAktion(spiel, profile) : profile.filter((profil) => profil.name === parameter.profil);
   if (parameter.tag !== undefined) ausgefuehrt = ausgefuehrt.filter((profil) => (profil.tags || []).includes(parameter.tag));
   if (ausgefuehrt.length === 0) return;
