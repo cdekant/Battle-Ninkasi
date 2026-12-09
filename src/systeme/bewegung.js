@@ -16,7 +16,7 @@ import { entitaetenAuf, bewegungVon, positionSetzen, istGesteuert, gesteuerteEnt
 import { melden, bezugAuf, hakenAusloesen } from "../kern/ereignisse.js";
 import { betretbar, gelaendeAuf } from "../welt/karte.js";
 import { prozentVon } from "../kern/werte.js";
-import { istWesen, feindlich, nahkampf, kannAngreifen, angriffskosten } from "./kampf.js";
+import { istWesen, feindlich, nahkampfAusfuehren, kannAngreifen, angriffsdauer } from "./kampf.js";
 import { sichtfeldAktualisieren, traegtLicht } from "./sicht.js";
 import { lichtWirkt } from "./licht.js";
 import { aktionAbbrechen } from "./laufendeAktionen.js";
@@ -108,7 +108,7 @@ anmelden("befehle", "bewegen", {
     const feld = zielfeld(akteur, befehl);
     const anderesWesen = wesenAuf(spiel, feld.x, feld.y);
     if (anderesWesen && greiftAn(spiel, akteur, anderesWesen, befehl)) {
-      return { aktion: "nahkampf", grundkosten: nahkampf(spiel, akteur, anderesWesen) };
+      return { aktion: "nahkampf", ...nahkampfAusfuehren(spiel, akteur, anderesWesen) };
     }
     if (anderesWesen) {
       plaetzeTauschen(spiel, akteur, anderesWesen, { urheberId: akteur.id });
@@ -117,7 +117,7 @@ anmelden("befehle", "bewegen", {
     }
     if (befehl.insLeere === true) {
       melden(spiel, "ins_leere", { wer: bezugAuf(akteur), felder: [feld] });
-      return { aktion: "nahkampf", grundkosten: angriffskosten(spiel, akteur) ?? grundkostenVon(spiel, akteur, "nahkampf") };
+      return { aktion: "nahkampf", ...(angriffsdauer(spiel, akteur) ?? { grundkosten: grundkostenVon(spiel, akteur, "nahkampf") }) };
     }
     const aufschlag = gelaendeAuf(spiel, feld.x, feld.y)?.tuer?.aufschlag ?? 0;
     versetzen(spiel, akteur, feld, "schritt");

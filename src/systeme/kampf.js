@@ -6,7 +6,8 @@
 //   ein Profil mit chance (Prozent) wird nur so oft mitgenommen, kommt keines zum Zug, das erste.
 //   kosten: Zeitkosten des Profils (Vorgabe kosten.nahkampf des Wesens, sonst aktionen.nahkampf); die Aktion kostet so
 //   viel wie ihr langsamstes Profil,
-//   Modifikatoren auf kosten.nahkampf und kosten.alle wirken darauf.
+//   Modifikatoren auf kosten.nahkampf und kosten.alle wirken darauf, mit den Tags dieses Profils als Umständen
+//   (bei gleich langsamen Profilen die Tags aller), so wirkt das Tempo einer Gattung (Tag wucht, kurze_klinge ...).
 //   muster (siehe systeme/zielauswahl.js) vom Angreifer in Richtung des Ziels, z.B. Rundumschlag
 //   { art: "angrenzend" } oder Speer { art: "linie", laenge: 2 }; jedes getroffene Wesen bekommt einen
 //   eigenen Trefferwurf, in der Reihenfolge der Felder; trifft Vorgabe "wesen", der Angreifer nie selbst.
@@ -116,10 +117,24 @@ export function kostenDesProfils(spiel, angreifer, profil) {
   return profil.kosten ?? grundkostenVon(spiel, angreifer, "nahkampf");
 }
 
+// Dauer einer Aktion mit diesen Profilen: { grundkosten, umstaende } nach dem langsamsten Profil, umstaende.tags
+// die Tags der langsamsten Profile (vereinigt), für die Modifikatoren auf kosten.nahkampf in kern/spiel.js zeitkosten
+function dauerDerProfile(spiel, angreifer, profile) {
+  const kosten = profile.map((profil) => kostenDesProfils(spiel, angreifer, profil));
+  const grundkosten = Math.max(...kosten);
+  const tags = new Set(profile.filter((profil, nummer) => kosten[nummer] === grundkosten).flatMap((profil) => profil.tags || []));
+  return { grundkosten, umstaende: { tags: [...tags] } };
+}
+
+// Dauer eines Angriffs mit allen Profilen ohne Wurf: { grundkosten, umstaende } wie dauerDerProfile, null ohne Profile
+export function angriffsdauer(spiel, angreifer) {
+  const profile = angriffeVon(spiel, angreifer);
+  return profile.length === 0 ? null : dauerDerProfile(spiel, angreifer, profile);
+}
+
 // Grundkosten eines Angriffs mit allen Profilen ohne Wurf (das langsamste), null ohne Profile; für die Anzeige
 export function angriffskosten(spiel, angreifer) {
-  const profile = angriffeVon(spiel, angreifer);
-  return profile.length === 0 ? null : Math.max(...profile.map((profil) => kostenDesProfils(spiel, angreifer, profil)));
+  return angriffsdauer(spiel, angreifer)?.grundkosten ?? null;
 }
 
 // Welche Profile eine Aktion ausführt: ohne chance immer, sonst nach Wurf; kommt keines zum Zug, das erste
@@ -149,13 +164,19 @@ function profileAusfuehren(spiel, angreifer, ziel, ausgefuehrt, kettentiefe) {
   laermMachen(spiel, angreifer.position, spiel.daten.regeln.wahrnehmung.laermNahkampf, angreifer.id, "nahkampf");
 }
 
-// Angriffsaktion gegen ein Ziel mit allen Profilen; gibt die Grundkosten zurück (das langsamste ausgeführte Profil)
-export function nahkampf(spiel, angreifer, ziel) {
+// Angriffsaktion gegen ein Ziel mit allen Profilen; gibt { grundkosten, umstaende } nach den ausgeführten Profilen
+// zurück (dauerDerProfile), für das Ergebnis eines Befehls (kern/spiel.js)
+export function nahkampfAusfuehren(spiel, angreifer, ziel) {
   const profile = angriffeVon(spiel, angreifer);
-  if (profile.length === 0) return grundkostenVon(spiel, angreifer, "nahkampf");
+  if (profile.length === 0) return { grundkosten: grundkostenVon(spiel, angreifer, "nahkampf"), umstaende: {} };
   const ausgefuehrt = profileDerAktion(spiel, profile);
   profileAusfuehren(spiel, angreifer, ziel, ausgefuehrt, 0);
-  return Math.max(...ausgefuehrt.map((profil) => kostenDesProfils(spiel, angreifer, profil)));
+  return dauerDerProfile(spiel, angreifer, ausgefuehrt);
+}
+
+// Angriffsaktion wie nahkampfAusfuehren; gibt nur die Grundkosten zurück (das langsamste ausgeführte Profil)
+export function nahkampf(spiel, angreifer, ziel) {
+  return nahkampfAusfuehren(spiel, angreifer, ziel).grundkosten;
 }
 
 function einzelangriff(spiel, angreifer, profil, ziel, kettentiefe = 0) {

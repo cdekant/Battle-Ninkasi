@@ -1,5 +1,5 @@
 // Fernkampf (src/systeme/fernkampf.js) und die Änderungen am Werfen (src/systeme/werfen.js): Schuss aus dem Gepäck und
-// aus dem Magazin, Nachladen, Auffüllen über die Zeit, Salve, Strahl wie ein Geschoss, Wirkung der Munition, Lärm, Reichweite nach
+// aus dem Magazin, Nachladen, Auffüllen über die Zeit, Salve, Strahl wie ein Geschoss, Wirkung der Munition, Lärm, Tempo nach den Tags des Schusses, Reichweite nach
 // Gewicht, Streuung, Abzug nach Entfernung, Weiterflug und Durchschuss (src/systeme/flug.js), KI-Handlungen, Fernangriff der Eingabe,
 // Vorschau und Datenprüfung.
 import { test } from "node:test";
@@ -11,6 +11,7 @@ import { rohdaten } from "../src/inhalt.js";
 import { vorbereiten } from "../src/kern/daten.js";
 import { akteurEinreihen } from "../src/kern/zeit.js";
 import { holen } from "../src/kern/register.js";
+import { modifikatorHinzufuegen } from "../src/kern/werte.js";
 import { ausDatenErzeugen, grundkostenVon, positionSetzen } from "../src/kern/zustand.js";
 import { magazinStand, munitionsvorrat, fernwaffeVon } from "../src/systeme/fernkampf.js";
 import { wurfReichweite, streufelder, wurfbahn } from "../src/systeme/werfen.js";
@@ -136,6 +137,25 @@ test("Magazin: leer schießt nicht, Nachladen füllt das ganze Magazin aus mehre
   assert.equal(kugelnImGepaeck.reduce((summe, gegenstand) => summe + (gegenstand.anzahl ?? 1), 0), 3, "1 im Gepäck und 2 aus dem Magazin");
   // Lärm: laut am Abschuss, Wesen in der Nähe wachen auf
   assert.equal(holen("befehle", "nachladen").pruefen(spiel, ninkasi, { art: "nachladen", waffeId: 999 }), "keine_fernwaffe");
+});
+
+test("Tempo nach den Tags des Schusses: Modifikatoren auf kosten.schiessen und kosten.nachladen wirken nur mit ihrer Gattung", () => {
+  const { spiel, ninkasi } = spielBauen();
+  anlegen(spiel, ninkasi, "bogen");
+  tragen(spiel, ninkasi, "pfeil", 3);
+  const ziel = wesen(spiel, 5, 2, "feinde", 50);
+  modifikatorHinzufuegen(ninkasi, { ziel: "kosten.schiessen", tag: "spann", art: "prozent", betrag: -20, quelle: "test" });
+  modifikatorHinzufuegen(ninkasi, { ziel: "kosten.schiessen", tag: "feuer", art: "prozent", betrag: -50, quelle: "test" });
+  modifikatorHinzufuegen(ninkasi, { ziel: "kosten.nachladen", tag: "feuer", art: "prozent", betrag: -50, quelle: "test" });
+  const zeitVon = () => spiel.zustand.warteschlange.find((eintrag) => eintrag.akteurId === ninkasi.id).zeit;
+  assert.equal(schiessen(spiel, { id: ziel.id }).ok, true);
+  assert.equal(zeitVon(), 120, "Bogen 150 mal 0,8, der Modifikator für feuer zählt nicht");
+  ninkasi.ausgeruestet = [];
+  anlegen(spiel, ninkasi, "pistole");
+  tragen(spiel, ninkasi, "kugel", 3);
+  const vorher = zeitVon();
+  assert.equal(befehlGeben(spiel, { art: "nachladen" }).ok, true);
+  assert.equal(zeitVon() - vorher, 100, "Nachladen 200 mal 0,5 mit dem Tag feuer");
 });
 
 test("Salve: jeder Schuss mit eigener Munition, sie endet mit dem leeren Magazin; Lärm am Abschuss nach der Waffe", () => {

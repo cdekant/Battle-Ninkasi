@@ -175,11 +175,25 @@ test("Zeitkosten: die Aktion kostet so viel wie ihr langsamstes Profil, Modifika
   assert.equal(nahkampf(spiel, quelle, ziel), 150);
   const flink = aufstellen({ angreifer: { angriffe: [{ ...BISS, kosten: 70 }] } });
   const ergebnis = holen("befehle", "bewegen").ausfuehren(flink.spiel, flink.quelle, { art: "bewegen", dx: 1, dy: 0 });
-  assert.deepEqual(ergebnis, { aktion: "nahkampf", grundkosten: 70 });
+  assert.deepEqual(ergebnis, { aktion: "nahkampf", grundkosten: 70, umstaende: { tags: BISS.tags || [] } });
   modifikatorHinzufuegen(flink.quelle, { ziel: "kosten.nahkampf", art: "prozent", betrag: -10, quelle: "test" });
-  assert.equal(zeitkosten(flink.spiel, flink.quelle, ergebnis.aktion, {}, ergebnis.grundkosten), 63);
+  assert.equal(zeitkosten(flink.spiel, flink.quelle, ergebnis.aktion, ergebnis.umstaende, ergebnis.grundkosten), 63);
   const ohneKosten = aufstellen({ angreifer: { angriffe: [BISS] } });
   assert.equal(nahkampf(ohneKosten.spiel, ohneKosten.quelle, ohneKosten.ziel), ohneKosten.spiel.daten.aktionen.nahkampf);
+});
+
+test("Zeitkosten mit den Tags des langsamsten Profils: das Tempo einer Gattung wirkt nur, wenn ihr Profil die Dauer bestimmt", () => {
+  const langsamerStoss = { ...STOSS, kosten: 150, tags: ["nahkampf", "wucht"] };
+  const { spiel, quelle } = aufstellen({ angreifer: { angriffe: [{ ...BISS, kosten: 70, tags: ["nahkampf", "kurze_klinge"] }, langsamerStoss] } });
+  const befehl = { art: "bewegen", dx: 1, dy: 0 };
+  modifikatorHinzufuegen(quelle, { ziel: "kosten.nahkampf", tag: "wucht", art: "prozent", betrag: -20, quelle: "test" });
+  modifikatorHinzufuegen(quelle, { ziel: "kosten.nahkampf", tag: "kurze_klinge", art: "prozent", betrag: -50, quelle: "test" });
+  const ergebnis = holen("befehle", "bewegen").ausfuehren(spiel, quelle, befehl);
+  assert.deepEqual(ergebnis.umstaende.tags, ["nahkampf", "wucht"], "nur die Tags des langsamsten Profils");
+  assert.equal(zeitkosten(spiel, quelle, ergebnis.aktion, ergebnis.umstaende, ergebnis.grundkosten), 120, "150 mal 0,8, die kurze Klinge zählt nicht");
+  const gleich = aufstellen({ angreifer: { angriffe: [{ ...BISS, kosten: 100, tags: ["nahkampf", "kurze_klinge"] }, { ...STOSS, kosten: 100, tags: ["nahkampf", "wucht"] }] } });
+  const beide = holen("befehle", "bewegen").ausfuehren(gleich.spiel, gleich.quelle, befehl);
+  assert.deepEqual([...beide.umstaende.tags].sort(), ["kurze_klinge", "nahkampf", "wucht"], "gleich langsame Profile: Tags vereinigt");
 });
 
 test("Tempo je Wesen: kosten am Wesen ersetzen die Vorgabe, ein Profil mit eigenen kosten geht vor", () => {

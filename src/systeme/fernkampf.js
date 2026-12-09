@@ -4,6 +4,7 @@
 //   schuesse?, laerm?, tags?, magazin?, entfernung?, durchschuss? }
 //   sorte:    welche Munition sie verschießt (geschoss.sorte); fehlt nur bei einem Magazin, das sich selbst füllt
 //   kosten:   Zeitkosten eines Schusses (Vorgabe aktionen.schiessen); ohne Magazin steckt das Laden darin
+//             Modifikatoren auf kosten.schiessen und kosten.nachladen wirken mit den Tags des Schusses (Tempo der Gattung)
 //   Jeder Schuss trifft das erste Wesen der Bahn und fliegt nach einem Fehlschuss weiter, auch ein Laserstrahl; jeder
 //   Trefferwurf mit dem Abzug seiner Entfernung (systeme/flug.js)
 //   durchschuss: wie viele Wesen der Schuss nach einem Treffer noch durchschlägt (Vorgabe 0, systeme/flug.js); dazu der
@@ -250,7 +251,7 @@ anmelden("befehle", "schiessen", {
     }
     const lautstaerke = Math.max(0, modifiziert(spiel, akteur, "laerm", schuss.laerm ?? spiel.daten.regeln.wahrnehmung.laermSchuss, { tags: schuss.tags || [] }));
     if (akteur.position) laermMachen(spiel, akteur.position, lautstaerke, akteur.id, "schuss");
-    return { aktion: "schiessen", grundkosten: schuss.kosten };
+    return { aktion: "schiessen", grundkosten: schuss.kosten, umstaende: { tags: schuss.tags || [] } };
   },
 });
 
@@ -301,7 +302,7 @@ anmelden("befehle", "nachladen", {
     waffe.geladen = { typ, anzahl: vorher + genommen, gewichtJe };
     melden(spiel, "nachgeladen", { wer: bezugAuf(akteur), was: bezugAuf(waffe), anzahl: waffe.geladen.anzahl });
     hakenAusloesen(spiel, "gegenstand_benutzt", { quelleId: akteur.id, zielId: akteur.id, gegenstandId: waffe.id, art: "nachladen", kettentiefe: 0 });
-    return { aktion: "nachladen", grundkosten: magazin.nachladen };
+    return { aktion: "nachladen", grundkosten: magazin.nachladen, umstaende: { tags: schussVon(waffe).tags || [] } };
   },
 });
 

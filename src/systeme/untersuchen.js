@@ -17,7 +17,7 @@ import { istBekannt } from "./fallen.js";
 import { erinnerteDingeAuf } from "./erinnerung.js";
 import { istUnbekannt } from "./kennen.js";
 import { wachzustandVon } from "./wahrnehmung.js";
-import { KAMPFWERTE, angriffeVon, angriffskosten } from "./kampf.js";
+import { KAMPFWERTE, angriffeVon, angriffsdauer } from "./kampf.js";
 import { zeitkosten } from "../kern/spiel.js";
 import { nahkampfchanceVorschau } from "./vorschau.js";
 
@@ -44,8 +44,8 @@ export function zustaendeVon(spiel, wesen) {
 
 // Eigene Kosten in Zeiteinheiten mit allen Modifikatoren: { bewegen, angriff }, angriff null ohne Angriffsprofil
 export function kostenVon(spiel, wesen) {
-  const angriff = angriffskosten(spiel, wesen);
-  return { bewegen: zeitkosten(spiel, wesen, "bewegen"), angriff: angriff === null ? null : zeitkosten(spiel, wesen, "nahkampf", {}, angriff) };
+  const angriff = angriffsdauer(spiel, wesen);
+  return { bewegen: zeitkosten(spiel, wesen, "bewegen"), angriff: angriff === null ? null : zeitkosten(spiel, wesen, "nahkampf", angriff.umstaende, angriff.grundkosten) };
 }
 
 // Stufe des Tempos zu Kosten in Zeiteinheiten nach regeln.tempo (stufen [[bis, name]] aufsteigend, sonst darueber)
