@@ -206,6 +206,12 @@ function profileAusfuehren(spiel, angreifer, ziel, ausgefuehrt, kettentiefe) {
   laermMachen(spiel, angreifer.position, spiel.daten.regeln.wahrnehmung.laermNahkampf, angreifer.id, "nahkampf");
 }
 
+// Angriff ohne Zeitkosten mit den genannten Profilen (z.B. das Zuvorkommen, systeme/zuvorkommen.js), auf der Kettentiefe
+// der Aufruferin; ohne Prüfung von Reichweite und Bahn
+export function freierAngriff(spiel, angreifer, ziel, profile, kettentiefe) {
+  if (profile.length > 0) profileAusfuehren(spiel, angreifer, ziel, profile, kettentiefe);
+}
+
 // Angriffsaktion gegen ein Ziel mit allen Profilen; gibt { grundkosten, umstaende } nach den ausgeführten Profilen
 // zurück (dauerDerProfile), für das Ergebnis eines Befehls (kern/spiel.js)
 export function nahkampfAusfuehren(spiel, angreifer, ziel) {

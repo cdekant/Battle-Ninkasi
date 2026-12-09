@@ -155,6 +155,7 @@ export default {
     halbwertKritchance: 50,
     kritfaktor: 150, // in Prozent, x1,5; Modifikatoren auf "kritfaktor" heben ihn nach oben offen
     mindestschadenNachRuestung: 1, // Rüstung senkt einen Treffer mit Schaden nicht unter diesen Wert
+    reichweiteHoechstens: 3, // größte reichweite eines Angriffsprofils (Datenprüfung); so weit sucht das Zuvorkommen (src/systeme/zuvorkommen.js)
     nachwirkung: 500, // so lange nach dem letzten Angriff (eigener oder erlittener) ist ein Wesen im Kampf (src/systeme/kampfzustand.js)
   },
   // Abnehmende Kontrolle, siehe src/systeme/zustaende.js kontrollDauer: Wirkung der ersten, zweiten, dritten

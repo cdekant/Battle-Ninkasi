@@ -28,15 +28,17 @@ export function istUnbeweglich(wesen) {
 }
 
 // Setzt ein Wesen auf ein Feld; alle Bewegungen laufen hierüber, die Position selbst über positionSetzen (kern/raumindex.js).
-// Haken verlaesst_feld und betritt_feld mit dem Feld als position und der art (VERSETZARTEN); Quelle ist, wer das
+// Haken verlaesst_feld und betritt_feld mit dem Feld als position und der art (VERSETZARTEN), betritt_feld dazu mit
+// herkunft (dem Feld davor, z.B. für das Zuvorkommen, systeme/zuvorkommen.js); Quelle ist, wer das
 // Wesen bewegt (optionen.urheberId, Vorgabe das Wesen selbst). Wird ein Wesen von einer anderen Urheberin versetzt,
 // bricht eine lange Aktion ab, die "versetzt" in unterbrechbar nennt (systeme/laufendeAktionen.js).
 // Prüft nichts: ob das Feld frei und betretbar ist, entscheidet die Aufruferin.
 export function versetzen(spiel, wesen, feld, art, optionen = {}) {
   const beteiligte = beteiligteDesVersetzens(wesen, art, optionen);
-  hakenAusloesen(spiel, "verlaesst_feld", { ...beteiligte, position: { x: wesen.position.x, y: wesen.position.y } });
+  const herkunft = { x: wesen.position.x, y: wesen.position.y };
+  hakenAusloesen(spiel, "verlaesst_feld", { ...beteiligte, position: herkunft });
   positionSetzen(spiel.zustand, wesen, feld);
-  angekommen(spiel, wesen, feld, beteiligte);
+  angekommen(spiel, wesen, feld, { ...beteiligte, herkunft });
 }
 
 // Zwei Wesen tauschen die Plätze (Versetzart "tausch"): erst beide Positionen, dann die Haken, so ist keines der beiden
@@ -48,8 +50,8 @@ export function plaetzeTauschen(spiel, erstes, zweites, optionen = {}) {
   positionSetzen(spiel.zustand, zweites, feldErstes);
   hakenAusloesen(spiel, "verlaesst_feld", { ...beteiligteErstes, position: feldErstes });
   hakenAusloesen(spiel, "verlaesst_feld", { ...beteiligteZweites, position: feldZweites });
-  angekommen(spiel, erstes, feldZweites, beteiligteErstes);
-  angekommen(spiel, zweites, feldErstes, beteiligteZweites);
+  angekommen(spiel, erstes, feldZweites, { ...beteiligteErstes, herkunft: feldErstes });
+  angekommen(spiel, zweites, feldErstes, { ...beteiligteZweites, herkunft: feldZweites });
 }
 
 function beteiligteDesVersetzens(wesen, art, { urheberId = wesen.id, kettentiefe = 0 } = {}) {

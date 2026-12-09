@@ -215,6 +215,14 @@ const NACHSETZEN = { rolle: "quelle", tag: "lange_klinge", ziel: "ziel", effekt:
 // Nahkampf allgemein (Geselle) 3; die Kritchance kommt aus Nahkampf allgemein (Meister)
 const WUCHTWAFFEN = { set: "wuchtwaffen", primaer: "koerperlichkeit", sekundaer: "trinkfestigkeit" };
 
+// Stangenwaffen: Gattung des Nahkampfs (Maischegabel, Speer, Hellebarde), wirkt für jeden Angriff mit dem Tag stange.
+// Lehrling +4 Genauigkeit je Stufe (+20, der Prüfspeer trifft mit 100 statt 80), Geselle +5 % Schaden je Stufe (mal 1,25,
+// der Speerstoß 1W8+11 im Mittel 15,5 → 19,4), Meister -4 % Zeit je Stufe für den Angriff (mal 0,8, Prüfspeer 70 → 56),
+// göttlich Zuvorkommen: tritt ein Feind in die Reichweite der Stangenwaffe, sticht sie mit 20 % je Stufe (voll sicher)
+// sofort zu, ohne Zeit (src/systeme/zuvorkommen.js); mit Reichweite 2 meist schon zwei Felder vor ihr. Staffel zum
+// Grundset: der Lehrling braucht Nahkampf allgemein (Lehrling) 3, der Meister Nahkampf allgemein (Geselle) 3
+const STANGENWAFFEN = { set: "stangenwaffen", primaer: "gewandtheit", sekundaer: "klugheit" };
+
 export default {
   zaehigkeit_lehrling: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_lehrling", tier: 1 },
   zaehigkeit_geselle: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_geselle", tier: 2 },
@@ -329,6 +337,18 @@ export default {
     ...WUCHTWAFFEN, text: "skill.wuchtwaffen_goettlich", tier: 4,
     ausloeserJeStufe: [{ bei: "nach_treffer", rolle: "quelle", tag: "wucht", nurKritisch: true, ziel: "ziel", effekt: "betaeubender_schlag", chance: 20 }],
   },
+  stangenwaffen_lehrling: {
+    ...STANGENWAFFEN, text: "skill.stangenwaffen_lehrling", tier: 1,
+    voraussetzungen: [{ skill: "nahkampf_allgemein_lehrling", stufe: 3 }],
+    jeStufe: [{ ziel: "genauigkeit", tag: "stange", art: "plus", betrag: 4 }],
+  },
+  stangenwaffen_geselle: { ...STANGENWAFFEN, text: "skill.stangenwaffen_geselle", tier: 2, jeStufe: [{ ziel: "schaden", tag: "stange", art: "prozent", betrag: 5 }] },
+  stangenwaffen_meister: {
+    ...STANGENWAFFEN, text: "skill.stangenwaffen_meister", tier: 3,
+    voraussetzungen: [{ skill: "nahkampf_allgemein_geselle", stufe: 3 }],
+    jeStufe: [{ ziel: "kosten.nahkampf", tag: "stange", art: "prozent", betrag: -4 }],
+  },
+  stangenwaffen_goettlich: { ...STANGENWAFFEN, text: "skill.stangenwaffen_goettlich", tier: 4, jeStufe: [{ ziel: "zuvorkommen", tag: "stange", art: "plus", betrag: 20 }] },
   lp_regeneration_lehrling: { ...LP_REGENERATION, text: "skill.lp_regeneration_lehrling", tier: 1 },
   lp_regeneration_geselle: { ...LP_REGENERATION, text: "skill.lp_regeneration_geselle", tier: 2 },
   lp_regeneration_meister: { ...LP_REGENERATION, text: "skill.lp_regeneration_meister", tier: 3 },

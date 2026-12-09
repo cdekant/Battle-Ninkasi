@@ -4,7 +4,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import "../src/kern/spiel.js"; // meldet Bausteine, Systeme und Verhaltensmodule an
 import { rohdaten, texteDe as texte } from "../src/inhalt.js";
-import { miniSpiel, wesen, lernendeSpielerin, gegenstandTragen, meldungenMitschneiden, rohdatenMitTesteintraegen, hakenFuerTest, weltLaufenLassen } from "./hilfen.js";
+import { miniSpiel, wesen, lernendeSpielerin, gegenstandTragen, meldungenMitschneiden, rohdatenMitTesteintraegen, hakenFuerTest, weltLaufenLassen, spielerinSetzen, allesSichtbar } from "./hilfen.js";
+import { versetzen } from "../src/systeme/bewegung.js";
 import { datenLaden, neuesSpiel, befehlGeben, befehlAusfuehren, spielstand, nachspielen } from "../src/kern/spiel.js";
 import { akteurEinreihen } from "../src/kern/zeit.js";
 import { effektAnwenden } from "../src/kern/effekte.js";
@@ -817,6 +818,52 @@ test("Grundgerüst Wuchtwaffen: vier Tiers machen Wuchtwaffen genauer, härter, 
   let betaeubungen = 0;
   for (let i = 0; i < 1000; i++) if (zuschlagen()) betaeubungen += 1;
   assert.ok(betaeubungen > 160 && betaeubungen < 240, `Stufe 1: rund jeder fünfte Krit, gemessen ${betaeubungen} von 1000`);
+});
+
+test("Grundgerüst Stangenwaffen: vier Tiers machen Stangenwaffen genauer, härter, schneller und kommen Feinden zuvor", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "stangenwaffen");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  assert.deepEqual(skillVon(spiel, tiers[0]).voraussetzungen, [{ skill: "nahkampf_allgemein_lehrling", stufe: 3 }], "Einstieg über den Lehrling des Grundsets");
+  assert.deepEqual(skillVon(spiel, tiers[2]).voraussetzungen, [{ skill: "nahkampf_allgemein_geselle", stufe: 3 }], "Meister über den Gesellen des Grundsets");
+  const werte = (tags) => ({
+    genauigkeit: modifiziert(spiel, ninkasi, "genauigkeit", 80, { tags }),
+    schaden: modifiziert(spiel, ninkasi, "schaden", 100, { tags }),
+    kosten: modifiziert(spiel, ninkasi, "kosten.nahkampf", 100, { tags }),
+    zuvorkommen: modifiziert(spiel, ninkasi, "zuvorkommen", 0, { tags }),
+  });
+  const speer = ["nahkampf", "stange"], schwert = ["nahkampf", "lange_klinge"];
+  const unberuehrt = werte(schwert);
+  const schwellen = (name) => schwellenVon(spiel, skillVon(spiel, name));
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  stufeSetzen(ninkasi, lehrling, schwellen(lehrling)[4]);
+  assert.equal(werte(speer).genauigkeit, 100, "Lehrling: +20 Genauigkeit");
+  stufeSetzen(ninkasi, geselle, schwellen(geselle)[4]);
+  assert.equal(werte(speer).schaden, 125, "Geselle: Schaden mal 1,25");
+  stufeSetzen(ninkasi, meister, schwellen(meister)[4]);
+  assert.equal(werte(speer).kosten, 80, "Meister: Stoß mal 0,8");
+  stufeSetzen(ninkasi, goettlich, schwellen(goettlich)[4]);
+  assert.equal(werte(speer).zuvorkommen, 100, "göttlich: Zuvorkommen sicher");
+  assert.deepEqual(werte(schwert), unberuehrt, "andere Gattungen bleiben, wie sie sind");
+
+  // göttlich im Kampf: ein Feind, der in die Reichweite des Speers tritt, wird getroffen, bevor er daneben steht
+  const kampf = miniSpiel(["########", "#......#", "#......#", "########"], {
+    skills: spiel.daten.skills, effekte: { ...spiel.daten.effekte, stoss: { schritte: [{ baustein: "schaden", art: "stich", menge: 10 }] } },
+  });
+  const stangenkaempferin = spielerinSetzen(kampf, 1, 1);
+  stangenkaempferin.angriffe = [{ name: "speer", genauigkeit: 1000, effekt: "stoss", reichweite: 2, tags: speer }];
+  stangenkaempferin.skills = { [goettlich]: { lernpunkte: schwellen(goettlich)[4], rest: 0 } };
+  allesSichtbar(kampf);
+  const feind = wesen(kampf, 4, 1, "feinde", 100);
+  versetzen(kampf, feind, { x: 3, y: 1 }, "schritt");
+  vorgangAbschliessen(kampf);
+  assert.ok(feind.werte.lp.aktuell < 100, "zwei Felder vor ihr gestochen");
+  const zweiter = wesen(kampf, 4, 2, "feinde", 100);
+  stangenkaempferin.angriffe[0].tags = schwert;
+  versetzen(kampf, zweiter, { x: 3, y: 2 }, "schritt");
+  vorgangAbschliessen(kampf);
+  assert.equal(zweiter.werte.lp.aktuell, 100, "mit einer langen Klinge kommt sie niemandem zuvor");
 });
 
 test("Grundgerüst Leber: zwei Tiers verdoppeln etwa den Abbau des Pegels", () => {

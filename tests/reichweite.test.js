@@ -121,12 +121,13 @@ test("Maus: ein Klick auf einen Feind in Reichweite greift an, außer Reichweite
   assert.deepEqual(klickDeuten(spiel, { x: 5, y: 1 }), { reise: { x: 5, y: 1 } });
 });
 
-test("Datenprüfung: reichweite ist eine ganze Zahl ab 1", () => {
+test("Datenprüfung: reichweite ist eine ganze Zahl von 1 bis regeln.kampf.reichweiteHoechstens", () => {
   const fehlerMit = (reichweite) => {
     const daten = rohdatenMitTesteintraegen();
     daten.gegenstaende.testgegenstand.ausruestung = { platz: "hand", angriffe: [{ name: "test", genauigkeit: 80, effekt: "testeffekt", reichweite, tags: ["nahkampf", "stange"] }] };
     return vorbereiten(daten).fehler;
   };
   assert.deepEqual(fehlerMit(2), []);
-  assert.ok(fehlerMit(0).some((meldung) => meldung.includes("reichweite muss eine ganze Zahl >= 1 sein")));
+  assert.ok(fehlerMit(0).some((meldung) => meldung.includes("reichweite muss eine ganze Zahl von 1 bis")));
+  assert.ok(fehlerMit(4).some((meldung) => meldung.includes("reichweiteHoechstens (3)")), "nicht über den Regelwert");
 });

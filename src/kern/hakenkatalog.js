@@ -18,7 +18,8 @@ export const HAKENKATALOG = {
   zustand_endet: { inBetrieb: true, ausloeserErlaubt: true },     // + zustand, nummer, grund ("abgelaufen" | "entfernt" | "quelle_tot")
   vor_angriff: { inBetrieb: true, ausloeserErlaubt: false },       // + angriff (Name des Profils); Abbruch lässt diesen einzelnen Angriff aus
   // Ziel ist das bewegte Wesen, Quelle wer es bewegt (bei einem Schritt es selbst); + position (das Feld), art
-  // ("schritt" | "stoss" | "zug" | "tausch" | "teleport" | "herausgedrueckt"), siehe systeme/bewegung.js
+  // ("schritt" | "stoss" | "zug" | "tausch" | "teleport" | "herausgedrueckt"), betritt_feld dazu herkunft (das Feld
+  // davor), siehe systeme/bewegung.js
   verlaesst_feld: { inBetrieb: true, ausloeserErlaubt: true },
   betritt_feld: { inBetrieb: true, ausloeserErlaubt: true },
   zug_ende: { inBetrieb: true, ausloeserErlaubt: true },         // { akteurId }, Quelle und Ziel die Akteurin; nach ihrer Aktion
