@@ -6,7 +6,7 @@ Mitprüfen bei Änderungen: [Charakter.md](Charakter.md), [Wesen.md](Wesen.md), 
 
 Dieses Designdokument ist der Skillkatalog im Entwurf, die Vision eines tiefen Skillsystems für Ninkasi. Die Regeln des Systems (Aufbau, Kosten, Wirkung, Fähigkeiten) stehen in [Charakter.md](Charakter.md), Skills.
 
-Form: Die Kategorien ordnen nach Themen, nicht nach Eigenschaften. Jedes Set nennt seine primäre und sekundäre Eigenschaft und was seine Tiers bewirken; ein Set hat einen bis vier Tiers. Grundsets (die Sets "... allgemein", Voraussetzung für die Gattungen, Schulen oder Arten ihrer Kategorie) haben immer vier Tiers: Lehrling und Geselle sind der billige Einstieg und die Voraussetzung, Meister und göttlich das teure Bekenntnis zur ganzen Kategorie; sie wirken unabhängig von Waffe, Schule oder Art und in eine andere Richtung als deren Muster, damit das Grundset die Gattungen stärkt, statt sie zu ersetzen. Ein Set, das im Spiel ist, trägt unter seiner Überschrift als erste Zeile **Im Spiel**; die Zeile "Umsetzung" einer Kategorie nennt nur noch, was an Systemen fehlt. Die Wirkungen stehen in Worten und Verhältnissen; geratene Zahlen stehen als Probewerte in [Systemausbau.md](Systemausbau.md), Punkt 20, bis der Skill umgesetzt ist, danach im Grundgerüst in `daten/skills.js` (siehe [Entwicklung.md](Entwicklung.md), Grundgerüst). Alle Wirkungen sind erste Einschätzungen und werden in Arena und Simulation balanciert.
+Form: Die Kategorien ordnen nach Themen, nicht nach Eigenschaften. Jedes Set nennt seine primäre und sekundäre Eigenschaft und was seine Tiers bewirken; ein Set hat einen bis vier Tiers. Grundsets (die Sets "... allgemein", Voraussetzung für die Gattungen, Schulen oder Arten ihrer Kategorie) haben immer vier Tiers: Lehrling und Geselle sind der billige Einstieg und die Voraussetzung, Meister und göttlich das teure Bekenntnis zur ganzen Kategorie; sie wirken unabhängig von Waffe, Schule oder Art und in eine andere Richtung als deren Muster, damit das Grundset die Gattungen stärkt, statt sie zu ersetzen. Jedes Set, das ein Grundset voraussetzt (Gattungen, Handhabung, Schulen, Wege, Disziplinen, Arten und die übrigen Sets der Kategorie, wo der Entwurf es sagt), hängt gestaffelt daran: sein Lehrling verlangt den Lehrling des Grundsets, sein Meister den Gesellen, beide auf Stufe 3; Meister und göttlich des Grundsets verlangt keine Gattung, sie bleiben ein freiwilliges Bekenntnis (die Spezialisierungen hängen ebenso gestaffelt an ihrer Gattung, siehe Kampf). Ein Set, das im Spiel ist, trägt unter seiner Überschrift als erste Zeile **Im Spiel**; die Zeile "Umsetzung" einer Kategorie nennt nur noch, was an Systemen fehlt. Die Wirkungen stehen in Worten und Verhältnissen; geratene Zahlen stehen als Probewerte in [Systemausbau.md](Systemausbau.md), Punkt 20, bis der Skill umgesetzt ist, danach im Grundgerüst in `daten/skills.js` (siehe [Entwicklung.md](Entwicklung.md), Grundgerüst). Alle Wirkungen sind erste Einschätzungen und werden in Arena und Simulation balanciert.
 
 ## Vorbilder
 
@@ -397,7 +397,7 @@ Drei Schichten: Nahkampf allgemein, vier Gattungen, Spezialisierungen je Waffent
 + Geselle: etwas Schaden
 + Meister: Kritchance
 + Göttlich: Kritfaktor, der Krit trifft doppelt
-+ Voraussetzung für jede Gattung; die Tiefe liegt in den Gattungen, Lehrling und Geselle bleiben billig, Meister und göttlich stärken die Krits, an denen die göttlichen Tiers der Gattungen hängen
++ Voraussetzung für jede Gattung und die Handhabung; die Tiefe liegt in den Gattungen, Lehrling und Geselle bleiben billig, Meister und göttlich stärken die Krits, an denen die göttlichen Tiers der Gattungen hängen
 
 #### Gattungen
 
@@ -420,6 +420,8 @@ Muster: Lehrling Genauigkeit, Geselle Schaden, Meister Tempo, göttlich wie bei 
 ### Handhabung
 
 Quer zu den Gattungen: Bei einer Waffe wirken beide Seiten, das Braupaddel als Wuchtwaffe und als Zweihand. Die Handhabung hat ihr eigenes Muster, damit Gattung und Handhabung nicht beide Genauigkeit und Schaden geben. Vier Wahlen für die Hände: Zweihänder, zwei Waffen, Waffe und freie Hand (Fechten), Waffe und Schild (siehe Schilde). Die zweite Hand trifft schlechter, schwächer und langsamer; Zwei Waffen baut diesen Abzug ab, damit zwei Waffen eine Wahl sind und nicht einfach mehr.
+
+Zweihand, Zwei Waffen und Fechten hängen wie die Gattungen gestaffelt an Nahkampf allgemein (siehe vorne, Form).
 
 #### Zweihand
 
@@ -492,11 +494,14 @@ Alle Fernwaffen folgen einem Modell, von der Schleuder bis zum Laser; was sie un
 
 #### Spannwaffen
 
+**Im Spiel**
+
 + Eigenschaften: Gewandtheit, sekundär Körperlichkeit
 + Schleuder, Bogen, Armbrust; die Jägerin
 + Munition: Pfeile, Bolzen und Steine landen und lassen sich aufheben, mit einer Chance zu brechen (Vorbild Brogue)
 + Schleuder und Bogen ohne Magazin, die Armbrust lässt sich vorladen und lädt lange nach wie eine Feuerwaffe
-+ Lehrling Genauigkeit, Geselle Schaden, Meister Tempo des Spannens, göttlich Durchschuss (der Pfeil fliegt durch das erste Ziel weiter)
++ Lehrling Genauigkeit, Geselle Schaden, Meister Tempo des Spannens (Schuss und Nachladen), göttlich Durchschuss: der Pfeil fliegt durch das erste Ziel weiter, mit höheren Stufen durch mehrere
++ Hängt gestaffelt an Fernkampf allgemein (siehe vorne, Form)
 
 #### Feuerwaffen
 

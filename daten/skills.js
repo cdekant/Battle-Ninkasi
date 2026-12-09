@@ -175,6 +175,16 @@ const FERNKAMPF_ALLGEMEIN_JE_TIER = [
   [{ ziel: "kritfaktor", tag: "fernkampf", art: "plus", betrag: 10 }],
 ];
 
+// Spannwaffen: Gattung des Fernkampfs (Schleuder, Bogen, Armbrust), wirkt für jeden Schuss mit dem Tag spann. Lehrling
+// +4 Genauigkeit je Stufe (+20, der Kurzbogen trifft mit 105 statt 85), Geselle +5 % Schaden je Stufe (mal 1,25),
+// Meister -4 % Zeit je Stufe für Schuss und Nachladen (mal 0,8: Kurzbogen 150 → 120, Schleuder 100 → 80, die Armbrust
+// lädt 250 → 200 nach; src/systeme/fernkampf.js gibt die Tags des Schusses an die Zeitkosten), göttlich Durchschuss
+// ab Stufe 1, 3 und 5 je ein Wesen mehr (1, 2, 3; src/systeme/flug.js). Staffel zum Grundset (Regel vorne in docs/Skills.md):
+// der Lehrling braucht Fernkampf allgemein (Lehrling) 3, der Meister Fernkampf allgemein (Geselle) 3; Krits bleiben
+// bei Fernkampf allgemein (göttlich)
+const SPANNWAFFEN = { set: "spannwaffen", primaer: "gewandtheit", sekundaer: "koerperlichkeit" };
+const EIN_DURCHSCHUSS = { modifikatoren: [{ ziel: "durchschuss", tag: "spann", art: "plus", betrag: 1 }] };
+
 export default {
   zaehigkeit_lehrling: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_lehrling", tier: 1 },
   zaehigkeit_geselle: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_geselle", tier: 2 },
@@ -232,6 +242,18 @@ export default {
   fernkampf_allgemein_geselle: { ...FERNKAMPF_ALLGEMEIN, text: "skill.fernkampf_allgemein_geselle", tier: 2, jeStufe: FERNKAMPF_ALLGEMEIN_JE_TIER[1] },
   fernkampf_allgemein_meister: { ...FERNKAMPF_ALLGEMEIN, text: "skill.fernkampf_allgemein_meister", tier: 3, jeStufe: FERNKAMPF_ALLGEMEIN_JE_TIER[2] },
   fernkampf_allgemein_goettlich: { ...FERNKAMPF_ALLGEMEIN, text: "skill.fernkampf_allgemein_goettlich", tier: 4, jeStufe: FERNKAMPF_ALLGEMEIN_JE_TIER[3] },
+  spannwaffen_lehrling: {
+    ...SPANNWAFFEN, text: "skill.spannwaffen_lehrling", tier: 1,
+    voraussetzungen: [{ skill: "fernkampf_allgemein_lehrling", stufe: 3 }],
+    jeStufe: [{ ziel: "genauigkeit", tag: "spann", art: "plus", betrag: 4 }],
+  },
+  spannwaffen_geselle: { ...SPANNWAFFEN, text: "skill.spannwaffen_geselle", tier: 2, jeStufe: [{ ziel: "schaden", tag: "spann", art: "prozent", betrag: 5 }] },
+  spannwaffen_meister: {
+    ...SPANNWAFFEN, text: "skill.spannwaffen_meister", tier: 3,
+    voraussetzungen: [{ skill: "fernkampf_allgemein_geselle", stufe: 3 }],
+    jeStufe: [{ ziel: "kosten.schiessen", tag: "spann", art: "prozent", betrag: -4 }, { ziel: "kosten.nachladen", tag: "spann", art: "prozent", betrag: -4 }],
+  },
+  spannwaffen_goettlich: { ...SPANNWAFFEN, text: "skill.spannwaffen_goettlich", tier: 4, abStufe: { 1: EIN_DURCHSCHUSS, 3: EIN_DURCHSCHUSS, 5: EIN_DURCHSCHUSS } },
   lp_regeneration_lehrling: { ...LP_REGENERATION, text: "skill.lp_regeneration_lehrling", tier: 1 },
   lp_regeneration_geselle: { ...LP_REGENERATION, text: "skill.lp_regeneration_geselle", tier: 2 },
   lp_regeneration_meister: { ...LP_REGENERATION, text: "skill.lp_regeneration_meister", tier: 3 },

@@ -183,11 +183,11 @@ Status: offen
 
 Status: in Arbeit; der Entwurf aller Kategorien steht in [Skills.md](Skills.md), die Umsetzung läuft Set für Set; das Dokument ist der Skillkatalog im Entwurf und gehört zu den Grundfesten des Spieldesigns
 
-+ Umgesetzte Sets im Grundgerüst (Zahlen in [Entwicklung.md](Entwicklung.md), Grundgerüst): Zähigkeit, Dauerlauf, Tragen, Leichte Rüstung, Schwere Rüstung, Leber, Standfestigkeit, Fernsicht, Nachtsicht, Dämmersicht, Ausweichen, Abhärtung (Hitze, Ätzendes, Strom), Nahkampf allgemein, Fernkampf allgemein, LP-Regeneration, Kampf-LP-Regeneration, MP-Regeneration, Kampf-MP-Regeneration; in [Skills.md](Skills.md) mit **Im Spiel** markiert
++ Umgesetzte Sets im Grundgerüst (Zahlen in [Entwicklung.md](Entwicklung.md), Grundgerüst): Zähigkeit, Dauerlauf, Tragen, Leichte Rüstung, Schwere Rüstung, Leber, Standfestigkeit, Fernsicht, Nachtsicht, Dämmersicht, Ausweichen, Abhärtung (Hitze, Ätzendes, Strom), Nahkampf allgemein, Fernkampf allgemein, Spannwaffen, LP-Regeneration, Kampf-LP-Regeneration, MP-Regeneration, Kampf-MP-Regeneration; in [Skills.md](Skills.md) mit **Im Spiel** markiert
 + Zielzahl des Katalogs (siehe [Skills.md](Skills.md), Umfang): mindestens rund 100 Sets mit rund 350 Skills ohne die Sets späterer Epochen, mehr sind willkommen; der Entwurf hat heute rund 120 Sets mit rund 410 Skills, ohne die sieben Sets späterer Epochen rund 113 mit rund 385, dazu die Spezialisierungen je Waffentyp
 + Reihenfolge der Umsetzung, je Schritt eine Version der Reihe 0.100:
   + Set für Set nach [Skills.md](Skills.md) als Grundgerüst in `daten/skills.js`, nicht als Probeinhalt, weil sie das Spiel stark bestimmen; je Set ein Commit und eine Fix-Version, jedes gemessen gegen die Muster
-  + zuerst die Kernsets der Archetypen (siehe [Skills.md](Skills.md), Archetypen), deren Mechanik steht und die nur Modifikatoren brauchen: die Gattungen bis Meister, Werfen, Präzision, Schleichen
+  + zuerst die Kernsets der Archetypen (siehe [Skills.md](Skills.md), Archetypen), deren Mechanik steht und die nur Modifikatoren brauchen: die übrigen Gattungen bis Meister, Werfen, Präzision, Schleichen
   + dann die Sets, die einen kleinen Baustein brauchen (Sprint mit der angeborenen Fähigkeit, Bierbauch, Waffenwechsel, Bestreichen)
   + zuletzt die Sets mit eigenem fehlendem System (Gespräch, Handel, Begleiter, Schlösser, Anlagen, Rest des Brausystems, tiefes Wasser) und die späterer Epochen
 

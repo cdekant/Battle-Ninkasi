@@ -622,6 +622,37 @@ test("Grundgerüst Fernkampf allgemein: vier Tiers, Abzug nach Entfernung, Schad
   assert.deepEqual({ ...werte(["wurf"]), ...werte(["nahkampf"]) }, unberuehrt, "Würfe und Nahkampf bleiben, wie sie sind");
 });
 
+test("Grundgerüst Spannwaffen: vier Tiers machen Spannwaffen genauer, härter, schneller und lassen den Schuss durchschlagen", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "spannwaffen");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  assert.deepEqual(skillVon(spiel, tiers[0]).voraussetzungen, [{ skill: "fernkampf_allgemein_lehrling", stufe: 3 }], "Einstieg über den Lehrling des Grundsets");
+  assert.deepEqual(skillVon(spiel, tiers[2]).voraussetzungen, [{ skill: "fernkampf_allgemein_geselle", stufe: 3 }], "Meister über den Gesellen des Grundsets");
+  const werte = (tags) => ({
+    genauigkeit: modifiziert(spiel, ninkasi, "genauigkeit", 85, { tags }),
+    schaden: modifiziert(spiel, ninkasi, "schaden", 100, { tags }),
+    schiessen: modifiziert(spiel, ninkasi, "kosten.schiessen", 150, { tags }),
+    nachladen: modifiziert(spiel, ninkasi, "kosten.nachladen", 250, { tags }),
+    durchschuss: modifiziert(spiel, ninkasi, "durchschuss", 0, { tags }),
+  });
+  const unberuehrt = { ...werte(["fernkampf", "feuer"]), ...werte(["wurf"]) };
+  const schwellen = (name) => schwellenVon(spiel, skillVon(spiel, name));
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  stufeSetzen(ninkasi, lehrling, schwellen(lehrling)[4]);
+  assert.equal(werte(["fernkampf", "spann"]).genauigkeit, 105, "Lehrling: +20 Genauigkeit");
+  stufeSetzen(ninkasi, geselle, schwellen(geselle)[4]);
+  assert.equal(werte(["fernkampf", "spann"]).schaden, 125, "Geselle: Schaden mal 1,25");
+  stufeSetzen(ninkasi, meister, schwellen(meister)[4]);
+  assert.deepEqual([werte(["spann"]).schiessen, werte(["spann"]).nachladen], [120, 200], "Meister: Schuss und Nachladen mal 0,8");
+  const durchschussBei = (stufe) => {
+    stufeSetzen(ninkasi, goettlich, schwellen(goettlich)[stufe - 1]);
+    return werte(["fernkampf", "spann"]).durchschuss;
+  };
+  assert.deepEqual([1, 2, 3, 4, 5].map(durchschussBei), [1, 1, 2, 2, 3], "göttlich: Durchschuss ab Stufe 1, 3 und 5");
+  assert.deepEqual({ ...werte(["fernkampf", "feuer"]), ...werte(["wurf"]) }, unberuehrt, "andere Schüsse und Würfe bleiben, wie sie sind");
+});
+
 test("Grundgerüst Leber: zwei Tiers verdoppeln etwa den Abbau des Pegels", () => {
   const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
   const ninkasi = spielerin(spiel.zustand);
