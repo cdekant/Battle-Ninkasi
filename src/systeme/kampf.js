@@ -80,15 +80,20 @@ export function trefferanteil(spiel, { quelle, ziel, genauigkeit, gegen = "auswe
 // trefferchance } zurück (trefferchance in Prozent vor dem Blocken, nur für die Anzeige im Log)
 // wurf wie bei trefferanteil, dazu kritchance? (Punkte zusätzlich zu denen der Quelle)
 // Hinterhalt: ein ahnungsloses Ziel (systeme/wahrnehmung.js) wird sicher getroffen, nicht geblockt und kritisch;
-// ein wehrloses (systeme/zustaende.js istWehrlos) sicher und nicht geblockt, aber ohne Krit, auch von einer Falle
+// ein wehrloses (systeme/zustaende.js istWehrlos) sicher und nicht geblockt, aber nicht von selbst kritisch, auch von
+// einer Falle: den Krit würfelt nur der Modifikator kritchance_wehrlos der Quelle (Vorgabe 0, z.B. Kurze Klingen)
 export function trefferwurf(spiel, wurf) {
   const { quelle, ziel, tags = [] } = wurf;
   if (quelle && istAhnungslos(ziel)) {
     melden(spiel, "hinterhalt", { quelle: bezugAuf(quelle), ziel: bezugAuf(ziel) });
     return { ergebnis: "treffer", kritisch: true, hinterhalt: true, trefferchance: 100 };
   }
-  if (istWehrlos(spiel, ziel)) return { ergebnis: "treffer", kritisch: false, hinterhalt: false, trefferchance: 100 };
   const regeln = kampfregeln(spiel);
+  if (istWehrlos(spiel, ziel)) {
+    const kritchance = quelle ? Math.max(0, modifiziert(spiel, quelle, "kritchance_wehrlos", 0, { gegenueberId: ziel.id, tags })) : 0;
+    const kritisch = kritchance > 0 && wurfAnteil(spiel, "kritisch", kritchance, kritchance + regeln.halbwertKritchance);
+    return { ergebnis: "treffer", kritisch, hinterhalt: false, trefferchance: 100 };
+  }
   const { zaehler, nenner } = trefferanteil(spiel, wurf);
   const trefferchance = anteilInProzent(zaehler, nenner);
   if (!wurfAnteil(spiel, "treffer", zaehler, nenner)) return { ergebnis: "ausgewichen", kritisch: false, hinterhalt: false, trefferchance };

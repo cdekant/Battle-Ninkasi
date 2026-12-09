@@ -185,6 +185,15 @@ const FERNKAMPF_ALLGEMEIN_JE_TIER = [
 const SPANNWAFFEN = { set: "spannwaffen", primaer: "gewandtheit", sekundaer: "koerperlichkeit" };
 const EIN_DURCHSCHUSS = { modifikatoren: [{ ziel: "durchschuss", tag: "spann", art: "plus", betrag: 1 }] };
 
+// Kurze Klingen: Gattung des Nahkampfs (Hopfenmesser, Dolch, Sichel), wirkt für jeden Angriff mit dem Tag kurze_klinge.
+// Lehrling +4 Genauigkeit je Stufe (+20, der Dolch trifft mit 110 statt 90), Geselle +5 % Schaden je Stufe (mal 1,25,
+// der Dolchstich 1W6+4 im Mittel 7,5 → 9,4), Meister -4 % Zeit je Stufe für den Angriff (mal 0,8, Dolch 50 → 40),
+// göttlich je Stufe +10 Kritfaktor gegen Ahnungslose (der Hinterhalt krittet immer: x1,5 → x2,0, mit Nahkampf
+// allgemein göttlich x2,5) und +10 kritchance_wehrlos (gegen Wehrlose, die sonst nie kritisch getroffen werden, voll
+// 50 Punkte: bei regeln.kampf.halbwertKritchance 50 jeder zweite Stich; src/systeme/kampf.js trefferwurf). Staffel
+// zum Grundset: der Lehrling braucht Nahkampf allgemein (Lehrling) 3, der Meister Nahkampf allgemein (Geselle) 3
+const KURZE_KLINGEN = { set: "kurze_klingen", primaer: "gewandtheit", sekundaer: "sinnlichkeit" };
+
 export default {
   zaehigkeit_lehrling: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_lehrling", tier: 1 },
   zaehigkeit_geselle: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_geselle", tier: 2 },
@@ -254,6 +263,24 @@ export default {
     jeStufe: [{ ziel: "kosten.schiessen", tag: "spann", art: "prozent", betrag: -4 }, { ziel: "kosten.nachladen", tag: "spann", art: "prozent", betrag: -4 }],
   },
   spannwaffen_goettlich: { ...SPANNWAFFEN, text: "skill.spannwaffen_goettlich", tier: 4, abStufe: { 1: EIN_DURCHSCHUSS, 3: EIN_DURCHSCHUSS, 5: EIN_DURCHSCHUSS } },
+  kurze_klingen_lehrling: {
+    ...KURZE_KLINGEN, text: "skill.kurze_klingen_lehrling", tier: 1,
+    voraussetzungen: [{ skill: "nahkampf_allgemein_lehrling", stufe: 3 }],
+    jeStufe: [{ ziel: "genauigkeit", tag: "kurze_klinge", art: "plus", betrag: 4 }],
+  },
+  kurze_klingen_geselle: { ...KURZE_KLINGEN, text: "skill.kurze_klingen_geselle", tier: 2, jeStufe: [{ ziel: "schaden", tag: "kurze_klinge", art: "prozent", betrag: 5 }] },
+  kurze_klingen_meister: {
+    ...KURZE_KLINGEN, text: "skill.kurze_klingen_meister", tier: 3,
+    voraussetzungen: [{ skill: "nahkampf_allgemein_geselle", stufe: 3 }],
+    jeStufe: [{ ziel: "kosten.nahkampf", tag: "kurze_klinge", art: "prozent", betrag: -4 }],
+  },
+  kurze_klingen_goettlich: {
+    ...KURZE_KLINGEN, text: "skill.kurze_klingen_goettlich", tier: 4,
+    jeStufe: [
+      { ziel: "kritfaktor", tag: "kurze_klinge", art: "plus", betrag: 10, wenn: [{ bedingung: "gegenueber_ahnungslos" }] },
+      { ziel: "kritchance_wehrlos", tag: "kurze_klinge", art: "plus", betrag: 10 },
+    ],
+  },
   lp_regeneration_lehrling: { ...LP_REGENERATION, text: "skill.lp_regeneration_lehrling", tier: 1 },
   lp_regeneration_geselle: { ...LP_REGENERATION, text: "skill.lp_regeneration_geselle", tier: 2 },
   lp_regeneration_meister: { ...LP_REGENERATION, text: "skill.lp_regeneration_meister", tier: 3 },

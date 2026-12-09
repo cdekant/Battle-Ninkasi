@@ -653,6 +653,41 @@ test("Grundgerüst Spannwaffen: vier Tiers machen Spannwaffen genauer, härter, 
   assert.deepEqual({ ...werte(["fernkampf", "feuer"]), ...werte(["wurf"]) }, unberuehrt, "andere Schüsse und Würfe bleiben, wie sie sind");
 });
 
+test("Grundgerüst Kurze Klingen: vier Tiers machen kurze Klingen genauer, härter, schneller und kritischer gegen Ahnungslose und Wehrlose", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "kurze_klingen");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  assert.deepEqual(skillVon(spiel, tiers[0]).voraussetzungen, [{ skill: "nahkampf_allgemein_lehrling", stufe: 3 }], "Einstieg über den Lehrling des Grundsets");
+  assert.deepEqual(skillVon(spiel, tiers[2]).voraussetzungen, [{ skill: "nahkampf_allgemein_geselle", stufe: 3 }], "Meister über den Gesellen des Grundsets");
+  const { kritfaktor } = spiel.daten.regeln.kampf;
+  const ahnungslos = { id: 9001, ki: { wachzustand: "wach" } }, wachsam = { id: 9002, ki: { wachzustand: "jagt" } };
+  spiel.zustand.entitaeten[ahnungslos.id] = ahnungslos;
+  spiel.zustand.entitaeten[wachsam.id] = wachsam;
+  const werte = (tags, gegenueberId = wachsam.id) => ({
+    genauigkeit: modifiziert(spiel, ninkasi, "genauigkeit", 90, { tags }),
+    schaden: modifiziert(spiel, ninkasi, "schaden", 100, { tags }),
+    kosten: modifiziert(spiel, ninkasi, "kosten.nahkampf", 50, { tags }),
+    kritfaktor: modifiziert(spiel, ninkasi, "kritfaktor", kritfaktor, { tags, gegenueberId }),
+    kritchanceWehrlos: modifiziert(spiel, ninkasi, "kritchance_wehrlos", 0, { tags }),
+  });
+  const dolch = ["nahkampf", "kurze_klinge"];
+  const unberuehrt = { ...werte(["nahkampf", "lange_klinge"], ahnungslos.id), ...werte(["wurf"], ahnungslos.id) };
+  const schwellen = (name) => schwellenVon(spiel, skillVon(spiel, name));
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  stufeSetzen(ninkasi, lehrling, schwellen(lehrling)[4]);
+  assert.equal(werte(dolch).genauigkeit, 110, "Lehrling: +20 Genauigkeit");
+  stufeSetzen(ninkasi, geselle, schwellen(geselle)[4]);
+  assert.equal(werte(dolch).schaden, 125, "Geselle: Schaden mal 1,25");
+  stufeSetzen(ninkasi, meister, schwellen(meister)[4]);
+  assert.equal(werte(dolch).kosten, 40, "Meister: Stich mal 0,8");
+  stufeSetzen(ninkasi, goettlich, schwellen(goettlich)[4]);
+  assert.equal(werte(dolch, ahnungslos.id).kritfaktor, kritfaktor + 50, "göttlich: Hinterhalt mit Kritfaktor +50");
+  assert.equal(werte(dolch).kritfaktor, kritfaktor, "gegen Wachsame kein Kritfaktor mehr");
+  assert.equal(werte(dolch).kritchanceWehrlos, 50, "göttlich: 50 Punkte Krit gegen Wehrlose");
+  assert.deepEqual({ ...werte(["nahkampf", "lange_klinge"], ahnungslos.id), ...werte(["wurf"], ahnungslos.id) }, unberuehrt, "andere Gattungen und Würfe bleiben, wie sie sind");
+});
+
 test("Grundgerüst Leber: zwei Tiers verdoppeln etwa den Abbau des Pegels", () => {
   const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
   const ninkasi = spielerin(spiel.zustand);

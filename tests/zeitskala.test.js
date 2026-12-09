@@ -141,6 +141,18 @@ test("Wehrlos: sicher getroffen und nicht geblockt, aber ohne Krit; die Vorschau
   assert.equal(bedingungenErfuellt(spiel, ninkasi, [{ bedingung: "gegenueber_wehrlos" }], { gegenueberId: ziel.id }), true);
 });
 
+test("Wehrlos und kritchance_wehrlos: nur dieser Modifikator der Quelle würfelt den Krit, mit den Tags des Angriffs", () => {
+  const { spiel, ninkasi } = aufstellen();
+  const ziel = wesen(spiel, 2, 1, "feinde", 50);
+  zustandSetzen(spiel, ziel, "betaeubt", { quelleId: ninkasi.id, dauer: 100, kontrolleGeprueft: true });
+  ninkasi.modifikatoren = [{ ziel: "kritchance_wehrlos", tag: "kurze_klinge", art: "plus", betrag: SEHR_VIEL, quelle: "test" }];
+  assert.equal(trefferwurf(spiel, { quelle: ninkasi, ziel, genauigkeit: 10, tags: ["nahkampf", "kurze_klinge"] }).kritisch, true);
+  assert.equal(trefferwurf(spiel, { quelle: ninkasi, ziel, genauigkeit: 10, tags: ["nahkampf", "wucht"] }).kritisch, false, "ohne den Tag kein Krit");
+  ninkasi.modifikatoren = [{ ziel: "kritchance_wehrlos", art: "plus", betrag: 50, quelle: "test" }];
+  const krits = Array.from({ length: 400 }, () => trefferwurf(spiel, { quelle: ninkasi, ziel, genauigkeit: 10 }).kritisch).filter(Boolean).length;
+  assert.ok(krits > 160 && krits < 240, `50 Punkte bei Halbwert 50 krittet etwa jeder zweite Treffer (${krits} von 400)`);
+});
+
 test("Kampfzustand als Voraussetzung: ausser_kampf und im_kampf", () => {
   const { spiel, ninkasi } = aufstellen();
   const pruefen = () => holen("befehle", "faehigkeit").pruefen(spiel, ninkasi, { art: "faehigkeit", faehigkeit: "ritual" });
