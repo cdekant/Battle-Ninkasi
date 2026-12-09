@@ -202,17 +202,19 @@ function einzelangriff(spiel, angreifer, profil, ziel, kettentiefe = 0) {
   }
 }
 
-// Angriff als Baustein, z.B. Konter aus einem Auslöser: { baustein: "angreifen", profil? }
+// Angriff als Baustein, z.B. Konter aus einem Auslöser: { baustein: "angreifen", profil?, tag? }
 //   Die Quelle greift das Ziel mit ihren Angriffsprofilen an wie bei einer Angriffsaktion, ohne Zeitkosten;
-//   mit profil nur dieses eine Profil (fehlt es der Quelle, passiert nichts). Nur gegen ein Ziel daneben.
+//   mit profil nur dieses eine Profil, mit tag nur die Profile der Aktion mit diesem Tag (Nachsetzen der langen
+//   Klinge, nicht die zweite Waffe); fehlt ein passendes, passiert nichts. Nur gegen ein Ziel daneben.
 //   Die Angriffe laufen auf der Kettentiefe des Effekts, so enden gegenseitige Konter an der höchsten Kettentiefe.
-bausteinAnmelden("angreifen", { profil: "text?" }, (spiel, kontext, parameter) => {
+bausteinAnmelden("angreifen", { profil: "text?", tag: "text?" }, (spiel, kontext, parameter) => {
   const entitaeten = spiel.zustand.entitaeten;
   const angreifer = entitaeten[kontext.quelleId], ziel = entitaeten[kontext.zielId];
   if (!angreifer?.position || !ziel?.position || angreifer.id === ziel.id) return;
   if (abstand(angreifer.position, ziel.position) > 1) return;
   const profile = angriffeVon(spiel, angreifer);
-  const ausgefuehrt = parameter.profil === undefined ? profileDerAktion(spiel, profile) : profile.filter((profil) => profil.name === parameter.profil);
+  let ausgefuehrt = parameter.profil === undefined ? profileDerAktion(spiel, profile) : profile.filter((profil) => profil.name === parameter.profil);
+  if (parameter.tag !== undefined) ausgefuehrt = ausgefuehrt.filter((profil) => (profil.tags || []).includes(parameter.tag));
   if (ausgefuehrt.length === 0) return;
   profileAusfuehren(spiel, angreifer, ziel, ausgefuehrt, kontext.kettentiefe ?? 0);
 }, { brauchtZiel: true });

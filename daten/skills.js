@@ -194,6 +194,17 @@ const EIN_DURCHSCHUSS = { modifikatoren: [{ ziel: "durchschuss", tag: "spann", a
 // zum Grundset: der Lehrling braucht Nahkampf allgemein (Lehrling) 3, der Meister Nahkampf allgemein (Geselle) 3
 const KURZE_KLINGEN = { set: "kurze_klingen", primaer: "gewandtheit", sekundaer: "sinnlichkeit" };
 
+// Lange Klingen: Gattung des Nahkampfs (Schwert, Säbel, Zweihänder), wirkt für jeden Angriff mit dem Tag lange_klinge.
+// Lehrling +4 Genauigkeit je Stufe (+20, das Schwert trifft mit 100 statt 80, der Zweihänder mit 90 statt 70), Geselle
+// +5 % Schaden je Stufe (mal 1,25, der Schwerthieb 1W6+15 im Mittel 18,5 → 23,1), Meister -4 % Zeit je Stufe für den
+// Angriff (mal 0,8, Schwert 70 → 56, Zweihänder 100 → 80), göttlich Nachsetzen: nach jedem Angriff mit langer Klinge,
+// ob Treffer oder nicht, mit 5 % je Stufe (voll 25 %) sofort ein zweiter ohne Zeit (daten/effekte.js nachsetzen); er
+// kann selbst nachsetzen, gedämpft je Kettenstufe (regeln.ausloeser.daempfungProStufe), im Mittel rund 29 % mehr
+// Angriffe. Staffel zum Grundset: der Lehrling braucht Nahkampf allgemein (Lehrling) 3, der Meister Nahkampf
+// allgemein (Geselle) 3
+const LANGE_KLINGEN = { set: "lange_klingen", primaer: "gewandtheit", sekundaer: "koerperlichkeit" };
+const NACHSETZEN = { rolle: "quelle", tag: "lange_klinge", ziel: "ziel", effekt: "nachsetzen", chance: 5 };
+
 export default {
   zaehigkeit_lehrling: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_lehrling", tier: 1 },
   zaehigkeit_geselle: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_geselle", tier: 2 },
@@ -280,6 +291,21 @@ export default {
       { ziel: "kritfaktor", tag: "kurze_klinge", art: "plus", betrag: 10, wenn: [{ bedingung: "gegenueber_ahnungslos" }] },
       { ziel: "kritchance_wehrlos", tag: "kurze_klinge", art: "plus", betrag: 10 },
     ],
+  },
+  lange_klingen_lehrling: {
+    ...LANGE_KLINGEN, text: "skill.lange_klingen_lehrling", tier: 1,
+    voraussetzungen: [{ skill: "nahkampf_allgemein_lehrling", stufe: 3 }],
+    jeStufe: [{ ziel: "genauigkeit", tag: "lange_klinge", art: "plus", betrag: 4 }],
+  },
+  lange_klingen_geselle: { ...LANGE_KLINGEN, text: "skill.lange_klingen_geselle", tier: 2, jeStufe: [{ ziel: "schaden", tag: "lange_klinge", art: "prozent", betrag: 5 }] },
+  lange_klingen_meister: {
+    ...LANGE_KLINGEN, text: "skill.lange_klingen_meister", tier: 3,
+    voraussetzungen: [{ skill: "nahkampf_allgemein_geselle", stufe: 3 }],
+    jeStufe: [{ ziel: "kosten.nahkampf", tag: "lange_klinge", art: "prozent", betrag: -4 }],
+  },
+  lange_klingen_goettlich: {
+    ...LANGE_KLINGEN, text: "skill.lange_klingen_goettlich", tier: 4,
+    ausloeserJeStufe: [{ bei: "nach_treffer", ...NACHSETZEN }, { bei: "verfehlt", ...NACHSETZEN }],
   },
   lp_regeneration_lehrling: { ...LP_REGENERATION, text: "skill.lp_regeneration_lehrling", tier: 1 },
   lp_regeneration_geselle: { ...LP_REGENERATION, text: "skill.lp_regeneration_geselle", tier: 2 },

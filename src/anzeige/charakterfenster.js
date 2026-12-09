@@ -30,6 +30,16 @@ function jeStufeText(texte, modifikator, stufe) {
   return `${ziel}${tag}: ${texte.text("ui.skill_je_stufe", { wert: `${zeichen(modifikator.betrag)}${einheit}` })}${jetzt}`;
 }
 
+// Auslöser mit Chance je Stufe, einmal je Effekt (Nachsetzen hängt an Treffer und Fehlschlag mit derselben Chance)
+function ausloeserJeStufeTexte(texte, definition, stufe) {
+  const gesehen = new Set();
+  return (definition.ausloeserJeStufe || []).filter(({ effekt }) => !gesehen.has(effekt) && gesehen.add(effekt)).map(({ effekt, chance }) => {
+    const wirkung = textOder(texte, `ui.ausloeser.${effekt}`, effekt);
+    const jetzt = stufe > 0 ? ` <span class="leise">${texte.text("ui.skill_jetzt", { wert: `${Math.min(100, chance * stufe)} %` })}</span>` : "";
+    return `${texte.text("ui.skill_chance", { wirkung })}: ${texte.text("ui.skill_je_stufe", { wert: `+${chance} %` })}${jetzt}`;
+  });
+}
+
 // Was Enter (und Umschalt+Enter) täte; Umschalt+Enter nur, wenn es weiter als eine Stufe reicht
 function vorschauText(spiel, texte, ninkasi, eintrag) {
   const { text } = texte;
@@ -58,6 +68,7 @@ function skillDetails(spiel, texte, ninkasi, eintrag) {
   }
   zeilen.push(`<li>${text("ui.lerntempo", { prozent: eintrag.lerntempo, primaer: eigenschaft(definition.primaer), sekundaer: eigenschaft(definition.sekundaer) })}</li>`);
   const wirkung = (definition.jeStufe || []).map((modifikator) => `<li>${jeStufeText(texte, modifikator, stufe)}</li>`);
+  for (const zeile of ausloeserJeStufeTexte(texte, definition, stufe)) wirkung.push(`<li>${zeile}</li>`);
   for (const ab of Object.keys(definition.abStufe || {}).sort((links, rechts) => links - rechts)) {
     wirkung.push(`<li${stufe >= Number(ab) ? "" : ' class="leise"'}>${text("ui.skill_ab_stufe", { stufe: ab })}</li>`);
   }

@@ -53,7 +53,7 @@ Schnittstellen:
   + `src/systeme/verschleiss.js`: `abnutzen`; `src/systeme/ausruestung.js`: `fluch_aufheben` (siehe [Gegenstaende.md](Gegenstaende.md))
   + `src/systeme/faehigkeiten.js`: `faehigkeit_lehren` (siehe Fähigkeiten); `src/systeme/brauen.js`: `sud_wirken` (siehe [Sude.md](Sude.md), Wirkung)
 + Baustein `zufall { chance, effekt, sonst? }`: mit `chance` Prozent wirkt `effekt`, sonst `sonst` (oder nichts), mit demselben Kontext und derselben Ablage; Wurf `zufall`, für eine Chance innerhalb eines Effekts (die Vorstufe einer Krankheit heilt von selbst aus, ein Treffer betäubt manchmal); Chancen an Ereignissen haben schon die Auslöser, Chancen über den Pegel die Risikotabellen
-+ Baustein `angreifen { profil? }`: die Quelle greift das Ziel mit ihren Angriffsprofilen an wie bei einer Angriffsaktion, ohne Zeitkosten, mit `profil` nur dieses eine; nur gegen ein Ziel daneben; für Konter aus Auslösern, z.B. `{ bei: "verfehlt", rolle: "ziel", ziel: "quelle", effekt: "konter" }`; die Angriffe laufen auf der Kettentiefe des Effekts, gegenseitige Konter enden so an der Kettengrenze
++ Baustein `angreifen { profil?, tag? }`: die Quelle greift das Ziel mit ihren Angriffsprofilen an wie bei einer Angriffsaktion, ohne Zeitkosten, mit `profil` nur dieses eine, mit `tag` nur die Profile der Aktion mit diesem Tag (Nachsetzen der langen Klinge, nicht die Waffe der zweiten Hand), ohne passendes kein Angriff; nur gegen ein Ziel daneben; für Konter aus Auslösern, z.B. `{ bei: "verfehlt", rolle: "ziel", ziel: "quelle", effekt: "konter" }`; die Angriffe laufen auf der Kettentiefe des Effekts, gegenseitige Konter enden so an der Kettengrenze
 
 Regeln:
 
@@ -97,9 +97,10 @@ Regeln:
 
 Daten:
 
-+ An einer Entität: `ausloeser: [{ bei, rolle?, ziel?, effekt, chance?, daempfung?, wenn? }]`, z.B. Dornen `{ bei: "nach_schaden", rolle: "ziel", ziel: "quelle", effekt: "dornen" }`
++ An einer Entität: `ausloeser: [{ bei, rolle?, tag?, ziel?, effekt, chance?, daempfung?, wenn? }]`, z.B. Dornen `{ bei: "nach_schaden", rolle: "ziel", ziel: "quelle", effekt: "dornen" }`
   + `bei`: Haken aus dem Katalog mit `ausloeserErlaubt` und `inBetrieb` (siehe [Architektur.md](Architektur.md), Ereignisse)
   + `rolle`: Rolle der Trägerin im Ereignis (`quelle` oder `ziel`, ohne Angabe jede; `AUSLOESER_ROLLEN`)
+  + `tag`: nur Ereignisse, deren Tags ihn tragen, geprüft beim Vormerken; z.B. `nach_treffer` nur mit einer langen Klinge (Tag `lange_klinge`), nicht mit der Faust
   + `ziel`: worauf der Effekt wirkt (`AUSLOESER_ZIELE`): `selbst` (Vorgabe), `quelle`, `ziel` oder `feld`, die Position im Ereignis, bei `nach_tod` die letzte Position des Opfers, sonst die der Trägerin; der Effekt läuft dann ohne Wesen als Ziel mit Ursprung und Zielfeld dort, z.B. Sporen im Kreis
   + `chance` in Prozent, Vorgabe 100; `daempfung` überschreibt die Regel (100 heißt ungedämpft)
   + `wenn`: Bedingungen wie an Modifikatoren, geprüft an der Trägerin beim Ausführen und vor dem Wurf, Gegenüber ist die andere Partei des Ereignisses; Bossphase: `{ bei: "nach_schaden", rolle: "ziel", wenn: [{ bedingung: "wert_unter_prozent", wert: "lp", prozent: 50 }, { bedingung: "ohne_zustand", zustand: "raserei" }], effekt: "raserei_setzen" }` beginnt genau einmal
@@ -108,7 +109,7 @@ Daten:
 Schnittstellen (`src/kern/ausloeser.js`):
 
 + Ein Verteiler hängt mit Rang 1000 (nach allen Code-Handlern) an jedem Haken mit `ausloeserErlaubt` und merkt passende Auslöser nur vor; `naechstenAusloeserAusfuehren` und `anstehendeAusloeser` nutzt `vorgangAbschliessen`
-+ Register `ausloeserquellen` (`(spiel, entitaet) => [{ ausloeser, schluessel }]`), bisher die der Skills (`abStufe`, siehe [Wesen.md](Wesen.md), Skills und Lernen)
++ Register `ausloeserquellen` (`(spiel, entitaet) => [{ ausloeser, schluessel }]`), bisher die der Skills (`ausloeserJeStufe` und `abStufe`, siehe [Wesen.md](Wesen.md), Skills und Lernen)
 
 Regeln:
 

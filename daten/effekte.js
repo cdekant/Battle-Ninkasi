@@ -3,6 +3,10 @@ export default {
   faustschlag: {
     schritte: [{ baustein: "schaden", art: "stumpf", wuerfel: "1W6+2" }],
   },
+  // Nachsetzen der langen Klinge (daten/skills.js, lange_klingen_goettlich): ein zweiter Angriff nur mit ihren Profilen
+  nachsetzen: {
+    schritte: [{ baustein: "angreifen", tag: "lange_klinge" }],
+  },
   rauch_husten: {
     schritte: [{ baustein: "schaden", art: "gift", menge: 1 }],
   },

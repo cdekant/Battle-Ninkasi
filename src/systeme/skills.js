@@ -3,12 +3,13 @@
 //   vorübergehende Änderungen sind Modifikatoren auf eigenschaft.<name>. Das Lerntempo rechnet mit dem Grundwert,
 //   Anforderungen und Bedingungen mit dem wirksamen Wert (eigenschaftWirksam).
 // Skills (daten/skills.js):
-//   name: { text, set, tier, rang?, primaer, sekundaer, voraussetzungen?, freischaltung?, jeStufe?, abStufe? }
+//   name: { text, set, tier, rang?, primaer, sekundaer, voraussetzungen?, freischaltung?, jeStufe?, ausloeserJeStufe?, abStufe? }
 //   tier:            1 Lehrling, 2 Geselle, 3 Meister, 4 göttlich; rang ohne Angabe aus regeln.lernen.raengeNachTier
 //   voraussetzungen: [{ skill, stufe }] zusätzlich zu denen der Tiers (regeln.lernen.tierVoraussetzungen im selben Set)
 //   freischaltung:   true heißt, erst der Baustein skill_freischalten macht den Skill lernbar
 //   jeStufe:         Modifikatoren je Stufe, nur plus und prozent; plus wächst mit der Stufe, prozent wird bei
 //                    regeln.lernen.verrechnung "multiplizieren" zu einem mal (100 + Prozent x Stufe), sonst prozent
+//   ausloeserJeStufe: Auslöser wie in kern/ausloeser.js, chance je Stufe: wirksam chance x Stufe, höchstens 100
 //   abStufe:         { 3: { modifikatoren?, ausloeser? } } gilt ab dieser Stufe unverändert
 // Lernstand an Ninkasi: skills: { name: { lernpunkte, rest } }, rest in Bruchteilen von regeln.lernen.bezugswert;
 //   die Stufe ergibt sich aus den Schwellen (regeln.lernen.stufen x Rang, aufsummiert), Stufen gehen nie verloren.
@@ -318,6 +319,7 @@ anmelden("ausloeserquellen", "skills", (spiel, wesen) => {
   if (!wesen.skills) return [];
   const ergebnis = [];
   for (const { name, definition, stufe } of wirksameSkills(spiel, wesen)) {
+    (definition.ausloeserJeStufe || []).forEach((ausloeser, nummer) => ergebnis.push({ ausloeser: { ...ausloeser, chance: Math.min(100, ausloeser.chance * stufe) }, schluessel: `${wesen.id}:s${name}:j${nummer}` }));
     for (const { ab, eintrag } of erreichteAbStufe(definition, stufe)) {
       (eintrag.ausloeser || []).forEach((ausloeser, nummer) => ergebnis.push({ ausloeser, schluessel: `${wesen.id}:s${name}:${ab}:${nummer}` }));
     }

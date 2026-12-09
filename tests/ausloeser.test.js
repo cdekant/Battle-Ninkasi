@@ -11,6 +11,7 @@ const KARTE = ["######", "#....#", "######"];
 
 const EFFEKTE = {
   konter: { schritte: [{ baustein: "angreifen" }] },
+  klinge_nach: { schritte: [{ baustein: "angreifen", tag: "klinge" }] },
   wut_setzen: { schritte: [{ baustein: "zustand_setzen", zustand: "wut" }] },
   stoss: { schritte: [{ baustein: "schaden", menge: 3 }] },
   dornen: { schritte: [{ baustein: "schaden", menge: 1 }] },
@@ -161,4 +162,33 @@ test("Baustein angreifen: Konter nur daneben, gegenseitige Konter enden an der K
   effektAnwenden(fern.spiel, "stoss", { quelleId: schuetzin.id, zielId: igel.id });
   vorgangAbschliessen(fern.spiel);
   assert.equal(schadensmeldungen(fern.meldungen).length, 1, "zu weit weg für einen Konter");
+});
+
+test("tag filtert: der Auslöser greift nur bei Ereignissen mit seinem Tag", () => {
+  const { spiel } = spielBauen();
+  const freude = { bei: "nach_treffer", rolle: "quelle", tag: "klinge", effekt: "freude" };
+  const angreifer = wesen(spiel, 1, 1, "ninkasi", 20, { ausloeser: [freude], angriffe: [{ name: "hieb", genauigkeit: 100, effekt: "dornen", tags: ["klinge"] }] });
+  angreifer.werte.lp.aktuell = 10;
+  const ziel = wesen(spiel, 2, 1, "feinde", 50);
+  nahkampf(spiel, angreifer, ziel);
+  vorgangAbschliessen(spiel);
+  assert.equal(angreifer.werte.lp.aktuell, 11, "Hieb mit dem Tag");
+  angreifer.angriffe[0].tags = ["faust"];
+  nahkampf(spiel, angreifer, ziel);
+  vorgangAbschliessen(spiel);
+  assert.equal(angreifer.werte.lp.aktuell, 11, "ohne den Tag nichts");
+});
+
+test("Baustein angreifen mit tag: nur die Profile mit dem Tag greifen an", () => {
+  const { spiel, meldungen } = spielBauen();
+  const angriffe = [{ name: "hieb", genauigkeit: 100, effekt: "dornen", tags: ["klinge"] }, { name: "stich", genauigkeit: 100, effekt: "stoss", tags: ["dolch"] }];
+  const angreifer = wesen(spiel, 1, 1, "ninkasi", 20, { angriffe });
+  const ziel = wesen(spiel, 2, 1, "feinde", 50);
+  effektAnwenden(spiel, "klinge_nach", { quelleId: angreifer.id, zielId: ziel.id });
+  vorgangAbschliessen(spiel);
+  assert.deepEqual(schadensmeldungen(meldungen).map((meldung) => meldung.menge), [1], "nur der Hieb");
+  angreifer.angriffe = [angriffe[1]];
+  effektAnwenden(spiel, "klinge_nach", { quelleId: angreifer.id, zielId: ziel.id });
+  vorgangAbschliessen(spiel);
+  assert.equal(schadensmeldungen(meldungen).length, 1, "ohne passendes Profil kein Angriff");
 });

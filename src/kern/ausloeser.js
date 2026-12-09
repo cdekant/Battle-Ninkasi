@@ -1,7 +1,8 @@
 // Auslöser aus Daten (siehe docs/Wirkungen.md, Auslöser).
-// Daten an einer Entität: ausloeser: [{ bei, rolle?, ziel?, effekt, chance?, daempfung? }]
+// Daten an einer Entität: ausloeser: [{ bei, rolle?, tag?, ziel?, effekt, chance?, daempfung?, wenn? }]
 //   bei:       Haken aus dem Katalog mit ausloeserErlaubt (kern/hakenkatalog.js)
 //   rolle:     "quelle" | "ziel", welche Rolle die Trägerin im Ereignis haben muss; ohne Angabe jede
+//   tag:       nur Ereignisse, deren Tags ihn tragen (z.B. nach_treffer mit einer langen Klinge), geprüft beim Vormerken
 //   ziel:      "selbst" (Vorgabe) | "quelle" | "ziel" des Ereignisses | "feld": Position im Ereignis
 //              (nach_tod: die letzte Position des Opfers), sonst die der Trägerin; der Effekt läuft dann
 //              ohne Wesen als Ziel, mit Ursprung und Zielfeld auf diesem Feld (z.B. fuer_jedes_ziel im Kreis)
@@ -67,6 +68,7 @@ function ausloeserVormerken(spiel, hakenName, kontext) {
     for (const { ausloeser, schluessel } of ausloeserDer(spiel, traegerin)) {
       if (ausloeser.bei !== hakenName) continue;
       if (ausloeser.rolle && ausloeser.rolle !== rolle) continue;
+      if (ausloeser.tag !== undefined && !(kontext.tags || []).includes(ausloeser.tag)) continue;
       if (schonVorgemerkt.has(schluessel)) continue;
       schonVorgemerkt.add(schluessel);
       warteschlange.push({

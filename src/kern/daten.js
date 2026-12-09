@@ -278,6 +278,7 @@ function pruefeAusloeser(daten, liste, ort, fehler) {
     else if (!haken.ausloeserErlaubt) fehler.push(`${eintragOrt}: am Haken "${ausloeser.bei}" sind keine Auslöser erlaubt`);
     else if (!haken.inBetrieb) fehler.push(`${eintragOrt}: Haken "${ausloeser.bei}" wird noch nicht ausgelöst`);
     if (ausloeser.rolle !== undefined && !AUSLOESER_ROLLEN.includes(ausloeser.rolle)) fehler.push(`${eintragOrt}: rolle muss eines von ${AUSLOESER_ROLLEN.join(", ")} sein`);
+    pruefeParameter(daten, { tag: "text?" }, ausloeser, eintragOrt, fehler);
     if (ausloeser.ziel !== undefined && !AUSLOESER_ZIELE.includes(ausloeser.ziel)) fehler.push(`${eintragOrt}: ziel muss eines von ${AUSLOESER_ZIELE.join(", ")} sein`);
     for (const feld of ["chance", "daempfung"]) {
       if (ausloeser[feld] !== undefined && !istProzent(ausloeser[feld])) fehler.push(`${eintragOrt}: ${feld} muss eine ganze Zahl von 0 bis 100 sein`);
@@ -1070,8 +1071,8 @@ function pruefeLernregeln(daten, lernen, fehler) {
   pruefeAnforderungsabzug(daten, lernen.anforderungAbzug ?? "fehlt", `${ort}.anforderungAbzug`, fehler);
 }
 
-// Skills: { text, set, tier, rang?, primaer, sekundaer, voraussetzungen?, freischaltung?, jeStufe?, abStufe? }
-const SKILL_FELDER = ["text", "set", "tier", "rang", "primaer", "sekundaer", "voraussetzungen", "freischaltung", "jeStufe", "abStufe"];
+// Skills: { text, set, tier, rang?, primaer, sekundaer, voraussetzungen?, freischaltung?, jeStufe?, ausloeserJeStufe?, abStufe? }
+const SKILL_FELDER = ["text", "set", "tier", "rang", "primaer", "sekundaer", "voraussetzungen", "freischaltung", "jeStufe", "ausloeserJeStufe", "abStufe"];
 
 function pruefeSkill(daten, sprache, name, skill, fehler) {
   const ort = `skills.${name}`;
@@ -1094,6 +1095,12 @@ function pruefeSkill(daten, sprache, name, skill, fehler) {
     pruefeModifikatoren(daten, skill.jeStufe, `${ort}.jeStufe`, fehler);
     if (Array.isArray(skill.jeStufe)) skill.jeStufe.forEach((modifikator, nummer) => {
       if (!["plus", "prozent"].includes(modifikator?.art)) fehler.push(`${ort}.jeStufe[${nummer}]: art muss plus oder prozent sein`);
+    });
+  }
+  if (skill.ausloeserJeStufe !== undefined) {
+    pruefeAusloeser(daten, skill.ausloeserJeStufe, `${ort}.ausloeserJeStufe`, fehler);
+    if (Array.isArray(skill.ausloeserJeStufe)) skill.ausloeserJeStufe.forEach((ausloeser, nummer) => {
+      if (!(istGanzzahl(ausloeser?.chance) && ausloeser.chance > 0)) fehler.push(`${ort}.ausloeserJeStufe[${nummer}]: chance (je Stufe) muss eine ganze Zahl > 0 sein`);
     });
   }
   if (skill.abStufe !== undefined) {

@@ -303,7 +303,7 @@ Die breiteste Kategorie, in sechs Unterkategorien: Verteidigung, waffenloser Kam
 
 Gattungen ordnen nach ihrem Prinzip, nicht nach der Epoche: Spätere Waffen (Steampunk, Motoren, Schusswaffen, Science-Fiction, siehe [Spielverlauf.md](Spielverlauf.md), Epochen und Wertschöpfungskette) passen im Nahkampf in dieselben Gattungen und zeigen ihre Epoche über Schadensart und Spezialisierung; im Fernkampf ändert die Epoche die Mechanik und bekommt eigene Gattungen. Gattungen späterer Epochen werden erst mit dem ersten Fund einer solchen Waffe lernbar, damit ein Lauf in Sumer keine Laser-Skills zeigt.
 
-Muster der Tiers einer Gattung, einzelne Sets weichen ab: Lehrling Genauigkeit, Geselle Schaden, Meister Tempo (geringere Kosten des Angriffs), göttlich qualitativ und je Gattung eigen. Die Krits gehören den oberen Tiers von Nahkampf allgemein; die Gattungen und die Handhabung geben keine Kritchance und keinen Kritfaktor, ihre göttlichen Tiers knüpfen aber eigene Folgen an den Krit (bluten, betäuben, ein zweiter Schlag); einzige Ausnahme sind die Kurzen Klingen, deren göttlicher Tier den Krit nur gegen Ahnungslose und Wehrlose stärkt. Waffen tragen Tags für Gattung und Handhabung, über die die Skills wirken. Fähigkeiten wie Kopfstoß, Festhalten, Anstürmen, Rundumschlag oder Schildschlag kommen aus der Welt; die Skills sind ihre Voraussetzung und machen sie wirksamer.
+Muster der Tiers einer Gattung, einzelne Sets weichen ab: Lehrling Genauigkeit, Geselle Schaden, Meister Tempo (geringere Kosten des Angriffs), göttlich qualitativ und je Gattung eigen. Die Krits gehören den oberen Tiers von Nahkampf allgemein; die Gattungen und die Handhabung geben keine Kritchance und keinen Kritfaktor, ihre göttlichen Tiers bringen aber eigene Folgen an Treffer oder Krit (bluten, betäuben, ein zweiter Schlag); einzige Ausnahme sind die Kurzen Klingen, deren göttlicher Tier den Krit nur gegen Ahnungslose und Wehrlose stärkt. Waffen tragen Tags für Gattung und Handhabung, über die die Skills wirken. Fähigkeiten wie Kopfstoß, Festhalten, Anstürmen, Rundumschlag oder Schildschlag kommen aus der Welt; die Skills sind ihre Voraussetzung und machen sie wirksamer.
 
 Wehrlos: Ein Gegner, der betäubt, gefesselt oder umgeworfen ist, wird sicher und ohne Blocken getroffen, aber nicht von selbst kritisch; der Hinterhalt gegen Ahnungslose bleibt wehrlos und kritisch. Skills dürfen gegen Wehrlose stärker machen und ihnen einen Krit erlauben (Kurze Klingen, göttlich). Wer festgehalten wird, ist nicht wehrlos: Er kann sich nicht bewegen und weicht schlechter aus, wehrt sich aber noch (siehe Waffenloser Kampf, Ringen).
 
@@ -404,7 +404,7 @@ Drei Schichten: Nahkampf allgemein, vier Gattungen, Spezialisierungen je Waffent
 Muster: Lehrling Genauigkeit, Geselle Schaden, Meister Tempo, göttlich wie bei der Gattung.
 
 + Kurze Klingen: siehe unten
-+ Lange Klingen: Gewandtheit, sekundär Körperlichkeit; Schaden, Parieren, die Fechterin; Schwert, Säbel, Zweihänder (mit Zweihand), später Kettensäge; göttlich lässt ein Krit bluten
++ Lange Klingen: siehe unten
 + Wuchtwaffen: Körperlichkeit, sekundär Trinkfestigkeit; stumpf, langsam, viel Schaden, die Brauserkerin; Schöpfkelle, Fasshammer, Streitkolben, Braupaddel, später Dampfhammer und Elektroschlagstock; göttlich betäubt ein Krit kurz, betäubt ist wehrlos
 + Stangenwaffen: Gewandtheit, sekundär Klugheit; Reichweite und Abstand halten als Taktik; Maischegabel, Speer, Hellebarde, später Bajonett und Energielanze; göttlich wird zuerst getroffen, wer in die Reichweite tritt
 
@@ -416,6 +416,16 @@ Muster: Lehrling Genauigkeit, Geselle Schaden, Meister Tempo, göttlich wie bei 
 + Schnell, Krit, Hinterhalt, die Meuchelmörderin; Hopfenmesser, Dolch, Sichel, später Vibromesser
 + Lehrling Genauigkeit, Geselle Schaden, Meister Tempo des Angriffs nach dem Muster
 + Göttlich: mehr Krit gegen Ahnungslose (der Hinterhalt schlägt härter zu) und ein Krit gegen Wehrlose, die sonst nie kritisch getroffen werden; zusammen mit Wurf und Betäubung eine eigene Kette
++ Hängt gestaffelt an Nahkampf allgemein (siehe vorne, Form)
+
+##### Lange Klingen
+
+**Im Spiel**
+
++ Eigenschaften: Gewandtheit, sekundär Körperlichkeit
++ Schaden, Parieren, die Fechterin; Schwert, Säbel, Zweihänder (mit Zweihand), später Kettensäge
++ Lehrling Genauigkeit, Geselle Schaden, Meister Tempo des Angriffs nach dem Muster
++ Göttlich: Nachsetzen, nach jedem Angriff, ob Treffer oder nicht, folgt mit einer Chance sofort ein zweiter; nicht an den Krit gebunden, sonst würden Krits verheerend
 + Hängt gestaffelt an Nahkampf allgemein (siehe vorne, Form)
 
 #### Spezialisierungen

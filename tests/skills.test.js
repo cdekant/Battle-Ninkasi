@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import "../src/kern/spiel.js"; // meldet Bausteine, Systeme und Verhaltensmodule an
 import { rohdaten, texteDe as texte } from "../src/inhalt.js";
-import { miniSpiel, wesen, lernendeSpielerin, gegenstandTragen, meldungenMitschneiden, rohdatenMitTesteintraegen } from "./hilfen.js";
+import { miniSpiel, wesen, lernendeSpielerin, gegenstandTragen, meldungenMitschneiden, rohdatenMitTesteintraegen, hakenFuerTest } from "./hilfen.js";
 import { datenLaden, neuesSpiel, befehlGeben, befehlAusfuehren, spielstand, nachspielen } from "../src/kern/spiel.js";
 import { akteurEinreihen } from "../src/kern/zeit.js";
 import { effektAnwenden } from "../src/kern/effekte.js";
@@ -15,7 +15,7 @@ import { vorbereiten } from "../src/kern/daten.js";
 import { faehigkeitVon, faehigkeitFuer, risikochance } from "../src/systeme/faehigkeiten.js";
 import { gefuehltesGewicht, verlangsamungDes, ausweichabzugDes } from "../src/systeme/ausruestung.js";
 import { reichweiteSicht, sichtJeStufe } from "../src/systeme/sicht.js";
-import { trefferanteil, anteilInProzent, widerstandGegen, schadenNachWiderstand, kampfwert } from "../src/systeme/kampf.js";
+import { trefferanteil, anteilInProzent, widerstandGegen, schadenNachWiderstand, kampfwert, nahkampf } from "../src/systeme/kampf.js";
 import { zustandSetzen } from "../src/systeme/zustaende.js";
 import { rateBeimPegel, anteilImKampf, optimalerPegel, rauschchance, filmrisschance } from "../src/systeme/stoffwechsel.js";
 import {
@@ -686,6 +686,55 @@ test("Grundgerüst Kurze Klingen: vier Tiers machen kurze Klingen genauer, härt
   assert.equal(werte(dolch).kritfaktor, kritfaktor, "gegen Wachsame kein Kritfaktor mehr");
   assert.equal(werte(dolch).kritchanceWehrlos, 50, "göttlich: 50 Punkte Krit gegen Wehrlose");
   assert.deepEqual({ ...werte(["nahkampf", "lange_klinge"], ahnungslos.id), ...werte(["wurf"], ahnungslos.id) }, unberuehrt, "andere Gattungen und Würfe bleiben, wie sie sind");
+});
+
+test("Grundgerüst Lange Klingen: vier Tiers machen lange Klingen genauer, härter, schneller und lassen sie nachsetzen", (t) => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "lange_klingen");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  assert.deepEqual(skillVon(spiel, tiers[0]).voraussetzungen, [{ skill: "nahkampf_allgemein_lehrling", stufe: 3 }], "Einstieg über den Lehrling des Grundsets");
+  assert.deepEqual(skillVon(spiel, tiers[2]).voraussetzungen, [{ skill: "nahkampf_allgemein_geselle", stufe: 3 }], "Meister über den Gesellen des Grundsets");
+  const werte = (tags) => ({
+    genauigkeit: modifiziert(spiel, ninkasi, "genauigkeit", 80, { tags }),
+    schaden: modifiziert(spiel, ninkasi, "schaden", 100, { tags }),
+    kosten: modifiziert(spiel, ninkasi, "kosten.nahkampf", 70, { tags }),
+  });
+  const schwert = ["nahkampf", "lange_klinge"], dolch = ["nahkampf", "kurze_klinge"];
+  const unberuehrt = werte(dolch);
+  const schwellen = (name) => schwellenVon(spiel, skillVon(spiel, name));
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  stufeSetzen(ninkasi, lehrling, schwellen(lehrling)[4]);
+  assert.equal(werte(schwert).genauigkeit, 100, "Lehrling: +20 Genauigkeit");
+  stufeSetzen(ninkasi, geselle, schwellen(geselle)[4]);
+  assert.equal(werte(schwert).schaden, 125, "Geselle: Schaden mal 1,25");
+  stufeSetzen(ninkasi, meister, schwellen(meister)[4]);
+  assert.equal(werte(schwert).kosten, 56, "Meister: Hieb mal 0,8");
+  assert.deepEqual(werte(dolch), unberuehrt, "andere Gattungen bleiben, wie sie sind");
+
+  // göttlich: nach jedem Angriff mit langer Klinge, Treffer oder nicht, 5 % je Stufe auf einen zweiten
+  const nachsetzen = skillVon(spiel, goettlich).ausloeserJeStufe;
+  assert.deepEqual(nachsetzen.map(({ bei }) => bei), ["nach_treffer", "verfehlt"]);
+  const kampf = miniSpiel(["#####", "#...#", "#####"], { skills: spiel.daten.skills, effekte: { ...spiel.daten.effekte, hieb: { schritte: [{ baustein: "schaden", art: "schnitt", menge: 1 }] } } });
+  const fechterin = wesen(kampf, 1, 1, "ninkasi", 100, { angriffe: [{ name: "schwert", genauigkeit: 50, effekt: "hieb", tags: schwert }] });
+  fechterin.skills = { [goettlich]: { lernpunkte: schwellen(goettlich)[4], rest: 0 } };
+  const pfahl = wesen(kampf, 2, 1, "feinde", 100000);
+  let angriffe = 0;
+  hakenFuerTest(t, "vor_angriff", (_, kontext) => { if (kontext.quelleId === fechterin.id) angriffe += 1; });
+  const aktionen = 2000;
+  for (let i = 0; i < aktionen; i++) {
+    nahkampf(kampf, fechterin, pfahl);
+    vorgangAbschliessen(kampf);
+  }
+  const mehr = (angriffe - aktionen) / aktionen;
+  assert.ok(mehr > 0.24 && mehr < 0.34, `rund 29 % mehr Angriffe auf Stufe 5, gemessen ${mehr}`);
+  fechterin.angriffe[0].tags = dolch;
+  angriffe = 0;
+  for (let i = 0; i < 200; i++) {
+    nahkampf(kampf, fechterin, pfahl);
+    vorgangAbschliessen(kampf);
+  }
+  assert.equal(angriffe, 200, "mit kurzer Klinge setzt sie nie nach");
 });
 
 test("Grundgerüst Leber: zwei Tiers verdoppeln etwa den Abbau des Pegels", () => {
