@@ -57,9 +57,35 @@ function knopfHtml(texte, { taste, text }) {
   return `<button class="fensterknopf" tabindex="-1"${tasteAttribut(taste)}><span class="knopf-taste">${tastenname(texte, taste)}</span> ${text}</button>`;
 }
 
-// Nach dem Zeichnen: die gewählte Zeile jeder Auswahl im Fenster (Klasse schalter-auswahl) rückt ins Sichtfeld, falls
-// die Auswahl länger ist als ihr Feld (Braufenster)
+// Scrollstand der Spalten eines Fensters: src/main.js merkt ihn vor dem Neuzeichnen und setzt ihn danach wieder, solange
+// derselbe Stapel offen ist; sonst spränge jede Spalte bei jeder Taste und jedem Klick an ihren Anfang
+const SCROLLSPALTEN = [".fenster-liste", ".fenster-mitte", ".fenster-details"];
+
+export function scrollstandMerken(element) {
+  return SCROLLSPALTEN.map((auswahl) => element.querySelector(auswahl)?.scrollTop ?? 0);
+}
+
+export function scrollstandSetzen(element, stand) {
+  SCROLLSPALTEN.forEach((auswahl, nummer) => {
+    const spalte = element.querySelector(auswahl);
+    if (spalte) spalte.scrollTop = stand[nummer] ?? 0;
+  });
+}
+
+// Rückt ein Element so wenig wie nötig ins Sichtfeld seiner scrollenden Spalte
+function insSichtfeld(spalte, element) {
+  const feld = spalte.getBoundingClientRect(), zeile = element.getBoundingClientRect();
+  if (zeile.top < feld.top) spalte.scrollTop -= feld.top - zeile.top;
+  else if (zeile.bottom > feld.bottom) spalte.scrollTop += Math.min(zeile.bottom - feld.bottom, zeile.top - feld.top);
+}
+
+// Nach dem Zeichnen (und nach scrollstandSetzen): die gewählte Zeile der Liste rückt ins Sichtfeld, wenn sie außerhalb
+// liegt (Wahl per Tastatur), sonst bleibt der Scrollstand; die gewählte Zeile jeder Auswahl im Fenster (Klasse
+// schalter-auswahl) steht mittig, falls die Auswahl länger ist als ihr Feld (Braufenster)
 export function fensterNachZeichnen(element) {
+  const liste = element.querySelector(".fenster-liste");
+  const gewaehlteZeile = liste?.querySelector("li.gewaehlt");
+  if (gewaehlteZeile) insSichtfeld(liste, gewaehlteZeile);
   for (const auswahl of element.querySelectorAll(".schalter-auswahl")) {
     const gewaehlt = auswahl.querySelector(".gewaehlt");
     if (gewaehlt) auswahl.scrollTop = Math.max(0, gewaehlt.offsetTop - auswahl.clientHeight / 2);

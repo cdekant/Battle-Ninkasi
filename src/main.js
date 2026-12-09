@@ -64,7 +64,7 @@ import { rezeptbuchOeffnen } from "./eingabe/rezeptbuch.js";
 import { erstellungOeffnen, erstellungVorschau } from "./eingabe/erstellung.js";
 import { fensterOeffnen, fensterTaste, fensterKlick, oberstesFenster } from "./eingabe/fenster.js";
 import { AKTIONEN, aktionDerTaste } from "./eingabe/aktionskatalog.js";
-import { fensterHtml, fensterNachZeichnen } from "./anzeige/fenster.js";
+import { fensterHtml, fensterNachZeichnen, scrollstandMerken, scrollstandSetzen } from "./anzeige/fenster.js";
 import "./anzeige/charakterfenster.js";
 import "./anzeige/braufenster.js";
 import "./anzeige/systemfenster.js";
@@ -355,6 +355,7 @@ let gesehenImLauf = new Set();
 let todesmeldung = null;
 const abgeschlosseneSpiele = new WeakSet();
 const titelElement = document.getElementById("titel");
+let letzterStapelSchluessel = "";
 
 function zeichnen() {
   // der Titel liegt unten im Fensterstapel und deckt die ganze Seite; Fenster darüber stehen dann mittig (stil.css)
@@ -365,8 +366,13 @@ function zeichnen() {
   if (titelOffen) titeleffekte.einhaengen(titelElement.querySelector(".titel-hintergrund"), titelbild);
   if (spiel && !titelOffen) spielZeichnen();
   const fensterInhalt = fensterHtml(fensterumgebung(), fensterStapel);
+  // derselbe Stapel wie zuletzt: der Scrollstand der Spalten bleibt (anzeige/fenster.js), ein neues Fenster beginnt oben
+  const stapelSchluessel = fensterStapel.map((eintrag) => eintrag.art).join(">");
+  const scrollstand = stapelSchluessel === letzterStapelSchluessel ? scrollstandMerken(fensterElement) : null;
+  letzterStapelSchluessel = stapelSchluessel;
   fensterElement.hidden = !fensterInhalt;
   fensterElement.innerHTML = fensterInhalt;
+  if (scrollstand) scrollstandSetzen(fensterElement, scrollstand);
   fensterNachZeichnen(fensterElement);
   if (spiel && !titelOffen) {
     uebersichtskarteZeichnen();
