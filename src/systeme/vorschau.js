@@ -4,7 +4,7 @@
 //   { zweck: "schiessen", waffeId }         eine angelegte Fernwaffe (systeme/fernkampf.js)
 // Wurfwaffen und Schüsse zeigen die Chance ihres eigenen Trefferwurfs nach dem Abzug der Entfernung je Ziel und die
 // Felder, über die ein Fehlschuss weiterfliegt (weiterflug, systeme/flug.js); ein zerspringender Wurf zeigt die Felder,
-// auf die er streuen kann (streuung).
+// auf die er streuen kann (streuung). Ein Schuss mit Durchschuss zeigt die Chance für jedes Wesen, das er treffen kann.
 //   { zweck: "faehigkeit", faehigkeit }     eine Fähigkeit der Akteurin (systeme/faehigkeiten.js)
 // Trefferchance: nur, wenn die Wirkung unmittelbar mit einem Baustein trefferwurf beginnt; ein Trefferwurf, der erst
 // verschachtelt kommt (z.B. in fuer_jedes_ziel), ist ohne Simulation nicht vorherzusagen, die Chance bleibt dann offen.
@@ -18,8 +18,8 @@ import { istSichtbar } from "./sicht.js";
 import { zielAufloesen } from "./zielauswahl.js";
 import { faehigkeitFuer, faehigkeitPruefen, wirkungsziele } from "./faehigkeiten.js";
 import { wurfbahn, streufelder, wurfflug, wurfReichweite, anvisiertesFeld } from "./werfen.js";
-import { fernwaffeVon, schussbahn, schusswerte, naechsteMunition, schussflug, schussZielart } from "./fernkampf.js";
-import { genauigkeitAufEntfernung, weiterflugFelder } from "./flug.js";
+import { fernwaffeVon, schussbahn, schusswerte, naechsteMunition, schussflug, schussZielart, durchschussVon } from "./fernkampf.js";
+import { genauigkeitAufEntfernung, weiterflugFelder, erreichbareWesen } from "./flug.js";
 
 const ohneDoppelte = (liste) => [...new Set(liste)];
 const tagsDesEffekts = (spiel, effektName) => spiel.daten.effekte?.[effektName]?.tags || [];
@@ -93,14 +93,23 @@ function betroffeneMitGenauigkeit(spiel, akteur, zielIds, genauigkeit, effektNam
     .map((entitaet) => ({ id: entitaet.id, chance: chanceMitGenauigkeit(spiel, akteur, entitaet, genauigkeit, effektName, tags, flug) }));
 }
 
-// Felder, über die ein Fehlschuss hinter dem ersten Wesen weiterfliegt (systeme/flug.js); Ninkasi nur hinter einem
-// Wesen, das sie sieht, sonst verriete die Vorschau es
-function weiterflugVorschau(spiel, akteur, aufloesung, zielangabe, reichweite) {
-  if (!aufloesung.ok) return [];
-  const erstes = entitaetMitId(spiel.zustand, aufloesung.bahn.getroffene[0]);
-  if (!erstes?.position) return [];
-  if (istGesteuert(spiel.zustand, akteur) && !istSichtbar(spiel.zustand, erstes.position.x, erstes.position.y)) return [];
-  return weiterflugFelder(spiel, { x: akteur.position.x, y: akteur.position.y }, anvisiertesFeld(spiel, zielangabe), reichweite, aufloesung.bahn);
+// Felder, über die ein Fehlschuss hinter den gezeigten Wesen weiterfliegt (systeme/flug.js; Vorgabe das erste der
+// Bahn); Ninkasi nur hinter Wesen, die sie sieht, sonst verriete die Vorschau sie
+function weiterflugVorschau(spiel, akteur, aufloesung, zielangabe, reichweite, gezeigteIds = aufloesung.bahn?.getroffene.slice(0, 1)) {
+  if (!aufloesung.ok || !gezeigteIds.length) return [];
+  const gezeigte = gezeigteIds.map((id) => entitaetMitId(spiel.zustand, id));
+  if (gezeigte.some((wesen) => !wesen?.position)) return [];
+  if (istGesteuert(spiel.zustand, akteur) && gezeigte.some((wesen) => !istSichtbar(spiel.zustand, wesen.position.x, wesen.position.y))) return [];
+  return weiterflugFelder(spiel, { x: akteur.position.x, y: akteur.position.y }, anvisiertesFeld(spiel, zielangabe), reichweite, aufloesung.bahn, gezeigteIds);
+}
+
+// Wesen, die ein Schuss mit Durchschuss treffen kann (systeme/flug.js): die ersten 1 + durchschuss der Linie, für
+// Ninkasi nur bis vor das erste, das sie nicht sieht
+function erreichbareVorschau(spiel, akteur, zielangabe, reichweite, durchschuss) {
+  const ids = erreichbareWesen(spiel, { x: akteur.position.x, y: akteur.position.y }, anvisiertesFeld(spiel, zielangabe), reichweite, durchschuss);
+  if (!istGesteuert(spiel.zustand, akteur)) return ids;
+  const ungesehen = ids.findIndex((id) => { const { x, y } = entitaetMitId(spiel.zustand, id).position; return !istSichtbar(spiel.zustand, x, y); });
+  return ungesehen < 0 ? ids : ids.slice(0, ungesehen);
 }
 
 function wurfVorschau(spiel, akteur, auswahl, zielangabe) {
@@ -126,10 +135,13 @@ function schussVorschau(spiel, akteur, auswahl, zielangabe) {
   if (!waffe) return { grund, aufloesung: { ok: false, grund }, betroffene: [], befehl };
   const aufloesung = schussbahn(spiel, akteur, waffe, zielangabe);
   const schuss = waffe.ausruestung.schuss;
-  const { genauigkeit } = schusswerte(waffe, naechsteMunition(spiel, akteur, waffe));
-  const zielIds = aufloesung.ok ? aufloesung.bahn.getroffene.slice(0, 1) : [];
+  const munitionsdaten = naechsteMunition(spiel, akteur, waffe);
+  const { genauigkeit } = schusswerte(waffe, munitionsdaten);
+  const reichweite = schussZielart(spiel, akteur, waffe).reichweite;
+  const durchschuss = durchschussVon(spiel, akteur, waffe, munitionsdaten);
+  const zielIds = !aufloesung.ok ? [] : durchschuss > 0 ? erreichbareVorschau(spiel, akteur, zielangabe, reichweite, durchschuss) : aufloesung.bahn.getroffene.slice(0, 1);
   const betroffene = betroffeneMitGenauigkeit(spiel, akteur, zielIds, genauigkeit, schuss.effekt, schuss.tags || [], schussflug(waffe));
-  const weiterflug = weiterflugVorschau(spiel, akteur, aufloesung, zielangabe, schussZielart(spiel, akteur, waffe).reichweite);
+  const weiterflug = weiterflugVorschau(spiel, akteur, aufloesung, zielangabe, reichweite, zielIds);
   return { grund, aufloesung, betroffene, befehl, weiterflug };
 }
 

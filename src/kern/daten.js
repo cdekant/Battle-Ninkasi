@@ -711,10 +711,11 @@ const munitionssorten = (daten) => new Set(Object.values(daten.gegenstaende).map
 function pruefeFernkampf(daten, gegenstand, ort, fehler) {
   if (gegenstand.geschoss !== undefined) {
     const geschoss = gegenstand.geschoss;
-    if (!istObjekt(geschoss)) fehler.push(`${ort}: geschoss muss ein Objekt { sorte, bruchchance?, effekt?, genauigkeit?, kritchance? } sein`);
+    if (!istObjekt(geschoss)) fehler.push(`${ort}: geschoss muss ein Objekt { sorte, bruchchance?, effekt?, genauigkeit?, kritchance?, durchschuss? } sein`);
     else {
       pruefeParameter(daten, { sorte: "text", effekt: "effekt?", genauigkeit: "ganzzahl?", kritchance: "ganzzahl?" }, geschoss, `${ort}.geschoss`, fehler);
       if (geschoss.bruchchance !== undefined && !istProzent(geschoss.bruchchance)) fehler.push(`${ort}.geschoss: bruchchance muss eine ganze Zahl von 0 bis 100 sein`);
+      if (geschoss.durchschuss !== undefined && !istZahlAbNull(geschoss.durchschuss)) fehler.push(`${ort}.geschoss: durchschuss muss eine ganze Zahl >= 0 sein`);
     }
   }
   const schuss = gegenstand.ausruestung?.schuss;
@@ -725,6 +726,7 @@ function pruefeFernkampf(daten, gegenstand, ort, fehler) {
   for (const feld of ["reichweite", "kosten", "schuesse"]) {
     if (schuss[feld] !== undefined && !(istGanzzahl(schuss[feld]) && schuss[feld] > 0)) fehler.push(`${stelle}: ${feld} muss eine ganze Zahl > 0 sein`);
   }
+  if (schuss.durchschuss !== undefined && !istZahlAbNull(schuss.durchschuss)) fehler.push(`${stelle}: durchschuss muss eine ganze Zahl >= 0 sein`);
   pruefeEntfernung(schuss.entfernung, stelle, fehler);
   if (schuss.tags !== undefined && !istTextliste(schuss.tags)) fehler.push(`${stelle}: tags muss eine Liste von Texten sein`);
   else pruefeGattung(daten, "fernkampf", schuss.tags || [], stelle, fehler);

@@ -10,6 +10,9 @@
 // Weiterflug: ein Geschoss, das sein Ziel verfehlt, fliegt auf der verlängerten Linie zum Zielfeld weiter, bis zur
 //   Reichweite oder vor die Wand; das nächste Wesen darauf (auch ein Verbündetes) bekommt einen eigenen Trefferwurf mit
 //   dem Abzug seiner Entfernung. Verfehlte Wesen fliegt es über. Jedes Stück der Bahn ist eine Meldung "geschoss".
+// Durchschuss: wie viele Wesen ein Geschoss nach einem Treffer noch durchschlägt (Vorgabe 0). Solange davon übrig ist,
+//   fliegt es nach einem Treffer über das Getroffene weiter wie nach einem Fehlschuss, und jeder Treffer verbraucht
+//   einen; ein Fehlschuss verbraucht keinen. Ein großer Wert trifft so alles auf der Linie.
 
 import { modifiziert } from "../kern/werte.js";
 import { melden, bezugAuf } from "../kern/ereignisse.js";
@@ -32,36 +35,51 @@ export function genauigkeitAufEntfernung(spiel, quelle, ziel, genauigkeit, flug)
   return Math.max(0, genauigkeit - entfernungsabzug(spiel, quelle, ziel, flug));
 }
 
-// Bahn des Weiterflugs: auf der verlängerten Linie vom Start durch das Zielfeld bis zur Reichweite, über die verfehlten
-// Wesen hinweg; mit durchdringend alle Felder bis zur Reichweite (für die Vorschau)
-function weiterflugbahn(spiel, start, zielfeld, reichweite, verfehlt, durchdringend = false) {
-  return flugbahn(spiel, start, zielfeld, { reichweite, ueberZielHinaus: true, durchdringend, ueberspringen: (wesen) => verfehlt.has(wesen.id) });
+// Bahn des Weiterflugs: auf der verlängerten Linie vom Start durch das Zielfeld bis zur Reichweite, über die schon
+// überflogenen Wesen hinweg (verfehlt oder durchschlagen); mit durchdringend alle Felder bis zur Reichweite (für die Vorschau)
+function weiterflugbahn(spiel, start, zielfeld, reichweite, ueberflogen, durchdringend = false) {
+  return flugbahn(spiel, start, zielfeld, { reichweite, ueberZielHinaus: true, durchdringend, ueberspringen: (wesen) => ueberflogen.has(wesen.id) });
 }
 
-// Felder hinter dem ersten Wesen der Bahn, über die ein Fehlschuss weiterfliegen kann (für die Vorschau); leer ohne Wesen
-export function weiterflugFelder(spiel, start, zielfeld, reichweite, bahn) {
-  const erstesId = bahn.getroffene[0];
-  if (erstesId === undefined) return [];
-  const weiter = weiterflugbahn(spiel, start, zielfeld, reichweite, new Set([erstesId]), true);
-  return weiter.felder.slice(bahn.felder.length);
+// Wesen, die ein Geschoss mit diesem Durchschuss treffen kann: die ersten 1 + durchschuss der Linie bis zur
+// Reichweite, in ihrer Reihenfolge (für die Vorschau)
+export function erreichbareWesen(spiel, start, zielfeld, reichweite, durchschuss) {
+  return weiterflugbahn(spiel, start, zielfeld, reichweite, new Set(), true).getroffene.slice(0, 1 + durchschuss);
 }
 
-// Lässt ein Geschoss fliegen: Trefferwurf auf das erste Wesen der Bahn, nach einem Fehlschuss auf das nächste dahinter.
-// flug: { start, zielfeld, reichweite, bahn }; trefferwurfAuf(zielId) würfelt und gibt das Ergebnis zurück ("treffer",
-// "ausgewichen", "geblockt"). Gibt { bahn, getroffenId } zurück: die ganze geflogene Bahn und wer getroffen wurde (null)
+// Felder hinter den ersten Wesen der Bahn (anzahl, Vorgabe 1), über die ein Fehlschuss weiterfliegen kann (für die
+// Vorschau); leer ohne Wesen
+export function weiterflugFelder(spiel, start, zielfeld, reichweite, bahn, ueberflogenIds = bahn.getroffene.slice(0, 1)) {
+  if (!ueberflogenIds.length) return [];
+  const weiter = weiterflugbahn(spiel, start, zielfeld, reichweite, new Set(ueberflogenIds), true);
+  const letztes = spiel.zustand.entitaeten[ueberflogenIds[ueberflogenIds.length - 1]].position;
+  const abHier = weiter.felder.findIndex((feld) => feld.x === letztes.x && feld.y === letztes.y);
+  return weiter.felder.slice(abHier + 1);
+}
+
+// Lässt ein Geschoss fliegen: Trefferwurf auf das erste Wesen der Bahn, nach einem Fehlschuss auf das nächste dahinter,
+// nach einem Treffer ebenso, solange Durchschuss übrig ist. flug: { start, zielfeld, reichweite, bahn, durchschuss? };
+// trefferwurfAuf(zielId) würfelt und gibt das Ergebnis zurück ("treffer", "ausgewichen", "geblockt"). Gibt
+// { bahn, getroffeneIds } zurück: die ganze geflogene Bahn und wer getroffen wurde, in der Reihenfolge der Treffer
 export function geschossFliegen(spiel, akteur, flug, trefferwurfAuf) {
   const { start, zielfeld, reichweite } = flug;
+  let durchschuss = flug.durchschuss ?? 0;
   let bahn = flug.bahn;
   melden(spiel, "geschoss", { quelle: bezugAuf(akteur), bahn: bahn.felder, aufschlag: { ...bahn.aufschlag } });
-  const verfehlt = new Set();
+  const ueberflogen = new Set();
+  const getroffeneIds = [];
   for (;;) {
-    const zielId = bahn.getroffene.find((id) => !verfehlt.has(id));
-    if (zielId === undefined) return { bahn, getroffenId: null };
-    if (trefferwurfAuf(zielId) === "treffer") return { bahn, getroffenId: zielId };
-    verfehlt.add(zielId);
-    const weiter = weiterflugbahn(spiel, start, zielfeld, reichweite, verfehlt);
+    const zielId = bahn.getroffene.find((id) => !ueberflogen.has(id));
+    if (zielId === undefined) return { bahn, getroffeneIds };
+    if (trefferwurfAuf(zielId) === "treffer") {
+      getroffeneIds.push(zielId);
+      if (durchschuss <= 0) return { bahn, getroffeneIds };
+      durchschuss--;
+    }
+    ueberflogen.add(zielId);
+    const weiter = weiterflugbahn(spiel, start, zielfeld, reichweite, ueberflogen);
     const neueFelder = weiter.felder.slice(bahn.felder.length);
-    if (!neueFelder.length) return { bahn, getroffenId: null };
+    if (!neueFelder.length) return { bahn, getroffeneIds };
     melden(spiel, "geschoss", { quelle: bezugAuf(akteur), bahn: neueFelder, aufschlag: { ...weiter.aufschlag } });
     bahn = weiter;
   }

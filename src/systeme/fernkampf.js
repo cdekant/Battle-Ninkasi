@@ -1,11 +1,13 @@
 // Fernkampf (siehe docs/Wesen.md, Fernkampf): Schießen und Nachladen mit angelegten Fernwaffen, ein Modell für alle
 // Gattungen von der Schleuder bis zum Laser; was sie unterscheidet, sind die Werte.
 // Daten an der Waffe: ausruestung.schuss: { name, genauigkeit, effekt, reichweite, sorte?, kosten?, kritchance?,
-//   schuesse?, laerm?, tags?, magazin?, entfernung? }
+//   schuesse?, laerm?, tags?, magazin?, entfernung?, durchschuss? }
 //   sorte:    welche Munition sie verschießt (geschoss.sorte); fehlt nur bei einem Magazin, das sich selbst füllt
 //   kosten:   Zeitkosten eines Schusses (Vorgabe aktionen.schiessen); ohne Magazin steckt das Laden darin
 //   Jeder Schuss trifft das erste Wesen der Bahn und fliegt nach einem Fehlschuss weiter, auch ein Laserstrahl; jeder
 //   Trefferwurf mit dem Abzug seiner Entfernung (systeme/flug.js)
+//   durchschuss: wie viele Wesen der Schuss nach einem Treffer noch durchschlägt (Vorgabe 0, systeme/flug.js); dazu der
+//             der Munition, danach Modifikatoren auf "durchschuss" mit den Tags des Schusses, nie unter 0
 //   entfernung: { frei?, amRand? } überschreibt die Vorgabe des Abzugs nach Entfernung (regeln.fernkampf.entfernung)
 //   schuesse: Salve, so viele Schüsse in einer Aktion, jeder mit eigener Munition und eigenem Wurf (Vorgabe 1)
 //   laerm:    Lautstärke am Abschuss (Vorgabe regeln.wahrnehmung.laermSchuss), Modifikatoren auf "laerm" (Schalldämpfer)
@@ -13,8 +15,8 @@
 //             (Munitionsart "gepaeck"), mit magazin schießt die Waffe aus ihrem Inhalt (Munitionsart "magazin"):
 //             nachladen kostet so viel Zeit (Vorgabe aktionen.nachladen) und füllt das ganze Magazin aus dem Gepäck,
 //             auffuellen füllt es ohne Munition mit einem Schuss je je Zeiteinheiten (Druck)
-// Daten an der Munition: geschoss: { sorte, bruchchance?, effekt?, genauigkeit?, kritchance? }
-//   der Effekt der Waffe wirkt, der der Munition kommt bei einem Treffer dazu, Genauigkeit und Krit addieren sich;
+// Daten an der Munition: geschoss: { sorte, bruchchance?, effekt?, genauigkeit?, kritchance?, durchschuss? }
+//   der Effekt der Waffe wirkt, der der Munition kommt bei einem Treffer dazu, Genauigkeit, Krit und Durchschuss addieren sich;
 //   nach dem Schuss landet das Stück (nach einem Treffer unter dem Ziel) oder zerbricht nach bruchchance (Vorgabe
 //   regeln.fernkampf.bruchchance, systeme/werfen.js landenOderBrechen), mit 100 ist es verbraucht (Kugel, Zelle)
 // Inhalt des Magazins am Gegenstand: geladen: { typ, anzahl, gewichtJe } bzw. mit auffuellen { anzahl, seit } (der Stand
@@ -172,6 +174,13 @@ export function schusswerte(waffe, munitionsdaten = {}) {
   return { genauigkeit: schuss.genauigkeit + (munitionsdaten.genauigkeit ?? 0), kritchance: (schuss.kritchance ?? 0) + (munitionsdaten.kritchance ?? 0) };
 }
 
+// Durchschuss eines Schusses mit dieser Munition für diese Schützin (systeme/flug.js)
+export function durchschussVon(spiel, wesen, waffe, munitionsdaten = {}) {
+  const schuss = schussVon(waffe);
+  const grundwert = (schuss.durchschuss ?? 0) + (munitionsdaten.durchschuss ?? 0);
+  return Math.max(0, modifiziert(spiel, wesen, "durchschuss", grundwert, { tags: schuss.tags || [] }));
+}
+
 // Daten der Munition, die der nächste Schuss nimmt (für die Vorschau), ohne etwas zu ändern; {} ohne
 export function naechsteMunition(spiel, wesen, waffe, munitionId) {
   const schuss = schussVon(waffe);
@@ -205,7 +214,8 @@ function einSchuss(spiel, akteur, waffe, munition, bahn, zielangabe) {
   };
   const start = { x: akteur.position.x, y: akteur.position.y };
   const reichweite = schussZielart(spiel, akteur, waffe).reichweite;
-  const geflogen = geschossFliegen(spiel, akteur, { start, zielfeld: anvisiertesFeld(spiel, zielangabe), reichweite, bahn }, trefferwurfAuf).bahn;
+  const durchschuss = durchschussVon(spiel, akteur, waffe, munition.daten);
+  const geflogen = geschossFliegen(spiel, akteur, { start, zielfeld: anvisiertesFeld(spiel, zielangabe), reichweite, bahn, durchschuss }, trefferwurfAuf).bahn;
   if (munition.gegenstand) {
     landenOderBrechen(spiel, akteur, munition.gegenstand, geflogen, munition.daten.bruchchance ?? bruchchanceVorgabe(spiel));
     laermMachen(spiel, { x: geflogen.aufschlag.x, y: geflogen.aufschlag.y }, spiel.daten.regeln.wahrnehmung.laermWurf, akteur.id, "aufschlag");

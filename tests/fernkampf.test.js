@@ -1,6 +1,6 @@
 // Fernkampf (src/systeme/fernkampf.js) und die Änderungen am Werfen (src/systeme/werfen.js): Schuss aus dem Gepäck und
 // aus dem Magazin, Nachladen, Auffüllen über die Zeit, Salve, Strahl wie ein Geschoss, Wirkung der Munition, Lärm, Reichweite nach
-// Gewicht, Streuung, Abzug nach Entfernung und Weiterflug (src/systeme/flug.js), KI-Handlungen, Fernangriff der Eingabe,
+// Gewicht, Streuung, Abzug nach Entfernung, Weiterflug und Durchschuss (src/systeme/flug.js), KI-Handlungen, Fernangriff der Eingabe,
 // Vorschau und Datenprüfung.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -46,6 +46,7 @@ const GEGENSTAENDE = {
   pfeil: { text: "g.pfeil", aufhebbar: true, stapelbar: true, gewicht: 30, geschoss: { sorte: "pfeil", bruchchance: 0 } },
   brandpfeil: { text: "g.brandpfeil", aufhebbar: true, stapelbar: true, gewicht: 40, geschoss: { sorte: "pfeil", effekt: "glut", bruchchance: 100 } },
   kugel: { text: "g.kugel", aufhebbar: true, stapelbar: true, gewicht: 20, geschoss: { sorte: "kugel", bruchchance: 100 } },
+  panzerpfeil: { text: "g.panzerpfeil", aufhebbar: true, stapelbar: true, gewicht: 40, geschoss: { sorte: "pfeil", bruchchance: 0, durchschuss: 1 } },
   silberkugel: { text: "g.silberkugel", aufhebbar: true, stapelbar: true, gewicht: 25, geschoss: { sorte: "kugel", bruchchance: 100, genauigkeit: 5 } },
   zelle: { text: "g.zelle", aufhebbar: true, stapelbar: true, gewicht: 200, geschoss: { sorte: "zelle", bruchchance: 100 } },
 };
@@ -291,6 +292,8 @@ test("Datenprüfung: Schuss, Magazin, Munition, Wurf und Ausstattung mit geladen
   assert.ok(fehlerMit((daten) => { bogen(daten).entfernung = { weit: 3 }; }, "weit gibt es nicht"));
   assert.ok(fehlerMit((daten) => { daten.gegenstaende.brandflasche.wurf.entfernung = { amRand: 5 }; }, "entfernung gilt nur mit genauigkeit"));
   assert.ok(fehlerMit((daten) => { delete daten.regeln.fernkampf.entfernung; }, "regeln.fernkampf.entfernung"));
+  assert.ok(fehlerMit((daten) => { bogen(daten).durchschuss = -1; }, "schuss: durchschuss muss"));
+  assert.ok(fehlerMit((daten) => { daten.gegenstaende.pfeil.geschoss.durchschuss = 0.5; }, "geschoss: durchschuss muss"));
 });
 
 test("Entfernung im Maß der Reichweiten: die kleinste Reichweite, in der das Feld liegt", () => {
@@ -365,4 +368,52 @@ test("Weiterflug: ein Fehlschuss fliegt zum nächsten Wesen dahinter, auch einem
   akteurEinreihen(spiel.zustand, ninkasi.id, spiel.zustand.zeit);
   assert.equal(befehlGeben(spiel, { art: "werfen", gegenstandId: messer.id, ziel: { id: flink.id } }).ok, true);
   assert.deepEqual(spiel.zustand.entitaeten[messer.id].position, { x: 6, y: 2 });
+});
+
+test("Durchschuss: ein Treffer fliegt weiter, solange Durchschuss übrig ist, ein Fehlschuss verbraucht keinen; die Vorschau zeigt jedes erreichbare Wesen", () => {
+  const { spiel, ninkasi, meldungen } = spielBauen();
+  const bogen = anlegen(spiel, ninkasi, "bogen");
+  tragen(spiel, ninkasi, "pfeil", 5);
+  const reihe = [3, 5, 7].map((x) => wesen(spiel, x, 2, "feinde", 20));
+  const lp = () => reihe.map((ziel) => ziel.werte.lp.aktuell);
+  const nochmal = () => { meldungen.length = 0; akteurEinreihen(spiel.zustand, ninkasi.id, spiel.zustand.zeit); };
+  const gezeigt = () => zielvorschau(spiel, ninkasi, { zweck: "schiessen" }, { id: reihe[0].id });
+
+  // ohne Durchschuss nur das erste Wesen, die Vorschau nur seine Chance
+  assert.deepEqual(gezeigt().betroffene.map(({ id }) => id), [reihe[0].id]);
+  assert.equal(schiessen(spiel, { id: reihe[0].id }).ok, true);
+  assert.deepEqual(lp(), [15, 20, 20]);
+
+  // Durchschuss 1: das erste und das zweite, unter dem zweiten landet der Pfeil
+  bogen.ausruestung.schuss.durchschuss = 1;
+  const vorschau = gezeigt();
+  assert.deepEqual(vorschau.betroffene.map(({ id }) => id), [reihe[0].id, reihe[1].id], "jedes erreichbare Wesen mit seiner Chance");
+  assert.ok(vorschau.betroffene.every(({ chance }) => chance.prozent > 0));
+  assert.deepEqual(vorschau.weiterflug.map(({ x }) => x), [6, 7, 8, 9], "der Weiterflug hinter dem letzten gezeigten");
+  nochmal();
+  assert.equal(schiessen(spiel, { id: reihe[0].id }).ok, true);
+  assert.deepEqual(lp(), [10, 15, 20]);
+  const gelandet = meldungen.find((meldung) => meldung.art === "gelandet");
+  assert.deepEqual(spiel.zustand.entitaeten[gelandet.was.id].position, { x: 5, y: 2 });
+
+  // ein Fehlschuss verbraucht keinen Durchschuss: am flinken ersten vorbei, durch das zweite ins dritte
+  reihe[0].kampfwerte = { ...reihe[0].kampfwerte, ausweichen: 10 ** 8 };
+  nochmal();
+  assert.equal(schiessen(spiel, { id: reihe[0].id }).ok, true);
+  assert.deepEqual(lp(), [10, 10, 15]);
+  delete reihe[0].kampfwerte.ausweichen;
+
+  // Modifikator auf durchschuss mit den Tags des Schusses und Durchschuss der Munition addieren sich: alle drei
+  bogen.ausruestung.schuss.durchschuss = 0;
+  bogen.ausruestung.modifikatoren = [{ ziel: "durchschuss", tag: "spann", art: "plus", betrag: 1 }];
+  const panzerpfeile = tragen(spiel, ninkasi, "panzerpfeil", 2);
+  assert.equal(gezeigt().betroffene.length, 2, "die Vorschau nimmt den ersten passenden Pfeil im Gepäck");
+  nochmal();
+  assert.equal(schiessen(spiel, { id: reihe[0].id }, { munitionId: panzerpfeile.id }).ok, true);
+  assert.deepEqual(lp(), [5, 5, 10]);
+  bogen.ausruestung.modifikatoren = [{ ziel: "durchschuss", tag: "feuer", art: "plus", betrag: 1 }];
+  nochmal();
+  assert.equal(schiessen(spiel, { id: reihe[0].id }).ok, true);
+  assert.deepEqual(lp().slice(1), [5, 10], "ohne passenden Tag kein Durchschuss, nur das erste getroffen");
+  assert.equal(reihe[0].werte.lp.aktuell, 0);
 });
