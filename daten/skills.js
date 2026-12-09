@@ -205,6 +205,16 @@ const KURZE_KLINGEN = { set: "kurze_klingen", primaer: "gewandtheit", sekundaer:
 const LANGE_KLINGEN = { set: "lange_klingen", primaer: "gewandtheit", sekundaer: "koerperlichkeit" };
 const NACHSETZEN = { rolle: "quelle", tag: "lange_klinge", ziel: "ziel", effekt: "nachsetzen", chance: 5 };
 
+// Wuchtwaffen: Gattung des Nahkampfs (Schöpfkelle, Fasshammer, Streitkolben), wirkt für jeden Angriff mit dem Tag
+// wucht. Lehrling +4 Genauigkeit je Stufe (+20, der Fasshammer trifft mit 90 statt 70), Geselle +5 % Schaden je Stufe
+// (mal 1,25, der Hammerschlag 2W6+3 im Mittel 10 → 12,5), Meister -4 % Zeit je Stufe für den Angriff (mal 0,8,
+// Fasshammer 100 → 80, Schöpfkelle 70 → 56), göttlich Betäubung: ein Krit mit der Wuchtwaffe betäubt mit 20 % je Stufe
+// (voll sicher) für 100 Zeiteinheiten (daten/effekte.js betaeubender_schlag); Wehrlose werden nie von selbst kritisch
+// getroffen, so betäubt erst der nächste Krit nach dem Erwachen, und die abnehmende Kontrolle (regeln.kontrolle) kürzt
+// Betäubungen in Folge. Staffel zum Grundset: der Lehrling braucht Nahkampf allgemein (Lehrling) 3, der Meister
+// Nahkampf allgemein (Geselle) 3; die Kritchance kommt aus Nahkampf allgemein (Meister)
+const WUCHTWAFFEN = { set: "wuchtwaffen", primaer: "koerperlichkeit", sekundaer: "trinkfestigkeit" };
+
 export default {
   zaehigkeit_lehrling: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_lehrling", tier: 1 },
   zaehigkeit_geselle: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_geselle", tier: 2 },
@@ -303,6 +313,21 @@ export default {
   lange_klingen_goettlich: {
     ...LANGE_KLINGEN, text: "skill.lange_klingen_goettlich", tier: 4,
     ausloeserJeStufe: [{ bei: "nach_treffer", ...NACHSETZEN }, { bei: "verfehlt", ...NACHSETZEN }],
+  },
+  wuchtwaffen_lehrling: {
+    ...WUCHTWAFFEN, text: "skill.wuchtwaffen_lehrling", tier: 1,
+    voraussetzungen: [{ skill: "nahkampf_allgemein_lehrling", stufe: 3 }],
+    jeStufe: [{ ziel: "genauigkeit", tag: "wucht", art: "plus", betrag: 4 }],
+  },
+  wuchtwaffen_geselle: { ...WUCHTWAFFEN, text: "skill.wuchtwaffen_geselle", tier: 2, jeStufe: [{ ziel: "schaden", tag: "wucht", art: "prozent", betrag: 5 }] },
+  wuchtwaffen_meister: {
+    ...WUCHTWAFFEN, text: "skill.wuchtwaffen_meister", tier: 3,
+    voraussetzungen: [{ skill: "nahkampf_allgemein_geselle", stufe: 3 }],
+    jeStufe: [{ ziel: "kosten.nahkampf", tag: "wucht", art: "prozent", betrag: -4 }],
+  },
+  wuchtwaffen_goettlich: {
+    ...WUCHTWAFFEN, text: "skill.wuchtwaffen_goettlich", tier: 4,
+    ausloeserJeStufe: [{ bei: "nach_treffer", rolle: "quelle", tag: "wucht", nurKritisch: true, ziel: "ziel", effekt: "betaeubender_schlag", chance: 20 }],
   },
   lp_regeneration_lehrling: { ...LP_REGENERATION, text: "skill.lp_regeneration_lehrling", tier: 1 },
   lp_regeneration_geselle: { ...LP_REGENERATION, text: "skill.lp_regeneration_geselle", tier: 2 },

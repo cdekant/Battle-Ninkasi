@@ -15,6 +15,11 @@ export default {
   bluten_lassen: {
     schritte: [{ baustein: "zustand_setzen", zustand: "blutung" }],
   },
+  // kurze Betäubung (src/systeme/betaeubung.js) für etwa einen Zug der Norm, beim Krit der Wuchtwaffe
+  // (daten/skills.js, wuchtwaffen_goettlich) und am Hammerschlag des Probeinhalts
+  betaeubender_schlag: {
+    schritte: [{ baustein: "betaeuben", dauer: 100, zustand: "betaeubt" }],
+  },
   rauch_husten: {
     schritte: [{ baustein: "schaden", art: "gift", menge: 1 }],
   },

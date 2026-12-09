@@ -11,8 +11,6 @@ export default {
   sprint: { text: "zustand.sprint", dauer: 750, modifikatoren: [{ ziel: "kosten.bewegen", art: "prozent", betrag: -50 }, { ziel: "abbau.pegel", art: "prozent", betrag: 100 }] },
   // Vorläufig: Schaum des Schaummonsters (datenproben/faehigkeiten.js, schaumstoss), Bewegen +50 % für zweieinhalb Runden
   eingeschaeumt: { text: "zustand.eingeschaeumt", adjektiv: "adjektiv.eingeschaeumt", dauer: 250, modifikatoren: [{ ziel: "kosten.bewegen", art: "prozent", betrag: 50 }] },
-  // Vorläufig: Betäubung (src/systeme/betaeubung.js), die Dauer setzt der Baustein betaeuben; wehrlos bis zum nächsten Zug
-  betaeubt: { text: "zustand.betaeubt", adjektiv: "adjektiv.betaeubt", tags: ["kontrolle", "wehrlos"] },
   // Vorläufig: Kontrollverlust der Psi (datenproben/risiken.js), Schritte weichen ab und treffen auch Verbündete
   verwirrt: { text: "zustand.verwirrt", adjektiv: "adjektiv.verwirrt", tags: ["kontrolle"], dauer: 300, befehl: { veraenderer: "abweichen", chance: 50, freundeAngreifen: true } },
   // Absud (datenproben/absudrichtungen.js): Dauer und Stärke setzt der Absud; Beträge je Stärke 1; brennend und veraetzt

@@ -45,12 +45,9 @@ export default {
   kellenschlag: {
     schritte: [{ baustein: "schaden", art: "stumpf", wuerfel: "1W8+2" }],
   },
-  // ein Viertel der Treffer betäubt (src/systeme/betaeubung.js)
+  // ein Viertel der Treffer betäubt (betaeubender_schlag in daten/effekte.js)
   hammerschlag: {
     schritte: [{ baustein: "schaden", art: "stumpf", wuerfel: "2W6+3" }, { baustein: "zufall", chance: 25, effekt: "betaeubender_schlag" }],
-  },
-  betaeubender_schlag: {
-    schritte: [{ baustein: "betaeuben", dauer: 100, zustand: "betaeubt" }],
   },
   // Prüfwaffen für die Arena (datenproben/ausruestung.js, docs/Entwicklung.md, Messwerte); vorläufig
   dolchstich: { schritte: [{ baustein: "schaden", art: "schnitt", wuerfel: "1W6+4" }] },

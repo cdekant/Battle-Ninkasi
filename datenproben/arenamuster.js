@@ -24,7 +24,7 @@ export default {
     text: "arenamuster.brauserkerin",
     eigenschaften: eigenschaften("koerperlichkeit", "trinkfestigkeit", "klugheit"),
     verteilung: [{ sets: ["nahkampf_allgemein", "wuchtwaffen", "zweihand", "braupaddel", "schwere_ruestung", "zaehigkeit", "rauschkraft", "kampftrinken", "standfestigkeit", "bierbauch"] }, ...DANACH],
-    ausruestung: ["pruefzweihaender", "plattenharnisch"],
+    ausruestung: ["fasshammer", "plattenharnisch"],
     gepaeck: [{ typ: "bier", anzahl: 3 }],
   },
   meuchelmoerderin: {

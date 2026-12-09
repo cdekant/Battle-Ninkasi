@@ -97,10 +97,11 @@ Regeln:
 
 Daten:
 
-+ An einer Entität: `ausloeser: [{ bei, rolle?, tag?, ziel?, effekt, chance?, daempfung?, wenn? }]`, z.B. Dornen `{ bei: "nach_schaden", rolle: "ziel", ziel: "quelle", effekt: "dornen" }`
++ An einer Entität: `ausloeser: [{ bei, rolle?, tag?, nurKritisch?, ziel?, effekt, chance?, daempfung?, wenn? }]`, z.B. Dornen `{ bei: "nach_schaden", rolle: "ziel", ziel: "quelle", effekt: "dornen" }`
   + `bei`: Haken aus dem Katalog mit `ausloeserErlaubt` und `inBetrieb` (siehe [Architektur.md](Architektur.md), Ereignisse)
   + `rolle`: Rolle der Trägerin im Ereignis (`quelle` oder `ziel`, ohne Angabe jede; `AUSLOESER_ROLLEN`)
   + `tag`: nur Ereignisse, deren Tags ihn tragen, geprüft beim Vormerken; z.B. `nach_treffer` nur mit einer langen Klinge (Tag `lange_klinge`), nicht mit der Faust
+  + `nurKritisch: true`: nur Ereignisse mit `kritisch` im Kontext, geprüft beim Vormerken; z.B. `nach_treffer` nur bei einem Krit (Betäubung der Wuchtwaffe)
   + `ziel`: worauf der Effekt wirkt (`AUSLOESER_ZIELE`): `selbst` (Vorgabe), `quelle`, `ziel` oder `feld`, die Position im Ereignis, bei `nach_tod` die letzte Position des Opfers, sonst die der Trägerin; der Effekt läuft dann ohne Wesen als Ziel mit Ursprung und Zielfeld dort, z.B. Sporen im Kreis
   + `chance` in Prozent, Vorgabe 100; `daempfung` überschreibt die Regel (100 heißt ungedämpft)
   + `wenn`: Bedingungen wie an Modifikatoren, geprüft an der Trägerin beim Ausführen und vor dem Wurf, Gegenüber ist die andere Partei des Ereignisses; Bossphase: `{ bei: "nach_schaden", rolle: "ziel", wenn: [{ bedingung: "wert_unter_prozent", wert: "lp", prozent: 50 }, { bedingung: "ohne_zustand", zustand: "raserei" }], effekt: "raserei_setzen" }` beginnt genau einmal
@@ -196,7 +197,7 @@ Daten:
 
 + Regelwerte `regeln.kontrolle: { stufen: [100, 50, 25], erholung: 1000 }`, vorläufig
 + Am Ziel: `kontrolle: { anzahl, ende }` zählt die Kontrollwirkungen in Folge, `ende` ist das späteste Ende der bisherigen; `aufschub` hält eine Betäubung fest, die das Ziel traf, während es selbst handelte
-+ Zustände mit dem Tag `kontrolle` (Probeinhalt: `betaeubt`) laufen durch die abnehmende Kontrolle; der Tag `wehrlos` (`betaeubt`, später gefesselt und umgeworfen, nicht festgehalten) macht wehrlos
++ Zustände mit dem Tag `kontrolle` (Grundgerüst: `betaeubt`) laufen durch die abnehmende Kontrolle; der Tag `wehrlos` (`betaeubt`, später gefesselt und umgeworfen, nicht festgehalten) macht wehrlos
 
 Schnittstellen:
 
@@ -344,7 +345,7 @@ Regeln:
 
 ## Tests
 
-+ `tests/werte.test.js` und `tests/modifikatoren.test.js` (Verrechnung, Quellen, Bedingungen, Auren), `tests/ausloeser.test.js` (Kaskade, Ketten, Dämpfung), `tests/zustaende.test.js` (Stapelregeln, Verlauf, Unterhalt, Überlagerung), `tests/beschwoerung.test.js`, `tests/zielauswahl.test.js`, `tests/zielbausteine.test.js` und `tests/geometrie.test.js` (Muster, Linien, Kreis, Kegel), `tests/faehigkeiten.test.js` (Verbrauch, Risiko, Ausbau, gewährte und gelehrte Fähigkeiten), `tests/laufendeAktionen.test.js`, `tests/tod.test.js`, `tests/ersatz.test.js` (Barriere, Phönix, Kaskade, Verbrauch), `tests/verhalten.test.js` (Befehlsveränderer), `tests/zeitskala.test.js` (ohne Zeit, Kontrolle, Betäubung, wehrlos)
++ `tests/werte.test.js` und `tests/modifikatoren.test.js` (Verrechnung, Quellen, Bedingungen, Auren), `tests/ausloeser.test.js` (Kaskade, Ketten, Dämpfung, Filter nach Tag und Krit), `tests/zustaende.test.js` (Stapelregeln, Verlauf, Unterhalt, Überlagerung), `tests/beschwoerung.test.js`, `tests/zielauswahl.test.js`, `tests/zielbausteine.test.js` und `tests/geometrie.test.js` (Muster, Linien, Kreis, Kegel), `tests/faehigkeiten.test.js` (Verbrauch, Risiko, Ausbau, gewährte und gelehrte Fähigkeiten), `tests/laufendeAktionen.test.js`, `tests/tod.test.js`, `tests/ersatz.test.js` (Barriere, Phönix, Kaskade, Verbrauch), `tests/verhalten.test.js` (Befehlsveränderer), `tests/zeitskala.test.js` (ohne Zeit, Kontrolle, Betäubung, wehrlos)
 
 ## Verweise
 

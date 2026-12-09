@@ -14,5 +14,7 @@ export default {
     text: "zustand.blutung", adjektiv: "adjektiv.blutend", tags: ["blutung", "ignoriert_ruestung"],
     stapel: "aufaddieren", hoechstStapel: 10, dauer: 300, jeTick: "bluten",
   },
+  // Betäubung (src/systeme/betaeubung.js), die Dauer setzt der Baustein betaeuben; wehrlos bis zum nächsten Zug
+  betaeubt: { text: "zustand.betaeubt", adjektiv: "adjektiv.betaeubt", tags: ["kontrolle", "wehrlos"] },
   gestaerkt: { text: "zustand.gestaerkt", stapel: "einzeln", hoechstStapel: 10, jeTick: "gestaerkt_heilen" },
 };

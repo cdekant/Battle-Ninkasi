@@ -765,6 +765,60 @@ test("Grundgerüst Lange Klingen: vier Tiers machen lange Klingen genauer, härt
   assert.equal(angriffe, 200, "mit kurzer Klinge setzt sie nie nach");
 });
 
+test("Grundgerüst Wuchtwaffen: vier Tiers machen Wuchtwaffen genauer, härter, schneller und lassen Krits betäuben", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "wuchtwaffen");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  assert.deepEqual(skillVon(spiel, tiers[0]).voraussetzungen, [{ skill: "nahkampf_allgemein_lehrling", stufe: 3 }], "Einstieg über den Lehrling des Grundsets");
+  assert.deepEqual(skillVon(spiel, tiers[2]).voraussetzungen, [{ skill: "nahkampf_allgemein_geselle", stufe: 3 }], "Meister über den Gesellen des Grundsets");
+  const werte = (tags) => ({
+    genauigkeit: modifiziert(spiel, ninkasi, "genauigkeit", 70, { tags }),
+    schaden: modifiziert(spiel, ninkasi, "schaden", 100, { tags }),
+    kosten: modifiziert(spiel, ninkasi, "kosten.nahkampf", 100, { tags }),
+  });
+  const hammer = ["nahkampf", "wucht"], schwert = ["nahkampf", "lange_klinge"];
+  const unberuehrt = werte(schwert);
+  const schwellen = (name) => schwellenVon(spiel, skillVon(spiel, name));
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  stufeSetzen(ninkasi, lehrling, schwellen(lehrling)[4]);
+  assert.equal(werte(hammer).genauigkeit, 90, "Lehrling: +20 Genauigkeit");
+  stufeSetzen(ninkasi, geselle, schwellen(geselle)[4]);
+  assert.equal(werte(hammer).schaden, 125, "Geselle: Schaden mal 1,25");
+  stufeSetzen(ninkasi, meister, schwellen(meister)[4]);
+  assert.equal(werte(hammer).kosten, 80, "Meister: Schlag mal 0,8");
+  assert.deepEqual(werte(schwert), unberuehrt, "andere Gattungen bleiben, wie sie sind");
+
+  // göttlich: ein Krit mit der Wuchtwaffe betäubt, 20 % je Stufe; eine riesige Kritchance krittet praktisch sicher
+  const kampf = miniSpiel(["#####", "#...#", "#####"], {
+    skills: spiel.daten.skills, zustaende: spiel.daten.zustaende,
+    effekte: { ...spiel.daten.effekte, schlag: { schritte: [{ baustein: "schaden", art: "stumpf", menge: 1 }] } },
+  });
+  const KRIT = 1000000000;
+  const brauserkerin = wesen(kampf, 1, 1, "ninkasi", 100, { angriffe: [{ name: "hammer", genauigkeit: 1000, effekt: "schlag", kritchance: KRIT, tags: hammer }] });
+  brauserkerin.skills = { [goettlich]: { lernpunkte: schwellen(goettlich)[4], rest: 0 } };
+  const pfahl = wesen(kampf, 2, 1, "feinde", 100000);
+  const betaeubt = () => Boolean(pfahl.zustaende?.some((instanz) => instanz.name === "betaeubt"));
+  const zuschlagen = () => {
+    delete pfahl.zustaende;
+    delete pfahl.kontrolle;
+    nahkampf(kampf, brauserkerin, pfahl);
+    vorgangAbschliessen(kampf);
+    return betaeubt();
+  };
+  assert.ok(zuschlagen(), "Stufe 5: jeder Krit betäubt");
+  delete brauserkerin.angriffe[0].kritchance;
+  assert.ok(!zuschlagen(), "ein gewöhnlicher Treffer betäubt nicht");
+  brauserkerin.angriffe[0].kritchance = KRIT;
+  brauserkerin.angriffe[0].tags = schwert;
+  assert.ok(!zuschlagen(), "der Krit einer Klinge betäubt nicht");
+  brauserkerin.angriffe[0].tags = hammer;
+  brauserkerin.skills = { [goettlich]: { lernpunkte: schwellen(goettlich)[0], rest: 0 } };
+  let betaeubungen = 0;
+  for (let i = 0; i < 1000; i++) if (zuschlagen()) betaeubungen += 1;
+  assert.ok(betaeubungen > 160 && betaeubungen < 240, `Stufe 1: rund jeder fünfte Krit, gemessen ${betaeubungen} von 1000`);
+});
+
 test("Grundgerüst Leber: zwei Tiers verdoppeln etwa den Abbau des Pegels", () => {
   const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
   const ninkasi = spielerin(spiel.zustand);

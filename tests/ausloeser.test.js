@@ -179,6 +179,22 @@ test("tag filtert: der Auslöser greift nur bei Ereignissen mit seinem Tag", () 
   assert.equal(angreifer.werte.lp.aktuell, 11, "ohne den Tag nichts");
 });
 
+test("nurKritisch filtert: der Auslöser greift nur bei einem kritischen Treffer", () => {
+  const { spiel } = spielBauen();
+  const freude = { bei: "nach_treffer", rolle: "quelle", nurKritisch: true, effekt: "freude" };
+  // eine riesige Kritchance krittet praktisch sicher, ohne Kritchance krittet nichts
+  const angreifer = wesen(spiel, 1, 1, "ninkasi", 20, { ausloeser: [freude], angriffe: [{ name: "hieb", genauigkeit: 1000, effekt: "dornen", kritchance: 1000000000 }] });
+  angreifer.werte.lp.aktuell = 10;
+  const ziel = wesen(spiel, 2, 1, "feinde", 50);
+  nahkampf(spiel, angreifer, ziel);
+  vorgangAbschliessen(spiel);
+  assert.equal(angreifer.werte.lp.aktuell, 11, "kritischer Treffer");
+  delete angreifer.angriffe[0].kritchance;
+  nahkampf(spiel, angreifer, ziel);
+  vorgangAbschliessen(spiel);
+  assert.equal(angreifer.werte.lp.aktuell, 11, "gewöhnlicher Treffer: nichts");
+});
+
 test("Baustein angreifen mit tag: nur die Profile mit dem Tag greifen an", () => {
   const { spiel, meldungen } = spielBauen();
   const angriffe = [{ name: "hieb", genauigkeit: 100, effekt: "dornen", tags: ["klinge"] }, { name: "stich", genauigkeit: 100, effekt: "stoss", tags: ["dolch"] }];
