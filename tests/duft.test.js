@@ -8,7 +8,8 @@ import { positionSetzen } from "../src/kern/raumindex.js";
 import { miniSpiel, wesen, spielerinSetzen } from "./hilfen.js";
 import { holen } from "../src/kern/register.js";
 import { wachzustandVon } from "../src/systeme/wahrnehmung.js";
-import { duftabstand, duftAuf, duftLegen, duftFrisch, duftfeld } from "../src/systeme/duft.js";
+import { duftabstand, duftAuf, duftLegen, duftFrisch, duftfeld, reichweiteDuft, haltbarkeitDuft } from "../src/systeme/duft.js";
+import { modifikatorHinzufuegen } from "../src/kern/werte.js";
 
 const RAUM = [
   "###########",
@@ -122,4 +123,24 @@ test("Duft folgen: nicht mit altem Duft, nicht jenseits der Spurweite, nicht mit
   assert.equal(fern.bakterium.ki.wachzustand, "wach");
   const abgeschaltet = aufstellen({ ki: { duftFolgen: false, letzteBekanntePosition: { x: 2, y: 1 } } });
   assert.deepEqual(holen("ki", "jagen")(abgeschaltet.spiel, abgeschaltet.bakterium, abgeschaltet.bakterium.ki), { art: "warten" });
+});
+
+test("Modifikatoren der gesteuerten Entität: weniger Reichweite und Haltbarkeit des Dufts, nie unter 1", () => {
+  const spiel = miniSpiel(RAUM);
+  const ninkasi = spielerinSetzen(spiel, 1, 1);
+  modifikatorHinzufuegen(ninkasi, { ziel: "reichweiteDuft", art: "plus", betrag: -5, quelle: "skill" });
+  modifikatorHinzufuegen(ninkasi, { ziel: "haltbarkeitDuft", art: "prozent", betrag: -50, quelle: "skill" });
+  assert.equal(reichweiteDuft(spiel), 3);
+  assert.equal(haltbarkeitDuft(spiel), 10);
+  spiel.zustand.duftZaehler = 100; // sonst läge der Duft weiter weg unter 0
+  duftLegen(spiel);
+  assert.ok(duftAuf(spiel, 4, 1) > 0, "drei Felder weit");
+  assert.equal(duftAuf(spiel, 5, 1), 0, "vier Felder weit nicht mehr");
+  const wert = duftAuf(spiel, 1, 1);
+  spiel.zustand.duftZaehler += 10 * spiel.daten.regeln.duft.jeZug;
+  assert.equal(duftFrisch(spiel, wert), true, "zehn Züge alt");
+  spiel.zustand.duftZaehler += spiel.daten.regeln.duft.jeZug;
+  assert.equal(duftFrisch(spiel, wert), false, "elf Züge alt");
+  modifikatorHinzufuegen(ninkasi, { ziel: "reichweiteDuft", art: "plus", betrag: -20, quelle: "skill" });
+  assert.equal(reichweiteDuft(spiel), 1);
 });

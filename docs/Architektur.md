@@ -1,6 +1,6 @@
 # Battle Ninkasi - Architektur
 
-Stand: 2026-12-09
+Stand: 2026-12-10
 
 Zuständig für: `index.html`, `package.json`, `lib/*`, `src/main.js`, `src/version.js`, `src/kern/spiel.js`, `src/kern/zustand.js`, `src/kern/zeit.js`, `src/kern/zufall.js`, `src/kern/wurf.js`, `src/kern/ereignisse.js`, `src/kern/hakenkatalog.js`, `src/kern/register.js`, `src/kern/daten.js`, `src/kern/raumindex.js`, `src/kern/kurven.js`, `src/kern/pruefsumme.js`, `src/kern/zusammenfuegen.js`, `src/inhalt.js`, `src/systeme/index.js`, `src/systeme/allmacht.js`, `src/systeme/arena.js`, `src/eingabe/speicherstand.js`, `src/eingabe/umbenennen.js`, `daten/index.js`, `daten/regeln.js`, `daten/aktionen.js`, `daten/namensbuch.js`, `daten/umbenennungen.js`
 
@@ -35,7 +35,7 @@ Der Kern, auf dem alle Systeme stehen: wie Befehle in die Logik kommen, wie Zust
 Daten:
 
 + Ein Befehl ist ein reines Datenobjekt, z.B. `{ art: "trinken", gegenstandId: 4711 }`
-+ Befehlsarten stehen im Register `befehle` als `{ pruefen, ausfuehren, ohneZeit? }`; `ausfuehren` gibt die Aktionsart zurück oder `{ aktion, grundkosten?, umstaende?, ohneZeit? }`
++ Befehlsarten stehen im Register `befehle` als `{ pruefen, ausfuehren, ohneZeit? }`; `ausfuehren` gibt die Aktionsart zurück oder `{ aktion, grundkosten?, umstaende?, ohneZeit?, letzteAktion? }`; `letzteAktion` gilt statt der Aktionsart für die Heimlichkeit (bisher `lautlos` beim lautlosen Tod, siehe [Wesen.md](Wesen.md), Kampfwerte)
 
 Schnittstellen (`src/kern/spiel.js`):
 

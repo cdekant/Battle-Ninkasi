@@ -120,6 +120,15 @@ const DAEMMERSICHT = { set: "daemmersicht", primaer: "sinnlichkeit", sekundaer: 
 // Startsicht (3) bleibt es bei 2
 const NACHTSICHT = { set: "nachtsicht", primaer: "sinnlichkeit", sekundaer: "trinkfestigkeit" };
 
+// Schleichen: Ninkasi wird später bemerkt und schwerer verfolgt. Lehrling -8 % Heimlichkeitsweite je Stufe (mal 0,6;
+// aus 7 Feldern werden 4, im Hellen 6 → 3, nach einem Kampf 14 → 8; die Spurweite, dreimal die Weite, fällt mit, 21 →
+// 12), Geselle -1 Feld Reichweite des Dufts je Stufe (regeln.duft.reichweite 8 → 3: Jäger abseits ihres Wegs finden
+// die Spur seltener, ihr Weg selbst trägt sie weiter), Meister -10 % Haltbarkeit des Dufts je Stufe (mal 0,5, frisch
+// 20 → 10 Züge, Jäger verlieren die Spur früher; beide in src/systeme/duft.js), göttlich lautloser Tod: eine
+// Nahkampfaktion, die nur Ahnungslose angreift und alle tötet, macht mit 20 % je Stufe (voll sicher) keinen Lärm und
+// zählt für die Heimlichkeit nicht als Kampf (src/systeme/kampf.js); wer den Mord sieht, kann sie weiter bemerken
+const SCHLEICHEN = { set: "schleichen", primaer: "gewandtheit", sekundaer: "sinnlichkeit" };
+
 // Ausweichen: +4 Ausweichen je Stufe in jedem Tier, gegen jeden Trefferwurf gegen Ausweichen (Nahkampf, Schüsse, Würfe,
 // zielende Zauber); aus 0 werden 20, 40, 60 und 80, ein Angriff mit Genauigkeit 70 trifft so (mit der Grundverteidigung
 // 20) statt zu 78 % zu 64, 54, 47 und 41 %
@@ -279,6 +288,10 @@ export default {
   nachtsicht_lehrling: { ...NACHTSICHT, text: "skill.nachtsicht_lehrling", tier: 1, jeStufe: [{ ziel: "sichtAnteil.finster", art: "plus", betrag: 4 }] },
   nachtsicht_geselle: { ...NACHTSICHT, text: "skill.nachtsicht_geselle", tier: 2, jeStufe: [{ ziel: "sichtAnteil.finster", art: "plus", betrag: 4 }] },
   nachtsicht_meister: { ...NACHTSICHT, text: "skill.nachtsicht_meister", tier: 3, jeStufe: [{ ziel: "sichtAnteil.finster", art: "plus", betrag: 2 }] },
+  schleichen_lehrling: { ...SCHLEICHEN, text: "skill.schleichen_lehrling", tier: 1, jeStufe: [{ ziel: "heimlichkeit", art: "prozent", betrag: -8 }] },
+  schleichen_geselle: { ...SCHLEICHEN, text: "skill.schleichen_geselle", tier: 2, jeStufe: [{ ziel: "reichweiteDuft", art: "plus", betrag: -1 }] },
+  schleichen_meister: { ...SCHLEICHEN, text: "skill.schleichen_meister", tier: 3, jeStufe: [{ ziel: "haltbarkeitDuft", art: "prozent", betrag: -10 }] },
+  schleichen_goettlich: { ...SCHLEICHEN, text: "skill.schleichen_goettlich", tier: 4, jeStufe: [{ ziel: "lautloserTod", tag: "nahkampf", art: "plus", betrag: 20 }] },
   ausweichen_lehrling: { ...AUSWEICHEN, text: "skill.ausweichen_lehrling", tier: 1 },
   ausweichen_geselle: { ...AUSWEICHEN, text: "skill.ausweichen_geselle", tier: 2 },
   ausweichen_meister: { ...AUSWEICHEN, text: "skill.ausweichen_meister", tier: 3 },

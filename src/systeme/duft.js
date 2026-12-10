@@ -6,9 +6,13 @@
 // Wert eines Felds: Zähler minus Duftabstand (die längere Achse doppelt, die kürzere einfach: gerade 2, schräg 3); ein
 //   Feld behält den stärksten Wert. Frisch ist Duft, der höchstens haltbarkeitZuege * jeZug unter dem Zähler liegt.
 // Licht spielt keine Rolle (der Schattenwurf fragt nur das Gelände), Rauch auch nicht.
+// Modifikatoren an der gesteuerten Entität: reichweiteDuft auf regeln.duft.reichweite, haltbarkeitDuft auf
+//   haltbarkeitZuege, beide nie unter 1 (z.B. Schleichen, daten/skills.js); die Haltbarkeit gilt beim Lesen, also auch
+//   für Duft, der vorher lag.
 
 import PreciseShadowcasting from "../../lib/rot/fov/precise-shadowcasting.js";
 import { anmelden } from "../kern/register.js";
+import { modifiziert } from "../kern/werte.js";
 import { gesteuerteEntitaet, istGesteuert, entitaetMitId } from "../kern/zustand.js";
 import { aufDerKarte, feldIndex, durchsichtig, betretbar } from "../welt/karte.js";
 import { ACHT_RICHTUNGEN } from "../welt/geometrie.js";
@@ -27,9 +31,21 @@ export function duftAuf(spiel, x, y) {
   return ebene.duft?.[feldIndex(ebene, x, y)] ?? 0;
 }
 
+// Reichweite und Haltbarkeit des Dufts der gesteuerten Entität mit ihren Modifikatoren, nie unter 1
+export function reichweiteDuft(spiel) {
+  const gesteuerte = gesteuerteEntitaet(spiel.zustand);
+  const grundwert = regelnVon(spiel).reichweite;
+  return gesteuerte ? Math.max(1, Math.round(modifiziert(spiel, gesteuerte, "reichweiteDuft", grundwert))) : grundwert;
+}
+
+export function haltbarkeitDuft(spiel) {
+  const gesteuerte = gesteuerteEntitaet(spiel.zustand);
+  const grundwert = regelnVon(spiel).haltbarkeitZuege;
+  return gesteuerte ? Math.max(1, Math.round(modifiziert(spiel, gesteuerte, "haltbarkeitDuft", grundwert))) : grundwert;
+}
+
 export function duftFrisch(spiel, wert) {
-  const regeln = regelnVon(spiel);
-  return wert > 0 && spiel.zustand.duftZaehler - wert <= regeln.haltbarkeitZuege * regeln.jeZug;
+  return wert > 0 && spiel.zustand.duftZaehler - wert <= haltbarkeitDuft(spiel) * regelnVon(spiel).jeZug;
 }
 
 // Ein Zug der gesteuerten Entität: der Zähler steigt, ihr Duft legt sich auf die Felder in ihrer Sichtlinie
@@ -43,7 +59,7 @@ export function duftLegen(spiel) {
   ebene.duft ??= new Array(ebene.breite * ebene.hoehe).fill(0);
   const ursprung = gesteuerte.position;
   const offen = (x, y) => aufDerKarte(ebene, x, y) && durchsichtig(spiel, x, y);
-  new PreciseShadowcasting(offen, { topology: 8 }).compute(ursprung.x, ursprung.y, regeln.reichweite, (x, y) => {
+  new PreciseShadowcasting(offen, { topology: 8 }).compute(ursprung.x, ursprung.y, reichweiteDuft(spiel), (x, y) => {
     if (!aufDerKarte(ebene, x, y)) return;
     const index = feldIndex(ebene, x, y);
     const wert = zustand.duftZaehler - duftabstand(ursprung, { x, y });

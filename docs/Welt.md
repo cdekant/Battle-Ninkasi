@@ -1,6 +1,6 @@
 # Battle Ninkasi - Welt
 
-Stand: 2026-12-08
+Stand: 2026-12-10
 
 Zuständig für: `src/welt/ebene.js`, `src/welt/ebenenschritte.js`, `src/welt/plan.js`, `src/welt/population.js`, `src/welt/karte.js`, `src/welt/schichten.js`, `src/welt/wege.js`, `src/systeme/gelaende.js`, `src/systeme/fallen.js`, `src/systeme/schichten.js`, `src/systeme/ebenen.js`, `src/systeme/nachruecken.js`, `src/systeme/sicht.js`, `src/systeme/licht.js`, `src/systeme/duft.js`, `src/systeme/erinnerung.js`, `src/systeme/gefahr.js`, `daten/gelaende.js`, `daten/schichten.js`, `daten/ebenen.js`
 
@@ -226,16 +226,17 @@ Daten:
 
 + `zustand.duftZaehler` (über den ganzen Lauf) und `ebene.duft`: je Feld eine ganze Zahl, angelegt beim ersten Zug auf der Ebene, 0 heißt nie Duft; verlassene Ebenen tragen ihren Duft mit
 + Regelwerte `regeln.duft`: `jeZug` 3, `reichweite` 8, `haltbarkeitZuege` 20
++ Modifikatoren an der gesteuerten Entität: `reichweiteDuft` auf `reichweite`, `haltbarkeitDuft` auf `haltbarkeitZuege`, gerundet, beide nie unter 1; z.B. Schleichen (siehe [Skills.md](Skills.md), Schleichen)
 
 Schnittstellen (`src/systeme/duft.js`):
 
-+ `duftLegen(spiel)` am Haken `zug_ende` der gesteuerten Entität, also auch bei jedem Schritt einer langen Aktion; `duftAuf`, `duftFrisch`, `duftabstand`, `duftfeld(spiel, wesen, meiden?)`
++ `duftLegen(spiel)` am Haken `zug_ende` der gesteuerten Entität, also auch bei jedem Schritt einer langen Aktion; `duftAuf`, `duftFrisch`, `duftabstand`, `reichweiteDuft`, `haltbarkeitDuft`, `duftfeld(spiel, wesen, meiden?)`
 + `duftfolgebefehl` in `src/ki/verfolgen.js` (siehe [Wesen.md](Wesen.md), KI)
 
 Regeln:
 
-+ Nach jedem Zug der gesteuerten Entität steigt der Zähler um `jeZug`; jedes Feld in ihrer Sichtlinie bis `reichweite` (Schattenwurf nur nach dem Gelände, ohne Licht und Rauch) bekommt den Zähler minus den Duftabstand (die längere Achse doppelt, die kürzere einfach: gerade 2, schräg 3), wenn das mehr ist als sein bisheriger Duft
-+ Frisch ist Duft, der höchstens `haltbarkeitZuege * jeZug` unter dem Zähler liegt
++ Nach jedem Zug der gesteuerten Entität steigt der Zähler um `jeZug`; jedes Feld in ihrer Sichtlinie bis zur Reichweite (`reichweiteDuft`, Schattenwurf nur nach dem Gelände, ohne Licht und Rauch) bekommt den Zähler minus den Duftabstand (die längere Achse doppelt, die kürzere einfach: gerade 2, schräg 3), wenn das mehr ist als sein bisheriger Duft
++ Frisch ist Duft, der höchstens die Haltbarkeit (`haltbarkeitDuft`, in Zügen) mal `jeZug` unter dem Zähler liegt; die Haltbarkeit gilt beim Lesen, auch für früher gelegten Duft
 + Jedes Feld ihres Weges hat einen Nachbarn mit mindestens `jeZug` mehr Duft (ihren nächsten Schritt), darum führt der Duft bis zu ihr; Teleport und Ebenenwechsel reißen die Spur ab
 + Folgen: ein jagendes Wesen ohne Vorrang, das keine Beute wahrnimmt, mit `ki.duftFolgen` (Vorgabe true), für das die gesteuerte Entität ein Ziel ist und das innerhalb ihrer Spurweite steht (siehe [Wesen.md](Wesen.md), Wahrnehmung), geht auf das Nachbarfeld mit dem stärksten frischen Duft, der stärker ist als auf seinem eigenen, das es betreten kann und das weder gefährlich noch eine Falle ist (bei Gleichstand in fester Richtungsfolge); steht dort ein Ziel, greift es an, ein anderes Wesen versperrt den Duft; das Feld wird seine letzte bekannte Position, so wird es dort wach, wenn die Spur endet
 + Wiederholbar: nur ganze Zahlen im Zustand, kein Zufall
@@ -253,7 +254,7 @@ Regeln:
 
 ## Tests
 
-+ `tests/gelaende.test.js` (Türen, Benutzen, Fallen, Entdecken), `tests/schichten.test.js` (Oberfläche, Gas, Feuer), `tests/licht.test.js` (Quellen, Stufen, Sehen im Dunkeln, Heimlichkeit, dunkler Keller), `tests/duft.test.js` (Legen, Abstand, Folgen um die Ecke, Haltbarkeit, Spurweite), `tests/ebenen.test.js` (Plan des Laufs, Erzeugung in Schritten samt Vergleich mit den Ebenen vor dem Umbau, Erreichbarkeit, Treppen, Ruhen, Population), `tests/nachruecken.test.js` (Takt, Felder, gezieltes Anrücken, Höchstzahl, Unbewegliches, EP-Faktor, Ruhen, Hinweis, Datenprüfung), `tests/wege.test.js`, `tests/gefahr.test.js`, `tests/geometrie.test.js`
++ `tests/gelaende.test.js` (Türen, Benutzen, Fallen, Entdecken), `tests/schichten.test.js` (Oberfläche, Gas, Feuer), `tests/licht.test.js` (Quellen, Stufen, Sehen im Dunkeln, Heimlichkeit, dunkler Keller), `tests/duft.test.js` (Legen, Abstand, Folgen um die Ecke, Haltbarkeit, Spurweite, Modifikatoren), `tests/ebenen.test.js` (Plan des Laufs, Erzeugung in Schritten samt Vergleich mit den Ebenen vor dem Umbau, Erreichbarkeit, Treppen, Ruhen, Population), `tests/nachruecken.test.js` (Takt, Felder, gezieltes Anrücken, Höchstzahl, Unbewegliches, EP-Faktor, Ruhen, Hinweis, Datenprüfung), `tests/wege.test.js`, `tests/gefahr.test.js`, `tests/geometrie.test.js`
 
 ## Verweise
 

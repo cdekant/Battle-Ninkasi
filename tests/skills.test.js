@@ -16,6 +16,7 @@ import { vorbereiten } from "../src/kern/daten.js";
 import { faehigkeitVon, faehigkeitFuer, risikochance } from "../src/systeme/faehigkeiten.js";
 import { gefuehltesGewicht, verlangsamungDes, ausweichabzugDes } from "../src/systeme/ausruestung.js";
 import { reichweiteSicht, sichtJeStufe } from "../src/systeme/sicht.js";
+import { reichweiteDuft, haltbarkeitDuft } from "../src/systeme/duft.js";
 import { trefferanteil, anteilInProzent, widerstandGegen, schadenNachWiderstand, kampfwert, nahkampf, ruestungGegen } from "../src/systeme/kampf.js";
 import { zustandSetzen } from "../src/systeme/zustaende.js";
 import { rateBeimPegel, anteilImKampf, optimalerPegel, rauschchance, filmrisschance } from "../src/systeme/stoffwechsel.js";
@@ -509,6 +510,25 @@ test("Grundgerüst Nachtsicht: drei Tiers, voll die halbe Sichtweite im Finstern
   assert.equal(voll.finster, voll.dunkel, "so weit wie dunkel ohne Dämmersicht");
   stufeSetzen(ninkasi, tiers[2], 0);
   assert.ok(sichtJeStufe(spiel, ninkasi).finster < voll.finster, "der Meister bringt die letzte Strecke");
+});
+
+test("Grundgerüst Schleichen: vier Tiers, Ninkasi wird später bemerkt, ihre Spur trägt kürzer und verfliegt früher, ein Mord im Hinterhalt bleibt still", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "schleichen");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  assert.equal(tiers.some((name) => skillVon(spiel, name).voraussetzungen), false, "steht allein, ohne Grundset");
+  const { wahrnehmung, duft } = spiel.daten.regeln;
+  const heimlichkeit = () => modifiziert(spiel, ninkasi, "heimlichkeit", wahrnehmung.heimlichkeitVorgabe);
+  const lautlos = (tags) => modifiziert(spiel, ninkasi, "lautloserTod", 0, { tags });
+  const vorher = { heimlichkeit: heimlichkeit(), reichweite: reichweiteDuft(spiel), haltbarkeit: haltbarkeitDuft(spiel) };
+  for (const name of tiers) stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
+  assert.equal(heimlichkeit(), Math.round(vorher.heimlichkeit * 0.6), "Lehrling: Heimlichkeitsweite mal 0,6");
+  assert.equal(reichweiteDuft(spiel), duft.reichweite - 5, "Geselle: der Duft reicht fünf Felder weniger weit");
+  assert.equal(haltbarkeitDuft(spiel), duft.haltbarkeitZuege / 2, "Meister: der Duft ist halb so lange frisch");
+  assert.equal(lautlos(["nahkampf", "kurze_klinge"]), 100, "göttlich: der Mord im Nahkampf bleibt sicher still");
+  assert.equal(lautlos(["fernkampf"]), 0, "Schüsse behalten ihren Lärm");
+  assert.equal(lautlos(["wurf"]), 0, "Würfe auch");
 });
 
 test("Grundgerüst Ausweichen: vier gleiche Tiers, jeder senkt die Trefferchance gegen Nahkampf und Fernkampf weiter", () => {

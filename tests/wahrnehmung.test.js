@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import "../src/kern/spiel.js"; // meldet Systeme, Bedingungen und Verhaltensmodule an
 import { miniSpiel, wesen, spielerinSetzen, allesSichtbar, meldungenMitschneiden } from "./hilfen.js";
 import { holen } from "../src/kern/register.js";
+import { befehlAusfuehren } from "../src/kern/spiel.js";
 import { modifikatorHinzufuegen } from "../src/kern/werte.js";
 import { nahkampf } from "../src/systeme/kampf.js";
 import { heimlichkeitsweite, wahrnehmen, istAhnungslos, laermFelder, laermMachen } from "../src/systeme/wahrnehmung.js";
@@ -92,6 +93,30 @@ test("Nahkampf macht Lärm", () => {
   const schlaefrig = schlaefer(spiel, 5, 2);
   nahkampf(spiel, ninkasi, gegner);
   assert.equal(schlaefrig.ki.wachzustand, "wach");
+});
+
+test("Lautloser Tod: tötet eine Nahkampfaktion nur Ahnungslose, bleibt sie mit der Chance still und zählt nicht als Kampf", () => {
+  const stechen = ({ chance, lp = 4, wach = false, tags }) => {
+    const { spiel, ninkasi } = aufstellen();
+    if (tags) ninkasi.angriffe[0].tags = tags;
+    if (chance) modifikatorHinzufuegen(ninkasi, { ziel: "lautloserTod", tag: "nahkampf", art: "plus", betrag: chance, quelle: "skill" });
+    const opfer = schlaefer(spiel, 2, 1);
+    opfer.werte.lp.aktuell = lp;
+    if (wach) opfer.ki.wachzustand = "jagt";
+    const zeuge = schlaefer(spiel, 5, 2);
+    befehlAusfuehren(spiel, ninkasi, { art: "angreifen", zielId: opfer.id });
+    return { spiel, ninkasi, zeuge };
+  };
+  const still = stechen({ chance: 100, tags: ["nahkampf"] });
+  assert.equal(still.zeuge.ki.wachzustand, "schlaeft", "kein Lärm");
+  assert.equal(still.ninkasi.letzteAktion, "lautlos");
+  assert.equal(heimlichkeitsweite(still.spiel, still.ninkasi), 7, "ohne den Aufschlag des Kampfs");
+  assert.equal(stechen({ tags: ["nahkampf"] }).zeuge.ki.wachzustand, "wach", "ohne Chance laut");
+  assert.equal(stechen({ chance: 100 }).zeuge.ki.wachzustand, "wach", "nur für Angriffe mit dem Tag nahkampf");
+  const ueberlebt = stechen({ chance: 100, lp: 20, tags: ["nahkampf"] });
+  assert.equal(ueberlebt.zeuge.ki.wachzustand, "wach", "das Opfer überlebt");
+  assert.equal(ueberlebt.ninkasi.letzteAktion, "nahkampf");
+  assert.equal(stechen({ chance: 100, wach: true, tags: ["nahkampf"] }).zeuge.ki.wachzustand, "wach", "kein Hinterhalt");
 });
 
 test("Jagen nach Wachzustand: schlafend wartet, wach geht nur Lärm nach, jagend verliert die Spur und wird wach", () => {

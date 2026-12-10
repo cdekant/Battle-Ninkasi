@@ -284,10 +284,12 @@ Die Kategorie hält die eigenen Sinne der Göttin: Sehen, Spüren und Hören in 
 
 ### Schleichen
 
+**Im Spiel**
+
 + Eigenschaften: Gewandtheit, sekundär Sinnlichkeit
 + Ninkasi wird später bemerkt (Heimlichkeit); ein höherer Tier hinterlässt weniger Duft, Jäger verlieren ihre Spur früher
 + Heimlichkeit ist ein Wert jedes Wesens, Gegner tragen ihn fest in ihren Daten; Fähigkeiten wie "im Schatten verstecken" kommen aus der Welt, Schleichen ist ihre Voraussetzung und macht sie wirksamer
-+ Tiers: Lehrling Heimlichkeit, Geselle weniger Duft, Meister Jäger verlieren die Spur früher, göttlich bemerken Zeugen Ninkasi nach einem tödlichen Hinterhalt nicht
++ Tiers: Lehrling Heimlichkeit, Geselle weniger Duft (ihre Spur trägt weniger weit von ihrem Weg), Meister Jäger verlieren die Spur früher (der Duft verfliegt schneller), göttlich bleibt ein tödlicher Hinterhalt im Nahkampf still: kein Lärm weckt die Umstehenden, und der Mord zählt für die Heimlichkeit nicht als Kampf; wer ihn sieht, kann sie weiter bemerken
 
 ### Unauffälligkeit
 
@@ -295,7 +297,7 @@ Die Kategorie hält die eigenen Sinne der Göttin: Sehen, Spüren und Hören in 
 + Ein Skill gegen die Uhr der nachrückenden Gegner (siehe [Spielverlauf.md](Spielverlauf.md), Spannungen), mit doppeltem Rang; die Uhr läuft weiter, nur langsamer
 + Tiers: Lehrling Gegner rücken seltener nach, Geselle weniger zugleich, Meister sie erscheinen weiter von Ninkasi entfernt
 
-Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Wahrnehmung (Sichtweite, Sicht je Lichtstufe und im Finstern, Spüren, Heimlichkeit als Werte mit Modifikatoren), [Welt.md](Welt.md), Gelände (Entdecken) und [Gegenstaende.md](Gegenstaende.md), Unbekanntes (Kennerschaft), Zahlen der Sets im Spiel in [Entwicklung.md](Entwicklung.md), Grundgerüst; offen: ein Sinn für Gegenstände (Gespür für Schätze und für Magie), Lauschen über den Lärm, Unauffälligkeit auf die nachrückenden Gegner, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
+Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Wahrnehmung (Sichtweite, Sicht je Lichtstufe und im Finstern, Spüren, Heimlichkeit als Werte mit Modifikatoren), [Wesen.md](Wesen.md), Kampfwerte (lautloser Tod), [Welt.md](Welt.md), Duft (Reichweite und Haltbarkeit mit Modifikatoren), [Welt.md](Welt.md), Gelände (Entdecken) und [Gegenstaende.md](Gegenstaende.md), Unbekanntes (Kennerschaft), Zahlen der Sets im Spiel in [Entwicklung.md](Entwicklung.md), Grundgerüst; offen: ein Sinn für Gegenstände (Gespür für Schätze und für Magie), Lauschen über den Lärm, Unauffälligkeit auf die nachrückenden Gegner, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Kampf
 

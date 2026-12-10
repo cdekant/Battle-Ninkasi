@@ -28,6 +28,8 @@
 // Modifikatoren der Angreiferin auf die Abwehr des Ziels, mit den Tags des Angriffs und dem Ziel als Gegenüber:
 //   ausweichen_des_ziels auf das Ausweichen des Ziels (nicht auf die Grundverteidigung), ruestung_bei_krit auf seine
 //   Rüstung nur bei einem Krit; z.B. Präzision (daten/skills.js)
+// Lautloser Tod (lautloserTod): eine Angriffsaktion, die nur Ahnungslose angreift und alle tötet, bleibt mit Chance ohne
+//   Lärm; die Angriffsaktion gibt dann letzteAktion "lautlos" zurück (kern/spiel.js, Heimlichkeit ohne Kampfaufschlag)
 // Regelwerte in daten/regeln.js (kampf).
 
 import { wurfAnteil, wurfProzent } from "../kern/wurf.js";
@@ -199,16 +201,32 @@ function angriffsziele(spiel, angreifer, profil, ziel) {
 
 const lebenswertUeberNull = (wesen) => (wesen.werte?.[lebenswertName(wesen)]?.aktuell ?? 0) > 0;
 
-// Führt die Profile gegen ein Ziel aus (Kettentiefe für Angriffe aus Auslösern); gibt die ausgeführten Profile zurück
+// Lautloser Tod: hat die Aktion nur ahnungslose Ziele angegriffen und alle getötet, bleibt sie mit der Chance aus
+// Modifikatoren auf "lautloserTod" (Prozent, Basis 0, Tags der Profile, das erste Ziel als Gegenüber; Wurf
+// "lautloser_tod", bei 100 keiner) ohne Lärm und zählt für die Heimlichkeit nicht als Kampf; z.B. der göttliche Tier
+// von Schleichen (daten/skills.js)
+function lautloserTod(spiel, angreifer, angegriffene, ausgefuehrt) {
+  if (angegriffene.length === 0 || !angegriffene.every(({ wesen, ahnungslos }) => ahnungslos && !lebenswertUeberNull(wesen))) return false;
+  const tags = [...new Set(ausgefuehrt.flatMap((profil) => profil.tags || []))];
+  const chance = Math.min(100, Math.max(0, modifiziert(spiel, angreifer, "lautloserTod", 0, { tags, gegenueberId: angegriffene[0].wesen.id })));
+  return chance >= 100 || (chance > 0 && wurfProzent(spiel, "lautloser_tod", chance));
+}
+
+// Führt die Profile gegen ein Ziel aus (Kettentiefe für Angriffe aus Auslösern) und macht Lärm, außer beim lautlosen
+// Tod; gibt zurück, ob die Aktion lautlos blieb
 function profileAusfuehren(spiel, angreifer, ziel, ausgefuehrt, kettentiefe) {
+  const angegriffene = [];
   ausgefuehrt.forEach((profil, nummer) => {
     for (const getroffenes of angriffsziele(spiel, angreifer, profil, ziel)) {
       if (!spiel.zustand.entitaeten[getroffenes.id]) continue;
       if (nummer > 0 && !lebenswertUeberNull(getroffenes)) continue;
+      if (!angegriffene.some(({ wesen }) => wesen.id === getroffenes.id)) angegriffene.push({ wesen: getroffenes, ahnungslos: istAhnungslos(getroffenes) });
       einzelangriff(spiel, angreifer, profil, getroffenes, kettentiefe);
     }
   });
+  if (lautloserTod(spiel, angreifer, angegriffene, ausgefuehrt)) return true;
   laermMachen(spiel, angreifer.position, spiel.daten.regeln.wahrnehmung.laermNahkampf, angreifer.id, "nahkampf");
+  return false;
 }
 
 // Angriff ohne Zeitkosten mit den genannten Profilen (z.B. das Zuvorkommen, systeme/zuvorkommen.js), auf der Kettentiefe
@@ -223,8 +241,9 @@ export function nahkampfAusfuehren(spiel, angreifer, ziel) {
   const profile = profileInReichweite(spiel, angreifer, ziel);
   if (profile.length === 0) return { grundkosten: grundkostenVon(spiel, angreifer, "nahkampf"), umstaende: {} };
   const ausgefuehrt = profileDerAktion(spiel, profile);
-  profileAusfuehren(spiel, angreifer, ziel, ausgefuehrt, 0);
-  return dauerDerProfile(spiel, angreifer, ausgefuehrt);
+  const lautlos = profileAusfuehren(spiel, angreifer, ziel, ausgefuehrt, 0);
+  const dauer = dauerDerProfile(spiel, angreifer, ausgefuehrt);
+  return lautlos ? { ...dauer, letzteAktion: "lautlos" } : dauer;
 }
 
 // Befehl { art: "angreifen", zielId }: Angriffsaktion gegen ein Wesen in Reichweite (auch daneben, dann wie

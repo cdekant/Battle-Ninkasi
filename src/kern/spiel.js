@@ -136,9 +136,10 @@ export function befehlAusfuehren(spiel, akteur, befehl) {
   const wirksamerBefehl = befehlVeraendern(spiel, akteur, befehl);
   // jeder andere Befehl als "fortsetzen" bricht eine laufende Aktion ab
   if (akteur.laufendeAktion && wirksamerBefehl.art !== "fortsetzen") aktionAbbrechen(spiel, akteur, "befehl");
-  // ausfuehren gibt die Aktionsart zurück oder { aktion, grundkosten?, umstaende?, ohneZeit? }
+  // ausfuehren gibt die Aktionsart zurück oder { aktion, grundkosten?, umstaende?, ohneZeit?, letzteAktion? }
   const ergebnis = holen("befehle", wirksamerBefehl.art).ausfuehren(spiel, akteur, wirksamerBefehl);
-  const { aktion, grundkosten, umstaende = {}, ohneZeit = false } = typeof ergebnis === "string" ? { aktion: ergebnis } : ergebnis;
+  // letzteAktion: was für die Heimlichkeit als letzte Aktion gilt, wenn es nicht die Aktionsart ist (lautloser Tod, systeme/kampf.js)
+  const { aktion, grundkosten, umstaende = {}, ohneZeit = false, letzteAktion = aktion } = typeof ergebnis === "string" ? { aktion: ergebnis } : ergebnis;
   // Eine Aktion ohne Zeit (Sprint) zählt keinen Zug und lässt die letzte Aktion stehen; der Merker ohneZeitGenutzt
   // erlaubt bis zur nächsten Aktion mit Zeit keine weitere (systeme/faehigkeiten.js)
   if (ohneZeit) akteur.ohneZeitGenutzt = true;
@@ -147,7 +148,7 @@ export function befehlAusfuehren(spiel, akteur, befehl) {
     // Zugzähler: jede ausgeführte Aktion zählt als ein eigener Zug (Bilanz, Log, Speicherplätze);
     // die letzte Aktion bestimmt die Heimlichkeitsweite (systeme/wahrnehmung.js)
     akteur.zuege = (akteur.zuege ?? 0) + 1;
-    akteur.letzteAktion = aktion;
+    akteur.letzteAktion = letzteAktion;
   }
   // Haken zug_ende, solange die Akteurin noch im Spiel ist (z.B. Fallen entdecken, systeme/fallen.js)
   if (entitaetMitId(spiel.zustand, akteur.id)) hakenAusloesen(spiel, "zug_ende", { quelleId: akteur.id, zielId: akteur.id, akteurId: akteur.id, kettentiefe: 0 });
