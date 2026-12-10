@@ -299,11 +299,13 @@ Die Kategorie hält die eigenen Sinne der Göttin: Sehen, Spüren und Hören in 
 
 ### Unauffälligkeit
 
+**Im Spiel**
+
 + Eigenschaften: Gewandtheit, sekundär Sinnlichkeit
 + Ein Skill gegen die Uhr der nachrückenden Gegner (siehe [Spielverlauf.md](Spielverlauf.md), Spannungen), mit doppeltem Rang; die Uhr läuft weiter, nur langsamer
 + Tiers: Lehrling Gegner rücken seltener nach, Geselle weniger zugleich, Meister sie erscheinen weiter von Ninkasi entfernt
 
-Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Wahrnehmung (Sichtweite, Sicht je Lichtstufe und im Finstern, Spüren, Heimlichkeit als Werte mit Modifikatoren), [Wesen.md](Wesen.md), Kampfwerte (lautloser Tod), [Welt.md](Welt.md), Duft (Reichweite und Haltbarkeit mit Modifikatoren), [Welt.md](Welt.md), Gelände (Entdecken) und [Gegenstaende.md](Gegenstaende.md), Unbekanntes (Kennerschaft), Zahlen der Sets im Spiel in [Entwicklung.md](Entwicklung.md), Grundgerüst; offen: ein Sinn für Gegenstände (Gespür für Schätze und für Magie), Lauschen über den Lärm, Unauffälligkeit auf die nachrückenden Gegner, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
+Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Wahrnehmung (Sichtweite, Sicht je Lichtstufe und im Finstern, Spüren, Heimlichkeit als Werte mit Modifikatoren), [Wesen.md](Wesen.md), Kampfwerte (lautloser Tod), [Welt.md](Welt.md), Duft (Reichweite und Haltbarkeit mit Modifikatoren), [Welt.md](Welt.md), Nachrückende Gegner (Abstand, Höchstzahl und Mindestabstand mit Modifikatoren), [Welt.md](Welt.md), Gelände (Entdecken) und [Gegenstaende.md](Gegenstaende.md), Unbekanntes (Kennerschaft), Zahlen der Sets im Spiel in [Entwicklung.md](Entwicklung.md), Grundgerüst; offen: ein Sinn für Gegenstände (Gespür für Schätze und für Magie), Lauschen über den Lärm, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Kampf
 

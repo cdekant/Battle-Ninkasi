@@ -1,5 +1,5 @@
 // Nachrückende Gegner (siehe docs/Welt.md, Nachrückende Gegner): Takt je Ebene, Felder außer Sicht und mit Abstand,
-// gezieltes Anrücken, Höchstzahl, kein Unbewegliches, EP-Faktor, Ruhen der Ebene, Hinweis, Wiederholbarkeit, Datenprüfung
+// gezieltes Anrücken, Höchstzahl, Modifikatoren an Ninkasi, kein Unbewegliches, EP-Faktor, Ruhen der Ebene, Hinweis, Wiederholbarkeit, Datenprüfung
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import "../src/kern/spiel.js"; // meldet Bausteine, Systeme und Verhaltensmodule an
@@ -7,6 +7,7 @@ import { rohdaten, texteDe } from "../src/inhalt.js";
 import grammatikDe from "../sprache/de/grammatik.js";
 import { datenLaden, neuesSpiel } from "../src/kern/spiel.js";
 import { vorbereiten } from "../src/kern/daten.js";
+import { modifikatorHinzufuegen } from "../src/kern/werte.js";
 import { spielerin, entitaetenMitPosition, istWesen, entitaetEntfernen } from "../src/kern/zustand.js";
 import { hoererAnmelden } from "../src/kern/ereignisse.js";
 import { abstand, feldIndex } from "../src/welt/karte.js";
@@ -85,6 +86,40 @@ test("Nachrücken: höchstens so viele Nachgerückte leben zugleich; wer fällt,
   weltLaufenLassen(spiel, spiel.zustand.zeit + 2 * groessterAbstand * WELTTICK);
   assert.ok(meldungen.some((meldung) => meldung.art === "nachgerueckt"), "es rückt wieder nach");
   assert.ok(nachgerueckte(spiel).length <= hoechstens);
+});
+
+test("Nachrücken: Modifikatoren an Ninkasi strecken den Abstand, senken die Höchstzahl (nie unter 1) und rücken weiter weg", () => {
+  const spiel = neuesSpiel(DATEN, 2);
+  const ninkasi = spielerin(spiel.zustand);
+  const vorher = nachrueckenEinstellungen(spiel);
+  modifikatorHinzufuegen(ninkasi, { ziel: "nachruecken.abstand", art: "prozent", betrag: 100, quelle: "test" });
+  modifikatorHinzufuegen(ninkasi, { ziel: "nachruecken.hoechstens", art: "prozent", betrag: -50, quelle: "test" });
+  modifikatorHinzufuegen(ninkasi, { ziel: "nachruecken.mindestAbstand", art: "plus", betrag: 10, quelle: "test" });
+  const nachher = nachrueckenEinstellungen(spiel);
+  assert.deepEqual(nachher.abstand, vorher.abstand.map((grenze) => 2 * grenze));
+  assert.equal(nachher.hoechstens, vorher.hoechstens / 2);
+  assert.equal(nachher.mindestAbstand, vorher.mindestAbstand + 10);
+  // wirkt im Lauf: höchstens die Hälfte, alle weiter weg
+  weltLaufenLassen(spiel, spiel.zustand.zeit + 60 * nachher.abstand[1] * WELTTICK);
+  assert.equal(nachgerueckte(spiel).length, nachher.hoechstens);
+  modifikatorHinzufuegen(ninkasi, { ziel: "nachruecken.hoechstens", art: "prozent", betrag: -100, quelle: "test" });
+  assert.equal(nachrueckenEinstellungen(spiel).hoechstens, 1, "die Uhr steht nie still");
+});
+
+test("Nachrücken: neue Rudel halten den gestreckten Mindestabstand", () => {
+  const spiel = neuesSpiel(DATEN, 1);
+  const ninkasi = spielerin(spiel.zustand);
+  modifikatorHinzufuegen(ninkasi, { ziel: "nachruecken.mindestAbstand", art: "plus", betrag: 10, quelle: "test" });
+  const { mindestAbstand, abstand: [, groessterAbstand] } = nachrueckenEinstellungen(spiel);
+  const meldungen = meldungenMitschneiden(spiel);
+  weltLaufenLassen(spiel, spiel.zustand.zeit + 3 * groessterAbstand * WELTTICK);
+  const nachgerueckt = meldungen.filter((meldung) => meldung.art === "nachgerueckt");
+  assert.ok(nachgerueckt.length >= 1);
+  // weltLaufenLassen lässt Akteure nicht handeln: die Rudel stehen, wo sie erschienen
+  for (const id of nachgerueckt.flatMap((meldung) => meldung.ids)) {
+    const wesen = spiel.zustand.entitaeten[id];
+    if (wesen?.position) assert.ok(abstand(wesen.position, ninkasi.position) >= mindestAbstand);
+  }
 });
 
 test("Nachrücken: nie unbewegliche Wesen; ohne Nachrücken auf der Ebene oder im Hub nichts", () => {

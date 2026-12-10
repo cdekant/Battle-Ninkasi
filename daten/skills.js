@@ -114,6 +114,12 @@ const BIERBAUCH_JE_TIER = [
 // und -75 %, "ausgedorrt" +100 % und -44 % statt +200 % und -88 %.
 const DURSTSTRECKE = { set: "durststrecke", primaer: "trinkfestigkeit", sekundaer: "koerperlichkeit" };
 
+// Unauffälligkeit: gegen die Uhr der nachrückenden Gegner (regeln.nachruecken, src/systeme/nachruecken.js), doppelter
+// Rang (2, 4, 8); die Uhr läuft weiter, nur langsamer. Lehrling +20 % Abstand je Stufe (mal 2: [400, 800] → [800, 1600]
+// Weltticks), Geselle -10 % Höchstzahl je Stufe (mal 0,5: 6 → 3 zugleich, nie unter 1), Meister +3 Felder
+// Mindestabstand je Stufe (15 → 30)
+const UNAUFFAELLIGKEIT = { set: "unauffaelligkeit", primaer: "gewandtheit", sekundaer: "sinnlichkeit" };
+
 // Standfestigkeit: mildert die Strafen des Rauschs, ohne die Schwellen zu verschieben, je Tier eine (daten/ninkasi.js,
 // stoffwechsel.rausch und filmriss). Lehrling: Torkeln -9 % je Stufe, bei "multiplizieren" mal 0,55 (30 % ab 32 ‰
 // werden 16,5 %). Geselle: Danebenschlagen (Nahkampf, Schießen, Werfen) und verpatzte Magie (daten/risiken.js) je
@@ -512,5 +518,17 @@ export default {
   durststrecke_geselle: {
     ...DURSTSTRECKE, text: "skill.durststrecke_geselle", tier: 2, rang: 4,
     jeStufe: [{ ziel: "strafen.durst", art: "prozent", betrag: -10 }],
+  },
+  unauffaelligkeit_lehrling: {
+    ...UNAUFFAELLIGKEIT, text: "skill.unauffaelligkeit_lehrling", tier: 1, rang: 2,
+    jeStufe: [{ ziel: "nachruecken.abstand", art: "prozent", betrag: 20 }],
+  },
+  unauffaelligkeit_geselle: {
+    ...UNAUFFAELLIGKEIT, text: "skill.unauffaelligkeit_geselle", tier: 2, rang: 4,
+    jeStufe: [{ ziel: "nachruecken.hoechstens", art: "prozent", betrag: -10 }],
+  },
+  unauffaelligkeit_meister: {
+    ...UNAUFFAELLIGKEIT, text: "skill.unauffaelligkeit_meister", tier: 3, rang: 8,
+    jeStufe: [{ ziel: "nachruecken.mindestAbstand", art: "plus", betrag: 3 }],
   },
 };

@@ -23,6 +23,7 @@ import { rateBeimPegel, anteilImKampf, optimalerPegel, rauschchance, filmrisscha
 import { bierbauchAnteil, pegelJeSchaden } from "../src/systeme/bierbauch.js";
 import { anstrichTreffer, anstrichStaerke } from "../src/systeme/bestreichen.js";
 import { durststrafeProzent } from "../src/systeme/durst.js";
+import { nachrueckenEinstellungen } from "../src/systeme/nachruecken.js";
 import {
   schwellenVon, stufeVon, skillVon, epAufSkill, epBisHoechststufe, skillGesperrt, voraussetzungenVon,
   eigenschaftGrundwert, eigenschaftWirksam, epBisStufe, bezahlbareStufe, lernvorschau, ermoeglicht, skillUebersicht, lerntempoProzent,
@@ -1027,6 +1028,25 @@ test("Grundgerüst Durststrecke: zwei Tiers mit doppeltem Rang, der Durst wächs
   ninkasi.werte.durst.aktuell = stufen.at(-1).ab;
   const kosten = modifiziert(spiel, ninkasi, "kosten.alle", 100);
   assert.ok(kosten > 100 && kosten < 100 + stufen.at(-1).modifikatoren[0].betrag, "der Druck bleibt, nur milder");
+});
+
+test("Grundgerüst Unauffälligkeit: drei Tiers mit doppeltem Rang, halb so oft, halb so viele, doppelt so weit", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "unauffaelligkeit");
+  assert.equal(tiers.length, 3);
+  const raengeNachTier = spiel.daten.regeln.lernen.raengeNachTier;
+  for (const name of tiers) assert.equal(skillVon(spiel, name).rang, 2 * raengeNachTier[skillVon(spiel, name).tier - 1], "doppelter Rang");
+  const vorher = nachrueckenEinstellungen(spiel);
+  for (const name of tiers) stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
+  const nachher = nachrueckenEinstellungen(spiel);
+  const betrag = (index) => skillVon(spiel, tiers[index]).jeStufe[0].betrag * 5;
+  assert.deepEqual(nachher.abstand, vorher.abstand.map((grenze) => Math.round((grenze * (100 + betrag(0))) / 100)));
+  assert.deepEqual(nachher.abstand, vorher.abstand.map((grenze) => 2 * grenze), "Lehrling: halb so oft");
+  assert.equal(nachher.hoechstens, Math.round((vorher.hoechstens * (100 + betrag(1))) / 100));
+  assert.equal(nachher.hoechstens, vorher.hoechstens / 2, "Geselle: halb so viele");
+  assert.equal(nachher.mindestAbstand, vorher.mindestAbstand + betrag(2));
+  assert.equal(nachher.mindestAbstand, 2 * spiel.daten.regeln.nachruecken.mindestAbstand, "Meister: doppelt so weit");
 });
 
 test("Grundgerüst Standfestigkeit: je Tier eine Strafe des Rauschs milder, die Schwellen bleiben, göttlich behält die Karte", () => {

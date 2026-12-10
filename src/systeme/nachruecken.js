@@ -6,6 +6,9 @@
 //     mindestAbstand: Felder zu Ninkasi, epFaktor: Prozent der ep, tabelle?: Population (Vorgabe die der Ebene),
 //     hinweis?: true meldet jedes Nachrücken als Hinweis im Log (zum Ausprobieren im Probeinhalt) }
 // Aktiv auf Ebenen mit einer Population (oder tabelle), nicht in der Arena.
+// Modifikatorziele an Ninkasi (Set Unauffälligkeit, docs/Skills.md) auf die Einstellungen der Ebene als Basis:
+//   "nachruecken.abstand" auf beide Grenzen des Abstands (ein neuer Wert wirkt ab dem nächsten Wurf, der laufende Rest
+//   bleibt), "nachruecken.hoechstens" (mindestens 1, die Uhr steht nie still), "nachruecken.mindestAbstand".
 // Stand an der Ebene: ebene.nachruecken = { rest, schlag }; rest zählt die Weltticks bis zum nächsten Rudel, schlag die
 //   Rudel bisher. Er liegt an der Ebene, ruht also mit ihr (systeme/ebenen.js); angelegt beim ersten Welttick dort.
 // Zufall: je Schlag ein eigener, abgeleitet aus dem Startwert mit "ebene.<tiefe>.<name>.nachruecken.<schlag>"
@@ -23,18 +26,26 @@ import { melden, bezugAuf } from "../kern/ereignisse.js";
 import { startwertAbleiten, zufallErzeugen, zufallsGanzzahl } from "../kern/zufall.js";
 import { spielerin, entitaetenAuf, entitaetenMitPosition, istWesen, anzahlWesen, bewegungVon, ausDatenErzeugen } from "../kern/zustand.js";
 import { akteurEinreihen } from "../kern/zeit.js";
+import { modifiziert } from "../kern/werte.js";
 import { abstand, feldIndex } from "../welt/karte.js";
 import { kennungFuer } from "../welt/ebenenschritte.js";
 import { rudelZiehen, rudelAufstellen } from "../welt/population.js";
 
-// Wirksame Einstellungen der aktuellen Ebene oder null, wenn dort nichts nachrückt
+// Wirksame Einstellungen der aktuellen Ebene oder null, wenn dort nichts nachrückt; mit Ninkasis Modifikatoren
 export function nachrueckenEinstellungen(spiel) {
   const ebene = spiel.zustand.ebene;
   const ebenendaten = ebene ? spiel.daten.ebenen?.[ebene.name] : null;
   if (!ebenendaten || ebenendaten.nachruecken === false || spiel.optionen?.spielart === "arena") return null;
   const einstellungen = { ...spiel.daten.regeln.nachruecken, ...(ebenendaten.nachruecken ?? {}) };
   einstellungen.tabelle ??= ebenendaten.population?.tabelle;
-  return einstellungen.tabelle ? { ...einstellungen, ebenendaten } : null;
+  if (!einstellungen.tabelle) return null;
+  const ninkasi = spielerin(spiel.zustand);
+  if (ninkasi) {
+    einstellungen.abstand = einstellungen.abstand.map((grenze) => modifiziert(spiel, ninkasi, "nachruecken.abstand", grenze));
+    einstellungen.hoechstens = Math.max(1, modifiziert(spiel, ninkasi, "nachruecken.hoechstens", einstellungen.hoechstens));
+    einstellungen.mindestAbstand = modifiziert(spiel, ninkasi, "nachruecken.mindestAbstand", einstellungen.mindestAbstand);
+  }
+  return { ...einstellungen, ebenendaten };
 }
 
 const zufallFuer = (spiel, schlag) => zufallErzeugen(startwertAbleiten(spiel.zustand.startwert, `ebene.${spiel.zustand.tiefe}.${spiel.zustand.ebene.name}.nachruecken.${schlag}`));

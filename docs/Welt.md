@@ -139,6 +139,7 @@ Daten:
 
 + Regelwerte `regeln.nachruecken`: `abstand` [400, 800] Weltticks zwischen zwei Rudeln, `hoechstens` 6 lebende Nachgerückte zugleich, `mindestAbstand` 15 Felder zu Ninkasi, `epFaktor` 50 Prozent; alle Zahlen vorläufig
 + Ebene (`daten/ebenen.js`): `nachruecken: false` schaltet es ab, `nachruecken: { abstand?, hoechstens?, mindestAbstand?, epFaktor?, tabelle?, hinweis? }` überschreibt die Regelwerte; `tabelle` ist die Population (Vorgabe die der Ebene), `hinweis: true` meldet jedes Nachrücken als Hinweis im Log; die Probeebenen stellen die Uhr zum Ausprobieren scharf (`abstand` [80, 160], `hoechstens` 12, `hinweis`)
++ Modifikatorziele an Ninkasi (Set Unauffälligkeit, [Skills.md](Skills.md), Unauffälligkeit), auf die Einstellungen der Ebene als Basis: `nachruecken.abstand` auf beide Grenzen des Abstands (ein neuer Wert wirkt ab dem nächsten Wurf, der laufende Rest bleibt), `nachruecken.hoechstens` (nie unter 1, die Uhr steht nie still), `nachruecken.mindestAbstand`; `nachrueckenEinstellungen` liefert die Werte schon modifiziert
 + Im Zustand: `ebene.nachruecken = { rest, schlag }` (Weltticks bis zum nächsten Rudel, Rudel bisher), angelegt beim ersten Welttick auf der Ebene; an Wesen die Komponente `nachgerueckt: true`
 
 Schnittstellen:
