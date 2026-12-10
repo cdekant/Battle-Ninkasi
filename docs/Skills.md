@@ -64,9 +64,11 @@ Umsetzung: teilweise, siehe [Entwicklung.md](Entwicklung.md), Grundgerüst und P
 
 ### Sprint
 
+**Im Spiel**
+
 + Eigenschaften: Gewandtheit, sekundär Trinkfestigkeit
 + Verbessert die angeborene Grundfähigkeit: stärker, länger, kürzere Abklingzeit, weniger Mehrverbrauch des Stoffwechsels
-+ Tiers: Lehrling stärker, Geselle länger, Meister kürzere Abklingzeit, göttlich beendet der Sprint Festhalten und Verlangsamung
++ Tiers: Lehrling stärker, Geselle länger und mit weniger Mehrverbrauch, sodass der längere Sprint insgesamt weniger kostet, Meister kürzere Abklingzeit, göttlich beendet der Sprint Festhalten und Verlangsamung, auf den unteren Stufen nur mit einer Chance
 
 ### Schwimmen
 
@@ -101,7 +103,7 @@ Umsetzung: teilweise, siehe [Entwicklung.md](Entwicklung.md), Grundgerüst und P
 + Vier Tiers, jeder wirkt gleich auf Gewicht und Abzug; die Tiers vervielfachen sich
 + Schutz gegen Krits gehört nicht zu den Rüstungsskills: gegen magische und psionische Krits hilft keine Panzerung (Idee in [Ausblick.md](Ausblick.md), Schutz gegen Krits)
 
-Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Skills und Lernen, Zahlen der Sets im Spiel in [Entwicklung.md](Entwicklung.md), Grundgerüst; offen: Ersatzwirkung aus einem Skill (Letzter Stand), die angeborene Fähigkeit Sprint, das tiefe Wasser (Schwimmen), Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
+Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Skills und Lernen, Zahlen der Sets im Spiel in [Entwicklung.md](Entwicklung.md), Grundgerüst; offen: Ersatzwirkung aus einem Skill (Letzter Stand), das tiefe Wasser (Schwimmen), Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Stoffwechsel und Pegel
 

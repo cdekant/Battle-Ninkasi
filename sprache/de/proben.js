@@ -549,8 +549,6 @@ export default {
   "eigenheit.aldh_mangel.beschreibung": "Der Pegel baut sich nicht von selbst ab. Was Ninkasi trinkt, bleibt, bis eine Fähigkeit oder ein Getränk es wieder senkt.",
   "zustand.gelassen": "Gelassen",
   "zustand.angefeuert": "Angefeuert",
-  "faehigkeit.sprint": "Sprint",
-  "zustand.sprint": "Sprint",
   "zustand.eingeschaeumt": "Eingeschäumt",
   "zustand.verwirrt": "Verwirrt",
   "gelaende.gaerbottich": "Gärbottich",

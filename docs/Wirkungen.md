@@ -1,8 +1,8 @@
 # Battle Ninkasi - Wirkungen
 
-Stand: 2026-12-09
+Stand: 2026-12-10
 
-Zuständig für: `src/kern/effekte.js`, `src/kern/bausteine.js`, `src/kern/ausloeser.js`, `src/kern/vorgang.js`, `src/kern/werte.js`, `src/systeme/modifikatoren.js`, `src/systeme/zustaende.js`, `src/systeme/betaeubung.js`, `src/systeme/befehlsveraenderer.js`, `src/systeme/beschwoerung.js`, `src/systeme/zielauswahl.js`, `src/systeme/zielbausteine.js`, `src/systeme/faehigkeiten.js`, `src/systeme/laufendeAktionen.js`, `src/systeme/tod.js`, `src/systeme/ersatz.js`, `src/welt/geometrie.js`, `daten/effekte.js`, `daten/zustaende.js`, `daten/risiken.js`
+Zuständig für: `src/kern/effekte.js`, `src/kern/bausteine.js`, `src/kern/ausloeser.js`, `src/kern/vorgang.js`, `src/kern/werte.js`, `src/systeme/modifikatoren.js`, `src/systeme/zustaende.js`, `src/systeme/betaeubung.js`, `src/systeme/befehlsveraenderer.js`, `src/systeme/beschwoerung.js`, `src/systeme/zielauswahl.js`, `src/systeme/zielbausteine.js`, `src/systeme/faehigkeiten.js`, `src/systeme/laufendeAktionen.js`, `src/systeme/tod.js`, `src/systeme/ersatz.js`, `src/welt/geometrie.js`, `daten/effekte.js`, `daten/zustaende.js`, `daten/faehigkeiten.js`, `daten/risiken.js`
 
 Mitprüfen bei Änderungen: [Architektur.md](Architektur.md), [Wesen.md](Wesen.md), [Gegenstaende.md](Gegenstaende.md), [Grundlagen.md](Grundlagen.md), [Skills.md](Skills.md), [Stoffwechsel.md](Stoffwechsel.md)
 
@@ -161,7 +161,7 @@ Daten:
   + `faehigkeiten: [name]` gewährt der Trägerin diese Fähigkeiten, solange der Zustand wirkt (siehe Fähigkeiten)
   + `adjektiv`: Textschlüssel eines Adjektivs, das vor dem Namen der Trägerin steht, solange der Zustand wirkt (Affix, siehe [Texte.md](Texte.md), Grammatik); die Instanz trägt es mit, wie Fraktion und KI
   + `kulturmerkmal`: macht den Zustand zum Merkmal der Kultur seiner Trägerin (siehe [Sude.md](Sude.md), Kulturen)
-  + `tags` mit Mechanik: `kontrolle` (abnehmende Kontrolle) und `wehrlos` (sicher getroffen), siehe Kontrolle; `ignoriert_ruestung` an Schaden aus `jeTick` (Blutung); ein Wesen mit `immunGegenZustaende: [tag]` bekommt keinen Zustand mit einem dieser Tags (ein Wesen ohne Blut blutet nicht, siehe [Wesen.md](Wesen.md), Kampfwerte); eine Schadensart als Tag macht den Zustand zu ihrem Folgeschaden (brennend `feuer`, verätzt `saeure`), den Modifikatoren auf `dauer.zustand` mit diesem Tag kürzen (Abhärtung, siehe [Skills.md](Skills.md)); Buffs tragen keine Schadensart als Tag
+  + `tags` mit Mechanik: `kontrolle` (abnehmende Kontrolle) und `wehrlos` (sicher getroffen), siehe Kontrolle; `ignoriert_ruestung` an Schaden aus `jeTick` (Blutung); `verlangsamung` an jedem Zustand, der verlangsamt, damit der göttliche Sprint ihn lösen kann (Effekt `sprint_befreien`, siehe [Skills.md](Skills.md), Sprint); ein Wesen mit `immunGegenZustaende: [tag]` bekommt keinen Zustand mit einem dieser Tags (ein Wesen ohne Blut blutet nicht, siehe [Wesen.md](Wesen.md), Kampfwerte); eine Schadensart als Tag macht den Zustand zu ihrem Folgeschaden (brennend `feuer`, verätzt `saeure`), den Modifikatoren auf `dauer.zustand` mit diesem Tag kürzen (Abhärtung, siehe [Skills.md](Skills.md)); Buffs tragen keine Schadensart als Tag
   + `handlungsunfaehig: true` (Lähmung, Filmriss; die Betäubung schiebt stattdessen den Zug hinaus, siehe Kontrolle); `befehl: { veraenderer, ...parameter }`; `ki: { modul, ...parameter }`; `fraktion`: `"urheber"` (Psi-Kontrolle), `"eigene"` (Zwietracht, mit allen verfeindet) oder ein Fraktionsname
 + Instanzen an der Entität: `zustaende: [{ nummer, name, quelleId, urheberId, urheberFraktion, beginn, ende, staerke, stapel, ausFaehigkeit? }]` (`ausFaehigkeit`: gesetzt von einer aufrechten Fähigkeit); die Nummer zählt `naechsteZustandsnummer` im Zustand des Spiels hoch; `staerke` Vorgabe 1; Fraktion und KI werden beim Beginn in die Instanz geschrieben
 

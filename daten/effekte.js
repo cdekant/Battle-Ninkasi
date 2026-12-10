@@ -1,5 +1,13 @@
 // Zusammengesetzte Effekte aus Grundbausteinen (src/kern/bausteine.js)
 export default {
+  // Sprint (daten/faehigkeiten.js): der Zustand macht das Bewegen schneller
+  sprint: {
+    schritte: [{ baustein: "zustand_setzen", zustand: "sprint" }],
+  },
+  // göttlicher Sprint (daten/skills.js, sprint_goettlich): löst Zustände, die verlangsamen
+  sprint_befreien: {
+    schritte: [{ baustein: "zustand_entfernen", tag: "verlangsamung" }],
+  },
   faustschlag: {
     schritte: [{ baustein: "schaden", art: "stumpf", wuerfel: "1W6+2" }],
   },

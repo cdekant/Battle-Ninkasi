@@ -58,7 +58,7 @@ export default {
     absudrichtungen,
     eigenheiten,
   },
-  // Ninkasi bekommt die vorläufige Fähigkeit für den Zielmodus, den Sprint und eine Psi-Fähigkeit, dazu die
+  // Ninkasi bekommt zum angeborenen Sprint die vorläufige Fähigkeit für den Zielmodus und eine Psi-Fähigkeit, dazu die
   // Grundausstattung (docs/Charakter.md, Startwerte): den Dolch angelegt und Wurfmesser im Gepäck; Kulturen gewinnt sie
   // im Lauf (docs/Sude.md, Kulturen): wilde Hefe lebt im Keller, Bierhefe und Milchsäure liegen dort als Krüge
   ergaenzen: {

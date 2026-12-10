@@ -21,7 +21,8 @@ export default {
     inventar: [],
     // Proben der Kulturen (src/systeme/kulturen.js): Ninkasi beginnt ohne und sammelt sie im Lauf
     kulturen: [],
-    faehigkeiten: [], // eigene Fähigkeiten folgen mit dem Inhalt; der Probeinhalt ergänzt die testfaehigkeit (datenproben/index.js)
+    // angeboren ist der Sprint (daten/faehigkeiten.js); der Probeinhalt ergänzt die testfaehigkeit (datenproben/index.js)
+    faehigkeiten: ["sprint"],
     // Plätze für Ausrüstung (src/systeme/ausruestung.js): Waffen in den Händen, Rüstung und Schmuck am Körper
     plaetze: { hand: 2, kopf: 1, brust: 1, beine: 1, hals: 1, finger: 2 },
     // Stoffwechsel, siehe src/systeme/stoffwechsel.js; alle Zahlen vorläufig, LP und MP nach regeln.normierung.regeneration.

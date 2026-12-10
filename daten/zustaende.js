@@ -22,5 +22,11 @@ export default {
   },
   // Betäubung (src/systeme/betaeubung.js), die Dauer setzt der Baustein betaeuben; wehrlos bis zum nächsten Zug
   betaeubt: { text: "zustand.betaeubt", adjektiv: "adjektiv.betaeubt", tags: ["kontrolle", "wehrlos"] },
+  // Sprint (daten/faehigkeiten.js): Bewegen in der halben Zeit, der Pegel sinkt doppelt so schnell; das Set Sprint
+  // (daten/skills.js) verstärkt das Bewegen und mildert den Abbau mit hat_zustand sprint, verlängert über den Tag sprint
+  sprint: {
+    text: "zustand.sprint", tags: ["sprint"], dauer: 750,
+    modifikatoren: [{ ziel: "kosten.bewegen", art: "prozent", betrag: -50 }, { ziel: "abbau.pegel", art: "prozent", betrag: 100 }],
+  },
   gestaerkt: { text: "zustand.gestaerkt", stapel: "einzeln", hoechstStapel: 10, jeTick: "gestaerkt_heilen" },
 };

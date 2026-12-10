@@ -376,6 +376,53 @@ test("Grundgerüst Dauerlauf: zwei Tiers holen die Norm auf, vier machen schnell
   assert.ok(kostenJeTier[3] >= 75 && kostenJeTier[3] <= 85, `alle vier rund 80, nicht ${kostenJeTier[3]}`);
 });
 
+test("Grundgerüst Sprint: angeboren; vier Tiers machen ihn stärker, länger, sparsamer, schneller bereit und befreiend", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  assert.ok(ninkasi.faehigkeiten.includes("sprint"), "jede Ninkasi hat den Sprint");
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "sprint");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  const sprintZustand = () => ninkasi.zustaende?.find((instanz) => instanz.name === "sprint");
+  const sprinten = () => {
+    ninkasi.zustaende = (ninkasi.zustaende || []).filter((instanz) => instanz.name !== "sprint");
+    ninkasi.abklingendBis = {};
+    delete ninkasi.ohneZeitGenutzt; // zwischen zwei Aktionen mit Zeit höchstens eine ohne
+    assert.equal(befehlGeben(spiel, { art: "faehigkeit", faehigkeit: "sprint" }).ok, true);
+    const instanz = sprintZustand();
+    return {
+      bewegen: modifiziert(spiel, ninkasi, "kosten.bewegen", 100),
+      abbau: modifiziert(spiel, ninkasi, "abbau.pegel", 100),
+      dauer: instanz.ende - instanz.beginn,
+      abklingzeit: ninkasi.abklingendBis.sprint - spiel.zustand.zeit,
+    };
+  };
+  const ohne = sprinten();
+  assert.deepEqual(ohne, { bewegen: 50, abbau: 200, dauer: 750, abklingzeit: 3000 }, "der Sprint ohne Skill");
+  const schwellen = (name) => schwellenVon(spiel, skillVon(spiel, name));
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  stufeSetzen(ninkasi, lehrling, schwellen(lehrling)[4]);
+  assert.equal(sprinten().bewegen, 40, "Lehrling: ein Schritt kostet 40 statt 50 %");
+  ninkasi.zustaende = ninkasi.zustaende.filter((instanz) => instanz.name !== "sprint");
+  assert.equal(modifiziert(spiel, ninkasi, "kosten.bewegen", 100), 100, "ohne Sprint wirkt der Lehrling nicht");
+  stufeSetzen(ninkasi, geselle, schwellen(geselle)[4]);
+  const mitGeselle = sprinten();
+  assert.equal(mitGeselle.dauer, 1125, "Geselle: Dauer mal 1,5");
+  assert.equal(mitGeselle.abbau, 140, "Geselle: Abbau des Pegels 1,4-fach statt doppelt");
+  assert.ok(mitGeselle.dauer * (mitGeselle.abbau - 100) < ohne.dauer * (ohne.abbau - 100), "der längere Sprint kostet weniger Pegel");
+  stufeSetzen(ninkasi, meister, schwellen(meister)[4]);
+  assert.equal(sprinten().abklingzeit, 1800, "Meister: Abklingzeit mal 0,6");
+
+  // göttlich: Stufe 5 löst jede Verlangsamung sicher, ohne den Skill bleibt sie
+  const eingeschaeumt = () => Boolean(ninkasi.zustaende?.some((instanz) => instanz.name === "eingeschaeumt"));
+  zustandSetzen(spiel, ninkasi, "eingeschaeumt");
+  sprinten();
+  assert.ok(eingeschaeumt(), "ohne den göttlichen Tier bleibt der Schaum");
+  stufeSetzen(ninkasi, goettlich, schwellen(goettlich)[4]);
+  sprinten();
+  assert.equal(eingeschaeumt(), false, "göttlich: der Sprint löst den Schaum");
+  assert.ok(sprintZustand(), "und sprintet trotzdem");
+});
+
 test("Grundgerüst Tragen: vier Tiers rund das Dreifache an Tragkraft, überladen schneller als normal schnelle Wesen", () => {
   const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
   const ninkasi = spielerin(spiel.zustand);

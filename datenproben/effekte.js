@@ -66,10 +66,6 @@ export default {
   druckstoss: { schritte: [{ baustein: "schaden", art: "stumpf", wuerfel: "2W6+8" }, { baustein: "stossen", weite: 2, menge: 3 }] },
   laserstrahl: { schritte: [{ baustein: "schaden", art: "feuer", wuerfel: "2W6+12" }] },
   brandpfeil_glut: { schritte: [{ baustein: "schaden", art: "feuer", wuerfel: "1W6" }] },
-  // Sprint (datenproben/faehigkeiten.js): der Zustand macht das Bewegen schneller
-  sprint: {
-    schritte: [{ baustein: "zustand_setzen", zustand: "sprint" }],
-  },
   // Fallen (daten/fallen.js); vorläufig
   saeureduese: {
     schritte: [

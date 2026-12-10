@@ -18,6 +18,16 @@ const DAUERLAUF = {
   jeStufe: [{ ziel: "kosten.bewegen", art: "prozent", betrag: -2 }],
 };
 
+// Sprint: verbessert die angeborene Fähigkeit (daten/faehigkeiten.js, Zustand in daten/zustaende.js: Bewegen -50 %,
+// Dauer 750, Abklingzeit 3000, Abbau des Pegels +100 %); bei "multiplizieren" je vollendetem Tier:
+//   Lehrling stärker, -4 % Bewegen je Stufe im Sprint, mal 0,8: ein Schritt kostet 40 % statt 50 %
+//   Geselle länger, +10 % Dauer je Stufe, mal 1,5: 750 werden 1125; dazu -6 % Abbau des Pegels je Stufe im Sprint,
+//     mal 0,7: 1,4-fach statt doppelt, der ganze Sprint kostet so 450 statt 750 Zeiteinheiten Mehrverbrauch
+//   Meister kürzere Abklingzeit, -8 % je Stufe, mal 0,6: 3000 werden 1800
+//   göttlich befreit: je Stufe 20 % Chance, dass der Sprint Zustände mit dem Tag verlangsamung löst, ab Stufe 5 sicher
+const SPRINT = { set: "sprint", primaer: "gewandtheit", sekundaer: "trinkfestigkeit" };
+const IM_SPRINT = [{ bedingung: "hat_zustand", zustand: "sprint" }];
+
 // Tragen: mehr Tragkraft und weniger Behinderung durch Überladung, je Stufe +6 % Tragkraft und -9 % auf den Zuschlag
 // der Überladung; bei "multiplizieren" je vollendetem Tier mal 1,3 bzw. mal 0,55: 20 kg werden zu 26, 33,8, 43,9 und
 // 57,1 kg, die Zuschläge +25 % und +100 % zu rund +2 % und +9 % (ein Elftel), so läuft Ninkasi mit vollem Dauerlauf
@@ -261,6 +271,22 @@ export default {
   dauerlauf_geselle: { ...DAUERLAUF, text: "skill.dauerlauf_geselle", tier: 2 },
   dauerlauf_meister: { ...DAUERLAUF, text: "skill.dauerlauf_meister", tier: 3 },
   dauerlauf_goettlich: { ...DAUERLAUF, text: "skill.dauerlauf_goettlich", tier: 4 },
+  sprint_lehrling: {
+    ...SPRINT, text: "skill.sprint_lehrling", tier: 1,
+    jeStufe: [{ ziel: "kosten.bewegen", art: "prozent", betrag: -4, wenn: IM_SPRINT }],
+  },
+  sprint_geselle: {
+    ...SPRINT, text: "skill.sprint_geselle", tier: 2,
+    jeStufe: [{ ziel: "dauer.zustand", tag: "sprint", art: "prozent", betrag: 10 }, { ziel: "abbau.pegel", art: "prozent", betrag: -6, wenn: IM_SPRINT }],
+  },
+  sprint_meister: {
+    ...SPRINT, text: "skill.sprint_meister", tier: 3,
+    jeStufe: [{ ziel: "abklingzeit", tag: "sprint", art: "prozent", betrag: -8 }],
+  },
+  sprint_goettlich: {
+    ...SPRINT, text: "skill.sprint_goettlich", tier: 4,
+    ausloeserJeStufe: [{ bei: "faehigkeit_gewirkt", rolle: "quelle", tag: "sprint", ziel: "quelle", effekt: "sprint_befreien", chance: 20 }],
+  },
   tragen_lehrling: { ...TRAGEN, text: "skill.tragen_lehrling", tier: 1 },
   tragen_geselle: { ...TRAGEN, text: "skill.tragen_geselle", tier: 2 },
   tragen_meister: { ...TRAGEN, text: "skill.tragen_meister", tier: 3 },

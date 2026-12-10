@@ -1,6 +1,6 @@
 # Battle Ninkasi - Grundlagen
 
-Stand: 2026-12-07
+Stand: 2026-12-10
 
 Mitprüfen bei Änderungen: [Charakter.md](Charakter.md), [Architektur.md](Architektur.md), [Wesen.md](Wesen.md), [Wirkungen.md](Wirkungen.md), [Welt.md](Welt.md), [Gegenstaende.md](Gegenstaende.md), [Tileset.md](Tileset.md), [Entwicklung.md](Entwicklung.md), [Ausblick.md](Ausblick.md), [Spielverlauf.md](Spielverlauf.md), [Fundus.md](Fundus.md), [Brauen.md](Brauen.md), [Stoffwechsel.md](Stoffwechsel.md), [Anzeige.md](Anzeige.md)
 
@@ -62,7 +62,7 @@ Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Stoffwechsel; siehe [Wirkungen
 + Durchschaubar: Ninkasis eigene Kosten, Restdauern und Abklingzeiten zeigt die Oberfläche auf eine Zeiteinheit genau, ebenso Zustände, die sie anderen zugefügt hat; das Tempo anderer Wesen steht in Worten in ihrer Beschreibung (siehe [Oberflaeche.md](Oberflaeche.md), Seitenleiste)
 + Handeln mehrere Wesen dicht hintereinander, zeigt die Animation sie nacheinander (siehe [Animationen.md](Animationen.md), Entschieden)
 
-Umsetzung: teilweise, siehe [Architektur.md](Architektur.md), Zeitmodell; siehe [Wirkungen.md](Wirkungen.md), Kontrolle; siehe [Gegenstaende.md](Gegenstaende.md), Ausrüstung; Sprint, Rüstung, Türen und Waffenwechsel mit Probewerten, Fernkämpfer wechseln im Probeinhalt zwischen Schießen und Ausweichen, Rituale nur außerhalb des Kampfes über die Bedingung `ausser_kampf`; offen: der Sprint als angeborene Fähigkeit und die Zahlen mit dem Inhalt, Normierung in [Systemausbau.md](Systemausbau.md), Punkt 10
+Umsetzung: teilweise, siehe [Architektur.md](Architektur.md), Zeitmodell; siehe [Wirkungen.md](Wirkungen.md), Kontrolle; siehe [Gegenstaende.md](Gegenstaende.md), Ausrüstung; Rüstung, Türen und Waffenwechsel mit Probewerten, Fernkämpfer wechseln im Probeinhalt zwischen Schießen und Ausweichen, Rituale nur außerhalb des Kampfes über die Bedingung `ausser_kampf`; der Sprint ist angeboren (Zahlen in [Entwicklung.md](Entwicklung.md), Grundgerüst); offen: die Zahlen mit dem Inhalt, Normierung in [Systemausbau.md](Systemausbau.md), Punkt 10
 
 ## Charakter
 
