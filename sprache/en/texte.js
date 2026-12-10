@@ -44,6 +44,7 @@ export default {
   "zustand.blutung": "Bleeding",
   "zustand.unwohl": "Queasy",
   "zustand.betaeubt": "Stunned",
+  "zustand.verwundbar": "Vulnerable",
   "log.jaegerin_naht": "A foreign mind has caught the scent of {wer.akk}. {was.nom.ein} is on the hunt.",
   "log.ins_leere": "{wer.nom} punches thin air.",
   "log.faehigkeit": "{wer.nom}: {faehigkeit}!",
@@ -321,6 +322,11 @@ export default {
   "skill.spannwaffen_geselle": "Tension weapons (journeyman)",
   "skill.spannwaffen_meister": "Tension weapons (master)",
   "skill.spannwaffen_goettlich": "Tension weapons (divine)",
+  "skillset.praezision": "Precision",
+  "skill.praezision_lehrling": "Precision (apprentice)",
+  "skill.praezision_geselle": "Precision (journeyman)",
+  "skill.praezision_meister": "Precision (master)",
+  "skill.praezision_goettlich": "Precision (divine)",
   "skillset.kurze_klingen": "Short blades",
   "skill.kurze_klingen_lehrling": "Short blades (apprentice)",
   "skill.kurze_klingen_geselle": "Short blades (journeyman)",
@@ -373,6 +379,7 @@ export default {
   "adjektiv.blutend": { adjektiv: "bleeding" },
   "adjektiv.unwohl": { adjektiv: "queasy" },
   "adjektiv.betaeubt": { adjektiv: "stunned" },
+  "adjektiv.verwundbar": { adjektiv: "vulnerable" },
 
   // Feldschichten
   "gas.rauch": "smoke",

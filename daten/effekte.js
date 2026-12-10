@@ -15,6 +15,10 @@ export default {
   bluten_lassen: {
     schritte: [{ baustein: "zustand_setzen", zustand: "blutung" }],
   },
+  // Schwachstelle beim Krit eines körperlichen Angriffs (daten/skills.js, praezision_goettlich)
+  schwachstelle: {
+    schritte: [{ baustein: "zustand_setzen", zustand: "verwundbar" }],
+  },
   // kurze Betäubung (src/systeme/betaeubung.js) für etwa einen Zug der Norm, beim Krit der Wuchtwaffe
   // (daten/skills.js, wuchtwaffen_goettlich) und am Hammerschlag des Probeinhalts
   betaeubender_schlag: {

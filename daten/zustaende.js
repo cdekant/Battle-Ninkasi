@@ -14,6 +14,12 @@ export default {
     text: "zustand.blutung", adjektiv: "adjektiv.blutend", tags: ["blutung", "ignoriert_ruestung"],
     stapel: "aufaddieren", hoechstStapel: 10, dauer: 300, jeTick: "bluten",
   },
+  // Schwachstelle (daten/skills.js, praezision_goettlich): -30 % Rüstung für 300 Zeiteinheiten (3 Weltticks), für jede
+  // Angreiferin; ein neuer Krit setzt die Dauer wieder auf 300
+  verwundbar: {
+    text: "zustand.verwundbar", adjektiv: "adjektiv.verwundbar", dauer: 300,
+    modifikatoren: [{ ziel: "ruestung", art: "prozent", betrag: -30 }],
+  },
   // Betäubung (src/systeme/betaeubung.js), die Dauer setzt der Baustein betaeuben; wehrlos bis zum nächsten Zug
   betaeubt: { text: "zustand.betaeubt", adjektiv: "adjektiv.betaeubt", tags: ["kontrolle", "wehrlos"] },
   gestaerkt: { text: "zustand.gestaerkt", stapel: "einzeln", hoechstStapel: 10, jeTick: "gestaerkt_heilen" },

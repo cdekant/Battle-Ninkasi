@@ -232,6 +232,17 @@ const WUCHTWAFFEN = { set: "wuchtwaffen", primaer: "koerperlichkeit", sekundaer:
 // Grundset: der Lehrling braucht Nahkampf allgemein (Lehrling) 3, der Meister Nahkampf allgemein (Geselle) 3
 const STANGENWAFFEN = { set: "stangenwaffen", primaer: "gewandtheit", sekundaer: "klugheit" };
 
+// Präzision: steht allein, wirkt für körperliche Angriffe (Tags nahkampf, fernkampf, wurf), nicht für Magie und Psi; sie
+// umgeht die Abwehr, statt die Krits der Grundsets zu doppeln. Lehrling gezielter Treffer: -6 % Ausweichen des Ziels je
+// Stufe (mal 0,7; der Dolch mit 90 trifft ein Ziel mit 80 Ausweichen zu 54 statt 47 %, die Grundverteidigung bleibt),
+// Geselle +2 Kritchance je Stufe nur für Schüsse und Würfe (+10, das Gegenstück zu Nahkampf allgemein (Meister); der
+// Kurzbogen krittet zu 17 statt 0 %), Meister Durchschlag: bei einem Krit -10 % Rüstung des Ziels je Stufe (voll halb),
+// göttlich Schwachstelle: ein Krit macht das Ziel mit 20 % je Stufe (voll sicher) verwundbar (daten/zustaende.js
+// verwundbar, -30 % Rüstung für 300 Zeiteinheiten, für alle, die es angreifen)
+const PRAEZISION = { set: "praezision", primaer: "gewandtheit", sekundaer: "sinnlichkeit" };
+const KOERPERLICH = ["nahkampf", "fernkampf", "wurf"];
+const SCHWACHSTELLE = KOERPERLICH.map((tag) => ({ bei: "nach_treffer", rolle: "quelle", tag, nurKritisch: true, ziel: "ziel", effekt: "schwachstelle", chance: 20 }));
+
 export default {
   zaehigkeit_lehrling: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_lehrling", tier: 1 },
   zaehigkeit_geselle: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_geselle", tier: 2 },
@@ -365,6 +376,19 @@ export default {
     jeStufe: [{ ziel: "kosten.nahkampf", tag: "stange", art: "prozent", betrag: -4 }],
   },
   stangenwaffen_goettlich: { ...STANGENWAFFEN, text: "skill.stangenwaffen_goettlich", tier: 4, jeStufe: [{ ziel: "zuvorkommen", tag: "stange", art: "plus", betrag: 20 }] },
+  praezision_lehrling: {
+    ...PRAEZISION, text: "skill.praezision_lehrling", tier: 1,
+    jeStufe: KOERPERLICH.map((tag) => ({ ziel: "ausweichen_des_ziels", tag, art: "prozent", betrag: -6 })),
+  },
+  praezision_geselle: {
+    ...PRAEZISION, text: "skill.praezision_geselle", tier: 2,
+    jeStufe: ["fernkampf", "wurf"].map((tag) => ({ ziel: "kritchance", tag, art: "plus", betrag: 2 })),
+  },
+  praezision_meister: {
+    ...PRAEZISION, text: "skill.praezision_meister", tier: 3,
+    jeStufe: KOERPERLICH.map((tag) => ({ ziel: "ruestung_bei_krit", tag, art: "prozent", betrag: -10 })),
+  },
+  praezision_goettlich: { ...PRAEZISION, text: "skill.praezision_goettlich", tier: 4, ausloeserJeStufe: SCHWACHSTELLE },
   lp_regeneration_lehrling: { ...LP_REGENERATION, text: "skill.lp_regeneration_lehrling", tier: 1 },
   lp_regeneration_geselle: { ...LP_REGENERATION, text: "skill.lp_regeneration_geselle", tier: 2 },
   lp_regeneration_meister: { ...LP_REGENERATION, text: "skill.lp_regeneration_meister", tier: 3 },

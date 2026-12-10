@@ -66,6 +66,27 @@ test("Trefferchance: Genauigkeit gegen Verteidigung und Grundverteidigung, nähe
   assert.deepEqual(anteil(80), { zaehler: 120, nenner: 140 });
 });
 
+test("ausweichen_des_ziels: die Angreiferin mindert das Ausweichen des Ziels, nicht die Grundverteidigung und nicht die Willenskraft", () => {
+  const { spiel, quelle, ziel } = aufstellen({ ziel: { kampfwerte: { ausweichen: 80, willenskraft: 80 } }, regeln: { kampf: { grundverteidigung: 20 } } });
+  const anteil = (gegen, tags = ["nahkampf"]) => trefferanteil(spiel, { quelle, ziel, genauigkeit: 90, gegen, tags });
+  assert.deepEqual(anteil("ausweichen"), { zaehler: 90, nenner: 190 });
+  modifikatorHinzufuegen(quelle, { ziel: "ausweichen_des_ziels", tag: "nahkampf", art: "prozent", betrag: -30, quelle: "test" });
+  assert.deepEqual(anteil("ausweichen"), { zaehler: 90, nenner: 90 + 56 + 20 }, "80 mal 0,7, dazu die volle Grundverteidigung");
+  assert.deepEqual(anteil("ausweichen", ["magie"]), { zaehler: 90, nenner: 190 }, "nur mit dem Tag des Modifikators");
+  assert.deepEqual(anteil("willenskraft"), { zaehler: 90, nenner: 190 }, "Willenskraft bleibt");
+  modifikatorHinzufuegen(quelle, { ziel: "ausweichen_des_ziels", art: "plus", betrag: -1000, quelle: "test" });
+  assert.deepEqual(anteil("ausweichen"), { zaehler: 90, nenner: 110 }, "nie unter 0");
+});
+
+test("ruestung_bei_krit: die Angreiferin mindert die Rüstung des Ziels nur bei einem Krit", () => {
+  const panzer = { kampfwerte: { ruestung: 4 } };
+  const durchschlag = { modifikatoren: [{ ziel: "ruestung_bei_krit", art: "prozent", betrag: -50, quelle: "test" }] };
+  assert.equal(schadenDurch("hieb", { angreifer: durchschlag, ziel: panzer }).verlust, 6, "ohne Krit volle Rüstung");
+  const krit = schadenDurch("hieb", { angreifer: durchschlag, ziel: panzer }, { kritisch: true });
+  assert.deepEqual([krit.verlust, krit.meldung.ruestungAbzug], [13, 2], "15 - 4 x 0,5");
+  assert.equal(schadenDurch("hieb", { ziel: panzer }, { kritisch: true }).verlust, 11, "ohne Modifikator 15 - 4");
+});
+
 test("Gegen Willenskraft: der Baustein trefferwurf wirkt sonst den Ersatz", () => {
   const getroffen = schadenDurch("gedankenstoss", { ziel: { kampfwerte: { ausweichen: SEHR_VIEL } } });
   assert.equal(getroffen.verlust, 8, "Ausweichen zählt gegen Psi nicht");

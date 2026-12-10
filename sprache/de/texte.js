@@ -45,6 +45,7 @@ export default {
   "zustand.blutung": "Blutung",
   "zustand.unwohl": "Unwohl",
   "zustand.betaeubt": "Betäubt",
+  "zustand.verwundbar": "Verwundbar",
   "log.jaegerin_naht": "Ein fremder Geist hat {wer.akk} gewittert. {was.nom.ein} ist auf der Jagd.",
   "log.ins_leere": "{wer.nom} schlägt ins Leere.",
   "log.faehigkeit": "{wer.nom}: {faehigkeit}!",
@@ -323,6 +324,11 @@ export default {
   "skill.spannwaffen_geselle": "Spannwaffen (Geselle)",
   "skill.spannwaffen_meister": "Spannwaffen (Meister)",
   "skill.spannwaffen_goettlich": "Spannwaffen (göttlich)",
+  "skillset.praezision": "Präzision",
+  "skill.praezision_lehrling": "Präzision (Lehrling)",
+  "skill.praezision_geselle": "Präzision (Geselle)",
+  "skill.praezision_meister": "Präzision (Meister)",
+  "skill.praezision_goettlich": "Präzision (göttlich)",
   "skillset.kurze_klingen": "Kurze Klingen",
   "skill.kurze_klingen_lehrling": "Kurze Klingen (Lehrling)",
   "skill.kurze_klingen_geselle": "Kurze Klingen (Geselle)",
@@ -400,6 +406,7 @@ export default {
   "adjektiv.blutend": { adjektiv: "blutend" },
   "adjektiv.unwohl": { adjektiv: "unwohl" },
   "adjektiv.betaeubt": { adjektiv: "betäubt" },
+  "adjektiv.verwundbar": { adjektiv: "verwundbar" },
 
   // Feldschichten
   "gas.rauch": "Rauch",

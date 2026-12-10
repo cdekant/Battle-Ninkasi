@@ -25,6 +25,9 @@
 //   Trefferchance: genauigkeit / (genauigkeit + verteidigung + grundverteidigung)
 //   Widerstand R:  menge × H / (H + R), negativ menge × (H − 2R) / (H − R), nähert sich also dem Doppelten
 // Marker als Tags an Angriff oder Effekt: verfehlt_nie, unblockbar, ignoriert_ruestung
+// Modifikatoren der Angreiferin auf die Abwehr des Ziels, mit den Tags des Angriffs und dem Ziel als Gegenüber:
+//   ausweichen_des_ziels auf das Ausweichen des Ziels (nicht auf die Grundverteidigung), ruestung_bei_krit auf seine
+//   Rüstung nur bei einem Krit; z.B. Präzision (daten/skills.js)
 // Regelwerte in daten/regeln.js (kampf).
 
 import { wurfAnteil, wurfProzent } from "../kern/wurf.js";
@@ -76,7 +79,9 @@ export function anteilInProzent(zaehler, nenner) {
 export function trefferanteil(spiel, { quelle, ziel, genauigkeit, gegen = "ausweichen", tags = [] }) {
   if (tags.includes("verfehlt_nie")) return { zaehler: 1, nenner: 1 };
   const wirksameGenauigkeit = Math.max(0, quelle ? modifiziert(spiel, quelle, "genauigkeit", genauigkeit, { gegenueberId: ziel.id, tags }) : genauigkeit);
-  const verteidigung = kampfwert(spiel, ziel, gegen, { gegenueberId: quelle?.id, tags }) + kampfregeln(spiel).grundverteidigung;
+  let verteidigung = kampfwert(spiel, ziel, gegen, { gegenueberId: quelle?.id, tags });
+  if (quelle && gegen === "ausweichen") verteidigung = Math.max(0, modifiziert(spiel, quelle, "ausweichen_des_ziels", verteidigung, { gegenueberId: ziel.id, tags }));
+  verteidigung += kampfregeln(spiel).grundverteidigung;
   return { zaehler: wirksameGenauigkeit, nenner: wirksameGenauigkeit + verteidigung };
 }
 
@@ -332,11 +337,16 @@ export function ruestungGegen(spiel, ziel, art, umstaende = {}) {
   return Math.max(0, modifiziert(spiel, ziel, ziele, basis, umstaende));
 }
 
-// Fester Abzug, ein Treffer mit Schaden behält mindestens mindestschadenNachRuestung
+// Fester Abzug, ein Treffer mit Schaden behält mindestens mindestschadenNachRuestung; bei einem Krit mindert der
+// Modifikator ruestung_bei_krit der Angreiferin die Rüstung vorher
 anmelden("haken", "vor_schaden", (spiel, kontext) => {
   const ziel = spiel.zustand.entitaeten[kontext.zielId];
   if (!ziel || kontext.menge <= 0 || kontext.tags.includes("ignoriert_ruestung")) return;
-  const ruestung = ruestungGegen(spiel, ziel, kontext.schadensart, umstaendeDesSchadens(kontext, kontext.quelleId));
+  let ruestung = ruestungGegen(spiel, ziel, kontext.schadensart, umstaendeDesSchadens(kontext, kontext.quelleId));
+  const quelle = spiel.zustand.entitaeten[kontext.quelleId];
+  if (ruestung > 0 && kontext.kritisch && quelle) {
+    ruestung = Math.max(0, modifiziert(spiel, quelle, "ruestung_bei_krit", ruestung, umstaendeDesSchadens(kontext, kontext.zielId)));
+  }
   if (ruestung === 0) return;
   const nachher = Math.max(Math.min(kontext.menge, kampfregeln(spiel).mindestschadenNachRuestung), kontext.menge - ruestung);
   kontext.ruestungAbzug = kontext.menge - nachher;

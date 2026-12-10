@@ -16,7 +16,7 @@ import { vorbereiten } from "../src/kern/daten.js";
 import { faehigkeitVon, faehigkeitFuer, risikochance } from "../src/systeme/faehigkeiten.js";
 import { gefuehltesGewicht, verlangsamungDes, ausweichabzugDes } from "../src/systeme/ausruestung.js";
 import { reichweiteSicht, sichtJeStufe } from "../src/systeme/sicht.js";
-import { trefferanteil, anteilInProzent, widerstandGegen, schadenNachWiderstand, kampfwert, nahkampf } from "../src/systeme/kampf.js";
+import { trefferanteil, anteilInProzent, widerstandGegen, schadenNachWiderstand, kampfwert, nahkampf, ruestungGegen } from "../src/systeme/kampf.js";
 import { zustandSetzen } from "../src/systeme/zustaende.js";
 import { rateBeimPegel, anteilImKampf, optimalerPegel, rauschchance, filmrisschance } from "../src/systeme/stoffwechsel.js";
 import {
@@ -881,7 +881,7 @@ test("Grundgerüst Stangenwaffen: vier Tiers machen Stangenwaffen genauer, härt
 
   // göttlich im Kampf: ein Feind, der in die Reichweite des Speers tritt, wird getroffen, bevor er daneben steht
   const kampf = miniSpiel(["########", "#......#", "#......#", "########"], {
-    skills: spiel.daten.skills, effekte: { ...spiel.daten.effekte, stoss: { schritte: [{ baustein: "schaden", art: "stich", menge: 10 }] } },
+    skills: spiel.daten.skills, effekte: { ...spiel.daten.effekte, stoss: { schritte: [{ baustein: "schaden", art: "schnitt", menge: 10 }] } },
   });
   const stangenkaempferin = spielerinSetzen(kampf, 1, 1);
   stangenkaempferin.angriffe = [{ name: "speer", genauigkeit: 1000, effekt: "stoss", reichweite: 2, tags: speer }];
@@ -1014,4 +1014,57 @@ test("Skillübersicht: nach Set und Tier, Skills mit freischaltung erst nach der
   assert.equal(vollendet.stufe, 5);
   assert.equal(vollendet.epBisNaechste, 0);
   assert.equal(vollendet.gesperrt, "hoechststufe");
+});
+
+test("Grundgerüst Präzision: vier Tiers umgehen Ausweichen und Rüstung körperlicher Angriffe und machen Krits zur Schwachstelle", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "praezision");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  assert.equal(tiers.some((name) => skillVon(spiel, name).voraussetzungen), false, "steht allein, ohne Grundset");
+  const werte = (tags) => ({
+    ausweichen: modifiziert(spiel, ninkasi, "ausweichen_des_ziels", 100, { tags }),
+    kritchance: modifiziert(spiel, ninkasi, "kritchance", 0, { tags }),
+    ruestung: modifiziert(spiel, ninkasi, "ruestung_bei_krit", 100, { tags }),
+  });
+  const koerperlich = [["nahkampf", "kurze_klinge"], ["fernkampf", "spann"], ["wurf"]];
+  const unberuehrt = werte(["magie", "feuer"]);
+  const schwellen = (name) => schwellenVon(spiel, skillVon(spiel, name));
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  stufeSetzen(ninkasi, lehrling, schwellen(lehrling)[4]);
+  assert.deepEqual(koerperlich.map((tags) => werte(tags).ausweichen), [70, 70, 70], "Lehrling: Ausweichen des Ziels mal 0,7");
+  stufeSetzen(ninkasi, geselle, schwellen(geselle)[4]);
+  assert.deepEqual(koerperlich.map((tags) => werte(tags).kritchance), [0, 10, 10], "Geselle: +10 Kritchance für Schüsse und Würfe, der Nahkampf hat sie aus Nahkampf allgemein");
+  stufeSetzen(ninkasi, meister, schwellen(meister)[4]);
+  assert.deepEqual(koerperlich.map((tags) => werte(tags).ruestung), [50, 50, 50], "Meister: Rüstung bei Krits halb");
+  assert.deepEqual(werte(["magie", "feuer"]), unberuehrt, "Magie bleibt, wie sie ist");
+
+  // göttlich: ein Krit macht das Ziel verwundbar, 20 % je Stufe; eine riesige Kritchance krittet praktisch sicher
+  const kampf = miniSpiel(["#####", "#...#", "#####"], {
+    skills: spiel.daten.skills, zustaende: spiel.daten.zustaende,
+    effekte: { ...spiel.daten.effekte, stich: { schritte: [{ baustein: "schaden", art: "schnitt", menge: 1 }] } },
+  });
+  const KRIT = 1000000000;
+  const meuchlerin = wesen(kampf, 1, 1, "ninkasi", 100, { angriffe: [{ name: "dolch", genauigkeit: 1000, effekt: "stich", kritchance: KRIT, tags: ["nahkampf", "kurze_klinge"] }] });
+  meuchlerin.skills = { [goettlich]: { lernpunkte: schwellen(goettlich)[4], rest: 0 } };
+  const pfahl = wesen(kampf, 2, 1, "feinde", 100000, { kampfwerte: { ruestung: 10 } });
+  const verwundbar = () => Boolean(pfahl.zustaende?.some((instanz) => instanz.name === "verwundbar"));
+  const zustechen = () => {
+    delete pfahl.zustaende;
+    nahkampf(kampf, meuchlerin, pfahl);
+    vorgangAbschliessen(kampf);
+    return verwundbar();
+  };
+  assert.ok(zustechen(), "Stufe 5: jeder Krit macht verwundbar");
+  assert.equal(ruestungGegen(kampf, pfahl, "schnitt"), 7, "verwundbar: Rüstung mal 0,7, für jede Angreiferin");
+  delete meuchlerin.angriffe[0].kritchance;
+  assert.ok(!zustechen(), "ein gewöhnlicher Treffer macht nicht verwundbar");
+  meuchlerin.angriffe[0].kritchance = KRIT;
+  meuchlerin.angriffe[0].tags = ["magie"];
+  assert.ok(!zustechen(), "der Krit eines Zaubers macht nicht verwundbar");
+  meuchlerin.angriffe[0].tags = ["nahkampf", "kurze_klinge"];
+  meuchlerin.skills = { [goettlich]: { lernpunkte: schwellen(goettlich)[0], rest: 0 } };
+  let schwachstellen = 0;
+  for (let i = 0; i < 1000; i++) if (zustechen()) schwachstellen += 1;
+  assert.ok(schwachstellen > 160 && schwachstellen < 240, `Stufe 1: rund jeder fünfte Krit, gemessen ${schwachstellen} von 1000`);
 });
