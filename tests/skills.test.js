@@ -1157,3 +1157,31 @@ test("Grundgerüst Präzision: vier Tiers umgehen Ausweichen und Rüstung körpe
   for (let i = 0; i < 1000; i++) if (zustechen()) schwachstellen += 1;
   assert.ok(schwachstellen > 160 && schwachstellen < 240, `Stufe 1: rund jeder fünfte Krit, gemessen ${schwachstellen} von 1000`);
 });
+
+test("Grundgerüst Waffenwechsel: vier Tiers machen den Wechsel billiger, den Angriff danach genauer und ihn einmal je Abklingzeit frei", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "waffenwechsel");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  assert.equal(tiers.some((name) => skillVon(spiel, name).voraussetzungen), false, "steht allein, ohne Grundset");
+  const kosten = (tags, grundkosten) => modifiziert(spiel, ninkasi, "kosten.anlegen", grundkosten, { tags });
+  const genauigkeit = () => modifiziert(spiel, ninkasi, "genauigkeit", 80, { tags: ["nahkampf"] });
+  const abklingzeit = spiel.daten.regeln.kampf.wechselAbklingzeit;
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  const voll = (name) => stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
+  voll(lehrling);
+  assert.deepEqual([kosten(["waffenwechsel"], 200), kosten([], 200)], [140, 200], "Lehrling: zwei Dolche tauschen 200 → 140, Rüstung bleibt");
+  voll(geselle);
+  assert.equal(kosten(["waffenwechsel", "fern_nah"], 300), 126, "Geselle: Schwert und Schild gegen den Bogen 300 → 126");
+  voll(meister);
+  ninkasi.letzteAktion = "bewegen";
+  const ohneWechsel = genauigkeit();
+  ninkasi.letzteAktion = "waffenwechsel";
+  assert.equal(genauigkeit(), ohneWechsel + 20, "Meister: +20 direkt nach dem Wechsel");
+  assert.equal(modifiziert(spiel, ninkasi, "wechselOhneZeit", 0), 0, "ohne göttlich kein freier Wechsel");
+  stufeSetzen(ninkasi, goettlich, schwellenVon(spiel, skillVon(spiel, goettlich))[0]);
+  assert.equal(modifiziert(spiel, ninkasi, "wechselOhneZeit", 0), 1, "göttlich ab Stufe 1");
+  voll(goettlich);
+  assert.equal(modifiziert(spiel, ninkasi, "abklingzeit", abklingzeit, { tags: ["waffenwechsel"] }), abklingzeit / 2, "göttlich: Abklingzeit halbiert");
+  assert.equal(modifiziert(spiel, ninkasi, "abklingzeit", abklingzeit, { tags: ["sprint"] }), abklingzeit, "der Sprint bleibt");
+});

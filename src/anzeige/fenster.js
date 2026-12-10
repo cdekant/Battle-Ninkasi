@@ -23,7 +23,7 @@
 // Inhalte von Inventar, Fähigkeiten und Hilfe stehen hier, Charakter und Erstellung in anzeige/charakterfenster.js.
 
 import { gesteuerteEntitaet, entitaetMitId } from "../kern/zustand.js";
-import { istAngelegt, haltbarkeitProzent, wechselzeit, verlangsamungDes, ausweichabzugDes, belegungDerPlaetze } from "../systeme/ausruestung.js";
+import { istAngelegt, haltbarkeitProzent, wechselzeit, wechselTags, verlangsamungDes, ausweichabzugDes, belegungDerPlaetze } from "../systeme/ausruestung.js";
 import { zeitkosten } from "../kern/spiel.js";
 import { anzahlVon, ladungenVon, lastVon, tragkraftVon, lastZuschlag, laststufeVon } from "../systeme/inventar.js";
 import { stueckeJePortionIm, wirkungDerTrinkerin } from "../systeme/brauen.js";
@@ -201,7 +201,7 @@ fensterinhaltAnmelden("inventar", (umgebung, zustand) => {
         ${gewaehlt.haltbarkeit ? `<li>${text("ui.haltbarkeit")}: ${haltbarkeitProzent(gewaehlt)} %</li>` : ""}
         ${gewaehlt.kessel ? kesselZeilen(spiel, text, gewaehlt.kessel) : ""}
         ${istAngelegt(gesteuerte, gewaehlt.id) ? `<li>${text("ui.angelegt")}</li>` : ""}
-        ${gewaehlt.ausruestung ? `<li>${text("ui.wechselzeit", { zeit: zeitkosten(spiel, gesteuerte, "anlegen", {}, wechselzeit(spiel, gesteuerte, gewaehlt, "anlegen")) })}</li>` : ""}
+        ${gewaehlt.ausruestung ? `<li>${text("ui.wechselzeit", { zeit: zeitkosten(spiel, gesteuerte, "anlegen", { tags: wechselTags([gewaehlt]) }, wechselzeit(spiel, gesteuerte, gewaehlt, "anlegen")) })}</li>` : ""}
         ${verlangsamungDes(spiel, gesteuerte, gewaehlt) ? `<li>${text("ui.verlangsamung", { prozent: verlangsamungDes(spiel, gesteuerte, gewaehlt) })}</li>` : ""}
         ${ausweichabzugDes(spiel, gesteuerte, gewaehlt) ? `<li>${text("ui.ausweichabzug", { punkte: ausweichabzugDes(spiel, gesteuerte, gewaehlt) })}</li>` : ""}
         ${gewaehlt.fluchBekannt ? `<li class="schlimm">${text("ui.verflucht")}</li>` : ""}

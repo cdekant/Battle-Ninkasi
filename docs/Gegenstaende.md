@@ -1,6 +1,6 @@
 # Battle Ninkasi - Gegenstände
 
-Stand: 2026-12-09
+Stand: 2026-12-10
 
 Zuständig für: `src/systeme/inventar.js`, `src/systeme/ausruestung.js`, `src/systeme/verschleiss.js`, `src/systeme/kennen.js`
 
@@ -61,6 +61,7 @@ Daten:
 Schnittstellen (`src/systeme/ausruestung.js`):
 
 + Befehle `anlegen { gegenstandId }` und `ablegen { gegenstandId }`; Ablehnungen `nicht_im_gepaeck`, `nicht_anlegbar`, `schon_angelegt`, `kein_platz`, `nicht_angelegt`, `verflucht`; Meldungen `angelegt`, `abgelegt`, `fluch_entdeckt`, `fluch_aufgehoben`
++ `wechselTags(stuecke)`: die Tags eines Wechsels dieser an- und abgelegten Stücke, `[]` ohne Waffe, sonst `waffenwechsel`, dazu `fern_nah` mit einer Fern- und einer Nahkampfwaffe; Merker `wechselBereitAb` (Zeitpunkt) am Wesen für den freien Wechsel
 + `belegungDerPlaetze(spiel, wesen)`: `{ <platz>: [gegenstand | null] }` mit so vielen Stellen, wie das Wesen hat, in der Reihenfolge des Anlegens, ein Stück mit `belegt` 2 auf beiden (für die Anzeige, siehe [Bedienung.md](Bedienung.md), Fenster)
 + `ausgeruestete` (nur Gegenstände mit der Komponente `ausruestung`, ein anderer in `ausgeruestet` zählt nicht), `istAngelegt`, `zuTauschen` (Plätze aus `plaetzeVon`, siehe [Architektur.md](Architektur.md), Entitäten und Komponenten), `fluchHindert`, `waffenprofile` (für `angriffeVon` in `src/systeme/kampf.js`), `haltbarkeitProzent`, `wechselzeit(spiel, wesen, gegenstand, art)`, `ruestungsartVon`, `zaehltZurLast` (für `lastVon`), `gefuehltesGewicht`, `verlangsamungDes` (ein Stück) und `verlangsamungVon` (Summe, wirkt in `zeitkosten`, siehe [Architektur.md](Architektur.md), Befehle), `ausweichabzugDes` und `ausweichabzugVon` (Summe, wirkt in `kampfwert`)
 + Modifikatorquelle `ausruestung` (Quelle `ausruestung:<id>`); Fähigkeitsquelle `ausruestung` (siehe [Wirkungen.md](Wirkungen.md), Fähigkeiten); Auslöser der Ausrüstung in der Kaskade (siehe [Wirkungen.md](Wirkungen.md), Auslöser); Baustein `fluch_aufheben`
@@ -71,11 +72,12 @@ Regeln:
 + Waffen in den Händen, Rüstung und Schmuck an Kopf, Brust, Beinen, Hals und zwei Fingern
 + Nur Angelegtes wirkt: Modifikatoren, Auslöser, Ersatzwirkungen (`ausruestung.ersatz`) und gewährte Fähigkeiten gelten erst nach dem Anlegen, ein Wechsel kostet also Zeit; aus dem Gepäck gehen nur Trinken, Lesen, Werfen, Material und passive Ersatzwirkungen (`ersatz` am Gegenstand, z.B. Phönixbier)
 + Ist der Platz voll, legt derselbe Befehl `anlegen` die ältesten Gegenstände dort ab, bis genug frei ist, und kostet beides: die `zeit` des neuen Stücks plus die jedes abgelegten; ein Waffenwechsel kostet so vom Tausch zweier Dolche bis zum Wechsel vom Zweihänder auf Schwert und Schild verschieden viel
++ Waffenwechsel: ist unter den Stücken, die `anlegen` oder `ablegen` an- und ablegt, eine Waffe (`angriffe` oder `schuss`), bekommen die Zeitkosten den Tag `waffenwechsel`, mit einer Fern- und einer Nahkampfwaffe dazu `fern_nah`, und der Befehl gilt als letzte Aktion `waffenwechsel` (Bedingung `letzte_aktion`); ohne Zeit ist er, wenn Modifikatoren auf `wechselOhneZeit` (Basis 0) über 0 ergeben, die Abklingzeit `regeln.kampf.wechselAbklingzeit` (mit Modifikatoren auf `abklingzeit` mit Tag `waffenwechsel`) vorbei ist und seit der letzten Aktion mit Zeit keine ohne Zeit geschah; alles für das Set Waffenwechsel (siehe [Skills.md](Skills.md), Waffenwechsel)
 + Angelegte Gegenstände stapeln sich nicht und sind kein Material; beim Tod fällt alles mit dem Inventar zu Boden
 + Modifikatoren wirken z.B. als Rüstung; Sets über die Bedingung `traegt_tag { tag, anzahl }` an einem gewöhnlichen Modifikator
 + Rüstung bremst nach ihrem Gewicht (entschieden in [Grundlagen.md](Grundlagen.md), Zeit und Tempo): angelegt zählt sie nicht zur Last, sondern verteuert jede Aktion um ihr gefühltes Gewicht in kg mal den Faktor ihrer Art, gerundet (14 kg schwere Rüstung 18 %); das gefühlte Gewicht folgt aus Modifikatoren auf `gewicht.<tag>` für jeden Tag des Stücks (die Rüstungsskills mit `ruestung_leicht` und `ruestung_schwer`), nie unter 0; im Gepäck zählt das volle Gewicht zur Last und nichts bremst
 + Der Abzug aufs Ausweichen ist ein Nachteil des angelegten Stücks: Modifikatoren auf `ausweichabzug.<tag>` mindern ihn für jedes Stück mit diesem Tag, nie unter 0; angefressen bleibt er voll
-+ Anzeige: das Inventarfenster nennt bei Ausrüstung die Zeit zum An- und Ablegen mit allen Modifikatoren, die wirksame Verlangsamung und den wirksamen Abzug aufs Ausweichen
++ Anzeige: das Inventarfenster nennt bei Ausrüstung die Zeit zum An- und Ablegen mit allen Modifikatoren, bei Waffen mit dem Tag `waffenwechsel`, die wirksame Verlangsamung und den wirksamen Abzug aufs Ausweichen
 + Waffen: angelegte Gegenstände mit `angriffe` ersetzen die eigenen Profile des Wesens (die Faust), zwei Waffen sind zwei Profile, die Aktion kostet so viel wie das langsamste; jedes Profil trägt eine Gattung, die Hände geben ihm einen Tag der Handhabung (siehe [Wesen.md](Wesen.md), Kampfwerte)
 + Auslöser an der Ausrüstung gelten für die Trägerin, nach ihren eigenen und denen ihrer Zustände
 + Fluch: angelegt lässt sich ein verfluchter Gegenstand weder ablegen noch fallen lassen, werfen oder beim Anlegen eines anderen wegtauschen; bekannt wird der Fluch erst beim Anlegen (im Gepäck dann "verflucht"); beim Tod fällt er mit allem anderen; `fluch_aufheben` nimmt die Flüche aller angelegten Gegenstände des Ziels, einen Gegenstand dafür gibt es noch nicht
@@ -135,7 +137,7 @@ Regeln:
 
 ## Tests
 
-+ `tests/inventar.test.js` (Stapel auch bei anderer Reihenfolge der Felder, Ladungen, Behälter, Last), `tests/nutzen.test.js` (Ausstattung, Zwecke), `tests/ausruestung.test.js` (Plätze, Tauschen, Waffen, Sets, Flüche), `tests/zeitskala.test.js` (Wechselzeit, Verlangsamung aus dem Gewicht, angelegte Rüstung ohne Last, Ausweichabzug), `tests/verschleiss.test.js` (Verderben, Haltbarkeit, kaputt), `tests/kennen.test.js` (Etiketten, Vertrautheit, Erkennen)
++ `tests/inventar.test.js` (Stapel auch bei anderer Reihenfolge der Felder, Ladungen, Behälter, Last), `tests/nutzen.test.js` (Ausstattung, Zwecke), `tests/ausruestung.test.js` (Plätze, Tauschen, Waffen, Sets, Flüche, Waffenwechsel), `tests/zeitskala.test.js` (Wechselzeit, Verlangsamung aus dem Gewicht, angelegte Rüstung ohne Last, Ausweichabzug), `tests/verschleiss.test.js` (Verderben, Haltbarkeit, kaputt), `tests/kennen.test.js` (Etiketten, Vertrautheit, Erkennen)
 
 ## Verweise
 

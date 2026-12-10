@@ -4,7 +4,9 @@ import assert from "node:assert/strict";
 import "../src/kern/spiel.js"; // meldet Bausteine, Systeme und Verhaltensmodule an
 import { rohdaten } from "../src/inhalt.js";
 import { miniSpiel, wesen, spielerinSetzen, gegenstandTragen, meldungenMitschneiden, allesSichtbar, hakenFuerTest } from "./hilfen.js";
-import { befehlGeben, zeitkosten, neuesSpiel, datenLaden } from "../src/kern/spiel.js";
+import { befehlGeben, befehlAusfuehren, zeitkosten, neuesSpiel, datenLaden } from "../src/kern/spiel.js";
+import { modifikatorHinzufuegen, bedingungenErfuellt } from "../src/kern/werte.js";
+import { wechselTags, istAngelegt } from "../src/systeme/ausruestung.js";
 import { akteurEinreihen } from "../src/kern/zeit.js";
 import { holen } from "../src/kern/register.js";
 import { effektAnwenden } from "../src/kern/effekte.js";
@@ -27,6 +29,8 @@ const EFFEKTE = {
 const KELLE = { typ: "kelle", text: "g.kelle", ausruestung: { platz: "hand", angriffe: [{ name: "kelle", genauigkeit: 85, effekt: "stoss", kosten: 90 }] } };
 const HAMMER = { typ: "hammer", text: "g.hammer", ausruestung: { platz: "hand", belegt: 2, angriffe: [{ name: "hammer", genauigkeit: 70, effekt: "stoss", kosten: 150 }] } };
 const SCHUERZE = { typ: "schuerze", text: "g.schuerze", ausruestung: { platz: "brust", modifikatoren: [{ ziel: "ruestung", art: "plus", betrag: 2 }, { ziel: "ausweichen", art: "plus", betrag: -5 }] } };
+const DOLCH = { typ: "dolch", text: "g.dolch", ausruestung: { platz: "hand", angriffe: [{ name: "dolch", genauigkeit: 90, effekt: "stoss", tags: ["nahkampf"] }] } };
+const BOGEN = { typ: "bogen", text: "g.bogen", ausruestung: { platz: "hand", belegt: 2, schuss: { name: "pfeil", genauigkeit: 85, effekt: "stoss", reichweite: 8, sorte: "pfeil", kosten: 150, tags: ["fernkampf"] } } };
 const SET = { ziel: "willenskraft", art: "plus", betrag: 10, wenn: [{ bedingung: "traegt_tag", tag: "kupfer", anzahl: 2 }] };
 const RING = { typ: "ring", text: "g.ring", tags: ["kupfer"], ausruestung: { platz: "finger", modifikatoren: [{ ziel: "willenskraft", art: "plus", betrag: 5 }, SET] } };
 
@@ -219,4 +223,41 @@ test("Ausstattung mit angelegt: beim Erzeugen schon angelegt, ohne Zeit und ohne
   const getragen = ninkasi.inventar.map((id) => lauf.zustand.entitaeten[id]);
   assert.deepEqual(getragen.map((gegenstand) => [gegenstand.typ, gegenstand.anzahl ?? 1]), [["dolch", 1], ["wurfmesser", 8]]);
   assert.deepEqual(angriffeVon(lauf, ninkasi).map((profil) => profil.name), ["dolch"]);
+});
+
+test("Waffenwechsel: Tags nur mit einer Waffe, fern_nah zwischen Fern- und Nahkampf, letzte Aktion waffenwechsel", () => {
+  const { spiel, ninkasi } = aufstellen();
+  const schuerze = tragen(spiel, ninkasi, SCHUERZE), dolch = tragen(spiel, ninkasi, DOLCH), bogen = tragen(spiel, ninkasi, BOGEN);
+  const anlegen = (gegenstand) => holen("befehle", "anlegen").ausfuehren(spiel, ninkasi, { art: "anlegen", gegenstandId: gegenstand.id });
+  const ohneWaffe = anlegen(schuerze);
+  assert.deepEqual([ohneWaffe.umstaende, ohneWaffe.letzteAktion], [undefined, undefined], "Rüstung ist kein Waffenwechsel");
+  const mitDolch = anlegen(dolch);
+  assert.deepEqual([mitDolch.umstaende.tags, mitDolch.letzteAktion], [["waffenwechsel"], "waffenwechsel"]);
+  assert.deepEqual(anlegen(bogen).umstaende.tags, ["waffenwechsel", "fern_nah"], "der Bogen tauscht den Dolch aus");
+  assert.deepEqual([wechselTags([schuerze]), wechselTags([bogen]), wechselTags([dolch, bogen])], [[], ["waffenwechsel"], ["waffenwechsel", "fern_nah"]]);
+  modifikatorHinzufuegen(ninkasi, { ziel: "kosten.anlegen", tag: "fern_nah", art: "prozent", betrag: -50, quelle: "test" });
+  assert.deepEqual([zeitkosten(spiel, ninkasi, "anlegen", { tags: wechselTags([dolch, bogen]) }, 200), zeitkosten(spiel, ninkasi, "anlegen", {}, 200)], [100, 200]);
+  const nachDemWechsel = [{ bedingung: "letzte_aktion", aktion: "waffenwechsel" }];
+  befehlAusfuehren(spiel, ninkasi, { art: "ablegen", gegenstandId: bogen.id });
+  assert.equal(bedingungenErfuellt(spiel, ninkasi, nachDemWechsel), true);
+  befehlAusfuehren(spiel, ninkasi, { art: "ablegen", gegenstandId: schuerze.id });
+  assert.equal(bedingungenErfuellt(spiel, ninkasi, nachDemWechsel), false, "jede andere Aktion verbraucht den Wechsel");
+});
+
+test("Freier Waffenwechsel: ohne Zeit je Abklingzeit, nie zwei Aktionen ohne Zeit hintereinander", () => {
+  const { spiel, ninkasi } = aufstellen();
+  const dolch = tragen(spiel, ninkasi, DOLCH);
+  const wechseln = () => befehlAusfuehren(spiel, ninkasi, { art: istAngelegt(ninkasi, dolch.id) ? "ablegen" : "anlegen", gegenstandId: dolch.id });
+  assert.ok(wechseln() > 0, "ohne Modifikator kostet der Wechsel Zeit");
+  modifikatorHinzufuegen(ninkasi, { ziel: "wechselOhneZeit", art: "plus", betrag: 1, quelle: "test" });
+  modifikatorHinzufuegen(ninkasi, { ziel: "abklingzeit", tag: "waffenwechsel", art: "prozent", betrag: -50, quelle: "test" });
+  assert.equal(wechseln(), 0);
+  assert.equal(ninkasi.wechselBereitAb, spiel.zustand.zeit + spiel.daten.regeln.kampf.wechselAbklingzeit / 2);
+  assert.equal(ninkasi.letzteAktion, "waffenwechsel", "auch ohne Zeit gilt er als letzte Aktion");
+  ninkasi.wechselBereitAb = 0;
+  assert.ok(wechseln() > 0, "nach einer Aktion ohne Zeit nicht gleich noch eine");
+  ninkasi.wechselBereitAb = spiel.zustand.zeit + 1;
+  assert.ok(wechseln() > 0, "während der Abklingzeit kostet er Zeit");
+  spiel.zustand.zeit = ninkasi.wechselBereitAb;
+  assert.equal(wechseln(), 0, "danach wieder frei");
 });

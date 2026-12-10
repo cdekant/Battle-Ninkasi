@@ -138,12 +138,16 @@ export function befehlAusfuehren(spiel, akteur, befehl) {
   if (akteur.laufendeAktion && wirksamerBefehl.art !== "fortsetzen") aktionAbbrechen(spiel, akteur, "befehl");
   // ausfuehren gibt die Aktionsart zurück oder { aktion, grundkosten?, umstaende?, ohneZeit?, letzteAktion? }
   const ergebnis = holen("befehle", wirksamerBefehl.art).ausfuehren(spiel, akteur, wirksamerBefehl);
-  // letzteAktion: was für die Heimlichkeit als letzte Aktion gilt, wenn es nicht die Aktionsart ist (lautloser Tod, systeme/kampf.js)
+  // letzteAktion: was als letzte Aktion gilt (Heimlichkeit, Bedingung letzte_aktion), wenn es nicht die Aktionsart ist
+  // (lautloser Tod, systeme/kampf.js; Waffenwechsel, systeme/ausruestung.js)
   const { aktion, grundkosten, umstaende = {}, ohneZeit = false, letzteAktion = aktion } = typeof ergebnis === "string" ? { aktion: ergebnis } : ergebnis;
-  // Eine Aktion ohne Zeit (Sprint) zählt keinen Zug und lässt die letzte Aktion stehen; der Merker ohneZeitGenutzt
-  // erlaubt bis zur nächsten Aktion mit Zeit keine weitere (systeme/faehigkeiten.js)
-  if (ohneZeit) akteur.ohneZeitGenutzt = true;
-  else {
+  // Eine Aktion ohne Zeit (Sprint) zählt keinen Zug und lässt die letzte Aktion stehen, außer sie nennt ausdrücklich
+  // eine (der freie Waffenwechsel); der Merker ohneZeitGenutzt erlaubt bis zur nächsten Aktion mit Zeit keine weitere
+  // (systeme/faehigkeiten.js, systeme/ausruestung.js)
+  if (ohneZeit) {
+    akteur.ohneZeitGenutzt = true;
+    if (ergebnis.letzteAktion) akteur.letzteAktion = ergebnis.letzteAktion;
+  } else {
     delete akteur.ohneZeitGenutzt;
     // Zugzähler: jede ausgeführte Aktion zählt als ein eigener Zug (Bilanz, Log, Speicherplätze);
     // die letzte Aktion bestimmt die Heimlichkeitsweite (systeme/wahrnehmung.js)

@@ -28,6 +28,13 @@
 //   dort ab, bis genug frei ist (tauschen), und kostet beides (aktionen.anlegen plus je aktionen.ablegen);
 //   { art: "ablegen", gegenstandId } kostet die zeit des Stücks. Ablehnungen: nicht_im_gepaeck, nicht_anlegbar, schon_angelegt, kein_platz,
 //   nicht_angelegt, verflucht. Haken gegenstand_benutzt mit art "anlegen" bzw. "ablegen".
+// Waffenwechsel: ist unter den Stücken, die ein Befehl an- oder ablegt, eine Waffe (angriffe oder schuss), geben beide
+//   Befehle umstaende.tags ["waffenwechsel"] an die Zeitkosten, mit einer Fern- und einer Nahkampfwaffe dazu "fern_nah"
+//   (wechselTags), und letzteAktion "waffenwechsel" (Bedingung letzte_aktion, systeme/modifikatoren.js). Ohne Zeit ist
+//   der Wechsel, wenn Modifikatoren auf "wechselOhneZeit" (Basis 0) über 0 ergeben, die Abklingzeit vorbei ist (Merker
+//   wechselBereitAb, Zeitpunkt) und seit der letzten Aktion mit Zeit nichts ohne Zeit geschah (ohneZeitGenutzt, kern/spiel.js);
+//   die Abklingzeit ist regeln.kampf.wechselAbklingzeit mit Modifikatoren auf abklingzeit mit dem Tag waffenwechsel.
+//   Alles für das Set Waffenwechsel (daten/skills.js).
 // Fluch: verflucht: true am Gegenstand; angelegt lässt er sich weder ablegen noch fallen lassen, werfen oder beim
 //   Anlegen wegtauschen (Ablehnung verflucht); bekannt wird der Fluch erst beim Anlegen (fluchBekannt, Meldung
 //   fluch_entdeckt). Baustein fluch_aufheben nimmt die Flüche der angelegten Gegenstände des Ziels.
@@ -193,7 +200,7 @@ anmelden("befehle", "anlegen", {
     }
     benutztMelden(spiel, akteur, gegenstand, "anlegen");
     const grundkosten = weg.reduce((summe, abgelegt) => summe + wechselzeit(spiel, akteur, abgelegt, "ablegen"), wechselzeit(spiel, akteur, gegenstand, "anlegen"));
-    return { aktion: "anlegen", grundkosten };
+    return ergebnisDesWechsels(spiel, akteur, { aktion: "anlegen", grundkosten }, [gegenstand, ...weg]);
   },
 });
 
@@ -205,9 +212,36 @@ anmelden("befehle", "ablegen", {
   ausfuehren(spiel, akteur, befehl) {
     const gegenstand = entitaetMitId(spiel.zustand, befehl.gegenstandId);
     abnehmen(spiel, akteur, gegenstand);
-    return { aktion: "ablegen", grundkosten: wechselzeit(spiel, akteur, gegenstand, "ablegen") };
+    return ergebnisDesWechsels(spiel, akteur, { aktion: "ablegen", grundkosten: wechselzeit(spiel, akteur, gegenstand, "ablegen") }, [gegenstand]);
   },
 });
+
+const istNahkampfwaffe = (gegenstand) => (gegenstand.ausruestung.angriffe?.length ?? 0) > 0;
+const istFernwaffe = (gegenstand) => Boolean(gegenstand.ausruestung.schuss);
+
+// Tags eines Wechsels dieser Stücke (an- und abgelegte zusammen): [] ohne Waffe, sonst waffenwechsel, dazu fern_nah,
+// wenn eine Fern- und eine Nahkampfwaffe dabei sind
+export function wechselTags(stuecke) {
+  const fern = stuecke.some(istFernwaffe), nah = stuecke.some(istNahkampfwaffe);
+  if (!fern && !nah) return [];
+  return fern && nah ? ["waffenwechsel", "fern_nah"] : ["waffenwechsel"];
+}
+
+// Ob der Wechsel ohne Zeit geht; wenn ja, beginnt die Abklingzeit
+function wechselOhneZeit(spiel, akteur) {
+  if (akteur.ohneZeitGenutzt || modifiziert(spiel, akteur, "wechselOhneZeit", 0) <= 0) return false;
+  if ((akteur.wechselBereitAb ?? 0) > spiel.zustand.zeit) return false;
+  const abklingzeit = Math.max(0, modifiziert(spiel, akteur, "abklingzeit", spiel.daten.regeln.kampf.wechselAbklingzeit, { tags: ["waffenwechsel"] }));
+  akteur.wechselBereitAb = spiel.zustand.zeit + abklingzeit;
+  return true;
+}
+
+function ergebnisDesWechsels(spiel, akteur, ergebnis, stuecke) {
+  const tags = wechselTags(stuecke);
+  if (!tags.length) return ergebnis;
+  const wechsel = { ...ergebnis, umstaende: { tags }, letzteAktion: "waffenwechsel" };
+  return wechselOhneZeit(spiel, akteur) ? { ...wechsel, ohneZeit: true } : wechsel;
+}
 
 // Modifikatoren der angelegten Gegenstände; angefressene geben weniger Vorteil (Skalierung wie bei den Zuständen)
 anmelden("modifikatorquellen", "ausruestung", (spiel, wesen) => {
@@ -237,12 +271,10 @@ bausteinAnmelden("fluch_aufheben", {}, (spiel, kontext) => {
 
 export const TAGS_DER_HANDHABUNG = ["zweihand", "zwei_waffen", "einhand_frei"];
 
-const istWaffe = (gegenstand) => (gegenstand.ausruestung.angriffe?.length ?? 0) > 0;
-
 // Tag der Handhabung nach dem, was die Hände halten, oder null (etwa Waffe und Laterne)
 export function handhabungVon(spiel, wesen) {
   const inDenHaenden = aufDemPlatz(spiel, wesen, "hand");
-  const waffen = inDenHaenden.filter(istWaffe);
+  const waffen = inDenHaenden.filter(istNahkampfwaffe);
   if (waffen.some((waffe) => belegtVon(waffe) >= 2)) return "zweihand";
   if (waffen.length >= 2) return "zwei_waffen";
   const stellen = plaetzeVon(wesen).hand ?? 0;

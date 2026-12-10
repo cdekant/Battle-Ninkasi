@@ -157,6 +157,7 @@ export default {
     mindestschadenNachRuestung: 1, // Rüstung senkt einen Treffer mit Schaden nicht unter diesen Wert
     reichweiteHoechstens: 3, // größte reichweite eines Angriffsprofils (Datenprüfung); so weit sucht das Zuvorkommen (src/systeme/zuvorkommen.js)
     pegelJeSchaden: 10, // Pegel (Hundertstel ‰) je LP, den der Bierbauch auf den Pegel lenkt (src/systeme/bierbauch.js); 6 ‰ fangen 60 LP
+    wechselAbklingzeit: 3000, // Abklingzeit des freien Waffenwechsels (src/systeme/ausruestung.js), wie der Sprint
     nachwirkung: 500, // so lange nach dem letzten Angriff (eigener oder erlittener) ist ein Wesen im Kampf (src/systeme/kampfzustand.js)
   },
   // Abnehmende Kontrolle, siehe src/systeme/zustaende.js kontrollDauer: Wirkung der ersten, zweiten, dritten

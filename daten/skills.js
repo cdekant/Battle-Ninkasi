@@ -264,6 +264,16 @@ const WUCHTWAFFEN = { set: "wuchtwaffen", primaer: "koerperlichkeit", sekundaer:
 // Grundset: der Lehrling braucht Nahkampf allgemein (Lehrling) 3, der Meister Nahkampf allgemein (Geselle) 3
 const STANGENWAFFEN = { set: "stangenwaffen", primaer: "gewandtheit", sekundaer: "klugheit" };
 
+// Waffenwechsel: steht allein, quer zu Fern- und Nahkampf; ein Wechsel ist jedes An- oder Ablegen, an dem eine Waffe
+// beteiligt ist (src/systeme/ausruestung.js, Tags waffenwechsel und fern_nah). Lehrling -6 % Zeit je Stufe für jeden
+// Wechsel (mal 0,7: zwei Dolche tauschen 200 → 140), Geselle -8 % je Stufe zwischen Fern- und Nahkampf (mal 0,6, mit
+// dem Lehrling 0,42: Schwert und Schild gegen den Bogen 300 → 126), Meister +4 Genauigkeit je Stufe (+20) für den
+// körperlichen Angriff direkt nach einem Wechsel, göttlich ab Stufe 1 ein Wechsel ohne Zeit je Abklingzeit
+// (regeln.kampf.wechselAbklingzeit 3000), -10 % Abklingzeit je Stufe (mal 0,5: 1500)
+const WAFFENWECHSEL = { set: "waffenwechsel", primaer: "gewandtheit", sekundaer: "koerperlichkeit" };
+const WECHSELKOSTEN = (tag, betrag) => ["kosten.anlegen", "kosten.ablegen"].map((ziel) => ({ ziel, tag, art: "prozent", betrag }));
+const NACH_DEM_WECHSEL = [{ bedingung: "letzte_aktion", aktion: "waffenwechsel" }];
+
 // Präzision: steht allein, wirkt für körperliche Angriffe (Tags nahkampf, fernkampf, wurf), nicht für Magie und Psi; sie
 // umgeht die Abwehr, statt die Krits der Grundsets zu doppeln. Lehrling gezielter Treffer: -6 % Ausweichen des Ziels je
 // Stufe (mal 0,7; der Dolch mit 90 trifft ein Ziel mit 80 Ausweichen zu 54 statt 47 %, die Grundverteidigung bleibt),
@@ -428,6 +438,17 @@ export default {
     jeStufe: [{ ziel: "kosten.nahkampf", tag: "stange", art: "prozent", betrag: -4 }],
   },
   stangenwaffen_goettlich: { ...STANGENWAFFEN, text: "skill.stangenwaffen_goettlich", tier: 4, jeStufe: [{ ziel: "zuvorkommen", tag: "stange", art: "plus", betrag: 20 }] },
+  waffenwechsel_lehrling: { ...WAFFENWECHSEL, text: "skill.waffenwechsel_lehrling", tier: 1, jeStufe: WECHSELKOSTEN("waffenwechsel", -6) },
+  waffenwechsel_geselle: { ...WAFFENWECHSEL, text: "skill.waffenwechsel_geselle", tier: 2, jeStufe: WECHSELKOSTEN("fern_nah", -8) },
+  waffenwechsel_meister: {
+    ...WAFFENWECHSEL, text: "skill.waffenwechsel_meister", tier: 3,
+    jeStufe: KOERPERLICH.map((tag) => ({ ziel: "genauigkeit", tag, art: "plus", betrag: 4, wenn: NACH_DEM_WECHSEL })),
+  },
+  waffenwechsel_goettlich: {
+    ...WAFFENWECHSEL, text: "skill.waffenwechsel_goettlich", tier: 4,
+    jeStufe: [{ ziel: "abklingzeit", tag: "waffenwechsel", art: "prozent", betrag: -10 }],
+    abStufe: { 1: { modifikatoren: [{ ziel: "wechselOhneZeit", art: "plus", betrag: 1 }] } },
+  },
   praezision_lehrling: {
     ...PRAEZISION, text: "skill.praezision_lehrling", tier: 1,
     jeStufe: KOERPERLICH.map((tag) => ({ ziel: "ausweichen_des_ziels", tag, art: "prozent", betrag: -6 })),

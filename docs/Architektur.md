@@ -35,7 +35,7 @@ Der Kern, auf dem alle Systeme stehen: wie Befehle in die Logik kommen, wie Zust
 Daten:
 
 + Ein Befehl ist ein reines Datenobjekt, z.B. `{ art: "trinken", gegenstandId: 4711 }`
-+ Befehlsarten stehen im Register `befehle` als `{ pruefen, ausfuehren, ohneZeit? }`; `ausfuehren` gibt die Aktionsart zurück oder `{ aktion, grundkosten?, umstaende?, ohneZeit?, letzteAktion? }`; `letzteAktion` gilt statt der Aktionsart für die Heimlichkeit (bisher `lautlos` beim lautlosen Tod, siehe [Wesen.md](Wesen.md), Kampfwerte)
++ Befehlsarten stehen im Register `befehle` als `{ pruefen, ausfuehren, ohneZeit? }`; `ausfuehren` gibt die Aktionsart zurück oder `{ aktion, grundkosten?, umstaende?, ohneZeit?, letzteAktion? }`; `letzteAktion` gilt statt der Aktionsart für die Heimlichkeit und die Bedingung `letzte_aktion` (`lautlos` beim lautlosen Tod, siehe [Wesen.md](Wesen.md), Kampfwerte, `waffenwechsel`, siehe [Gegenstaende.md](Gegenstaende.md), Ausrüstung)
 
 Schnittstellen (`src/kern/spiel.js`):
 
@@ -45,7 +45,7 @@ Schnittstellen (`src/kern/spiel.js`):
 + Geführte Züge: gibt ein Zustand der gesteuerten Entität eine KI (Filmriss, Furcht, Kontrolle), handelt die KI für sie; mit `spiel.fuehrungZeigen` (nur die Anzeige setzt es, nicht Teil des Zustands) hält `warteschlangeAbarbeiten` vor jedem solchen Zug an, `gefuehrterZugSteht(spiel)` meldet es, `gefuehrtenZugAusfuehren(spiel)` führt ihn aus und arbeitet bis zum nächsten Halt weiter; ohne das Merkmal (Tests, Bot, Nachspielen) läuft alles durch, die Folge ist dieselbe (siehe [Bedienung.md](Bedienung.md), Geführte Züge)
 + Ist die gesteuerte Entität handlungsunfähig, wird jede Eingabe angenommen, aufgezeichnet und als `warten` ausgeführt (Meldung `handlungsunfaehig`, Rückgabe mit `handlungsunfaehig: true`)
 + Befehlsarten mit `ohneZeit: true` (bisher `lernen`, siehe [Wesen.md](Wesen.md), Skills und Lernen) sind Entscheidungen ohne Spielzeit: geprüft, aufgezeichnet und ausgeführt, aber ohne Zug, Zugzähler, `vor_befehl`, `zug_ende` und ohne eine laufende Aktion abzubrechen
-+ Aktionen ohne Zeit (`ohneZeit: true` im Ergebnis von `ausfuehren`, bisher der Sprint, siehe [Wirkungen.md](Wirkungen.md), Fähigkeiten) sind dagegen Handlungen in der Welt: sie laufen durch `vor_befehl` und `zug_ende`, zählen aber keinen Zug, lassen `letzteAktion` stehen und reihen mit 0 wieder ein; der Merker `ohneZeitGenutzt` an der Akteurin hält bis zur nächsten Aktion mit Zeit
++ Aktionen ohne Zeit (`ohneZeit: true` im Ergebnis von `ausfuehren`, bisher der Sprint, siehe [Wirkungen.md](Wirkungen.md), Fähigkeiten) sind dagegen Handlungen in der Welt: sie laufen durch `vor_befehl` und `zug_ende`, zählen aber keinen Zug, lassen `letzteAktion` stehen, außer sie nennen ausdrücklich eine (der freie Waffenwechsel), und reihen mit 0 wieder ein; der Merker `ohneZeitGenutzt` an der Akteurin hält bis zur nächsten Aktion mit Zeit
 + `zeitkosten(spiel, entitaet, aktion, umstaende, grundkosten)`: Grundkosten aus dem Angriffsprofil, der Fähigkeit, dem Stück der Ausrüstung oder dem Schritt durch eine Tür, sonst das Tempo der Entität (`grundkostenVon` in `src/kern/zustand.js`), Modifikatoren `kosten.<aktion>` und `kosten.alle`, danach in einem Schritt die Aufschläge in Prozent für Rüstung (jede Aktion, siehe [Gegenstaende.md](Gegenstaende.md), Ausrüstung) und Überlast (nur Bewegen, siehe [Gegenstaende.md](Gegenstaende.md), Inventar); mindestens 1
 + Wiedereinreihen mit den Kosten und dem `aufschub` einer Betäubung, die die Akteurin traf, während sie selbst handelte (siehe [Wirkungen.md](Wirkungen.md), Kontrolle)
 

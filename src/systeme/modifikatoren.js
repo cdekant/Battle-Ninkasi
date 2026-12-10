@@ -12,6 +12,7 @@
 //   ohne_tag { tag }                die Entität trägt den Tag nicht, z.B. Gas wirkt nur auf Wesen ohne "anaerob"
 //   traegt_tag { tag, anzahl? }     mindestens anzahl (Vorgabe 1) angelegte Gegenstände tragen den Tag (Sets)
 //   hat_zustand { zustand }         die Entität trägt den Zustand
+//   letzte_aktion { aktion }        die letzte Aktion mit Zeit war diese (letzteAktion, kern/spiel.js), z.B. waffenwechsel
 //   ohne_zustand { zustand }        die Entität trägt den Zustand nicht, z.B. damit eine Bossphase nur einmal beginnt
 //   anzahl_unter { anzahl, wesen?, linie? }  weniger als anzahl Wesen vom Typ wesen (Vorgabe der eigene) auf der
 //                                   Ebene, mit linie: true nur der eigenen Abstammungslinie (topfId, systeme/lernen.js);
@@ -76,6 +77,8 @@ bedingungAnmelden("traegt_tag", { tag: "text", anzahl: "ganzzahl?" }, (spiel, en
   const mitTag = (entitaet.ausgeruestet || []).filter((id) => spiel.zustand.entitaeten[id]?.tags?.includes(parameter.tag)).length;
   return mitTag >= (parameter.anzahl ?? 1);
 });
+
+bedingungAnmelden("letzte_aktion", { aktion: "text" }, (spiel, entitaet, parameter) => entitaet.letzteAktion === parameter.aktion);
 
 const traegtZustand = (entitaet, name) => (entitaet.zustaende || []).some((instanz) => instanz.name === name);
 
