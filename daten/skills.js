@@ -185,6 +185,15 @@ const FERNKAMPF_ALLGEMEIN_JE_TIER = [
 const SPANNWAFFEN = { set: "spannwaffen", primaer: "gewandtheit", sekundaer: "koerperlichkeit" };
 const EIN_DURCHSCHUSS = { modifikatoren: [{ ziel: "durchschuss", tag: "spann", art: "plus", betrag: 1 }] };
 
+// Werfen: steht allein, ohne Grundset (die Brau-Magierin wirft Tränke auch ohne Fernkampf), wirkt für jeden Wurf mit dem
+// Tag wurf (Wurfwaffen und Zerspringendes, nicht für Schüsse). Lehrling +4 Genauigkeit je Stufe (+20, das Wurfmesser
+// trifft mit 100 statt 80) und -6 Streuung je Stufe (Chance 40 % → 10 %), Geselle +1 Reichweite je Stufe (+5, Wurfmesser
+// 5 → 10; die neuen Felder kosten Genauigkeit wie die alten), Meister -4 % Zeit je Stufe (mal 0,8, Wurfmesser 70 → 56,
+// Vorgabe 100 → 80), göttlich Doppelwurf: nach dem Wurf einer Wurfwaffe mit 10 % je Stufe (voll 50 %) ohne Zeit ein
+// zweites Stück desselben Stapels auf dasselbe Ziel (src/systeme/werfen.js), nie ein drittes; Zerspringendes bleibt
+// außen vor, die größere Fläche des Gebrauten gehört der Alchemie
+const WERFEN = { set: "werfen", primaer: "gewandtheit", sekundaer: "koerperlichkeit" };
+
 // Kurze Klingen: Gattung des Nahkampfs (Hopfenmesser, Dolch, Sichel), wirkt für jeden Angriff mit dem Tag kurze_klinge.
 // Lehrling +4 Genauigkeit je Stufe (+20, der Dolch trifft mit 110 statt 90), Geselle +5 % Schaden je Stufe (mal 1,25,
 // der Dolchstich 1W6+4 im Mittel 7,5 → 9,4), Meister -4 % Zeit je Stufe für den Angriff (mal 0,8, Dolch 50 → 40),
@@ -292,6 +301,13 @@ export default {
     jeStufe: [{ ziel: "kosten.schiessen", tag: "spann", art: "prozent", betrag: -4 }, { ziel: "kosten.nachladen", tag: "spann", art: "prozent", betrag: -4 }],
   },
   spannwaffen_goettlich: { ...SPANNWAFFEN, text: "skill.spannwaffen_goettlich", tier: 4, abStufe: { 1: EIN_DURCHSCHUSS, 3: EIN_DURCHSCHUSS, 5: EIN_DURCHSCHUSS } },
+  werfen_lehrling: {
+    ...WERFEN, text: "skill.werfen_lehrling", tier: 1,
+    jeStufe: [{ ziel: "genauigkeit", tag: "wurf", art: "plus", betrag: 4 }, { ziel: "streuung.chance", tag: "wurf", art: "plus", betrag: -6 }],
+  },
+  werfen_geselle: { ...WERFEN, text: "skill.werfen_geselle", tier: 2, jeStufe: [{ ziel: "reichweite", tag: "wurf", art: "plus", betrag: 1 }] },
+  werfen_meister: { ...WERFEN, text: "skill.werfen_meister", tier: 3, jeStufe: [{ ziel: "kosten.werfen", tag: "wurf", art: "prozent", betrag: -4 }] },
+  werfen_goettlich: { ...WERFEN, text: "skill.werfen_goettlich", tier: 4, jeStufe: [{ ziel: "doppelwurf", tag: "wurf", art: "plus", betrag: 10 }] },
   kurze_klingen_lehrling: {
     ...KURZE_KLINGEN, text: "skill.kurze_klingen_lehrling", tier: 1,
     voraussetzungen: [{ skill: "nahkampf_allgemein_lehrling", stufe: 3 }],

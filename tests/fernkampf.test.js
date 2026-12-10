@@ -237,6 +237,55 @@ test("Werfen: Reichweite nach dem Gewicht und mit Modifikator, eigene Kosten der
   assert.equal(spiel.zustand.warteschlange.find((eintrag) => eintrag.akteurId === ninkasi.id).zeit, 70);
 });
 
+test("Tempo nach den Tags des Wurfs: Modifikatoren auf kosten.werfen wirken mit dem Tag wurf und den Tags des Gegenstands", () => {
+  const { spiel, ninkasi } = spielBauen();
+  const ziel = wesen(spiel, 4, 2, "feinde", 1000);
+  modifikatorHinzufuegen(ninkasi, { ziel: "kosten.werfen", tag: "wurf", art: "prozent", betrag: -20, quelle: "test" });
+  modifikatorHinzufuegen(ninkasi, { ziel: "kosten.werfen", tag: "trank", art: "prozent", betrag: -50, quelle: "test" });
+  const zeitVon = () => spiel.zustand.warteschlange.find((eintrag) => eintrag.akteurId === ninkasi.id).zeit;
+  const messer = gegenstandTragen(spiel, ninkasi, { typ: "messer", text: "g.messer", wurf: { effekt: "splitter", genauigkeit: 100000, kosten: 70, bruchchance: 0 } });
+  assert.equal(befehlGeben(spiel, { art: "werfen", gegenstandId: messer.id, ziel: { id: ziel.id } }).ok, true);
+  assert.equal(zeitVon(), 56, "Wurfmesser 70 mal 0,8, der Modifikator für trank zählt nicht");
+  const trank = gegenstandTragen(spiel, ninkasi, { typ: "trank", text: "g.trank", tags: ["trank"], wurf: { effekt: "splitter", kosten: 100 } });
+  const vorher = zeitVon();
+  assert.equal(befehlGeben(spiel, { art: "werfen", gegenstandId: trank.id, ziel: { id: ziel.id } }).ok, true);
+  assert.equal(zeitVon() - vorher, 30, "Trank 100 mit -20 % und -50 % zusammen");
+});
+
+test("Doppelwurf: mit der Chance ein zweites Stück desselben Stapels ohne Zeit, nie ein drittes; ohne Stapel, Chance oder Ziel keiner", () => {
+  const { spiel, ninkasi, meldungen } = spielBauen();
+  const ziel = wesen(spiel, 4, 2, "feinde", 1000);
+  const messer = gegenstandTragen(spiel, ninkasi, { typ: "messer", text: "g.messer", stapelbar: true, anzahl: 4, wurf: { effekt: "splitter", genauigkeit: 100000, kosten: 70, bruchchance: 0 } });
+  const werfen = () => befehlGeben(spiel, { art: "werfen", gegenstandId: messer.id, ziel: { id: ziel.id } });
+  const treffer = () => meldungen.filter((meldung) => meldung.art === "schaden" && meldung.ziel?.id === ziel.id).length;
+  assert.equal(werfen().ok, true);
+  assert.equal(treffer(), 1, "ohne Chance kein Doppelwurf");
+  assert.equal(messer.anzahl, 3);
+  modifikatorHinzufuegen(ninkasi, { ziel: "doppelwurf", tag: "wurf", art: "plus", betrag: 150, quelle: "test" });
+  const vorher = spiel.zustand.warteschlange.find((eintrag) => eintrag.akteurId === ninkasi.id).zeit;
+  assert.equal(werfen().ok, true);
+  assert.equal(treffer(), 3, "zwei Treffer, nicht drei, obwohl die Chance über 100 liegt");
+  assert.equal(messer.anzahl, 1);
+  assert.equal(meldungen.filter((meldung) => meldung.art === "doppelwurf").length, 1);
+  assert.equal(spiel.zustand.warteschlange.find((eintrag) => eintrag.akteurId === ninkasi.id).zeit - vorher, 70, "der zweite Wurf kostet keine Zeit");
+  assert.equal(werfen().ok, true);
+  assert.equal(treffer(), 4, "das letzte Stück fliegt allein");
+  assert.equal(meldungen.filter((meldung) => meldung.art === "doppelwurf").length, 1);
+  const flasche = gegenstandTragen(spiel, ninkasi, { typ: "flasche", text: "g.flasche", stapelbar: true, anzahl: 3, wurf: { effekt: "splitter" } });
+  assert.equal(befehlGeben(spiel, { art: "werfen", gegenstandId: flasche.id, ziel: { id: ziel.id } }).ok, true);
+  assert.equal(flasche.anzahl, 2, "Zerspringendes wirft nie doppelt");
+});
+
+test("Doppelwurf nicht auf ein gefälltes Ziel", () => {
+  const { spiel, ninkasi, meldungen } = spielBauen();
+  const ziel = wesen(spiel, 4, 2, "feinde", 3);
+  const messer = gegenstandTragen(spiel, ninkasi, { typ: "messer", text: "g.messer", stapelbar: true, anzahl: 3, wurf: { effekt: "splitter", genauigkeit: 100000, kosten: 70, bruchchance: 0 } });
+  modifikatorHinzufuegen(ninkasi, { ziel: "doppelwurf", art: "plus", betrag: 100, quelle: "test" });
+  assert.equal(befehlGeben(spiel, { art: "werfen", gegenstandId: messer.id, ziel: { id: ziel.id } }).ok, true);
+  assert.equal(messer.anzahl, 2);
+  assert.equal(meldungen.some((meldung) => meldung.art === "doppelwurf"), false);
+});
+
 test("Dauer des Treffers für den Kampfespegel: Kosten des Schusses, bei einer Salve je Schuss geteilt, Kosten des Wurfs", (t) => {
   const { spiel, ninkasi } = spielBauen();
   const dauern = [];

@@ -1,6 +1,6 @@
 # Battle Ninkasi - Systemausbau
 
-Stand: 2026-12-09
+Stand: 2026-12-10
 
 Mitprüfen bei Änderungen: alle Dokumente, deren Punkte hier umgesetzt werden
 
@@ -90,7 +90,7 @@ Status: offen
 + Anleitungen zum Anlegen von Inhalten, je Art eine (Gegner, Gegenstand, Effekt, Skill, Fähigkeit, Ritual, Quest, Raumstruktur, Rezept für Bier und Absud mit Ausprobieren in der Testkammer): Datenformat, Einordnung in die Machtkurve, Tile nach der Fibel, Texte in beiden Sprachen, Tests; Form: Claude-Code-Skills unter `.claude/skills/`; Beispiel Gegner: Tiefe und Rolle geben das Budget, daraus Werte, Angriffe, Fähigkeiten und EP, dann Thema, Verhalten, Tile, Texte; braucht die Machtkurve (Punkt 10)
 + Tiles für das Grundgerüst vor dem ersten echten Inhalt: Tür offen und zu, Treppe hinauf und hinab, Feuer, der Braukessel, die Getränke aus dem Brauen und der Essig; danach `TILES_AUSSTEHEND` in `werkzeuge/luecken.js` leeren (siehe [Tileset.md](Tileset.md), Ablauf)
 + Testkammer: ein Feld zum Erzeugen über den Zielmodus wählen, Wesen und Gegenstände entfernen (siehe [Architektur.md](Architektur.md), Spielarten)
-+ Arena: eigene Aufstellungen im Browser (siehe [Titelbildschirm.md](Titelbildschirm.md), Ideen für später), bessere Taktiken (Abstand halten, Engpass suchen), Statistiken über erzeugte Dungeons (siehe [Entwicklung.md](Entwicklung.md), Tests und Balancing)
++ Arena: eigene Aufstellungen im Browser (siehe [Titelbildschirm.md](Titelbildschirm.md), Ideen für später), bessere Taktiken (Abstand halten, Engpass suchen, Wurfwaffen im Nahkampf erst auf den Anlauf werfen, damit die Meuchelmörderin Werfen nutzt), Statistiken über erzeugte Dungeons (siehe [Entwicklung.md](Entwicklung.md), Tests und Balancing)
 + Kompendium: Abdeckung der Texte je Eintrag (siehe [Texte.md](Texte.md), Offen); die Bereiche des Brauens als Arten in `ARTEN` (Kulturen, Brauschulen, Zielgebiete, Rezepte, Absudrichtungen, Bierstile, Risikotabellen), verschachtelte wie Zielgebiete und Rezepte mit eigener Darstellung, ohne die Beschreibung im Spiel zu stören
 + Skill für Begriffe des Glossars: legt einen Begriff an allen drei Stellen an (`daten/glossar.js`, beide Sprachdateien), mit Prüfung von Name und Gebiet und dem Test des Glossars; die Texte schreibt die Nutzerin bzw. der Nutzer, der Skill entwirft nur auf Zuruf (siehe [Texte.md](Texte.md), Glossar)
 + Schutz der Ablagen: die gesammelten Kandidaten, darunter eine Prüfsumme des Codes im Spielstand, damit auch eine Codeänderung ohne neue Version alte Stände ungültig macht (siehe [Ausblick.md](Ausblick.md), Schutz der Ablagen)
@@ -183,11 +183,11 @@ Status: offen
 
 Status: in Arbeit; der Entwurf aller Kategorien steht in [Skills.md](Skills.md), die Umsetzung läuft Set für Set; das Dokument ist der Skillkatalog im Entwurf und gehört zu den Grundfesten des Spieldesigns
 
-+ Umgesetzte Sets im Grundgerüst (Zahlen in [Entwicklung.md](Entwicklung.md), Grundgerüst): Zähigkeit, Dauerlauf, Tragen, Leichte Rüstung, Schwere Rüstung, Leber, Standfestigkeit, Fernsicht, Nachtsicht, Dämmersicht, Ausweichen, Abhärtung (Hitze, Ätzendes, Strom), Nahkampf allgemein, Kurze Klingen, Lange Klingen, Wuchtwaffen, Stangenwaffen, Fernkampf allgemein, Spannwaffen, LP-Regeneration, Kampf-LP-Regeneration, MP-Regeneration, Kampf-MP-Regeneration; in [Skills.md](Skills.md) mit **Im Spiel** markiert
++ Umgesetzte Sets im Grundgerüst (Zahlen in [Entwicklung.md](Entwicklung.md), Grundgerüst): Zähigkeit, Dauerlauf, Tragen, Leichte Rüstung, Schwere Rüstung, Leber, Standfestigkeit, Fernsicht, Nachtsicht, Dämmersicht, Ausweichen, Abhärtung (Hitze, Ätzendes, Strom), Nahkampf allgemein, Kurze Klingen, Lange Klingen, Wuchtwaffen, Stangenwaffen, Fernkampf allgemein, Werfen, Spannwaffen, LP-Regeneration, Kampf-LP-Regeneration, MP-Regeneration, Kampf-MP-Regeneration; in [Skills.md](Skills.md) mit **Im Spiel** markiert
 + Zielzahl des Katalogs (siehe [Skills.md](Skills.md), Umfang): mindestens rund 100 Sets mit rund 350 Skills ohne die Sets späterer Epochen, mehr sind willkommen; der Entwurf hat heute rund 120 Sets mit rund 410 Skills, ohne die sieben Sets späterer Epochen rund 113 mit rund 385, dazu die Spezialisierungen je Waffentyp
 + Reihenfolge der Umsetzung, je Schritt eine Version der Reihe 0.100:
   + Set für Set nach [Skills.md](Skills.md) als Grundgerüst in `daten/skills.js`, nicht als Probeinhalt, weil sie das Spiel stark bestimmen; je Set ein Commit und eine Fix-Version, jedes gemessen gegen die Muster
-  + zuerst die Kernsets der Archetypen (siehe [Skills.md](Skills.md), Archetypen), deren Mechanik steht und die nur Modifikatoren brauchen: Werfen, Präzision, Schleichen
+  + zuerst die Kernsets der Archetypen (siehe [Skills.md](Skills.md), Archetypen), deren Mechanik steht und die nur Modifikatoren brauchen: Präzision, Schleichen
   + dann die Sets, die einen kleinen Baustein brauchen (Sprint mit der angeborenen Fähigkeit, Bierbauch, Waffenwechsel, Bestreichen)
   + zuletzt die Sets mit eigenem fehlendem System (Gespräch, Handel, Begleiter, Schlösser, Anlagen, Rest des Brausystems, tiefes Wasser) und die späterer Epochen
 

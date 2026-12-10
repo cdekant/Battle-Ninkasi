@@ -19,6 +19,12 @@
 // Streuung: ein zerspringender Wurf geht mit regeln.werfen.streuung.chance (Prozent, Modifikator "streuung.chance" mit
 //   den Tags wie bei der Reichweite) daneben, 1 bis streuung.weite Felder (Modifikator "streuung.weite") in eine gewürfelte Richtung
 //   (Würfe "streuung", "streuung_weite", "streuung_richtung"), Meldung "streut"; die Vorschau zeigt den Bereich (streufelder)
+// Doppelwurf (nur Wurfwaffen): danach fliegt mit der Chance aus Modifikatoren auf "doppelwurf" (Prozent, Basis 0, Tags wie
+//   bei der Reichweite; Wurf "doppelwurf", bei 100 keiner) ohne Zeit ein zweites Stück desselben Stapels auf dasselbe
+//   Ziel, eine Kettenstufe tiefer und nur, wenn noch eins da ist und die Bahn steht; es folgt kein dritter (Meldung
+//   "doppelwurf"); z.B. der göttliche Tier von Werfen (daten/skills.js)
+// Zeitkosten mit den Umständen des Wurfs (Tag "wurf" und Tags des Gegenstands), so wirken Modifikatoren auf kosten.werfen
+//   nur für bestimmte Würfe
 // Nutzung für die KI (Register "nutzungen", ki/nutzen.js): wurf.zweck sagt, wozu ein Wesen den Gegenstand auf seine Beute
 //   wirft; nur wenn die Bahn die Beute als erstes Wesen trifft (kein Verbündeter davor)
 // Am Aufschlag entsteht Lärm (regeln.wahrnehmung.laermWurf): Wache gehen ihm nach, so taugt ein Wurf als Ablenkung.
@@ -34,7 +40,7 @@ import { zielAufloesen } from "./zielauswahl.js";
 import { laermMachen } from "./wahrnehmung.js";
 import { passierbar, aufDerKarte } from "../welt/karte.js";
 import { flugbahn } from "../welt/geometrie.js";
-import { modifiziert } from "../kern/werte.js";
+import { modifiziert, lebenswertName } from "../kern/werte.js";
 import { wertAufKurve } from "../kern/kurven.js";
 import { wurfProzent, wurfGanzzahl } from "../kern/wurf.js";
 import { genauigkeitAufEntfernung, geschossFliegen } from "./flug.js";
@@ -146,6 +152,53 @@ function gestreuteBahn(spiel, akteur, gegenstand, bahn) {
   return gestreut;
 }
 
+// Flug einer Wurfwaffe: Trefferwurf gegen das erste Wesen der Bahn, nach einem Fehlwurf gegen das nächste dahinter
+// (systeme/flug.js), danach landet sie oder zerbricht; kettentiefe für die Auslöser ihrer Treffer
+function wurfwaffeFliegt(spiel, akteur, gegenstand, bahn, anvisiert, kettentiefe) {
+  const wurf = gegenstand.wurf;
+  const flugdaten = wurfflug(spiel, gegenstand);
+  const trefferwurfAuf = (zielId) => {
+    const ziel = entitaetMitId(spiel.zustand, zielId);
+    if (!ziel?.position) return "ausgewichen";
+    const zielfeld = { x: ziel.position.x, y: ziel.position.y };
+    return trefferwurfMitFolgen(spiel, kontextVervollstaendigen(spiel, {
+      quelleId: akteur.id, zielId, ursprung: zielfeld, zielfeld, tags: ["wurf"], kettentiefe,
+      ursache: "wurf", mittel: { art: "gegenstand", name: gegenstand.typ }, dauer: wurf.kosten ?? grundkostenVon(spiel, akteur, "werfen"),
+    }), { genauigkeit: genauigkeitAufEntfernung(spiel, akteur, ziel, wurf.genauigkeit, flugdaten), effekt: wurf.effekt, kritchance: wurf.kritchance });
+  };
+  const start = { x: akteur.position.x, y: akteur.position.y };
+  const reichweite = wurfReichweite(spiel, akteur, gegenstand);
+  const flug = geschossFliegen(spiel, akteur, { start, zielfeld: anvisiert, reichweite, bahn }, trefferwurfAuf);
+  landenOderBrechen(spiel, akteur, gegenstand, flug.bahn, wurf.bruchchance ?? bruchchanceVorgabe(spiel));
+  laermMachen(spiel, { x: flug.bahn.aufschlag.x, y: flug.bahn.aufschlag.y }, spiel.daten.regeln.wahrnehmung.laermWurf, akteur.id, "aufschlag");
+}
+
+// Das Ziel steht noch und lebt (der erste Wurf kann es gefällt haben, der Tod folgt erst nach dem Befehl)
+function lebtNoch(spiel, zielId) {
+  const ziel = entitaetMitId(spiel.zustand, zielId);
+  return Boolean(ziel?.position) && (ziel.werte?.[lebenswertName(ziel)]?.aktuell ?? 1) > 0;
+}
+
+// Chance auf den Doppelwurf in Prozent, 0 bis 100
+export const doppelwurfchance = (spiel, akteur, gegenstand) =>
+  Math.min(100, Math.max(0, modifiziert(spiel, akteur, "doppelwurf", 0, umstaendeDesWurfs(gegenstand))));
+
+// Nach dem Wurf einer Wurfwaffe mit der Chance ein zweites Stück desselben Stapels auf dasselbe Ziel, ohne Zeit
+function doppelwurf(spiel, akteur, befehl) {
+  const stapel = geworfenerGegenstand(spiel, akteur, befehl);
+  if (!stapel || !akteur.position || fluchHindert(spiel, akteur, stapel.id)) return;
+  const chance = doppelwurfchance(spiel, akteur, stapel);
+  if (chance <= 0) return;
+  if (befehl.ziel?.id !== undefined && !lebtNoch(spiel, befehl.ziel.id)) return;
+  const aufloesung = wurfbahn(spiel, akteur, stapel, befehl.ziel);
+  if (!aufloesung.ok) return;
+  if (chance < 100 && !wurfProzent(spiel, "doppelwurf", chance)) return;
+  const gegenstand = einenAbnehmen(spiel, akteur, stapel);
+  melden(spiel, "doppelwurf", { wer: bezugAuf(akteur), was: bezugAuf(gegenstand) });
+  hakenAusloesen(spiel, "gegenstand_benutzt", { quelleId: akteur.id, zielId: akteur.id, gegenstandId: gegenstand.id, art: "werfen", kettentiefe: 1 });
+  wurfwaffeFliegt(spiel, akteur, gegenstand, aufloesung.bahn, anvisiertesFeld(spiel, befehl.ziel), 1);
+}
+
 anmelden("befehle", "werfen", {
   pruefen(spiel, akteur, befehl) {
     const gegenstand = geworfenerGegenstand(spiel, akteur, befehl);
@@ -165,24 +218,9 @@ anmelden("befehle", "werfen", {
     hakenAusloesen(spiel, "gegenstand_benutzt", { quelleId: akteur.id, zielId: akteur.id, gegenstandId: gegenstand.id, art: "werfen", kettentiefe: 0 });
     if (zerspringt(gegenstand)) bahn = gestreuteBahn(spiel, akteur, gegenstand, bahn);
     if (wurf?.genauigkeit !== undefined) {
-      // eine Wurfwaffe: Trefferwurf gegen das erste Wesen der Bahn, nach einem Fehlwurf gegen das nächste dahinter
-      // (systeme/flug.js), danach landet sie oder zerbricht
-      const flugdaten = wurfflug(spiel, gegenstand);
-      const trefferwurfAuf = (zielId) => {
-        const ziel = entitaetMitId(spiel.zustand, zielId);
-        if (!ziel?.position) return "ausgewichen";
-        const zielfeld = { x: ziel.position.x, y: ziel.position.y };
-        return trefferwurfMitFolgen(spiel, kontextVervollstaendigen(spiel, {
-          quelleId: akteur.id, zielId, ursprung: zielfeld, zielfeld, tags: ["wurf"],
-          ursache: "wurf", mittel: { art: "gegenstand", name: gegenstand.typ }, dauer: wurf.kosten ?? grundkostenVon(spiel, akteur, "werfen"),
-        }), { genauigkeit: genauigkeitAufEntfernung(spiel, akteur, ziel, wurf.genauigkeit, flugdaten), effekt: wurf.effekt, kritchance: wurf.kritchance });
-      };
-      const start = { x: akteur.position.x, y: akteur.position.y };
-      const reichweite = wurfReichweite(spiel, akteur, gegenstand);
-      bahn = geschossFliegen(spiel, akteur, { start, zielfeld: anvisiert, reichweite, bahn }, trefferwurfAuf).bahn;
-      landenOderBrechen(spiel, akteur, gegenstand, bahn, wurf.bruchchance ?? bruchchanceVorgabe(spiel));
-      laermMachen(spiel, { x: bahn.aufschlag.x, y: bahn.aufschlag.y }, spiel.daten.regeln.wahrnehmung.laermWurf, akteur.id, "aufschlag");
-      return { aktion: "werfen", grundkosten: wurf.kosten };
+      wurfwaffeFliegt(spiel, akteur, gegenstand, bahn, anvisiert, 0);
+      doppelwurf(spiel, akteur, befehl);
+      return { aktion: "werfen", grundkosten: wurf.kosten, umstaende: umstaendeDesWurfs(gegenstand) };
     }
     const aufschlag = { x: bahn.aufschlag.x, y: bahn.aufschlag.y };
     const getroffenId = bahn.getroffene[0] ?? null;
@@ -199,7 +237,7 @@ anmelden("befehle", "werfen", {
       landenOderBrechen(spiel, akteur, gegenstand, bahn, 0);
     }
     laermMachen(spiel, aufschlag, spiel.daten.regeln.wahrnehmung.laermWurf, akteur.id, "aufschlag");
-    return { aktion: "werfen", grundkosten: wurf?.kosten };
+    return { aktion: "werfen", grundkosten: wurf?.kosten, umstaende: umstaendeDesWurfs(gegenstand) };
   },
 });
 

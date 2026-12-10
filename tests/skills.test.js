@@ -654,6 +654,38 @@ test("Grundgerüst Spannwaffen: vier Tiers machen Spannwaffen genauer, härter, 
   assert.deepEqual({ ...werte(["fernkampf", "feuer"]), ...werte(["wurf"]) }, unberuehrt, "andere Schüsse und Würfe bleiben, wie sie sind");
 });
 
+test("Grundgerüst Werfen: vier Tiers machen Würfe genauer, weiter, schneller und werfen doppelt, ohne Schüsse und ohne Grundset", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "werfen");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  assert.equal(tiers.some((name) => skillVon(spiel, name).voraussetzungen), false, "steht allein, ohne Grundset");
+  const messer = spiel.daten.gegenstaende.wurfmesser.wurf;
+  const streuung = spiel.daten.regeln.werfen.streuung.chance;
+  const werte = (tags) => ({
+    genauigkeit: modifiziert(spiel, ninkasi, "genauigkeit", messer.genauigkeit, { tags }),
+    streuung: modifiziert(spiel, ninkasi, "streuung.chance", streuung, { tags }),
+    reichweite: modifiziert(spiel, ninkasi, "reichweite", messer.reichweite, { tags }),
+    kosten: modifiziert(spiel, ninkasi, "kosten.werfen", messer.kosten, { tags }),
+    doppelwurf: modifiziert(spiel, ninkasi, "doppelwurf", 0, { tags }),
+  });
+  const unberuehrt = werte(["fernkampf", "spann"]);
+  const schwellen = (name) => schwellenVon(spiel, skillVon(spiel, name));
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  stufeSetzen(ninkasi, lehrling, schwellen(lehrling)[4]);
+  assert.deepEqual([werte(["wurf"]).genauigkeit, werte(["wurf"]).streuung], [messer.genauigkeit + 20, streuung - 30], "Lehrling: +20 Genauigkeit, Streuung 40 → 10");
+  stufeSetzen(ninkasi, geselle, schwellen(geselle)[4]);
+  assert.equal(werte(["wurf"]).reichweite, messer.reichweite + 5, "Geselle: +5 Felder");
+  stufeSetzen(ninkasi, meister, schwellen(meister)[4]);
+  assert.equal(werte(["wurf"]).kosten, Math.round(messer.kosten * 0.8), "Meister: Wurf mal 0,8");
+  const doppelwurfBei = (stufe) => {
+    stufeSetzen(ninkasi, goettlich, schwellen(goettlich)[stufe - 1]);
+    return werte(["wurf"]).doppelwurf;
+  };
+  assert.deepEqual([1, 2, 3, 4, 5].map(doppelwurfBei), [10, 20, 30, 40, 50], "göttlich: Doppelwurf 10 % je Stufe");
+  assert.deepEqual(werte(["fernkampf", "spann"]), unberuehrt, "Schüsse bleiben, wie sie sind");
+});
+
 test("Grundgerüst Kurze Klingen: vier Tiers machen kurze Klingen genauer, härter, schneller und lassen bluten", () => {
   const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
   const ninkasi = spielerin(spiel.zustand);
