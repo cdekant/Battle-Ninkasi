@@ -1,6 +1,6 @@
 # Battle Ninkasi - Anzeige
 
-Stand: 2026-12-06
+Stand: 2026-12-10
 
 Zuständig für: `schrift/*`, `src/anzeige/renderer.js`, `src/anzeige/kamera.js`, `src/anzeige/oberflaeche.js`, `src/anzeige/log.js`, `src/anzeige/logzeilen.js`, `src/anzeige/ankuendigungen.js`, `src/anzeige/animation.js`, `src/anzeige/pegelanzeige.js`, `src/anzeige/minikarte.js`, `src/anzeige/bedienzeile.js`, `src/anzeige/beschreibung.js`, `src/anzeige/symbole.js`, `src/anzeige/stil.css`, `src/systeme/wahrnehmbar.js`, `src/anzeige/klangplan.js`, `src/anzeige/klangspieler.js`, `klang/*`
 
@@ -104,9 +104,9 @@ Regeln:
 
 + In Variante B stehen die Spalten übereinander; je Spalte stehen die neuesten Zeilen unten, wie viele sichtbar sind, entscheidet das Layout
 + Farbe nie allein: jede Art hat ein Symbol
-+ Jede Zeile in festen Spalten: Zugmarke (Zugzähler `zuege` Ninkasis, ein Strich trennt ihre Züge), Symbol, Text, im Kampf dazu je eine schmale Spalte für Chance, Schaden, Krit und Abzug (der Tooltip nennt die Bedeutung; leere Zellen bleiben stehen); Abzug fasst Rüstung und Widerstand zusammen, der Tooltip nennt die Aufteilung; gleiche Zeilen hintereinander werden zu "x3" zusammengefasst, ältere werden in vier Stufen blasser
++ Jede Zeile in festen Spalten: Zugmarke (Zugzähler `zuege` Ninkasis, ein Strich trennt ihre Züge), Symbol, Text, im Kampf dazu je eine schmale Spalte für Chance, Schaden, Krit und Abzug (der Tooltip nennt die Bedeutung; leere Zellen bleiben stehen); Abzug fasst Rüstung, Widerstand und Bierbauch zusammen, der Tooltip nennt die Aufteilung; gleiche Zeilen hintereinander werden zu "x3" zusammengefasst, ältere werden in vier Stufen blasser
 + Kampf nach Seite und Ton: die Farbfamilie folgt, wer handelt (Ninkasi Grün, Verbündete Blau, Gegner Rot, Neutrale Grau), der Ton dem Ausgang (Treffer, Krit hell und fett, abgewehrt gedämpft); bei Gegnern Gelb für angekündigte Angriffe und Lila für Psi und Magie; ein Tod in der Farbe der Seite, die ihn verursacht hat (ohne Quelle der Seite, der er nützt); Farben als Variablen in `stil.css`, die Palette für Farbenblinde ersetzt Grün und Rot
-+ Zahlen im Kampf: Trefferchance (die Logik meldet `trefferchance` an `schaden` und `verfehlt`, in Prozent vor dem Blocken; ohne Trefferwurf `null`), Schaden, Krit-Faktor (`kritfaktor` an `schaden`, sonst `null`), Abzug der Rüstung, Widerstand (siehe [Wesen.md](Wesen.md), Kampfwerte)
++ Zahlen im Kampf: Trefferchance (die Logik meldet `trefferchance` an `schaden` und `verfehlt`, in Prozent vor dem Blocken; ohne Trefferwurf `null`), Schaden, Krit-Faktor (`kritfaktor` an `schaden`, sonst `null`), Abzug der Rüstung, Widerstand, vom Bierbauch abgefangen (`aufPegel`, siehe [Wesen.md](Wesen.md), Kampfwerte und Stoffwechsel)
 + Der Verlauf (Tab) zeigt das ganze Log als Fenster mit Filter nach Spalte oder Art (siehe [Bedienung.md](Bedienung.md), Fenster)
 
 ## Beschreibung

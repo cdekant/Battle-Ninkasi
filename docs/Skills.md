@@ -200,10 +200,12 @@ Die Kategorie hält alle Skills, die den Stoffwechsel verändern: Abbau des Pege
 
 ### Bierbauch
 
+**Im Spiel**
+
 + Eigenschaften: Trinkfestigkeit, sekundär Körperlichkeit
 + Im Rausch spürt Ninkasi nichts: Ein Teil des Schadens senkt den Pegel statt der LP, die Tank-Spielweise der Bier-Göttin (Vorbild Mind over Matter in Path of Exile)
 + Der Preis liegt im Pegel selbst: Wer viel einsteckt, wird schnell nüchtern, verliert Psi und Rauschkraft und kommt dem Durst näher
-+ Tiers: Lehrling ein Teil des Schadens geht auf den Pegel, Geselle ein größerer Teil, Meister weniger Pegel je abgefangenem Schaden, göttlich auch Krits
++ Tiers: Lehrling ein Teil des Schadens geht auf den Pegel, Geselle ein größerer Teil, Meister weniger Pegel je abgefangenem Schaden, göttlich auch Krits; darunter fängt der Bierbauch keine Krits ab, sie bleiben seine Schwachstelle
 
 ### Durststrecke
 
@@ -211,7 +213,7 @@ Die Kategorie hält alle Skills, die den Stoffwechsel verändern: Abbau des Pege
 + Ein Skill gegen die Uhr des Dursts (siehe [Stoffwechsel.md](Stoffwechsel.md), Durst), mit doppeltem Rang; Ninkasi dürstet weiter, nur später und milder
 + Zwei Tiers: Lehrling der Durst wächst langsamer, Geselle seine Strafen sind milder
 
-Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Stoffwechsel, Zahlen der Sets im Spiel in [Entwicklung.md](Entwicklung.md), Grundgerüst; offen: Schaden auf den Pegel (Bierbauch), Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
+Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Stoffwechsel (samt Schaden auf den Pegel), Zahlen der Sets im Spiel in [Entwicklung.md](Entwicklung.md), Grundgerüst; offen: die Bausteine der übrigen Sets der Kategorie, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Wahrnehmung
 

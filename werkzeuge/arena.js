@@ -2,12 +2,15 @@
 // (src/ki/taktik.js) tausendfach in der Spielart "arena" (src/systeme/arena.js); Ausgabe als Tabelle, auf Wunsch
 // alle Einzelkämpfe als JSON für die Auswertung mit Python.
 // Aufruf: node werkzeuge/arena.js <Arena | Kurzform> [Kämpfe=1000] [erster Startwert=1]
-//           [--taktik name] [--karte name] [--ninkasi variante] [--gegner variante] [--ep n] [--json datei]
+//           [--taktik name] [--karte name] [--ninkasi variante] [--gegner variante] [--ep n] [--pegel n] [--json datei]
 //   Arena: Name aus datenproben/arenen.js; hat sie Varianten, läuft jede Kombination (eine Zeile je Paar), --ninkasi und
 //   --gegner beschränken auf eine. Kurzform wie in DCSS: "3 essigbakterium, fernkaempfer_test" ist eine Welle,
 //   "/" trennt Wellen ("3 essigbakterium / 2 fernkaempfer_test"), Karte arena_offen, Taktik nahkampf.
 //   --ep setzt das Budget, das ein Muster verteilt (datenproben/arenamuster.js); die Tabelle nennt je Zeile die EP, die
 //   kein Skill aufnimmt, darunter die Stufen der Skills zu Beginn und die Warnungen der Muster (Sets, die es nicht gibt).
+//   --pegel setzt Ninkasis Pegel zu Beginn (Hundertstel ‰) für alle Muster, statt der Werte des Musters; so misst die
+//   Arena dieselben Builds nüchtern (--pegel 0) und angetrunken (z.B. --pegel 600).
+// Am Ende die Dauer seit dem Start des Prozesses, im JSON als dauerMs (Uhrzeit nur im Werkzeug, nie in der Logik).
 // Jeder Kampf folgt aus seinem Startwert und lässt sich mit demselben Aufruf wiederholen; Patt nach
 // regeln.arena.grenzeBefehle Befehlen. Lehnt die Logik einen Befehl der Taktik ab, wartet Ninkasi (gezählt).
 
@@ -143,6 +146,12 @@ function argumenteLesen(argumente) {
   return { benannt, frei };
 }
 
+// Werte der Aufstellung ersetzen die des Musters ganz (systeme/arena.js ninkasiMitMuster), darum hier zusammengeführt
+function mitPegel(daten, ninkasi = {}, pegel) {
+  const ausMuster = ninkasi.muster ? daten.arenamuster?.[ninkasi.muster]?.werte : null;
+  return { ...ninkasi, werte: { ...ausMuster, ...ninkasi.werte, pegel } };
+}
+
 function hauptprogramm() {
   const { benannt, frei } = argumenteLesen(process.argv.slice(2));
   const [ziel, anzahlText = "1000", startText = "1"] = frei;
@@ -152,7 +161,9 @@ function hauptprogramm() {
     return;
   }
   const anzahl = Number(anzahlText), ersterStartwert = Number(startText);
-  if (benannt.ep !== undefined && !(Number.isInteger(Number(benannt.ep)) && Number(benannt.ep) >= 0)) throw new Error(`--ep braucht eine ganze Zahl >= 0, nicht "${benannt.ep}"`);
+  for (const option of ["ep", "pegel"]) {
+    if (benannt[option] !== undefined && !(Number.isInteger(Number(benannt[option])) && Number(benannt[option]) >= 0)) throw new Error(`--${option} braucht eine ganze Zahl >= 0, nicht "${benannt[option]}"`);
+  }
   const kurzform = daten.arenen[ziel] ? null : kurzformLesen(daten, ziel);
   if (!daten.arenen[ziel] && !kurzform) throw new Error(`"${ziel}" ist weder eine Arena noch eine Kurzform mit bekannten Wesen`);
   const paare = kurzform ? [{ ninkasi: null, gegner: null }] : variantenpaare(daten, ziel, { ninkasi: benannt.ninkasi, gegner: benannt.gegner });
@@ -161,13 +172,14 @@ function hauptprogramm() {
     const aufstellung = kurzform ? { ...kurzform } : aufstellungAus(daten, ziel, paar);
     if (benannt.karte) aufstellung.karte = benannt.karte;
     if (benannt.ep !== undefined) aufstellung.ninkasi = { ...aufstellung.ninkasi, ep: Number(benannt.ep) };
+    if (benannt.pegel !== undefined) aufstellung.ninkasi = mitPegel(daten, aufstellung.ninkasi, Number(benannt.pegel));
     const taktik = benannt.taktik ?? aufstellung.taktik ?? "nahkampf";
     const kaempfe = [];
     for (let startwert = ersterStartwert; startwert < ersterStartwert + anzahl; startwert++) kaempfe.push(kampfAusfuehren(daten, aufstellung, startwert, taktik));
     zeilen.push({ ...paar, taktik, karte: aufstellung.karte, muster: aufstellung.ninkasi?.muster ?? null, stufen: kaempfe[0]?.stufen ?? {}, auswertung: auswerten(kaempfe) });
     alleKaempfe.push(...kaempfe.map((kampf) => ({ ...paar, ...kampf })));
   }
-  console.log(`${kurzform ? `"${ziel}"` : ziel}, Karte ${zeilen[0].karte}, ${anzahl} Kämpfe ab Startwert ${ersterStartwert} (Version ${VERSION})`);
+  console.log(`${kurzform ? `"${ziel}"` : ziel}, Karte ${zeilen[0].karte}, ${anzahl} Kämpfe ab Startwert ${ersterStartwert}${benannt.pegel !== undefined ? `, Pegel ${benannt.pegel}` : ""} (Version ${VERSION})`);
   const warnungen = [...new Set(zeilen.flatMap((zeile) => (zeile.muster ? arenamusterWarnungen(daten, zeile.muster) : [])))];
   if (warnungen.length) console.log(`Warnungen der Muster (ihr Budget fließt in die folgenden Vorzüge oder bleibt liegen):\n  ${warnungen.join("\n  ")}`);
   tabelleAusgeben(zeilen);
@@ -177,9 +189,10 @@ function hauptprogramm() {
     if (stufen) console.log(`Stufen zu Beginn, ${zeile.ninkasi ?? "-"}: ${stufen}`);
   }
   if (benannt.json) {
-    writeFileSync(benannt.json, JSON.stringify({ version: VERSION, ziel, anzahl, ersterStartwert, zeilen, kaempfe: alleKaempfe }, null, 1));
+    writeFileSync(benannt.json, JSON.stringify({ version: VERSION, ziel, anzahl, ersterStartwert, dauerMs: Math.round(performance.now()), zeilen, kaempfe: alleKaempfe }, null, 1));
     console.log(`Einzelkämpfe in ${benannt.json}`);
   }
+  console.log(`Dauer: ${(performance.now() / 1000).toFixed(1).replace(".", ",")} s`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) hauptprogramm();

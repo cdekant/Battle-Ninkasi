@@ -56,11 +56,12 @@ function schadenszahlen(texte, meldung) {
   zahlen.push({ text: String(meldung.menge), klasse: "menge" });
   if (meldung.kritfaktor) zahlen.push({ text: faktorText(texte, meldung.kritfaktor), klasse: "krit" });
   const widerstand = meldung.immun ? 0 : meldung.widerstanden || 0;
-  const abzug = (meldung.ruestungAbzug || 0) + widerstand;
+  const abzug = (meldung.ruestungAbzug || 0) + widerstand + (meldung.aufPegel || 0);
   if (abzug) {
     const teile = [];
     if (meldung.ruestungAbzug) teile.push(texte.text("log.zahl.ruestung", { menge: meldung.ruestungAbzug }));
     if (widerstand) teile.push(texte.text("log.zahl.widerstand", { menge: widerstand }));
+    if (meldung.aufPegel) teile.push(texte.text("log.zahl.bierbauch", { menge: meldung.aufPegel }));
     zahlen.push({ text: texte.text("log.zahl.abzug", { menge: abzug }), klasse: "abzug", titel: teile.join(", ") });
   }
   return zahlen;

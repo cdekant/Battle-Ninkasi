@@ -4,6 +4,7 @@
 // Jeder fünfte Lauf (Startwert % 5 === 3) spielt in der Testkammer (Spielart "allmaechtig") mit Erzeugen und Tiefenwahl,
 // jeder fünfte (Startwert % 5 === 4) in einer Arena (Spielart "arena"), abwechselnd mit Taktik (eingabe/arenakampf.js)
 // und mit zufälligen Befehlen.
+// Am Ende die Dauer seit dem Start des Prozesses (Uhrzeit nur im Werkzeug, nie in der Logik).
 
 import { rohdaten, texteDe as texte } from "../src/inhalt.js";
 import grammatikDe from "../sprache/de/grammatik.js";
@@ -648,6 +649,8 @@ if (fehlendeTexte.size) {
   console.log(`Fehlende Texte in den Fenstern: ${[...fehlendeTexte].join("; ")}`);
   anzahlFehler++;
 }
+const sekundenText = (millisekunden) => `${(millisekunden / 1000).toFixed(1).replace(".", ",")} s`;
+
 // Grundlage der Anfangsbalance: was eine Tiefe an EP hergibt, gemittelt über die Läufe (Zahlen der Daten vorläufig)
 const budget = Object.entries(epJeTiefe).sort(([links], [rechts]) => links - rechts)
   .map(([stelle, { tiefe, wissen, rezept, sieg }]) => `Tiefe ${stelle}: Tiefen-EP ${Math.round(tiefe / anzahlLaeufe)}, Wissen ${Math.round(wissen / anzahlLaeufe)}, Rezept ${Math.round(rezept / anzahlLaeufe)}, Sieg ${Math.round(sieg / anzahlLaeufe)}`)
@@ -658,4 +661,5 @@ console.log(`Glimmer: ${anzahlJaegerinnen} Psi-Jägerinnen erschienen, ${anzahlF
 console.log(`Testkammer: ${anzahlErzeugt} Mal erzeugt, ${anzahlTiefenwahl} Mal Tiefe gewählt, ${anzahlBewahrt} Mal vor dem Tod bewahrt`);
 console.log(`Arena: ${arenaAusgaenge.sieg} Siege, ${arenaAusgaenge.tod} Tode, ${arenaAusgaenge.offen} offen, ${arenaWellen} Wellen geschafft`);
 console.log(`${anzahlLaeufe} Läufe, ${anzahlTode} tot, ${anzahlFehler} Fehler`);
+console.log(`Dauer: ${sekundenText(performance.now())}`);
 process.exitCode = anzahlFehler ? 1 : 0;

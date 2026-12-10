@@ -20,6 +20,7 @@ import { reichweiteDuft, haltbarkeitDuft } from "../src/systeme/duft.js";
 import { trefferanteil, anteilInProzent, widerstandGegen, schadenNachWiderstand, kampfwert, nahkampf, ruestungGegen } from "../src/systeme/kampf.js";
 import { zustandSetzen } from "../src/systeme/zustaende.js";
 import { rateBeimPegel, anteilImKampf, optimalerPegel, rauschchance, filmrisschance } from "../src/systeme/stoffwechsel.js";
+import { bierbauchAnteil, pegelJeSchaden } from "../src/systeme/bierbauch.js";
 import {
   schwellenVon, stufeVon, skillVon, epAufSkill, epBisHoechststufe, skillGesperrt, voraussetzungenVon,
   eigenschaftGrundwert, eigenschaftWirksam, epBisStufe, bezahlbareStufe, lernvorschau, ermoeglicht, skillUebersicht, lerntempoProzent,
@@ -981,6 +982,27 @@ test("Grundgerüst Leber: zwei Tiers verdoppeln etwa den Abbau des Pegels", () =
   const abbau = modifiziert(spiel, ninkasi, "abbau.pegel", grundabbau);
   assert.equal(abbau, Math.round(grundabbau * anteil), "multipliziert, nicht addiert");
   assert.ok(abbau >= grundabbau * 1.9 && abbau <= grundabbau * 2, "etwa doppelt so schnell, nicht mehr");
+});
+
+test("Grundgerüst Bierbauch: vier Tiers lenken die Hälfte des Schadens auf den Pegel, halbieren die Kosten und schließen Krits ein", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "bierbauch");
+  assert.equal(tiers.length, 4);
+  const grundkosten = spiel.daten.regeln.kampf.pegelJeSchaden;
+  assert.deepEqual([bierbauchAnteil(spiel, ninkasi), pegelJeSchaden(spiel, ninkasi)], [0, grundkosten], "ohne Skill wirkt er nicht");
+  const summe = (ziel) => tiers.flatMap((name) => skillVon(spiel, name).jeStufe).filter((modifikator) => modifikator.ziel === ziel)
+    .reduce((bisher, modifikator) => bisher + modifikator.betrag * 5, 0);
+  const [lehrling, geselle] = tiers;
+  for (const name of [lehrling, geselle]) stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
+  assert.equal(bierbauchAnteil(spiel, ninkasi), summe("schadenAufPegel"));
+  assert.equal(bierbauchAnteil(spiel, ninkasi), 50, "Lehrling und Geselle: die Hälfte");
+  assert.equal(bierbauchAnteil(spiel, ninkasi, {}, true), 0, "Krits gehen ohne göttlich ganz auf die LP");
+  for (const name of tiers) stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
+  assert.equal(pegelJeSchaden(spiel, ninkasi), Math.round((grundkosten * (100 + summe("pegelJeSchaden"))) / 100));
+  assert.equal(pegelJeSchaden(spiel, ninkasi), grundkosten / 2, "Meister halbiert die Kosten");
+  assert.equal(bierbauchAnteil(spiel, ninkasi, {}, true), (50 * summe("schadenAufPegelKrit")) / 100);
+  assert.equal(bierbauchAnteil(spiel, ninkasi, {}, true), bierbauchAnteil(spiel, ninkasi), "göttlich: Krits wie jeder Treffer");
 });
 
 test("Grundgerüst Standfestigkeit: je Tier eine Strafe des Rauschs milder, die Schwellen bleiben, göttlich behält die Karte", () => {

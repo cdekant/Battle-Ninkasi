@@ -94,6 +94,19 @@ const KAMPF_MP_REGENERATION = {
   jeStufe: [{ ziel: "imKampf.mp", art: "plus", betrag: 10 }],
 };
 
+// Bierbauch: ein Teil des Schadens senkt den Pegel statt der LP (src/systeme/bierbauch.js, Kosten
+// regeln.kampf.pegelJeSchaden 10 Pegel je LP); der Pegel begrenzt, was abgefangen wird. Lehrling und Geselle je +5
+// Prozentpunkte Anteil je Stufe: 25 %, zusammen 50 %. Meister -10 % Kosten je Stufe, bei "multiplizieren" mal 0,5:
+// 5 Pegel je LP, 6 ‰ fangen dann 120 LP. Göttlich: Krits zählen mit 20 % des Anteils je Stufe, voll ausgebaut wie
+// jeder Treffer; ohne ihn fängt der Bierbauch Krits gar nicht ab.
+const BIERBAUCH = { set: "bierbauch", primaer: "trinkfestigkeit", sekundaer: "koerperlichkeit" };
+const BIERBAUCH_JE_TIER = [
+  [{ ziel: "schadenAufPegel", art: "plus", betrag: 5 }],
+  [{ ziel: "schadenAufPegel", art: "plus", betrag: 5 }],
+  [{ ziel: "pegelJeSchaden", art: "prozent", betrag: -10 }],
+  [{ ziel: "schadenAufPegelKrit", art: "plus", betrag: 20 }],
+];
+
 // Standfestigkeit: mildert die Strafen des Rauschs, ohne die Schwellen zu verschieben, je Tier eine (daten/ninkasi.js,
 // stoffwechsel.rausch und filmriss). Lehrling: Torkeln -9 % je Stufe, bei "multiplizieren" mal 0,55 (30 % ab 32 ‰
 // werden 16,5 %). Geselle: Danebenschlagen (Nahkampf, Schießen, Werfen) und verpatzte Magie (daten/risiken.js) je
@@ -452,4 +465,8 @@ export default {
     ...KAMPF_MP_REGENERATION, text: "skill.kampf_mp_regeneration_goettlich", tier: 4,
     voraussetzungen: [{ skill: "mp_regeneration_lehrling", stufe: 5 }, { skill: "mp_regeneration_geselle", stufe: 4 }],
   },
+  bierbauch_lehrling: { ...BIERBAUCH, text: "skill.bierbauch_lehrling", tier: 1, jeStufe: BIERBAUCH_JE_TIER[0] },
+  bierbauch_geselle: { ...BIERBAUCH, text: "skill.bierbauch_geselle", tier: 2, jeStufe: BIERBAUCH_JE_TIER[1] },
+  bierbauch_meister: { ...BIERBAUCH, text: "skill.bierbauch_meister", tier: 3, jeStufe: BIERBAUCH_JE_TIER[2] },
+  bierbauch_goettlich: { ...BIERBAUCH, text: "skill.bierbauch_goettlich", tier: 4, jeStufe: BIERBAUCH_JE_TIER[3] },
 };

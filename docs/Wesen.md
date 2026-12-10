@@ -2,7 +2,7 @@
 
 Stand: 2026-12-10
 
-Zuständig für: `src/systeme/kampf.js`, `src/systeme/zuvorkommen.js`, `src/systeme/kampfzustand.js`, `src/systeme/fraktionen.js`, `src/systeme/wahrnehmung.js`, `src/systeme/sinne.js`, `src/systeme/bewegung.js`, `src/systeme/verschieben.js`, `src/systeme/werfen.js`, `src/systeme/fernkampf.js`, `src/systeme/flug.js`, `src/systeme/skills.js`, `src/systeme/lernen.js`, `src/systeme/eigenheiten.js`, `src/systeme/wissen.js`, `src/systeme/stoffwechsel.js`, `src/systeme/durst.js`, `src/systeme/glimmer.js`, `src/ki/*`, `daten/ninkasi.js`, `daten/fraktionen.js`, `daten/schadensarten.js`, `daten/eigenschaften.js`, `daten/skills.js`, `daten/skillgruppen.js`, `daten/taktiken.js`, `daten/gattungen.js`
+Zuständig für: `src/systeme/kampf.js`, `src/systeme/zuvorkommen.js`, `src/systeme/kampfzustand.js`, `src/systeme/fraktionen.js`, `src/systeme/wahrnehmung.js`, `src/systeme/sinne.js`, `src/systeme/bewegung.js`, `src/systeme/verschieben.js`, `src/systeme/werfen.js`, `src/systeme/fernkampf.js`, `src/systeme/flug.js`, `src/systeme/skills.js`, `src/systeme/lernen.js`, `src/systeme/eigenheiten.js`, `src/systeme/wissen.js`, `src/systeme/stoffwechsel.js`, `src/systeme/durst.js`, `src/systeme/bierbauch.js`, `src/systeme/glimmer.js`, `src/ki/*`, `daten/ninkasi.js`, `daten/fraktionen.js`, `daten/schadensarten.js`, `daten/eigenschaften.js`, `daten/skills.js`, `daten/skillgruppen.js`, `daten/taktiken.js`, `daten/gattungen.js`
 
 Mitprüfen bei Änderungen: [Wirkungen.md](Wirkungen.md), [Welt.md](Welt.md), [Charakter.md](Charakter.md), [Grundlagen.md](Grundlagen.md), [Ausblick.md](Ausblick.md), [Gegenstaende.md](Gegenstaende.md), [Skills.md](Skills.md), [Sude.md](Sude.md), [Stoffwechsel.md](Stoffwechsel.md), [Spielverlauf.md](Spielverlauf.md)
 
@@ -36,8 +36,8 @@ Schnittstellen (`src/systeme/kampf.js`):
 + Baustein `angreifen { profil?, tag? }` siehe [Wirkungen.md](Wirkungen.md), Effektsystem
 + Reichweite: `reichweiteDesProfils`, `groessteReichweite(spiel, wesen)`, `profileInReichweite(spiel, angreifer, ziel)`, `angriffsbahnFrei`, `angriffsgrund(spiel, angreifer, ziel)` (Grund der Ablehnung `kein_ziel`, `ungueltig`, `zu_weit`, `keine_sichtlinie` oder null), `angriffAufAbstand(spiel, wesen, beute)` (für KI und Taktik der Befehl `angreifen` gegen eine Beute ab Abstand 2 in Reichweite, sonst null)
 + Befehl `{ art: "angreifen", zielId }`: Angriffsaktion gegen ein Wesen in Reichweite, Feind oder nicht, wie Hineinlaufen mit `angreifen: true`
-+ Haken: `vor_angriff` vor jedem einzelnen Angriff mit dem Namen des Profils (`angriff`), ein Abbruch lässt diesen Angriff aus (Furcht, Ladehemmung); `verfehlt` (mit `grund` `ausgewichen` oder `geblockt`), `nach_treffer` (mit `kritisch`), `vor_schaden` mit den Rängen der Schadensrechnung (`RANG_ANGREIFER` 50, `RANG_RUESTUNG` 200, `RANG_WIDERSTAND` 300, `RANG_ERSATZ` 400 in `src/kern/hakenkatalog.js`)
-+ Meldungen: `verfehlt` (mit `grund` und `trefferchance`), `hinterhalt`, `schaden` mit `schadensart`, `kritisch`, `kritfaktor` (Prozent, ohne Krit `null`), `ruestungAbzug`, `widerstanden`, `immun` und `trefferchance` (aus dem Trefferwurf davor, im Effektkontext weitergereicht, ohne Trefferwurf `null`); das Log zeigt die Art, eigene Zeilen für Krit, Immunität und Blocken und die Zahlen in der Kampfspalte (siehe [Anzeige.md](Anzeige.md), Log)
++ Haken: `vor_angriff` vor jedem einzelnen Angriff mit dem Namen des Profils (`angriff`), ein Abbruch lässt diesen Angriff aus (Furcht, Ladehemmung); `verfehlt` (mit `grund` `ausgewichen` oder `geblockt`), `nach_treffer` (mit `kritisch`), `vor_schaden` mit den Rängen der Schadensrechnung (`RANG_ANGREIFER` 50, `RANG_RUESTUNG` 200, `RANG_WIDERSTAND` 300, `RANG_ERSATZ` 400, `RANG_BIERBAUCH` 450 in `src/kern/hakenkatalog.js`)
++ Meldungen: `verfehlt` (mit `grund` und `trefferchance`), `hinterhalt`, `schaden` mit `schadensart`, `kritisch`, `kritfaktor` (Prozent, ohne Krit `null`), `ruestungAbzug`, `widerstanden`, `aufPegel` (vom Bierbauch abgefangen, siehe Stoffwechsel), `immun` und `trefferchance` (aus dem Trefferwurf davor, im Effektkontext weitergereicht, ohne Trefferwurf `null`); das Log zeigt die Art, eigene Zeilen für Krit, Immunität und Blocken und die Zahlen in der Kampfspalte (siehe [Anzeige.md](Anzeige.md), Log)
 
 Regeln:
 
@@ -322,6 +322,12 @@ Regeln:
 + Negative Kurvenwerte sind Schwund, für jeden Wert möglich; Schwund der LP kann töten (Ursache `schwund.<wert>`); der Anteil im Kampf gilt für Regeneration wie Schwund
 + Gewinn nur aus Treffern mit Trefferwurf (Angriffe und der Baustein `trefferwurf`), nicht aus Schaden ohne Wurf, Fallen oder Treffern an sich selbst; je Treffer statt nach dem Schaden, gewichtet nach der Dauer des Schlags, so gewinnen schnelle und schwere Waffen je Zeit gleich viel (Vorbild: die Wut in World of Warcraft, die automatische Angriffe nach dem Tempo der Waffe bemisst, siehe [Stoffwechsel.md](Stoffwechsel.md), Regeneration)
 + Bruchteile laufen über Speicher in Hundertsteln (siehe [Architektur.md](Architektur.md), Zeitmodell)
+
+Bierbauch (`src/systeme/bierbauch.js`, Spieldesign in [Skills.md](Skills.md), Bierbauch):
+
++ Am Haken `vor_schaden` nach Widerstand und Ersatzwirkungen (`RANG_BIERBAUCH` 450, ein ganz abgefangener Treffer kostet keinen Pegel), nur für Wesen mit dem Wert `pegel` über 0: abgefangen werden abgerundet Menge mal Anteil, höchstens so viele LP, wie der Pegel bezahlen kann; der Rest geht auf die LP, ein Rest unter einem LP immer
++ Modifikatoren mit den Tags des Treffers samt Schadensart und der Quelle als Gegenüber: `schadenAufPegel` (Prozent, Basis 0, höchstens 100), `schadenAufPegelKrit` (bei einem Krit gilt so viel Prozent des Anteils, Basis 0: ohne ihn fängt der Bierbauch Krits gar nicht ab), `pegelJeSchaden` (Pegel je abgefangenem LP, Basis `regeln.kampf.pegelJeSchaden` 10, also 0,1 ‰)
++ Den Pegel senkt `wertAendern` (Meldungen `pegel_sinkt`), die Menge steht als `aufPegel` an der Meldung `schaden`; `bierbauchAnteil(spiel, wesen, umstaende, kritisch)` und `pegelJeSchaden(spiel, wesen, umstaende)` für Anzeige und Tests
 
 ## Durst
 

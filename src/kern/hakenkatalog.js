@@ -43,6 +43,8 @@ export const RANG_ANGREIFER = 50, RANG_RUESTUNG = 200, RANG_WIDERSTAND = 300;
 // Ersatzwirkungen (systeme/ersatz.js) nach dem Widerstand, damit nur echter Schaden eine Barriere verbraucht;
 // am Haken vor_tod vor der Allmacht
 export const RANG_ERSATZ = 400;
+// Bierbauch (systeme/bierbauch.js) nach den Ersatzwirkungen, damit ein ganz abgefangener Treffer keinen Pegel kostet
+export const RANG_BIERBAUCH = 450;
 
 export const AUSLOESER_ROLLEN = ["quelle", "ziel"]; // welche Rolle die Trägerin im Ereignis haben muss
 export const AUSLOESER_ZIELE = ["selbst", "quelle", "ziel", "feld"]; // worauf der Effekt wirkt
