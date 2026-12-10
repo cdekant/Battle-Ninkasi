@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { rohdaten, texteDe } from "../src/inhalt.js";
 import { datenLaden, neuesSpiel, befehlGeben, zeitkosten } from "../src/kern/spiel.js";
 import { spielerin } from "../src/kern/zustand.js";
+import { modifikatorHinzufuegen } from "../src/kern/werte.js";
 import { holen } from "../src/kern/register.js";
 import { durststufe } from "../src/systeme/durst.js";
 import { rateBeimPegel, gewinnJeTreffer } from "../src/systeme/stoffwechsel.js";
@@ -117,4 +118,29 @@ test("Durst: die Datenprüfung verlangt den Wert, aufsteigende Stufen und ihre T
   const ohneText = structuredClone(rohdaten);
   ohneText.wesen.ninkasi.stoffwechsel.durst.stufen[0].name = "gibt_es_nicht";
   assert.throws(() => datenLaden(ohneText, { texte: texteDe }), /durst\.gibt_es_nicht/);
+});
+
+test("Durst: Modifikatoren auf wachstum.durst lassen ihn langsamer wachsen, Bruchteile sammeln sich", () => {
+  const { spiel, ninkasi } = ninkasiImSpiel();
+  modifikatorHinzufuegen(ninkasi, { ziel: "wachstum.durst", art: "prozent", betrag: -50, quelle: "test" });
+  durstTick(spiel, 10);
+  assert.equal(ninkasi.werte.durst.aktuell, 5, "halb so schnell");
+});
+
+test("Durst: die Meldung kommt auch, wenn der Wert eine Stufe überspringt", () => {
+  const { spiel, ninkasi, meldungen } = ninkasiImSpiel();
+  modifikatorHinzufuegen(ninkasi, { ziel: "wachstum.durst", art: "prozent", betrag: 200, quelle: "test" });
+  ninkasi.werte.durst.aktuell = stufen[0].ab - 1;
+  durstTick(spiel);
+  assert.equal(ninkasi.werte.durst.aktuell, stufen[0].ab + 2);
+  assert.ok(meldungen.some((meldung) => meldung.art === "durst_steigt" && meldung.stufe === stufen[0].name));
+});
+
+test("Durst: Modifikatoren auf strafen.durst skalieren die Modifikatoren der Stufe", () => {
+  const { spiel, ninkasi } = ninkasiImSpiel();
+  const kostenVorher = zeitkosten(spiel, ninkasi, "bewegen");
+  modifikatorHinzufuegen(ninkasi, { ziel: "strafen.durst", art: "prozent", betrag: -50, quelle: "test" });
+  ninkasi.werte.durst.aktuell = stufen.at(-1).ab;
+  const aufschlag = stufen.at(-1).modifikatoren.find((modifikator) => modifikator.ziel === "kosten.alle").betrag;
+  assert.equal(zeitkosten(spiel, ninkasi, "bewegen"), Math.round((kostenVorher * (100 + aufschlag / 2)) / 100), "halber Aufschlag");
 });

@@ -22,6 +22,7 @@ import { zustandSetzen } from "../src/systeme/zustaende.js";
 import { rateBeimPegel, anteilImKampf, optimalerPegel, rauschchance, filmrisschance } from "../src/systeme/stoffwechsel.js";
 import { bierbauchAnteil, pegelJeSchaden } from "../src/systeme/bierbauch.js";
 import { anstrichTreffer, anstrichStaerke } from "../src/systeme/bestreichen.js";
+import { durststrafeProzent } from "../src/systeme/durst.js";
 import {
   schwellenVon, stufeVon, skillVon, epAufSkill, epBisHoechststufe, skillGesperrt, voraussetzungenVon,
   eigenschaftGrundwert, eigenschaftWirksam, epBisStufe, bezahlbareStufe, lernvorschau, ermoeglicht, skillUebersicht, lerntempoProzent,
@@ -1004,6 +1005,28 @@ test("Grundgerüst Bierbauch: vier Tiers lenken die Hälfte des Schadens auf den
   assert.equal(pegelJeSchaden(spiel, ninkasi), grundkosten / 2, "Meister halbiert die Kosten");
   assert.equal(bierbauchAnteil(spiel, ninkasi, {}, true), (50 * summe("schadenAufPegelKrit")) / 100);
   assert.equal(bierbauchAnteil(spiel, ninkasi, {}, true), bierbauchAnteil(spiel, ninkasi), "göttlich: Krits wie jeder Treffer");
+});
+
+test("Grundgerüst Durststrecke: zwei Tiers mit doppeltem Rang, der Durst wächst halb so schnell und straft halb so stark", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "durststrecke");
+  assert.equal(tiers.length, 2);
+  const raengeNachTier = spiel.daten.regeln.lernen.raengeNachTier;
+  for (const name of tiers) assert.equal(skillVon(spiel, name).rang, 2 * raengeNachTier[skillVon(spiel, name).tier - 1], "doppelter Rang");
+  const [lehrling, geselle] = tiers;
+  const faktor = (name) => 100 + skillVon(spiel, name).jeStufe[0].betrag * 5;
+  assert.equal(modifiziert(spiel, ninkasi, "wachstum.durst", 100), 100);
+  assert.equal(durststrafeProzent(spiel, ninkasi), 100, "ohne Skill wirkt er nicht");
+  for (const name of tiers) stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
+  assert.equal(modifiziert(spiel, ninkasi, "wachstum.durst", 100), faktor(lehrling));
+  assert.equal(modifiziert(spiel, ninkasi, "wachstum.durst", 100), 50, "Lehrling: halb so schnell");
+  assert.equal(durststrafeProzent(spiel, ninkasi), faktor(geselle));
+  assert.equal(durststrafeProzent(spiel, ninkasi), 50, "Geselle: halb so stark");
+  const stufen = ninkasi.stoffwechsel.durst.stufen;
+  ninkasi.werte.durst.aktuell = stufen.at(-1).ab;
+  const kosten = modifiziert(spiel, ninkasi, "kosten.alle", 100);
+  assert.ok(kosten > 100 && kosten < 100 + stufen.at(-1).modifikatoren[0].betrag, "der Druck bleibt, nur milder");
 });
 
 test("Grundgerüst Standfestigkeit: je Tier eine Strafe des Rauschs milder, die Schwellen bleiben, göttlich behält die Karte", () => {

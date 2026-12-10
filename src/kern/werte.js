@@ -6,7 +6,8 @@
 //   art: "plus" | "prozent" | "mal" | "mindestens" | "hoechstens" | "setzen"; betrag ganzzahlig, bei "mal" in Prozent (150 = x1,5)
 //   tag:  wirkt nur, wenn die Abfrage den Tag mitbringt (umstaende.tags), z.B. kosten für "psi", schaden für "feuer"
 //   wenn: [{ bedingung, ...parameter }] alle müssen gelten (Register "modifikatorbedingungen", systeme/modifikatoren.js)
-// Umstände einer Abfrage: { gegenueberId?, tags? }, z.B. das Ziel und die Tags eines Angriffs
+// Umstände einer Abfrage: { gegenueberId?, tags?, ohneQuelle? }, z.B. das Ziel und die Tags eines Angriffs; ohneQuelle
+//   lässt eine Quelle aus, so fragt eine Quelle Modifikatoren der übrigen ab, ohne sich im Kreis aufzurufen
 // Modifikatoren werden bei jeder Abfrage aus allen Quellen gesammelt (Register "modifikatorquellen"), nichts wird nachgeführt.
 // Verrechnung (siehe docs/Wirkungen.md, Modifikatoren):
 //   (basiswert + Summe plus) x (100 + Summe prozent) / 100 x jedes mal / 100, einmal gerundet,
@@ -34,10 +35,11 @@ export function geteiltGerundet(wert, teiler) {
   return Math.round(wert / teiler);
 }
 
-// Alle Modifikatoren einer Entität aus allen Quellen, in der Reihenfolge der Anmeldung der Quellen
-export function alleModifikatoren(spiel, entitaet) {
+// Alle Modifikatoren einer Entität aus allen Quellen, in der Reihenfolge der Anmeldung der Quellen; ohneQuelle
+// (Name im Register) lässt eine aus
+export function alleModifikatoren(spiel, entitaet, ohneQuelle = null) {
   const ergebnis = [];
-  for (const [, quelle] of alle("modifikatorquellen")) ergebnis.push(...quelle(spiel, entitaet));
+  for (const [name, quelle] of alle("modifikatorquellen")) if (name !== ohneQuelle) ergebnis.push(...quelle(spiel, entitaet));
   return ergebnis;
 }
 
@@ -68,7 +70,7 @@ export function modifikatorenAufgeschluesselt(spiel, entitaet, ziele, umstaende 
   }
   abfrageTiefe++;
   try {
-    return alleModifikatoren(spiel, entitaet)
+    return alleModifikatoren(spiel, entitaet, umstaende.ohneQuelle)
       .filter((modifikator) => zielListe.includes(modifikator.ziel) && modifikatorGilt(spiel, entitaet, modifikator, umstaende));
   } finally {
     abfrageTiefe--;

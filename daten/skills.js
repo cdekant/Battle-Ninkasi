@@ -107,6 +107,13 @@ const BIERBAUCH_JE_TIER = [
   [{ ziel: "schadenAufPegelKrit", art: "plus", betrag: 20 }],
 ];
 
+// Durststrecke: gegen die Uhr des Dursts (src/systeme/durst.js, Stufen in daten/ninkasi.js), mit doppeltem Rang (2 und
+// 4 statt 1 und 2), nimmt den Druck nie ganz; je Tier -10 % je Stufe, bei "multiplizieren" mal 0,5. Lehrling: der Durst
+// wächst halb so schnell ("wachstum.durst"), "durstig" nach 3000 statt 1500 Weltticks, "ausgedorrt" nach 14 000 statt
+// 7000. Geselle: die Strafen halb so stark ("strafen.durst"), "durstig" +5 % Zeit und -37 % Regeneration statt +10 %
+// und -75 %, "ausgedorrt" +100 % und -44 % statt +200 % und -88 %.
+const DURSTSTRECKE = { set: "durststrecke", primaer: "trinkfestigkeit", sekundaer: "koerperlichkeit" };
+
 // Standfestigkeit: mildert die Strafen des Rauschs, ohne die Schwellen zu verschieben, je Tier eine (daten/ninkasi.js,
 // stoffwechsel.rausch und filmriss). Lehrling: Torkeln -9 % je Stufe, bei "multiplizieren" mal 0,55 (30 % ab 32 ‰
 // werden 16,5 %). Geselle: Danebenschlagen (Nahkampf, Schießen, Werfen) und verpatzte Magie (daten/risiken.js) je
@@ -498,4 +505,12 @@ export default {
   bierbauch_geselle: { ...BIERBAUCH, text: "skill.bierbauch_geselle", tier: 2, jeStufe: BIERBAUCH_JE_TIER[1] },
   bierbauch_meister: { ...BIERBAUCH, text: "skill.bierbauch_meister", tier: 3, jeStufe: BIERBAUCH_JE_TIER[2] },
   bierbauch_goettlich: { ...BIERBAUCH, text: "skill.bierbauch_goettlich", tier: 4, jeStufe: BIERBAUCH_JE_TIER[3] },
+  durststrecke_lehrling: {
+    ...DURSTSTRECKE, text: "skill.durststrecke_lehrling", tier: 1, rang: 2,
+    jeStufe: [{ ziel: "wachstum.durst", art: "prozent", betrag: -10 }],
+  },
+  durststrecke_geselle: {
+    ...DURSTSTRECKE, text: "skill.durststrecke_geselle", tier: 2, rang: 4,
+    jeStufe: [{ ziel: "strafen.durst", art: "prozent", betrag: -10 }],
+  },
 };

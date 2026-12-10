@@ -138,3 +138,18 @@ test("Modifikatorquellen: alle angemeldeten Quellen werden bei jeder Abfrage ges
     abmelden("modifikatorquellen", "testaura");
   }
 });
+
+test("Modifikatorquellen: ohneQuelle lässt eine Quelle aus, so fragt eine Quelle die übrigen ohne Kreis ab", () => {
+  const wesen = wesenMitLp(100);
+  modifikatorHinzufuegen(wesen, { ziel: "staerke.test", art: "prozent", betrag: -50, quelle: "ring" });
+  const selbstfragend = (spiel, entitaet) => [{
+    ziel: "lp", art: "plus", betrag: modifiziert(spiel, entitaet, "staerke.test", 20, { ohneQuelle: "testselbst" }), quelle: "selbst",
+  }];
+  anmelden("modifikatorquellen", "testselbst", selbstfragend);
+  try {
+    assert.equal(modifiziert(SPIEL, wesen, "lp", 100), 110, "die Quelle liest den Ring, nicht sich selbst");
+    assert.equal(modifiziert(SPIEL, wesen, "lp", 100, { ohneQuelle: "testselbst" }), 100);
+  } finally {
+    abmelden("modifikatorquellen", "testselbst");
+  }
+});

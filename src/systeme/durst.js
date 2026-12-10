@@ -9,13 +9,16 @@
 //   }                                         // Texte durst.<name>; die Modifikatoren der erreichten Stufe gelten
 //                                             // mit der Quelle "durst" (Aufschlag auf kosten.alle, Abzug auf die
 //                                             // Regeneration); der Durst tötet nie
+// Modifikatorziele (Set Durststrecke, docs/Skills.md): "wachstum.durst" auf das Wachsen in Hundertsteln je Welttick
+//   (Basis 100), "strafen.durst" auf die Stärke der Stufenmodifikatoren in Prozent (Basis 100, mindestens 0, skaliert
+//   mit modifikatorSkaliert); die Quelle fragt es ohne sich selbst ab (umstaende.ohneQuelle)
 // Meldungen: durst_steigt { wer, stufe } beim Erreichen einer Stufe, durst_geloescht { wer }, wenn ein Getränk einen
 // Durst ab der ersten Stufe löscht.
 
 import { anmelden } from "../kern/register.js";
 import { alleEntitaeten } from "../kern/zustand.js";
-import { hatWert } from "../kern/werte.js";
-import { wertAendern } from "../kern/effekte.js";
+import { hatWert, modifiziert, modifikatorSkaliert } from "../kern/werte.js";
+import { wertAendern, wertAendernInHundertsteln } from "../kern/effekte.js";
 import { melden, bezugAuf } from "../kern/ereignisse.js";
 import { rauschstufe } from "./stoffwechsel.js";
 
@@ -28,28 +31,40 @@ export function durststufe(entitaet) {
   return erreicht;
 }
 
-// Je Welttick wächst der Durst um eins, solange das Wesen nüchtern ist; beim Erreichen einer Stufe eine Meldung
+// Je Welttick wächst der Durst um eins (mit Modifikatoren auf "wachstum.durst" in Hundertsteln), solange das Wesen
+// nüchtern ist; beim Erreichen einer Stufe eine Meldung, auch wenn der Wert sie überspringt (dann die höchste)
 anmelden("welttick", "durst", (spiel) => {
   for (const entitaet of alleEntitaeten(spiel.zustand)) {
     if (!entitaet.stoffwechsel?.durst || !hatWert(entitaet, "durst") || entitaet.position === undefined) continue;
     if (rauschstufe(entitaet) !== "nuechtern") continue;
-    wertAendern(spiel, entitaet, "durst", 1);
-    const stufe = entitaet.stoffwechsel.durst.stufen.find((eintrag) => eintrag.ab === entitaet.werte.durst.aktuell);
-    if (stufe) melden(spiel, "durst_steigt", { wer: bezugAuf(entitaet), stufe: stufe.name });
+    const vorher = entitaet.werte.durst.aktuell;
+    const wachstumHundertstel = Math.max(0, modifiziert(spiel, entitaet, "wachstum.durst", 100));
+    wertAendernInHundertsteln(spiel, entitaet, "durst", wachstumHundertstel);
+    const nachher = entitaet.werte.durst.aktuell;
+    const erreicht = entitaet.stoffwechsel.durst.stufen.filter((eintrag) => eintrag.ab > vorher && eintrag.ab <= nachher).at(-1);
+    if (erreicht) melden(spiel, "durst_steigt", { wer: bezugAuf(entitaet), stufe: erreicht.name });
   }
 });
+
+// Stärke der Strafen des Dursts in Prozent (Basis 100, Modifikatoren auf "strafen.durst" aus allen anderen Quellen)
+export function durststrafeProzent(spiel, entitaet) {
+  return Math.max(0, modifiziert(spiel, entitaet, "strafen.durst", 100, { ohneQuelle: "durst" }));
+}
 
 // Steigt der Pegel, ist der Durst gelöscht
 anmelden("haken", "nach_wertaenderung", (spiel, { entitaet, wertName, vorher, nachher }) => {
   if (wertName !== "pegel" || nachher <= vorher || !entitaet.stoffwechsel?.durst || !hatWert(entitaet, "durst")) return;
   if (entitaet.werte.durst.aktuell === 0) return;
   const warDurstig = durststufe(entitaet) !== null;
+  entitaet.werte.durst.hundertstelRest = 0;
   wertAendern(spiel, entitaet, "durst", -entitaet.werte.durst.aktuell);
   if (warDurstig) melden(spiel, "durst_geloescht", { wer: bezugAuf(entitaet) });
 });
 
-// Modifikatoren der erreichten Stufe, Quelle "durst"
+// Modifikatoren der erreichten Stufe, Quelle "durst", skaliert mit der Stärke der Strafen
 anmelden("modifikatorquellen", "durst", (spiel, entitaet) => {
   const stufe = durststufe(entitaet);
-  return stufe?.modifikatoren?.length ? stufe.modifikatoren.map((modifikator) => ({ ...modifikator, quelle: "durst" })) : [];
+  if (!stufe?.modifikatoren?.length) return [];
+  const staerke = durststrafeProzent(spiel, entitaet);
+  return stufe.modifikatoren.map((modifikator) => ({ ...modifikatorSkaliert(modifikator, staerke), quelle: "durst" }));
 });

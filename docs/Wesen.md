@@ -342,8 +342,9 @@ Daten:
 
 Schnittstellen (`src/systeme/durst.js`):
 
-+ Handler der Weltuhr (Register `welttick`): je Welttick +1, solange die Rauschstufe `nuechtern` ist (siehe Stoffwechsel); beim Erreichen einer Stufe die Meldung `durst_steigt { wer, stufe }`
-+ Haken `nach_wertaenderung`: steigt der Pegel, fällt der Durst auf 0; war eine Stufe erreicht, die Meldung `durst_geloescht { wer }`
++ Handler der Weltuhr (Register `welttick`): je Welttick +1, solange die Rauschstufe `nuechtern` ist (siehe Stoffwechsel), in Hundertsteln mit Modifikatoren auf `wachstum.durst` (Basis 100, mindestens 0); beim Erreichen einer Stufe die Meldung `durst_steigt { wer, stufe }`, überspringt der Wert mehrere, nur für die höchste
++ `durststrafeProzent(spiel, entitaet)`: die Stärke der Strafen, Modifikatoren auf `strafen.durst` (Basis 100, mindestens 0) aus allen Quellen außer `durst` (Umstand `ohneQuelle`, siehe [Wirkungen.md](Wirkungen.md), Modifikatoren); die Quelle `durst` skaliert die Modifikatoren der Stufe damit (`modifikatorSkaliert`)
++ Haken `nach_wertaenderung`: steigt der Pegel, fällt der Durst samt Rest in Hundertsteln auf 0; war eine Stufe erreicht, die Meldung `durst_geloescht { wer }`
 + Modifikatorquelle `durst`; `durststufe(entitaet)` gibt die erreichte Stufe oder `null`, für Seitenleiste, Rasten (Grund `durst`, siehe [Bedienung.md](Bedienung.md), Maus, Reise, Laufen, Rasten und Erkunden) und den räumenden Bot
 
 Regeln:
