@@ -286,7 +286,8 @@ export function handhabungVon(spiel, wesen) {
 // nahkampf als Kopie mit dem Tag der Handhabung
 export function waffenprofile(spiel, wesen) {
   if (!wesen.ausgeruestet?.length) return null;
-  const profile = ausgeruestete(spiel, wesen).flatMap((gegenstand) => gegenstand.ausruestung.angriffe || []);
+  // jedes Profil kennt seine Waffe (gegenstandId), für den Anstrich (systeme/bestreichen.js)
+  const profile = ausgeruestete(spiel, wesen).flatMap((gegenstand) => (gegenstand.ausruestung.angriffe || []).map((profil) => ({ ...profil, gegenstandId: gegenstand.id })));
   if (!profile.length) return null;
   const handhabung = handhabungVon(spiel, wesen);
   if (!handhabung) return profile;

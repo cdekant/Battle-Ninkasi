@@ -141,6 +141,9 @@ export default {
     // kann beides in schuss.entfernung bzw. wurf.entfernung überschreiben
     entfernung: { frei: 2, amRand: 20 },
   },
+  // Bestreichen von Waffen und Munition mit einem Absud, siehe src/systeme/bestreichen.js: so viele Treffer hält ein
+  // Anstrich auf einer Waffe, so viele Stück Munition bestreicht ein Fläschchen (Modifikatoren auf "anstrichTreffer")
+  bestreichen: { treffer: 3 },
   // Lange Aktionen (Rituale, Brauen), siehe src/systeme/laufendeAktionen.js:
   // Gefahrenprüfungen (Register "gefahren"), die Ninkasi unterbrechen und fragen
   laufendeAktionen: {

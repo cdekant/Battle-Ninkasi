@@ -284,6 +284,10 @@ const NACH_DEM_WECHSEL = [{ bedingung: "letzte_aktion", aktion: "waffenwechsel" 
 const PRAEZISION = { set: "praezision", primaer: "gewandtheit", sekundaer: "sinnlichkeit" };
 const KOERPERLICH = ["nahkampf", "fernkampf", "wurf"];
 const SCHWACHSTELLE = KOERPERLICH.map((tag) => ({ bei: "nach_treffer", rolle: "quelle", tag, nurKritisch: true, ziel: "ziel", effekt: "schwachstelle", chance: 20 }));
+// Bestreichen (src/systeme/bestreichen.js): Lehrling 3 → 8 Treffer je Anstrich bzw. Stück Munition je Fläschchen,
+// Geselle Auftragen 150 → 60 Zeiteinheiten, Meister Munition und Wurfwaffen x6 (mit vollem Lehrling 48 Stück je
+// Fläschchen), göttlich Krit-Faktor des Anstrichs auf seine Stärke x1,2 → x2,0
+const BESTREICHEN = { set: "bestreichen", primaer: "gewandtheit", sekundaer: "braukunde" };
 
 export default {
   zaehigkeit_lehrling: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_lehrling", tier: 1 },
@@ -462,6 +466,10 @@ export default {
     jeStufe: KOERPERLICH.map((tag) => ({ ziel: "ruestung_bei_krit", tag, art: "prozent", betrag: -10 })),
   },
   praezision_goettlich: { ...PRAEZISION, text: "skill.praezision_goettlich", tier: 4, ausloeserJeStufe: SCHWACHSTELLE },
+  bestreichen_lehrling: { ...BESTREICHEN, text: "skill.bestreichen_lehrling", tier: 1, jeStufe: [{ ziel: "anstrichTreffer", art: "plus", betrag: 1 }] },
+  bestreichen_geselle: { ...BESTREICHEN, text: "skill.bestreichen_geselle", tier: 2, jeStufe: [{ ziel: "kosten.bestreichen", art: "prozent", betrag: -12 }] },
+  bestreichen_meister: { ...BESTREICHEN, text: "skill.bestreichen_meister", tier: 3, jeStufe: [{ ziel: "anstrichTreffer", tag: "munition", art: "prozent", betrag: 100 }] },
+  bestreichen_goettlich: { ...BESTREICHEN, text: "skill.bestreichen_goettlich", tier: 4, jeStufe: [{ ziel: "anstrichKritfaktor", art: "plus", betrag: 20 }] },
   lp_regeneration_lehrling: { ...LP_REGENERATION, text: "skill.lp_regeneration_lehrling", tier: 1 },
   lp_regeneration_geselle: { ...LP_REGENERATION, text: "skill.lp_regeneration_geselle", tier: 2 },
   lp_regeneration_meister: { ...LP_REGENERATION, text: "skill.lp_regeneration_meister", tier: 3 },

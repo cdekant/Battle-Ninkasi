@@ -35,10 +35,11 @@
 import { wurfAnteil, wurfProzent } from "../kern/wurf.js";
 import { modifiziert, lebenswertName } from "../kern/werte.js";
 import { effektAnwenden, beteiligteAus } from "../kern/effekte.js";
+import { anstrichTags, anstrichNachTreffer } from "./bestreichen.js";
 import { bausteinAnmelden } from "../kern/bausteine.js";
 import { anmelden } from "../kern/register.js";
 import { melden, bezugAuf, hakenAusloesen } from "../kern/ereignisse.js";
-import { fraktionVon, istWesen, eigeneAngriffeVon, grundkostenVon } from "../kern/zustand.js";
+import { fraktionVon, istWesen, eigeneAngriffeVon, grundkostenVon, entitaetMitId } from "../kern/zustand.js";
 
 export { istWesen };
 import { musterFelder, entitaetenAufFeldern } from "./zielauswahl.js";
@@ -266,6 +267,9 @@ export function nahkampf(spiel, angreifer, ziel) {
 function einzelangriff(spiel, angreifer, profil, ziel, kettentiefe = 0) {
   const tags = [...(profil.tags || [])];
   for (const tag of tagsDesEffekts(spiel, profil.effekt)) if (!tags.includes(tag)) tags.push(tag);
+  // die Waffe des Profils, wenn sie bestrichen ist (systeme/bestreichen.js)
+  const waffe = profil.gegenstandId !== undefined ? entitaetMitId(spiel.zustand, profil.gegenstandId) : null;
+  for (const tag of anstrichTags(waffe)) if (!tags.includes(tag)) tags.push(tag);
   const mittel = { art: "angriff", name: profil.name };
   const urheberId = angreifer.beschworenVon ?? angreifer.id;
   const vorher = hakenAusloesen(spiel, "vor_angriff", { quelleId: angreifer.id, urheberId, zielId: ziel.id, ursache: "nahkampf", kettentiefe, mittel, tags, angriff: profil.name, abgebrochen: false });
@@ -274,6 +278,7 @@ function einzelangriff(spiel, angreifer, profil, ziel, kettentiefe = 0) {
   const beteiligte = { quelleId: angreifer.id, urheberId, zielId: ziel.id, ursache: "nahkampf", kettentiefe, mittel, tags, kritisch, trefferchance, dauer: kostenDesProfils(spiel, angreifer, profil) };
   if (ergebnis === "treffer") {
     effektAnwenden(spiel, profil.effekt, beteiligte);
+    anstrichNachTreffer(spiel, beteiligte, waffe);
     hakenAusloesen(spiel, "nach_treffer", { ...beteiligte });
   } else {
     melden(spiel, "verfehlt", { quelle: bezugAuf(angreifer), ziel: bezugAuf(ziel), grund: ergebnis, trefferchance });
@@ -308,8 +313,11 @@ bausteinAnmelden("trefferwurf", { genauigkeit: "ganzzahl", effekt: "effekt", geg
 
 // Der Trefferwurf mit seinen Folgen (Effekt, Meldung, Haken), für den Baustein, für Wurfwaffen (systeme/werfen.js) und
 // Schüsse (systeme/fernkampf.js); kontext ist ein vollständiger Effektkontext mit zielId, gibt das Ergebnis zurück
-// ("treffer", "ausgewichen", "geblockt"); parameter.dazu wirkt bei einem Treffer nach effekt (die Wirkung der Munition)
-export function trefferwurfMitFolgen(spiel, kontext, parameter) {
+// ("treffer", "ausgewichen", "geblockt"); parameter.dazu wirkt bei einem Treffer nach effekt (die Wirkung der Munition),
+// parameter.anstrich ist der Träger eines Anstrichs (das fliegende Stück, systeme/bestreichen.js), mit Tag "anstrich"
+export function trefferwurfMitFolgen(spiel, kontextVorher, parameter) {
+  const anstrich = parameter.anstrich ?? null;
+  const kontext = anstrich?.bestrichen ? { ...kontextVorher, tags: [...kontextVorher.tags, ...anstrichTags(anstrich)] } : kontextVorher;
   const entitaeten = spiel.zustand.entitaeten;
   const ziel = entitaeten[kontext.zielId];
   const quelle = entitaeten[kontext.quelleId];
@@ -319,6 +327,7 @@ export function trefferwurfMitFolgen(spiel, kontext, parameter) {
   if (ergebnis === "treffer") {
     effektAnwenden(spiel, parameter.effekt, { ...kontext, kritisch, trefferchance });
     if (parameter.dazu && spiel.zustand.entitaeten[kontext.zielId]) effektAnwenden(spiel, parameter.dazu, { ...kontext, kritisch, trefferchance });
+    anstrichNachTreffer(spiel, { ...kontext, kritisch, trefferchance }, anstrich);
     hakenAusloesen(spiel, "nach_treffer", { ...beteiligteAus(kontext), kritisch });
     return ergebnis;
   }

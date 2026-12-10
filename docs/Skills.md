@@ -606,11 +606,14 @@ Alle Fernwaffen folgen einem Modell, von der Schleuder bis zum Laser; was sie un
 
 ### Bestreichen
 
+**Im Spiel**
+
 + Eigenschaften: Gewandtheit, sekundär Braukunde
 + Elixiere und Gifte auf Waffen und Munition (siehe [Brauen.md](Brauen.md), Bestreichen); wie stark das Gebraute wirkt, bestimmt die Alchemie (siehe Magie, Wege), das Set bestimmt, wie lange und wie bequem; passt zur Meuchelmörderin (Vorbilder die Öle in The Witcher 3 und die Gifte in Skyrim)
-+ Tiers: Lehrling ein Anstrich hält mehr Treffer, Geselle Auftragen kostet weniger Zeit, auch im Kampf, Meister ein Fläschchen reicht für einen ganzen Stapel Munition, göttlich ein Krit verbraucht den Anstrich nicht
++ Steht allein wie Präzision; bestreichen lässt sich auch ohne das Set und auch im Kampf, nur langsam
++ Tiers: Lehrling ein Anstrich hält mehr Treffer, Geselle Auftragen kostet weniger Zeit und taugt so im Kampf, Meister ein Fläschchen reicht für einen ganzen Stapel Munition, göttlich ein Krit trifft auch mit dem Anstrich kritisch, er wirkt stärker
 
-Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Kampfwerte (Profile mit Tags, Gattungen und Handhabung, Kampfwerte, Wehrlos, Bedingungen `gegenueber_ahnungslos`, `gegenueber_wehrlos` und `pegel_ab`), Skills und Lernen, Fernkampf (das Modell der Fernwaffen mit Munition, Magazin und Salve, Abzug nach Entfernung, Weiterflug, Durchschuss), Tempo der Gattungen über die Tags an den Zeitkosten von Nahkampf, Schuss und Nachladen und Bewegung (Werfen mit Reichweite nach Gewicht, Streuung und Doppelwurf), Reichweite im Nahkampf und Zuvorkommen, Abwehr des Ziels umgehen über `ausweichen_des_ziels` und `ruestung_bei_krit`, [Gegenstaende.md](Gegenstaende.md), Ausrüstung (Tags des Waffenwechsels, freier Wechsel mit Abklingzeit), [Wirkungen.md](Wirkungen.md), Zustände (Folgeschaden mit dem Tag seiner Schadensart, kürzer über `dauer.zustand`, Blutung, Immunität gegen Zustände nach Tags, Betäubung, Verwundbar, Auslöser nur bei Krit); offen: Schaden nach dem Ausweichen (Entrinnen), der Ausweichschritt als Fähigkeit aus der Welt, Tags der Waffentypen für die Spezialisierungen, Abzug der zweiten Hand, Bestreichen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
+Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Kampfwerte (Profile mit Tags, Gattungen und Handhabung, Kampfwerte, Wehrlos, Bedingungen `gegenueber_ahnungslos`, `gegenueber_wehrlos` und `pegel_ab`), Skills und Lernen, Fernkampf (das Modell der Fernwaffen mit Munition, Magazin und Salve, Abzug nach Entfernung, Weiterflug, Durchschuss), Tempo der Gattungen über die Tags an den Zeitkosten von Nahkampf, Schuss und Nachladen und Bewegung (Werfen mit Reichweite nach Gewicht, Streuung und Doppelwurf), Reichweite im Nahkampf und Zuvorkommen, Abwehr des Ziels umgehen über `ausweichen_des_ziels` und `ruestung_bei_krit`, [Gegenstaende.md](Gegenstaende.md), Ausrüstung (Tags des Waffenwechsels, freier Wechsel mit Abklingzeit), [Wirkungen.md](Wirkungen.md), Zustände (Folgeschaden mit dem Tag seiner Schadensart, kürzer über `dauer.zustand`, Blutung, Immunität gegen Zustände nach Tags, Betäubung, Verwundbar, Auslöser nur bei Krit); offen: Schaden nach dem Ausweichen (Entrinnen), der Ausweichschritt als Fähigkeit aus der Welt, Tags der Waffentypen für die Spezialisierungen, Abzug der zweiten Hand, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Brauen
 

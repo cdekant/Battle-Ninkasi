@@ -15,6 +15,8 @@ export default {
   anlegen: 100,
   ablegen: 100,
   fallenlassen: 100,
+  bestreichen: 150, // einen Absud auf Waffe oder Munition streichen (src/systeme/bestreichen.js)
+  abwischen: 50, // einen Anstrich entfernen
   brauen: 100, // ein Sud am Kessel (src/systeme/brauen.js)
   faehigkeit: 100, // Vorgabe, wenn eine Fähigkeit keine eigene zeit nennt
 };

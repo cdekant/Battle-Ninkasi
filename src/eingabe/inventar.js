@@ -1,6 +1,7 @@
 // Inventarfenster (siehe docs/Bedienung.md, Eingabe): reine Tastenlogik ohne DOM, damit sie testbar ist.
 // Fenster-Zustand der Anzeige (nicht im Spielzustand): null (zu) oder
-//   { gewaehlt: null | gegenstandId, absicht?, reiter?, sortierung?, kultur? }
+//   { gewaehlt: null | gegenstandId, absicht?, absud?, reiter?, sortierung?, kultur? }
+//   absicht:    "fallenlassen", "werfen" oder "bestreichen" (dann ist absud der Absud, den die Wahl aufträgt)
 //   reiter:     "alles" (Vorgabe), "getraenke" (trinkbar) oder "kulturen" (die Kulturen der gesteuerten
 //               Entität, nur zum Lesen, kultur ist die gewählte); Pfeile links und rechts wechseln, mit Absicht ohne
 //               Kulturen; Buchstaben, Pfeile und Klicks zählen in der Liste des Reiters
@@ -13,6 +14,8 @@
 //                       mit absicht lässt der Buchstabe den Gegenstand gleich fallen bzw. wirft ihn
 //   offen, gewählt:     t trinken, l lesen, a anlegen oder ablegen (je nachdem), f fallen lassen (der ganze Stapel),
 //                       w werfen (schließt und gibt die Auswahl für den Zielmodus zurück, eingabe/zielmodus.js),
+//                       b auf einem Absud: bestreichen, das Fenster wählt dann mit Absicht "bestreichen" das Stück
+//                       (systeme/bestreichen.js), x auf einem bestrichenen Stück: den Anstrich abwischen,
 //                       eine Ziffer legt die Art auf diesen Platz der aktiven Leiste, Entf nimmt sie von allen Leisten
 //                       (ergebnis.leiste, eingabe/schnellleiste.js), Enter die Standardhandlung (trinken, wenn trinkbar,
 //                       lesen, wenn lesbar, sonst anlegen oder ablegen, wenn ausrüstbar),
@@ -34,7 +37,7 @@ import { fensterartAnmelden } from "./fenster.js";
 import { platzDerTaste } from "./aktionskatalog.js";
 import { BESTAETIGEN, LEERTASTE, richtungDerTaste, stelleVerschieben } from "./liste.js";
 
-export const ABSICHTEN = ["fallenlassen", "werfen"];
+export const ABSICHTEN = ["fallenlassen", "werfen", "bestreichen"];
 
 export const REITER = ["alles", "getraenke", "kulturen"];
 
@@ -132,7 +135,7 @@ export function inventarTaste(fensterVorher, tastencode, spiel, zeichen, belegun
   }
   if ((zeichen === "S" || (zeichen === undefined && tastencode === "KeyS" && umschalt)) && reiterVon(fenster) === "getraenke") return { fenster: sortierungWechseln(fenster) };
   const wirken = BESTAETIGEN.includes(tastencode) || tastencode === LEERTASTE;
-  if (fenster.gewaehlt !== null && wirken) return fenster.absicht ? absichtAusfuehren(fenster.absicht, fenster.gewaehlt) : standardhandlung(fenster, spiel);
+  if (fenster.gewaehlt !== null && wirken) return fenster.absicht ? absichtAusfuehren(fenster, fenster.gewaehlt) : standardhandlung(fenster, spiel);
   if (fenster.gewaehlt !== null && !fenster.absicht) {
     const typ = entitaetMitId(spiel.zustand, fenster.gewaehlt)?.typ;
     if (typ && (tastencode === "Delete" || tastencode === "Backspace")) return { fenster, leiste: { entfernen: { art: "gegenstand", typ } } };
@@ -147,6 +150,9 @@ export function inventarTaste(fensterVorher, tastencode, spiel, zeichen, belegun
   if (buchstabe === "l") return { fenster, befehl: { art: "lesen", gegenstandId: fenster.gewaehlt } };
   if (buchstabe === "w") return { fenster: null, auswahl: { zweck: "werfen", gegenstandId: fenster.gewaehlt } };
   if (buchstabe === "f") return { fenster: null, befehl: { art: "fallenlassen", gegenstandId: fenster.gewaehlt } };
+  const gegenstand = entitaetMitId(spiel.zustand, fenster.gewaehlt);
+  if (buchstabe === "b" && gegenstand?.absud) return { fenster: { ...fenster, gewaehlt: null, absicht: "bestreichen", absud: gegenstand.id } };
+  if (buchstabe === "x" && gegenstand?.bestrichen) return { fenster, befehl: { art: "abwischen", gegenstandId: gegenstand.id } };
   if (buchstabe === "a") {
     const art = istAngelegt(gesteuerte, fenster.gewaehlt) ? "ablegen" : "anlegen";
     return { fenster, befehl: { art, gegenstandId: fenster.gewaehlt } };
@@ -159,7 +165,7 @@ export function inventarTaste(fensterVorher, tastencode, spiel, zeichen, belegun
 function stelleWaehlen(fenster, spiel, stelle) {
   const gegenstand = stelle >= 0 ? gegenstandAnStelle(spiel, stelle, fenster) : null;
   if (!gegenstand) return { fenster };
-  if (fenster.absicht) return absichtAusfuehren(fenster.absicht, gegenstand.id);
+  if (fenster.absicht) return absichtAusfuehren(fenster, gegenstand.id);
   return { fenster: { ...fenster, gewaehlt: gegenstand.id } };
 }
 
@@ -199,9 +205,10 @@ function kulturenTaste(fenster, tastencode, spiel, zeichen, umschalt) {
   return { fenster: gewaehlt ? { ...fenster, kultur: gewaehlt } : fenster };
 }
 
-// Mit Absicht: den Gegenstand werfen (Zielmodus) oder fallen lassen; schließt das Fenster
-function absichtAusfuehren(absicht, gegenstandId) {
-  if (absicht === "werfen") return { fenster: null, auswahl: { zweck: "werfen", gegenstandId } };
+// Mit Absicht: den Gegenstand werfen (Zielmodus), mit dem gewählten Absud bestreichen oder fallen lassen; schließt das Fenster
+function absichtAusfuehren(fenster, gegenstandId) {
+  if (fenster.absicht === "werfen") return { fenster: null, auswahl: { zweck: "werfen", gegenstandId } };
+  if (fenster.absicht === "bestreichen") return { fenster: null, befehl: { art: "bestreichen", gegenstandId: fenster.absud, zielId: gegenstandId } };
   return { fenster: null, befehl: { art: "fallenlassen", gegenstandId } };
 }
 
@@ -236,8 +243,8 @@ export function inventarKlick(fensterVorher, ziel, spiel, belegung) {
     : gegenstandAnStelle(spiel, ziel.stelle, fenster);
   if (!gegenstand) return { fenster };
   if (fenster.gewaehlt === gegenstand.id) return standardhandlung(fenster, spiel);
-  if (ziel.gegenstandId !== undefined) return fenster.absicht ? absichtAusfuehren(fenster.absicht, gegenstand.id) : { fenster: { ...fenster, gewaehlt: gegenstand.id } };
-  if (fenster.absicht) return absichtAusfuehren(fenster.absicht, gegenstand.id);
+  if (ziel.gegenstandId !== undefined) return fenster.absicht ? absichtAusfuehren(fenster, gegenstand.id) : { fenster: { ...fenster, gewaehlt: gegenstand.id } };
+  if (fenster.absicht) return absichtAusfuehren(fenster, gegenstand.id);
   return { fenster: { ...fenster, gewaehlt: gegenstand.id } };
 }
 

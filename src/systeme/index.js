@@ -27,6 +27,7 @@ import "./fernkampf.js";
 import "./rezepte.js";
 import "./reifen.js";
 import "./absud.js";
+import "./bestreichen.js";
 import "./flora.js";
 import "./brauschulen.js";
 import "./brauen.js";

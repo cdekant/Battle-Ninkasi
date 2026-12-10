@@ -21,6 +21,7 @@ import { trefferanteil, anteilInProzent, widerstandGegen, schadenNachWiderstand,
 import { zustandSetzen } from "../src/systeme/zustaende.js";
 import { rateBeimPegel, anteilImKampf, optimalerPegel, rauschchance, filmrisschance } from "../src/systeme/stoffwechsel.js";
 import { bierbauchAnteil, pegelJeSchaden } from "../src/systeme/bierbauch.js";
+import { anstrichTreffer, anstrichStaerke } from "../src/systeme/bestreichen.js";
 import {
   schwellenVon, stufeVon, skillVon, epAufSkill, epBisHoechststufe, skillGesperrt, voraussetzungenVon,
   eigenschaftGrundwert, eigenschaftWirksam, epBisStufe, bezahlbareStufe, lernvorschau, ermoeglicht, skillUebersicht, lerntempoProzent,
@@ -1184,4 +1185,30 @@ test("Grundgerüst Waffenwechsel: vier Tiers machen den Wechsel billiger, den An
   voll(goettlich);
   assert.equal(modifiziert(spiel, ninkasi, "abklingzeit", abklingzeit, { tags: ["waffenwechsel"] }), abklingzeit / 2, "göttlich: Abklingzeit halbiert");
   assert.equal(modifiziert(spiel, ninkasi, "abklingzeit", abklingzeit, { tags: ["sprint"] }), abklingzeit, "der Sprint bleibt");
+});
+
+test("Grundgerüst Bestreichen: vier Tiers machen den Anstrich haltbarer, schneller aufgetragen, reich an Munition und kritisch stärker", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "bestreichen");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  assert.equal(tiers.some((name) => skillVon(spiel, name).voraussetzungen), false, "steht allein, ohne Grundset");
+  const grundTreffer = spiel.daten.regeln.bestreichen.treffer, grundKosten = spiel.daten.aktionen.bestreichen;
+  const waffe = { ausruestung: { platz: "hand", angriffe: [{ name: "hieb" }] } };
+  const pfeile = { stapelbar: true, geschoss: { sorte: "pfeil" } };
+  const krit = { kritisch: true, tags: ["nahkampf", "anstrich"] };
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  const voll = (name) => stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
+  assert.deepEqual([anstrichTreffer(spiel, ninkasi, waffe), anstrichTreffer(spiel, ninkasi, pfeile)], [grundTreffer, grundTreffer]);
+  voll(lehrling);
+  assert.deepEqual([anstrichTreffer(spiel, ninkasi, waffe), anstrichTreffer(spiel, ninkasi, pfeile)], [grundTreffer + 5, grundTreffer + 5], "Lehrling: 3 → 8 Treffer bzw. Stück");
+  voll(geselle);
+  assert.equal(modifiziert(spiel, ninkasi, "kosten.bestreichen", grundKosten), 60, "Geselle: Auftragen 150 → 60");
+  voll(meister);
+  assert.deepEqual([anstrichTreffer(spiel, ninkasi, waffe), anstrichTreffer(spiel, ninkasi, pfeile)], [8, 48], "Meister: nur Munition, 8 → 48 Stück je Fläschchen");
+  assert.equal(anstrichStaerke(spiel, ninkasi, { grad: 3 }, krit), 3, "ohne göttlich wirkt ein Krit nicht auf den Anstrich");
+  stufeSetzen(ninkasi, goettlich, schwellenVon(spiel, skillVon(spiel, goettlich))[0]);
+  assert.deepEqual([anstrichStaerke(spiel, ninkasi, { grad: 1 }, krit), anstrichStaerke(spiel, ninkasi, { grad: 3 }, krit)], [2, 4], "göttlich Stufe 1: x1,2, mindestens eine Stärke mehr");
+  voll(goettlich);
+  assert.deepEqual([anstrichStaerke(spiel, ninkasi, { grad: 3 }, krit), anstrichStaerke(spiel, ninkasi, { grad: 3 }, { ...krit, kritisch: false })], [6, 3], "göttlich Stufe 5: x2, nur bei einem Krit");
 });

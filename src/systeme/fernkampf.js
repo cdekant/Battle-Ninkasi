@@ -20,8 +20,9 @@
 //   der Effekt der Waffe wirkt, der der Munition kommt bei einem Treffer dazu, Genauigkeit, Krit und Durchschuss addieren sich;
 //   nach dem Schuss landet das Stück (nach einem Treffer unter dem Ziel) oder zerbricht nach bruchchance (Vorgabe
 //   regeln.fernkampf.bruchchance, systeme/werfen.js landenOderBrechen), mit 100 ist es verbraucht (Kugel, Zelle)
-// Inhalt des Magazins am Gegenstand: geladen: { typ, anzahl, gewichtJe } bzw. mit auffuellen { anzahl, seit } (der Stand
-//   folgt aus der Zeit seit seit, nachgerechnet nur bei Bedarf); nur eine Munitionsart zugleich; Fundstücke liegen leer,
+// Inhalt des Magazins am Gegenstand: geladen: { typ, anzahl, gewichtJe, bestrichen? } bzw. mit auffuellen { anzahl, seit }
+//   (der Stand folgt aus der Zeit seit seit, nachgerechnet nur bei Bedarf); nur eine Munitionsart zugleich, bestrichen
+//   ist der Anstrich jedes geladenen Stücks, nachgeladen wird nur Munition mit demselben (systeme/bestreichen.js); Fundstücke liegen leer,
 //   ein Wesen bekommt ein volles Magazin über die Ausstattung { typ, angelegt: true, geladen: munitionstyp }
 // Befehle: { art: "schiessen", waffeId?, munitionId?, ziel: { x, y } | { id } } mit der ersten angelegten Fernwaffe ohne
 //   waffeId, der ersten passenden Munition im Gepäck ohne munitionId; { art: "nachladen", waffeId?, munitionId? }
@@ -39,6 +40,7 @@ import { modifiziert } from "../kern/werte.js";
 import { ausgeruestete, istAngelegt } from "./ausruestung.js";
 import { einenAbnehmen, insInventar, anzahlVon } from "./inventar.js";
 import { trefferwurfMitFolgen } from "./kampf.js";
+import { gleicherAnstrich } from "./bestreichen.js";
 import { zielAufloesen } from "./zielauswahl.js";
 import { laermMachen } from "./wahrnehmung.js";
 import { landenOderBrechen, bruchchanceVorgabe, anvisiertesFeld } from "./werfen.js";
@@ -93,6 +95,13 @@ function magazinFuellen(spiel, waffe, typ) {
   waffe.geladen = { typ, anzahl: magazin.fasst, gewichtJe: spiel.daten.gegenstaende[typ].gewicht ?? 0 };
 }
 
+// Ein Stück der geladenen Munition als Gegenstand, mit dem Anstrich des Magazins (systeme/bestreichen.js)
+function geladenesStueck(spiel, typ, bestrichen) {
+  const stueck = ausDatenErzeugen(spiel, "gegenstaende", typ, null);
+  if (bestrichen) stueck.bestrichen = structuredClone(bestrichen);
+  return stueck;
+}
+
 // Ausstattung mit geladen: die angelegte Waffe dieses Typs bekommt ein volles Magazin (nach systeme/inventar.js)
 anmelden("ausDaten", "ausstattung_geladen", (spiel, wesen, datensatz) => {
   for (const eintrag of datensatz.ausstattung || []) {
@@ -102,8 +111,9 @@ anmelden("ausDaten", "ausstattung_geladen", (spiel, wesen, datensatz) => {
   }
 });
 
-// Munitionsarten: bereit (Grund oder null), entnehmen (nimmt einen Schuss: { daten, gegenstand } mit den Daten der
-// Munition und dem Stück, das fliegt, oder null ohne Stück), vorrat ({ geladen, fasst, imGepaeck } für die Anzeige)
+// Munitionsarten: bereit (Grund oder null), entnehmen (nimmt einen Schuss: { daten, gegenstand, anstrich? } mit den Daten
+// der Munition, dem Stück, das fliegt, oder null ohne Stück, und ohne Stück dem Träger seines Anstrichs,
+// systeme/bestreichen.js), vorrat ({ geladen, fasst, imGepaeck } für die Anzeige)
 anmelden("munitionsarten", "gepaeck", {
   bereit(spiel, wesen, waffe, munitionId) {
     return munitionWaehlen(spiel, wesen, schussVon(waffe).sorte, munitionId) ? null : "keine_munition";
@@ -136,13 +146,13 @@ anmelden("munitionsarten", "magazin", {
       waffe.geladen = { anzahl: stand - 1, seit: neuerBeginn };
       return { daten: {}, gegenstand: null };
     }
-    const typ = waffe.geladen.typ;
+    const { typ, bestrichen } = waffe.geladen;
     waffe.geladen.anzahl = stand - 1;
     if (waffe.geladen.anzahl === 0) delete waffe.geladen;
     const daten = spiel.daten.gegenstaende[typ].geschoss;
-    // was sicher verbraucht ist, entsteht gar nicht erst als Stück
-    if ((daten.bruchchance ?? bruchchanceVorgabe(spiel)) >= 100) return { daten, gegenstand: null };
-    return { daten, gegenstand: ausDatenErzeugen(spiel, "gegenstaende", typ, null) };
+    // was sicher verbraucht ist, entsteht gar nicht erst als Stück; sein Anstrich fliegt trotzdem mit
+    if ((daten.bruchchance ?? bruchchanceVorgabe(spiel)) >= 100) return { daten, gegenstand: null, anstrich: bestrichen ? { bestrichen: structuredClone(bestrichen) } : null };
+    return { daten, gegenstand: geladenesStueck(spiel, typ, bestrichen) };
   },
   vorrat(spiel, wesen, waffe) {
     const schuss = schussVon(waffe);
@@ -211,7 +221,7 @@ function einSchuss(spiel, akteur, waffe, munition, bahn, zielangabe) {
     return trefferwurfMitFolgen(spiel, kontextVervollstaendigen(spiel, {
       quelleId: akteur.id, zielId, ursprung: zielfeld, zielfeld, tags: [...(schuss.tags || [])],
       ursache: "schuss", mittel: { art: "gegenstand", name: waffe.typ }, dauer: dauerEinesSchusses(spiel, akteur, schuss),
-    }), { genauigkeit: genauigkeitAufEntfernung(spiel, akteur, ziel, genauigkeit, flugdaten), effekt: schuss.effekt, kritchance, dazu: munition.daten.effekt });
+    }), { genauigkeit: genauigkeitAufEntfernung(spiel, akteur, ziel, genauigkeit, flugdaten), effekt: schuss.effekt, kritchance, dazu: munition.daten.effekt, anstrich: munition.anstrich ?? munition.gegenstand });
   };
   const start = { x: akteur.position.x, y: akteur.position.y };
   const reichweite = schussZielart(spiel, akteur, waffe).reichweite;
@@ -263,13 +273,17 @@ function nachladelage(spiel, akteur, befehl) {
   if (!schuss.magazin || schuss.sorte === undefined) return { grund: "nicht_nachladbar" };
   const munition = munitionWaehlen(spiel, akteur, schuss.sorte, befehl.munitionId);
   if (!munition) return { grund: "keine_munition" };
-  if (waffe.geladen?.typ === munition.typ && waffe.geladen.anzahl >= schuss.magazin.fasst) return { grund: "schon_geladen" };
+  if (gleicheLadung(waffe.geladen, munition) && waffe.geladen.anzahl >= schuss.magazin.fasst) return { grund: "schon_geladen" };
   return { waffe, munition };
 }
 
-// Nimmt bis zu anzahl Stück eines Typs aus dem Gepäck, das gewählte Stück zuerst; gibt die genommene Zahl zurück
+// Liegt im Magazin dieselbe Munition wie dieser Stapel, mit demselben Anstrich (systeme/bestreichen.js)?
+const gleicheLadung = (geladen, munition) => Boolean(geladen) && geladen.typ === munition.typ && gleicherAnstrich(geladen.bestrichen, munition.bestrichen);
+
+// Nimmt bis zu anzahl Stück eines Typs mit demselben Anstrich aus dem Gepäck, das gewählte Stück zuerst; gibt die
+// genommene Zahl zurück
 function ausDemGepaeckNehmen(spiel, akteur, gewaehlt, anzahl) {
-  const vorrat = [gewaehlt, ...munitionImGepaeck(spiel, akteur, gewaehlt.geschoss.sorte).filter((gegenstand) => gegenstand.typ === gewaehlt.typ && gegenstand.id !== gewaehlt.id)];
+  const vorrat = [gewaehlt, ...munitionImGepaeck(spiel, akteur, gewaehlt.geschoss.sorte).filter((gegenstand) => gleicheLadung({ typ: gewaehlt.typ, bestrichen: gewaehlt.bestrichen }, gegenstand) && gegenstand.id !== gewaehlt.id)];
   let genommen = 0;
   for (const stapel of vorrat) {
     if (genommen >= anzahl) break;
@@ -292,14 +306,15 @@ anmelden("befehle", "nachladen", {
     const { waffe, munition } = nachladelage(spiel, akteur, befehl);
     const magazin = schussVon(waffe).magazin;
     const typ = munition.typ, gewichtJe = munition.gewicht ?? 0;
-    // eine andere Munitionsart kommt zurück ins Gepäck
-    if (waffe.geladen && waffe.geladen.typ !== typ) {
-      for (let i = 0; i < waffe.geladen.anzahl; i++) insInventar(spiel, akteur, ausDatenErzeugen(spiel, "gegenstaende", waffe.geladen.typ, null));
+    const bestrichen = munition.bestrichen ? structuredClone(munition.bestrichen) : null;
+    // eine andere Munitionsart oder ein anderer Anstrich kommt zurück ins Gepäck
+    if (waffe.geladen && !gleicheLadung(waffe.geladen, munition)) {
+      for (let i = 0; i < waffe.geladen.anzahl; i++) insInventar(spiel, akteur, geladenesStueck(spiel, waffe.geladen.typ, waffe.geladen.bestrichen));
       delete waffe.geladen;
     }
     const vorher = waffe.geladen?.anzahl ?? 0;
     const genommen = ausDemGepaeckNehmen(spiel, akteur, munition, magazin.fasst - vorher);
-    waffe.geladen = { typ, anzahl: vorher + genommen, gewichtJe };
+    waffe.geladen = { typ, anzahl: vorher + genommen, gewichtJe, ...(bestrichen && { bestrichen }) };
     melden(spiel, "nachgeladen", { wer: bezugAuf(akteur), was: bezugAuf(waffe), anzahl: waffe.geladen.anzahl });
     hakenAusloesen(spiel, "gegenstand_benutzt", { quelleId: akteur.id, zielId: akteur.id, gegenstandId: waffe.id, art: "nachladen", kettentiefe: 0 });
     return { aktion: "nachladen", grundkosten: magazin.nachladen, umstaende: { tags: schussVon(waffe).tags || [] } };

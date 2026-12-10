@@ -2,13 +2,13 @@
 
 Stand: 2026-12-10
 
-Zuständig für: `src/systeme/inventar.js`, `src/systeme/ausruestung.js`, `src/systeme/verschleiss.js`, `src/systeme/kennen.js`
+Zuständig für: `src/systeme/inventar.js`, `src/systeme/ausruestung.js`, `src/systeme/bestreichen.js`, `src/systeme/verschleiss.js`, `src/systeme/kennen.js`
 
 Mitprüfen bei Änderungen: [Wirkungen.md](Wirkungen.md), [Bedienung.md](Bedienung.md), [Grundlagen.md](Grundlagen.md), [Wesen.md](Wesen.md), [Skills.md](Skills.md), [Brauen.md](Brauen.md), [Sude.md](Sude.md)
 
 ## Zweck
 
-Gegenstände: Inventar mit Stapeln, Ladungen, Behältern und Last, Ausrüstung mit Plätzen, Waffen und Flüchen, Verschleiß durch Verderben und Haltbarkeit, Unbekanntes mit Etiketten. Die Bedienung des Inventarfensters steht in [Bedienung.md](Bedienung.md), Fenster. Jeder Abschnitt nennt, soweit vorhanden, Daten, Schnittstellen und Regeln.
+Gegenstände: Inventar mit Stapeln, Ladungen, Behältern und Last, Ausrüstung mit Plätzen, Waffen und Flüchen, Bestreichen von Waffen und Munition, Verschleiß durch Verderben und Haltbarkeit, Unbekanntes mit Etiketten. Die Bedienung des Inventarfensters steht in [Bedienung.md](Bedienung.md), Fenster. Jeder Abschnitt nennt, soweit vorhanden, Daten, Schnittstellen und Regeln.
 
 ## Inventar
 
@@ -83,6 +83,35 @@ Regeln:
 + Fluch: angelegt lässt sich ein verfluchter Gegenstand weder ablegen noch fallen lassen, werfen oder beim Anlegen eines anderen wegtauschen; bekannt wird der Fluch erst beim Anlegen (im Gepäck dann "verflucht"); beim Tod fällt er mit allem anderen; `fluch_aufheben` nimmt die Flüche aller angelegten Gegenstände des Ziels, einen Gegenstand dafür gibt es noch nicht
 + Angefressene Ausrüstung wirkt schwächer: die Vorteile ihrer Modifikatoren (`plus` und `prozent` über 0, `mal` über 100) sinken im Verhältnis der Haltbarkeit (`haltbarkeitProzent`, skaliert wie bei den Zuständen), Nachteile bleiben voll; eine zerfressene Platte schützt kaum noch und bleibt doch schwer
 
+## Bestreichen
+
+Vorbilder: The Witcher 3 (Öle auf der Klinge), Skyrim (Gift für einige Treffer). Spieldesign in [Brauen.md](Brauen.md), Bestreichen.
+
+Daten:
+
++ Am Stück `bestrichen: { richtung, pol, grad, rezept?, treffer }`: die Angaben des Absuds (siehe [Sude.md](Sude.md), Absud) und die übrigen Treffer
++ Regelwerte `regeln.bestreichen.treffer` (3, Treffer je Anstrich auf einer Waffe, Stück Munition je Fläschchen), Zeitkosten `aktionen.bestreichen` 150 und `aktionen.abwischen` 50
++ Am Magazin `geladen.bestrichen`: der Anstrich jedes geladenen Stücks (siehe [Wesen.md](Wesen.md), Fernkampf)
+
+Schnittstellen (`src/systeme/bestreichen.js`):
+
++ Befehle `bestreichen { gegenstandId, zielId }` (der Absud und das Stück) und `abwischen { gegenstandId }`; Ablehnungen `nicht_im_gepaeck`, `kein_absud`, `nicht_bestreichbar`, `nicht_bestrichen`; Meldungen `bestrichen` (mit `womit` und `anzahl`), `abgewischt`, `anstrich_verbraucht`; Haken `gegenstand_benutzt` mit `art` `bestreichen` am Absud
++ `bestreichbarAls(gegenstand)`: `"waffe"`, `"stueck"` oder null; `anstrichTreffer(spiel, wesen, gegenstand)`, `anstrichStaerke(spiel, quelle, anstrich, kontext)`, `anstrichNachTreffer(spiel, kontext, traeger)`, `anstrichTags(traeger)`, `gleicherAnstrich(a, b)`
++ Am Treffer: das Profil einer Waffe trägt seine `gegenstandId` (`waffenprofile`), `trefferwurfMitFolgen` in `src/systeme/kampf.js` nimmt den Träger als `anstrich` (das geworfene oder geschossene Stück, aus dem Magazin `{ bestrichen }`)
++ Modifikatorziele `anstrichTreffer` (mit Tag `nahkampf` für eine Waffe, `munition` für Munition und Wurfwaffen), `kosten.bestreichen` und `anstrichKritfaktor` (Basis 100, mit den Tags des Angriffs); alle für das Set Bestreichen (siehe [Skills.md](Skills.md), Bestreichen)
+
+Regeln:
+
++ Bestreichen lassen sich Nahkampfwaffen (`ausruestung.angriffe`, nicht stapelbar), auch angelegt, und als Stück Munition (`geschoss`) und Wurfwaffen (`wurf.genauigkeit`); mit jedem Absud, Elixier wie Gift; das Fläschchen ist verbraucht, die leere Flasche bleibt (`wirdZu`), und Ninkasi erkennt die Sorte
++ Eine Waffe bekommt so viele Treffer, wie `anstrichTreffer` sagt (`regeln.bestreichen.treffer` mit Modifikatoren, mindestens 1); bei Munition und Wurfwaffen trägt jedes Stück einen Treffer, ein Fläschchen bestreicht so viele Stück, die sich als eigener Stapel abspalten; der Rest bleibt, wie er war
++ Ein Stück trägt einen Anstrich, ein neuer ersetzt den alten; Abwischen nimmt ihn ab, der Absud ist verloren; ein Stapel fließt danach in einen gleichen im Gepäck, ein angelegtes Stück bleibt angelegt
++ Ein Angriff mit einem bestrichenen Stück trägt den Tag `anstrich`, schon für den Trefferwurf; nach dem Effekt des Treffers (und dem der Munition) wirkt der Absud auf das Ziel wie getrunken (Baustein `absud_wirken`, der Zustand der Abstufung mit dem Grad als Stärke) und verbraucht einen Treffer; nach dem letzten ist der Anstrich weg, bei einer Waffe mit Meldung
++ Ein Fehlschuss oder Fehlwurf verbraucht nichts, das Stück landet bestrichen und fließt beim Aufheben in einen gleichen Stapel; ein Durchschuss trägt den Anstrich nur zum ersten Getroffenen
++ Bei einem Krit wirkt der Anstrich mit der Stärke mal `anstrichKritfaktor` durch 100, kaufmännisch gerundet und mindestens eine Stärke mehr, sobald der Faktor über 100 liegt; die Abstufung des Zustands bleibt die des Grads
++ Magazin: Nachladen nimmt nur Munition mit demselben Anstrich wie das gewählte Stück, eine andere Munition oder ein anderer Anstrich kommt zurück ins Gepäck; ein Schuss aus dem Magazin trägt den Anstrich, auch wenn kein Stück entsteht (Kugel)
++ Gegner bestreichen nicht; mehrere Anstriche an einem Stück (der Säureschutz für Rüstung) stehen aus, siehe [Systemausbau.md](Systemausbau.md), Punkt 8
++ Anzeige: das Inventarfenster zeigt "(bestrichen)" an der Zeile, bei einer Waffe mit den übrigen Treffern, in den Einzelheiten den Absud mit Grad; b auf einem Absud wählt das Stück, x wischt ab (siehe [Bedienung.md](Bedienung.md), Fenster)
+
 ## Verschleiß
 
 Vorbilder: NetHack (Säure frisst in Stufen, angefressen schützt weniger), Brogue (Säure greift Rüstung an).
@@ -137,7 +166,7 @@ Regeln:
 
 ## Tests
 
-+ `tests/inventar.test.js` (Stapel auch bei anderer Reihenfolge der Felder, Ladungen, Behälter, Last), `tests/nutzen.test.js` (Ausstattung, Zwecke), `tests/ausruestung.test.js` (Plätze, Tauschen, Waffen, Sets, Flüche, Waffenwechsel), `tests/zeitskala.test.js` (Wechselzeit, Verlangsamung aus dem Gewicht, angelegte Rüstung ohne Last, Ausweichabzug), `tests/verschleiss.test.js` (Verderben, Haltbarkeit, kaputt), `tests/kennen.test.js` (Etiketten, Vertrautheit, Erkennen)
++ `tests/inventar.test.js` (Stapel auch bei anderer Reihenfolge der Felder, Ladungen, Behälter, Last), `tests/nutzen.test.js` (Ausstattung, Zwecke), `tests/ausruestung.test.js` (Plätze, Tauschen, Waffen, Sets, Flüche, Waffenwechsel), `tests/zeitskala.test.js` (Wechselzeit, Verlangsamung aus dem Gewicht, angelegte Rüstung ohne Last, Ausweichabzug), `tests/bestreichen.test.js` (Befehle, Waffe, Munition, Wurfwaffe, Magazin, Fehlschuss, Krit, Inventarfenster), `tests/verschleiss.test.js` (Verderben, Haltbarkeit, kaputt), `tests/kennen.test.js` (Etiketten, Vertrautheit, Erkennen)
 
 ## Verweise
 

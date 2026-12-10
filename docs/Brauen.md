@@ -1,6 +1,6 @@
 # Battle Ninkasi - Brauen
 
-Stand: 2026-12-05
+Stand: 2026-12-10
 
 Mitprüfen bei Änderungen: [Grundlagen.md](Grundlagen.md), [Skills.md](Skills.md), [Spielverlauf.md](Spielverlauf.md), [Ausblick.md](Ausblick.md), [Texte.md](Texte.md), [Gegenstaende.md](Gegenstaende.md), [Sude.md](Sude.md), [Bedienung.md](Bedienung.md), [Stoffwechsel.md](Stoffwechsel.md)
 
@@ -163,9 +163,10 @@ Umsetzung: teilweise, siehe [Sude.md](Sude.md), Absud und Nebel und Rezepte; off
 + Auf Munition reicht ein Fläschchen für einen Teil eines Stapels; die bestrichenen Stücke bilden einen eigenen Stapel
 + Anstriche für Rüstung (der Säureschutz) wirken wie eine Verzauberung; ein Stück trägt mehrere zugleich (siehe [Grundlagen.md](Grundlagen.md), Spielkern)
 + Gezählt wird nach Treffern, nicht nach Zeit; eine Buchhaltung über einzelne Stücke soll es nicht geben
++ Ein Elixier auf der Waffe hilft dem Getroffenen; ein versehentlicher Anstrich lässt sich darum abwischen
 + Das Set Bestreichen macht Anstriche haltbarer und schneller aufgetragen, die Alchemie ihre Wirkung stärker (siehe [Skills.md](Skills.md), Kampf und Magie)
 
-Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkte 8 und 20
+Umsetzung: teilweise, siehe [Gegenstaende.md](Gegenstaende.md), Bestreichen; offen: Anstriche für Rüstung und mehrere zugleich, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 8
 
 
 ## Gelingen und Verderben

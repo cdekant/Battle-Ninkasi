@@ -1,6 +1,6 @@
 # Battle Ninkasi - Sude
 
-Stand: 2026-12-06
+Stand: 2026-12-10
 
 Zuständig für: `src/systeme/sud.js`, `src/systeme/brauen.js`, `src/systeme/kulturen.js`, `src/systeme/absud.js`, `src/systeme/rezepte.js`, `src/systeme/reifen.js`, `src/systeme/flora.js`, `src/systeme/brauschulen.js`, `daten/sude.js`
 
@@ -244,7 +244,7 @@ Schnittstellen (`src/systeme/absud.js`):
 + `absudVorbereiten(spiel, wesen, { zutaten, portionen, absicht }, { kniff?, nachRezept? })` gibt `{ wahr, vermutet, unbekannt }`, je Rechnung (`absudRechnen(spiel, wesen, eingabe, beitragVon, kniff?)`, `wahreBeitraege(spiel, typ)`) `{ punkte, fuehrend, maechtigkeit, grad, absicht, abstufung, chancen: { gelungen, umgeschlagen, misslungen } }`; `sudVorbereiten` gibt ohne Kultur `{ art: "absud", kessel, eingabe, wahr, vermutet, unbekannt, fuellung, fassen, portionen, gefaesse, rezept }` mit dem Schlüssel eines Rezepts des Absuds im Buch oder null (siehe Befehl)
 + `zutatImAbsud(spiel, wesen, typ)` (die Beiträge, wie Ninkasi sie sieht, mit `vermutet`), `krautUnbekannt`, `krautKennenlernen` (Meldung `kraut_erkannt` mit `wer` und `was`), `abstufungDesPols`, `getraenkFuer`, `ausgangWuerfeln`, `POLE`, `gegenpol`, `kraeuterkundeVon`
 + Befehl `brauen` mit `kultur: null` und `absicht` (`"elixier"`, Vorgabe, oder `"gift"`, sonst `ungueltig`); Meldungen `absud_gelungen`, `absud_umgeschlagen`, `absud_misslungen` mit `wer`, `was` und `anzahl`
-+ Baustein `absud_wirken` (ohne Parameter) liest `kontext.werte.absud` und wirkt nach einem gefundenen Rezept auch den Effekt seines Kniffs, die Trinken und Werfen setzen (siehe [Gegenstaende.md](Gegenstaende.md), Inventar); Haken `gegenstand_benutzt`: wer einen Absud wirft, erkennt die Sorte; Register `laufbeginn`: das Vorwissen der Kräuter
++ Baustein `absud_wirken` (ohne Parameter) liest `kontext.werte.absud` (mit `staerke` statt des Grads als Stärke, wenn gesetzt: ein Anstrich bei einem Krit, siehe [Gegenstaende.md](Gegenstaende.md), Bestreichen) und wirkt nach einem gefundenen Rezept auch den Effekt seines Kniffs, die Trinken und Werfen setzen (siehe [Gegenstaende.md](Gegenstaende.md), Inventar); Haken `gegenstand_benutzt`: wer einen Absud wirft, erkennt die Sorte; Register `laufbeginn`: das Vorwissen der Kräuter
 
 Regeln:
 

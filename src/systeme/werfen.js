@@ -164,7 +164,7 @@ function wurfwaffeFliegt(spiel, akteur, gegenstand, bahn, anvisiert, kettentiefe
     return trefferwurfMitFolgen(spiel, kontextVervollstaendigen(spiel, {
       quelleId: akteur.id, zielId, ursprung: zielfeld, zielfeld, tags: ["wurf"], kettentiefe,
       ursache: "wurf", mittel: { art: "gegenstand", name: gegenstand.typ }, dauer: wurf.kosten ?? grundkostenVon(spiel, akteur, "werfen"),
-    }), { genauigkeit: genauigkeitAufEntfernung(spiel, akteur, ziel, wurf.genauigkeit, flugdaten), effekt: wurf.effekt, kritchance: wurf.kritchance });
+    }), { genauigkeit: genauigkeitAufEntfernung(spiel, akteur, ziel, wurf.genauigkeit, flugdaten), effekt: wurf.effekt, kritchance: wurf.kritchance, anstrich: gegenstand });
   };
   const start = { x: akteur.position.x, y: akteur.position.y };
   const reichweite = wurfReichweite(spiel, akteur, gegenstand);

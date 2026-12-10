@@ -23,7 +23,7 @@
 //   liegen seine Punkte auf anderen Richtungen (ebenso fest gewürfelt), die Neigung ist umgekehrt, kein Misslingen.
 //   Kräuterkunde ist ein Kampfwert (Vorgabe 0, Modifikator kraeuterkunde); mit ihr kippt die Vermutung zur Wahrheit.
 // Baustein absud_wirken: setzt den Zustand der Abstufung für den Absud aus der Ablage (kontext.werte.absud) mit seinem Grad
-//   und regeln.brauen.absud.dauer, dazu den Effekt aus dem Kniff des Rezepts (absud.rezept). Geworfen erkennt Ninkasi die Sorte wie beim Trinken (Haken gegenstand_benutzt).
+//   als Stärke (absud.staerke, wenn gesetzt, etwa ein Anstrich bei einem Krit, systeme/bestreichen.js) und regeln.brauen.absud.dauer, dazu den Effekt aus dem Kniff des Rezepts (absud.rezept). Geworfen erkennt Ninkasi die Sorte wie beim Trinken (Haken gegenstand_benutzt).
 
 import { anmelden, holen } from "../kern/register.js";
 import { melden, bezugAuf } from "../kern/ereignisse.js";
@@ -156,7 +156,7 @@ bausteinAnmelden("absud_wirken", {}, (spiel, kontext) => {
   const absud = kontext.werte.absud;
   if (!absud || !spiel.daten.absudrichtungen?.[absud.richtung]) return;
   const abstufung = abstufungDesPols(spiel.daten, absud.richtung, absud.pol, absud.grad);
-  holen("bausteine", "zustand_setzen")(spiel, kontext, { zustand: abstufung.zustand, dauer: absudregeln(spiel.daten).dauer, staerke: absud.grad });
+  holen("bausteine", "zustand_setzen")(spiel, kontext, { zustand: abstufung.zustand, dauer: absudregeln(spiel.daten).dauer, staerke: absud.staerke ?? absud.grad });
   const effekt = absud.rezept ? spiel.daten.rezepte?.[absud.rezept]?.kniff?.effekt : null;
   if (effekt) effektAnwenden(spiel, effekt, kontext);
 }, { brauchtZiel: true });

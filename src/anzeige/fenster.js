@@ -27,6 +27,8 @@ import { istAngelegt, haltbarkeitProzent, wechselzeit, wechselTags, verlangsamun
 import { zeitkosten } from "../kern/spiel.js";
 import { anzahlVon, ladungenVon, lastVon, tragkraftVon, lastZuschlag, laststufeVon } from "../systeme/inventar.js";
 import { stueckeJePortionIm, wirkungDerTrinkerin } from "../systeme/brauen.js";
+import { getraenkFuer } from "../systeme/absud.js";
+import { bestreichbarAls } from "../systeme/bestreichen.js";
 import { wirkungBerechnen, kulturBezug, kulturdatenVon } from "../systeme/sud.js";
 import { faehigkeitFuer, faehigkeitenVon, herkunftDer, verbrauchVon, zeitBisBereit } from "../systeme/faehigkeiten.js";
 import { BUCHSTABEN, INVENTARBUCHSTABEN, REITER, gewaehlterGegenstand, gegenstaendeImReiter, kulturenImReiter } from "../eingabe/inventar.js";
@@ -140,6 +142,23 @@ export function verschleissText(texte, gegenstand) {
   return angefressen + verflucht;
 }
 
+// Zusatz in der Liste für ein bestrichenes Stück: "(bestrichen)", bei einer Waffe mit den übrigen Treffern
+function anstrichKurz(texte, gegenstand) {
+  if (!gegenstand.bestrichen) return "";
+  const treffer = bestreichbarAls(gegenstand) === "waffe" ? `, ${gegenstand.bestrichen.treffer}` : "";
+  return ` <span class="leise">(${texte.text("ui.bestrichen")}${treffer})</span>`;
+}
+
+// Zeile der Einzelheiten zum Anstrich: welcher Absud, bei einer Waffe noch wie viele Treffer
+function anstrichZeile(spiel, texte, gegenstand) {
+  const anstrich = gegenstand.bestrichen;
+  if (!anstrich) return "";
+  const typ = getraenkFuer(spiel.daten, anstrich.richtung, anstrich.pol);
+  const absud = typ ? texte.nomenForm({ typ, anzahl: 1 }, "nom", "ohne") : `${anstrich.richtung}`;
+  const schluessel = bestreichbarAls(gegenstand) === "waffe" ? "ui.anstrich_treffer" : "ui.anstrich";
+  return `<li>${texte.text(schluessel, { absud, grad: anstrich.grad, treffer: anstrich.treffer })}</li>`;
+}
+
 const kilo = (gramm) => (gramm / 1000).toFixed(1).replace(".", ",");
 
 // Last für die Titelzeile des Inventars, ohne Wort: leise, ab der ersten Stufe der Überladung gelb, ab der letzten rot
@@ -187,7 +206,7 @@ fensterinhaltAnmelden("inventar", (umgebung, zustand) => {
     const angelegt = istAngelegt(gesteuerte, gegenstand.id) ? ` <span class="angelegt" title="${text("ui.angelegt")}">•</span>` : "";
     const gewaehlt = zustand.gewaehlt === gegenstand.id ? ' class="gewaehlt"' : "";
     const ladungen = gegenstand.ladungen ? ` (${ladungenVon(gegenstand)}/${gegenstand.ladungen.hoechstens})` : "";
-    return `<li${gewaehlt}${zielAttribut({ stelle })}${ziehbar(`gegenstand:${gegenstand.typ}`)}>${buchstabeHtml(stelle, INVENTARBUCHSTABEN)}${symbolHtml(spiel.daten, umgebung.symbole, gegenstand)} ${nomenForm(gegenstand, "nom", "zahl")}${ladungen}${verschleissText(texte, gegenstand)}${angelegt}</li>`;
+    return `<li${gewaehlt}${zielAttribut({ stelle })}${ziehbar(`gegenstand:${gegenstand.typ}`)}>${buchstabeHtml(stelle, INVENTARBUCHSTABEN)}${symbolHtml(spiel.daten, umgebung.symbole, gegenstand)} ${nomenForm(gegenstand, "nom", "zahl")}${ladungen}${anstrichKurz(texte, gegenstand)}${verschleissText(texte, gegenstand)}${angelegt}</li>`;
   });
   const liste = `<ul>${zeilen.length ? zeilen.join("") : `<li class="leise">${text("ui.leer")}</li>`}</ul>`;
   const gewaehlt = gewaehlterGegenstand(zustand, spiel);
@@ -198,6 +217,7 @@ fensterinhaltAnmelden("inventar", (umgebung, zustand) => {
         ${gewaehlt.sud?.stufe ? `<li>${text("ui.stufe")}: ${text(`stufe.${gewaehlt.sud.stufe}`)}</li>` : ""}
         ${anzahlVon(gewaehlt) > 1 ? `<li>${text("ui.anzahl")}: ${anzahlVon(gewaehlt)}</li>` : ""}
         ${gewaehlt.ladungen ? `<li>${text("ui.ladungen")}: ${ladungenVon(gewaehlt)} / ${gewaehlt.ladungen.hoechstens}</li>` : ""}
+        ${anstrichZeile(spiel, texte, gewaehlt)}
         ${gewaehlt.haltbarkeit ? `<li>${text("ui.haltbarkeit")}: ${haltbarkeitProzent(gewaehlt)} %</li>` : ""}
         ${gewaehlt.kessel ? kesselZeilen(spiel, text, gewaehlt.kessel) : ""}
         ${istAngelegt(gesteuerte, gewaehlt.id) ? `<li>${text("ui.angelegt")}</li>` : ""}
@@ -213,6 +233,8 @@ fensterinhaltAnmelden("inventar", (umgebung, zustand) => {
     if (gewaehlt.trinkbar) knoepfe.push({ taste: { code: "KeyT", zeichen: "t" }, text: text("ui.knopf.trinken") });
     if (gewaehlt.lesbar) knoepfe.push({ taste: { code: "KeyL", zeichen: "l" }, text: text("ui.knopf.lesen") });
     if (gewaehlt.ausruestung) knoepfe.push({ taste: { code: "KeyA", zeichen: "a" }, text: text(istAngelegt(gesteuerte, gewaehlt.id) ? "ui.knopf.ablegen" : "ui.knopf.anlegen") });
+    if (gewaehlt.absud) knoepfe.push({ taste: { code: "KeyB", zeichen: "b" }, text: text("ui.knopf.bestreichen") });
+    if (gewaehlt.bestrichen) knoepfe.push({ taste: { code: "KeyX", zeichen: "x" }, text: text("ui.knopf.abwischen") });
     knoepfe.push({ taste: { code: "KeyW", zeichen: "w" }, text: text("ui.knopf.werfen") }, { taste: { code: "KeyF", zeichen: "f" }, text: text("ui.knopf.fallenlassen") });
     knoepfe.push({ taste: { code: "Delete" }, text: text("ui.knopf.herunter") });
   }

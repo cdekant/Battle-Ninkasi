@@ -7,7 +7,7 @@ export default {
   koerper_und_bewegung: { text: "skillgruppe.koerper_und_bewegung", sets: ["zaehigkeit", "dauerlauf", "sprint", "tragen", "leichte_ruestung", "schwere_ruestung"] },
   stoffwechsel_und_pegel: { text: "skillgruppe.stoffwechsel_und_pegel", sets: ["leber", "standfestigkeit", "lp_regeneration", "kampf_lp_regeneration", "mp_regeneration", "kampf_mp_regeneration", "bierbauch"] },
   wahrnehmung: { text: "skillgruppe.wahrnehmung", sets: ["fernsicht", "nachtsicht", "daemmersicht", "schleichen"] },
-  kampf: { text: "skillgruppe.kampf", sets: ["ausweichen", "abhaertung_hitze", "abhaertung_aetzendes", "abhaertung_strom", "nahkampf_allgemein", "kurze_klingen", "lange_klingen", "wuchtwaffen", "stangenwaffen", "waffenwechsel", "fernkampf_allgemein", "werfen", "spannwaffen", "praezision"] },
+  kampf: { text: "skillgruppe.kampf", sets: ["ausweichen", "abhaertung_hitze", "abhaertung_aetzendes", "abhaertung_strom", "nahkampf_allgemein", "kurze_klingen", "lange_klingen", "wuchtwaffen", "stangenwaffen", "waffenwechsel", "fernkampf_allgemein", "werfen", "spannwaffen", "praezision", "bestreichen"] },
   brauen: { text: "skillgruppe.brauen", sets: [] },
   anlagen_und_fallen: { text: "skillgruppe.anlagen_und_fallen", sets: [] },
   soziales: { text: "skillgruppe.soziales", sets: [] },

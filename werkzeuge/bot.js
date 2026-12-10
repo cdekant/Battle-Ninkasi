@@ -286,6 +286,14 @@ function zufallsbefehl(botZufall, spiel) {
   if (wurf === 24) return { art: "nachladen" };
   // Brauen (src/systeme/brauen.js) über das Fenster: neben einem Kessel oft, sonst selten, dann ohne Kessel abgelehnt
   if (wurf === 25 || (wurf > 25 && wurf <= 40 && kesselBei(spiel, gesteuerte))) return brauenUeberFenster(botZufall, spiel);
+  // Bestreichen (src/systeme/bestreichen.js): ein zufälliger Absud auf ein zufälliges Stück, Abwischen eines zufälligen;
+  // abgelehnte Paare prüfen die Ablehnungen mit
+  if ((wurf === 26 || wurf === 27) && gesteuerte.inventar?.length) {
+    const zufallsstueck = () => gesteuerte.inventar[zufallsGanzzahl(botZufall, 0, gesteuerte.inventar.length - 1)];
+    const absude = gesteuerte.inventar.filter((id) => spiel.zustand.entitaeten[id]?.absud);
+    if (wurf === 27) return { art: "abwischen", gegenstandId: zufallsstueck() };
+    if (absude.length) return { art: "bestreichen", gegenstandId: absude[zufallsGanzzahl(botZufall, 0, absude.length - 1)], zielId: zufallsstueck() };
+  }
   if (wurf === 22 && gesteuerte.epGuthaben > 0) {
     const befehl = lernenUeberSkillfenster(botZufall, spiel);
     if (befehl) return befehl;
