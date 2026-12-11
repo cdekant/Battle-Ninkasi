@@ -376,11 +376,13 @@ Die Faust ist, was bleibt, wenn die Waffe bricht, und sie soll bis in die Tiefe 
 
 #### Faustkampf
 
+**Im Spiel**
+
 + Eigenschaften: Körperlichkeit, sekundär Gewandtheit
-+ Die nüchterne Technik, das Boxen
++ Die nüchterne Technik, das Boxen; steht allein ohne Grundset, Nahkampf allgemein wirkt zusätzlich auf die Faust
 + Lehrling: Genauigkeit
 + Geselle: Schaden, kräftig steigend
-+ Meister: Kombination, mit einer Chance folgt ein zweiter Schlag; der Skill baut den angeborenen Angriff aus, er gibt keine Fähigkeit
++ Meister: Kombination, nach einem Treffer folgt mit einer Chance ein zweiter Schlag, nach einem Fehlschlag nie (anders als das Nachsetzen der Langen Klingen); der Skill baut den angeborenen Angriff aus, er gibt keine Fähigkeit
 + Göttlich: die Faust der Göttin ignoriert einen Teil der Rüstung
 + Voraussetzung für den Kopfstoß, eine Fähigkeit aus der Welt (kurz betäubend, mit einer Chance auf Rückschlag gegen Ninkasi selbst)
 
@@ -623,7 +625,7 @@ Alle Fernwaffen folgen einem Modell, von der Schleuder bis zum Laser; was sie un
 + Steht allein wie Präzision; bestreichen lässt sich auch ohne das Set und auch im Kampf, nur langsam
 + Tiers: Lehrling ein Anstrich hält mehr Treffer, Geselle Auftragen kostet weniger Zeit und taugt so im Kampf, Meister ein Fläschchen reicht für einen ganzen Stapel Munition, göttlich ein Krit trifft auch mit dem Anstrich kritisch, er wirkt stärker
 
-Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Kampfwerte (Profile mit Tags, Gattungen und Handhabung, Kampfwerte, Wehrlos, Bedingungen `gegenueber_ahnungslos`, `gegenueber_wehrlos` und `pegel_ab`), Skills und Lernen, Fernkampf (das Modell der Fernwaffen mit Munition, Magazin und Salve, Abzug nach Entfernung, Weiterflug, Durchschuss), Tempo der Gattungen über die Tags an den Zeitkosten von Nahkampf, Schuss und Nachladen und Bewegung (Werfen mit Reichweite nach Gewicht, Streuung und Doppelwurf), Reichweite im Nahkampf und Zuvorkommen, Abwehr des Ziels umgehen über `ausweichen_des_ziels` und `ruestung_bei_krit`, [Gegenstaende.md](Gegenstaende.md), Ausrüstung (Tags des Waffenwechsels, freier Wechsel mit Abklingzeit), [Wirkungen.md](Wirkungen.md), Zustände (Folgeschaden mit dem Tag seiner Schadensart, kürzer über `dauer.zustand`, Blutung, Immunität gegen Zustände nach Tags, Betäubung, Verwundbar, Auslöser nur bei Krit); offen: Schaden nach dem Ausweichen (Entrinnen), der Ausweichschritt als Fähigkeit aus der Welt, Tags der Waffentypen für die Spezialisierungen, Abzug der zweiten Hand, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
+Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Kampfwerte (Profile mit Tags, Gattungen und Handhabung, Kampfwerte, Wehrlos, Bedingungen `gegenueber_ahnungslos`, `gegenueber_wehrlos` und `pegel_ab`), Skills und Lernen, Fernkampf (das Modell der Fernwaffen mit Munition, Magazin und Salve, Abzug nach Entfernung, Weiterflug, Durchschuss), Tempo der Gattungen über die Tags an den Zeitkosten von Nahkampf, Schuss und Nachladen und Bewegung (Werfen mit Reichweite nach Gewicht, Streuung und Doppelwurf), Reichweite im Nahkampf und Zuvorkommen, Abwehr des Ziels umgehen über `ausweichen_des_ziels`, `ruestung_des_ziels` und `ruestung_bei_krit`, [Gegenstaende.md](Gegenstaende.md), Ausrüstung (Tags des Waffenwechsels, freier Wechsel mit Abklingzeit), [Wirkungen.md](Wirkungen.md), Zustände (Folgeschaden mit dem Tag seiner Schadensart, kürzer über `dauer.zustand`, Blutung, Immunität gegen Zustände nach Tags, Betäubung, Verwundbar, Auslöser nur bei Krit); offen: Schaden nach dem Ausweichen (Entrinnen), der Ausweichschritt als Fähigkeit aus der Welt, Tags der Waffentypen für die Spezialisierungen, Abzug der zweiten Hand, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Brauen
 

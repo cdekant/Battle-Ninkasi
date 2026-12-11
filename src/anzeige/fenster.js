@@ -154,7 +154,7 @@ function anstrichZeile(spiel, texte, gegenstand) {
   const anstrich = gegenstand.bestrichen;
   if (!anstrich) return "";
   const typ = getraenkFuer(spiel.daten, anstrich.richtung, anstrich.pol);
-  const absud = typ ? texte.nomenForm({ typ, anzahl: 1 }, "nom", "ohne") : `${anstrich.richtung}`;
+  const absud = typ ? texte.nomenForm({ text: spiel.daten.gegenstaende[typ].text, anzahl: 1 }, "nom", "ohne") : `${anstrich.richtung}`;
   const schluessel = bestreichbarAls(gegenstand) === "waffe" ? "ui.anstrich_treffer" : "ui.anstrich";
   return `<li>${texte.text(schluessel, { absud, grad: anstrich.grad, treffer: anstrich.treffer })}</li>`;
 }

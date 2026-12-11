@@ -26,8 +26,8 @@
 //   Widerstand R:  menge × H / (H + R), negativ menge × (H − 2R) / (H − R), nähert sich also dem Doppelten
 // Marker als Tags an Angriff oder Effekt: verfehlt_nie, unblockbar, ignoriert_ruestung
 // Modifikatoren der Angreiferin auf die Abwehr des Ziels, mit den Tags des Angriffs und dem Ziel als Gegenüber:
-//   ausweichen_des_ziels auf das Ausweichen des Ziels (nicht auf die Grundverteidigung), ruestung_bei_krit auf seine
-//   Rüstung nur bei einem Krit; z.B. Präzision (daten/skills.js)
+//   ausweichen_des_ziels auf das Ausweichen des Ziels (nicht auf die Grundverteidigung), ruestung_des_ziels auf seine
+//   Rüstung bei jedem Treffer, ruestung_bei_krit danach nur bei einem Krit; z.B. Präzision und Faustkampf (daten/skills.js)
 // Lautloser Tod (lautloserTod): eine Angriffsaktion, die nur Ahnungslose angreift und alle tötet, bleibt mit Chance ohne
 //   Lärm; die Angriffsaktion gibt dann letzteAktion "lautlos" zurück (kern/spiel.js, Heimlichkeit ohne Kampfaufschlag)
 // Regelwerte in daten/regeln.js (kampf).
@@ -365,15 +365,17 @@ export function ruestungGegen(spiel, ziel, art, umstaende = {}) {
   return Math.max(0, modifiziert(spiel, ziel, ziele, basis, umstaende));
 }
 
-// Fester Abzug, ein Treffer mit Schaden behält mindestens mindestschadenNachRuestung; bei einem Krit mindert der
-// Modifikator ruestung_bei_krit der Angreiferin die Rüstung vorher
+// Fester Abzug, ein Treffer mit Schaden behält mindestens mindestschadenNachRuestung; vorher mindern die Modifikatoren
+// der Angreiferin die Rüstung, ruestung_des_ziels bei jedem Treffer, danach ruestung_bei_krit nur bei einem Krit
 anmelden("haken", "vor_schaden", (spiel, kontext) => {
   const ziel = spiel.zustand.entitaeten[kontext.zielId];
   if (!ziel || kontext.menge <= 0 || kontext.tags.includes("ignoriert_ruestung")) return;
   let ruestung = ruestungGegen(spiel, ziel, kontext.schadensart, umstaendeDesSchadens(kontext, kontext.quelleId));
   const quelle = spiel.zustand.entitaeten[kontext.quelleId];
-  if (ruestung > 0 && kontext.kritisch && quelle) {
-    ruestung = Math.max(0, modifiziert(spiel, quelle, "ruestung_bei_krit", ruestung, umstaendeDesSchadens(kontext, kontext.zielId)));
+  if (ruestung > 0 && quelle) {
+    const umstaende = umstaendeDesSchadens(kontext, kontext.zielId);
+    ruestung = Math.max(0, modifiziert(spiel, quelle, "ruestung_des_ziels", ruestung, umstaende));
+    if (ruestung > 0 && kontext.kritisch) ruestung = Math.max(0, modifiziert(spiel, quelle, "ruestung_bei_krit", ruestung, umstaende));
   }
   if (ruestung === 0) return;
   const nachher = Math.max(Math.min(kontext.menge, kampfregeln(spiel).mindestschadenNachRuestung), kontext.menge - ruestung);

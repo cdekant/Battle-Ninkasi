@@ -87,6 +87,17 @@ test("ruestung_bei_krit: die Angreiferin mindert die Rüstung des Ziels nur bei 
   assert.equal(schadenDurch("hieb", { ziel: panzer }, { kritisch: true }).verlust, 11, "ohne Modifikator 15 - 4");
 });
 
+test("ruestung_des_ziels: die Angreiferin mindert die Rüstung des Ziels bei jedem Treffer, ruestung_bei_krit danach", () => {
+  const panzer = { kampfwerte: { ruestung: 4 } };
+  const faust = { modifikatoren: [{ ziel: "ruestung_des_ziels", tag: "waffenlos", art: "prozent", betrag: -50, quelle: "test" }] };
+  const treffer = schadenDurch("hieb", { angreifer: faust, ziel: panzer }, { tags: ["waffenlos"] });
+  assert.deepEqual([treffer.verlust, treffer.meldung.ruestungAbzug], [8, 2], "10 - 4 x 0,5, ohne Krit");
+  assert.equal(schadenDurch("hieb", { angreifer: faust, ziel: panzer }, { tags: ["lange_klinge"] }).verlust, 6, "nur mit dem Tag des Modifikators");
+  const beide = { modifikatoren: [...faust.modifikatoren, { ziel: "ruestung_bei_krit", art: "prozent", betrag: -50, quelle: "test" }] };
+  assert.equal(schadenDurch("hieb", { angreifer: beide, ziel: panzer }, { tags: ["waffenlos"], kritisch: true }).verlust, 14, "15 - 4 x 0,5 x 0,5");
+  assert.equal(schadenDurch("durchbohren", { angreifer: faust, ziel: panzer }, { tags: ["waffenlos"] }).verlust, 10, "ignoriert_ruestung bleibt");
+});
+
 test("Gegen Willenskraft: der Baustein trefferwurf wirkt sonst den Ersatz", () => {
   const getroffen = schadenDurch("gedankenstoss", { ziel: { kampfwerte: { ausweichen: SEHR_VIEL } } });
   assert.equal(getroffen.verlust, 8, "Ausweichen zählt gegen Psi nicht");

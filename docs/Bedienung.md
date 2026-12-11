@@ -1,6 +1,6 @@
 # Battle Ninkasi - Bedienung
 
-Stand: 2026-12-10
+Stand: 2026-12-11
 
 Zuständig für: `src/eingabe/aktionskatalog.js`, `src/eingabe/anstossen.js`, `src/eingabe/befehlszeile.js`, `src/eingabe/belegung.js`, `src/eingabe/belegunganpassen.js`, `src/eingabe/charakter.js`, `src/eingabe/brauen.js`, `src/eingabe/rezeptbuch.js`, `src/eingabe/eingabe.js`, `src/eingabe/einstellungen.js`, `src/eingabe/einstellungsfenster.js`, `src/eingabe/einstellungskatalog.js`, `src/eingabe/erkunden.js`, `src/eingabe/arenakampf.js`, `src/eingabe/erstellung.js`, `src/eingabe/esckette.js`, `src/eingabe/faehigkeiten.js`, `src/eingabe/fenster.js`, `src/eingabe/fernangriff.js`, `src/eingabe/hilfe.js`, `src/eingabe/inventar.js`, `src/eingabe/karte.js`, `src/eingabe/laufen.js`, `src/eingabe/liste.js`, `src/eingabe/maus.js`, `src/eingabe/menue.js`, `src/eingabe/rasten.js`, `src/eingabe/reise.js`, `src/eingabe/schnellleiste.js`, `src/eingabe/texteingabe.js`, `src/eingabe/verlauf.js`, `src/eingabe/zielmodus.js`, `src/anzeige/fenster.js`, `src/anzeige/charakterfenster.js`, `src/anzeige/braufenster.js`, `src/anzeige/spinnennetz.js`, `src/anzeige/systemfenster.js`, `src/anzeige/einstellungsanzeige.js`, `src/systeme/vorschau.js`, `src/systeme/untersuchen.js`
 
@@ -242,7 +242,7 @@ Regeln:
 
 ## Tests
 
-+ `tests/aktionskatalog.test.js` (Katalog, Belegung, Übersetzen), `tests/inventarreiter.test.js` (Reiter, Sortierung, Kulturen, Schema der Ausrüstung, feste Größe und Last im Titel, Belegung der Plätze, Zeile der Ausrüstung in der Seitenleiste), `tests/fernkampf.test.js` (Fernangriff, Zielmodus und Vorschau beim Schießen, Streuung, Chance nach Entfernung und Weiterflug in der Vorschau), `tests/einstellungen.test.js` (Katalog, eigene Belegung), `tests/fenster.test.js` und `tests/fensterklick.test.js` (Fensterstapel, Fensterarten, Klicks über `data-taste` und `data-ziel`), `tests/arena.test.js` (automatischer Kampf), `tests/oberflaeche.test.js` (Esc-Kette, Menü, Verlauf, dazu Log, Seitenleiste und Minikarte aus [Anzeige.md](Anzeige.md)), `tests/schnellleiste.test.js`, `tests/zielmodus.test.js` (Cursor, Zielvorgabe, Vorschau), `tests/untersuchen.test.js`, `tests/ablaeufe.test.js` (Reise, Laufen, Rasten, Erkunden)
++ `tests/aktionskatalog.test.js` (Katalog, Belegung, Übersetzen), `tests/inventarreiter.test.js` (Reiter, Sortierung, Kulturen, Schema der Ausrüstung, feste Größe und Last im Titel, Belegung der Plätze, Zeile der Ausrüstung in der Seitenleiste, Anstrich in den Einzelheiten), `tests/fernkampf.test.js` (Fernangriff, Zielmodus und Vorschau beim Schießen, Streuung, Chance nach Entfernung und Weiterflug in der Vorschau), `tests/einstellungen.test.js` (Katalog, eigene Belegung), `tests/fenster.test.js` und `tests/fensterklick.test.js` (Fensterstapel, Fensterarten, Klicks über `data-taste` und `data-ziel`), `tests/arena.test.js` (automatischer Kampf), `tests/oberflaeche.test.js` (Esc-Kette, Menü, Verlauf, dazu Log, Seitenleiste und Minikarte aus [Anzeige.md](Anzeige.md)), `tests/schnellleiste.test.js`, `tests/zielmodus.test.js` (Cursor, Zielvorgabe, Vorschau), `tests/untersuchen.test.js`, `tests/ablaeufe.test.js` (Reise, Laufen, Rasten, Erkunden)
 + Der Bot benutzt Abläufe, Zielmodus, Untersuchen und alle Fenster am echten Spielstand (siehe [Entwicklung.md](Entwicklung.md), Bot und Werkzeuge)
 
 ## Verweise

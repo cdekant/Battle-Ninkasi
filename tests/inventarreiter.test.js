@@ -18,6 +18,7 @@ import { Oberflaeche } from "../src/anzeige/oberflaeche.js";
 import { symbolHtml } from "../src/anzeige/symbole.js";
 import { erstelleTexte } from "../src/anzeige/texte.js";
 import { erstelleGrammatik } from "../src/anzeige/grammatik.js";
+import { getraenkFuer } from "../src/systeme/absud.js";
 
 const texte = erstelleTexte(texteDe, erstelleGrammatik(grammatikDe));
 const daten = datenLaden(rohdaten, { texte: texteDe, nomenPruefen: erstelleGrammatik(grammatikDe).pruefen });
@@ -159,4 +160,18 @@ test("Seitenleiste: die angelegten Stücke als Zeile von Bildern, ohne Tiles als
   assert.doesNotMatch(seitenleiste.element.innerHTML, /ausruestungszeile/);
   const bilder = { url: (name) => (name === "dolch" ? "data:bild" : null) };
   assert.match(symbolHtml(daten, bilder, { typ: "dolch" }, "Dolch"), /<img class="symbol" src="data:bild" alt="" title="Dolch">/, "mit Tile das Bild");
+});
+
+test("Einzelheiten eines bestrichenen Stücks nennen den Absud beim Namen", (t) => {
+  const { spiel } = aufstellen();
+  const dolch = gegenstaendeImReiter(spiel, {}).find((gegenstand) => gegenstand.typ === "dolch");
+  const getraenk = getraenkFuer(daten, "feuer", "gift");
+  assert.ok(getraenk, "der Spielinhalt hat ein Feuergift");
+  dolch.bestrichen = { richtung: "feuer", pol: "gift", grad: 2, treffer: 3 };
+  const warnungen = [];
+  t.mock.method(console, "warn", (meldung) => warnungen.push(meldung));
+  const html = fensterHtml({ spiel, daten, texte, belegung }, fensterOeffnen([], "inventar", { gewaehlt: dolch.id }));
+  const name = texte.nomenForm({ text: daten.gegenstaende[getraenk].text, anzahl: 1 }, "nom", "ohne");
+  assert.ok(html.includes(`Anstrich: ${name}, Grad 2, noch 3 Treffer`), "Name, Grad und Treffer");
+  assert.deepEqual(warnungen, [], "kein Text fehlt");
 });

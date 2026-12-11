@@ -821,6 +821,59 @@ test("Grundgerüst Kurze Klingen: vier Tiers machen kurze Klingen genauer, härt
   assert.equal(stapelAn(gepanzert), 0, "andere Gattungen lassen nicht bluten");
 });
 
+test("Grundgerüst Faustkampf: vier Tiers machen die Faust genauer, deutlich härter, lassen Treffer kombinieren und Rüstung durchschlagen", (t) => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "faustkampf");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  assert.ok(tiers.every((name) => !skillVon(spiel, name).voraussetzungen), "steht allein ohne Grundset");
+  const faust = ninkasi.angriffe.find((profil) => profil.name === "faust").tags;
+  assert.ok(faust.includes("waffenlos"), "die angeborene Faust ist waffenlos");
+  const werte = (tags) => ({
+    genauigkeit: modifiziert(spiel, ninkasi, "genauigkeit", 80, { tags }),
+    schaden: modifiziert(spiel, ninkasi, "schaden", 100, { tags }),
+    ruestung: modifiziert(spiel, ninkasi, "ruestung_des_ziels", 100, { tags }),
+  });
+  const schwert = ["nahkampf", "lange_klinge"];
+  const unberuehrt = werte(schwert);
+  const schwellen = (name) => schwellenVon(spiel, skillVon(spiel, name));
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  stufeSetzen(ninkasi, lehrling, schwellen(lehrling)[4]);
+  assert.equal(werte(faust).genauigkeit, 100, "Lehrling: +20 Genauigkeit");
+  stufeSetzen(ninkasi, geselle, schwellen(geselle)[4]);
+  assert.equal(werte(faust).schaden, 175, "Geselle: Schaden mal 1,75");
+  stufeSetzen(ninkasi, goettlich, schwellen(goettlich)[4]);
+  assert.equal(werte(faust).ruestung, 50, "göttlich: nur die halbe Rüstung zählt");
+  assert.deepEqual(werte(schwert), unberuehrt, "Waffen bleiben, wie sie sind");
+
+  // Meister: nur nach einem Treffer der Faust 5 % je Stufe auf einen zweiten Schlag
+  const kombination = skillVon(spiel, meister).ausloeserJeStufe;
+  assert.deepEqual(kombination.map(({ bei }) => bei), ["nach_treffer"], "kein zweiter Schlag nach einem Fehlschlag");
+  const kampf = miniSpiel(["#####", "#...#", "#####"], { skills: spiel.daten.skills, effekte: { ...spiel.daten.effekte, klaps: { schritte: [{ baustein: "schaden", art: "stumpf", menge: 1 }] } } });
+  const boxerin = wesen(kampf, 1, 1, "ninkasi", 100, { angriffe: [{ name: "faust", genauigkeit: 80, effekt: "klaps", tags: [...faust, "verfehlt_nie"] }] });
+  boxerin.skills = { [meister]: { lernpunkte: schwellen(meister)[4], rest: 0 } };
+  const pfahl = wesen(kampf, 2, 1, "feinde", 100000);
+  let schlaege = 0;
+  hakenFuerTest(t, "vor_angriff", (_, kontext) => { if (kontext.quelleId === boxerin.id) schlaege += 1; });
+  const schlagen = (anzahl) => {
+    schlaege = 0;
+    for (let i = 0; i < anzahl; i++) {
+      nahkampf(kampf, boxerin, pfahl);
+      vorgangAbschliessen(kampf);
+    }
+    return schlaege;
+  };
+  const aktionen = 2000;
+  const mehr = (schlagen(aktionen) - aktionen) / aktionen;
+  assert.ok(mehr > 0.24 && mehr < 0.34, `jeder Schlag trifft: rund 29 % mehr Schläge auf Stufe 5, gemessen ${mehr}`);
+  boxerin.angriffe[0].tags = [...faust];
+  pfahl.kampfwerte = { ausweichen: 1_000_000_000 };
+  assert.equal(schlagen(200), 200, "ohne Treffer keine Kombination");
+  boxerin.angriffe[0].tags = [...schwert, "verfehlt_nie"];
+  delete pfahl.kampfwerte;
+  assert.equal(schlagen(200), 200, "mit einer Waffe kombiniert sie nie");
+});
+
 test("Grundgerüst Lange Klingen: vier Tiers machen lange Klingen genauer, härter, schneller und lassen sie nachsetzen", (t) => {
   const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
   const ninkasi = spielerin(spiel.zustand);

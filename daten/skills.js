@@ -283,6 +283,15 @@ const KURZE_KLINGEN = { set: "kurze_klingen", primaer: "gewandtheit", sekundaer:
 const LANGE_KLINGEN = { set: "lange_klingen", primaer: "gewandtheit", sekundaer: "koerperlichkeit" };
 const NACHSETZEN = { rolle: "quelle", tag: "lange_klinge", ziel: "ziel", effekt: "nachsetzen", chance: 5 };
 
+// Faustkampf: waffenloser Kampf, steht allein ohne Grundset, wirkt für jeden Angriff mit dem Tag waffenlos (die
+// angeborene Faust, später Waffen für die Faust); Nahkampf allgemein wirkt über den Tag nahkampf zusätzlich. Lehrling
+// +4 Genauigkeit je Stufe (+20, die Faust trifft mit 100 statt 80), Geselle +15 % Schaden je Stufe (mal 1,75, der
+// Faustschlag 1W6+2 im Mittel 5,5 → 9,6), Meister Kombination: nach jedem Treffer der Faust mit 5 % je Stufe (voll 25 %)
+// sofort ein zweiter Schlag ohne Zeit (daten/effekte.js kombination), der selbst weiterketten kann, gedämpft je
+// Kettenstufe (regeln.ausloeser.daempfungProStufe); göttlich die Faust der Göttin, -10 % ruestung_des_ziels je Stufe
+// (src/systeme/kampf.js), voll zählt bei jedem Treffer nur die halbe Rüstung
+const FAUSTKAMPF = { set: "faustkampf", primaer: "koerperlichkeit", sekundaer: "gewandtheit" };
+
 // Wuchtwaffen: Gattung des Nahkampfs (Schöpfkelle, Fasshammer, Streitkolben), wirkt für jeden Angriff mit dem Tag
 // wucht. Lehrling +4 Genauigkeit je Stufe (+20, der Fasshammer trifft mit 90 statt 70), Geselle +5 % Schaden je Stufe
 // (mal 1,25, der Hammerschlag 2W6+3 im Mittel 10 → 12,5), Meister -4 % Zeit je Stufe für den Angriff (mal 0,8,
@@ -425,6 +434,13 @@ export default {
   werfen_geselle: { ...WERFEN, text: "skill.werfen_geselle", tier: 2, jeStufe: [{ ziel: "reichweite", tag: "wurf", art: "plus", betrag: 1 }] },
   werfen_meister: { ...WERFEN, text: "skill.werfen_meister", tier: 3, jeStufe: [{ ziel: "kosten.werfen", tag: "wurf", art: "prozent", betrag: -4 }] },
   werfen_goettlich: { ...WERFEN, text: "skill.werfen_goettlich", tier: 4, jeStufe: [{ ziel: "doppelwurf", tag: "wurf", art: "plus", betrag: 10 }] },
+  faustkampf_lehrling: { ...FAUSTKAMPF, text: "skill.faustkampf_lehrling", tier: 1, jeStufe: [{ ziel: "genauigkeit", tag: "waffenlos", art: "plus", betrag: 4 }] },
+  faustkampf_geselle: { ...FAUSTKAMPF, text: "skill.faustkampf_geselle", tier: 2, jeStufe: [{ ziel: "schaden", tag: "waffenlos", art: "prozent", betrag: 15 }] },
+  faustkampf_meister: {
+    ...FAUSTKAMPF, text: "skill.faustkampf_meister", tier: 3,
+    ausloeserJeStufe: [{ bei: "nach_treffer", rolle: "quelle", tag: "waffenlos", ziel: "ziel", effekt: "kombination", chance: 5 }],
+  },
+  faustkampf_goettlich: { ...FAUSTKAMPF, text: "skill.faustkampf_goettlich", tier: 4, jeStufe: [{ ziel: "ruestung_des_ziels", tag: "waffenlos", art: "prozent", betrag: -10 }] },
   kurze_klingen_lehrling: {
     ...KURZE_KLINGEN, text: "skill.kurze_klingen_lehrling", tier: 1,
     voraussetzungen: [{ skill: "nahkampf_allgemein_lehrling", stufe: 3 }],

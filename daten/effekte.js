@@ -15,6 +15,10 @@ export default {
   nachsetzen: {
     schritte: [{ baustein: "angreifen", tag: "lange_klinge" }],
   },
+  // Kombination der Faust (daten/skills.js, faustkampf_meister): ein zweiter Schlag nur mit waffenlosen Profilen
+  kombination: {
+    schritte: [{ baustein: "angreifen", tag: "waffenlos" }],
+  },
   // Blutung (daten/zustaende.js): je Welttick 1 Schnittschaden je Stapel; der Tag ignoriert_ruestung kommt vom Zustand
   bluten: {
     schritte: [{ baustein: "schaden", art: "schnitt", menge: 1, mitStaerke: true }],
