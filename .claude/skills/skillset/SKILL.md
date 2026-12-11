@@ -37,6 +37,7 @@ Zuständiges Dokument: docs/Entwicklung.md, Ablauf einer Version. Ein Set ist ei
 ## 4. Messen
 
 + `node werkzeuge/arena.js archetypen 300` und dasselbe mit `--ep 0`, Zeilen ohne `Stufen` und Warnungen vergleichen
++ Ob die Messung gegen die Vorversion bitgleich bleibt, mit einer Arbeitskopie messen (`git worktree add <scratchpad>/basis HEAD`, danach `git worktree remove`), statt aus den Zahlen der Doku zu schließen; Zeilen mit Dauer und Version ausgenommen
 + Was sich ändert (Siege, LP-Verlust, Zeit, Getränke) kurz festhalten; trennt die Arena nicht, das sagen
 
 ## 5. Doku nachführen

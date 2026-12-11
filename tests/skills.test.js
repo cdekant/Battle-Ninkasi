@@ -605,11 +605,11 @@ test("Grundgerüst Ausweichen: vier gleiche Tiers, jeder senkt die Trefferchance
   assert.ok(vorher > 33 && vorher < 50, `voll ausgebaut deutlich seltener getroffen, nie unverwundbar (${vorher} %)`);
 });
 
-test("Grundgerüst Abhärtung: drei Sets, Lehrling und Geselle halbieren den Schaden ihrer Arten, Meister halbiert den Folgeschaden", () => {
+test("Grundgerüst Abhärtung: vier Sets, Lehrling und Geselle halbieren den Schaden ihrer Arten, Meister halbiert den Folgeschaden", () => {
   const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
   const ninkasi = spielerin(spiel.zustand);
   const halbwert = spiel.daten.regeln.kampf.halbwertWiderstand;
-  const ARTEN = { abhaertung_hitze: ["feuer"], abhaertung_aetzendes: ["saeure", "lauge"], abhaertung_strom: ["elektrisch"] };
+  const ARTEN = { abhaertung_hitze: ["feuer"], abhaertung_aetzendes: ["saeure", "lauge"], abhaertung_strom: ["elektrisch"], abhaertung_kaelte: ["kaelte"] };
   const alleArten = Object.values(ARTEN).flat();
   const schadenVon100 = (art) => schadenNachWiderstand(100, widerstandGegen(spiel, ninkasi, art, { tags: [art] }), halbwert);
   const dauerVon = (instanz) => instanz.ende - instanz.beginn;

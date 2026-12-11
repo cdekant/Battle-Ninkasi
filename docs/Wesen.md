@@ -16,7 +16,7 @@ Vorbilder: Caves of Qud (erst Ausweichen gegen den Treffer, dann Rüstung gegen 
 
 Daten:
 
-+ Schadensarten (`daten/schadensarten.js`): `stumpf`, `schnitt` (beide mit `ruestung: true`), `saeure`, `lauge`, `feuer`, `elektrisch`, `alkohol`, `gift`, `psi`, `magie` (reine Magie, z.B. Energieball)
++ Schadensarten (`daten/schadensarten.js`): `stumpf`, `schnitt` (beide mit `ruestung: true`), `saeure`, `lauge`, `feuer`, `elektrisch`, `kaelte`, `alkohol`, `gift`, `psi`, `magie` (reine Magie, z.B. Energieball)
 + Angriffsprofile am Wesen: `angriffe: [{ name, genauigkeit, effekt, kosten?, chance?, tags?, kritchance?, muster?, trifft?, reichweite? }]`; `name` ist je Wesen eindeutig und steht als `mittel.name` in Todesursache und Haken; `kosten` Vorgabe `kosten.nahkampf` des Wesens, sonst `aktionen.nahkampf` (z.B. Faust 50, Schöpfkelle 70, Fasshammer 100); `angriffskosten` gibt die Kosten mit allen Profilen ohne Wurf für die Anzeige; `reichweite` Vorgabe 1 (Maß der Reichweiten wie beim Kreis, siehe [Wirkungen.md](Wirkungen.md), Zielauswahl), z.B. 2 für Speer und Maischegabel
 + Kampfwerte am Wesen (`KAMPFWERTE`): `kampfwerte: { ausweichen, willenskraft, blocken, ruestung, kritchance, heimlichkeit, entdecken, kennerschaft, kraeuterkunde }`, Vorgabe je 0 (Heimlichkeit siehe Wahrnehmung, Entdecken siehe [Welt.md](Welt.md), Gelände, Kennerschaft siehe [Gegenstaende.md](Gegenstaende.md), Unbekanntes, Kräuterkunde siehe [Sude.md](Sude.md), Absud)
   + `ausweichen`: Verteidigung gegen körperliche Angriffe und Geschosse; `willenskraft`: Verteidigung gegen Psi (und Magie, wo die Daten es sagen) (`VERTEIDIGUNGEN`)

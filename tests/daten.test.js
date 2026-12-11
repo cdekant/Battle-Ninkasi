@@ -128,7 +128,7 @@ test("Kampfwerte, Widerstände, Immunität, Schadensarten und Regeln des Kampfs 
   const erwartet = [
     [{ kampfwerte: { tarnung: 3 } }, "kampfwerte.tarnung"],
     [{ kampfwerte: { ruestung: -1 } }, "kampfwerte.ruestung"],
-    [{ widerstaende: { kaelte: 50 } }, "widerstaende.kaelte"],
+    [{ widerstaende: { strahlung: 50 } }, "widerstaende.strahlung"],
     [{ widerstaende: { feuer: 1.5 } }, "widerstaende.feuer"],
     [{ immun: ["laerm"] }, 'Schadensart "laerm"'],
   ];

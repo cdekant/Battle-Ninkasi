@@ -11,6 +11,7 @@ export default {
   lauge: { text: "schaden.lauge" },
   feuer: { text: "schaden.feuer" },
   elektrisch: { text: "schaden.elektrisch" },
+  kaelte: { text: "schaden.kaelte" },
   alkohol: { text: "schaden.alkohol" },
   gift: { text: "schaden.gift" },
   psi: { text: "schaden.psi" },

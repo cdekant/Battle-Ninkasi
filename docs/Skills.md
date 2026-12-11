@@ -324,7 +324,7 @@ Wehrlos: Ein Gegner, der betäubt, gefesselt oder umgeworfen ist, wird sicher un
 
 ### Verteidigung
 
-Jede Schadensart hat ihre Abwehr an genau einer Stelle: Stumpf und Schnitt Rüstung und Zähigkeit (Körper und Bewegung), Gift und Alkohol Abwehr (Stoffwechsel und Pegel), Feuer, Säure, Lauge und Elektrisch die Abhärtung hier, Magie und Psi in ihren Kategorien; neue Schadensarten späterer Epochen (etwa Kälte, Strahlung) bringen ihr eigenes Set mit. Skills geben nie volle Immunität: Spezialisierung, Gegenstände, Buffs und Fähigkeiten nähern den Widerstand zusammen einer Obergrenze, die nur sehr schwer zu erreichen ist; Skills allein tragen etwa die Hälfte. Angeborene Immunität von Gegnern ist Gegnerdesign und bleibt.
+Jede Schadensart hat ihre Abwehr an genau einer Stelle: Stumpf und Schnitt Rüstung und Zähigkeit (Körper und Bewegung), Gift und Alkohol Abwehr (Stoffwechsel und Pegel), Feuer, Säure, Lauge, Elektrisch und Kälte die Abhärtung hier, Magie und Psi in ihren Kategorien; neue Schadensarten späterer Epochen (etwa Strahlung) bringen ihre eigene Abhärtung nach demselben Muster mit. Skills geben nie volle Immunität: Spezialisierung, Gegenstände, Buffs und Fähigkeiten nähern den Widerstand zusammen einer Obergrenze, die nur sehr schwer zu erreichen ist; Skills allein tragen etwa die Hälfte. Angeborene Immunität von Gegnern ist Gegnerdesign und bleibt.
 
 #### Ausweichen
 
@@ -367,6 +367,7 @@ Jede Schadensart hat ihre Abwehr an genau einer Stelle: Stumpf und Schnitt Rüst
 + Hitze: Feuer; Körperlichkeit, sekundär Trinkfestigkeit
 + Ätzendes: Säure und Lauge, das Brauereithema Reinigungsmittel; Körperlichkeit, sekundär Braukunde
 + Strom: Elektrisch; Körperlichkeit, sekundär Gewandtheit
++ Kälte: Kälte, Frost wie das Eis des Lagerkellers; Körperlichkeit, sekundär Trinkfestigkeit
 + Je drei Tiers: Lehrling und Geselle Widerstand, Meister Folgeschaden wie Brennen oder Verätzen hält kürzer
 
 ### Waffenloser Kampf

@@ -195,8 +195,8 @@ const AUSWEICHEN = {
   jeStufe: [{ ziel: "ausweichen", art: "plus", betrag: 4 }],
 };
 
-// Abhärtung, drei Sets mit je drei Tiers gegen die äußeren Schadensarten (Hitze: Feuer, Ätzendes: Säure und Lauge,
-// Strom: Elektrisch). Lehrling und Geselle +10 Widerstand je Stufe: nach Lehrling 50 Punkte (Schaden mal 2/3), nach
+// Abhärtung, vier Sets mit je drei Tiers gegen die äußeren Schadensarten (Hitze: Feuer, Ätzendes: Säure und Lauge,
+// Strom: Elektrisch, Kälte: Kälte; Strahlung später nach demselben Muster). Lehrling und Geselle +10 Widerstand je Stufe: nach Lehrling 50 Punkte (Schaden mal 2/3), nach
 // Geselle 100 (bei regeln.kampf.halbwertWiderstand 100 der halbe Schaden), so viel tragen Skills allein. Meister -10 %
 // je Stufe auf die Dauer des Folgeschadens (Zustände mit dem Tag der Schadensart, src/systeme/zustaende.js,
 // zustandsdauer), bei "multiplizieren" mal 0,5: brennend und verätzt halten halb so lang
@@ -213,6 +213,8 @@ const ABHAERTUNG_AETZENDES = { set: "abhaertung_aetzendes", primaer: "koerperlic
 const ABHAERTUNG_AETZENDES_JE_TIER = abhaertungJeTier(["saeure", "lauge"]);
 const ABHAERTUNG_STROM = { set: "abhaertung_strom", primaer: "koerperlichkeit", sekundaer: "gewandtheit" };
 const ABHAERTUNG_STROM_JE_TIER = abhaertungJeTier(["elektrisch"]);
+const ABHAERTUNG_KAELTE = { set: "abhaertung_kaelte", primaer: "koerperlichkeit", sekundaer: "trinkfestigkeit" };
+const ABHAERTUNG_KAELTE_JE_TIER = abhaertungJeTier(["kaelte"]);
 
 // Nahkampf allgemein: Grundset mit vier Tiers, wirkt für jeden Angriff mit dem Tag nahkampf, die Faust eingeschlossen.
 // Lehrling +4 Genauigkeit je Stufe (+20, hebt einen vollen Tier Ausweichen auf: der Dolch mit 90 trifft ein Ziel mit 80
@@ -393,6 +395,9 @@ export default {
   abhaertung_strom_lehrling: { ...ABHAERTUNG_STROM, text: "skill.abhaertung_strom_lehrling", tier: 1, jeStufe: ABHAERTUNG_STROM_JE_TIER[0] },
   abhaertung_strom_geselle: { ...ABHAERTUNG_STROM, text: "skill.abhaertung_strom_geselle", tier: 2, jeStufe: ABHAERTUNG_STROM_JE_TIER[1] },
   abhaertung_strom_meister: { ...ABHAERTUNG_STROM, text: "skill.abhaertung_strom_meister", tier: 3, jeStufe: ABHAERTUNG_STROM_JE_TIER[2] },
+  abhaertung_kaelte_lehrling: { ...ABHAERTUNG_KAELTE, text: "skill.abhaertung_kaelte_lehrling", tier: 1, jeStufe: ABHAERTUNG_KAELTE_JE_TIER[0] },
+  abhaertung_kaelte_geselle: { ...ABHAERTUNG_KAELTE, text: "skill.abhaertung_kaelte_geselle", tier: 2, jeStufe: ABHAERTUNG_KAELTE_JE_TIER[1] },
+  abhaertung_kaelte_meister: { ...ABHAERTUNG_KAELTE, text: "skill.abhaertung_kaelte_meister", tier: 3, jeStufe: ABHAERTUNG_KAELTE_JE_TIER[2] },
   nahkampf_allgemein_lehrling: { ...NAHKAMPF_ALLGEMEIN, text: "skill.nahkampf_allgemein_lehrling", tier: 1, jeStufe: NAHKAMPF_ALLGEMEIN_JE_TIER[0] },
   nahkampf_allgemein_geselle: { ...NAHKAMPF_ALLGEMEIN, text: "skill.nahkampf_allgemein_geselle", tier: 2, jeStufe: NAHKAMPF_ALLGEMEIN_JE_TIER[1] },
   nahkampf_allgemein_meister: { ...NAHKAMPF_ALLGEMEIN, text: "skill.nahkampf_allgemein_meister", tier: 3, jeStufe: NAHKAMPF_ALLGEMEIN_JE_TIER[2] },
