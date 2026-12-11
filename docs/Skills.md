@@ -172,10 +172,12 @@ Die Kategorie hält alle Skills, die den Stoffwechsel verändern: Abbau des Pege
 
 ### Abwehr
 
+**Im Spiel**
+
 + Eigenschaften: Trinkfestigkeit, sekundär Körperlichkeit
-+ Mehr Widerstand gegen Gift und Alkohol, später gegen Infektion, sobald es sie als Zustand gibt; nie volle Immunität (siehe Kampf, Verteidigung)
++ Mehr Widerstand gegen Gift und Alkohol; nie volle Immunität (siehe Kampf, Verteidigung)
 + Widerstand gegen äußere Schadensarten gehört zu Kampf, Verteidigung, gegen Magie und Psi in die eigenen Kategorien; mehr Schaden einer Art gehört zu dem, der ihn austeilt
-+ Tiers: Lehrling und Geselle mehr Widerstand, Meister wirkt auch gegen Infektion
++ Tiers: Lehrling und Geselle mehr Widerstand; Meister innere Leiden (Gift, Alkohol, Infektion, sobald es sie als Zustand gibt) halten kürzer; göttlich was die Göttin abwehrt, nährt ihren Rausch: der abgewehrte Schaden hebt den Pegel, so schützt sie nicht stärker, aber Gift wird ihr zum Trunk
 
 ### Kampftrinken
 
@@ -218,7 +220,7 @@ Die Kategorie hält alle Skills, die den Stoffwechsel verändern: Abbau des Pege
 + Ein Skill gegen die Uhr des Dursts (siehe [Stoffwechsel.md](Stoffwechsel.md), Durst), mit doppeltem Rang; Ninkasi dürstet weiter, nur später und milder
 + Zwei Tiers: Lehrling der Durst wächst langsamer, Geselle seine Strafen sind milder
 
-Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Stoffwechsel (samt Schaden auf den Pegel), Zahlen der Sets im Spiel in [Entwicklung.md](Entwicklung.md), Grundgerüst; offen: die Bausteine der übrigen Sets der Kategorie, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
+Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Stoffwechsel (samt Schaden auf den Pegel und Pegel aus Widerstand), Zahlen der Sets im Spiel in [Entwicklung.md](Entwicklung.md), Grundgerüst; offen: die Bausteine der übrigen Sets der Kategorie, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Wahrnehmung
 

@@ -101,6 +101,21 @@ const KAMPF_MP_REGENERATION = {
 // sonst erst bei 6 ‰. Göttlich: ein Krit, ausgeteilt wie erlitten, +40 % je Stufe, bringt das Dreifache des Gewinns.
 const RAUSCHGEIST = { set: "rauschgeist", primaer: "sinnlichkeit", sekundaer: "trinkfestigkeit" };
 
+// Abwehr: gegen die inneren Schadensarten Gift und Alkohol, das Gegenstück zur Abhärtung. Lehrling und Geselle +10
+// Widerstand je Stufe: nach Lehrling 50 Punkte (Schaden mal 2/3), nach Geselle 100 (bei regeln.kampf.halbwertWiderstand
+// 100 der halbe Schaden), so viel tragen Skills allein. Meister -10 % je Stufe auf die Dauer von Zuständen mit dem Tag
+// gift, alkohol oder infektion, bei "multiplizieren" mal 0,5: innere Leiden halten halb so lang, die Infektion, sobald
+// es sie als Zustand gibt. Göttlich +20 % je Stufe auf pegelAusWiderstand (src/systeme/abwehr.js): der abgewehrte
+// Schaden hebt den Pegel, voll ganz, zu regeln.kampf.pegelJeSchaden 10 je LP (20 Gift, 10 abgewehrt: +1 ‰)
+const ABWEHR = { set: "abwehr", primaer: "trinkfestigkeit", sekundaer: "koerperlichkeit" };
+const ABWEHR_ARTEN = ["gift", "alkohol"];
+const ABWEHR_JE_TIER = [
+  ABWEHR_ARTEN.map((schadensart) => ({ ziel: "widerstand", tag: schadensart, art: "plus", betrag: 10 })),
+  ABWEHR_ARTEN.map((schadensart) => ({ ziel: "widerstand", tag: schadensart, art: "plus", betrag: 10 })),
+  [...ABWEHR_ARTEN, "infektion"].map((tag) => ({ ziel: "dauer.zustand", tag, art: "prozent", betrag: -10 })),
+  ABWEHR_ARTEN.map((schadensart) => ({ ziel: "pegelAusWiderstand", tag: schadensart, art: "plus", betrag: 20 })),
+];
+
 // Bierbauch: ein Teil des Schadens senkt den Pegel statt der LP (src/systeme/bierbauch.js, Kosten
 // regeln.kampf.pegelJeSchaden 10 Pegel je LP); der Pegel begrenzt, was abgefangen wird. Lehrling und Geselle je +5
 // Prozentpunkte Anteil je Stufe: 25 %, zusammen 50 %. Meister -10 % Kosten je Stufe, bei "multiplizieren" mal 0,5:
@@ -530,6 +545,10 @@ export default {
     ...RAUSCHGEIST, text: "skill.rauschgeist_goettlich", tier: 4,
     jeStufe: [{ ziel: "kampfgewinnKrit.pp", art: "prozent", betrag: 40 }],
   },
+  abwehr_lehrling: { ...ABWEHR, text: "skill.abwehr_lehrling", tier: 1, jeStufe: ABWEHR_JE_TIER[0] },
+  abwehr_geselle: { ...ABWEHR, text: "skill.abwehr_geselle", tier: 2, jeStufe: ABWEHR_JE_TIER[1] },
+  abwehr_meister: { ...ABWEHR, text: "skill.abwehr_meister", tier: 3, jeStufe: ABWEHR_JE_TIER[2] },
+  abwehr_goettlich: { ...ABWEHR, text: "skill.abwehr_goettlich", tier: 4, jeStufe: ABWEHR_JE_TIER[3] },
   bierbauch_lehrling: { ...BIERBAUCH, text: "skill.bierbauch_lehrling", tier: 1, jeStufe: BIERBAUCH_JE_TIER[0] },
   bierbauch_geselle: { ...BIERBAUCH, text: "skill.bierbauch_geselle", tier: 2, jeStufe: BIERBAUCH_JE_TIER[1] },
   bierbauch_meister: { ...BIERBAUCH, text: "skill.bierbauch_meister", tier: 3, jeStufe: BIERBAUCH_JE_TIER[2] },

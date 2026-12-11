@@ -17,6 +17,7 @@ Zuständiges Dokument: docs/Entwicklung.md, Ablauf einer Version. Ein Set ist ei
 
 + Kein Code ohne Freigabe (CLAUDE.md)
 + Der Plan nennt: Tiers, Kennungen, Eigenschaften, Modifikatoren mit Zahlen und was sie über alle Stufen und Tiers ergeben, Kosten in EP je Tier
++ Prüfen, ob es die Zustände, Schadensarten und Tags gibt, die der Entwurf nennt (z.B. fehlte für Abwehr die Infektion); fehlt eins, gehört die Lösung in den Plan
 + Prüfen, ob das Set nur Daten braucht oder ein fehlendes System (Baustein, Haken, Zustand; die offenen stehen in Punkt 20); dann gehört das System mit in den Plan, samt der Frage, ob System und Set eine Version oder zwei werden
 + Skills, die eine angeborene Fähigkeit verbessern (Sprint, Meditieren, Zeitblinzeln), brauchen zuerst die Fähigkeit selbst
 
@@ -52,3 +53,9 @@ Zuständiges Dokument: docs/Entwicklung.md, Ablauf einer Version. Ein Set ist ei
 + `node --test tests/` und `node werkzeuge/bot.js` fehlerfrei
 + Bericht mit Zahlen und Messung; Commit (`Version X.Y.Z: Set <Name>`), annotierter Tag und Push erst auf Zuruf
 + Die Gedächtnisnotiz zum Skillsystem nachführen
+
+## 7. Rückkopplung
+
++ Nach jedem Set prüfen, was dieser Skill daraus lernt: fehlte ein Schritt, war einer überflüssig oder in falscher Reihenfolge, wird eine Entscheidung des Nutzers zur Regel für künftige Sets, wiederholte sich eine Prüfung von Hand
++ Funde im Bericht als Vorschlag nennen und erst mit Freigabe in den Skill übernehmen
++ Rückwirkend: sähen frühere Sets nach einer neuen Regel anders aus, kommt das als Fund in `docs/Systemausbau.md`, Punkt 20, statt still nachgebessert zu werden

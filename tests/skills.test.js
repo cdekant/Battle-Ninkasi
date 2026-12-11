@@ -21,6 +21,7 @@ import { trefferanteil, anteilInProzent, widerstandGegen, schadenNachWiderstand,
 import { zustandSetzen } from "../src/systeme/zustaende.js";
 import { rateBeimPegel, gewinnJeTreffer, anteilImKampf, optimalerPegel, rauschchance, filmrisschance } from "../src/systeme/stoffwechsel.js";
 import { bierbauchAnteil, pegelJeSchaden } from "../src/systeme/bierbauch.js";
+import { pegelAusWiderstandAnteil } from "../src/systeme/abwehr.js";
 import { anstrichTreffer, anstrichStaerke } from "../src/systeme/bestreichen.js";
 import { durststrafeProzent } from "../src/systeme/durst.js";
 import { nachrueckenEinstellungen } from "../src/systeme/nachruecken.js";
@@ -985,6 +986,31 @@ test("Grundgerüst Leber: zwei Tiers verdoppeln etwa den Abbau des Pegels", () =
   const abbau = modifiziert(spiel, ninkasi, "abbau.pegel", grundabbau);
   assert.equal(abbau, Math.round(grundabbau * anteil), "multipliziert, nicht addiert");
   assert.ok(abbau >= grundabbau * 1.9 && abbau <= grundabbau * 2, "etwa doppelt so schnell, nicht mehr");
+});
+
+test("Grundgerüst Abwehr: vier Tiers, Lehrling und Geselle halbieren Gift und Alkohol, Meister die inneren Leiden, göttlich nährt den Pegel", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const halbwert = spiel.daten.regeln.kampf.halbwertWiderstand;
+  const ARTEN = ["gift", "alkohol"];
+  const schadenVon100 = (art) => schadenNachWiderstand(100, widerstandGegen(spiel, ninkasi, art, { tags: [art] }), halbwert);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "abwehr");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  const voll = (name) => stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
+  voll(lehrling);
+  for (const art of ARTEN) assert.ok(schadenVon100(art) < 100 && schadenVon100(art) > 50, `Lehrling mildert ${art}`);
+  voll(geselle);
+  for (const art of ARTEN) assert.equal(schadenVon100(art), 50, `Geselle: halber Schaden durch ${art}`);
+  for (const art of ["feuer", "stumpf"]) assert.equal(schadenVon100(art), 100, `gegen ${art} hilft die Abwehr nicht`);
+  const grunddauer = 1000;
+  voll(meister);
+  for (const tag of [...ARTEN, "infektion"]) assert.equal(modifiziert(spiel, ninkasi, "dauer.zustand", grunddauer, { tags: [tag] }), grunddauer / 2, `Meister: ${tag} halb so lang`);
+  assert.equal(modifiziert(spiel, ninkasi, "dauer.zustand", grunddauer, { tags: ["feuer"] }), grunddauer);
+  for (const art of ARTEN) assert.equal(pegelAusWiderstandAnteil(spiel, ninkasi, { tags: [art] }), 0, "ohne göttlich kein Pegel");
+  voll(goettlich);
+  for (const art of ARTEN) assert.equal(pegelAusWiderstandAnteil(spiel, ninkasi, { tags: [art] }), 100, `göttlich: der ganze abgewehrte ${art} nährt den Pegel`);
+  assert.equal(pegelAusWiderstandAnteil(spiel, ninkasi, { tags: ["feuer"] }), 0);
 });
 
 test("Grundgerüst Bierbauch: vier Tiers lenken die Hälfte des Schadens auf den Pegel, halbieren die Kosten und schließen Krits ein", () => {
