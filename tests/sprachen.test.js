@@ -1,5 +1,6 @@
 // Sprachdateien (siehe docs/Texte.md, Sprachdateien): Hauptwörter und Adjektive nach der Grammatik ihrer Sprache,
-// gleiche Platzhalter in beiden Sprachen, dieselben Schlüssel im Grundgerüst, keine doppelten Schlüssel, Wahl der Sprache.
+// gleiche Platzhalter in beiden Sprachen, dieselben Schlüssel im Grundgerüst, keine doppelten Schlüssel, Texte der
+// Skillwirkungen im Charakterfenster, Wahl der Sprache.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -8,7 +9,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import regelnDe from "../sprache/de/grammatik.js";
 import regelnEn from "../sprache/en/grammatik.js";
-import { texte, texteDesGrundgeruests } from "../src/inhalt.js";
+import { texte, texteDesGrundgeruests, rohdaten } from "../src/inhalt.js";
 import { erstelleGrammatik } from "../src/anzeige/grammatik.js";
 import { platzhalterVon } from "../src/anzeige/texte.js";
 import { SPRACHEN, spracheWaehlen, EINSTELLUNGEN } from "../src/eingabe/einstellungskatalog.js";
@@ -61,6 +62,24 @@ test("ein Schlüssel hat in beiden Sprachen dieselbe Art und dieselben Platzhalt
 test("das Grundgerüst hat in beiden Sprachen dieselben Schlüssel", () => {
   const nurDeutsch = Object.keys(texteDesGrundgeruests.de).filter((schluessel) => !(schluessel in texteDesGrundgeruests.en));
   assert.deepEqual(nurDeutsch, []);
+});
+
+// Das Charakterfenster (src/anzeige/charakterfenster.js) nennt je Skill die Ziele und Tags aus jeStufe und die Effekte
+// aus ausloeserJeStufe über ui.wert.<ziel>, tag.<tag> und ui.ausloeser.<effekt>; fehlt ein Text, zeigt es still die
+// Kennung, darum prüft es dieser Test für alle Skills und beide Sprachen
+test("jede Wirkung eines Skills hat in beiden Sprachen einen Text", () => {
+  const schluessel = new Set();
+  for (const skill of Object.values(rohdaten.skills)) {
+    for (const modifikator of skill.jeStufe || []) {
+      schluessel.add(`ui.wert.${modifikator.ziel}`);
+      if (modifikator.tag) schluessel.add(`tag.${modifikator.tag}`);
+    }
+    for (const ausloeser of skill.ausloeserJeStufe || []) schluessel.add(`ui.ausloeser.${ausloeser.effekt}`);
+  }
+  for (const sprache of ["de", "en"]) {
+    const fehlend = [...schluessel].filter((name) => !(name in texte[sprache])).sort();
+    assert.deepEqual(fehlend, [], `fehlende Texte in sprache/${sprache}/texte.js`);
+  }
 });
 
 // Doppelte Schlüssel fallen beim Laden nicht auf, im Objekt gewinnt still der letzte; darum liest dieser Test die
