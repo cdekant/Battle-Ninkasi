@@ -51,11 +51,11 @@ test("Kompendium: der Spielinhalt hat keine Lücke der Stufe Fehler", () => {
 test("Kompendium: Lücken in Daten, Tiles, Verweisen, Texten und Korpus werden gefunden", () => {
   const roh = {
     ...rohdaten,
-    wesen: { ...rohdaten.wesen, geist: { ...rohdaten.wesen.essigbakterium } },
+    wesen: { ...rohdaten.wesen, gespenst: { ...rohdaten.wesen.essigbakterium } },
     effekte: { ...rohdaten.effekte, leer: { schritte: [] } },
-    zeichen: { ...rohdaten.zeichen, wesen: { ...rohdaten.zeichen.wesen, geist: { zeichen: "g", farbe: "#ffffff" } } },
+    zeichen: { ...rohdaten.zeichen, wesen: { ...rohdaten.zeichen.wesen, gespenst: { zeichen: "g", farbe: "#ffffff" } } },
   };
-  const tileset = { saetze: { 32: { geist: {}, fremd: {} }, 16: {} } };
+  const tileset = { saetze: { 32: { gespenst: {}, fremd: {} }, 16: {} } };
   const luecken = lueckenFinden({
     rohdaten: roh,
     sprache: { texte: { ...texte, "wesen.alt": "Alt" } },
@@ -65,12 +65,12 @@ test("Kompendium: Lücken in Daten, Tiles, Verweisen, Texten und Korpus werden g
   });
   const gefunden = (gruppe, ort) => luecken.find((luecke) => luecke.gruppe === gruppe && luecke.ort === ort);
   assert.equal(gefunden("daten", "effekte.leer").stufe, "fehler");
-  assert.equal(gefunden("verweise", "wesen.geist").stufe, "warnung");
+  assert.equal(gefunden("verweise", "wesen.gespenst").stufe, "warnung");
   assert.equal(gefunden("verweise", "effekte.leer").stufe, "warnung");
   assert.equal(gefunden("verweise", "wesen.essigbakterium"), undefined); // steht in einer Population
   assert.equal(gefunden("verweise", "wesen.ninkasi"), undefined); // verwendet der Code
   assert.equal(gefunden("verweise", "wesen.bakterium"), undefined); // Vorlage
-  assert.match(gefunden("tiles", "wesen.geist").meldung, /Satz 16/);
+  assert.match(gefunden("tiles", "wesen.gespenst").meldung, /Satz 16/);
   assert.match(gefunden("tiles", "wesen.essigbakterium").meldung, /kein Tile/);
   assert.ok(gefunden("tiles", "tile.fremd"));
   assert.ok(gefunden("texte", "wesen.alt"));

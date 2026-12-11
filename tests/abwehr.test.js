@@ -1,17 +1,18 @@
-// Pegel aus Widerstand (src/systeme/abwehr.js): nur der abgewehrte Teil zählt, abgerundet, nach den Tags der
-// Modifikatoren, Immunität zählt mit, nur Wesen mit Pegel
+// Vorrat aus Widerstand (src/systeme/abwehr.js): nur der abgewehrte Teil zählt, abgerundet, nach den Tags der
+// Modifikatoren, Immunität zählt mit, nur Wesen mit dem Vorrat; Pegel (Abwehr) und PP (Willenskraft)
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import "../src/kern/spiel.js"; // meldet Bausteine und Systeme an
 import { miniSpiel, wesen, meldungenMitschneiden } from "./hilfen.js";
 import { effektAnwenden } from "../src/kern/effekte.js";
 import { werteAusDaten, modifikatorHinzufuegen } from "../src/kern/werte.js";
-import { pegelAusWiderstandAnteil } from "../src/systeme/abwehr.js";
+import { anteilAusWiderstand } from "../src/systeme/abwehr.js";
 
 const KARTE = ["######", "#....#", "######"];
 const EFFEKTE = {
   gifthauch: { schritte: [{ baustein: "schaden", art: "gift", menge: 23 }] },
   hieb: { schritte: [{ baustein: "schaden", art: "stumpf", menge: 21 }] },
+  gedankenhieb: { schritte: [{ baustein: "schaden", art: "psi", menge: 23 }] },
 };
 
 // Ninkasi mit Pegel, 100 Widerstand gegen Gift (halber Schaden) und pegelAusWiderstand mit Tag gift
@@ -50,7 +51,7 @@ test("Pegel aus Widerstand: ein Teil davon abgerundet, nichts ohne Anteil", () =
   const ohne = aufstellen({ anteil: 0 });
   treffen(ohne.spiel, "gifthauch", ohne.feind, ohne.ninkasi);
   assert.equal(ohne.ninkasi.werte.pegel.aktuell, 200);
-  assert.equal(pegelAusWiderstandAnteil(ohne.spiel, ohne.ninkasi, { tags: ["gift"] }), 0);
+  assert.equal(anteilAusWiderstand(ohne.spiel, ohne.ninkasi, "pegel", { tags: ["gift"] }), 0);
 });
 
 test("Pegel aus Widerstand: nur mit dem Tag des Modifikators, Immunität zählt ganz", () => {
@@ -71,4 +72,41 @@ test("Pegel aus Widerstand: Wesen ohne Pegel bleiben unberührt", () => {
   treffen(spiel, "gifthauch", feind, ninkasi);
   assert.equal(ninkasi.werte.pegel, undefined);
   assert.ok(ninkasi.werte.lp.aktuell < 100);
+});
+
+// Ninkasi mit Pegel und PP, 100 Widerstand gegen Psi und ppAusWiderstand mit Tag psi
+function aufstellenPsi({ anteil = 100 } = {}) {
+  const spiel = miniSpiel(KARTE, { effekte: EFFEKTE });
+  const werte = werteAusDaten({ lp: { grundwert: 100 }, pegel: { anfangswert: 200 }, pp: { grundwert: 100, anfangswert: 10 } });
+  const ninkasi = wesen(spiel, 1, 1, "ninkasi", 100, { werte });
+  spiel.zustand.spielerinId = ninkasi.id;
+  const feind = wesen(spiel, 2, 1, "feinde", 30);
+  modifikatorHinzufuegen(ninkasi, { ziel: "widerstand", tag: "psi", art: "plus", betrag: 100, quelle: "test" });
+  modifikatorHinzufuegen(ninkasi, { ziel: "ppAusWiderstand", tag: "psi", art: "plus", betrag: anteil, quelle: "test" });
+  return { spiel, ninkasi, feind };
+}
+
+test("PP aus Widerstand: abgewehrter Psi-Schaden füllt die PP, je LP zu regeln.kampf.ppJeSchaden, der Pegel bleibt", () => {
+  const { spiel, ninkasi, feind } = aufstellenPsi();
+  const meldungen = meldungenMitschneiden(spiel);
+  treffen(spiel, "gedankenhieb", feind, ninkasi);
+  const { widerstanden } = meldungen.find((meldung) => meldung.art === "schaden");
+  assert.ok(widerstanden > 0);
+  assert.equal(ninkasi.werte.pp.aktuell, 10 + widerstanden * spiel.daten.regeln.kampf.ppJeSchaden);
+  assert.equal(ninkasi.werte.pegel.aktuell, 200, "ohne pegelAusWiderstand kein Pegel");
+  assert.equal(anteilAusWiderstand(spiel, ninkasi, "pp", { tags: ["psi"] }), 100);
+  assert.equal(anteilAusWiderstand(spiel, ninkasi, "pp", { tags: ["gift"] }), 0);
+});
+
+test("PP aus Widerstand: abgerundet, und nicht über den Höchstwert", () => {
+  const halb = aufstellenPsi({ anteil: 50 });
+  const meldungen = meldungenMitschneiden(halb.spiel);
+  treffen(halb.spiel, "gedankenhieb", halb.feind, halb.ninkasi);
+  const { widerstanden } = meldungen.find((meldung) => meldung.art === "schaden");
+  assert.equal(widerstanden % 2, 1, "eine ungerade Menge prüft das Abrunden");
+  assert.equal(halb.ninkasi.werte.pp.aktuell, 10 + Math.floor(widerstanden / 2) * halb.spiel.daten.regeln.kampf.ppJeSchaden);
+  const voll = aufstellenPsi();
+  voll.ninkasi.werte.pp.aktuell = 99;
+  treffen(voll.spiel, "gedankenhieb", voll.feind, voll.ninkasi);
+  assert.equal(voll.ninkasi.werte.pp.aktuell, 100);
 });

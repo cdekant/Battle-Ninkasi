@@ -318,7 +318,7 @@ function pruefeErsatz(daten, liste, ort, fehler) {
 }
 
 // Regelwerte des Kampfs: Untergrenze je Feld
-const KAMPFREGELN = { grundverteidigung: 0, halbwertWiderstand: 1, halbwertBlocken: 1, halbwertKritchance: 1, kritfaktor: 100, mindestschadenNachRuestung: 0 };
+const KAMPFREGELN = { grundverteidigung: 0, halbwertWiderstand: 1, halbwertBlocken: 1, halbwertKritchance: 1, kritfaktor: 100, mindestschadenNachRuestung: 0, pegelJeSchaden: 0, ppJeSchaden: 0 };
 
 // Zielwerte der Normierung (werkzeuge/normierung.js): Prozente, Treffer je Stärke über 0, Stufen als ganze Zahlen
 function pruefeNormierung(normierung, fehler) {

@@ -159,7 +159,9 @@ export default {
     kritfaktor: 150, // in Prozent, x1,5; Modifikatoren auf "kritfaktor" heben ihn nach oben offen
     mindestschadenNachRuestung: 1, // Rüstung senkt einen Treffer mit Schaden nicht unter diesen Wert
     reichweiteHoechstens: 3, // größte reichweite eines Angriffsprofils (Datenprüfung); so weit sucht das Zuvorkommen (src/systeme/zuvorkommen.js)
-    pegelJeSchaden: 10, // Pegel (Hundertstel ‰) je LP, den der Bierbauch auf den Pegel lenkt (src/systeme/bierbauch.js); 6 ‰ fangen 60 LP
+    pegelJeSchaden: 10, // Pegel (Hundertstel ‰) je LP, den der Bierbauch auf den Pegel lenkt (src/systeme/bierbauch.js), 6 ‰ fangen 60 LP;
+    // auch je abgewehrtem LP beim Pegel aus Widerstand (src/systeme/abwehr.js)
+    ppJeSchaden: 1, // PP je abgewehrtem LP beim Vorrat aus Widerstand (src/systeme/abwehr.js, Willenskraft göttlich)
     wechselAbklingzeit: 3000, // Abklingzeit des freien Waffenwechsels (src/systeme/ausruestung.js), wie der Sprint
     nachwirkung: 500, // so lange nach dem letzten Angriff (eigener oder erlittener) ist ein Wesen im Kampf (src/systeme/kampfzustand.js)
   },

@@ -1,31 +1,44 @@
-// Pegel aus Widerstand (siehe docs/Wesen.md, Stoffwechsel, Pegel aus Widerstand; Spieldesign in docs/Skills.md,
-// Abwehr): was der Widerstand vom Schaden abhält, hebt den Pegel, z.B. das Set Abwehr (göttlich, daten/skills.js).
-//   Anteil in Prozent des abgewehrten Schadens über Modifikatoren auf pegelAusWiderstand (Basis 0, höchstens 100),
-//   je LP zu regeln.kampf.pegelJeSchaden (dieselbe Umrechnung wie der Bierbauch, ohne dessen Modifikatoren).
+// Vorrat aus Widerstand (siehe docs/Wesen.md, Stoffwechsel, Vorrat aus Widerstand; Spieldesign in docs/Skills.md,
+// Abwehr und Willenskraft): was der Widerstand vom Schaden abhält, füllt einen Vorrat, den Pegel (Set Abwehr,
+// göttlich) oder die PP (Set Willenskraft, göttlich, daten/skills.js).
+//   Je Vorrat ein Modifikatorziel <vorrat>AusWiderstand mit dem Anteil in Prozent des abgewehrten Schadens (Basis 0,
+//   höchstens 100) und eine Umrechnung je LP aus regeln.kampf (VORRAETE_AUS_WIDERSTAND); der Pegel rechnet wie der
+//   Bierbauch, ohne dessen Modifikatoren.
 //   Abgewehrt ist, was Widerstand und Immunität im Kontext als widerstanden hinterlassen; umgerechnet wird abgerundet.
 //   Umstände der Modifikatoren: Tags des Treffers und Schadensart, die Quelle als Gegenüber.
-// Am Haken vor_schaden gleich nach dem Widerstand (RANG_ABWEHR), nur für Wesen mit dem Wert pegel; den Pegel hebt
-// wertAendern (Meldungen pegel_steigt), die Menge steht im Kontext als pegelAusWiderstand.
+// Am Haken vor_schaden gleich nach dem Widerstand (RANG_ABWEHR), je Vorrat nur für Wesen, die ihn haben; den Vorrat
+// hebt wertAendern, die Menge steht im Kontext unter dem Namen des Modifikatorziels (pegelAusWiderstand,
+// ppAusWiderstand).
 
 import { anmelden } from "../kern/register.js";
 import { RANG_ABWEHR } from "../kern/hakenkatalog.js";
 import { modifiziert } from "../kern/werte.js";
 import { wertAendern } from "../kern/effekte.js";
 
-// Anteil in Prozent des abgewehrten Schadens, der den Pegel hebt; für Anzeige und Tests
-export function pegelAusWiderstandAnteil(spiel, wesen, umstaende = {}) {
-  return Math.min(100, Math.max(0, modifiziert(spiel, wesen, "pegelAusWiderstand", 0, umstaende)));
+// je Vorrat: Name des Werts, Modifikatorziel des Anteils, Regelwert in regeln.kampf für die Menge je abgewehrtem LP
+export const VORRAETE_AUS_WIDERSTAND = [
+  { wertName: "pegel", ziel: "pegelAusWiderstand", jeLpRegel: "pegelJeSchaden" },
+  { wertName: "pp", ziel: "ppAusWiderstand", jeLpRegel: "ppJeSchaden" },
+];
+
+// Anteil in Prozent des abgewehrten Schadens, der den Vorrat wertName füllt; für Anzeige und Tests
+export function anteilAusWiderstand(spiel, wesen, wertName, umstaende = {}) {
+  const vorrat = VORRAETE_AUS_WIDERSTAND.find((eintrag) => eintrag.wertName === wertName);
+  return Math.min(100, Math.max(0, modifiziert(spiel, wesen, vorrat.ziel, 0, umstaende)));
 }
 
 anmelden("haken", "vor_schaden", (spiel, kontext) => {
   const widerstanden = kontext.widerstanden ?? 0;
   if (widerstanden <= 0) return;
   const ziel = spiel.zustand.entitaeten[kontext.zielId];
-  if (!ziel?.werte?.pegel) return;
+  if (!ziel?.werte) return;
   const umstaende = { gegenueberId: kontext.quelleId ?? null, tags: kontext.schadensart ? [...(kontext.tags || []), kontext.schadensart] : kontext.tags || [] };
-  const anteil = pegelAusWiderstandAnteil(spiel, ziel, umstaende);
-  if (anteil <= 0) return;
-  const pegel = Math.floor((widerstanden * anteil) / 100) * spiel.daten.regeln.kampf.pegelJeSchaden;
-  if (pegel <= 0) return;
-  kontext.pegelAusWiderstand = wertAendern(spiel, ziel, "pegel", pegel);
+  for (const { wertName, ziel: modifikatorziel, jeLpRegel } of VORRAETE_AUS_WIDERSTAND) {
+    if (!ziel.werte[wertName]) continue;
+    const anteil = anteilAusWiderstand(spiel, ziel, wertName, umstaende);
+    if (anteil <= 0) continue;
+    const menge = Math.floor((widerstanden * anteil) / 100) * spiel.daten.regeln.kampf[jeLpRegel];
+    if (menge <= 0) continue;
+    kontext[modifikatorziel] = wertAendern(spiel, ziel, wertName, menge);
+  }
 }, { rang: RANG_ABWEHR });

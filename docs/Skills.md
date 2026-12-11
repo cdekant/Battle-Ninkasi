@@ -220,7 +220,7 @@ Die Kategorie hält alle Skills, die den Stoffwechsel verändern: Abbau des Pege
 + Ein Skill gegen die Uhr des Dursts (siehe [Stoffwechsel.md](Stoffwechsel.md), Durst), mit doppeltem Rang; Ninkasi dürstet weiter, nur später und milder
 + Zwei Tiers: Lehrling der Durst wächst langsamer, Geselle seine Strafen sind milder
 
-Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Stoffwechsel (samt Schaden auf den Pegel und Pegel aus Widerstand), Zahlen der Sets im Spiel in [Entwicklung.md](Entwicklung.md), Grundgerüst; offen: die Bausteine der übrigen Sets der Kategorie, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
+Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Stoffwechsel (samt Schaden auf den Pegel und Vorrat aus Widerstand), Zahlen der Sets im Spiel in [Entwicklung.md](Entwicklung.md), Grundgerüst; offen: die Bausteine der übrigen Sets der Kategorie, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Wahrnehmung
 
@@ -934,6 +934,7 @@ Die angeborene Fähigkeit des PP-Vorrats (siehe [Charakter.md](Charakter.md), F�
 ### Selbstbeherrschung
 
 + Eigenschaften: Sinnlichkeit, sekundär Trinkfestigkeit
++ Willenskraft mildert Rückschlag und Kontrollverlust schon über Widerstand und Dauer; Selbstbeherrschung setzt deshalb an Chance und Stärke der Ausgänge der Risikotabelle an und wirkt zusätzlich
 + Lehrling: ein Rückschlag wird schwächer
 + Geselle: seltener
 + Meister: ein Kontrollverlust dauert kürzer
@@ -953,11 +954,15 @@ Die angeborene Fähigkeit des PP-Vorrats (siehe [Charakter.md](Charakter.md), F�
 
 ### Willenskraft
 
+**Im Spiel**
+
 + Eigenschaften: Klugheit, sekundär Trinkfestigkeit
 + Hebt die Verteidigung `willenskraft` gegen Psi und den Widerstand gegen die Schadensart `psi`, mit der Obergrenze aller Widerstände (siehe Kampf, Verteidigung)
-+ Tiers: Lehrling Verteidigung, Geselle Widerstand gegen Psi, Meister geistige Kontrolle hält kürzer
++ Geistige Kontrolle sind Zustände, die bestimmen, was ein Wesen will, nicht was sein Körper kann: Verwirrung, Beherrschung, Zwietracht, Furcht; Betäubung, Festhalten und Verlangsamung sind körperlich und gehören nicht dazu
++ Wirkt gegen jeden Psi-Schaden und jede geistige Kontrolle, auch gegen Rückschlag und Kontrollverlust der eigenen Psi; Selbstbeherrschung wirkt dort zusätzlich
++ Tiers: Lehrling Verteidigung, Geselle Widerstand gegen Psi, Meister geistige Kontrolle hält kürzer, göttlich wer in ihren Geist greift, nährt ihn: der abgewehrte Psi-Schaden füllt die PP, das Gegenstück zum göttlichen Tier der Abwehr
 
-Umsetzung: teilweise, siehe [Wirkungen.md](Wirkungen.md), Fähigkeiten (Risikotabelle `psi` mit Fehlschlag und Rückschlag, Glimmer als vorbereiteter Wert, Kontrolle über die Fraktion, Springen) und [Wesen.md](Wesen.md), Kampfwerte (`willenskraft`, Schadensart `psi`); Glimmer und Psi-Jägerinnen in [Wesen.md](Wesen.md), Glimmer; offen: alle Sets, Ekstase, Zeitblinzeln, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
+Umsetzung: teilweise, siehe [Wirkungen.md](Wirkungen.md), Fähigkeiten (Risikotabelle `psi` mit Fehlschlag und Rückschlag, Glimmer als vorbereiteter Wert, Kontrolle über die Fraktion, Springen) und Zustände (Tag `geist` für geistige Kontrolle), [Wesen.md](Wesen.md), Kampfwerte (`willenskraft`, Schadensart `psi`) und Stoffwechsel (Vorrat aus Widerstand); Glimmer und Psi-Jägerinnen in [Wesen.md](Wesen.md), Glimmer; offen: die Systeme der übrigen Sets, Ekstase, Zeitblinzeln, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Keystones
 

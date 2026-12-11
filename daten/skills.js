@@ -342,6 +342,21 @@ const SCHWACHSTELLE = KOERPERLICH.map((tag) => ({ bei: "nach_treffer", rolle: "q
 // Fläschchen), göttlich Krit-Faktor des Anstrichs auf seine Stärke x1,2 → x2,0
 const BESTREICHEN = { set: "bestreichen", primaer: "gewandtheit", sekundaer: "braukunde" };
 
+// Willenskraft: gegen Psi, die Abwehr des Geistes (Spieldesign in docs/Skills.md, Psi). Lehrling +8 Willenskraft je
+// Stufe (+40; ein Psi-Trefferwurf mit Genauigkeit 70 trifft mit der Grundverteidigung 20 zu 54 statt 78 %), Geselle +20
+// Widerstand gegen psi je Stufe (100 Punkte, bei regeln.kampf.halbwertWiderstand 100 der halbe Schaden, so viel tragen
+// Skills allein), Meister -10 % je Stufe auf die Dauer von Zuständen mit dem Tag geist (geistige Kontrolle wie
+// verwirrt), bei "multiplizieren" mal 0,5, göttlich +20 % je Stufe auf ppAusWiderstand (src/systeme/abwehr.js): der
+// abgewehrte Psi-Schaden füllt die PP, voll ganz, zu regeln.kampf.ppJeSchaden 1 je LP (20 Psi, 10 abgewehrt: +10 PP).
+// Wirkt auch gegen Rückschlag und Kontrollverlust der eigenen Psi, Selbstbeherrschung kommt dazu.
+const WILLENSKRAFT = { set: "willenskraft", primaer: "klugheit", sekundaer: "trinkfestigkeit" };
+const WILLENSKRAFT_JE_TIER = [
+  [{ ziel: "willenskraft", art: "plus", betrag: 8 }],
+  [{ ziel: "widerstand", tag: "psi", art: "plus", betrag: 20 }],
+  [{ ziel: "dauer.zustand", tag: "geist", art: "prozent", betrag: -10 }],
+  [{ ziel: "ppAusWiderstand", tag: "psi", art: "plus", betrag: 20 }],
+];
+
 export default {
   zaehigkeit_lehrling: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_lehrling", tier: 1 },
   zaehigkeit_geselle: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_geselle", tier: 2 },
@@ -603,4 +618,8 @@ export default {
     ...UNAUFFAELLIGKEIT, text: "skill.unauffaelligkeit_meister", tier: 3, rang: 8,
     jeStufe: [{ ziel: "nachruecken.mindestAbstand", art: "plus", betrag: 3 }],
   },
+  willenskraft_lehrling: { ...WILLENSKRAFT, text: "skill.willenskraft_lehrling", tier: 1, jeStufe: WILLENSKRAFT_JE_TIER[0] },
+  willenskraft_geselle: { ...WILLENSKRAFT, text: "skill.willenskraft_geselle", tier: 2, jeStufe: WILLENSKRAFT_JE_TIER[1] },
+  willenskraft_meister: { ...WILLENSKRAFT, text: "skill.willenskraft_meister", tier: 3, jeStufe: WILLENSKRAFT_JE_TIER[2] },
+  willenskraft_goettlich: { ...WILLENSKRAFT, text: "skill.willenskraft_goettlich", tier: 4, jeStufe: WILLENSKRAFT_JE_TIER[3] },
 };

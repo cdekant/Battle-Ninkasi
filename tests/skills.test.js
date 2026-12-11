@@ -22,7 +22,7 @@ import { trefferanteil, anteilInProzent, widerstandGegen, schadenNachWiderstand,
 import { zustandSetzen } from "../src/systeme/zustaende.js";
 import { rateBeimPegel, gewinnJeTreffer, anteilImKampf, optimalerPegel, rauschchance, filmrisschance } from "../src/systeme/stoffwechsel.js";
 import { bierbauchAnteil, pegelJeSchaden } from "../src/systeme/bierbauch.js";
-import { pegelAusWiderstandAnteil } from "../src/systeme/abwehr.js";
+import { anteilAusWiderstand } from "../src/systeme/abwehr.js";
 import { anstrichTreffer, anstrichStaerke } from "../src/systeme/bestreichen.js";
 import { durststrafeProzent } from "../src/systeme/durst.js";
 import { nachrueckenEinstellungen } from "../src/systeme/nachruecken.js";
@@ -1077,10 +1077,45 @@ test("Grundgerüst Abwehr: vier Tiers, Lehrling und Geselle halbieren Gift und A
   voll(meister);
   for (const tag of [...ARTEN, "infektion"]) assert.equal(modifiziert(spiel, ninkasi, "dauer.zustand", grunddauer, { tags: [tag] }), grunddauer / 2, `Meister: ${tag} halb so lang`);
   assert.equal(modifiziert(spiel, ninkasi, "dauer.zustand", grunddauer, { tags: ["feuer"] }), grunddauer);
-  for (const art of ARTEN) assert.equal(pegelAusWiderstandAnteil(spiel, ninkasi, { tags: [art] }), 0, "ohne göttlich kein Pegel");
+  for (const art of ARTEN) assert.equal(anteilAusWiderstand(spiel, ninkasi, "pegel", { tags: [art] }), 0, "ohne göttlich kein Pegel");
   voll(goettlich);
-  for (const art of ARTEN) assert.equal(pegelAusWiderstandAnteil(spiel, ninkasi, { tags: [art] }), 100, `göttlich: der ganze abgewehrte ${art} nährt den Pegel`);
-  assert.equal(pegelAusWiderstandAnteil(spiel, ninkasi, { tags: ["feuer"] }), 0);
+  for (const art of ARTEN) assert.equal(anteilAusWiderstand(spiel, ninkasi, "pegel", { tags: [art] }), 100, `göttlich: der ganze abgewehrte ${art} nährt den Pegel`);
+  assert.equal(anteilAusWiderstand(spiel, ninkasi, "pegel", { tags: ["feuer"] }), 0);
+});
+
+test("Grundgerüst Willenskraft: vier Tiers, Psi trifft seltener, halber Psi-Schaden, geistige Kontrolle halb so lang, göttlich füllt die PP", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const halbwert = spiel.daten.regeln.kampf.halbwertWiderstand;
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "willenskraft");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  const voll = (name) => stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
+  const genauigkeit = spiel.daten.regeln.normierung.trefferchance.wesen;
+  const chance = (gegen) => {
+    const { zaehler, nenner } = trefferanteil(spiel, { ziel: ninkasi, genauigkeit, gegen, tags: ["psi"] });
+    return anteilInProzent(zaehler, nenner);
+  };
+  const vorher = { willenskraft: chance("willenskraft"), ausweichen: chance("ausweichen") };
+  voll(lehrling);
+  assert.ok(chance("willenskraft") < vorher.willenskraft, "Lehrling: Psi gegen Willenskraft trifft seltener");
+  assert.equal(chance("ausweichen"), vorher.ausweichen, "gegen Ausweichen hilft sie nicht");
+  const schadenVon100 = (art) => schadenNachWiderstand(100, widerstandGegen(spiel, ninkasi, art, { tags: [art] }), halbwert);
+  assert.equal(schadenVon100("psi"), 100, "ohne Gesellen voller Psi-Schaden");
+  voll(geselle);
+  assert.equal(schadenVon100("psi"), 50, "Geselle: halber Psi-Schaden");
+  assert.equal(schadenVon100("magie"), 100, "gegen Magie hilft sie nicht");
+  const verwirrt = spiel.daten.zustaende.verwirrt;
+  assert.ok(verwirrt.tags.includes("geist"), "verwirrt ist geistige Kontrolle");
+  const dauer = (tags) => modifiziert(spiel, ninkasi, "dauer.zustand", 1000, { tags });
+  voll(meister);
+  assert.equal(dauer(verwirrt.tags), 500, "Meister: geistige Kontrolle halb so lang");
+  assert.equal(dauer(spiel.daten.zustaende.betaeubt.tags), 1000, "körperliche Kontrolle bleibt");
+  assert.equal(anteilAusWiderstand(spiel, ninkasi, "pp", { tags: ["psi"] }), 0, "ohne göttlich keine PP");
+  voll(goettlich);
+  assert.equal(anteilAusWiderstand(spiel, ninkasi, "pp", { tags: ["psi"] }), 100, "göttlich: der ganze abgewehrte Psi-Schaden füllt die PP");
+  assert.equal(anteilAusWiderstand(spiel, ninkasi, "pp", { tags: ["gift"] }), 0);
+  assert.equal(anteilAusWiderstand(spiel, ninkasi, "pegel", { tags: ["psi"] }), 0, "der Pegel bleibt der Abwehr");
 });
 
 test("Grundgerüst Bierbauch: vier Tiers lenken die Hälfte des Schadens auf den Pegel, halbieren die Kosten und schließen Krits ein", () => {

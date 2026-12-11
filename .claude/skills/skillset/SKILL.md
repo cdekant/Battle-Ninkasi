@@ -21,6 +21,9 @@ Zuständiges Dokument: docs/Entwicklung.md, Ablauf einer Version. Ein Set ist ei
 + Prüfen, ob das Set nur Daten braucht oder ein fehlendes System (Baustein, Haken, Zustand; die offenen stehen in Punkt 20); dann gehört das System mit in den Plan, samt der Frage, ob System und Set eine Version oder zwei werden
 + Skills, die eine angeborene Fähigkeit verbessern (Sprint, Meditieren, Zeitblinzeln), brauchen zuerst die Fähigkeit selbst
 + Die Grenzen der Kategorien aus den Einleitungen in `docs/Skills.md` einhalten: Sets der Wahrnehmung orten nie durch Wände, das gehört zu Magie und Psi; überschreitet ein Wunsch oder Entwurf eine Grenze, gehört der Widerspruch in den Plan
++ Hat das Set im Entwurf weniger als vier Tiers, schlägt der Plan einen göttlichen Tier vor (anders als die Tiers darunter, nicht nur mehr Zahl) oder begründet, warum keiner nötig ist
++ Neue Tags und Modifikatorziele vorher auf ihren Namen prüfen (`grep -rn` über `daten/`, `datenproben/`, `src/`, `tests/`): ein Name, der schon als Wesen, Zustand oder in Testdaten vorkommt, gilt dem Kompendium als Verweis
++ Überschneidungen mit noch nicht umgesetzten Sets derselben Kategorie benennen (etwa Willenskraft und Selbstbeherrschung beim Rückschlag) und sagen, wo der Hinweis in `docs/Skills.md` hinkommt
 
 ## 3. Umsetzen
 

@@ -10,8 +10,9 @@ export default {
   // Vorläufig: Schaum des Schaummonsters (datenproben/faehigkeiten.js, schaumstoss), Bewegen +50 % für zweieinhalb Runden;
   // der Tag verlangsamung lässt ihn vom göttlichen Sprint lösen (daten/skills.js, sprint_goettlich)
   eingeschaeumt: { text: "zustand.eingeschaeumt", adjektiv: "adjektiv.eingeschaeumt", tags: ["verlangsamung"], dauer: 250, modifikatoren: [{ ziel: "kosten.bewegen", art: "prozent", betrag: 50 }] },
-  // Vorläufig: Kontrollverlust der Psi (datenproben/risiken.js), Schritte weichen ab und treffen auch Verbündete
-  verwirrt: { text: "zustand.verwirrt", adjektiv: "adjektiv.verwirrt", tags: ["kontrolle"], dauer: 300, befehl: { veraenderer: "abweichen", chance: 50, freundeAngreifen: true } },
+  // Vorläufig: Kontrollverlust der Psi (datenproben/risiken.js), Schritte weichen ab und treffen auch Verbündete; als
+  // geistige Kontrolle (Tag geist) kürzt ihn Willenskraft (Meister)
+  verwirrt: { text: "zustand.verwirrt", adjektiv: "adjektiv.verwirrt", tags: ["kontrolle", "geist"], dauer: 300, befehl: { veraenderer: "abweichen", chance: 50, freundeAngreifen: true } },
   // Absud (datenproben/absudrichtungen.js): Dauer und Stärke setzt der Absud; Beträge je Stärke 1; brennend und veraetzt
   // tragen ihre Schadensart als Tag, als Folgeschaden kürzt sie die Abhärtung (src/systeme/zustaende.js, zustandsdauer)
   feuerschutz: { text: "zustand.feuerschutz", modifikatoren: [{ ziel: "widerstand", tag: "feuer", art: "plus", betrag: 10 }, { ziel: "schaden", tag: "feuer", art: "prozent", betrag: 10 }] },

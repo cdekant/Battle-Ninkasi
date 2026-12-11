@@ -329,11 +329,12 @@ Bierbauch (`src/systeme/bierbauch.js`, Spieldesign in [Skills.md](Skills.md), Bi
 + Modifikatoren mit den Tags des Treffers samt Schadensart und der Quelle als Gegenüber: `schadenAufPegel` (Prozent, Basis 0, höchstens 100), `schadenAufPegelKrit` (bei einem Krit gilt so viel Prozent des Anteils, Basis 0: ohne ihn fängt der Bierbauch Krits gar nicht ab), `pegelJeSchaden` (Pegel je abgefangenem LP, Basis `regeln.kampf.pegelJeSchaden` 10, also 0,1 ‰)
 + Den Pegel senkt `wertAendern` (Meldungen `pegel_sinkt`), die Menge steht als `aufPegel` an der Meldung `schaden`; `bierbauchAnteil(spiel, wesen, umstaende, kritisch)` und `pegelJeSchaden(spiel, wesen, umstaende)` für Anzeige und Tests
 
-Pegel aus Widerstand (`src/systeme/abwehr.js`, Spieldesign in [Skills.md](Skills.md), Abwehr):
+Vorrat aus Widerstand (`src/systeme/abwehr.js`, Spieldesign in [Skills.md](Skills.md), Abwehr und Willenskraft):
 
-+ Am Haken `vor_schaden` gleich nach dem Widerstand (`RANG_ABWEHR` 350), nur für Wesen mit dem Wert `pegel`: was Widerstand und Immunität als `widerstanden` hinterlassen, hebt den Pegel, abgerundet Menge mal Anteil, je LP zu `regeln.kampf.pegelJeSchaden` (10, ohne die Modifikatoren des Bierbauchs)
-+ Modifikator mit den Tags des Treffers samt Schadensart und der Quelle als Gegenüber: `pegelAusWiderstand` (Prozent des abgewehrten Schadens, Basis 0, höchstens 100)
-+ Den Pegel hebt `wertAendern` (Meldungen `pegel_steigt`), die Menge steht im Kontext als `pegelAusWiderstand`; `pegelAusWiderstandAnteil(spiel, wesen, umstaende)` für Anzeige und Tests
++ Am Haken `vor_schaden` gleich nach dem Widerstand (`RANG_ABWEHR` 350): was Widerstand und Immunität als `widerstanden` hinterlassen, füllt je Vorrat aus `VORRAETE_AUS_WIDERSTAND` einen Teil, abgerundet Menge mal Anteil, je LP zu einem Regelwert aus `regeln.kampf`; nur für Wesen, die den Vorrat haben
++ Vorräte: der Pegel über `pegelAusWiderstand` zu `regeln.kampf.pegelJeSchaden` (10, ohne die Modifikatoren des Bierbauchs), die PP über `ppAusWiderstand` zu `regeln.kampf.ppJeSchaden` (1)
++ Modifikatoren mit den Tags des Treffers samt Schadensart und der Quelle als Gegenüber: `pegelAusWiderstand`, `ppAusWiderstand` (Prozent des abgewehrten Schadens, Basis 0, höchstens 100)
++ Den Vorrat hebt `wertAendern` (beim Pegel Meldungen `pegel_steigt`), die Menge steht im Kontext unter dem Namen des Modifikatorziels; `anteilAusWiderstand(spiel, wesen, wertName, umstaende)` für Anzeige und Tests
 
 ## Durst
 
