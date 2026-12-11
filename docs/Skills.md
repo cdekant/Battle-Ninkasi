@@ -254,9 +254,12 @@ Die Kategorie hält die eigenen Sinne der Göttin: Sehen, Spüren und Hören in 
 
 ### Gespür für Wesen
 
+**Im Spiel**
+
 + Eigenschaften: Sinnlichkeit, sekundär Braukunde
-+ Ninkasi spürt Wesen in der Nähe ohne Licht und durch Rauch, entlang von allem, was offen ist, wie die Wesen, die schon spüren
-+ Zwei Tiers
++ Ninkasi spürt Wesen in der Nähe ohne Licht und durch Rauch, entlang von allem, was offen ist, wie die Wesen, die schon spüren; nie durch Wände und geschlossene Türen, das bleibt Magie und Psi
++ Ohne das Set spürt sie nichts; sie spürt, dass dort etwas ist, nicht was
++ Zwei Tiers, jede Stufe gleich viel weiter: der Lehrling spürt voll weiter als ein gewöhnlicher Gegner, beide zusammen doppelt so weit
 
 ### Gespür für Schätze
 

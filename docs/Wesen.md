@@ -140,7 +140,7 @@ Daten:
 
 + Wachzustand in der KI-Komponente (`WACHZUSTAENDE`): `ki.wachzustand` `schlaeft`, `wach` oder `jagt` (Vorgabe `jagt`); in den Daten z.B. `ki: { modul: "jagen", wachzustand: "schlaeft" }`; dazu `letzteBekanntePosition`
 + Am Akteur `letzteAktion` (gesetzt in `befehlAusfuehren`, siehe [Architektur.md](Architektur.md), Befehle)
-+ Spüren: Komponente `spueren: { reichweite }` am Wesen (Lesefunktion `spuerenVon`), Modifikatorziel `reichweiteSpueren`, ohne Komponente 0 (auch Ninkasi)
++ Spüren: Komponente `spueren: { reichweite }` am Wesen (Lesefunktion `spuerenVon`), Modifikatorziel `reichweiteSpueren`, ohne Komponente 0 (auch Ninkasi, die nur über das Set Gespür für Wesen spürt)
 + Regelwerte `regeln.wahrnehmung`: `heimlichkeitVorgabe` 7, `heimlichkeitMindestens` 2, `heimlichkeitNachAktion` (Nahkampf, Fähigkeit und Schießen 200 %, Warten 50 %), `bemerkenChance` 25, `spurFaktor` 3, `laermNahkampf` 6, `laermWurf` 4, `laermSchuss` 2 (ohne `schuss.laerm` an der Waffe, siehe Fernkampf); Lärmdämpfung des Geländes `laermdaempfung` (Wand 8) in `daten/gelaende.js`
 
 Schnittstellen:

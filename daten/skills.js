@@ -178,6 +178,13 @@ const DAEMMERSICHT = { set: "daemmersicht", primaer: "sinnlichkeit", sekundaer: 
 // Startsicht (3) bleibt es bei 2
 const NACHTSICHT = { set: "nachtsicht", primaer: "sinnlichkeit", sekundaer: "trinkfestigkeit" };
 
+// Gespür für Wesen: Ninkasi spürt Wesen ohne Licht entlang offener Felder (src/systeme/sinne.js), nie durch Wände; ohne
+// das Set gar nicht, +1 Feld Reichweite je Stufe beider Tiers: Lehrling voll 5 (die Probegegner spüren 3), Geselle voll 10
+const GESPUER_WESEN = {
+  set: "gespuer_wesen", primaer: "sinnlichkeit", sekundaer: "braukunde",
+  jeStufe: [{ ziel: "reichweiteSpueren", art: "plus", betrag: 1 }],
+};
+
 // Schleichen: Ninkasi wird später bemerkt und schwerer verfolgt. Lehrling -8 % Heimlichkeitsweite je Stufe (mal 0,6;
 // aus 7 Feldern werden 4, im Hellen 6 → 3, nach einem Kampf 14 → 8; die Spurweite, dreimal die Weite, fällt mit, 21 →
 // 12), Geselle -1 Feld Reichweite des Dufts je Stufe (regeln.duft.reichweite 8 → 3: Jäger abseits ihres Wegs finden
@@ -387,6 +394,8 @@ export default {
   nachtsicht_lehrling: { ...NACHTSICHT, text: "skill.nachtsicht_lehrling", tier: 1, jeStufe: [{ ziel: "sichtAnteil.finster", art: "plus", betrag: 4 }] },
   nachtsicht_geselle: { ...NACHTSICHT, text: "skill.nachtsicht_geselle", tier: 2, jeStufe: [{ ziel: "sichtAnteil.finster", art: "plus", betrag: 4 }] },
   nachtsicht_meister: { ...NACHTSICHT, text: "skill.nachtsicht_meister", tier: 3, jeStufe: [{ ziel: "sichtAnteil.finster", art: "plus", betrag: 2 }] },
+  gespuer_wesen_lehrling: { ...GESPUER_WESEN, text: "skill.gespuer_wesen_lehrling", tier: 1 },
+  gespuer_wesen_geselle: { ...GESPUER_WESEN, text: "skill.gespuer_wesen_geselle", tier: 2 },
   schleichen_lehrling: { ...SCHLEICHEN, text: "skill.schleichen_lehrling", tier: 1, jeStufe: [{ ziel: "heimlichkeit", art: "prozent", betrag: -8 }] },
   schleichen_geselle: { ...SCHLEICHEN, text: "skill.schleichen_geselle", tier: 2, jeStufe: [{ ziel: "reichweiteDuft", art: "plus", betrag: -1 }] },
   schleichen_meister: { ...SCHLEICHEN, text: "skill.schleichen_meister", tier: 3, jeStufe: [{ ziel: "haltbarkeitDuft", art: "prozent", betrag: -10 }] },

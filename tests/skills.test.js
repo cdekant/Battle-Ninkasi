@@ -17,6 +17,7 @@ import { faehigkeitVon, faehigkeitFuer, risikochance } from "../src/systeme/faeh
 import { gefuehltesGewicht, verlangsamungDes, ausweichabzugDes } from "../src/systeme/ausruestung.js";
 import { reichweiteSicht, sichtJeStufe } from "../src/systeme/sicht.js";
 import { reichweiteDuft, haltbarkeitDuft } from "../src/systeme/duft.js";
+import { reichweiteSpueren } from "../src/systeme/sinne.js";
 import { trefferanteil, anteilInProzent, widerstandGegen, schadenNachWiderstand, kampfwert, nahkampf, ruestungGegen } from "../src/systeme/kampf.js";
 import { zustandSetzen } from "../src/systeme/zustaende.js";
 import { rateBeimPegel, gewinnJeTreffer, anteilImKampf, optimalerPegel, rauschchance, filmrisschance } from "../src/systeme/stoffwechsel.js";
@@ -562,6 +563,22 @@ test("Grundgerüst Nachtsicht: drei Tiers, voll die halbe Sichtweite im Finstern
   assert.equal(voll.finster, voll.dunkel, "so weit wie dunkel ohne Dämmersicht");
   stufeSetzen(ninkasi, tiers[2], 0);
   assert.ok(sichtJeStufe(spiel, ninkasi).finster < voll.finster, "der Meister bringt die letzte Strecke");
+});
+
+test("Grundgerüst Gespür für Wesen: ohne das Set spürt Ninkasi nichts, der Lehrling holt die Gegner ein, beide Tiers spüren doppelt so weit", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "gespuer_wesen");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2]);
+  assert.equal(reichweiteSpueren(spiel, ninkasi), 0, "ohne das Set spürt sie nichts");
+  const weiteGegner = Math.max(...Object.values(spiel.daten.wesen).map((wesen) => wesen.spueren?.reichweite ?? 0));
+  assert.ok(weiteGegner > 0, "Gegner zum Vergleich");
+  const jeStufe = skillVon(spiel, tiers[0]).jeStufe[0].betrag;
+  stufeSetzen(ninkasi, tiers[0], schwellenVon(spiel, skillVon(spiel, tiers[0]))[4]);
+  assert.equal(reichweiteSpueren(spiel, ninkasi), 5 * jeStufe);
+  assert.ok(reichweiteSpueren(spiel, ninkasi) > weiteGegner, "der volle Lehrling spürt weiter als die Gegner");
+  stufeSetzen(ninkasi, tiers[1], schwellenVon(spiel, skillVon(spiel, tiers[1]))[4]);
+  assert.equal(reichweiteSpueren(spiel, ninkasi), 10 * jeStufe, "je Stufe beider Tiers gleich viel");
 });
 
 test("Grundgerüst Schleichen: vier Tiers, Ninkasi wird später bemerkt, ihre Spur trägt kürzer und verfliegt früher, ein Mord im Hinterhalt bleibt still", () => {
