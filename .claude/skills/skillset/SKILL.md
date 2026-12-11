@@ -20,6 +20,7 @@ Zuständiges Dokument: docs/Entwicklung.md, Ablauf einer Version. Ein Set ist ei
 + Prüfen, ob es die Zustände, Schadensarten und Tags gibt, die der Entwurf nennt (z.B. fehlte für Abwehr die Infektion); fehlt eins, gehört die Lösung in den Plan
 + Prüfen, ob das Set nur Daten braucht oder ein fehlendes System (Baustein, Haken, Zustand; die offenen stehen in Punkt 20); dann gehört das System mit in den Plan, samt der Frage, ob System und Set eine Version oder zwei werden
 + Skills, die eine angeborene Fähigkeit verbessern (Sprint, Meditieren, Zeitblinzeln), brauchen zuerst die Fähigkeit selbst
++ Die Grenzen der Kategorien aus den Einleitungen in `docs/Skills.md` einhalten: Sets der Wahrnehmung orten nie durch Wände, das gehört zu Magie und Psi; überschreitet ein Wunsch oder Entwurf eine Grenze, gehört der Widerspruch in den Plan
 
 ## 3. Umsetzen
 
