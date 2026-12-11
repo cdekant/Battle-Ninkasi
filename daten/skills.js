@@ -94,6 +94,13 @@ const KAMPF_MP_REGENERATION = {
   jeStufe: [{ ziel: "imKampf.mp", art: "plus", betrag: 10 }],
 };
 
+// Rauschgeist: die PP schwinden außerhalb des Kampfes weniger und kommen im Kampf leichter (daten/ninkasi.js,
+// stoffwechsel.regeneration.pp und kampfgewinn.pp, src/systeme/stoffwechsel.js). Lehrling: Schwund -15 % je Stufe, mal
+// 0,25 (nüchtern 30 → 7,5 Hundertstel je Welttick). Geselle: Gewinn je Treffer +10 % je Stufe ab 6 ‰, mal 1,5 im Rausch.
+// Meister: die Kurve des Gewinns -80 Pegel je Stufe, 4 ‰ nach links: nüchtern 1 PP je Treffer statt 0, bei 2 ‰ 2 PP wie
+// sonst erst bei 6 ‰. Göttlich: ein Krit, ausgeteilt wie erlitten, +40 % je Stufe, bringt das Dreifache des Gewinns.
+const RAUSCHGEIST = { set: "rauschgeist", primaer: "sinnlichkeit", sekundaer: "trinkfestigkeit" };
+
 // Bierbauch: ein Teil des Schadens senkt den Pegel statt der LP (src/systeme/bierbauch.js, Kosten
 // regeln.kampf.pegelJeSchaden 10 Pegel je LP); der Pegel begrenzt, was abgefangen wird. Lehrling und Geselle je +5
 // Prozentpunkte Anteil je Stufe: 25 %, zusammen 50 %. Meister -10 % Kosten je Stufe, bei "multiplizieren" mal 0,5:
@@ -506,6 +513,22 @@ export default {
   kampf_mp_regeneration_goettlich: {
     ...KAMPF_MP_REGENERATION, text: "skill.kampf_mp_regeneration_goettlich", tier: 4,
     voraussetzungen: [{ skill: "mp_regeneration_lehrling", stufe: 5 }, { skill: "mp_regeneration_geselle", stufe: 4 }],
+  },
+  rauschgeist_lehrling: {
+    ...RAUSCHGEIST, text: "skill.rauschgeist_lehrling", tier: 1,
+    jeStufe: [{ ziel: "schwund.pp", art: "prozent", betrag: -15 }],
+  },
+  rauschgeist_geselle: {
+    ...RAUSCHGEIST, text: "skill.rauschgeist_geselle", tier: 2,
+    jeStufe: [{ ziel: "kampfgewinn.pp", art: "prozent", betrag: 10, wenn: [{ bedingung: "pegel_ab", wert: 600 }] }],
+  },
+  rauschgeist_meister: {
+    ...RAUSCHGEIST, text: "skill.rauschgeist_meister", tier: 3,
+    jeStufe: [{ ziel: "kurvenverschiebung.kampfgewinn.pp", art: "plus", betrag: -80 }],
+  },
+  rauschgeist_goettlich: {
+    ...RAUSCHGEIST, text: "skill.rauschgeist_goettlich", tier: 4,
+    jeStufe: [{ ziel: "kampfgewinnKrit.pp", art: "prozent", betrag: 40 }],
   },
   bierbauch_lehrling: { ...BIERBAUCH, text: "skill.bierbauch_lehrling", tier: 1, jeStufe: BIERBAUCH_JE_TIER[0] },
   bierbauch_geselle: { ...BIERBAUCH, text: "skill.bierbauch_geselle", tier: 2, jeStufe: BIERBAUCH_JE_TIER[1] },

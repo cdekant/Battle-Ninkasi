@@ -19,7 +19,7 @@ import { reichweiteSicht, sichtJeStufe } from "../src/systeme/sicht.js";
 import { reichweiteDuft, haltbarkeitDuft } from "../src/systeme/duft.js";
 import { trefferanteil, anteilInProzent, widerstandGegen, schadenNachWiderstand, kampfwert, nahkampf, ruestungGegen } from "../src/systeme/kampf.js";
 import { zustandSetzen } from "../src/systeme/zustaende.js";
-import { rateBeimPegel, anteilImKampf, optimalerPegel, rauschchance, filmrisschance } from "../src/systeme/stoffwechsel.js";
+import { rateBeimPegel, gewinnJeTreffer, anteilImKampf, optimalerPegel, rauschchance, filmrisschance } from "../src/systeme/stoffwechsel.js";
 import { bierbauchAnteil, pegelJeSchaden } from "../src/systeme/bierbauch.js";
 import { anstrichTreffer, anstrichStaerke } from "../src/systeme/bestreichen.js";
 import { durststrafeProzent } from "../src/systeme/durst.js";
@@ -1006,6 +1006,43 @@ test("Grundgerüst Bierbauch: vier Tiers lenken die Hälfte des Schadens auf den
   assert.equal(pegelJeSchaden(spiel, ninkasi), grundkosten / 2, "Meister halbiert die Kosten");
   assert.equal(bierbauchAnteil(spiel, ninkasi, {}, true), (50 * summe("schadenAufPegelKrit")) / 100);
   assert.equal(bierbauchAnteil(spiel, ninkasi, {}, true), bierbauchAnteil(spiel, ninkasi), "göttlich: Krits wie jeder Treffer");
+});
+
+test("Grundgerüst Rauschgeist: vier Tiers vierteln den Schwund, bringen nüchtern PP, mehr im Rausch und dreifach bei Krits", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "rauschgeist");
+  assert.equal(tiers.length, 4);
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  const summe = (name) => skillVon(spiel, name).jeStufe[0].betrag * 5;
+  const beiPegel = (pegel, kritisch = false) => {
+    ninkasi.werte.pegel.aktuell = pegel;
+    return gewinnJeTreffer(spiel, ninkasi, "pp", undefined, kritisch);
+  };
+  ninkasi.werte.pegel.aktuell = 0;
+  const schwundNuechtern = -rateBeimPegel(spiel, ninkasi, "pp");
+  assert.equal(beiPegel(0), 0, "ohne Skill nüchtern kein Gewinn");
+  const imRausch = beiPegel(600), knappDarunter = beiPegel(599);
+  const nachVerschiebung = beiPegel(-summe(meister));
+  assert.equal(beiPegel(600, true), imRausch, "ohne göttlich zählt ein Krit wie ein Treffer");
+
+  stufeSetzen(ninkasi, lehrling, schwellenVon(spiel, skillVon(spiel, lehrling))[4]);
+  ninkasi.werte.pegel.aktuell = 0;
+  assert.equal(-rateBeimPegel(spiel, ninkasi, "pp"), Math.round((schwundNuechtern * (100 + summe(lehrling))) / 100));
+  assert.equal(100 + summe(lehrling), 25, "Lehrling: ein Viertel des Schwunds");
+
+  stufeSetzen(ninkasi, geselle, schwellenVon(spiel, skillVon(spiel, geselle))[4]);
+  assert.equal(beiPegel(600), Math.round((imRausch * (100 + summe(geselle))) / 100));
+  assert.equal(beiPegel(600), imRausch * 1.5, "Geselle: anderthalbfach im Rausch");
+  assert.equal(beiPegel(599), knappDarunter, "darunter ohne Bonus");
+
+  stufeSetzen(ninkasi, meister, schwellenVon(spiel, skillVon(spiel, meister))[4]);
+  assert.equal(beiPegel(0), nachVerschiebung);
+  assert.ok(beiPegel(0) > 0, "Meister: nüchtern Gewinn");
+
+  stufeSetzen(ninkasi, goettlich, schwellenVon(spiel, skillVon(spiel, goettlich))[4]);
+  assert.equal(beiPegel(0, true), (beiPegel(0) * (100 + summe(goettlich))) / 100);
+  assert.equal(beiPegel(0, true), beiPegel(0) * 3, "göttlich: Krits dreifach");
 });
 
 test("Grundgerüst Durststrecke: zwei Tiers mit doppeltem Rang, der Durst wächst halb so schnell und straft halb so stark", () => {

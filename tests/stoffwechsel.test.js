@@ -156,6 +156,24 @@ test("Kampfespegel: jeder Treffer bringt Gewinn nach der Kurve über dem Pegel, 
   assert.equal(gewinnJeTreffer(spiel, trinkerin, "pp"), 600);
 });
 
+test("Kampfespegel: Verschiebung der Kurve des Gewinns, auch zu niedrigerem Pegel, und Gewinn bei Krits", () => {
+  const { spiel, trinkerin, gegner } = zweiImKampf({ pegel: 0 });
+  assert.equal(gewinnJeTreffer(spiel, trinkerin, "pp"), 0);
+  modifikatorHinzufuegen(trinkerin, { ziel: "kurvenverschiebung.kampfgewinn.pp", art: "plus", betrag: -100, quelle: "rauschgeist" });
+  assert.equal(gewinnJeTreffer(spiel, trinkerin, "pp"), 100, "nüchtern wie sonst bei 1 ‰");
+  trinkerin.werte.pegel.aktuell = 400;
+  assert.equal(gewinnJeTreffer(spiel, trinkerin, "pp"), 400, "über dem Ende der Kurve ihr letzter Wert");
+
+  trinkerin.werte.pegel.aktuell = 0;
+  assert.equal(gewinnJeTreffer(spiel, trinkerin, "pp", undefined, true), 100, "ohne Modifikator zählt ein Krit wie ein Treffer");
+  modifikatorHinzufuegen(trinkerin, { ziel: "kampfgewinnKrit.pp", art: "prozent", betrag: 200, quelle: "rauschgeist" });
+  assert.equal(gewinnJeTreffer(spiel, trinkerin, "pp", undefined, true), 300);
+  hakenAusloesen(spiel, "nach_treffer", { quelleId: gegner.id, urheberId: gegner.id, zielId: trinkerin.id, tags: [], kritisch: true });
+  assert.equal(trinkerin.werte.pp.aktuell, 3, "auch ein erlittener Krit");
+  hakenAusloesen(spiel, "nach_treffer", { quelleId: trinkerin.id, urheberId: trinkerin.id, zielId: gegner.id, tags: [] });
+  assert.equal(trinkerin.werte.pp.aktuell, 4);
+});
+
 test("Kampfespegel: der Gewinn wächst mit der Dauer des Schlags, je Zeit gleich für schnelle und schwere Waffen", () => {
   const { spiel, trinkerin, gegner } = zweiImKampf({ pegel: 150 });
   hakenAusloesen(spiel, "nach_treffer", { quelleId: trinkerin.id, urheberId: trinkerin.id, zielId: gegner.id, tags: [], dauer: 50 });

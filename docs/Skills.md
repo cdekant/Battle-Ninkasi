@@ -1,6 +1,6 @@
 # Battle Ninkasi - Skills
 
-Stand: 2026-12-10
+Stand: 2026-12-11
 
 Mitprüfen bei Änderungen: [Charakter.md](Charakter.md), [Wesen.md](Wesen.md), [Welt.md](Welt.md), [Gegenstaende.md](Gegenstaende.md), [Wirkungen.md](Wirkungen.md), [Texte.md](Texte.md), [Brauen.md](Brauen.md), [Stoffwechsel.md](Stoffwechsel.md), [Entwicklung.md](Entwicklung.md)
 
@@ -163,9 +163,12 @@ Die Kategorie hält alle Skills, die den Stoffwechsel verändern: Abbau des Pege
 
 ### Rauschgeist
 
+**Im Spiel**
+
 + Eigenschaften: Sinnlichkeit, sekundär Trinkfestigkeit
-+ PP schwinden außerhalb des Kampfes weniger, im Kampf bringt jeder Treffer bei hohem Pegel mehr; ein höherer Tier lässt den Gewinn schon bei niedrigerem Pegel beginnen
-+ Tiers: Lehrling weniger Schwund, Geselle mehr Gewinn bei hohem Pegel, Meister der Gewinn beginnt bei niedrigerem Pegel
++ PP schwinden außerhalb des Kampfes weniger, im Kampf bringt jeder Treffer bei hohem Pegel mehr; ein höherer Tier lässt den Gewinn schon bei niedrigerem Pegel beginnen, so baut Ninkasi auch nüchtern im Kampf PP auf
++ Lehrling und Meister helfen bei wenig Pegel, der Geselle im Rausch
++ Tiers: Lehrling weniger Schwund, Geselle mehr Gewinn bei hohem Pegel, Meister der Gewinn beginnt bei niedrigerem Pegel, auch nüchtern, göttlich Krits bringen ein Vielfaches, ausgeteilt wie erlitten
 
 ### Abwehr
 

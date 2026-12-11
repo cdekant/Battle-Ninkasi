@@ -25,6 +25,8 @@
 //   "abbau.pegel"               Plus oder Prozent auf den Abbau des Pegels
 //   "imKampf.<wert>"            Plus in Prozentpunkten auf den Anteil der Rate im Kampf (z.B. Regeneration im Kampf)
 //   "kampfgewinn.<wert>"        Plus oder Prozent auf den Gewinn je Treffer
+//   "kurvenverschiebung.kampfgewinn.<wert>"  Plus verschiebt die Kurve des Gewinns, negativ zu niedrigerem Pegel (Rauschgeist)
+//   "kampfgewinnKrit.<wert>"    Prozent des Gewinns bei einem kritischen Treffer, ausgeteilt wie erlitten (Grundwert 100)
 //   "rausch.<veraenderer>"      Plus oder Prozent auf die Chance eines Befehlsveränderers aus dem Rausch (Standfestigkeit)
 //   "rausch.filmriss"           Plus oder Prozent auf die Chance des Filmrisses
 
@@ -65,12 +67,15 @@ export function wirksameRate(spiel, entitaet, wertName) {
 }
 
 // Gewinn eines Werts je Treffer in Hundertsteln beim aktuellen Pegel, mit Modifikatoren, nie negativ; dauer: Grundkosten
-// des Schlags, der Gewinn wächst mit ihr, so gewinnen schnelle und schwere Waffen je Zeit gleich viel (Vorgabe die Norm)
-export function gewinnJeTreffer(spiel, entitaet, wertName, dauer = WELTTICK) {
+// des Schlags, der Gewinn wächst mit ihr, so gewinnen schnelle und schwere Waffen je Zeit gleich viel (Vorgabe die Norm);
+// kritisch: der Treffer war ein Krit, dann gilt dazu "kampfgewinnKrit.<wert>"
+export function gewinnJeTreffer(spiel, entitaet, wertName, dauer = WELTTICK, kritisch = false) {
   const gewinn = entitaet.stoffwechsel?.kampfgewinn?.[wertName];
   if (!gewinn) return 0;
-  const anteil = wertAufKurve(gewinn.kurve, entitaet.werte.pegel.aktuell);
-  const jeNorm = Math.max(0, modifiziert(spiel, entitaet, `kampfgewinn.${wertName}`, prozentVon(gewinn.jeTreffer, anteil)));
+  const stelle = entitaet.werte.pegel.aktuell - modifiziert(spiel, entitaet, `kurvenverschiebung.kampfgewinn.${wertName}`, 0);
+  const anteil = wertAufKurve(gewinn.kurve, stelle);
+  let jeNorm = Math.max(0, modifiziert(spiel, entitaet, `kampfgewinn.${wertName}`, prozentVon(gewinn.jeTreffer, anteil)));
+  if (kritisch) jeNorm = prozentVon(jeNorm, Math.max(0, modifiziert(spiel, entitaet, `kampfgewinnKrit.${wertName}`, 100)));
   return Math.floor((jeNorm * dauer) / WELTTICK);
 }
 
@@ -136,7 +141,8 @@ anmelden("welttick", "stoffwechsel", (spiel) => {
 
 // Kampfespegel: jeder Treffer zwischen zwei Wesen bringt beiden ihren Gewinn, ausgeteilt wie erlitten; je Treffer
 // statt je Schadenspunkt, damit der Gewinn nicht mit dem Schaden der Tiefe wächst; gewichtet nach der Dauer des
-// Schlags (kontext.dauer, Grundkosten von Profil, Schuss oder Wurf; ohne sie die Norm)
+// Schlags (kontext.dauer, Grundkosten von Profil, Schuss oder Wurf; ohne sie die Norm); ein Krit (kontext.kritisch) zählt
+// für beide nach ihrem "kampfgewinnKrit"
 function kampfgewinnVerbuchen(spiel, kontext) {
   const entitaeten = spiel.zustand.entitaeten;
   const angreiferin = entitaeten[kontext.quelleId], ziel = entitaeten[kontext.zielId];
@@ -145,7 +151,7 @@ function kampfgewinnVerbuchen(spiel, kontext) {
     if (!wesen.stoffwechsel?.kampfgewinn || !hatWert(wesen, "pegel")) continue;
     for (const wertName of Object.keys(wesen.stoffwechsel.kampfgewinn)) {
       if (!hatWert(wesen, wertName)) continue;
-      const gewinn = gewinnJeTreffer(spiel, wesen, wertName, kontext.dauer ?? WELTTICK);
+      const gewinn = gewinnJeTreffer(spiel, wesen, wertName, kontext.dauer ?? WELTTICK, kontext.kritisch === true);
       if (gewinn > 0) wertAendernInHundertsteln(spiel, wesen, wertName, gewinn);
     }
   }
