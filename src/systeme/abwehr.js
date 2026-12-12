@@ -1,6 +1,6 @@
 // Vorrat aus Widerstand (siehe docs/Wesen.md, Stoffwechsel, Vorrat aus Widerstand; Spieldesign in docs/Skills.md,
-// Abwehr und Willenskraft): was der Widerstand vom Schaden abhält, füllt einen Vorrat, den Pegel (Set Abwehr,
-// göttlich) oder die PP (Set Willenskraft, göttlich, daten/skills.js).
+// Abwehr, Willenskraft und Magieabwehr): was der Widerstand vom Schaden abhält, füllt einen Vorrat, den Pegel (Set
+// Abwehr, göttlich), die PP (Set Willenskraft, göttlich) oder die MP (Set Magieabwehr, göttlich, daten/skills.js).
 //   Je Vorrat ein Modifikatorziel <vorrat>AusWiderstand mit dem Anteil in Prozent des abgewehrten Schadens (Basis 0,
 //   höchstens 100) und eine Umrechnung je LP aus regeln.kampf (VORRAETE_AUS_WIDERSTAND); der Pegel rechnet wie der
 //   Bierbauch, ohne dessen Modifikatoren.
@@ -8,7 +8,7 @@
 //   Umstände der Modifikatoren: Tags des Treffers und Schadensart, die Quelle als Gegenüber.
 // Am Haken vor_schaden gleich nach dem Widerstand (RANG_ABWEHR), je Vorrat nur für Wesen, die ihn haben; den Vorrat
 // hebt wertAendern, die Menge steht im Kontext unter dem Namen des Modifikatorziels (pegelAusWiderstand,
-// ppAusWiderstand).
+// ppAusWiderstand, mpAusWiderstand).
 
 import { anmelden } from "../kern/register.js";
 import { RANG_ABWEHR } from "../kern/hakenkatalog.js";
@@ -19,6 +19,7 @@ import { wertAendern } from "../kern/effekte.js";
 export const VORRAETE_AUS_WIDERSTAND = [
   { wertName: "pegel", ziel: "pegelAusWiderstand", jeLpRegel: "pegelJeSchaden" },
   { wertName: "pp", ziel: "ppAusWiderstand", jeLpRegel: "ppJeSchaden" },
+  { wertName: "mp", ziel: "mpAusWiderstand", jeLpRegel: "mpJeSchaden" },
 ];
 
 // Anteil in Prozent des abgewehrten Schadens, der den Vorrat wertName füllt; für Anzeige und Tests

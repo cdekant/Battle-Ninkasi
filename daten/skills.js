@@ -357,6 +357,20 @@ const WILLENSKRAFT_JE_TIER = [
   [{ ziel: "ppAusWiderstand", tag: "psi", art: "plus", betrag: 20 }],
 ];
 
+// Magieabwehr: gegen Magie (Spieldesign in docs/Skills.md, Magie). Gegen Magie gibt es keine eigene Verteidigung, darum
+// gibt schon der Lehrling +20 Widerstand gegen magie je Stufe (100 Punkte, bei regeln.kampf.halbwertWiderstand 100 der
+// halbe Schaden), Geselle -10 % je Stufe auf die Dauer von Zuständen mit dem Tag bann (magische Kontrolle), Meister
+// dasselbe mit dem Tag fluch, bei "multiplizieren" je mal 0,5; göttlich +20 % je Stufe auf mpAusWiderstand
+// (src/systeme/abwehr.js): der abgewehrte Magieschaden füllt die MP, voll ganz, zu regeln.kampf.mpJeSchaden 1 je LP.
+// Eine magische Verwirrung mit den Tags geist und bann kürzen Willenskraft (Meister) und Magieabwehr (Geselle) beide.
+const MAGIEABWEHR = { set: "magieabwehr", primaer: "klugheit", sekundaer: "trinkfestigkeit" };
+const MAGIEABWEHR_JE_TIER = [
+  [{ ziel: "widerstand", tag: "magie", art: "plus", betrag: 20 }],
+  [{ ziel: "dauer.zustand", tag: "bann", art: "prozent", betrag: -10 }],
+  [{ ziel: "dauer.zustand", tag: "fluch", art: "prozent", betrag: -10 }],
+  [{ ziel: "mpAusWiderstand", tag: "magie", art: "plus", betrag: 20 }],
+];
+
 export default {
   zaehigkeit_lehrling: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_lehrling", tier: 1 },
   zaehigkeit_geselle: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_geselle", tier: 2 },
@@ -622,4 +636,8 @@ export default {
   willenskraft_geselle: { ...WILLENSKRAFT, text: "skill.willenskraft_geselle", tier: 2, jeStufe: WILLENSKRAFT_JE_TIER[1] },
   willenskraft_meister: { ...WILLENSKRAFT, text: "skill.willenskraft_meister", tier: 3, jeStufe: WILLENSKRAFT_JE_TIER[2] },
   willenskraft_goettlich: { ...WILLENSKRAFT, text: "skill.willenskraft_goettlich", tier: 4, jeStufe: WILLENSKRAFT_JE_TIER[3] },
+  magieabwehr_lehrling: { ...MAGIEABWEHR, text: "skill.magieabwehr_lehrling", tier: 1, jeStufe: MAGIEABWEHR_JE_TIER[0] },
+  magieabwehr_geselle: { ...MAGIEABWEHR, text: "skill.magieabwehr_geselle", tier: 2, jeStufe: MAGIEABWEHR_JE_TIER[1] },
+  magieabwehr_meister: { ...MAGIEABWEHR, text: "skill.magieabwehr_meister", tier: 3, jeStufe: MAGIEABWEHR_JE_TIER[2] },
+  magieabwehr_goettlich: { ...MAGIEABWEHR, text: "skill.magieabwehr_goettlich", tier: 4, jeStufe: MAGIEABWEHR_JE_TIER[3] },
 };

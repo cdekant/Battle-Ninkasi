@@ -1,6 +1,6 @@
 # Battle Ninkasi - Skills
 
-Stand: 2026-12-11
+Stand: 2026-12-12
 
 Mitprüfen bei Änderungen: [Charakter.md](Charakter.md), [Wesen.md](Wesen.md), [Welt.md](Welt.md), [Gegenstaende.md](Gegenstaende.md), [Wirkungen.md](Wirkungen.md), [Texte.md](Texte.md), [Brauen.md](Brauen.md), [Stoffwechsel.md](Stoffwechsel.md), [Entwicklung.md](Entwicklung.md)
 
@@ -891,11 +891,15 @@ Muster: Lehrling Wirkung, Geselle geringere Kosten, Meister Fläche und Reichwei
 
 ### Magieabwehr
 
+**Im Spiel**
+
 + Eigenschaften: Klugheit, sekundär Trinkfestigkeit
 + Widerstand gegen die Schadensart `magie` und gegen magische Kontrolle, mit der Obergrenze aller Widerstände (siehe Kampf, Verteidigung)
-+ Tiers: Lehrling Widerstand, Geselle magische Kontrolle hält kürzer, Meister Flüche halten kürzer
++ Magische Kontrolle sind die Zustände der Schule Bann, Flüche die der Schule Fluch; Flüche an Gegenständen haben keine Dauer und bleiben unberührt
++ Eine magische Verwirrung ist zugleich geistige Kontrolle: Willenskraft (Meister) und Magieabwehr (Geselle) kürzen sie beide (siehe Psi, Willenskraft)
++ Tiers: Lehrling Widerstand, Geselle magische Kontrolle hält kürzer, Meister Flüche halten kürzer, göttlich wer sie mit Magie trifft, nährt ihre Zauber: der abgewehrte Magieschaden füllt die MP, das Gegenstück zum göttlichen Tier der Willenskraft
 
-Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Kampfwerte (Schadensart und Tag `magie`) und [Wirkungen.md](Wirkungen.md), Fähigkeiten (Risikotabellen, Unterhalt, lange Aktionen, Lehren); offen: alle Sets, Meditieren und Sammlung, verzauberte Braupaddel, Schriftrollen schreiben, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
+Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Kampfwerte (Schadensart und Tag `magie`) und Stoffwechsel (Vorrat aus Widerstand), [Wirkungen.md](Wirkungen.md), Fähigkeiten (Risikotabellen, Unterhalt, lange Aktionen, Lehren) und Zustände (Tags `bann` und `fluch`); offen: die Systeme der übrigen Sets, Meditieren und Sammlung, verzauberte Braupaddel, Schriftrollen schreiben, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Psi
 
@@ -959,7 +963,7 @@ Die angeborene Fähigkeit des PP-Vorrats (siehe [Charakter.md](Charakter.md), F�
 + Eigenschaften: Klugheit, sekundär Trinkfestigkeit
 + Hebt die Verteidigung `willenskraft` gegen Psi und den Widerstand gegen die Schadensart `psi`, mit der Obergrenze aller Widerstände (siehe Kampf, Verteidigung)
 + Geistige Kontrolle sind Zustände, die bestimmen, was ein Wesen will, nicht was sein Körper kann: Verwirrung, Beherrschung, Zwietracht, Furcht; Betäubung, Festhalten und Verlangsamung sind körperlich und gehören nicht dazu
-+ Wirkt gegen jeden Psi-Schaden und jede geistige Kontrolle, auch gegen Rückschlag und Kontrollverlust der eigenen Psi; Selbstbeherrschung wirkt dort zusätzlich
++ Wirkt gegen jeden Psi-Schaden und jede geistige Kontrolle, auch gegen Rückschlag und Kontrollverlust der eigenen Psi; Selbstbeherrschung wirkt dort zusätzlich, gegen eine magische Verwirrung Magieabwehr (siehe Magie, Magieabwehr)
 + Tiers: Lehrling Verteidigung, Geselle Widerstand gegen Psi, Meister geistige Kontrolle hält kürzer, göttlich wer in ihren Geist greift, nährt ihn: der abgewehrte Psi-Schaden füllt die PP, das Gegenstück zum göttlichen Tier der Abwehr
 
 Umsetzung: teilweise, siehe [Wirkungen.md](Wirkungen.md), Fähigkeiten (Risikotabelle `psi` mit Fehlschlag und Rückschlag, Glimmer als vorbereiteter Wert, Kontrolle über die Fraktion, Springen) und Zustände (Tag `geist` für geistige Kontrolle), [Wesen.md](Wesen.md), Kampfwerte (`willenskraft`, Schadensart `psi`) und Stoffwechsel (Vorrat aus Widerstand); Glimmer und Psi-Jägerinnen in [Wesen.md](Wesen.md), Glimmer; offen: die Systeme der übrigen Sets, Ekstase, Zeitblinzeln, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20

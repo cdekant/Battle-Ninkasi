@@ -162,6 +162,7 @@ export default {
     pegelJeSchaden: 10, // Pegel (Hundertstel ‰) je LP, den der Bierbauch auf den Pegel lenkt (src/systeme/bierbauch.js), 6 ‰ fangen 60 LP;
     // auch je abgewehrtem LP beim Pegel aus Widerstand (src/systeme/abwehr.js)
     ppJeSchaden: 1, // PP je abgewehrtem LP beim Vorrat aus Widerstand (src/systeme/abwehr.js, Willenskraft göttlich)
+    mpJeSchaden: 1, // MP je abgewehrtem LP beim Vorrat aus Widerstand (src/systeme/abwehr.js, Magieabwehr göttlich)
     wechselAbklingzeit: 3000, // Abklingzeit des freien Waffenwechsels (src/systeme/ausruestung.js), wie der Sprint
     nachwirkung: 500, // so lange nach dem letzten Angriff (eigener oder erlittener) ist ein Wesen im Kampf (src/systeme/kampfzustand.js)
   },

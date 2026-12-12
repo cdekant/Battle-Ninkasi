@@ -1,5 +1,5 @@
 // Vorrat aus Widerstand (src/systeme/abwehr.js): nur der abgewehrte Teil zählt, abgerundet, nach den Tags der
-// Modifikatoren, Immunität zählt mit, nur Wesen mit dem Vorrat; Pegel (Abwehr) und PP (Willenskraft)
+// Modifikatoren, Immunität zählt mit, nur Wesen mit dem Vorrat; Pegel (Abwehr), PP (Willenskraft) und MP (Magieabwehr)
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import "../src/kern/spiel.js"; // meldet Bausteine und Systeme an
@@ -13,6 +13,7 @@ const EFFEKTE = {
   gifthauch: { schritte: [{ baustein: "schaden", art: "gift", menge: 23 }] },
   hieb: { schritte: [{ baustein: "schaden", art: "stumpf", menge: 21 }] },
   gedankenhieb: { schritte: [{ baustein: "schaden", art: "psi", menge: 23 }] },
+  zauberhieb: { schritte: [{ baustein: "schaden", art: "magie", menge: 23 }] },
 };
 
 // Ninkasi mit Pegel, 100 Widerstand gegen Gift (halber Schaden) und pegelAusWiderstand mit Tag gift
@@ -109,4 +110,22 @@ test("PP aus Widerstand: abgerundet, und nicht über den Höchstwert", () => {
   voll.ninkasi.werte.pp.aktuell = 99;
   treffen(voll.spiel, "gedankenhieb", voll.feind, voll.ninkasi);
   assert.equal(voll.ninkasi.werte.pp.aktuell, 100);
+});
+
+test("MP aus Widerstand: abgewehrter Magieschaden füllt die MP, je LP zu regeln.kampf.mpJeSchaden, PP und Pegel bleiben", () => {
+  const spiel = miniSpiel(KARTE, { effekte: EFFEKTE });
+  const werte = werteAusDaten({ lp: { grundwert: 100 }, pegel: { anfangswert: 200 }, pp: { grundwert: 100, anfangswert: 10 }, mp: { grundwert: 100, anfangswert: 10 } });
+  const ninkasi = wesen(spiel, 1, 1, "ninkasi", 100, { werte });
+  spiel.zustand.spielerinId = ninkasi.id;
+  const feind = wesen(spiel, 2, 1, "feinde", 30);
+  modifikatorHinzufuegen(ninkasi, { ziel: "widerstand", tag: "magie", art: "plus", betrag: 100, quelle: "test" });
+  modifikatorHinzufuegen(ninkasi, { ziel: "mpAusWiderstand", tag: "magie", art: "plus", betrag: 50, quelle: "test" });
+  const meldungen = meldungenMitschneiden(spiel);
+  treffen(spiel, "zauberhieb", feind, ninkasi);
+  const { widerstanden } = meldungen.find((meldung) => meldung.art === "schaden");
+  assert.equal(widerstanden % 2, 1, "eine ungerade Menge prüft das Abrunden");
+  assert.equal(ninkasi.werte.mp.aktuell, 10 + Math.floor(widerstanden / 2) * spiel.daten.regeln.kampf.mpJeSchaden);
+  assert.equal(ninkasi.werte.pp.aktuell, 10);
+  assert.equal(ninkasi.werte.pegel.aktuell, 200);
+  assert.equal(anteilAusWiderstand(spiel, ninkasi, "mp", { tags: ["psi"] }), 0);
 });

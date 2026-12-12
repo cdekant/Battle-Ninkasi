@@ -1,6 +1,6 @@
 # Battle Ninkasi - Wesen
 
-Stand: 2026-12-11
+Stand: 2026-12-12
 
 Zuständig für: `src/systeme/kampf.js`, `src/systeme/zuvorkommen.js`, `src/systeme/kampfzustand.js`, `src/systeme/fraktionen.js`, `src/systeme/wahrnehmung.js`, `src/systeme/sinne.js`, `src/systeme/bewegung.js`, `src/systeme/verschieben.js`, `src/systeme/werfen.js`, `src/systeme/fernkampf.js`, `src/systeme/flug.js`, `src/systeme/skills.js`, `src/systeme/lernen.js`, `src/systeme/eigenheiten.js`, `src/systeme/wissen.js`, `src/systeme/stoffwechsel.js`, `src/systeme/durst.js`, `src/systeme/bierbauch.js`, `src/systeme/abwehr.js`, `src/systeme/glimmer.js`, `src/ki/*`, `daten/ninkasi.js`, `daten/fraktionen.js`, `daten/schadensarten.js`, `daten/eigenschaften.js`, `daten/skills.js`, `daten/skillgruppen.js`, `daten/taktiken.js`, `daten/gattungen.js`
 
@@ -329,11 +329,11 @@ Bierbauch (`src/systeme/bierbauch.js`, Spieldesign in [Skills.md](Skills.md), Bi
 + Modifikatoren mit den Tags des Treffers samt Schadensart und der Quelle als Gegenüber: `schadenAufPegel` (Prozent, Basis 0, höchstens 100), `schadenAufPegelKrit` (bei einem Krit gilt so viel Prozent des Anteils, Basis 0: ohne ihn fängt der Bierbauch Krits gar nicht ab), `pegelJeSchaden` (Pegel je abgefangenem LP, Basis `regeln.kampf.pegelJeSchaden` 10, also 0,1 ‰)
 + Den Pegel senkt `wertAendern` (Meldungen `pegel_sinkt`), die Menge steht als `aufPegel` an der Meldung `schaden`; `bierbauchAnteil(spiel, wesen, umstaende, kritisch)` und `pegelJeSchaden(spiel, wesen, umstaende)` für Anzeige und Tests
 
-Vorrat aus Widerstand (`src/systeme/abwehr.js`, Spieldesign in [Skills.md](Skills.md), Abwehr und Willenskraft):
+Vorrat aus Widerstand (`src/systeme/abwehr.js`, Spieldesign in [Skills.md](Skills.md), Abwehr, Willenskraft und Magieabwehr):
 
 + Am Haken `vor_schaden` gleich nach dem Widerstand (`RANG_ABWEHR` 350): was Widerstand und Immunität als `widerstanden` hinterlassen, füllt je Vorrat aus `VORRAETE_AUS_WIDERSTAND` einen Teil, abgerundet Menge mal Anteil, je LP zu einem Regelwert aus `regeln.kampf`; nur für Wesen, die den Vorrat haben
-+ Vorräte: der Pegel über `pegelAusWiderstand` zu `regeln.kampf.pegelJeSchaden` (10, ohne die Modifikatoren des Bierbauchs), die PP über `ppAusWiderstand` zu `regeln.kampf.ppJeSchaden` (1)
-+ Modifikatoren mit den Tags des Treffers samt Schadensart und der Quelle als Gegenüber: `pegelAusWiderstand`, `ppAusWiderstand` (Prozent des abgewehrten Schadens, Basis 0, höchstens 100)
++ Vorräte: der Pegel über `pegelAusWiderstand` zu `regeln.kampf.pegelJeSchaden` (10, ohne die Modifikatoren des Bierbauchs), die PP über `ppAusWiderstand` zu `regeln.kampf.ppJeSchaden` (1), die MP über `mpAusWiderstand` zu `regeln.kampf.mpJeSchaden` (1)
++ Modifikatoren mit den Tags des Treffers samt Schadensart und der Quelle als Gegenüber: `pegelAusWiderstand`, `ppAusWiderstand`, `mpAusWiderstand` (Prozent des abgewehrten Schadens, Basis 0, höchstens 100)
 + Den Vorrat hebt `wertAendern` (beim Pegel Meldungen `pegel_steigt`), die Menge steht im Kontext unter dem Namen des Modifikatorziels; `anteilAusWiderstand(spiel, wesen, wertName, umstaende)` für Anzeige und Tests
 
 ## Durst

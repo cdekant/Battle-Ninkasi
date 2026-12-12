@@ -1118,6 +1118,33 @@ test("Grundgerüst Willenskraft: vier Tiers, Psi trifft seltener, halber Psi-Sch
   assert.equal(anteilAusWiderstand(spiel, ninkasi, "pegel", { tags: ["psi"] }), 0, "der Pegel bleibt der Abwehr");
 });
 
+test("Grundgerüst Magieabwehr: vier Tiers, halber Magieschaden, Bann und Fluch halb so lang, göttlich füllt die MP", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const halbwert = spiel.daten.regeln.kampf.halbwertWiderstand;
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "magieabwehr");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  const voll = (name) => stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
+  const schadenVon100 = (art) => schadenNachWiderstand(100, widerstandGegen(spiel, ninkasi, art, { tags: [art] }), halbwert);
+  assert.equal(schadenVon100("magie"), 100, "ohne Skill voller Magieschaden");
+  voll(lehrling);
+  assert.equal(schadenVon100("magie"), 50, "Lehrling: halber Magieschaden");
+  assert.equal(schadenVon100("psi"), 100, "gegen Psi hilft sie nicht");
+  const dauer = (tags) => modifiziert(spiel, ninkasi, "dauer.zustand", 1000, { tags });
+  voll(geselle);
+  assert.equal(dauer(["kontrolle", "bann"]), 500, "Geselle: magische Kontrolle halb so lang");
+  assert.equal(dauer(["fluch"]), 1000, "Flüche erst mit dem Meister");
+  assert.equal(dauer(spiel.daten.zustaende.verwirrt.tags), 1000, "geistige Kontrolle ohne Bann bleibt der Willenskraft");
+  voll(meister);
+  assert.equal(dauer(["fluch"]), 500, "Meister: Flüche halb so lang");
+  assert.equal(anteilAusWiderstand(spiel, ninkasi, "mp", { tags: ["magie"] }), 0, "ohne göttlich keine MP");
+  voll(goettlich);
+  assert.equal(anteilAusWiderstand(spiel, ninkasi, "mp", { tags: ["magie"] }), 100, "göttlich: der ganze abgewehrte Magieschaden füllt die MP");
+  assert.equal(anteilAusWiderstand(spiel, ninkasi, "mp", { tags: ["psi"] }), 0);
+  assert.equal(anteilAusWiderstand(spiel, ninkasi, "pp", { tags: ["magie"] }), 0, "die PP bleiben der Willenskraft");
+});
+
 test("Grundgerüst Bierbauch: vier Tiers lenken die Hälfte des Schadens auf den Pegel, halbieren die Kosten und schließen Krits ein", () => {
   const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
   const ninkasi = spielerin(spiel.zustand);
