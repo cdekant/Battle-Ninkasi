@@ -11,7 +11,8 @@ Zuständiges Dokument: docs/Entwicklung.md, Ablauf einer Version. Ein Set ist ei
 
 + Den Eintrag des Sets in `docs/Skills.md` (Eigenschaften, Wirkung, Anzahl der Tiers) und die Probewerte in `docs/Systemausbau.md`, Punkt 20
 + `daten/skills.js` (vorhandene Sets als Vorbild) und die Regelwerte `regeln.lernen` in `daten/regeln.js`
-+ Ohne Namen: das nächste Kernset nach der Reihenfolge in Punkt 20 vorschlagen
++ Ohne Namen: das nächste Kernset nach der Reihenfolge in Punkt 20 vorschlagen; nennt sie keins mehr, die offenen Sets (ohne **Im Spiel** in den ersten Zeilen unter der Überschrift) auflisten und eins vorschlagen, dessen Mechanik steht oder nur einen kleinen Baustein braucht:
+  `awk '/^## /{kat=$0} /^#### |^### /{if(h!="")print (im?"[x] ":"[ ] ") h; h=kat" | "$0; im=0; n=0; next} {n++; if(n<4 && index($0,"Im Spiel"))im=1} END{print (im?"[x] ":"[ ] ") h}' docs/Skills.md | grep "\[ \]"`
 
 ## 2. Plan vorlegen und Freigabe abwarten
 
@@ -34,7 +35,7 @@ Zuständiges Dokument: docs/Entwicklung.md, Ablauf einer Version. Ein Set ist ei
 + Gemeinsame Felder eines Sets als Konstante, die Tiers mit `...`; Zahlen mit Kommentar, was sie über die Tiers ergeben
 + Das Set in `daten/skillgruppen.js` unter seiner Kategorie aus `docs/Skills.md` eintragen (Reihenfolge wie dort), sonst meldet die Datenprüfung es
 + Texte in `sprache/de/texte.js` und `sprache/en/texte.js` bei den Skills: `skillset.<set>` und je Skill `skill.<name>` ("Zähigkeit (Lehrling)", "Toughness (apprentice)")
-+ Neue Effekte in `ausloeserJeStufe`, Modifikatorziele und Tags brauchen `ui.ausloeser.<effekt>`, `ui.wert.<ziel>` bzw. `tag.<tag>` in beiden Sprachen; fehlende meldet `tests/sprachen.test.js`
++ Neue Effekte in `ausloeserJeStufe`, Modifikatorziele und Tags brauchen `ui.ausloeser.<effekt>`, `ui.wert.<ziel>` bzw. `tag.<tag>` in beiden Sprachen; fehlende meldet `tests/sprachen.test.js`; wird eine Schadensart zum ersten Mal Tag eines Modifikators (etwa `widerstand` mit Tag `magie`), fehlt oft `tag.<schadensart>`
 + `node werkzeuge/namensbuch.js`
 + Ein Test in `tests/skills.test.js` mit den echten Daten, der die Absicht des Sets prüft (z.B. "vier Tiers vervielfachen die LP"), Erwartungen aus den Daten abgeleitet
 + Mit neuem System: Tests der Mechanik in der Testdatei des Systems, nicht nur die Absicht des Sets
