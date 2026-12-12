@@ -21,11 +21,12 @@ Zuständiges Dokument: docs/Entwicklung.md, Ablauf einer Version. Ein Set ist ei
 + Prüfen, ob es die Zustände, Schadensarten und Tags gibt, die der Entwurf nennt (z.B. fehlte für Abwehr die Infektion); fehlt eins, gehört die Lösung in den Plan
 + Prüfen, ob das Set nur Daten braucht oder ein fehlendes System (Baustein, Haken, Zustand; die offenen stehen in Punkt 20); dann gehört das System mit in den Plan, samt der Frage, ob System und Set eine Version oder zwei werden
 + Skills, die eine angeborene Fähigkeit verbessern (Sprint, Meditieren, Zeitblinzeln), brauchen zuerst die Fähigkeit selbst
-+ Die Grenzen der Kategorien aus den Einleitungen in `docs/Skills.md` einhalten: Sets der Wahrnehmung orten nie durch Wände, das gehört zu Magie und Psi; überschreitet ein Wunsch oder Entwurf eine Grenze, gehört der Widerspruch in den Plan
++ Die Grenzen der Kategorien aus den Einleitungen in `docs/Skills.md` einhalten: Sets der Wahrnehmung orten nie durch Wände, das gehört zu Magie und Psi; die Wahrnehmung sagt, wo etwas ist, die Kennerschaft, was es ist; überschreitet ein Wunsch oder Entwurf eine Grenze, gehört der Widerspruch in den Plan
++ Braucht ein Tier ein System, das erst mit dem Inhalt kommt (etwa Affixe für Kennerschaft, göttlich), zuerst eine Variante suchen, die heute geht, denn der Tier ist erwünscht; geht keine, wird das Set ohne ihn umgesetzt, und der Tier steht in Punkt 20 und im passenden Abschnitt von `docs/Ausblick.md`
 + Hat das Set im Entwurf weniger als vier Tiers, schlägt der Plan einen göttlichen Tier vor (anders als die Tiers darunter, nicht nur mehr Zahl) oder begründet, warum keiner nötig ist
 + Für jeden Tier prüfen, ob schon Stufe 1 die Mechanik praktisch ganz erledigt (etwa Fallen auf Nachbarfeldern sicher ertasten: wer Feld für Feld geht, tritt nie mehr hinein) und so die übrigen Stufen, Tiers darunter oder Sets quer dazu entwertet; dann staffelt jede Stufe etwas, das im Spiel einen Unterschied macht (eine Schwelle wie die Tarnung, eine Chance, eine Abklingzeit), und der Plan nennt, was Stufe 1 und Stufe 5 ergeben
 + Neue Tags und Modifikatorziele vorher auf ihren Namen prüfen (`grep -rn` über `daten/`, `datenproben/`, `src/`, `tests/`): ein Name, der schon als Wesen, Zustand oder in Testdaten vorkommt, gilt dem Kompendium als Verweis
-+ Überschneidungen mit noch nicht umgesetzten Sets derselben Kategorie benennen (etwa Willenskraft und Selbstbeherrschung beim Rückschlag) und sagen, wo der Hinweis in `docs/Skills.md` hinkommt
++ Überschneidungen mit noch nicht umgesetzten Sets derselben Kategorie benennen (etwa Willenskraft und Selbstbeherrschung beim Rückschlag) und sagen, wo der Hinweis in `docs/Skills.md` hinkommt; auch Sets anderer Kategorien, die dieselbe Information liefern statt dieselbe Zahl (Gespür für Magie und Kennerschaft verrieten beide den Fluch)
 
 ## 3. Umsetzen
 

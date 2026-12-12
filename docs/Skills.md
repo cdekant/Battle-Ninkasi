@@ -224,7 +224,7 @@ Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Stoffwechsel (samt Schaden auf
 
 ## Wahrnehmung
 
-Die Kategorie hält die eigenen Sinne der Göttin: Sehen, Spüren und Hören in der Nähe, nie durch Wände, dazu Fallen entdecken, Unbekanntes erkennen und als Gegenstück das Schleichen und die Unauffälligkeit. Orten über Entfernung und durch Wände, Hellsicht und Telepathie sind Fähigkeiten aus der Welt und gehören zu Magie und Psi.
+Die Kategorie hält die eigenen Sinne der Göttin: Sehen, Spüren und Hören in der Nähe, nie durch Wände, dazu Fallen entdecken, Unbekanntes erkennen und als Gegenstück das Schleichen und die Unauffälligkeit. Die Sinne sagen, wo etwas ist, die Kennerschaft, was es ist: Fluch, Segen und andere verborgene Eigenschaften eines Stücks erkennt sie, nicht die Gespür-Sets. Orten über Entfernung und durch Wände, Hellsicht und Telepathie sind Fähigkeiten aus der Welt und gehören zu Magie und Psi.
 
 ### Fernsicht
 
