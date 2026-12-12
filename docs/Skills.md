@@ -282,9 +282,12 @@ Die Kategorie hält die eigenen Sinne der Göttin: Sehen, Spüren und Hören in 
 
 ### Fallengespür
 
+**Im Spiel**
+
 + Eigenschaften: Sinnlichkeit, sekundär Klugheit
 + Fallen werden öfter und aus größerer Entfernung entdeckt
-+ Tiers: Lehrling öfter, Geselle weiter, Meister eine Warnung, dass in der Nähe eine Falle liegt
++ Tiers: Lehrling öfter, Geselle weiter, Meister eine Ahnung, dass in der Nähe eine Falle liegt, ohne den Ort, auch im Dunkeln, aber nie durch Wände; Reisen halten dabei an; göttlich Tastsinn: Fallen auf Nachbarfeldern entdeckt sie sicher, auch ohne Licht, jede Stufe bis zu einer besser getarnten, die letzte jede
++ Fallengespür wirkt, bevor Ninkasi in eine Falle tritt, die Reaktion (siehe Kampf, Reaktion), wenn sie ausgelöst ist; voll göttlich tritt sie Schritt für Schritt in keine Falle mehr, die Reaktion bleibt für Fallen, auf die sie gestoßen wird oder springt, und für Überraschungen ohne Falle
 
 ### Kennerschaft
 

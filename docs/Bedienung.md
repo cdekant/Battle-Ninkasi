@@ -1,6 +1,6 @@
 # Battle Ninkasi - Bedienung
 
-Stand: 2026-12-11
+Stand: 2026-12-12
 
 Zuständig für: `src/eingabe/aktionskatalog.js`, `src/eingabe/anstossen.js`, `src/eingabe/befehlszeile.js`, `src/eingabe/belegung.js`, `src/eingabe/belegunganpassen.js`, `src/eingabe/charakter.js`, `src/eingabe/brauen.js`, `src/eingabe/rezeptbuch.js`, `src/eingabe/eingabe.js`, `src/eingabe/einstellungen.js`, `src/eingabe/einstellungsfenster.js`, `src/eingabe/einstellungskatalog.js`, `src/eingabe/erkunden.js`, `src/eingabe/arenakampf.js`, `src/eingabe/erstellung.js`, `src/eingabe/esckette.js`, `src/eingabe/faehigkeiten.js`, `src/eingabe/fenster.js`, `src/eingabe/fernangriff.js`, `src/eingabe/hilfe.js`, `src/eingabe/inventar.js`, `src/eingabe/karte.js`, `src/eingabe/laufen.js`, `src/eingabe/liste.js`, `src/eingabe/maus.js`, `src/eingabe/menue.js`, `src/eingabe/rasten.js`, `src/eingabe/reise.js`, `src/eingabe/schnellleiste.js`, `src/eingabe/texteingabe.js`, `src/eingabe/verlauf.js`, `src/eingabe/zielmodus.js`, `src/anzeige/fenster.js`, `src/anzeige/charakterfenster.js`, `src/anzeige/braufenster.js`, `src/anzeige/spinnennetz.js`, `src/anzeige/systemfenster.js`, `src/anzeige/einstellungsanzeige.js`, `src/systeme/vorschau.js`, `src/systeme/untersuchen.js`
 
@@ -55,7 +55,7 @@ Daten:
 
 + Klickregeln (`KLICKREGELN` in `src/eingabe/maus.js`), geordnet, die erste passende greift: `aufheben` (eigenes Feld mit Gegenstand), `angreifen` (angrenzender sichtbarer Feind), `angreifen_weit` (sichtbarer Feind weiter weg in Reichweite und mit freier Bahn, Befehl `angreifen`), `brauen` (Kessel daneben oder darunter, als Gelände oder Gegenstand am Boden, Ergebnis `{ aktion: "brauen", feld }` wie die Taste p, aber am Kessel dieses Felds), `zum_kessel` (bekannter Kessel als Gelände weiter weg, Ergebnis `{ reise: feld, neben: true, danach: { aktion: "brauen", feld } }`), `reisen` (sonst); weitere Regeln (Händler) kommen in die Liste
 + Ablauf: Zustand in `src/main.js`, je Art ein Kern ohne Timer und DOM: Reise (`src/eingabe/reise.js`), Laufen (`src/eingabe/laufen.js`, mit `bemerkt`), Rasten (`src/eingabe/rasten.js`), Erkunden (`src/eingabe/erkunden.js`), automatischer Kampf in der Arena (`src/eingabe/arenakampf.js`)
-+ Einstellungen dazu: `reisePause` (Takt), `reiseTrotzFeinden`, `reiseHalt` (Vorgabe `gegner_in_sicht`, `schaden`, `gegenstand`), `rastenBis` (Vorgabe LP und MP), `rastenTrotzFeinden`, `rastenHalt` (`gegner_in_sicht`, `schaden`), `rastenHoechstens` (1000)
++ Einstellungen dazu: `reisePause` (Takt), `reiseTrotzFeinden`, `reiseHalt` (Vorgabe `gegner_in_sicht`, `schaden`, `falle`, `gegenstand`), `rastenBis` (Vorgabe LP und MP), `rastenTrotzFeinden`, `rastenHalt` (`gegner_in_sicht`, `schaden`), `rastenHoechstens` (1000)
 
 Schnittstellen:
 

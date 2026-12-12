@@ -611,6 +611,7 @@ function pruefeFalle(daten, sprache, name, falle, fehler) {
   pruefeNomen(sprache, falle.text, fehler);
   if (!istObjekt(falle.falle)) return fehler.push(`${ort}: falle { tarnung, effekt } fehlt`);
   pruefeParameter(daten, { tarnung: "ganzzahl", effekt: "effekt" }, falle.falle, `${ort}.falle`, fehler);
+  if (falle.falle.tarnung > 100) fehler.push(`${ort}.falle: tarnung höchstens 100 (Tastsinn des Fallengespürs, systeme/fallen.js)`);
   const arten = falle.falle.ausloesenFuer;
   if (arten !== undefined && !(istTextliste(arten) && arten.every((art) => BEWEGUNGSARTEN.includes(art)))) fehler.push(`${ort}.falle: ausloesenFuer muss eine Liste aus ${BEWEGUNGSARTEN.join(", ")} sein`);
   pruefeParameter(daten, { verborgen: "wahrheitswert?" }, falle, ort, fehler);

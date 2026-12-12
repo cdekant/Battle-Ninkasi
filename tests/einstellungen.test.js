@@ -43,9 +43,9 @@ test("Setzen, Schritt und Vorgabe: Grenzen, Auswahl rundum, Listenschalter, das 
   assert.equal(einstellungSchritt(vorgaben, "reisePause", -1).reisePause, 20);
   assert.equal(einstellungSchritt({ ...vorgaben, layout: "kompakt" }, "layout", 1).layout, "a", "rundum");
   const ohneHalt = einstellungSchritt(vorgaben, "haltBeiGegenstand", 1);
-  assert.deepEqual(ohneHalt.reiseHalt, ["gegner_in_sicht", "schaden"]);
+  assert.deepEqual(ohneHalt.reiseHalt, ["gegner_in_sicht", "schaden", "falle"]);
   assert.equal(einstellungLesen(einstellungVorgabe(ohneHalt, vorgaben, "haltBeiGegenstand"), "haltBeiGegenstand"), true);
-  assert.deepEqual(vorgaben.reiseHalt, ["gegner_in_sicht", "schaden", "gegenstand"], "Vorgaben unverändert");
+  assert.deepEqual(vorgaben.reiseHalt, ["gegner_in_sicht", "schaden", "falle", "gegenstand"], "Vorgaben unverändert");
   assert.equal(einstellungSetzen(vorgaben, "zoom", 17).zoom, 16, "nur Werte der Auswahl");
 });
 

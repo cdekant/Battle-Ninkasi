@@ -22,7 +22,7 @@ export default {
   // (Prüfung gegner_in_sicht; wer aus der Sicht gerät und wieder auftaucht, zählt als neu); false: kein Beginn
   reiseTrotzFeinden: true,
   // Gründe, aus denen eine Reise anhält: Gefahrenprüfungen (Register "gefahren") und "gegenstand"
-  reiseHalt: ["gegner_in_sicht", "schaden", "gegenstand"], // gilt auch für das Auto-Erkunden
+  reiseHalt: ["gegner_in_sicht", "schaden", "falle", "gegenstand"], // gilt auch für das Auto-Erkunden
   rastenBis: ["lp", "mp"],    // Rasten endet, wenn diese Vorräte voll sind
   rastenTrotzFeinden: true,   // true: Rasten (r) beginnt auch mit Feinden in Sicht und hält bei einem neuen Feind
   rastenHalt: ["gegner_in_sicht", "schaden"],

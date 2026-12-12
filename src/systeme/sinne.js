@@ -27,8 +27,9 @@ export function offenFuerSpueren(spiel, x, y) {
 }
 
 // Ob das Spüren vom Feld von das Feld nach in höchstens weite Schritten über offene Felder erreicht (Suche in die Breite,
-// jeder Schritt kostet 1, auch schräg); das Zielfeld selbst muss nicht offen sein
-function spuerweg(spiel, von, nach, weite) {
+// jeder Schritt kostet 1, auch schräg); das Zielfeld selbst muss nicht offen sein; auch für die Ahnung von Fallen
+// (systeme/fallen.js)
+export function spuerweg(spiel, von, nach, weite) {
   if (gleichesFeld(von, nach)) return true;
   if (abstand(von, nach) > weite) return false;
   const ebene = spiel.zustand.ebene;

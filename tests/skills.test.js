@@ -26,6 +26,7 @@ import { anteilAusWiderstand } from "../src/systeme/abwehr.js";
 import { anstrichTreffer, anstrichStaerke } from "../src/systeme/bestreichen.js";
 import { durststrafeProzent } from "../src/systeme/durst.js";
 import { nachrueckenEinstellungen } from "../src/systeme/nachruecken.js";
+import { entdeckenVon, reichweiteEntdecken, reichweiteWarnung, tastsinnVon } from "../src/systeme/fallen.js";
 import {
   schwellenVon, stufeVon, skillVon, epAufSkill, epBisHoechststufe, skillGesperrt, voraussetzungenVon,
   eigenschaftGrundwert, eigenschaftWirksam, epBisStufe, bezahlbareStufe, lernvorschau, ermoeglicht, skillUebersicht, lerntempoProzent,
@@ -1449,4 +1450,27 @@ test("Grundgerüst Bestreichen: vier Tiers machen den Anstrich haltbarer, schnel
   assert.deepEqual([anstrichStaerke(spiel, ninkasi, { grad: 1 }, krit), anstrichStaerke(spiel, ninkasi, { grad: 3 }, krit)], [2, 4], "göttlich Stufe 1: x1,2, mindestens eine Stärke mehr");
   voll(goettlich);
   assert.deepEqual([anstrichStaerke(spiel, ninkasi, { grad: 3 }, krit), anstrichStaerke(spiel, ninkasi, { grad: 3 }, { ...krit, kritisch: false })], [6, 3], "göttlich Stufe 5: x2, nur bei einem Krit");
+});
+
+test("Grundgerüst Fallengespür: Lehrling verdreifacht Entdecken, Geselle verdoppelt die Reichweite, Meister ahnt, göttlich ertastet jede Tarnung", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "fallengespuer");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  const regeln = spiel.daten.regeln.fallen;
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  const voll = (name) => stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
+  assert.deepEqual([entdeckenVon(spiel, ninkasi), reichweiteEntdecken(spiel, ninkasi), reichweiteWarnung(spiel, ninkasi), tastsinnVon(spiel, ninkasi)], [regeln.entdeckenVorgabe, regeln.reichweite, 0, 0]);
+  voll(lehrling);
+  assert.equal(entdeckenVon(spiel, ninkasi), 3 * regeln.entdeckenVorgabe, "Lehrling: 30 → 90");
+  voll(geselle);
+  assert.equal(reichweiteEntdecken(spiel, ninkasi), 2 * regeln.reichweite, "Geselle: 5 → 10 Felder");
+  voll(meister);
+  assert.equal(reichweiteWarnung(spiel, ninkasi), regeln.reichweite, "Meister: Ahnung so weit wie das Entdecken ohne Geselle");
+  stufeSetzen(ninkasi, goettlich, schwellenVon(spiel, skillVon(spiel, goettlich))[0]);
+  assert.equal(tastsinnVon(spiel, ninkasi), 20, "göttlich Stufe 1: plumpe Fallen");
+  voll(goettlich);
+  const hoechsteTarnung = Math.max(...Object.values(spiel.daten.fallen).map((falle) => falle.falle.tarnung));
+  assert.equal(tastsinnVon(spiel, ninkasi), 100, "göttlich Stufe 5: jede erlaubte Tarnung");
+  assert.ok(tastsinnVon(spiel, ninkasi) >= hoechsteTarnung);
 });

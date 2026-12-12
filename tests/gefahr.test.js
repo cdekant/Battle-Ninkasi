@@ -17,6 +17,13 @@ test("schaden nur bei verlorenen LP", () => {
   assert.equal(gefahrPruefen({ feinde: [], lp: 50 }, { feinde: [], lp: 60 }, ALLE_PRUEFUNGEN), null);
 });
 
+test("falle nur bei einer neu entdeckten oder geahnten Falle", () => {
+  const lage = (fallen) => ({ feinde: [], lp: 50, fallen });
+  assert.equal(gefahrPruefen(lage([3]), lage([3, 5]), ["falle"]), "falle");
+  assert.equal(gefahrPruefen(lage([3, 5]), lage([3]), ["falle"]), null);
+  assert.equal(gefahrPruefen(lage([3]), lage([3]), ["falle"]), null);
+});
+
 test("gefahrPruefen meldet die erste zutreffende Prüfung der Liste und überspringt unbekannte", () => {
   const lageVorher = { feinde: [], lp: 50 }, lageNachher = { feinde: [4], lp: 40 };
   assert.equal(gefahrPruefen(lageVorher, lageNachher, ["schaden", "gegner_in_sicht"]), "schaden");
@@ -35,5 +42,5 @@ test("wahrgenommeneFeinde: nur sichtbare Wesen fremder Fraktion, IDs aufsteigend
   assert.deepEqual(wahrgenommeneFeinde(spiel), [naherFeind.id]);
   spiel.zustand.sichtbareFelder.push(feldIndex(ebene, 5, 1));
   assert.deepEqual(wahrgenommeneFeinde(spiel), [fernerFeind.id, naherFeind.id]);
-  assert.deepEqual(lageErfassen(spiel), { feinde: [fernerFeind.id, naherFeind.id], lp: ninkasi.werte.lp.aktuell });
+  assert.deepEqual(lageErfassen(spiel), { feinde: [fernerFeind.id, naherFeind.id], lp: ninkasi.werte.lp.aktuell, fallen: [] });
 });

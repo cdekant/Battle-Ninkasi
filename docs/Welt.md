@@ -1,6 +1,6 @@
 # Battle Ninkasi - Welt
 
-Stand: 2026-12-10
+Stand: 2026-12-12
 
 Zuständig für: `src/welt/ebene.js`, `src/welt/ebenenschritte.js`, `src/welt/plan.js`, `src/welt/population.js`, `src/welt/karte.js`, `src/welt/schichten.js`, `src/welt/wege.js`, `src/systeme/gelaende.js`, `src/systeme/fallen.js`, `src/systeme/schichten.js`, `src/systeme/ebenen.js`, `src/systeme/nachruecken.js`, `src/systeme/sicht.js`, `src/systeme/licht.js`, `src/systeme/duft.js`, `src/systeme/erinnerung.js`, `src/systeme/gefahr.js`, `daten/gelaende.js`, `daten/schichten.js`, `daten/ebenen.js`
 
@@ -18,7 +18,7 @@ Daten:
 
 + Gelände (`daten/gelaende.js`): `kennung` (ein Zeichen, so steht das Feld in `zustand.ebene.felder`, einer Liste von Zeichenketten), `text` (Name für Untersuchen und Tooltip, Pflicht), `passierbar`, `passierbarFuer`, `undurchdringlich`, `durchsichtig`, `geschossdurchlaessig` (Vorgabe wie `durchsichtig`), `gasdurchlaessig` (Vorgabe wie passierbar), `laermdaempfung`, `treppe` ("ab" oder "auf"), `tuer` (`{ offen, aufschlag? }` an der geschlossenen, `{ zu }` an der offenen Tür; `aufschlag` in Prozent, `tuer_zu` 50), `zerstoerbar: { wird }`, `beimBenutzen` (Effekt), `beimFestsitzen` (Effekt), `brennbar`, `brenndauer`, `verbrenntZu`, `quelle: { gas, menge }`, `kessel` (siehe [Sude.md](Sude.md), Befehl; im Grundgerüst der Braukessel des Hubs, Kennung K); jede Art braucht ein Zeichen in `daten/zeichen.js`
 + Am Wesen `tueren`: `"oeffnen"` (Vorgabe) oder `"nicht"`
-+ Fallen (`datenproben/fallen.js`): Entitäten auf einem Feld mit `falle: { tarnung, effekt, ausloesenFuer? }` und `verborgen` (Vorgabe ja), nach dem Auslösen oder Entdecken `entdeckt`; die Ebene legt sie nach `fallen: [{ typ, anzahl }]`
++ Fallen (`datenproben/fallen.js`): Entitäten auf einem Feld mit `falle: { tarnung, effekt, ausloesenFuer? }` (Tarnung 0 bis 100) und `verborgen` (Vorgabe ja), nach dem Auslösen oder Entdecken `entdeckt`, nach der Ahnung `geahnt`; die Ebene legt sie nach `fallen: [{ typ, anzahl }]`
 + Regelwerte `regeln.fallen`: `entdeckenVorgabe` 30, `reichweite` 5; an der Ebene `tuerChance`
 
 Schnittstellen:
@@ -27,7 +27,7 @@ Schnittstellen:
 + `gelaendeSetzen(spiel, feld, name)` (`src/systeme/gelaende.js`): ändert ein Feld, meldet `gelaende_geaendert`, berechnet Ninkasis Sichtfeld neu, wenn das Feld in ihrer Sichtweite liegt, und merkt Wesen darauf für die Lageprüfung vor (eine Wand auf ihrem Feld klemmt sie ein, siehe [Wesen.md](Wesen.md), Bewegung)
 + Bausteine `gelaende_setzen { gelaende, muster? }` (Zielfeld oder Felder des Musters) und `gelaende_zerstoeren { muster? }` (Gelände mit `zerstoerbar` wird zu `wird`, z.B. eine Tür zu Boden); Parameterart `gelaende` in der Datenprüfung
 + Befehl `benutzen { dx, dy }` auf ein Nachbarfeld oder das eigene: Gelände mit `beimBenutzen` (Hebel, Schalter, Aushang), Ziel des Effekts ist die Benutzerin (`zielId`) und das Feld (`zielfeld`), Ursache `benutzen`, Meldung `benutzt`, Zeitkosten `aktionen.benutzen`; Ablehnung `nichts_zu_benutzen`
-+ Fallen (`src/systeme/fallen.js`): `istBekannt`, `fallenMeiden` (für die Wegfindung), `entdeckenVon`, `entdeckenChance`; Meldungen `falle_ausgeloest`, `falle_entdeckt`
++ Fallen (`src/systeme/fallen.js`): `istBekannt`, `fallenMeiden` (für die Wegfindung), `entdeckenVon`, `entdeckenChance`, `reichweiteEntdecken`, `reichweiteWarnung`, `tastsinnVon`; Meldungen `falle_ausgeloest`, `falle_entdeckt`, `falle_geahnt` (ohne Falle, also ohne Ort)
 
 Regeln:
 
@@ -36,7 +36,11 @@ Regeln:
 + Bakterien öffnen keine Türen, eine geschlossene Tür hält sie auf; für sie ist die Tür wie eine Wand, auch in der Wegfindung (Option `oeffnetTueren`)
 + Die Ebene setzt Türen an die Zugänge der Räume, die rot.js meldet, mit `tuerChance` Prozent und eigenem abgeleitetem Zufall; in Türöffnungen entsteht nichts
 + Fallen lösen am Haken `betritt_feld` aus, nur für die Bewegungsarten in `ausloesenFuer` (Vorgabe `laufend`), Quelle die Falle, Ursache `falle`, eine Kettenstufe tiefer; danach gilt sie als entdeckt; Fallen wecken nicht und ziehen keinen Zorn auf sich (das gilt nur für Wesen als Urheberin)
-+ Entdecken am Haken `zug_ende`, nur für Ninkasi: für jede verborgene Falle, die sie sieht und die höchstens `reichweite` entfernt ist, ein Wurf mit E / (E + Tarnung), E = Entdecken × 2 / (1 + Abstand); Entdecken ist ein Kampfwert (Vorgabe `entdeckenVorgabe`), Skills ändern ihn über Modifikatoren; Beispiel Entdecken 30 gegen Tarnung 30: daneben 50 %, auf 3 Felder 33 % je Zug
++ Entdecken am Haken `zug_ende`, nur für Ninkasi, je verborgene Falle nach ID in dieser Reihenfolge: Tasten, Entdecken, zuletzt die Ahnung
++ Tasten: eine Falle auf einem Nachbarfeld mit Tarnung höchstens `tastsinn` (Modifikatorziel, Vorgabe 0, also nie) entdeckt sie sicher, ohne Licht und ohne Wurf
++ Entdecken: für jede verborgene Falle, die sie sieht und die höchstens `reichweiteEntdecken` (Modifikatorziel auf `reichweite`) entfernt ist, ein Wurf mit E / (E + Tarnung), E = Entdecken × 2 / (1 + Abstand); Entdecken ist ein Kampfwert (Vorgabe `entdeckenVorgabe`), Skills ändern ihn über Modifikatoren; Beispiel Entdecken 30 gegen Tarnung 30: daneben 50 %, auf 3 Felder 33 % je Zug
++ Ahnung: eine danach noch unentdeckte Falle höchstens `reichweiteWarnung` (Modifikatorziel, Vorgabe 0) Schritte entfernt, entlang offener Felder wie beim Spüren (`spuerweg` in `src/systeme/sinne.js`, siehe [Wesen.md](Wesen.md), Wahrnehmung), ohne Licht und nie durch Wände, meldet einmal je Falle `falle_geahnt` und bekommt `geahnt`; die Gefahrenprüfung `falle` hält damit Reise, Laufen und Erkunden an
++ Werte im Spiel aus dem Set Fallengespür (siehe [Skills.md](Skills.md), Fallengespür, Zahlen in [Entwicklung.md](Entwicklung.md), Grundgerüst)
 + Die Anzeige zeigt Fallen erst, wenn sie bekannt sind; Wesen mit KI meiden alle Fallen, Reise und Erkunden die entdeckten (Option `meiden` der Wegfindung); liegt eine entdeckte Falle in einem Gang ohne Umweg, hält die Reise mit `kein_weg`, das Erkunden mit `gefahr_im_weg` (siehe [Bedienung.md](Bedienung.md), Maus, Reise, Laufen, Rasten und Erkunden); `naechstesFeldMit` in `src/welt/wege.js` kennt dasselbe `meiden` wie der Weg und sucht weder über gemiedene Felder noch zu ihnen
 + Hebel mit Wirkung in der Ferne brauchen Themenräume (Idee in [Ausblick.md](Ausblick.md))
 
@@ -246,8 +250,9 @@ Regeln:
 
 Schnittstellen (`src/systeme/gefahr.js`, reine Lesefunktionen, verändern nichts und benutzen keinen Zufall):
 
-+ `lageErfassen`: eine Lage ist ein Schnappschuss (wahrgenommene Feinde, LP); `wahrgenommeneFeinde` (gesehen oder gespürt, siehe [Wesen.md](Wesen.md), Wahrnehmung); `gefahrPruefen` vergleicht zwei Lagen
-+ Register `gefahren` (`(vorher, nachher) => true` bei neuer Gefahr): `gegner_in_sicht`, `schaden`
++ `lageErfassen`: eine Lage ist ein Schnappschuss (wahrgenommene Feinde, LP, bemerkte Fallen); `wahrgenommeneFeinde` (gesehen oder gespürt, siehe [Wesen.md](Wesen.md), Wahrnehmung); `gefahrPruefen` vergleicht zwei Lagen
++ `bemerkteFallen`: Fallen der Ebene mit `entdeckt` oder `geahnt`, IDs aufsteigend
++ Register `gefahren` (`(vorher, nachher) => true` bei neuer Gefahr): `gegner_in_sicht`, `schaden`, `falle` (eine Falle neu entdeckt oder geahnt)
 
 Regeln:
 
@@ -255,7 +260,7 @@ Regeln:
 
 ## Tests
 
-+ `tests/gelaende.test.js` (Türen, Benutzen, Fallen, Entdecken), `tests/schichten.test.js` (Oberfläche, Gas, Feuer), `tests/licht.test.js` (Quellen, Stufen, Sehen im Dunkeln, Heimlichkeit, dunkler Keller), `tests/duft.test.js` (Legen, Abstand, Folgen um die Ecke, Haltbarkeit, Spurweite, Modifikatoren), `tests/ebenen.test.js` (Plan des Laufs, Erzeugung in Schritten samt Vergleich mit den Ebenen vor dem Umbau, Erreichbarkeit, Treppen, Ruhen, Population), `tests/nachruecken.test.js` (Takt, Felder, gezieltes Anrücken, Höchstzahl, Unbewegliches, EP-Faktor, Ruhen, Hinweis, Datenprüfung), `tests/wege.test.js`, `tests/gefahr.test.js`, `tests/geometrie.test.js`
++ `tests/gelaende.test.js` (Türen, Benutzen, Fallen, Entdecken, Fallengespür), `tests/schichten.test.js` (Oberfläche, Gas, Feuer), `tests/licht.test.js` (Quellen, Stufen, Sehen im Dunkeln, Heimlichkeit, dunkler Keller), `tests/duft.test.js` (Legen, Abstand, Folgen um die Ecke, Haltbarkeit, Spurweite, Modifikatoren), `tests/ebenen.test.js` (Plan des Laufs, Erzeugung in Schritten samt Vergleich mit den Ebenen vor dem Umbau, Erreichbarkeit, Treppen, Ruhen, Population), `tests/nachruecken.test.js` (Takt, Felder, gezieltes Anrücken, Höchstzahl, Unbewegliches, EP-Faktor, Ruhen, Hinweis, Datenprüfung), `tests/wege.test.js`, `tests/gefahr.test.js`, `tests/geometrie.test.js`
 
 ## Verweise
 

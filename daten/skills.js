@@ -185,6 +185,13 @@ const GESPUER_WESEN = {
   jeStufe: [{ ziel: "reichweiteSpueren", art: "plus", betrag: 1 }],
 };
 
+// Fallengespür (src/systeme/fallen.js): Lehrling +12 Entdecken je Stufe (30 → 90; gegen Tarnung 40 daneben 43 → 69 %,
+// auf 3 Felder 27 → 53 % je Zug), Geselle +1 Feld Reichweite des Entdeckens je Stufe (regeln.fallen.reichweite 5 →
+// 10), Meister +1 Feld Ahnung je Stufe (0 → 5 Schritte entlang offener Felder, ohne Licht, nie durch Wände: eine Meldung
+// ohne Ort, Reisen halten an), göttlich +20 Tastsinn je Stufe: Fallen auf Nachbarfeldern bis zu dieser Tarnung
+// entdeckt sie sicher, ohne Licht (plumpe mit 20 ab Stufe 1, meisterhafte mit 80 ab Stufe 4, alle bis 100 mit Stufe 5)
+const FALLENGESPUER = { set: "fallengespuer", primaer: "sinnlichkeit", sekundaer: "klugheit" };
+
 // Schleichen: Ninkasi wird später bemerkt und schwerer verfolgt. Lehrling -8 % Heimlichkeitsweite je Stufe (mal 0,6;
 // aus 7 Feldern werden 4, im Hellen 6 → 3, nach einem Kampf 14 → 8; die Spurweite, dreimal die Weite, fällt mit, 21 →
 // 12), Geselle -1 Feld Reichweite des Dufts je Stufe (regeln.duft.reichweite 8 → 3: Jäger abseits ihres Wegs finden
@@ -425,6 +432,10 @@ export default {
   nachtsicht_meister: { ...NACHTSICHT, text: "skill.nachtsicht_meister", tier: 3, jeStufe: [{ ziel: "sichtAnteil.finster", art: "plus", betrag: 2 }] },
   gespuer_wesen_lehrling: { ...GESPUER_WESEN, text: "skill.gespuer_wesen_lehrling", tier: 1 },
   gespuer_wesen_geselle: { ...GESPUER_WESEN, text: "skill.gespuer_wesen_geselle", tier: 2 },
+  fallengespuer_lehrling: { ...FALLENGESPUER, text: "skill.fallengespuer_lehrling", tier: 1, jeStufe: [{ ziel: "entdecken", art: "plus", betrag: 12 }] },
+  fallengespuer_geselle: { ...FALLENGESPUER, text: "skill.fallengespuer_geselle", tier: 2, jeStufe: [{ ziel: "reichweiteEntdecken", art: "plus", betrag: 1 }] },
+  fallengespuer_meister: { ...FALLENGESPUER, text: "skill.fallengespuer_meister", tier: 3, jeStufe: [{ ziel: "reichweiteWarnung", art: "plus", betrag: 1 }] },
+  fallengespuer_goettlich: { ...FALLENGESPUER, text: "skill.fallengespuer_goettlich", tier: 4, jeStufe: [{ ziel: "tastsinn", art: "plus", betrag: 20 }] },
   schleichen_lehrling: { ...SCHLEICHEN, text: "skill.schleichen_lehrling", tier: 1, jeStufe: [{ ziel: "heimlichkeit", art: "prozent", betrag: -8 }] },
   schleichen_geselle: { ...SCHLEICHEN, text: "skill.schleichen_geselle", tier: 2, jeStufe: [{ ziel: "reichweiteDuft", art: "plus", betrag: -1 }] },
   schleichen_meister: { ...SCHLEICHEN, text: "skill.schleichen_meister", tier: 3, jeStufe: [{ ziel: "haltbarkeitDuft", art: "prozent", betrag: -10 }] },

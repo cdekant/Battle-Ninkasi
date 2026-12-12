@@ -5,10 +5,17 @@
 //   ausloesenFuer: Bewegungsarten, die sie auslösen (Vorgabe ["laufend"]; Fliegende und Schwebende gehen darüber)
 //   verborgen:     Vorgabe true; die Anzeige zeigt sie erst, wenn sie entdeckt ist (entdeckt: true an der Falle)
 // Auslösen am Haken betritt_feld; die Falle gilt danach als entdeckt (Meldung "falle_ausgeloest").
-// Entdecken am Haken zug_ende, nur für Ninkasi: für jede verborgene Falle, die sie sieht und die höchstens
-// regeln.fallen.reichweite entfernt ist, nach ID, ein Wurf mit der Chance
-//   E / (E + tarnung), E = entdecken × 2 / (1 + Abstand)   (daneben voll, auf 3 Felder die Hälfte)
-// entdecken ist ein Kampfwert (Vorgabe regeln.fallen.entdeckenVorgabe), Skills ändern ihn über Modifikatoren.
+// Entdecken am Haken zug_ende, nur für Ninkasi, in dieser Reihenfolge je verborgene Falle, nach ID:
+//   Tasten:    auf Nachbarfeldern sicher, ohne Licht und ohne Wurf, wenn die Tarnung höchstens tastsinn ist
+//              (Modifikatorziel, Vorgabe 0: ohne Skill nie)
+//   Entdecken: in Sicht und höchstens reichweiteEntdecken (Modifikatorziel auf regeln.fallen.reichweite) entfernt
+//              ein Wurf mit der Chance
+//                E / (E + tarnung), E = entdecken × 2 / (1 + Abstand)   (daneben voll, auf 3 Felder die Hälfte)
+//              entdecken ist ein Kampfwert (Vorgabe regeln.fallen.entdeckenVorgabe), Skills ändern ihn über Modifikatoren
+//   Ahnung:    eine noch unentdeckte Falle höchstens reichweiteWarnung (Modifikatorziel, Vorgabe 0) Schritte entlang
+//              offener Felder entfernt, wie beim Spüren (systeme/sinne.js), ohne Licht, nie durch Wände: einmal je
+//              Falle die Meldung "falle_geahnt" ohne Ort, die Falle bekommt geahnt: true (Gefahrenprüfung "falle")
+// Die Tarnung reicht von 0 bis 100 (Datenprüfung), damit das Tasten sie ganz erreichen kann.
 // Wesen mit KI meiden alle Fallen (sie kennen ihre Ebene), Ninkasi meidet auf Reisen die entdeckten.
 
 import { anmelden } from "../kern/register.js";
@@ -20,6 +27,7 @@ import { entitaetenAuf, bewegungVon, gesteuerteEntitaet } from "../kern/zustand.
 import { fallenIds } from "../kern/raumindex.js";
 import { abstand } from "../welt/karte.js";
 import { istSichtbar } from "./sicht.js";
+import { spuerweg } from "./sinne.js";
 
 export function istBekannt(falle) {
   return falle.verborgen === false || Boolean(falle.entdeckt);
@@ -64,22 +72,51 @@ anmelden("haken", "betritt_feld", (spiel, kontext) => {
   }
 });
 
+// Reichweiten des Fallengespürs (Spieldesign in docs/Skills.md, Fallengespür), nie unter 0
+export function reichweiteEntdecken(spiel, wesen) {
+  return Math.max(0, modifiziert(spiel, wesen, "reichweiteEntdecken", spiel.daten.regeln.fallen.reichweite));
+}
+
+export function reichweiteWarnung(spiel, wesen) {
+  return Math.max(0, modifiziert(spiel, wesen, "reichweiteWarnung", 0));
+}
+
+// Bis zu dieser Tarnung ertastet das Wesen Fallen auf Nachbarfeldern sicher; 0 heißt gar nicht
+export function tastsinnVon(spiel, wesen) {
+  return Math.max(0, modifiziert(spiel, wesen, "tastsinn", 0));
+}
+
+function entdeckt(spiel, gesteuerte, falle) {
+  falle.entdeckt = true;
+  melden(spiel, "falle_entdeckt", { wer: bezugAuf(gesteuerte), was: bezugAuf(falle) });
+}
+
 anmelden("haken", "zug_ende", (spiel, kontext) => {
   const zustand = spiel.zustand;
   if (kontext.akteurId !== gesteuerteEntitaet(zustand)?.id || zustand.vorbei) return;
   const gesteuerte = gesteuerteEntitaet(zustand);
   if (!gesteuerte?.position) return;
-  const reichweite = spiel.daten.regeln.fallen.reichweite;
+  const unbekannte = fallenIds(zustand).map((id) => zustand.entitaeten[id]).filter((falle) => !istBekannt(falle));
+  if (!unbekannte.length) return;
+  const reichweite = reichweiteEntdecken(spiel, gesteuerte);
+  const tastsinn = tastsinnVon(spiel, gesteuerte);
   let entdecken = null;
-  for (const id of fallenIds(zustand)) {
-    const falle = zustand.entitaeten[id];
-    if (istBekannt(falle)) continue;
+  for (const falle of unbekannte) {
     const entfernung = abstand(gesteuerte.position, falle.position);
+    if (tastsinn > 0 && entfernung <= 1 && falle.falle.tarnung <= tastsinn) {
+      entdeckt(spiel, gesteuerte, falle);
+      continue;
+    }
     if (entfernung > reichweite || !istSichtbar(zustand, falle.position.x, falle.position.y)) continue;
     entdecken ??= entdeckenVon(spiel, gesteuerte);
     const { zaehler, nenner } = entdeckenChance(entdecken, falle.falle.tarnung, entfernung);
-    if (!wurfAnteil(spiel, "falle_entdecken", zaehler, nenner)) continue;
-    falle.entdeckt = true;
-    melden(spiel, "falle_entdeckt", { wer: bezugAuf(gesteuerte), was: bezugAuf(falle) });
+    if (wurfAnteil(spiel, "falle_entdecken", zaehler, nenner)) entdeckt(spiel, gesteuerte, falle);
+  }
+  const warnung = reichweiteWarnung(spiel, gesteuerte);
+  if (warnung === 0) return;
+  for (const falle of unbekannte) {
+    if (falle.entdeckt || falle.geahnt || !spuerweg(spiel, gesteuerte.position, falle.position, warnung)) continue;
+    falle.geahnt = true;
+    melden(spiel, "falle_geahnt", { wer: bezugAuf(gesteuerte) });
   }
 });

@@ -7,6 +7,7 @@ import { anmelden, hat, holen } from "../kern/register.js";
 import { entitaetenMitPosition, gesteuerteEntitaet } from "../kern/zustand.js";
 import { feindlich } from "./kampf.js";
 import { nimmtWahr } from "./sinne.js";
+import { fallenIds } from "../kern/raumindex.js";
 
 // Feinde, die Ninkasi gerade wahrnimmt, gesehen oder gespürt (systeme/sinne.js), IDs aufsteigend
 export function wahrgenommeneFeinde(spiel) {
@@ -17,9 +18,15 @@ export function wahrgenommeneFeinde(spiel) {
     .map((entitaet) => entitaet.id);
 }
 
+// Fallen der Ebene, die Ninkasi entdeckt oder geahnt hat (systeme/fallen.js), IDs aufsteigend; offen liegende zählen nicht
+export function bemerkteFallen(spiel) {
+  const entitaeten = spiel.zustand.entitaeten;
+  return fallenIds(spiel.zustand).filter((id) => entitaeten[id].entdeckt || entitaeten[id].geahnt).sort((a, b) => a - b);
+}
+
 export function lageErfassen(spiel) {
   const gesteuerte = gesteuerteEntitaet(spiel.zustand);
-  return { feinde: wahrgenommeneFeinde(spiel), lp: gesteuerte.werte.lp.aktuell };
+  return { feinde: wahrgenommeneFeinde(spiel), lp: gesteuerte.werte.lp.aktuell, fallen: bemerkteFallen(spiel) };
 }
 
 // Ein Feind ist wahrgenommen worden, der es vorher nicht war
@@ -27,6 +34,9 @@ anmelden("gefahren", "gegner_in_sicht", (vorher, nachher) => nachher.feinde.some
 
 // Ninkasi hat LP verloren
 anmelden("gefahren", "schaden", (vorher, nachher) => nachher.lp < vorher.lp);
+
+// Eine Falle ist entdeckt oder geahnt worden (Fallengespür, Meister), die es vorher nicht war
+anmelden("gefahren", "falle", (vorher, nachher) => nachher.fallen.some((falleId) => !vorher.fallen.includes(falleId)));
 
 // Gibt den Namen der ersten zutreffenden Prüfung aus der Liste zurück, sonst null
 export function gefahrPruefen(lageVorher, lageNachher, pruefungsNamen) {

@@ -14,7 +14,9 @@ import { gelaendeName, feldIndex } from "../src/welt/karte.js";
 import { flugbahn } from "../src/welt/geometrie.js";
 import { weg } from "../src/welt/wege.js";
 import { gelaendeSetzen } from "../src/systeme/gelaende.js";
-import { entdeckenChance, fallenMeiden } from "../src/systeme/fallen.js";
+import { entdeckenChance, fallenMeiden, reichweiteEntdecken } from "../src/systeme/fallen.js";
+import { modifikatorHinzufuegen } from "../src/kern/werte.js";
+import { bemerkteFallen } from "../src/systeme/gefahr.js";
 import { sichtfeldAktualisieren } from "../src/systeme/sicht.js";
 import { vorbereiten } from "../src/kern/daten.js";
 import { rohdatenMitTesteintraegen } from "./hilfen.js";
@@ -161,6 +163,45 @@ test("Entdecken: Chance nach Tarnung und Abstand, nur in Sicht und Reichweite, a
   assert.ok(!nichtGesehen.entdeckt, "ohne Entdecken nichts");
 });
 
+test("Fallengespür: Reichweite des Entdeckens, Tasten auf Nachbarfeldern ohne Licht, Ahnung nie durch Wände und einmal", () => {
+  const { spiel, meldungen } = spielBauen(["##############", "#............#", "#.############", "###.##########", "##############"]);
+  const ninkasi = ninkasiAmZug(spiel, 1, 1);
+  const mod = (ziel, betrag) => modifikatorHinzufuegen(ninkasi, { ziel, art: "plus", betrag, quelle: "test" });
+  const weit = falleLegen(spiel, 8, 1, { tarnung: 0, effekt: "stich" });
+  befehlGeben(spiel, { art: "warten" });
+  assert.ok(!weit.entdeckt, "7 Felder: jenseits der Reichweite 5");
+  mod("reichweiteEntdecken", 2);
+  assert.equal(reichweiteEntdecken(spiel, ninkasi), 7);
+  befehlGeben(spiel, { art: "warten" });
+  assert.equal(weit.entdeckt, true, "mit +2 in Reichweite");
+
+  // ohne Entdecken und ohne Sicht: nur das Tasten, bis zur Tarnung des Tastsinns
+  ninkasi.kampfwerte = { entdecken: 0 };
+  ninkasi.sicht = { reichweite: 0 };
+  sichtfeldAktualisieren(spiel);
+  const plump = falleLegen(spiel, 2, 1, { tarnung: 20, effekt: "stich" });
+  const gut = falleLegen(spiel, 1, 2, { tarnung: 40, effekt: "stich" });
+  befehlGeben(spiel, { art: "warten" });
+  assert.ok(!plump.entdeckt, "ohne Tastsinn nichts");
+  mod("tastsinn", 20);
+  befehlGeben(spiel, { art: "warten" });
+  assert.equal(plump.entdeckt, true, "Tarnung 20 ertastet, ohne Licht");
+  assert.ok(!gut.entdeckt, "Tarnung 40 über dem Tastsinn");
+
+  // Ahnung: die Falle um die Ecke, nicht die hinter der Wand, und nur einmal
+  const hinterDerWand = falleLegen(spiel, 3, 3, { tarnung: 100, effekt: "stich" });
+  befehlGeben(spiel, { art: "warten" });
+  assert.equal(meldungen.filter((meldung) => meldung.art === "falle_geahnt").length, 0, "ohne Meister keine Ahnung");
+  mod("reichweiteWarnung", 2);
+  befehlGeben(spiel, { art: "warten" });
+  assert.equal(gut.geahnt, true);
+  assert.ok(!hinterDerWand.geahnt, "Abstand 2, aber kein offener Weg in 2 Schritten");
+  assert.ok(!gut.entdeckt, "geahnt ist nicht entdeckt");
+  befehlGeben(spiel, { art: "warten" });
+  assert.equal(meldungen.filter((meldung) => meldung.art === "falle_geahnt").length, 1, "einmal je Falle");
+  assert.deepEqual(bemerkteFallen(spiel), [weit.id, plump.id, gut.id].sort((a, b) => a - b), "entdeckte und geahnte");
+});
+
 test("Wege: die KI meidet alle Fallen, Reise und Erkunden nur die entdeckten", () => {
   const { spiel } = spielBauen(["#####", "#...#", "#...#", "#####"]);
   const falle = falleLegen(spiel, 2, 1, { tarnung: 50, effekt: "stich" });
@@ -195,6 +236,7 @@ test("Datenprüfung: Türen, Zerstörbares, Hebel, Gitter, Fallen, tueren am Wes
     [(daten) => { daten.gelaende.testgelaende.beimBenutzen = "gibt_es_nicht"; }, 'Effekt "gibt_es_nicht"'],
     [(daten) => { daten.gelaende.testgelaende.geschossdurchlaessig = "ja"; }, "geschossdurchlaessig"],
     [(daten) => { daten.fallen.testfalle.falle.tarnung = -1; }, "tarnung"],
+    [(daten) => { daten.fallen.testfalle.falle.tarnung = 101; }, "tarnung höchstens 100"],
     [(daten) => { daten.fallen.testfalle.falle.ausloesenFuer = ["kriechend"]; }, "ausloesenFuer"],
     [(daten) => { delete daten.zeichen.fallen.testfalle; }, "kein Zeichen"],
     [(daten) => { daten.ebenen.testebene.fallen = [{ typ: "gibt_es_nicht", anzahl: 1 }]; }, 'Falle "gibt_es_nicht"'],
