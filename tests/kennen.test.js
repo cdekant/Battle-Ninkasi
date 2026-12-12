@@ -1,4 +1,4 @@
-// Fluch und Unbekanntes: verfluchte Ausrüstung, Etiketten je Lauf, Erkennen durch Trinken, Benutzen und Kennerschaft
+// Fluch und Unbekanntes: verfluchte Ausrüstung, Fluchgespür, Etiketten je Lauf, Erkennen durch Trinken, Benutzen und Kennerschaft
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import "../src/kern/spiel.js"; // meldet Bausteine, Systeme und Verhaltensmodule an
@@ -7,6 +7,7 @@ import { befehlGeben, befehlAusfuehren } from "../src/kern/spiel.js";
 import { akteurEinreihen } from "../src/kern/zeit.js";
 import { effektAnwenden } from "../src/kern/effekte.js";
 import { entitaetErzeugen } from "../src/kern/zustand.js";
+import { modifikatorHinzufuegen } from "../src/kern/werte.js";
 import { bezugAuf } from "../src/kern/ereignisse.js";
 import { etikettenZuordnen, istUnbekannt, erkennenChance } from "../src/systeme/kennen.js";
 import { erstelleTexte } from "../src/anzeige/texte.js";
@@ -148,6 +149,22 @@ test("Aufheben: ohne Kennerschaft kein Wurf, mit Kennerschaft und leichter Art s
   neu(spiel, "testdunkel", { position: { x: 1, y: 1 } });
   befehlGeben(spiel, { art: "aufheben" });
   assert.equal(istUnbekannt(spiel.zustand, "testdunkel"), false);
+});
+
+test("Fluchgespür: beim Aufheben nach der Chance, dann ist der Fluch bekannt; ohne Chance kein Wurf", () => {
+  const { spiel, ninkasi, meldungen } = aufstellen();
+  const ablegen = () => entitaetErzeugen(spiel.zustand, { ...structuredClone(VERFLUCHT), position: { x: 1, y: 1 }, aufhebbar: true });
+  const ohne = ablegen();
+  befehlGeben(spiel, { art: "aufheben" });
+  assert.equal(ohne.fluchBekannt, undefined, "ohne Fluchgespür unbekannt");
+  modifikatorHinzufuegen(ninkasi, { ziel: "fluchGespuer", art: "plus", betrag: 100 });
+  const mit = ablegen();
+  befehlGeben(spiel, { art: "aufheben" });
+  assert.equal(mit.fluchBekannt, true, "mit 100 % sicher gespürt, vor dem Anlegen");
+  assert.equal(meldungen.filter((meldung) => meldung.art === "fluch_gespuert").length, 1);
+  entitaetErzeugen(spiel.zustand, { ...structuredClone(RING), position: { x: 1, y: 1 }, aufhebbar: true });
+  befehlGeben(spiel, { art: "aufheben" });
+  assert.equal(meldungen.filter((meldung) => meldung.art === "fluch_gespuert").length, 1, "nichts an einem Stück ohne Fluch");
 });
 
 test("Datenprüfung: verflucht, unbekannt, etiketten", () => {

@@ -1,6 +1,6 @@
 # Battle Ninkasi - Ausblick
 
-Stand: 2026-12-06
+Stand: 2026-12-12
 
 Mitprüfen bei Änderungen: [Dokumentation.md](Dokumentation.md), [Grundlagen.md](Grundlagen.md), [Architektur.md](Architektur.md), [Systemausbau.md](Systemausbau.md), [Wesen.md](Wesen.md), [Welt.md](Welt.md), [Charakter.md](Charakter.md), [Spielverlauf.md](Spielverlauf.md), [Brauen.md](Brauen.md), [Stoffwechsel.md](Stoffwechsel.md)
 
@@ -409,7 +409,7 @@ Umsetzung: offen
 + Idee: Vorlagen nennen Ziele, Wertebereiche, Bedingungen und Nachteile mit Platzhaltern, der Lauf würfelt sie beim Erzeugen aus; erstes Beispiel ein Schmuckstück, das eine Pegelstufe bevorzugt (LP oder MP regenerieren dort schneller oder ihr Optimum wandert dorthin) und andere benachteiligt, Stufe, Stärke und Nachteil gewürfelt
 + Vorhanden: jeder Gegenstand ist eine eigene Entität, seine Komponenten liegen im Zustand (`entitaetErzeugen` in `src/kern/zustand.js`), die Ausrüstung liest Modifikatoren am Stück, nicht am Typ (siehe [Gegenstaende.md](Gegenstaende.md), Ausrüstung); Bedingungen `pegel_ab` und `pegel_unter` an Modifikatoren; Ziele `regeneration.<wert>` und `kurvenverschiebung.<wert>` (siehe [Wesen.md](Wesen.md), Stoffwechsel); Haken `beimErzeugen`; freie Sude als Einzelstücke mit eigenem Profil (siehe [Sude.md](Sude.md))
 + Braucht: Vorlagen als Daten mit Datenprüfung; Würfeln beim Erzeugen über den Spielzufall, damit der Lauf wiederholbar bleibt; einen Namen aus der Grammatik (siehe [Texte.md](Texte.md)); eine Regel für Unbekanntes (Etiketten gelten je Typ, gewürfelte Werte vielleicht erst beim Anlegen bekannt wie Flüche); die Anzeige der Werte im Inventar und im Kompendium; Wertebereiche, die der Machtkurve folgen (Tiefe, Stärke)
-+ Berührt: Keystones (dasselbe Muster aus Vorlage und Platzhaltern, ein gemeinsamer Erzeuger statt zweier, siehe [Skills.md](Skills.md), Keystones), Unbekanntes, Stapeln (Stücke mit verschiedenen Werten stapeln nicht), Beute und Population, Erzeugte Geschichte (Relikte)
++ Berührt: Keystones (dasselbe Muster aus Vorlage und Platzhaltern, ein gemeinsamer Erzeuger statt zweier, siehe [Skills.md](Skills.md), Keystones), Kennerschaft (ihr Geselle spürt verborgene Affixe beim Aufheben, ihr göttlicher Tier weckt verborgene Stärken und wartet auf diese Idee, siehe [Skills.md](Skills.md), Kennerschaft), Unbekanntes, Stapeln (Stücke mit verschiedenen Werten stapeln nicht), Beute und Population, Erzeugte Geschichte (Relikte)
 + Umbaurisiko: gering bis mittel; gering, solange jedes System Werte eines Gegenstands am Stück liest; mittel, wo eines sie aus dem Typ in `spiel.daten` holt
 + Vorkehrung: ja; Systeme lesen Werte eines Gegenstands am Stück statt am Typ; wird die Idee beschlossen, bekommt sie ein eigenes Design-Dokument
 

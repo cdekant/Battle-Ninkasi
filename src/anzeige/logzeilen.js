@@ -170,7 +170,8 @@ export function zeilenAusMeldung(kontext, meldung) {
     case "abgenutzt":
       return meldung.wer.id === spielerinId ? geschehen(text("log.abgenutzt", meldung), "gefahr") : [];
     case "fluch_entdeckt":
-      return meldung.wer.id === spielerinId ? geschehen(text("log.fluch_entdeckt", meldung), "gefahr") : [];
+    case "fluch_gespuert":
+      return meldung.wer.id === spielerinId ? geschehen(text(`log.${meldung.art}`, meldung), "gefahr") : [];
     case "fluch_aufgehoben":
       return meldung.wer.id === spielerinId ? geschehen(text("log.fluch_aufgehoben", meldung), "heilung") : [];
     // eigener Text des Zustands (log.zustand.<name>.beginnt), sonst der allgemeine

@@ -1,4 +1,4 @@
-// Verschleiß: Verderben (auch in Stapeln und auf verlassenen Ebenen), Haltbarkeit, angefressen schwächer, kaputt
+// Verschleiß: Verderben (auch in Stapeln und auf verlassenen Ebenen), Pflege, Haltbarkeit, angefressen schwächer, kaputt
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import "../src/kern/spiel.js"; // meldet Bausteine, Systeme und Verhaltensmodule an
@@ -13,6 +13,7 @@ import { kampfwert } from "../src/systeme/kampf.js";
 import { einenAbnehmen } from "../src/systeme/inventar.js";
 import { haltbarkeitProzent } from "../src/systeme/ausruestung.js";
 import { vorbereiten } from "../src/kern/daten.js";
+import { modifikatorHinzufuegen, modifikatorenEntfernen } from "../src/kern/werte.js";
 
 const RAUM = ["#######", "#.....#", "#.....#", "#######"];
 const EFFEKTE = {
@@ -140,6 +141,36 @@ test("Haltbarkeit: unempfindlich schützt nur gegen das Abnutzen seiner Art, gew
   for (let i = 0; i < 40; i++) effektAnwenden(spiel, "saeure_frisst", { quelleId: ninkasi.id, zielId: ninkasi.id });
   const gefressen = (1000 - leder.haltbarkeit.aktuell) / 2;
   assert.ok(gefressen > 5 && gefressen < 35, `${gefressen} von 40 gefressen`);
+});
+
+test("Pflege: hebt mit ihrer Chance ein Abnutzen auf, bei 100 % jedes", () => {
+  const { spiel, ninkasi } = aufstellen();
+  const platte = gegenstandTragen(spiel, ninkasi, structuredClone(PLATTE));
+  befehlGeben(spiel, { art: "anlegen", gegenstandId: platte.id });
+  modifikatorHinzufuegen(ninkasi, { ziel: "gegenstandspflege", art: "plus", betrag: 100, quelle: "test" });
+  effektAnwenden(spiel, "aetzen", { quelleId: ninkasi.id, zielId: ninkasi.id });
+  assert.equal(platte.haltbarkeit.aktuell, undefined, "gepflegt: nichts abgenutzt");
+  modifikatorenEntfernen(ninkasi, "test");
+  modifikatorHinzufuegen(ninkasi, { ziel: "gegenstandspflege", art: "plus", betrag: 50, quelle: "test" });
+  platte.haltbarkeit = { hoechstens: 1000, wirdZu: "testreste" };
+  for (let i = 0; i < 40; i++) effektAnwenden(spiel, "aetzen", { quelleId: ninkasi.id, zielId: ninkasi.id });
+  const gefressen = (1000 - platte.haltbarkeit.aktuell) / 3;
+  assert.ok(gefressen > 5 && gefressen < 35, `${gefressen} von 40 gefressen`);
+});
+
+test("Pflege: Getragenes verdirbt um ihren Anteil langsamer, Liegendes nicht", () => {
+  const { spiel, ninkasi } = aufstellen();
+  modifikatorHinzufuegen(ninkasi, { ziel: "gegenstandspflege", art: "plus", betrag: 50 });
+  const getragen = gegenstandTragen(spiel, ninkasi, { ...structuredClone(GEGENSTAENDE.testbier), typ: "testbier" });
+  const liegend = bierHinlegen(spiel, 3, 1);
+  weltLaufenLassen(spiel, 1000);
+  assert.equal(spiel.zustand.entitaeten[liegend.id], undefined, "am Boden zur Zeit verdorben");
+  assert.deepEqual(imGepaeck(spiel, ninkasi), [["testbier", 1]], "im Gepäck noch frisch");
+  weltLaufenLassen(spiel, 1900);
+  assert.deepEqual(imGepaeck(spiel, ninkasi), [["testbier", 1]]);
+  weltLaufenLassen(spiel, 2100);
+  assert.deepEqual(imGepaeck(spiel, ninkasi), [["testsauer", 1]], "bei 50 % hält es doppelt so lang");
+  assert.ok(getragen.verdirbtUm >= 1900);
 });
 
 test("Datenprüfung: haltbarkeit.unempfindlich und Wurfwaffen", () => {

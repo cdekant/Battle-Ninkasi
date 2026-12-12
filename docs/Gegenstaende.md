@@ -1,6 +1,6 @@
 # Battle Ninkasi - Gegenstände
 
-Stand: 2026-12-10
+Stand: 2026-12-12
 
 Zuständig für: `src/systeme/inventar.js`, `src/systeme/ausruestung.js`, `src/systeme/bestreichen.js`, `src/systeme/verschleiss.js`, `src/systeme/kennen.js`
 
@@ -54,7 +54,7 @@ Daten:
 + `zeit`: Zeiteinheiten, um dieses Stück an- oder abzulegen, Vorgabe die Kosten `anlegen` bzw. `ablegen` der Trägerin; Probewerte Ring, Kette, Laterne und Kelle 50, Helm 100, Fasshammer 150, Schürze und Hose 200
 + `ausweichabzug`: so viele Punkte weniger Ausweichen, solange das Stück angelegt ist (abgezogen in `kampfwert`, siehe [Wesen.md](Wesen.md), Kampfwerte); Probewerte leichte Rüstung 3 bis 5, schwere 8 und 12, schwere Waffen 5
 + Art der Rüstung: der erste Tag des Stücks mit einem Faktor in `regeln.ausruestung.verlangsamungJeKg` (Zehntelprozent je kg), heute `ruestung_leicht` 10 und `ruestung_schwer` 13; ein Stück mit Art ist Rüstung
-+ `verflucht: true` am Gegenstand, `fluchBekannt` nach dem Anlegen
++ `verflucht: true` am Gegenstand, `fluchBekannt` nach dem Anlegen oder dem Fluchgespür beim Aufheben (siehe Unbekanntes)
 + Angelegt ist, was in `ausgeruestet: [IDs]` am Wesen steht; der Gegenstand bleibt im Inventar
 + `licht` am Gegenstand (etwa eine Laterne): leuchtet angelegt vom Feld der Trägerin aus und am Boden, im Gepäck nicht (siehe [Welt.md](Welt.md), Licht)
 
@@ -80,7 +80,7 @@ Regeln:
 + Anzeige: das Inventarfenster nennt bei Ausrüstung die Zeit zum An- und Ablegen mit allen Modifikatoren, bei Waffen mit dem Tag `waffenwechsel`, die wirksame Verlangsamung und den wirksamen Abzug aufs Ausweichen
 + Waffen: angelegte Gegenstände mit `angriffe` ersetzen die eigenen Profile des Wesens (die Faust), zwei Waffen sind zwei Profile, die Aktion kostet so viel wie das langsamste; jedes Profil trägt eine Gattung, die Hände geben ihm einen Tag der Handhabung (siehe [Wesen.md](Wesen.md), Kampfwerte)
 + Auslöser an der Ausrüstung gelten für die Trägerin, nach ihren eigenen und denen ihrer Zustände
-+ Fluch: angelegt lässt sich ein verfluchter Gegenstand weder ablegen noch fallen lassen, werfen oder beim Anlegen eines anderen wegtauschen; bekannt wird der Fluch erst beim Anlegen (im Gepäck dann "verflucht"); beim Tod fällt er mit allem anderen; `fluch_aufheben` nimmt die Flüche aller angelegten Gegenstände des Ziels, einen Gegenstand dafür gibt es noch nicht
++ Fluch: angelegt lässt sich ein verfluchter Gegenstand weder ablegen noch fallen lassen, werfen oder beim Anlegen eines anderen wegtauschen; bekannt wird der Fluch beim Anlegen oder schon beim Aufheben mit Fluchgespür (im Gepäck dann "verflucht"); beim Tod fällt er mit allem anderen; `fluch_aufheben` nimmt die Flüche aller angelegten Gegenstände des Ziels, einen Gegenstand dafür gibt es noch nicht
 + Angefressene Ausrüstung wirkt schwächer: die Vorteile ihrer Modifikatoren (`plus` und `prozent` über 0, `mal` über 100) sinken im Verhältnis der Haltbarkeit (`haltbarkeitProzent`, skaliert wie bei den Zuständen), Nachteile bleiben voll; eine zerfressene Platte schützt kaum noch und bleibt doch schwer
 
 ## Bestreichen
@@ -125,7 +125,7 @@ Daten:
 Schnittstellen (`src/systeme/verschleiss.js`):
 
 + Zeitereignis `verderben`, gebunden an den Gegenstand, eingeplant über das Register `beimErzeugen` (`verderbenEinplanen` in `src/systeme/inventar.js`); `gegenstandErsetzen` macht den Gegenstand zum neuen Typ; Meldung `verdorben`; Register `verderben` (`(spiel, gegenstand) => true`, wenn ein Eintrag das Verderben selbst übernimmt; die Einträge haben Vorrang vor dem Wechsel des Typs)
-+ Baustein `abnutzen { platz?, art?, wuerfel | menge }`: trifft einen angelegten Gegenstand des Ziels mit Haltbarkeit, mit `platz` nur dort, sonst zufällig einen davon (Wurf `abnutzen_wohin`); mit `art` (Schadensart) schützt `haltbarkeit.unempfindlich` des getroffenen Stücks mit seiner Chance (Wurf `abnutzen_unempfindlich`), ohne `art` nie; Meldung `abgenutzt`; `haltbarkeitVon`
++ Baustein `abnutzen { platz?, art?, wuerfel | menge }`: trifft einen angelegten Gegenstand des Ziels mit Haltbarkeit, mit `platz` nur dort, sonst zufällig einen davon (Wurf `abnutzen_wohin`); mit `art` (Schadensart) schützt `haltbarkeit.unempfindlich` des getroffenen Stücks mit seiner Chance (Wurf `abnutzen_unempfindlich`), ohne `art` nie; danach die Pflege der Trägerin (Wurf `abnutzen_pflege`); Meldung `abgenutzt`; `haltbarkeitVon`, `pflegeVon`
 + Zustandsprüfung `kaputt` (Register `zustandspruefungen`, nach Tod und Lage, siehe [Wirkungen.md](Wirkungen.md), Tod und Zustandsprüfung); Meldung `kaputt`
 
 Regeln:
@@ -133,6 +133,7 @@ Regeln:
 + Zur Zeit `verdirbtUm` wird der Gegenstand zum Typ `wird`, am selben Ort oder im selben Gepäck, mit derselben Anzahl (Meldung `verdorben`); mit `wird: null` vergeht er (Meldung `vergangen` mit `was`, `anzahl` und `traegerin`, null auf dem Boden), etwa der Rest einer Kultur
 + Stapel: fließen zwei zusammen, gilt der nach Anzahl gewichtete Durchschnitt beider Zeitpunkte, abgerundet; die Restzeit aller Stücke bleibt so in Summe gleich, dafür verdirbt der Stapel auf einmal; ein abgespaltenes Stück behält den Zeitpunkt und bekommt sein eigenes Zeitereignis; die Datenprüfung verlangt, dass ein stapelbarer Gegenstand zu einem stapelbaren verdirbt
 + Auf verlassenen Ebenen ruht das Verderben mit (`verdirbtUm` rückt wie die Zeitereignisse nach), was Ninkasi trägt, verdirbt weiter
++ Pflege: `gegenstandspflege` (Modifikatorziel an der Trägerin, Vorgabe 0, höchstens 100) ist die Chance, dass ein Abnutzen ihrer Ausrüstung nichts tut, und der Anteil, um den Ninkasis Gepäck langsamer verdirbt: je Welttick (Register `welttick`, `pflege`) rückt `verdirbtUm` getragener Stücke um `WELTTICK` mal Anteil durch 100 nach, bei 50 hält es doppelt so lang; ein zu früh fälliges Zeitereignis `verderben` plant sich neu ein; nur Stücke mit `verdirbt.wird`, das Reifen der Sude (Register `verderben`) gehört dem Brauen; nur Ninkasi, Gegner tragen keine Pflege
 + Abgenutzt wird nur über den Baustein `abnutzen`, nicht durch Gebrauch (Zuschlagen, Getroffenwerden)
 + Säure trifft Ausrüstung nur mäßig (Spieldesign in [Grundlagen.md](Grundlagen.md), Spielkern): Leder ist gegen sie unempfindlich, Metall wird angefressen und hält dafür länger; was Säure abnutzt, nennt `art: "saeure"`
 + Eine Waffe mit Haltbarkeit geht kaputt wie jede Ausrüstung, angefressen wird sie aber noch nicht schwächer, weil das Ausdünnen nur Modifikatoren trifft, nicht die Angriffsprofile (offen, siehe [Systemausbau.md](Systemausbau.md), Punkt 8)
@@ -151,7 +152,7 @@ Daten:
 
 Schnittstellen (`src/systeme/kennen.js`):
 
-+ `etikettenZuordnen` beim Spielstart, vor der ersten Ebene, mit dem abgeleiteten Zufall `"etiketten"`; `istUnbekannt`, `erkennen` (Meldung `erkannt`), `beimAufhebenErkennen`, `erkennenChance`
++ `etikettenZuordnen` beim Spielstart, vor der ersten Ebene, mit dem abgeleiteten Zufall `"etiketten"`; `istUnbekannt`, `erkennen` (Meldung `erkannt`), `beimAufhebenErkennen`, `erkennenChance`, `kennerschaftVon`, `fluchGespuerVon`; das Fluchgespür am Haken `aufgehoben`
 + Etikett beim Erzeugen über das Register `beimErzeugen`; Bezüge in Meldungen tragen das Etikett mit (siehe [Architektur.md](Architektur.md), Ereignisse)
 
 Regeln:
@@ -161,12 +162,13 @@ Regeln:
 + Trinken erkennt sofort, die Wirkung spürt man
 + Benutzen erhöht die Vertrautheit der Art: je Welttick, in dem Rüstung oder Schmuck angelegt ist, und je Angriff mit einem Profil einer Waffe (Haken `vor_angriff`); mit jeder Erhöhung ein Wurf `(vertrautheit + kennerschaft) / (vertrautheit + kennerschaft + schwierigkeit)`, dieselbe Form wie die Kampfwerte, die Chance nähert sich mit der Zeit 100 %; Schwierigkeit 0 erkennt beim ersten Mal
 + Aufheben: ein Wurf `kennerschaft / (kennerschaft + schwierigkeit)`, ohne Kennerschaft keiner
-+ Später hebt ein Skill mit Sinnlichkeit und Braukunde die Kennerschaft ([Charakter.md](Charakter.md))
++ Das Set Kennerschaft hebt `kennerschaft` und `fluchGespuer` (Zahlen in [Entwicklung.md](Entwicklung.md), Grundgerüst)
 + Fluch und Art sind getrennt: der Fluch zeigt sich beim Anlegen, die Art erst durch Vertrautheit
++ Fluchgespür: hebt Ninkasi ein verfluchtes Stück auf, dessen Fluch sie nicht kennt, spürt sie ihn mit `fluchGespuer` Prozent (Modifikatorziel, Vorgabe 0, höchstens 100, Wurf `fluch_gespuert` nur über 0); der Fluch ist dann bekannt, Meldung `fluch_gespuert`
 
 ## Tests
 
-+ `tests/inventar.test.js` (Stapel auch bei anderer Reihenfolge der Felder, Ladungen, Behälter, Last), `tests/nutzen.test.js` (Ausstattung, Zwecke), `tests/ausruestung.test.js` (Plätze, Tauschen, Waffen, Sets, Flüche, Waffenwechsel), `tests/zeitskala.test.js` (Wechselzeit, Verlangsamung aus dem Gewicht, angelegte Rüstung ohne Last, Ausweichabzug), `tests/bestreichen.test.js` (Befehle, Waffe, Munition, Wurfwaffe, Magazin, Fehlschuss, Krit, Inventarfenster), `tests/verschleiss.test.js` (Verderben, Haltbarkeit, kaputt), `tests/kennen.test.js` (Etiketten, Vertrautheit, Erkennen)
++ `tests/inventar.test.js` (Stapel auch bei anderer Reihenfolge der Felder, Ladungen, Behälter, Last), `tests/nutzen.test.js` (Ausstattung, Zwecke), `tests/ausruestung.test.js` (Plätze, Tauschen, Waffen, Sets, Flüche, Waffenwechsel), `tests/zeitskala.test.js` (Wechselzeit, Verlangsamung aus dem Gewicht, angelegte Rüstung ohne Last, Ausweichabzug), `tests/bestreichen.test.js` (Befehle, Waffe, Munition, Wurfwaffe, Magazin, Fehlschuss, Krit, Inventarfenster), `tests/verschleiss.test.js` (Verderben, Pflege, Haltbarkeit, kaputt), `tests/kennen.test.js` (Etiketten, Vertrautheit, Erkennen, Fluchgespür)
 
 ## Verweise
 

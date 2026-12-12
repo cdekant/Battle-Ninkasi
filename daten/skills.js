@@ -142,6 +142,13 @@ const DURSTSTRECKE = { set: "durststrecke", primaer: "trinkfestigkeit", sekundae
 // Mindestabstand je Stufe (15 → 30)
 const UNAUFFAELLIGKEIT = { set: "unauffaelligkeit", primaer: "gewandtheit", sekundaer: "sinnlichkeit" };
 
+// Kennerschaft (src/systeme/kennen.js, src/systeme/verschleiss.js): Lehrling +12 Kennerschaft je Stufe (0 → 60; ein
+// Absud mit Schwierigkeit 50 beim Aufheben zu 19 → 55 % erkannt, beim Benutzen schneller), Geselle +20 % Fluchgespür je
+// Stufe (beim Aufheben spürt sie den Fluch eines Stücks, ab Stufe 5 sicher), Meister +10 Pflege je Stufe (0 → 50: so oft
+// tut ein Abnutzen ihrer Ausrüstung nichts, ihr Gepäck verdirbt halb so schnell, ohne die Sude); göttlich (verborgene
+// Stärken wecken) folgt mit den Affixen
+const KENNERSCHAFT = { set: "kennerschaft", primaer: "sinnlichkeit", sekundaer: "braukunde" };
+
 // Standfestigkeit: mildert die Strafen des Rauschs, ohne die Schwellen zu verschieben, je Tier eine (daten/ninkasi.js,
 // stoffwechsel.rausch und filmriss). Lehrling: Torkeln -9 % je Stufe, bei "multiplizieren" mal 0,55 (30 % ab 32 ‰
 // werden 16,5 %). Geselle: Danebenschlagen (Nahkampf, Schießen, Werfen) und verpatzte Magie (daten/risiken.js) je
@@ -643,6 +650,9 @@ export default {
     ...UNAUFFAELLIGKEIT, text: "skill.unauffaelligkeit_meister", tier: 3, rang: 8,
     jeStufe: [{ ziel: "nachruecken.mindestAbstand", art: "plus", betrag: 3 }],
   },
+  kennerschaft_lehrling: { ...KENNERSCHAFT, text: "skill.kennerschaft_lehrling", tier: 1, jeStufe: [{ ziel: "kennerschaft", art: "plus", betrag: 12 }] },
+  kennerschaft_geselle: { ...KENNERSCHAFT, text: "skill.kennerschaft_geselle", tier: 2, jeStufe: [{ ziel: "fluchGespuer", art: "plus", betrag: 20 }] },
+  kennerschaft_meister: { ...KENNERSCHAFT, text: "skill.kennerschaft_meister", tier: 3, jeStufe: [{ ziel: "gegenstandspflege", art: "plus", betrag: 10 }] },
   willenskraft_lehrling: { ...WILLENSKRAFT, text: "skill.willenskraft_lehrling", tier: 1, jeStufe: WILLENSKRAFT_JE_TIER[0] },
   willenskraft_geselle: { ...WILLENSKRAFT, text: "skill.willenskraft_geselle", tier: 2, jeStufe: WILLENSKRAFT_JE_TIER[1] },
   willenskraft_meister: { ...WILLENSKRAFT, text: "skill.willenskraft_meister", tier: 3, jeStufe: WILLENSKRAFT_JE_TIER[2] },

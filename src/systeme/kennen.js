@@ -9,15 +9,18 @@
 //   Benutzen erhöht die Vertrautheit: je Welttick, in dem Rüstung oder Schmuck angelegt ist, und je Angriff einer Waffe;
 //     mit jeder Erhöhung ein Wurf (vertrautheit + kennerschaft) / (vertrautheit + kennerschaft + schwierigkeit)
 //   Aufheben: ein Wurf kennerschaft / (kennerschaft + schwierigkeit), ohne Kennerschaft keiner
-// kennerschaft ist ein Kampfwert (Vorgabe 0); später speisen ihn Sinnlichkeit und Braukunde (Skills).
+// kennerschaft ist ein Kampfwert (Vorgabe 0); Modifikatoren mit gleichnamigem Ziel (Kennerschaft, Lehrling).
+// Fluchgespür (Kennerschaft, Geselle): hebt Ninkasi ein verfluchtes Stück auf, dessen Fluch sie nicht kennt, spürt sie ihn
+//   mit fluchGespuer Prozent (Modifikatorziel, Vorgabe 0, Wurf "fluch_gespuert"); dann ist er bekannt (fluchBekannt,
+//   Meldung fluch_gespuert), noch bevor sie es anlegt.
 // Meldung erkannt mit dem Etikett (vorher) und dem echten Namen (was).
 
 import { anmelden } from "../kern/register.js";
 import { melden, bezugAuf } from "../kern/ereignisse.js";
 import { modifiziert } from "../kern/werte.js";
 import { zufallErzeugen, zufallsGanzzahl, startwertAbleiten } from "../kern/zufall.js";
-import { wurfAnteil } from "../kern/wurf.js";
-import { spielerin } from "../kern/zustand.js";
+import { wurfAnteil, wurfProzent } from "../kern/wurf.js";
+import { spielerin, entitaetMitId } from "../kern/zustand.js";
 import { erkanntGebucht } from "./wissen.js";
 
 // Ordnet den unbekannten Typen ihre Etiketten zu (vor dem Erzeugen der ersten Ebene, kern/spiel.js)
@@ -58,7 +61,7 @@ export function erkennen(spiel, wesen, typ) {
   return true;
 }
 
-function kennerschaftVon(spiel, wesen) {
+export function kennerschaftVon(spiel, wesen) {
   return Math.max(0, modifiziert(spiel, wesen, "kennerschaft", wesen.kampfwerte?.kennerschaft ?? 0));
 }
 
@@ -70,6 +73,19 @@ export function beimAufhebenErkennen(spiel, wesen, typ) {
   if (kennerschaft === 0) return;
   if (wurfAnteil(spiel, "erkennen", kennerschaft, kennerschaft + schwierigkeitVon(spiel, typ))) erkennen(spiel, wesen, typ);
 }
+
+export const fluchGespuerVon = (spiel, wesen) => Math.max(0, Math.min(100, modifiziert(spiel, wesen, "fluchGespuer", 0)));
+
+anmelden("haken", "aufgehoben", (spiel, kontext) => {
+  const ninkasi = spielerin(spiel.zustand);
+  if (!ninkasi || kontext.quelleId !== ninkasi.id) return;
+  const gegenstand = entitaetMitId(spiel.zustand, kontext.gegenstandId);
+  if (!gegenstand?.verflucht || gegenstand.fluchBekannt) return;
+  const chance = fluchGespuerVon(spiel, ninkasi);
+  if (chance === 0 || !wurfProzent(spiel, "fluch_gespuert", chance)) return;
+  gegenstand.fluchBekannt = true;
+  melden(spiel, "fluch_gespuert", { wer: bezugAuf(ninkasi), was: bezugAuf(gegenstand) });
+});
 
 // Chance als Bruch: mit jeder Benutzung steigt sie und nähert sich 100 % (dieselbe Form wie die Kampfwerte)
 export function erkennenChance(vertrautheit, kennerschaft, schwierigkeit) {

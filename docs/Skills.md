@@ -271,7 +271,8 @@ Die Kategorie hält die eigenen Sinne der Göttin: Sehen, Spüren und Hören in 
 
 + Eigenschaften: Sinnlichkeit, sekundär Braukunde
 + Ninkasi spürt Gegenstände und Wesen mit magischen Wirkungen in der Nähe, entlang von allem, was offen ist
-+ Zwei Tiers: Lehrling spürt, Geselle unterscheidet Segen und Fluch
++ Das Gespür sagt, wo Magisches ist, nicht, was ein Stück ist: Fluch und Segen an Gegenständen erkennt die Kennerschaft
++ Zwei Tiers: Lehrling spürt, Geselle erkennt die Schule der Magie (Bann, Segen, Fluch und die übrigen)
 
 ### Lauschen
 
@@ -291,13 +292,16 @@ Die Kategorie hält die eigenen Sinne der Göttin: Sehen, Spüren und Hören in 
 
 ### Kennerschaft
 
+**Im Spiel**
+
 + Eigenschaften: Sinnlichkeit, sekundär Braukunde
-+ Unbekanntes wird schneller erkannt; ein höherer Tier erkennt beim Aufheben schon die Art ("ein Fluch liegt darauf"), bevor der Typ bekannt ist
-+ Sehen, was in einem Stück steckt: Verschleiß, Haltbarkeit, verborgene Eigenschaften und Affixe genauer
-+ Pflegen: Waffen und Rüstung nutzen sich langsamer ab, Gegenstände verderben langsamer; einer der wirksamen Wege, Ausrüstung in Schuss zu halten (siehe [Grundlagen.md](Grundlagen.md), Spielkern)
-+ Die Wirksamkeit im Gebrauch hebt Kennerschaft nicht, sie gehört den Skills der Waffen und Rüstungen; ein höherer Tier darf verborgene Stärken eines Stücks wecken, die erst wirken, wenn es erkannt ist
++ Die Kennerschaft sagt, was ein Stück ist, das Ninkasi in der Hand hat; wo etwas ist, sagen die Gespür-Sets (Gespür für Magie meldet Magisches nur, ohne Fluch und Segen zu nennen)
++ Unbekanntes wird schneller erkannt, beim Aufheben und im Gebrauch
++ Beim Aufheben spürt ein höherer Tier verborgene Eigenschaften eines Stücks, bevor der Typ bekannt ist ("ein Fluch liegt darauf"); heute gibt es davon nur den Fluch, später auch Segen und Affixe
++ Pflegen: Waffen und Rüstung nutzen sich langsamer ab, was sie trägt, verdirbt langsamer; einer der wirksamen Wege, Ausrüstung in Schuss zu halten (siehe [Grundlagen.md](Grundlagen.md), Spielkern); das Reifen der Sude gehört dem Brauen, nicht der Pflege
++ Die Wirksamkeit im Gebrauch hebt Kennerschaft nicht, sie gehört den Skills der Waffen und Rüstungen; ein göttlicher Tier darf verborgene Stärken eines Stücks wecken, die erst wirken, wenn es erkannt ist; er folgt mit den Affixen
 + Später auch für Anlagen: unbekannte Anlagen tragen ein Etikett, Kennerschaft senkt das Risiko des ersten Inbetriebnehmens (mit Anlagen und Fallen)
-+ Tiers: Lehrling schneller erkennen, Geselle die Art beim Aufheben, Meister die Pflege, göttlich verborgene Stärken wecken
++ Tiers: Lehrling schneller erkennen, Geselle verborgene Eigenschaften beim Aufheben (heute den Fluch), Meister die Pflege; göttlich verborgene Stärken wecken erst mit den Affixen
 
 ### Schleichen
 
@@ -316,7 +320,7 @@ Die Kategorie hält die eigenen Sinne der Göttin: Sehen, Spüren und Hören in 
 + Ein Skill gegen die Uhr der nachrückenden Gegner (siehe [Spielverlauf.md](Spielverlauf.md), Spannungen), mit doppeltem Rang; die Uhr läuft weiter, nur langsamer
 + Tiers: Lehrling Gegner rücken seltener nach, Geselle weniger zugleich, Meister sie erscheinen weiter von Ninkasi entfernt
 
-Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Wahrnehmung (Sichtweite, Sicht je Lichtstufe und im Finstern, Spüren, Heimlichkeit als Werte mit Modifikatoren), [Wesen.md](Wesen.md), Kampfwerte (lautloser Tod), [Welt.md](Welt.md), Duft (Reichweite und Haltbarkeit mit Modifikatoren), [Welt.md](Welt.md), Nachrückende Gegner (Abstand, Höchstzahl und Mindestabstand mit Modifikatoren), [Welt.md](Welt.md), Gelände (Entdecken) und [Gegenstaende.md](Gegenstaende.md), Unbekanntes (Kennerschaft), Zahlen der Sets im Spiel in [Entwicklung.md](Entwicklung.md), Grundgerüst; offen: ein Sinn für Gegenstände (Gespür für Schätze und für Magie), Lauschen über den Lärm, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
+Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Wahrnehmung (Sichtweite, Sicht je Lichtstufe und im Finstern, Spüren, Heimlichkeit als Werte mit Modifikatoren), [Wesen.md](Wesen.md), Kampfwerte (lautloser Tod), [Welt.md](Welt.md), Duft (Reichweite und Haltbarkeit mit Modifikatoren), [Welt.md](Welt.md), Nachrückende Gegner (Abstand, Höchstzahl und Mindestabstand mit Modifikatoren), [Welt.md](Welt.md), Gelände (Entdecken) und [Gegenstaende.md](Gegenstaende.md), Unbekanntes (Kennerschaft, Fluchgespür) und Verschleiß (Pflege), Zahlen der Sets im Spiel in [Entwicklung.md](Entwicklung.md), Grundgerüst; offen: ein Sinn für Gegenstände (Gespür für Schätze und für Magie), Lauschen über den Lärm, verborgene Stärken und Affixe an Gegenständen (Kennerschaft, göttlich), Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Kampf
 
@@ -659,7 +663,7 @@ Muster der Tiers: Lehrling Gelingen, Geselle Ausbeute, Meister Güte; einzelne S
 
 + Eigenschaften: Klugheit, sekundär Braukunde
 + Zwei Tiers: Lehrling seltener verdorbene Sude, Geselle ein misslungener Sud bleibt öfter nur minderwertig, statt zu verderben
-+ Gilt beim Brauen; was im Gepäck verdirbt, pflegt die Kennerschaft (siehe Wahrnehmung)
++ Gilt beim Brauen; was sonst im Gepäck verdirbt, pflegt die Kennerschaft (siehe Wahrnehmung), das Reifen der Sude bleibt beim Brauen
 
 ### Rohstoffe
 

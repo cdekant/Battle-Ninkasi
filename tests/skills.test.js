@@ -27,6 +27,8 @@ import { anstrichTreffer, anstrichStaerke } from "../src/systeme/bestreichen.js"
 import { durststrafeProzent } from "../src/systeme/durst.js";
 import { nachrueckenEinstellungen } from "../src/systeme/nachruecken.js";
 import { entdeckenVon, reichweiteEntdecken, reichweiteWarnung, tastsinnVon } from "../src/systeme/fallen.js";
+import { kennerschaftVon, fluchGespuerVon } from "../src/systeme/kennen.js";
+import { pflegeVon } from "../src/systeme/verschleiss.js";
 import {
   schwellenVon, stufeVon, skillVon, epAufSkill, epBisHoechststufe, skillGesperrt, voraussetzungenVon,
   eigenschaftGrundwert, eigenschaftWirksam, epBisStufe, bezahlbareStufe, lernvorschau, ermoeglicht, skillUebersicht, lerntempoProzent,
@@ -1473,4 +1475,25 @@ test("Grundgerüst Fallengespür: Lehrling verdreifacht Entdecken, Geselle verdo
   const hoechsteTarnung = Math.max(...Object.values(spiel.daten.fallen).map((falle) => falle.falle.tarnung));
   assert.equal(tastsinnVon(spiel, ninkasi), 100, "göttlich Stufe 5: jede erlaubte Tarnung");
   assert.ok(tastsinnVon(spiel, ninkasi) >= hoechsteTarnung);
+});
+
+test("Grundgerüst Kennerschaft: Lehrling erkennt schneller, Geselle spürt jeden Fluch, Meister halbiert Verschleiß und Verderben", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "kennerschaft");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3], "göttlich folgt mit den Affixen");
+  const [lehrling, geselle, meister] = tiers;
+  const werte = () => [kennerschaftVon(spiel, ninkasi), fluchGespuerVon(spiel, ninkasi), pflegeVon(spiel, ninkasi)];
+  assert.deepEqual(werte(), [0, 0, 0]);
+  stufeSetzen(ninkasi, geselle, schwellenVon(spiel, skillVon(spiel, geselle))[0]);
+  assert.equal(fluchGespuerVon(spiel, ninkasi), 20, "Geselle Stufe 1: nur manchmal");
+  for (const name of tiers) stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
+  const [kennerschaft, fluchGespuer, pflege] = werte();
+  const schwierigkeit = 50;
+  assert.equal(kennerschaft, 60, "Lehrling: 0 → 60");
+  assert.ok(kennerschaft / (kennerschaft + schwierigkeit) > 1 / 2, "ein Absud mit Schwierigkeit 50 wird beim Aufheben meist erkannt");
+  assert.equal(fluchGespuer, 100, "Geselle Stufe 5: jeder Fluch beim Aufheben");
+  assert.equal(pflege, 50, "Meister: halb so viel Abnutzen, Verderben halb so schnell");
+  assert.equal(skillVon(spiel, meister).primaer, "sinnlichkeit");
+  assert.equal(skillVon(spiel, lehrling).sekundaer, "braukunde");
 });
