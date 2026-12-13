@@ -853,9 +853,16 @@ Magie ist an Ritual, Schrift und Alchemie gebunden, kostet MP, Zeit und Material
 
 ### Magie allgemein
 
+**Im Spiel**
+
 + Eigenschaften: Klugheit, sekundär Braukunde
-+ Grundset mit vier Tiers: Lehrling seltener Fehlschläge, Geselle geringere Kosten an MP; Meister und göttlich offen, unabhängig von Schule und Weg
++ Grundset mit vier Tiers, unabhängig von Schule und Weg und ohne Krits, die trägt der Fokus
++ Lehrling: Zauber verpatzen erst bei höherem Pegel; die Standfestigkeit senkt dasselbe Verpatzen, statt die Schwelle zu verschieben, beide wirken zusammen
++ Geselle: geringere Kosten an MP; der Geselle der Schulen senkt sie zusätzlich
++ Meister: Zauber klingen schneller ab
++ Göttlich: fehlen MP, bezahlt Ninkasi den Rest mit ihrem Pegel; Bier wird zu Magie, und nüchterner zaubert sie danach sicherer
 + Voraussetzung für Schulen, Wege und Ritual
++ Psi allgemein kann seinen Lehrling nicht ebenso über eine verschobene Schwelle bauen, weil Psi nüchtern unsicher ist und ein Optimum im leichten Rausch hat; Selbstbeherrschung kann die Schwelle des Rückschlags auf dieselbe Weise verschieben
 
 ### Meditation
 
@@ -911,7 +918,7 @@ Muster: Lehrling Wirkung, Geselle geringere Kosten, Meister Fläche und Reichwei
 + Eine magische Verwirrung ist zugleich geistige Kontrolle: Willenskraft (Meister) und Magieabwehr (Geselle) kürzen sie beide (siehe Psi, Willenskraft)
 + Tiers: Lehrling Widerstand, Geselle magische Kontrolle hält kürzer, Meister Flüche halten kürzer, göttlich wer sie mit Magie trifft, nährt ihre Zauber: der abgewehrte Magieschaden füllt die MP, das Gegenstück zum göttlichen Tier der Willenskraft
 
-Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Kampfwerte (Schadensart und Tag `magie`) und Stoffwechsel (Vorrat aus Widerstand), [Wirkungen.md](Wirkungen.md), Fähigkeiten (Risikotabellen, Unterhalt, lange Aktionen, Lehren, Haken `faehigkeit_vollendet`) und Zustände (Tags `bann` und `fluch`, Dauer bei Krit); offen: die Systeme der übrigen Sets, Meditieren und Sammlung, verzauberte Braupaddel, Schriftrollen schreiben, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
+Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Kampfwerte (Schadensart und Tag `magie`) und Stoffwechsel (Vorrat aus Widerstand), [Wirkungen.md](Wirkungen.md), Fähigkeiten (Risikotabellen mit verschobener Kurve, MP aus dem Pegel, Unterhalt, lange Aktionen, Lehren, Haken `faehigkeit_vollendet`) und Zustände (Tags `bann` und `fluch`, Dauer bei Krit); offen: die Systeme der übrigen Sets, Meditieren und Sammlung, verzauberte Braupaddel, Schriftrollen schreiben, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Psi
 

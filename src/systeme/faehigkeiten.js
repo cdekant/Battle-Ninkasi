@@ -3,7 +3,9 @@
 //   name: { text, art?, tags?, verbrauch?, material?, zeit?, abklingzeit?, voraussetzungen?, ziel?, wirkung?, zustand?, risiko?,
 //           skill?, anforderung?, ausbau? }
 //   art:             "aktiv" (Vorgabe) wirkt einmal; "aufrecht" setzt den Zustand an der Wirkenden, erneutes Benutzen beendet ihn
-//   verbrauch:       { mp: 10, pp: 5, pegel: 20 } Vorräte; Modifikatoren auf verbrauch.<wert> und verbrauch.alle mit den Tags
+//   verbrauch:       { mp: 10, pp: 5, pegel: 20 } Vorräte; Modifikatoren auf verbrauch.<wert> und verbrauch.alle mit den Tags;
+//                    fehlen MP, deckt der Pegel bis zu mpAusPegel Prozent der MP-Kosten, zu regeln.faehigkeiten.pegelJeMp
+//                    je MP (Magie allgemein, göttlich; bezahlungVon)
 //   material:        [{ typ, anzahl }] Gegenstände aus dem Inventar, werden verbraucht
 //   zeit:            Grundkosten in Zeiteinheiten (Vorgabe kosten.faehigkeit der Wirkenden, sonst aktionen.faehigkeit);
 //                    Modifikatoren auf kosten.faehigkeit, kosten.alle
@@ -22,7 +24,9 @@
 //   anforderung:     { eigenschaften: { koerperlichkeit: 15 }, risiko } weiche Anforderung; die Tabelle wird über die
 //                    Summe der fehlenden Punkte (wirksame Werte) gewürfelt
 //                    Reihenfolge der Würfe: skill, anforderung, risiko; der erste Ausgang mit wirkt: false beendet
-//                    Modifikator risiko.<ausgang>: Plus oder Prozent auf die Chance eines Ausgangs (risikochance)
+//                    Modifikator risiko.<ausgang>: Plus oder Prozent auf die Chance eines Ausgangs (risikochance);
+//                    Modifikator risikoverschiebung.<ausgang>: Plus verschiebt die Kurve des Ausgangs nach rechts, x zählt
+//                    um so viel weniger (Magie allgemein, Lehrling: Verpatzen erst bei höherem Pegel); beide mit den Tags
 //   ausbau:          [{ wenn, aendert }] Ausbau durch Skills: gilt wenn (Bedingungen an der Wirkenden, z.B. skill_ab),
 //                    legt sich aendert flach über die Definition, in Datenreihenfolge (faehigkeitFuer)
 //   dauer:           { schritte } lange Aktion (Ritual, Kanalisieren): bezahlt wird am Anfang, jeder Schritt kostet zeit,
@@ -117,6 +121,26 @@ export function verbrauchVon(spiel, wesen, definition) {
   return ergebnis;
 }
 
+// Was die Wirkende jetzt bezahlt, z.B. { mp: 9 } oder mit fehlenden MP { mp: 4, pegel: 100 }; null, wenn es nicht reicht.
+// Fehlende MP deckt der Pegel bis zu mpAusPegel Prozent der MP-Kosten (höchstens 100), je MP regeln.faehigkeiten.pegelJeMp;
+// der Pegel muss dafür reichen, zusammen mit einem eigenen Verbrauch an Pegel
+export function bezahlungVon(spiel, wesen, definition) {
+  const bezahlung = verbrauchVon(spiel, wesen, definition);
+  const kostenMp = bezahlung.mp ?? 0;
+  const vorhandenMp = hatWert(wesen, "mp") ? wesen.werte.mp.aktuell : 0;
+  if (kostenMp > vorhandenMp) {
+    const anteil = Math.min(100, Math.max(0, modifiziert(spiel, wesen, "mpAusPegel", 0, umstaendeVon(definition))));
+    const fehlendeMp = kostenMp - vorhandenMp;
+    if (fehlendeMp > Math.floor((kostenMp * anteil) / 100) || !hatWert(wesen, "pegel")) return null;
+    bezahlung.mp = vorhandenMp;
+    bezahlung.pegel = (bezahlung.pegel ?? 0) + fehlendeMp * spiel.daten.regeln.faehigkeiten.pegelJeMp;
+  }
+  for (const [wertName, menge] of Object.entries(bezahlung)) {
+    if (menge > 0 && (!hatWert(wesen, wertName) || wesen.werte[wertName].aktuell < menge)) return null;
+  }
+  return bezahlung;
+}
+
 // Wie viele Zeiteinheiten die Fähigkeit noch abklingt (0 = bereit)
 export function zeitBisBereit(spiel, wesen, name) {
   const bereitAb = wesen.abklingendBis?.[name];
@@ -165,8 +189,11 @@ export function faehigkeitPruefen(spiel, wesen, name, zielangabe) {
   if (zeitBisBereit(spiel, wesen, name) > 0) return "abklingend";
   if (definition.ohneZeit && wesen.ohneZeitGenutzt) return "schon_ohne_zeit";
   if (!voraussetzungenErfuellt(spiel, wesen, definition)) return "voraussetzung";
-  for (const [wertName, menge] of Object.entries(verbrauchVon(spiel, wesen, definition))) {
-    if (menge > 0 && (!hatWert(wesen, wertName) || wesen.werte[wertName].aktuell < menge)) return `zu_wenig_${wertName}`;
+  if (!bezahlungVon(spiel, wesen, definition)) {
+    for (const [wertName, menge] of Object.entries(verbrauchVon(spiel, wesen, definition))) {
+      if (menge > 0 && (!hatWert(wesen, wertName) || wesen.werte[wertName].aktuell < menge)) return `zu_wenig_${wertName}`;
+    }
+    return "zu_wenig_pegel"; // die MP reichen mit dem Pegel nicht, der Pegel selbst nicht für den Rest
   }
   if (!materialAuswaehlen(spiel, wesen, definition)) return "material_fehlt";
   if (definition.ziel) {
@@ -185,7 +212,7 @@ export function faehigkeitPruefen(spiel, wesen, name, zielangabe) {
 function kostenBezahlen(spiel, wesen, name, definition) {
   const ursprung = { urheberId: wesen.id, ursache: "faehigkeit", mittel: { art: "faehigkeit", name }, kettentiefe: 0 };
   const bezahlt = {};
-  for (const [wertName, menge] of Object.entries(verbrauchVon(spiel, wesen, definition))) {
+  for (const [wertName, menge] of Object.entries(bezahlungVon(spiel, wesen, definition))) {
     if (menge <= 0) continue;
     wertAendern(spiel, wesen, wertName, -menge, ursprung);
     bezahlt[wertName] = menge;
@@ -196,18 +223,20 @@ function kostenBezahlen(spiel, wesen, name, definition) {
   return bezahlt;
 }
 
-// Chance eines Ausgangs in Prozent bei x, mit dem Modifikator risiko.<ausgang> (Standfestigkeit, Selbstbeherrschung)
-export function risikochance(spiel, wesen, ausgang, x) {
-  const grundchance = Math.max(0, wertAufKurve(ausgang.chance, x));
-  return grundchance === 0 ? 0 : Math.max(0, modifiziert(spiel, wesen, `risiko.${ausgang.name}`, grundchance));
+// Chance eines Ausgangs in Prozent bei x, die Kurve verschoben um risikoverschiebung.<ausgang> (Magie allgemein), die Chance
+// mit dem Modifikator risiko.<ausgang> (Standfestigkeit, Selbstbeherrschung); umstaende mit den Tags der Fähigkeit
+export function risikochance(spiel, wesen, ausgang, x, umstaende = {}) {
+  const stelle = x - modifiziert(spiel, wesen, `risikoverschiebung.${ausgang.name}`, 0, umstaende);
+  const grundchance = Math.max(0, wertAufKurve(ausgang.chance, stelle));
+  return grundchance === 0 ? 0 : Math.max(0, modifiziert(spiel, wesen, `risiko.${ausgang.name}`, grundchance, umstaende));
 }
 
 // Würfelt eine Risikotabelle über x (Vorgabe: der Pegel der Wirkenden); gibt den Ausgang zurück oder null (nichts passiert)
-export function risikoWuerfeln(spiel, wesen, tabellenName, x = undefined) {
+export function risikoWuerfeln(spiel, wesen, tabellenName, x = undefined, umstaende = {}) {
   const tabelle = spiel.daten.risiken?.[tabellenName];
   if (!tabelle) throw new Error(`Unbekannte Risikotabelle "${tabellenName}"`);
   const wert = x ?? (hatWert(wesen, "pegel") ? wesen.werte.pegel.aktuell : 0);
-  const chancen = tabelle.map((ausgang) => risikochance(spiel, wesen, ausgang, wert));
+  const chancen = tabelle.map((ausgang) => risikochance(spiel, wesen, ausgang, wert, umstaende));
   if (chancen.every((chance) => chance === 0)) return null;
   let wurf = wurfGanzzahl(spiel, "risiko", 1, 100);
   for (let i = 0; i < tabelle.length; i++) {
@@ -281,7 +310,7 @@ function zeitergebnis(spiel, wesen, definition) {
 function faehigkeitWirken(spiel, wesen, name, definition, zielangabe, verbrauch) {
   melden(spiel, "faehigkeit", { wer: bezugAuf(wesen), faehigkeit: name, text: definition.text });
   for (const { tabelle, x, wegen } of risikenDer(spiel, wesen, definition)) {
-    const ausgang = risikoWuerfeln(spiel, wesen, tabelle, x);
+    const ausgang = risikoWuerfeln(spiel, wesen, tabelle, x, umstaendeVon(definition));
     if (!ausgang) continue;
     melden(spiel, "risiko", { wer: bezugAuf(wesen), faehigkeit: name, ausgang: ausgang.name, wegen });
     if (ausgang.effekt) {

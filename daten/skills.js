@@ -371,6 +371,21 @@ const WILLENSKRAFT_JE_TIER = [
   [{ ziel: "ppAusWiderstand", tag: "psi", art: "plus", betrag: 20 }],
 ];
 
+// Magie allgemein: Grundset der Magie (Spieldesign in docs/Skills.md, Magie), alles für Zauber mit dem Tag magie, ohne
+// Krits (die trägt der Fokus). Lehrling +100 je Stufe auf risikoverschiebung.verpatzt (src/systeme/faehigkeiten.js): die
+// Kurve des Verpatzens (daten/risiken.js) rückt um 1 ‰ je Stufe nach rechts, Fehlschläge erst ab 9 bis 13 ‰ statt 8 ‰,
+// bei 32 ‰ 40 statt 50 %; die Standfestigkeit (Geselle) senkt dieselbe Chance in Prozent, beide zusammen wirken. Geselle
+// -5 % je Stufe auf die MP-Kosten (bei "multiplizieren" mal 0,75), Meister -10 % je Stufe auf die Abklingzeit (mal 0,5);
+// göttlich +20 je Stufe auf mpAusPegel: fehlende MP deckt der Pegel bis zu 20 bis 100 % der Kosten, zu
+// regeln.faehigkeiten.pegelJeMp je MP; nüchterner zaubert Ninkasi danach auch sicherer
+const MAGIE_ALLGEMEIN = { set: "magie_allgemein", primaer: "klugheit", sekundaer: "braukunde" };
+const MAGIE_ALLGEMEIN_JE_TIER = [
+  [{ ziel: "risikoverschiebung.verpatzt", tag: "magie", art: "plus", betrag: 100 }],
+  [{ ziel: "verbrauch.mp", tag: "magie", art: "prozent", betrag: -5 }],
+  [{ ziel: "abklingzeit", tag: "magie", art: "prozent", betrag: -10 }],
+  [{ ziel: "mpAusPegel", tag: "magie", art: "plus", betrag: 20 }],
+];
+
 // Fokus: Krits der Magie, das Gegenstück zur Präzision (Spieldesign in docs/Skills.md, Magie), für Zauber mit dem Tag
 // magie und Trefferwurf. Lehrling +2 Kritchance je Stufe (+10, wie Nahkampf allgemein (Meister); ein Zauber ohne eigene
 // Kritchance krittet zu 17 statt 0 %), Geselle +10 Kritfaktor je Stufe (x1,5 → x2,0), Meister +20 % je Stufe auf
@@ -666,6 +681,10 @@ export default {
   willenskraft_geselle: { ...WILLENSKRAFT, text: "skill.willenskraft_geselle", tier: 2, jeStufe: WILLENSKRAFT_JE_TIER[1] },
   willenskraft_meister: { ...WILLENSKRAFT, text: "skill.willenskraft_meister", tier: 3, jeStufe: WILLENSKRAFT_JE_TIER[2] },
   willenskraft_goettlich: { ...WILLENSKRAFT, text: "skill.willenskraft_goettlich", tier: 4, jeStufe: WILLENSKRAFT_JE_TIER[3] },
+  magie_allgemein_lehrling: { ...MAGIE_ALLGEMEIN, text: "skill.magie_allgemein_lehrling", tier: 1, jeStufe: MAGIE_ALLGEMEIN_JE_TIER[0] },
+  magie_allgemein_geselle: { ...MAGIE_ALLGEMEIN, text: "skill.magie_allgemein_geselle", tier: 2, jeStufe: MAGIE_ALLGEMEIN_JE_TIER[1] },
+  magie_allgemein_meister: { ...MAGIE_ALLGEMEIN, text: "skill.magie_allgemein_meister", tier: 3, jeStufe: MAGIE_ALLGEMEIN_JE_TIER[2] },
+  magie_allgemein_goettlich: { ...MAGIE_ALLGEMEIN, text: "skill.magie_allgemein_goettlich", tier: 4, jeStufe: MAGIE_ALLGEMEIN_JE_TIER[3] },
   fokus_lehrling: { ...FOKUS, text: "skill.fokus_lehrling", tier: 1, jeStufe: [{ ziel: "kritchance", tag: "magie", art: "plus", betrag: 2 }] },
   fokus_geselle: { ...FOKUS, text: "skill.fokus_geselle", tier: 2, jeStufe: [{ ziel: "kritfaktor", tag: "magie", art: "plus", betrag: 10 }] },
   fokus_meister: { ...FOKUS, text: "skill.fokus_meister", tier: 3, jeStufe: [{ ziel: "zustandsdauer_bei_krit", tag: "magie", art: "prozent", betrag: 20 }] },

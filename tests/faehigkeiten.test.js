@@ -7,7 +7,7 @@ import { holen } from "../src/kern/register.js";
 import { werteAusDaten, modifikatorHinzufuegen } from "../src/kern/werte.js";
 import { effektAnwenden } from "../src/kern/effekte.js";
 import { zustandSetzen } from "../src/systeme/zustaende.js";
-import { zeitBisBereit, risikoWuerfeln, faehigkeitenVon, herkunftDer } from "../src/systeme/faehigkeiten.js";
+import { zeitBisBereit, risikoWuerfeln, risikochance, faehigkeitenVon, herkunftDer } from "../src/systeme/faehigkeiten.js";
 import { rohdatenMitTesteintraegen, spielerinSetzen, allesSichtbar } from "./hilfen.js";
 import { befehlGeben } from "../src/kern/spiel.js";
 import { akteurEinreihen } from "../src/kern/zeit.js";
@@ -93,6 +93,38 @@ test("Fähigkeit: Gründe der Ablehnung", () => {
   assert.equal(pruefen(spiel, hexe, benutzen("nuechtern")), "voraussetzung");
   hexe.werte.pegel.aktuell = 0;
   assert.equal(pruefen(spiel, hexe, benutzen("nuechtern")), null);
+});
+
+test("Fähigkeit: fehlende MP aus dem Pegel nach mpAusPegel, bezahlt wird beides", () => {
+  const { spiel, hexe, feind } = aufstellen();
+  spiel.daten.regeln.faehigkeiten = { pegelJeMp: 20 };
+  hexe.werte.mp.aktuell = 6;
+  hexe.werte.pegel.aktuell = 500;
+  assert.equal(pruefen(spiel, hexe, benutzen("spucke", { id: feind.id })), "zu_wenig_mp");
+  modifikatorHinzufuegen(hexe, { ziel: "mpAusPegel", tag: "magie", art: "plus", betrag: 40, quelle: "test" });
+  assert.equal(pruefen(spiel, hexe, benutzen("spucke", { id: feind.id })), null, "4 von 10 MP aus dem Pegel");
+  const meldungen = meldungenMitschneiden(spiel);
+  befehlAusfuehren(spiel, hexe, benutzen("spucke", { id: feind.id }));
+  assert.deepEqual([hexe.werte.mp.aktuell, hexe.werte.pegel.aktuell, feind.werte.lp.aktuell], [0, 420, 15], "4 MP kosten 80 Pegel");
+  assert.ok(meldungen.some((meldung) => meldung.art === "faehigkeit"));
+  hexe.werte.mp.aktuell = 5;
+  assert.equal(pruefen(spiel, hexe, benutzen("spucke", { id: feind.id })), "zu_wenig_mp", "5 fehlende MP sind mehr als 40 %");
+  hexe.werte.mp.aktuell = 6;
+  hexe.werte.pegel.aktuell = 79;
+  assert.equal(pruefen(spiel, hexe, benutzen("spucke", { id: feind.id })), "zu_wenig_mp", "der Pegel reicht nicht");
+  hexe.werte.mp.aktuell = 0;
+  hexe.werte.pp.aktuell = 0;
+  hexe.werte.pegel.aktuell = 5000;
+  assert.equal(pruefen(spiel, hexe, benutzen("gedanke", { id: feind.id })), "zu_wenig_pp", "nur MP, nicht PP");
+});
+
+test("Risiko: risikoverschiebung schiebt die Kurve eines Ausgangs nach rechts, mit den Tags der Fähigkeit", () => {
+  const { spiel, hexe } = aufstellen();
+  const rueckschlag = spiel.daten.risiken.psi[1];
+  assert.equal(risikochance(spiel, hexe, rueckschlag, 200, { tags: ["psi"] }), 100);
+  modifikatorHinzufuegen(hexe, { ziel: "risikoverschiebung.rueckschlag", tag: "psi", art: "plus", betrag: 50, quelle: "test" });
+  assert.equal(risikochance(spiel, hexe, rueckschlag, 200, { tags: ["psi"] }), 50, "200 zählt wie 150");
+  assert.equal(risikochance(spiel, hexe, rueckschlag, 200, { tags: ["magie"] }), 100, "andere Tags nicht");
 });
 
 test("Abklingzeit läuft in Weltzeit ab dem Wirken, eigene Züge beschleunigen sie nicht", () => {

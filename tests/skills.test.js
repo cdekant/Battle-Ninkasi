@@ -13,7 +13,7 @@ import { vorgangAbschliessen } from "../src/kern/vorgang.js";
 import { modifiziert, modifikatorHinzufuegen, bedingungenErfuellt, werteAusDaten } from "../src/kern/werte.js";
 import { spielerin } from "../src/kern/zustand.js";
 import { vorbereiten } from "../src/kern/daten.js";
-import { faehigkeitVon, faehigkeitFuer, risikochance } from "../src/systeme/faehigkeiten.js";
+import { faehigkeitVon, faehigkeitFuer, risikochance, verbrauchVon, bezahlungVon } from "../src/systeme/faehigkeiten.js";
 import { gefuehltesGewicht, verlangsamungDes, ausweichabzugDes } from "../src/systeme/ausruestung.js";
 import { reichweiteSicht, sichtJeStufe } from "../src/systeme/sicht.js";
 import { reichweiteDuft, haltbarkeitDuft } from "../src/systeme/duft.js";
@@ -1194,6 +1194,48 @@ test("Grundgerüst Fokus: vier Tiers, Krits der Magie häufiger und härter, Zus
   assert.ok(erstattet > 440 && erstattet < 560, `Stufe 5: jeder zweite Krit, gemessen ${erstattet} von 1000`);
   kampf.daten.effekte.blitzschlag.schritte[0].kritchance = 0;
   assert.ok(Array.from({ length: 50 }, zaubern).every((mp) => mp === 80), "ohne Krit keine Erstattung");
+});
+
+test("Grundgerüst Magie allgemein: vier Tiers, Verpatzen erst 5 ‰ später, ein Viertel weniger MP, halbe Abklingzeit, göttlich zahlt mit dem Pegel", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "magie_allgemein");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  const voll = (name) => stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
+  const verschiebung = skillVon(spiel, lehrling).jeStufe[0].betrag * 5;
+  const verpatzt = spiel.daten.risiken.magie.find((ausgang) => ausgang.name === "verpatzt");
+  const magie = { tags: ["magie"] };
+  const chance = (pegel, umstaende = magie) => risikochance(spiel, ninkasi, verpatzt, pegel, umstaende);
+  const vorher = [chance(1000), chance(3200)];
+  voll(lehrling);
+  assert.equal(verschiebung, 500);
+  assert.equal(chance(1000 + verschiebung), vorher[0], "Lehrling: die Kurve rückt um 5 ‰ nach rechts");
+  assert.equal(chance(3200 + verschiebung), vorher[1]);
+  assert.ok(chance(3200) < vorher[1], "bei 32 ‰ seltener verpatzt");
+  assert.equal(chance(1000, {}), vorher[0], "nur Zauber mit dem Tag magie");
+  const zauber = { tags: ["magie"], verbrauch: { mp: 20 }, abklingzeit: 300 };
+  voll(geselle);
+  assert.deepEqual(verbrauchVon(spiel, ninkasi, zauber), { mp: 15 }, "Geselle: ein Viertel weniger MP");
+  assert.deepEqual(verbrauchVon(spiel, ninkasi, { ...zauber, tags: ["psi"] }), { mp: 20 }, "Psi bleibt Psi allgemein");
+  voll(meister);
+  assert.equal(modifiziert(spiel, ninkasi, "abklingzeit", 300, magie), 150, "Meister: halbe Abklingzeit");
+
+  // göttlich: fehlende MP deckt der Pegel, Stufe 1 bis 20 % der Kosten, Stufe 5 den ganzen Zauber
+  const kurs = spiel.daten.regeln.faehigkeiten.pegelJeMp;
+  ninkasi.werte.mp.aktuell = 12;
+  ninkasi.werte.pegel.aktuell = 2000;
+  assert.equal(bezahlungVon(spiel, ninkasi, zauber), null, "ohne göttlich reichen 12 MP nicht für 15");
+  stufeSetzen(ninkasi, goettlich, schwellenVon(spiel, skillVon(spiel, goettlich))[0]);
+  assert.deepEqual(bezahlungVon(spiel, ninkasi, zauber), { mp: 12, pegel: 3 * kurs }, "Stufe 1: 3 von 15 MP aus dem Pegel");
+  ninkasi.werte.mp.aktuell = 11;
+  assert.equal(bezahlungVon(spiel, ninkasi, zauber), null, "4 fehlende MP sind mehr als 20 %");
+  voll(goettlich);
+  ninkasi.werte.mp.aktuell = 0;
+  assert.deepEqual(bezahlungVon(spiel, ninkasi, zauber), { mp: 0, pegel: 15 * kurs }, "Stufe 5: der ganze Zauber");
+  ninkasi.werte.pegel.aktuell = 15 * kurs - 1;
+  assert.equal(bezahlungVon(spiel, ninkasi, zauber), null, "der Pegel muss reichen");
+  assert.equal(bezahlungVon(spiel, ninkasi, { ...zauber, tags: ["psi"] }), null, "nur für Zauber");
 });
 
 test("Grundgerüst Bierbauch: vier Tiers lenken die Hälfte des Schadens auf den Pegel, halbieren die Kosten und schließen Krits ein", () => {

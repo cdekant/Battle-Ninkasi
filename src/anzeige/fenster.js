@@ -30,12 +30,13 @@ import { stueckeJePortionIm, wirkungDerTrinkerin } from "../systeme/brauen.js";
 import { getraenkFuer } from "../systeme/absud.js";
 import { bestreichbarAls } from "../systeme/bestreichen.js";
 import { wirkungBerechnen, kulturBezug, kulturdatenVon } from "../systeme/sud.js";
-import { faehigkeitFuer, faehigkeitenVon, herkunftDer, verbrauchVon, zeitBisBereit } from "../systeme/faehigkeiten.js";
+import { bezahlungVon, faehigkeitFuer, faehigkeitenVon, herkunftDer, verbrauchVon, zeitBisBereit } from "../systeme/faehigkeiten.js";
 import { BUCHSTABEN, INVENTARBUCHSTABEN, REITER, gewaehlterGegenstand, gegenstaendeImReiter, kulturenImReiter } from "../eingabe/inventar.js";
 import { hilfeGruppen } from "../eingabe/hilfe.js";
 import { stellenVon } from "../eingabe/schnellleiste.js";
 import { spinnennetzSvg, achsenBeschriftungen } from "./spinnennetz.js";
 import { symbolHtml } from "./symbole.js";
+import { promilleText } from "./pegelanzeige.js";
 
 const inhalte = new Map();
 
@@ -314,11 +315,12 @@ function sudWirkungText(spiel, text, trinkerin, sud) {
 
 // Fähigkeiten
 
-// Verbrauch einer Fähigkeit als Text, z.B. "10 MP"
+// Verbrauch einer Fähigkeit als Text, z.B. "10 MP"; deckt der Pegel fehlende MP (Magie allgemein, göttlich), was jetzt
+// bezahlt würde, z.B. "4 MP, 1,2 ‰"
 export function verbrauchText(spiel, texte, wesen, definition) {
-  return Object.entries(verbrauchVon(spiel, wesen, definition))
+  return Object.entries(bezahlungVon(spiel, wesen, definition) ?? verbrauchVon(spiel, wesen, definition))
     .filter(([, menge]) => menge > 0)
-    .map(([wertName, menge]) => `${menge} ${texte.text(`ui.${wertName}`)}`).join(", ");
+    .map(([wertName, menge]) => (wertName === "pegel" ? promilleText(menge) : `${menge} ${texte.text(`ui.${wertName}`)}`)).join(", ");
 }
 
 // Woher eine gewährte Fähigkeit kommt, als Zeile (leer bei eigenen): "Gewährt von: Braupaddel"
