@@ -386,6 +386,21 @@ const MAGIE_ALLGEMEIN_JE_TIER = [
   [{ ziel: "mpAusPegel", tag: "magie", art: "plus", betrag: 20 }],
 ];
 
+// Selbstbeherrschung: Psi im Rausch beherrschen (Spieldesign in docs/Skills.md, Psi), quer zu den Disziplinen. Willenskraft
+// mildert Rückschlag und Kontrollverlust schon über Widerstand und Dauer; Selbstbeherrschung setzt an Stärke und Chance
+// der Ausgänge der Risikotabelle an (src/systeme/faehigkeiten.js) und wirkt zusätzlich. Lehrling -10 % je Stufe auf
+// risikostaerke.rueckschlag (mal 0,9 bis 0,5: der Rückschlag halb so stark), Geselle +100 je Stufe auf
+// risikoverschiebung.rueckschlag (Rückschläge erst ab 13 bis 17 statt 12 ‰, bei 32 ‰ 15 statt 20 %), Meister -10 % je
+// Stufe auf risikostaerke.kontrollverlust (Schaden und Verwirrung mal 0,9 bis 0,5), göttlich +20 je Stufe auf
+// risikoumlenkung.rueckschlag: mit 20 bis 100 % trifft der Rückschlag das einzelne Ziel statt Ninkasi, mit voller Stärke
+const SELBSTBEHERRSCHUNG = { set: "selbstbeherrschung", primaer: "sinnlichkeit", sekundaer: "trinkfestigkeit" };
+const SELBSTBEHERRSCHUNG_JE_TIER = [
+  [{ ziel: "risikostaerke.rueckschlag", tag: "psi", art: "prozent", betrag: -10 }],
+  [{ ziel: "risikoverschiebung.rueckschlag", tag: "psi", art: "plus", betrag: 100 }],
+  [{ ziel: "risikostaerke.kontrollverlust", tag: "psi", art: "prozent", betrag: -10 }],
+  [{ ziel: "risikoumlenkung.rueckschlag", tag: "psi", art: "plus", betrag: 20 }],
+];
+
 // Fokus: Krits der Magie, das Gegenstück zur Präzision (Spieldesign in docs/Skills.md, Magie), für Zauber mit dem Tag
 // magie und Trefferwurf. Lehrling +2 Kritchance je Stufe (+10, wie Nahkampf allgemein (Meister); ein Zauber ohne eigene
 // Kritchance krittet zu 17 statt 0 %), Geselle +10 Kritfaktor je Stufe (x1,5 → x2,0), Meister +20 % je Stufe auf
@@ -681,6 +696,10 @@ export default {
   willenskraft_geselle: { ...WILLENSKRAFT, text: "skill.willenskraft_geselle", tier: 2, jeStufe: WILLENSKRAFT_JE_TIER[1] },
   willenskraft_meister: { ...WILLENSKRAFT, text: "skill.willenskraft_meister", tier: 3, jeStufe: WILLENSKRAFT_JE_TIER[2] },
   willenskraft_goettlich: { ...WILLENSKRAFT, text: "skill.willenskraft_goettlich", tier: 4, jeStufe: WILLENSKRAFT_JE_TIER[3] },
+  selbstbeherrschung_lehrling: { ...SELBSTBEHERRSCHUNG, text: "skill.selbstbeherrschung_lehrling", tier: 1, jeStufe: SELBSTBEHERRSCHUNG_JE_TIER[0] },
+  selbstbeherrschung_geselle: { ...SELBSTBEHERRSCHUNG, text: "skill.selbstbeherrschung_geselle", tier: 2, jeStufe: SELBSTBEHERRSCHUNG_JE_TIER[1] },
+  selbstbeherrschung_meister: { ...SELBSTBEHERRSCHUNG, text: "skill.selbstbeherrschung_meister", tier: 3, jeStufe: SELBSTBEHERRSCHUNG_JE_TIER[2] },
+  selbstbeherrschung_goettlich: { ...SELBSTBEHERRSCHUNG, text: "skill.selbstbeherrschung_goettlich", tier: 4, jeStufe: SELBSTBEHERRSCHUNG_JE_TIER[3] },
   magie_allgemein_lehrling: { ...MAGIE_ALLGEMEIN, text: "skill.magie_allgemein_lehrling", tier: 1, jeStufe: MAGIE_ALLGEMEIN_JE_TIER[0] },
   magie_allgemein_geselle: { ...MAGIE_ALLGEMEIN, text: "skill.magie_allgemein_geselle", tier: 2, jeStufe: MAGIE_ALLGEMEIN_JE_TIER[1] },
   magie_allgemein_meister: { ...MAGIE_ALLGEMEIN, text: "skill.magie_allgemein_meister", tier: 3, jeStufe: MAGIE_ALLGEMEIN_JE_TIER[2] },

@@ -93,13 +93,13 @@ export default {
       { baustein: "entzuenden", muster: { art: "kreis", radius: 1 } },
     ],
   },
-  // Rückschlag einer Psi-Fähigkeit auf die Wirkende (daten/risiken.js); vorläufig
+  // Rückschlag einer Psi-Fähigkeit auf die Wirkende (datenproben/risiken.js), mitStaerke für Selbstbeherrschung; vorläufig
   psi_rueckschlag: {
-    schritte: [{ baustein: "schaden", art: "psi", wuerfel: "1W6" }],
+    schritte: [{ baustein: "schaden", art: "psi", wuerfel: "1W6", mitStaerke: true }],
   },
   // Kontrollverlust einer Psi-Fähigkeit: Rückschlag und für eine Weile verwirrt; vorläufig
   psi_kontrollverlust: {
-    schritte: [{ baustein: "schaden", art: "psi", wuerfel: "1W6" }, { baustein: "zustand_setzen", zustand: "verwirrt", dauer: 300 }],
+    schritte: [{ baustein: "schaden", art: "psi", wuerfel: "1W6", mitStaerke: true }, { baustein: "zustand_setzen", zustand: "verwirrt", dauer: 300, mitStaerke: true }],
   },
   // die Tontafel (datenproben/zutaten.js) lehrt das Rezept dunkles_bier (datenproben/rezepte.js)
   rezept_dunkles_bier: {

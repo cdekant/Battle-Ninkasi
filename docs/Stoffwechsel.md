@@ -1,6 +1,6 @@
 # Battle Ninkasi - Stoffwechsel
 
-Stand: 2026-12-07
+Stand: 2026-12-13
 
 Mitprüfen bei Änderungen: [Grundlagen.md](Grundlagen.md), [Spielverlauf.md](Spielverlauf.md), [Wesen.md](Wesen.md), [Brauen.md](Brauen.md), [Skills.md](Skills.md), [Charakter.md](Charakter.md), [Ausblick.md](Ausblick.md), [Sude.md](Sude.md), [Wirkungen.md](Wirkungen.md)
 
@@ -62,7 +62,7 @@ Umsetzung: siehe [Wesen.md](Wesen.md), Durst
 + Stufen mit Namen: nüchtern, angeheitert, beschwipst, berauscht, im Rausch, sturzbetrunken, Vollrausch; das Optimum der LP-Regeneration und das sicherste Psi liegen in den Stufen ohne Strafen
 + Strafen, mit jeder Stufe stärker: ab berauscht Fehlschläge (Nah- und Fernkampf treffen schlechter, Magie und feine Arbeit misslingen öfter); im Rausch Torkeln (ein Schritt geht auf ein anderes Feld, ein Angriff nie, so straft der Rausch einen Schlag nur einmal) und Danebenschlagen (der Schlag trifft ein Feld daneben, leer, mit einem Verbündeten oder einem anderen Feind; Schuss und Wurf zielen auf ein Feld neben dem Ziel); im Vollrausch der Filmriss: nur außerhalb des Kampfes ein Zeitsprung, in dem Ninkasi nicht handelt, danach ist die Karte der Ebene vergessen bis auf das, was sie gerade sieht, und auf Stücke, die Standfestigkeit bewahrt
 + Bestimmte Aktionen sind nur mit einem bestimmten Pegel durchführbar
-+ Skills mildern die Strafen, ohne die Schwellen zu verschieben: Standfestigkeit die des Rauschs, Selbstbeherrschung das Risiko der Psi (siehe [Skills.md](Skills.md))
++ Standfestigkeit mildert die Strafen des Rauschs, ohne die Schwellen zu verschieben; Magie allgemein und Selbstbeherrschung schieben das Risiko von Zaubern und Psi zu höherem Pegel (siehe [Skills.md](Skills.md))
 
 Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Stoffwechsel; offen: Fehlschläge der feinen Arbeit außer Magie (mit Lesen, Fallen und Brauen), Aktionen mit Mindestpegel
 

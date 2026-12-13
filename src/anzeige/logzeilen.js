@@ -138,6 +138,8 @@ export function zeilenAusMeldung(kontext, meldung) {
       // nur auf Ebenen mit nachruecken.hinweis (Probeinhalt, systeme/nachruecken.js), Text mit Mehrzahl
       return hatSchluessel("log.nachruecken_hinweis") ? geschehen(textNachZahl("log.nachruecken_hinweis", meldung.wesenart.anzahl, meldung), "hinweis") : [];
     case "risiko": {
+      // umgelenkt (Selbstbeherrschung, göttlich): der Ausgang trifft das Ziel statt die Wirkende
+      if (meldung.aufZiel) return kampf(text("log.risiko_umgelenkt", { ...meldung, ziel: meldung.aufZiel }), "angriff", seiteVon(spiel, meldung.wer), "treffer");
       const schluessel = `log.risiko.${meldung.ausgang}`;
       return hatSchluessel(schluessel) ? geschehen(text(schluessel, meldung), "gefahr") : [];
     }

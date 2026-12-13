@@ -25,6 +25,7 @@ const KARTE = [
 const EFFEKTE = {
   spritzer: { schritte: [{ baustein: "schaden", art: "saeure", menge: 5 }] },
   rueckschlag: { schritte: [{ baustein: "schaden", art: "psi", menge: 3 }] },
+  rueckschlag_stark: { schritte: [{ baustein: "schaden", art: "psi", menge: 10, mitStaerke: true }, { baustein: "zustand_setzen", zustand: "verwirrt", dauer: 300, mitStaerke: true }] },
   vampirbiss: { schritte: [{ baustein: "schaden", art: "schnitt", menge: 6 }, { baustein: "heilen", menge: { aus: "summeSchaden", prozent: 50 }, auf: "quelle" }] },
 };
 
@@ -35,6 +36,8 @@ const FAEHIGKEITEN = {
   nuechtern: { text: "f.nuechtern", voraussetzungen: [{ bedingung: "pegel_unter", wert: 50 }], ziel: { art: "selbst" }, wirkung: "spritzer" },
   hopfenzauber: { text: "f.hopfen", material: [{ typ: "hopfen", anzahl: 2 }], ziel: { art: "selbst" }, wirkung: "spritzer" },
   gedanke: { text: "f.gedanke", tags: ["psi"], verbrauch: { pp: 5 }, risiko: "psi", ziel: { art: "wesen", reichweite: 5 }, wirkung: "spritzer" },
+  gedanke_stark: { text: "f.gedanke", tags: ["psi"], risiko: "stark", ziel: { art: "wesen", reichweite: 5 }, wirkung: "spritzer" },
+  welle_stark: { text: "f.gedanke", tags: ["psi"], risiko: "stark", ziel: { art: "feld", reichweite: 6, muster: { art: "kreis", radius: 1 }, trifft: "feinde" }, wirkung: "spritzer" },
   schild: { text: "f.schild", art: "aufrecht", verbrauch: { mp: 5 }, zustand: "schild" },
 };
 
@@ -48,6 +51,7 @@ const RISIKEN = {
     { name: "fehlschlag", chance: [[0, 100], [100, 0]], wirkt: false },
     { name: "rueckschlag", chance: [[0, 0], [100, 0], [200, 100]], wirkt: false, effekt: "rueckschlag" },
   ],
+  stark: [{ name: "rueckschlag", chance: [[0, 100]], wirkt: false, effekt: "rueckschlag_stark" }],
 };
 
 function aufstellen() {
@@ -180,6 +184,39 @@ test("Risiko: Ausgänge nach Pegel, der Verbrauch ist bezahlt, Rückschlag triff
   befehlAusfuehren(spiel, hexe, benutzen("gedanke", { id: feind.id }));
   assert.equal(feind.werte.lp.aktuell, 15);
   assert.equal(hexe.werte.lp.aktuell, 47);
+});
+
+test("Risiko: risikostaerke skaliert Schaden und Dauer des Ausgangs an der Wirkenden, nur mit den Tags der Fähigkeit", () => {
+  const { spiel, hexe, feind } = aufstellen();
+  modifikatorHinzufuegen(hexe, { ziel: "risikostaerke.rueckschlag", tag: "magie", art: "prozent", betrag: -50, quelle: "test" });
+  befehlAusfuehren(spiel, hexe, benutzen("gedanke_stark", { id: feind.id }));
+  assert.equal(hexe.werte.lp.aktuell, 40, "Tag magie gilt nicht für psi");
+  const volleDauer = hexe.zustaende.find((instanz) => instanz.name === "verwirrt");
+  assert.equal(volleDauer.ende - volleDauer.beginn, 300);
+  hexe.zustaende = [];
+  modifikatorHinzufuegen(hexe, { ziel: "risikostaerke.rueckschlag", tag: "psi", art: "prozent", betrag: -50, quelle: "test2" });
+  befehlAusfuehren(spiel, hexe, benutzen("gedanke_stark", { id: feind.id }));
+  assert.equal(hexe.werte.lp.aktuell, 35, "halber Schaden");
+  const halbeDauer = hexe.zustaende.find((instanz) => instanz.name === "verwirrt");
+  assert.equal(halbeDauer.ende - halbeDauer.beginn, 150, "halbe Dauer");
+  assert.equal(feind.werte.lp.aktuell, 20, "die Fähigkeit wirkt nicht");
+});
+
+test("Risiko: risikoumlenkung lenkt den Ausgang mit voller Stärke auf das einzelne Ziel, nie bei Flächen", () => {
+  const { spiel, hexe, feind } = aufstellen();
+  feind.werte.lp.aktuell = feind.werte.lp.grundwert = 50;
+  const meldungen = meldungenMitschneiden(spiel);
+  modifikatorHinzufuegen(hexe, { ziel: "risikostaerke.rueckschlag", tag: "psi", art: "prozent", betrag: -50, quelle: "test" });
+  modifikatorHinzufuegen(hexe, { ziel: "risikoumlenkung.rueckschlag", tag: "psi", art: "plus", betrag: 100, quelle: "test" });
+  befehlAusfuehren(spiel, hexe, benutzen("gedanke_stark", { id: feind.id }));
+  assert.equal(hexe.werte.lp.aktuell, 50);
+  assert.equal(feind.werte.lp.aktuell, 40, "voller Rückschlag am Ziel, die Wirkung selbst bleibt aus");
+  assert.ok(feind.zustaende.some((instanz) => instanz.name === "verwirrt"));
+  const risiko = meldungen.find((meldung) => meldung.art === "risiko");
+  assert.equal(risiko.aufZiel.id, feind.id);
+  befehlAusfuehren(spiel, hexe, benutzen("welle_stark", { x: feind.position.x, y: feind.position.y }));
+  assert.equal(hexe.werte.lp.aktuell, 45, "Fläche: kein einzelnes Ziel, der Rückschlag trifft die Wirkende");
+  assert.equal(feind.werte.lp.aktuell, 40);
 });
 
 test("Aufrechterhalten: Zustand mit Unterhalt je Welttick, endet ohne Vorrat oder beim erneuten Benutzen", () => {

@@ -20,7 +20,8 @@ import { prozentVon, prozentWiederholt, geteiltGerundet } from "./werte.js";
 //   teilen: "anzahlZiele"   teilt durch einen Wert der Ablage (verteilter Schaden), wenn er über 1 liegt
 //   auf: "quelle"         wirkt auf die Quelle statt auf das Ziel (schaden, heilen, wert_aendern)
 //   prozentJeSprung: 70     je Sprung einer Kette (werte.sprungnummer) bleiben so viele Prozent
-//   mitStaerke: true        skaliert mit der Stärke eines Zustands (werte.staerkeProzent, 100 = Stärke 1)
+//   mitStaerke: true        skaliert mit der Stärke eines Zustands oder eines Ausgangs der Risikotabelle
+//                           (werte.staerkeProzent, 100 = Stärke 1)
 export function mengeBestimmen(spiel, kontext, parameter, wurfname = "menge") {
   const ablage = kontext.werte || {};
   let menge;

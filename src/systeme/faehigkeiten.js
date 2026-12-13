@@ -27,6 +27,10 @@
 //                    Modifikator risiko.<ausgang>: Plus oder Prozent auf die Chance eines Ausgangs (risikochance);
 //                    Modifikator risikoverschiebung.<ausgang>: Plus verschiebt die Kurve des Ausgangs nach rechts, x zählt
 //                    um so viel weniger (Magie allgemein, Lehrling: Verpatzen erst bei höherem Pegel); beide mit den Tags
+//                    Modifikator risikostaerke.<ausgang>: Prozent auf die Stärke des Effekts eines Ausgangs (Ablage
+//                    werte.staerkeProzent, Vorgabe 100; wirkt auf Schritte mit mitStaerke, Selbstbeherrschung);
+//                    Modifikator risikoumlenkung.<ausgang>: Chance in Prozent, dass der Effekt das einzelne Ziel der
+//                    Fähigkeit trifft statt die Wirkende, mit voller Stärke (Selbstbeherrschung, göttlich); beide mit den Tags
 //   ausbau:          [{ wenn, aendert }] Ausbau durch Skills: gilt wenn (Bedingungen an der Wirkenden, z.B. skill_ab),
 //                    legt sich aendert flach über die Definition, in Datenreihenfolge (faehigkeitFuer)
 //   dauer:           { schritte } lange Aktion (Ritual, Kanalisieren): bezahlt wird am Anfang, jeder Schritt kostet zeit,
@@ -58,7 +62,7 @@ import { effektAnwenden, wertAendern } from "../kern/effekte.js";
 import { melden, bezugAuf, hakenAusloesen } from "../kern/ereignisse.js";
 import { entitaetMitId, entitaetEntfernen, fraktionVon, grundkostenVon } from "../kern/zustand.js";
 import { traegerinnenIds } from "../kern/raumindex.js";
-import { wurfGanzzahl } from "../kern/wurf.js";
+import { wurfGanzzahl, wurfProzent } from "../kern/wurf.js";
 import { wertAufKurve } from "../kern/kurven.js";
 import { zielAufloesen, entitaetenAufFeldern } from "./zielauswahl.js";
 import { zustandSetzen, zustandBeenden } from "./zustaende.js";
@@ -306,17 +310,38 @@ function zeitergebnis(spiel, wesen, definition) {
   return { aktion: "faehigkeit", grundkosten: definition.zeit ?? grundkostenVon(spiel, wesen, "faehigkeit"), umstaende: umstaendeVon(definition), ohneZeit: Boolean(definition.ohneZeit) };
 }
 
+// Ziel, auf das ein Ausgang umgelenkt wird (risikoumlenkung.<ausgang>), oder null: nur ein einzelnes, lebendes Ziel
+// außer der Wirkenden; gewürfelt wird nur bei einer Chance über 0
+function umlenkzielVon(spiel, wesen, ausgang, definition, zielangabe) {
+  const chance = modifiziert(spiel, wesen, `risikoumlenkung.${ausgang.name}`, 0, umstaendeVon(definition));
+  if (chance <= 0 || !definition.ziel || definition.ziel.muster) return null;
+  const aufloesung = zielAufloesen(spiel, wesen, definition.ziel, zielangabe);
+  const ziel = aufloesung.ok && aufloesung.zielId ? spiel.zustand.entitaeten[aufloesung.zielId] : null;
+  if (!ziel || ziel.id === wesen.id) return null;
+  return wurfProzent(spiel, "risikoumlenkung", Math.min(100, chance)) ? ziel : null;
+}
+
+// Effekt eines Ausgangs: auf die Wirkende mit der Stärke aus risikostaerke.<ausgang>, umgelenkt auf das Ziel mit
+// voller Stärke
+function ausgangAnwenden(spiel, wesen, ausgang, name, definition, umgelenktAuf) {
+  const getroffen = umgelenktAuf ?? wesen;
+  const position = getroffen.position ? { ...getroffen.position } : null;
+  const staerkeProzent = umgelenktAuf ? 100 : Math.max(0, modifiziert(spiel, wesen, `risikostaerke.${ausgang.name}`, 100, umstaendeVon(definition)));
+  effektAnwenden(spiel, ausgang.effekt, {
+    quelleId: wesen.id, zielId: getroffen.id, ursprung: wesen.position ? { ...wesen.position } : null, zielfeld: position, ursache: "risiko",
+    mittel: { art: "faehigkeit", name }, tags: [...tagsVon(definition)], werte: { staerkeProzent },
+  });
+}
+
 // Risiko und Wirkung, sofort oder nach dem letzten Schritt einer langen Aktion; verbrauch ist der bezahlte
 function faehigkeitWirken(spiel, wesen, name, definition, zielangabe, verbrauch) {
   melden(spiel, "faehigkeit", { wer: bezugAuf(wesen), faehigkeit: name, text: definition.text });
   for (const { tabelle, x, wegen } of risikenDer(spiel, wesen, definition)) {
     const ausgang = risikoWuerfeln(spiel, wesen, tabelle, x, umstaendeVon(definition));
     if (!ausgang) continue;
-    melden(spiel, "risiko", { wer: bezugAuf(wesen), faehigkeit: name, ausgang: ausgang.name, wegen });
-    if (ausgang.effekt) {
-      const position = wesen.position ? { ...wesen.position } : null;
-      effektAnwenden(spiel, ausgang.effekt, { quelleId: wesen.id, zielId: wesen.id, ursprung: position, zielfeld: position, ursache: "risiko", mittel: { art: "faehigkeit", name }, tags: [...tagsVon(definition)] });
-    }
+    const umgelenktAuf = ausgang.effekt ? umlenkzielVon(spiel, wesen, ausgang, definition, zielangabe) : null;
+    melden(spiel, "risiko", { wer: bezugAuf(wesen), faehigkeit: name, ausgang: ausgang.name, wegen, aufZiel: umgelenktAuf ? bezugAuf(umgelenktAuf) : null });
+    if (ausgang.effekt) ausgangAnwenden(spiel, wesen, ausgang, name, definition, umgelenktAuf);
     if (!ausgang.wirkt) return;
   }
   if (definition.art === "aufrecht") {

@@ -1238,6 +1238,38 @@ test("Grundgerüst Magie allgemein: vier Tiers, Verpatzen erst 5 ‰ später, ei
   assert.equal(bezahlungVon(spiel, ninkasi, { ...zauber, tags: ["psi"] }), null, "nur für Zauber");
 });
 
+test("Grundgerüst Selbstbeherrschung: vier Tiers, halber Rückschlag, Rückschlag erst 5 ‰ später, halber Kontrollverlust, göttlich trifft das Ziel", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "selbstbeherrschung");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  const voll = (name) => stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
+  const psi = { tags: ["psi"] };
+  const staerke = (ausgang, umstaende = psi) => modifiziert(spiel, ninkasi, `risikostaerke.${ausgang}`, 100, umstaende);
+  voll(lehrling);
+  assert.equal(staerke("rueckschlag"), 50, "Lehrling: der Rückschlag halb so stark");
+  assert.equal(staerke("rueckschlag", { tags: ["magie"] }), 100, "nur Psi");
+  const rueckschlag = spiel.daten.risiken.psi.find((ausgang) => ausgang.name === "rueckschlag");
+  const chance = (pegel) => risikochance(spiel, ninkasi, rueckschlag, pegel, psi);
+  const vorher = [chance(2200), chance(3200)];
+  voll(geselle);
+  const verschiebung = skillVon(spiel, geselle).jeStufe[0].betrag * 5;
+  assert.equal(verschiebung, 500);
+  assert.equal(chance(2200 + verschiebung), vorher[0], "Geselle: der Rückschlag rückt um 5 ‰ nach rechts");
+  assert.ok(chance(3200) < vorher[1], "bei 32 ‰ seltener");
+  assert.equal(staerke("kontrollverlust"), 100, "der Kontrollverlust bleibt dem Meister");
+  voll(meister);
+  assert.equal(staerke("kontrollverlust"), 50, "Meister: der Kontrollverlust halb so stark");
+  const umlenkung = () => modifiziert(spiel, ninkasi, "risikoumlenkung.rueckschlag", 0, psi);
+  assert.equal(umlenkung(), 0);
+  stufeSetzen(ninkasi, goettlich, schwellenVon(spiel, skillVon(spiel, goettlich))[0]);
+  assert.equal(umlenkung(), 20, "göttlich Stufe 1: jeder fünfte Rückschlag trifft das Ziel");
+  voll(goettlich);
+  assert.equal(umlenkung(), 100, "Stufe 5: jeder");
+  assert.equal(spiel.daten.effekte[rueckschlag.effekt].schritte.every((schritt) => schritt.mitStaerke), true, "der Rückschlag skaliert mit der Stärke");
+});
+
 test("Grundgerüst Bierbauch: vier Tiers lenken die Hälfte des Schadens auf den Pegel, halbieren die Kosten und schließen Krits ein", () => {
   const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
   const ninkasi = spielerin(spiel.zustand);

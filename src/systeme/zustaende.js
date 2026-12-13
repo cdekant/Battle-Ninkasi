@@ -317,7 +317,7 @@ anmelden("haken", "vor_befehl", (spiel, kontext) => {
   }
 });
 
-// Bausteine: zustand_setzen { zustand, dauer?, staerke? } und zustand_entfernen { zustand? | tag? } auf das Ziel
+// Bausteine: zustand_setzen { zustand, dauer?, staerke?, mitStaerke? } und zustand_entfernen { zustand? | tag? } auf das Ziel
 // Dauer eines Zustands aus einem kritischen Treffer: Modifikator "zustandsdauer_bei_krit" der Quelle mit den Tags des
 // Effekts (Fokus (Meister) mit dem Tag magie); unbegrenzt bleibt unbegrenzt, die Kürzungen der Trägerin kommen danach
 export function dauerBeiKrit(spiel, kontext, definition, dauer) {
@@ -326,11 +326,20 @@ export function dauerBeiKrit(spiel, kontext, definition, dauer) {
   return Math.max(1, modifiziert(spiel, quelle, "zustandsdauer_bei_krit", dauer, { gegenueberId: kontext.zielId, tags: kontext.tags || [] }));
 }
 
-bausteinAnmelden("zustand_setzen", { zustand: "zustand", dauer: "ganzzahl?", staerke: "ganzzahl?" }, (spiel, kontext, parameter) => {
+// mitStaerke: true skaliert die Dauer mit werte.staerkeProzent der Ablage (Ausgang einer Risikotabelle, Selbstbeherrschung);
+// unbegrenzt bleibt unbegrenzt
+function dauerMitStaerke(kontext, parameter, dauer) {
+  const staerke = kontext.werte?.staerkeProzent;
+  if (!parameter.mitStaerke || staerke === undefined || dauer === undefined || dauer <= 0) return dauer;
+  return Math.max(1, prozentVon(dauer, staerke));
+}
+
+bausteinAnmelden("zustand_setzen", { zustand: "zustand", dauer: "ganzzahl?", staerke: "ganzzahl?", mitStaerke: "wahrheitswert?" }, (spiel, kontext, parameter) => {
   const definition = definitionVon(spiel, parameter.zustand);
+  const dauer = dauerMitStaerke(kontext, parameter, parameter.dauer ?? definition.dauer);
   zustandSetzen(spiel, spiel.zustand.entitaeten[kontext.zielId], parameter.zustand, {
     quelleId: kontext.quelleId, urheberId: kontext.urheberId, urheberFraktion: kontext.urheberFraktion,
-    dauer: dauerBeiKrit(spiel, kontext, definition, parameter.dauer ?? definition.dauer), staerke: parameter.staerke, kettentiefe: kontext.kettentiefe,
+    dauer: dauerBeiKrit(spiel, kontext, definition, dauer), staerke: parameter.staerke, kettentiefe: kontext.kettentiefe,
   });
 }, { brauchtZiel: true });
 
