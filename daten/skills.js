@@ -371,6 +371,15 @@ const WILLENSKRAFT_JE_TIER = [
   [{ ziel: "ppAusWiderstand", tag: "psi", art: "plus", betrag: 20 }],
 ];
 
+// Fokus: Krits der Magie, das Gegenstück zur Präzision (Spieldesign in docs/Skills.md, Magie), für Zauber mit dem Tag
+// magie und Trefferwurf. Lehrling +2 Kritchance je Stufe (+10, wie Nahkampf allgemein (Meister); ein Zauber ohne eigene
+// Kritchance krittet zu 17 statt 0 %), Geselle +10 Kritfaktor je Stufe (x1,5 → x2,0), Meister +20 % je Stufe auf
+// zustandsdauer_bei_krit (src/systeme/zustaende.js): Zustände eines kritischen Zaubers halten 1,2- bis 2-mal so lang, vor
+// den Kürzungen des Ziels; göttlich bei faehigkeit_vollendet mit Krit (src/systeme/faehigkeiten.js) mit 10 % je Stufe
+// (voll 50 %) die bezahlten MP zurück, höchstens einmal je Wirken, auch bei mehreren Krits einer Fläche
+const FOKUS = { set: "fokus", primaer: "klugheit", sekundaer: "sinnlichkeit" };
+const FOKUS_ERSTATTUNG = [{ bei: "faehigkeit_vollendet", rolle: "quelle", tag: "magie", nurKritisch: true, ziel: "selbst", effekt: "fokus_erstatten", chance: 10 }];
+
 // Magieabwehr: gegen Magie (Spieldesign in docs/Skills.md, Magie). Gegen Magie gibt es keine eigene Verteidigung, darum
 // gibt schon der Lehrling +20 Widerstand gegen magie je Stufe (100 Punkte, bei regeln.kampf.halbwertWiderstand 100 der
 // halbe Schaden), Geselle -10 % je Stufe auf die Dauer von Zuständen mit dem Tag bann (magische Kontrolle), Meister
@@ -657,6 +666,10 @@ export default {
   willenskraft_geselle: { ...WILLENSKRAFT, text: "skill.willenskraft_geselle", tier: 2, jeStufe: WILLENSKRAFT_JE_TIER[1] },
   willenskraft_meister: { ...WILLENSKRAFT, text: "skill.willenskraft_meister", tier: 3, jeStufe: WILLENSKRAFT_JE_TIER[2] },
   willenskraft_goettlich: { ...WILLENSKRAFT, text: "skill.willenskraft_goettlich", tier: 4, jeStufe: WILLENSKRAFT_JE_TIER[3] },
+  fokus_lehrling: { ...FOKUS, text: "skill.fokus_lehrling", tier: 1, jeStufe: [{ ziel: "kritchance", tag: "magie", art: "plus", betrag: 2 }] },
+  fokus_geselle: { ...FOKUS, text: "skill.fokus_geselle", tier: 2, jeStufe: [{ ziel: "kritfaktor", tag: "magie", art: "plus", betrag: 10 }] },
+  fokus_meister: { ...FOKUS, text: "skill.fokus_meister", tier: 3, jeStufe: [{ ziel: "zustandsdauer_bei_krit", tag: "magie", art: "prozent", betrag: 20 }] },
+  fokus_goettlich: { ...FOKUS, text: "skill.fokus_goettlich", tier: 4, ausloeserJeStufe: FOKUS_ERSTATTUNG },
   magieabwehr_lehrling: { ...MAGIEABWEHR, text: "skill.magieabwehr_lehrling", tier: 1, jeStufe: MAGIEABWEHR_JE_TIER[0] },
   magieabwehr_geselle: { ...MAGIEABWEHR, text: "skill.magieabwehr_geselle", tier: 2, jeStufe: MAGIEABWEHR_JE_TIER[1] },
   magieabwehr_meister: { ...MAGIEABWEHR, text: "skill.magieabwehr_meister", tier: 3, jeStufe: MAGIEABWEHR_JE_TIER[2] },

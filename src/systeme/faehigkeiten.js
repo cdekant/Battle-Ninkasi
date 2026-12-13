@@ -241,7 +241,12 @@ export function wirkungsziele(spiel, wesen, zielart, aufloesung) {
   return [aufloesung.zielId];
 }
 
-function wirkungAnwenden(spiel, wesen, name, definition, zielangabe) {
+// Ablage für die Auslöser an faehigkeit_vollendet: der bezahlte Verbrauch je Wert (mp → verbrauchMp)
+const ablageAusVerbrauch = (verbrauch) => Object.fromEntries(Object.entries(verbrauch || {}).map(([wertName, menge]) => [`verbrauch${wertName[0].toUpperCase()}${wertName.slice(1)}`, menge]));
+
+// Wirkung auf die Ziele, danach der Haken faehigkeit_vollendet mit kritisch, wenn ein Trefferwurf der Wirkung kritisch
+// war (systeme/kampf.js vermerkt das in der gemeinsamen Ablage), z.B. für Fokus (göttlich)
+function wirkungAnwenden(spiel, wesen, name, definition, zielangabe, verbrauch) {
   const zielart = definition.ziel;
   const aufloesung = zielAufloesen(spiel, wesen, zielart, zielangabe);
   if (!aufloesung.ok) {
@@ -259,6 +264,12 @@ function wirkungAnwenden(spiel, wesen, name, definition, zielangabe) {
     const ziel = zielId === null ? null : spiel.zustand.entitaeten[zielId];
     effektAnwenden(spiel, definition.wirkung, { ...grundkontext, zielId, zielfeld: ziel?.position ? { ...ziel.position } : grundkontext.zielfeld });
   }
+  if (!spiel.zustand.entitaeten[wesen.id]) return;
+  hakenAusloesen(spiel, "faehigkeit_vollendet", {
+    quelleId: wesen.id, urheberId: wesen.id, zielId: wesen.id, ursache: "faehigkeit", kettentiefe: 0, mittel: grundkontext.mittel,
+    tags: [...grundkontext.tags], faehigkeit: name, verbrauch: { ...(verbrauch || {}) }, kritisch: Boolean(grundkontext.werte.kritischGetroffen),
+    ablage: ablageAusVerbrauch(verbrauch),
+  });
 }
 
 // Zeitkosten einer Fähigkeit bzw. eines Schritts ihrer langen Aktion
@@ -266,8 +277,8 @@ function zeitergebnis(spiel, wesen, definition) {
   return { aktion: "faehigkeit", grundkosten: definition.zeit ?? grundkostenVon(spiel, wesen, "faehigkeit"), umstaende: umstaendeVon(definition), ohneZeit: Boolean(definition.ohneZeit) };
 }
 
-// Risiko und Wirkung, sofort oder nach dem letzten Schritt einer langen Aktion
-function faehigkeitWirken(spiel, wesen, name, definition, zielangabe) {
+// Risiko und Wirkung, sofort oder nach dem letzten Schritt einer langen Aktion; verbrauch ist der bezahlte
+function faehigkeitWirken(spiel, wesen, name, definition, zielangabe, verbrauch) {
   melden(spiel, "faehigkeit", { wer: bezugAuf(wesen), faehigkeit: name, text: definition.text });
   for (const { tabelle, x, wegen } of risikenDer(spiel, wesen, definition)) {
     const ausgang = risikoWuerfeln(spiel, wesen, tabelle, x);
@@ -282,7 +293,7 @@ function faehigkeitWirken(spiel, wesen, name, definition, zielangabe) {
   if (definition.art === "aufrecht") {
     const instanz = zustandSetzen(spiel, wesen, definition.zustand, { quelleId: wesen.id, urheberId: wesen.id });
     if (instanz) instanz.ausFaehigkeit = name;
-  } else wirkungAnwenden(spiel, wesen, name, definition, zielangabe);
+  } else wirkungAnwenden(spiel, wesen, name, definition, zielangabe, verbrauch);
 }
 
 anmelden("laufendeaktionen", "faehigkeit", {
@@ -293,7 +304,7 @@ anmelden("laufendeaktionen", "faehigkeit", {
       melden(spiel, "verpufft", { wer: bezugAuf(akteur), faehigkeit: aktion.faehigkeit, grund: "nicht_gelernt" });
       return;
     }
-    faehigkeitWirken(spiel, akteur, aktion.faehigkeit, faehigkeitFuer(spiel, akteur, aktion.faehigkeit), aktion.ziel);
+    faehigkeitWirken(spiel, akteur, aktion.faehigkeit, faehigkeitFuer(spiel, akteur, aktion.faehigkeit), aktion.ziel, aktion.verbrauch);
   },
   abbrechen(spiel, akteur, aktion) {
     const definition = faehigkeitFuer(spiel, akteur, aktion.faehigkeit);
@@ -321,11 +332,11 @@ function faehigkeitAusfuehren(spiel, wesen, name, zielangabe) {
     const ziel = zielangabe === undefined ? null : structuredClone(zielangabe);
     const aufloesung = definition.ziel ? zielAufloesen(spiel, wesen, definition.ziel, zielangabe) : null;
     const meldungszusatz = { faehigkeit: name, ankuendigung: definition.ankuendigung ?? null, felder: aufloesung?.ok ? aufloesung.felder : [] };
-    const aktion = { art: "faehigkeit", schritteGesamt: definition.dauer.schritte, faehigkeit: name, ziel };
+    const aktion = { art: "faehigkeit", schritteGesamt: definition.dauer.schritte, faehigkeit: name, ziel, verbrauch: { ...verbrauch } };
     if (definition.unterbrechbar) aktion.unterbrechbar = definition.unterbrechbar === true ? ["schaden"] : [...definition.unterbrechbar];
     return aktionBeginnen(spiel, wesen, aktion, meldungszusatz);
   }
-  faehigkeitWirken(spiel, wesen, name, definition, zielangabe);
+  faehigkeitWirken(spiel, wesen, name, definition, zielangabe, verbrauch);
   return ergebnis;
 }
 

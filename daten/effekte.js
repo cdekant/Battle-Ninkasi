@@ -31,6 +31,11 @@ export default {
   schwachstelle: {
     schritte: [{ baustein: "zustand_setzen", zustand: "verwundbar" }],
   },
+  // Fokus (göttlich): die bezahlten MP eines kritischen Zaubers zurück, aus der Ablage von faehigkeit_vollendet
+  // (daten/skills.js, fokus_goettlich)
+  fokus_erstatten: {
+    schritte: [{ baustein: "wert_aendern", wertName: "mp", menge: { aus: "verbrauchMp" } }],
+  },
   // kurze Betäubung (src/systeme/betaeubung.js) für etwa einen Zug der Norm, beim Krit der Wuchtwaffe
   // (daten/skills.js, wuchtwaffen_goettlich) und am Hammerschlag des Probeinhalts
   betaeubender_schlag: {

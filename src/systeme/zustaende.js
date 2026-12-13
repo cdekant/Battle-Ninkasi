@@ -318,10 +318,19 @@ anmelden("haken", "vor_befehl", (spiel, kontext) => {
 });
 
 // Bausteine: zustand_setzen { zustand, dauer?, staerke? } und zustand_entfernen { zustand? | tag? } auf das Ziel
+// Dauer eines Zustands aus einem kritischen Treffer: Modifikator "zustandsdauer_bei_krit" der Quelle mit den Tags des
+// Effekts (Fokus (Meister) mit dem Tag magie); unbegrenzt bleibt unbegrenzt, die Kürzungen der Trägerin kommen danach
+export function dauerBeiKrit(spiel, kontext, definition, dauer) {
+  const quelle = spiel.zustand.entitaeten[kontext.quelleId];
+  if (!kontext.kritisch || !quelle || dauer === undefined || dauer <= 0) return dauer;
+  return Math.max(1, modifiziert(spiel, quelle, "zustandsdauer_bei_krit", dauer, { gegenueberId: kontext.zielId, tags: kontext.tags || [] }));
+}
+
 bausteinAnmelden("zustand_setzen", { zustand: "zustand", dauer: "ganzzahl?", staerke: "ganzzahl?" }, (spiel, kontext, parameter) => {
+  const definition = definitionVon(spiel, parameter.zustand);
   zustandSetzen(spiel, spiel.zustand.entitaeten[kontext.zielId], parameter.zustand, {
     quelleId: kontext.quelleId, urheberId: kontext.urheberId, urheberFraktion: kontext.urheberFraktion,
-    dauer: parameter.dauer, staerke: parameter.staerke, kettentiefe: kontext.kettentiefe,
+    dauer: dauerBeiKrit(spiel, kontext, definition, parameter.dauer ?? definition.dauer), staerke: parameter.staerke, kettentiefe: kontext.kettentiefe,
   });
 }, { brauchtZiel: true });
 

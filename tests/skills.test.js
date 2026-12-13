@@ -10,7 +10,7 @@ import { datenLaden, neuesSpiel, befehlGeben, befehlAusfuehren, spielstand, nach
 import { akteurEinreihen } from "../src/kern/zeit.js";
 import { effektAnwenden } from "../src/kern/effekte.js";
 import { vorgangAbschliessen } from "../src/kern/vorgang.js";
-import { modifiziert, modifikatorHinzufuegen, bedingungenErfuellt } from "../src/kern/werte.js";
+import { modifiziert, modifikatorHinzufuegen, bedingungenErfuellt, werteAusDaten } from "../src/kern/werte.js";
 import { spielerin } from "../src/kern/zustand.js";
 import { vorbereiten } from "../src/kern/daten.js";
 import { faehigkeitVon, faehigkeitFuer, risikochance } from "../src/systeme/faehigkeiten.js";
@@ -1146,6 +1146,54 @@ test("Grundgerüst Magieabwehr: vier Tiers, halber Magieschaden, Bann und Fluch 
   assert.equal(anteilAusWiderstand(spiel, ninkasi, "mp", { tags: ["magie"] }), 100, "göttlich: der ganze abgewehrte Magieschaden füllt die MP");
   assert.equal(anteilAusWiderstand(spiel, ninkasi, "mp", { tags: ["psi"] }), 0);
   assert.equal(anteilAusWiderstand(spiel, ninkasi, "pp", { tags: ["magie"] }), 0, "die PP bleiben der Willenskraft");
+});
+
+test("Grundgerüst Fokus: vier Tiers, Krits der Magie häufiger und härter, Zustände doppelt so lang, göttlich erstattet die MP", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "fokus");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  assert.equal(tiers.some((name) => skillVon(spiel, name).voraussetzungen), false, "steht allein, ohne Grundset");
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  const schwellen = (name) => schwellenVon(spiel, skillVon(spiel, name));
+  const voll = (name) => stufeSetzen(ninkasi, name, schwellen(name)[4]);
+  const werte = (tags) => ({
+    kritchance: modifiziert(spiel, ninkasi, "kritchance", 0, { tags }),
+    kritfaktor: modifiziert(spiel, ninkasi, "kritfaktor", spiel.daten.regeln.kampf.kritfaktor, { tags }),
+    dauer: modifiziert(spiel, ninkasi, "zustandsdauer_bei_krit", 1000, { tags }),
+  });
+  const koerperlich = werte(["nahkampf", "fernkampf", "wurf"]);
+  voll(lehrling);
+  assert.equal(werte(["magie"]).kritchance, 10, "Lehrling: +10 Kritchance für Zauber");
+  voll(geselle);
+  assert.equal(werte(["magie"]).kritfaktor, 200, "Geselle: Kritfaktor x1,5 → x2,0");
+  voll(meister);
+  assert.equal(werte(["magie"]).dauer, 2000, "Meister: Zustände eines kritischen Zaubers doppelt so lang");
+  assert.deepEqual(werte(["nahkampf", "fernkampf", "wurf"]), koerperlich, "körperliche Angriffe bleiben der Präzision");
+  assert.equal(werte(["psi"]).kritchance, 0, "Psi bleibt der Schärfe");
+
+  // göttlich: ein kritischer Zauber gibt mit 10 % je Stufe die bezahlten MP zurück, einmal je Wirken
+  const KRIT = 1000000000;
+  const kampf = miniSpiel(["#######", "#.....#", "#######"], {
+    skills: spiel.daten.skills, effekte: { ...spiel.daten.effekte, blitzschlag: { schritte: [{ baustein: "trefferwurf", genauigkeit: 1000, kritchance: KRIT, effekt: "blitz_treffer" }] }, blitz_treffer: { schritte: [{ baustein: "schaden", art: "magie", menge: 1 }] } },
+    faehigkeiten: { blitz: { text: "f.blitz", tags: ["magie"], verbrauch: { mp: 20 }, ziel: { art: "wesen", reichweite: 5 }, wirkung: "blitzschlag" } },
+  });
+  const hexe = wesen(kampf, 1, 1, "ninkasi", 100, { werte: werteAusDaten({ lp: { grundwert: 100 }, mp: { grundwert: 100 } }), faehigkeiten: ["blitz"], inventar: [] });
+  const pfahl = wesen(kampf, 3, 1, "feinde", 1000000000);
+  const zaubern = () => {
+    hexe.werte.mp.aktuell = 100;
+    befehlAusfuehren(kampf, hexe, { art: "faehigkeit", faehigkeit: "blitz", ziel: { id: pfahl.id } });
+    vorgangAbschliessen(kampf);
+    return hexe.werte.mp.aktuell;
+  };
+  assert.equal(zaubern(), 80, "ohne göttlich keine Erstattung");
+  hexe.skills = { [goettlich]: { lernpunkte: schwellen(goettlich)[4], rest: 0 } };
+  const ergebnisse = Array.from({ length: 1000 }, zaubern);
+  assert.ok(ergebnisse.every((mp) => mp === 80 || mp === 100), "ganz oder gar nicht");
+  const erstattet = ergebnisse.filter((mp) => mp === 100).length;
+  assert.ok(erstattet > 440 && erstattet < 560, `Stufe 5: jeder zweite Krit, gemessen ${erstattet} von 1000`);
+  kampf.daten.effekte.blitzschlag.schritte[0].kritchance = 0;
+  assert.ok(Array.from({ length: 50 }, zaubern).every((mp) => mp === 80), "ohne Krit keine Erstattung");
 });
 
 test("Grundgerüst Bierbauch: vier Tiers lenken die Hälfte des Schadens auf den Pegel, halbieren die Kosten und schließen Krits ein", () => {

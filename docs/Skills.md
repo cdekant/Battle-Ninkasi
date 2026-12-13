@@ -1,6 +1,6 @@
 # Battle Ninkasi - Skills
 
-Stand: 2026-12-12
+Stand: 2026-12-13
 
 Mitprüfen bei Änderungen: [Charakter.md](Charakter.md), [Wesen.md](Wesen.md), [Welt.md](Welt.md), [Gegenstaende.md](Gegenstaende.md), [Wirkungen.md](Wirkungen.md), [Texte.md](Texte.md), [Brauen.md](Brauen.md), [Stoffwechsel.md](Stoffwechsel.md), [Entwicklung.md](Entwicklung.md)
 
@@ -869,9 +869,14 @@ Meditieren ist die angeborene Fähigkeit des MP-Vorrats (siehe [Charakter.md](Ch
 
 ### Fokus
 
+**Im Spiel**
+
 + Eigenschaften: Klugheit, sekundär Sinnlichkeit
-+ Kritchance und Kritfaktor der Magie, das Gegenstück zur Präzision (siehe Kampf, Präzision)
-+ Tiers: Lehrling Kritchance, Geselle Kritfaktor, Meister ein Krit verlängert die Zustände des Zaubers, göttlich ein Krit erstattet die MP
++ Kritchance und Kritfaktor der Magie, das Gegenstück zur Präzision (siehe Kampf, Präzision); steht allein ohne Magie allgemein, deren Meister und göttlich deshalb keine Krits geben
++ Lehrling: Kritchance der Zauber
++ Geselle: Kritfaktor der Zauber
++ Meister: ein Krit verlängert die Zustände des Zaubers, bevor die Abwehr des Ziels sie kürzt; die Magieabwehr eines Gegners hebt das teils wieder auf, gewollt
++ Göttlich: ein Zauber mit mindestens einem Krit erstattet mit einer Chance die bezahlten MP, einmal je Wirken, auch wenn eine Fläche mehrere Ziele kritisch trifft
 
 ### Schulen
 
@@ -906,7 +911,7 @@ Muster: Lehrling Wirkung, Geselle geringere Kosten, Meister Fläche und Reichwei
 + Eine magische Verwirrung ist zugleich geistige Kontrolle: Willenskraft (Meister) und Magieabwehr (Geselle) kürzen sie beide (siehe Psi, Willenskraft)
 + Tiers: Lehrling Widerstand, Geselle magische Kontrolle hält kürzer, Meister Flüche halten kürzer, göttlich wer sie mit Magie trifft, nährt ihre Zauber: der abgewehrte Magieschaden füllt die MP, das Gegenstück zum göttlichen Tier der Willenskraft
 
-Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Kampfwerte (Schadensart und Tag `magie`) und Stoffwechsel (Vorrat aus Widerstand), [Wirkungen.md](Wirkungen.md), Fähigkeiten (Risikotabellen, Unterhalt, lange Aktionen, Lehren) und Zustände (Tags `bann` und `fluch`); offen: die Systeme der übrigen Sets, Meditieren und Sammlung, verzauberte Braupaddel, Schriftrollen schreiben, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
+Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Kampfwerte (Schadensart und Tag `magie`) und Stoffwechsel (Vorrat aus Widerstand), [Wirkungen.md](Wirkungen.md), Fähigkeiten (Risikotabellen, Unterhalt, lange Aktionen, Lehren, Haken `faehigkeit_vollendet`) und Zustände (Tags `bann` und `fluch`, Dauer bei Krit); offen: die Systeme der übrigen Sets, Meditieren und Sammlung, verzauberte Braupaddel, Schriftrollen schreiben, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Psi
 
@@ -954,7 +959,7 @@ Die angeborene Fähigkeit des PP-Vorrats (siehe [Charakter.md](Charakter.md), F�
 ### Schärfe
 
 + Eigenschaften: Sinnlichkeit, sekundär Klugheit
-+ Kritchance und Kritfaktor der Psi, das Gegenstück zu Präzision und Fokus
++ Kritchance und Kritfaktor der Psi, das Gegenstück zu Präzision und Fokus; Meister und göttlich nutzen dieselben Mechaniken wie Fokus mit dem Tag `psi`, sie greifen erst, wenn Psi-Fähigkeiten einen Trefferwurf haben
 + Tiers: Lehrling Kritchance, Geselle Kritfaktor, Meister ein Krit verlängert die Zustände der Fähigkeit, göttlich ein Krit erstattet die PP
 
 ### Abschirmen

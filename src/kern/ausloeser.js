@@ -11,6 +11,8 @@
 //   wenn:      [{ bedingung, ...parameter }] wie an Modifikatoren, geprüft an der Trägerin beim Ausführen (vor dem
 //              Wurf), Gegenüber ist die andere Partei des Ereignisses; z.B. Bossphase: bei nach_schaden, wenn LP
 //              unter 50 % und ohne_zustand, Zustand setzen
+// Trägt der Kontext des Hakens eine ablage (z.B. faehigkeit_vollendet: verbrauchMp), beginnt der Effekt des Auslösers
+// mit einer Kopie davon als kontext.werte, für menge: { aus } (kern/bausteine.js)
 // Ein Haken stellt passende Auslöser nur in eine Warteschlange (nicht im Zustand, sie ist nach jedem
 // Vorgang leer); abgearbeitet werden sie nacheinander in der Reihenfolge des Vormerkens, siehe
 // kern/vorgang.js. Ihre Effekte laufen eine Kettenstufe tiefer; ab der höchsten Kettentiefe wird nichts
@@ -77,6 +79,7 @@ function ausloeserVormerken(spiel, hakenName, kontext) {
         ausloeser, traegerinId, traegerinFraktion: fraktionVon(traegerin) ?? null,
         quelleId: kontext.quelleId ?? null, zielId: kontext.zielId ?? null,
         feld: feldKopie(kontext.position) ?? feldKopie(traegerin.position), kettentiefe,
+        ...(kontext.ablage && { ablage: { ...kontext.ablage } }),
       });
     }
   }
@@ -107,6 +110,7 @@ export function naechstenAusloeserAusfuehren(spiel) {
   if (chance <= 0) return true;
   if (chance < 100 && !wurfProzent(spiel, "ausloeser", chance)) return true;
   const kontext = { quelleId: vorgemerkt.traegerinId, urheberFraktion: vorgemerkt.traegerinFraktion, zielId, ursache: "ausloeser", kettentiefe: vorgemerkt.kettentiefe + 1 };
+  if (vorgemerkt.ablage) kontext.werte = { ...vorgemerkt.ablage };
   if (zielart === "feld") Object.assign(kontext, { ursprung: vorgemerkt.feld, zielfeld: vorgemerkt.feld });
   effektAnwenden(spiel, ausloeser.effekt, kontext);
   return true;

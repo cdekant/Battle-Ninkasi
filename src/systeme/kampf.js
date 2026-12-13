@@ -325,6 +325,8 @@ export function trefferwurfMitFolgen(spiel, kontextVorher, parameter) {
   for (const tag of tagsDesEffekts(spiel, parameter.effekt)) if (!tags.includes(tag)) tags.push(tag);
   const { ergebnis, kritisch, trefferchance } = trefferwurf(spiel, { quelle, ziel, genauigkeit: parameter.genauigkeit, gegen: parameter.gegen, tags, kritchance: parameter.kritchance });
   if (ergebnis === "treffer") {
+    // ein Krit bleibt in der gemeinsamen Ablage vermerkt, z.B. für faehigkeit_vollendet (systeme/faehigkeiten.js)
+    if (kritisch && kontext.werte) kontext.werte.kritischGetroffen = true;
     effektAnwenden(spiel, parameter.effekt, { ...kontext, kritisch, trefferchance });
     if (parameter.dazu && spiel.zustand.entitaeten[kontext.zielId]) effektAnwenden(spiel, parameter.dazu, { ...kontext, kritisch, trefferchance });
     anstrichNachTreffer(spiel, { ...kontext, kritisch, trefferchance }, anstrich);

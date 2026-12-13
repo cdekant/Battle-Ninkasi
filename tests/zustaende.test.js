@@ -209,3 +209,24 @@ test("immunGegenZustaende: kein Zustand mit einem dieser Tags haftet, auch keine
   assert.ok(zustandSetzen(spiel, automat, "vergiftet"), "Zustände ohne diese Tags wirken wie sonst");
   assert.deepEqual(automat.zustaende.map((instanz) => instanz.name), ["vergiftet"]);
 });
+
+test("zustand_setzen: ein kritischer Treffer verlängert die Dauer nach zustandsdauer_bei_krit der Quelle, mit den Tags des Effekts", () => {
+  const spiel = miniSpiel(KARTE, {
+    zustaende: { lahm: { text: "z.lahm", dauer: 100 }, ewig: { text: "z.ewig" } },
+    effekte: { lahmen: { schritte: [{ baustein: "zustand_setzen", zustand: "lahm" }] }, ewig_machen: { schritte: [{ baustein: "zustand_setzen", zustand: "ewig" }] } },
+  });
+  const hexe = wesen(spiel, 1, 1, "hefen", 50);
+  const opfer = wesen(spiel, 2, 1, "bakterien", 50);
+  modifikatorHinzufuegen(hexe, { ziel: "zustandsdauer_bei_krit", tag: "magie", art: "prozent", betrag: 100, quelle: "test" });
+  modifikatorHinzufuegen(opfer, { ziel: "dauer.zustand", art: "prozent", betrag: -50, quelle: "test" });
+  const restdauer = (kontext, effekt = "lahmen", name = "lahm") => {
+    delete opfer.zustaende;
+    effektAnwenden(spiel, effekt, { quelleId: hexe.id, zielId: opfer.id, ...kontext });
+    const instanz = opfer.zustaende.find((zustand) => zustand.name === name);
+    return instanz.ende === null ? null : instanz.ende - spiel.zustand.zeit;
+  };
+  assert.equal(restdauer({ tags: ["magie"] }), 50, "ohne Krit nur die Kürzung des Ziels");
+  assert.equal(restdauer({ tags: ["magie"], kritisch: true }), 100, "Krit: doppelt so lang, danach halbiert das Ziel");
+  assert.equal(restdauer({ tags: ["nahkampf"], kritisch: true }), 50, "ohne den Tag des Modifikators keine Verlängerung");
+  assert.equal(restdauer({ tags: ["magie"], kritisch: true }, "ewig_machen", "ewig"), null, "unbegrenzt bleibt unbegrenzt");
+});

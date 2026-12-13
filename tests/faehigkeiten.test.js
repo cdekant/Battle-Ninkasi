@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { miniSpiel, wesen, meldungenMitschneiden, gegenstandTragen, weltLaufenLassen } from "./hilfen.js";
+import { miniSpiel, wesen, meldungenMitschneiden, gegenstandTragen, weltLaufenLassen, hakenFuerTest } from "./hilfen.js";
+import { vorgangAbschliessen } from "../src/kern/vorgang.js";
 import { befehlAusfuehren } from "../src/kern/spiel.js";
 import { holen } from "../src/kern/register.js";
 import { werteAusDaten, modifikatorHinzufuegen } from "../src/kern/werte.js";
@@ -298,4 +299,43 @@ test("Datenprüfung: gewährte Fähigkeiten, lesbar und faehigkeit_lehren", () =
     [(daten) => { daten.effekte.testlehre = { schritte: [{ baustein: "faehigkeit_lehren", faehigkeit: "gibt_es_nicht" }] }; }, 'Fähigkeit "gibt_es_nicht"'],
   ];
   for (const [aendern, teilDerMeldung] of erwartet) assert.ok(pruefenDaten(aendern).some((meldung) => meldung.includes(teilDerMeldung)), teilDerMeldung);
+});
+
+test("faehigkeit_vollendet: nach der Wirkung, kritisch bei einem Krit irgendeines Ziels, Auslöser erstatten den Verbrauch einmal aus der Ablage", (t) => {
+  const KRIT = 1000000000;
+  const spiel = miniSpiel(KARTE, {
+    effekte: {
+      ...EFFEKTE,
+      funke: { schritte: [{ baustein: "trefferwurf", genauigkeit: 1000, kritchance: KRIT, effekt: "spritzer" }] },
+      zurueck: { schritte: [{ baustein: "wert_aendern", wertName: "mp", menge: { aus: "verbrauchMp" } }] },
+    },
+    faehigkeiten: {
+      feuerkreis: { text: "f.feuerkreis", tags: ["magie"], verbrauch: { mp: 20 }, ziel: { art: "feld", reichweite: 6, muster: { art: "kreis", radius: 1 }, trifft: "feinde" }, wirkung: "funke" },
+      langer_funke: { text: "f.lang", tags: ["magie"], verbrauch: { mp: 20 }, dauer: { schritte: 2 }, ziel: { art: "wesen", reichweite: 6 }, wirkung: "funke" },
+    },
+  });
+  const hexe = wesen(spiel, 1, 2, "hefen", 50, {
+    werte: werteAusDaten({ lp: { grundwert: 50 }, mp: { grundwert: 100 }, pp: { grundwert: 100 }, pegel: { anfangswert: 0 } }),
+    faehigkeiten: ["feuerkreis", "langer_funke"], inventar: [],
+    ausloeser: [{ bei: "faehigkeit_vollendet", rolle: "quelle", tag: "magie", nurKritisch: true, effekt: "zurueck" }],
+  });
+  const feinde = [[4, 1], [4, 2], [4, 3]].map(([x, y]) => wesen(spiel, x, y, "bakterien", 100));
+  const vollendet = [];
+  hakenFuerTest(t, "faehigkeit_vollendet", (_spiel, kontext) => vollendet.push({ kritisch: kontext.kritisch, verbrauch: kontext.verbrauch, ablage: kontext.ablage }));
+  befehlAusfuehren(spiel, hexe, benutzen("feuerkreis", { x: 4, y: 2 }));
+  vorgangAbschliessen(spiel);
+  assert.deepEqual(vollendet, [{ kritisch: true, verbrauch: { mp: 20 }, ablage: { verbrauchMp: 20 } }], "einmal je Wirken, nach der Wirkung");
+  assert.ok(feinde.every((feind) => feind.werte.lp.aktuell < 100), "alle drei getroffen, alle kritisch");
+  assert.equal(hexe.werte.mp.aktuell, 100, "die bezahlten 20 MP einmal zurück, nicht dreimal");
+  spiel.daten.effekte.funke.schritte[0].kritchance = 0;
+  befehlAusfuehren(spiel, hexe, benutzen("feuerkreis", { x: 4, y: 2 }));
+  vorgangAbschliessen(spiel);
+  assert.equal(vollendet.at(-1).kritisch, false);
+  assert.equal(hexe.werte.mp.aktuell, 80, "ohne Krit keine Erstattung");
+  spiel.daten.effekte.funke.schritte[0].kritchance = KRIT;
+  befehlAusfuehren(spiel, hexe, benutzen("langer_funke", { id: feinde[0].id }));
+  assert.equal(vollendet.length, 2, "die lange Aktion vollendet erst nach ihrem letzten Schritt");
+  assert.deepEqual(hexe.laufendeAktion.verbrauch, { mp: 20 }, "die lange Aktion merkt sich den bezahlten Verbrauch");
+  holen("laufendeaktionen", "faehigkeit").abschliessen(spiel, hexe, hexe.laufendeAktion);
+  assert.deepEqual(vollendet.at(-1), { kritisch: true, verbrauch: { mp: 20 }, ablage: { verbrauchMp: 20 } }, "der Verbrauch vom Beginn kommt bis zur Wirkung mit");
 });

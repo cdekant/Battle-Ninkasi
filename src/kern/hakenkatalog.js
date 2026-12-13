@@ -30,6 +30,10 @@ export const HAKENKATALOG = {
   // + faehigkeit (Name), verbrauch ({ wert: menge }, bezahlt); Quelle und Ziel die Wirkende; nach dem Bezahlen, vor Risiko
   // und Wirkung (auch wenn sie dann fehlschlägt), systeme/faehigkeiten.js
   faehigkeit_gewirkt: { inBetrieb: true, ausloeserErlaubt: true },
+  // + faehigkeit, verbrauch wie faehigkeit_gewirkt, kritisch (ein Trefferwurf der Wirkung war kritisch), ablage
+  // ({ verbrauchMp, verbrauchPp, ... } für die Effekte der Auslöser); Quelle und Ziel die Wirkende; nach der Wirkung auf
+  // ihre Ziele, nicht nach Fehlschlag oder aufrechten Fähigkeiten, systeme/faehigkeiten.js
+  faehigkeit_vollendet: { inBetrieb: true, ausloeserErlaubt: true },
   // + tiefe; Quelle und Ziel die Spielerin; nach jedem Wechsel der Ebene, wenn sie angekommen ist (systeme/ebenen.js)
   ebene_betreten: { inBetrieb: true, ausloeserErlaubt: true },
   // reserviert, siehe docs/Systemausbau.md

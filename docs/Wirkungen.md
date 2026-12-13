@@ -1,6 +1,6 @@
 # Battle Ninkasi - Wirkungen
 
-Stand: 2026-12-12
+Stand: 2026-12-13
 
 Zuständig für: `src/kern/effekte.js`, `src/kern/bausteine.js`, `src/kern/ausloeser.js`, `src/kern/vorgang.js`, `src/kern/werte.js`, `src/systeme/modifikatoren.js`, `src/systeme/zustaende.js`, `src/systeme/betaeubung.js`, `src/systeme/befehlsveraenderer.js`, `src/systeme/beschwoerung.js`, `src/systeme/zielauswahl.js`, `src/systeme/zielbausteine.js`, `src/systeme/faehigkeiten.js`, `src/systeme/laufendeAktionen.js`, `src/systeme/tod.js`, `src/systeme/ersatz.js`, `src/welt/geometrie.js`, `daten/effekte.js`, `daten/zustaende.js`, `daten/faehigkeiten.js`, `daten/risiken.js`
 
@@ -36,7 +36,7 @@ Daten:
   + `ursache`: bisher `nahkampf`, `wurf`, `trinken`, `faehigkeit`, `risiko`, `abbruch`, `ausloeser`, `zustand`, `falle`, `feuer`, `bewegung`, `festsitzen`, `benutzen`, `schwund.<wert>` (Stoffwechsel)
   + `mittel`: `{ art: "angriff" | "faehigkeit" | "gegenstand" | "zustand" | "falle" | "gelaende", name }` oder null; `tags` z.B. `["feuer", "magie"]` für Modifikatoren
   + `kritisch` setzt ein kritischer Trefferwurf, verschachtelte Effekte erben es (siehe [Wesen.md](Wesen.md), Kampfwerte); `trefferchance` nur für die Meldung `schaden`; `dauer` setzen Nahkampf, Schuss und Wurf als Grundkosten des Schlags für den Kampfespegel (siehe [Wesen.md](Wesen.md), Stoffwechsel)
-  + `werte` ist eine Ablage zwischen Schritten, über alle Verschachtelungen eines Effekts geteilt: `schaden` zählt den tatsächlichen Verlust in `summeSchaden`, `fuer_jedes_ziel` schreibt `anzahlZiele`, `springen` schreibt `getroffeneIds` und `sprungnummer`, Zustände `staerkeProzent`
+  + `werte` ist eine Ablage zwischen Schritten, über alle Verschachtelungen eines Effekts geteilt: `schaden` zählt den tatsächlichen Verlust in `summeSchaden`, `fuer_jedes_ziel` schreibt `anzahlZiele`, `springen` schreibt `getroffeneIds` und `sprungnummer`, Zustände `staerkeProzent`, ein kritischer Trefferwurf `kritischGetroffen` (für `faehigkeit_vollendet`)
 + Mengen der Bausteine `schaden` (mit Pflichtfeld `art`), `heilen`, `wert_aendern` (`mengeBestimmen` in `src/kern/bausteine.js`): `wuerfel`, feste `menge` oder `menge: { aus: "summeSchaden", prozent: 50 }` aus der Ablage (Lebensraub); `auf: "quelle"` wirkt auf die Quelle statt auf das Ziel (Vampirbiss: Schaden am Ziel, Heilung an der Angreiferin); `teilen: "anzahlZiele"` (verteilter Schaden), `prozentJeSprung` (Abschwächung je Sprung einer Kette), `mitStaerke: true` (skaliert mit der Stärke eines Zustands); der Würfelwurf heißt `schaden`, `heilen` oder sonst `menge` (siehe [Architektur.md](Architektur.md), Zufall und Wiederholbarkeit)
 
 Schnittstellen:
@@ -105,6 +105,7 @@ Daten:
   + `ziel`: worauf der Effekt wirkt (`AUSLOESER_ZIELE`): `selbst` (Vorgabe), `quelle`, `ziel` oder `feld`, die Position im Ereignis, bei `nach_tod` die letzte Position des Opfers, sonst die der Trägerin; der Effekt läuft dann ohne Wesen als Ziel mit Ursprung und Zielfeld dort, z.B. Sporen im Kreis
   + `chance` in Prozent, Vorgabe 100; `daempfung` überschreibt die Regel (100 heißt ungedämpft)
   + `wenn`: Bedingungen wie an Modifikatoren, geprüft an der Trägerin beim Ausführen und vor dem Wurf, Gegenüber ist die andere Partei des Ereignisses; Bossphase: `{ bei: "nach_schaden", rolle: "ziel", wenn: [{ bedingung: "wert_unter_prozent", wert: "lp", prozent: 50 }, { bedingung: "ohne_zustand", zustand: "raserei" }], effekt: "raserei_setzen" }` beginnt genau einmal
++ Trägt der Kontext des Hakens eine `ablage`, beginnt der Effekt des Auslösers mit einer Kopie davon als `werte`, für `menge: { aus }`; z.B. `faehigkeit_vollendet` mit `verbrauchMp` (Fokus, göttlich: `wert_aendern` mit `menge: { aus: "verbrauchMp" }` gibt die bezahlten MP zurück)
 + Regelwerte in `daten/regeln.js`: `daempfungProStufe` 50, `hoechsteKettentiefe` 5
 
 Schnittstellen (`src/kern/ausloeser.js`):
@@ -154,7 +155,7 @@ Regeln:
 Daten:
 
 + Zustand (`datenproben/zustaende.js`, mit Vorlagen): `{ text, adjektiv, tags, dauer, stapel, hoechstStapel, verlauf, modifikatoren, auren, jeTick, beimBeginn, beimEnde, beimAblauf, ausloeser, ersatz, gebundenAnQuelle, unterhalt, handlungsunfaehig, befehl, ki, fraktion, faehigkeiten }`
-  + `dauer` in Zeiteinheiten, ohne Angabe unbegrenzt bis zum Entfernen; beim Setzen verrechnet `zustandsdauer` die Modifikatoren der Trägerin auf `dauer.zustand` mit den Tags des Zustands, vor der abnehmenden Kontrolle, nie unter 1; eine schon bemessene Dauer (`kontrolleGeprueft`) bleibt
+  + `dauer` in Zeiteinheiten, ohne Angabe unbegrenzt bis zum Entfernen; beim Setzen verrechnet `zustandsdauer` die Modifikatoren der Trägerin auf `dauer.zustand` mit den Tags des Zustands, vor der abnehmenden Kontrolle, nie unter 1; eine schon bemessene Dauer (`kontrolleGeprueft`) bleibt; aus einem kritischen Treffer verlängert der Baustein `zustand_setzen` die Dauer zuvor um den Modifikator `zustandsdauer_bei_krit` der Quelle mit den Tags des Effekts (`dauerBeiKrit`, Fokus, Meister), unbegrenzt bleibt unbegrenzt
   + `stapel`: `erneuern` (Vorgabe: eine Instanz, höhere Stärke, längere Dauer), `aufaddieren` (Stärken addiert bis `hoechstStapel` Anwendungen, Dauer erneuert), `staerkster` (nur eine mindestens gleich starke Anwendung ersetzt, sonst nichts), `einzeln` (eigene Instanzen mit eigenem Ende, höchstens `hoechstStapel`)
   + `verlauf`: `gleichbleibend` (Vorgabe), `abklingend`, `ansteigend` oder eine eigene Kurve `[[anteilProzent, staerkeProzent], ...]` über den Anteil der verstrichenen Dauer
   + `unterhalt: { mp: 2 }` kostet die Trägerin je Welttick (aufrechterhaltene Zauber); `gebundenAnQuelle: true` endet mit dem Tod oder Verschwinden der Quelle
@@ -292,6 +293,7 @@ Regeln:
 + Der Rückschlag ist Psi-Schaden: Modifikatoren auf Schaden mit dem Tag `psi` (z.B. mit `pegel_ab`) verstärken auch ihn, gewollt; ein Skill kann ihn gezielt dämpfen (Selbstbeherrschung, siehe [Skills.md](Skills.md), Psi)
 + Ohne Zeit: die Wirkende kommt sofort wieder an die Reihe, ohne Zug und ohne neue letzte Aktion; zwischen zwei Aktionen mit Zeit ist höchstens eine ohne erlaubt (Merker `ohneZeitGenutzt`, siehe [Architektur.md](Architektur.md), Befehle); die Abklingzeit begrenzt sie zusätzlich
 + Nach dem Bezahlen und vor Risiko und Wirkung löst jede Fähigkeit den Haken `faehigkeit_gewirkt` aus (mit `faehigkeit`, den Tags und dem bezahlten `verbrauch`), auch wenn sie danach fehlschlägt: gewirkt ist, was bezahlt ist; daran hängt der Glimmer (siehe [Wesen.md](Wesen.md), Glimmer)
++ Nach der Wirkung auf ihre Ziele (nicht nach einem Fehlschlag der Risikotabelle, nicht bei aufrechten Fähigkeiten) löst sie den Haken `faehigkeit_vollendet` aus, einmal je Wirken, mit `faehigkeit`, den Tags, dem bezahlten `verbrauch`, `kritisch`, wenn irgendein Trefferwurf der Wirkung kritisch war, und der `ablage` `verbrauchMp`, `verbrauchPp` usw. für die Auslöser; eine lange Aktion merkt sich den Verbrauch vom Beginn (`verbrauch` an der laufenden Aktion); daran hängt Fokus (göttlich, siehe [Skills.md](Skills.md), Fokus)
 
 ## Lange Aktionen
 
