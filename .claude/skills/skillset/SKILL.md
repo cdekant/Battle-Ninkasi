@@ -57,6 +57,7 @@ Zuständiges Dokument: docs/Entwicklung.md, Ablauf einer Version. Ein Set ist ei
 + `docs/Systemausbau.md`, Punkt 20: das Set in die Zeile "Umgesetzte Sets" eintragen und aus der Reihenfolge der Umsetzung streichen, seine Probewerte streichen, erledigte Bausteine streichen
 + `docs/Entwicklung.md`: Grundgerüst (das Set mit seinen Zahlen) und Messwerte (die Messung ersetzt die vorige der Arena `archetypen`)
 + Mit neuem System: das zuständige technische Dokument (`docs/Wesen.md`, `docs/Wirkungen.md`, `docs/Welt.md`) und sein "Mitprüfen"
++ Die Dokumente nach dem Set und seinen Mechaniken durchsuchen (`grep -rn "<Set>" docs/`), auch Design-Dokumente wie `docs/Stoffwechsel.md`: dort können Aussagen stehen, denen die Umsetzung widerspricht (etwa "ohne die Schwellen zu verschieben"); Widersprüche melden und mit Vorschlag zur Wahl stellen
 + Kopfzeile "Stand:" der geänderten Dokumente; keine Versionsnummern in den Dokumenten
 
 ## 6. Abschließen
