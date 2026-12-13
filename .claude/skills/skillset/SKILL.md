@@ -31,7 +31,7 @@ Zuständiges Dokument: docs/Entwicklung.md, Ablauf einer Version. Ein Set ist ei
 
 ## 3. Umsetzen
 
-+ Grundsets ("... allgemein", Voraussetzung für Gattungen, Schulen oder Arten) haben immer vier Tiers (Regel in `docs/Skills.md`, Form): Lehrling und Geselle billiger Einstieg, Meister und göttlich unabhängig von Waffe, Schule oder Art und anders als deren Muster; steht im Entwurf noch kein Meister oder göttlich, gehört ein Vorschlag in den Plan, und mit Sets quer zur Kategorie (etwa Präzision für Krits) abgleichen, damit nichts doppelt wirkt
++ Grundsets ("... allgemein", Voraussetzung für Gattungen, Schulen oder Arten) haben immer vier Tiers (Regel in `docs/Skills.md`, Form): Lehrling und Geselle billiger Einstieg, Meister und göttlich unabhängig von Waffe, Schule oder Art und anders als deren Muster; steht im Entwurf noch kein Meister oder göttlich (oder "offen"), gehören ein Vorschlag mit Empfehlung und eine Alternative je Tier als Wahl in den Plan, und mit Sets quer zur Kategorie (etwa Präzision für Krits) abgleichen, damit nichts doppelt wirkt
 + Jedes Set, das ein Grundset voraussetzt (Gattungen, Handhabung, Schulen, Wege, Disziplinen, Arten), hängt gestaffelt daran (Regel in `docs/Skills.md`, Form): sein Lehrling verlangt `<grundset>_lehrling` 3, sein Meister `<grundset>_geselle` 3, als `voraussetzungen`; Geselle und göttlich nur die Leiter im eigenen Set
 + Tiers nur so viele, wie das Set in `docs/Skills.md` hat, ohne Lücke von unten; Ausnahme ist ein Set, das ein anderes fortsetzt (Kampf-LP-Regeneration nach LP-Regeneration): es beginnt höher und trägt die Stufen der fehlenden Tiers nach `regeln.lernen.tierVoraussetzungen` als `voraussetzungen` auf das andere Set
 + Kennungen: `<set>_lehrling`, `<set>_geselle`, `<set>_meister`, `<set>_goettlich`; ein Set mit nur einem Tier heißt schlicht `<set>`
@@ -49,6 +49,7 @@ Zuständiges Dokument: docs/Entwicklung.md, Ablauf einer Version. Ein Set ist ei
 + Ob die Messung gegen die Vorversion bitgleich bleibt, mit einer Arbeitskopie messen (`git worktree add <scratchpad>/basis HEAD`, danach `git worktree remove`), statt aus den Zahlen der Doku zu schließen; Zeilen mit Dauer und Version ausgenommen
 + Was sich ändert (Siege, LP-Verlust, Zeit, Getränke) kurz festhalten; trennt die Arena nicht, das sagen
 + Nennt kein Muster der Arena das Set (`datenproben/arenamuster.js`), das sagen und im Bericht vorschlagen, ob ein passender Archetyp es bekommen soll
++ Lernt ein Muster das Set, prüfen, ob die Lage der Arena seine Tiers auch erreicht (Pegel, Abklingzeit, Vorräte, Taktik; die Brau-Magierin zaubert nüchtern, das spätere Verpatzen von Magie allgemein greift nie); wenn nicht, das im Bericht sagen statt aus gleichen Zahlen auf ein schwaches Set zu schließen
 
 ## 5. Doku nachführen
 
