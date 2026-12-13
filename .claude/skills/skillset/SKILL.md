@@ -20,6 +20,7 @@ Zuständiges Dokument: docs/Entwicklung.md, Ablauf einer Version. Ein Set ist ei
 + Der Plan nennt: Tiers, Kennungen, Eigenschaften, Modifikatoren mit Zahlen und was sie über alle Stufen und Tiers ergeben, Kosten in EP je Tier
 + Prüfen, ob es die Zustände, Schadensarten und Tags gibt, die der Entwurf nennt (z.B. fehlte für Abwehr die Infektion); fehlt eins, gehört die Lösung in den Plan
 + Prüfen, ob das Set nur Daten braucht oder ein fehlendes System (Baustein, Haken, Zustand; die offenen stehen in Punkt 20); dann gehört das System mit in den Plan, samt der Frage, ob System und Set eine Version oder zwei werden
++ Hängt ein Tier an einem Haken, im Code prüfen, wann er läuft (`faehigkeit_gewirkt` etwa vor der Wirkung, ein Krit steht da noch nicht fest) und was der Effekt eines Auslösers davon bekommt: nur Trägerin, Quelle und Ziel, dazu die `ablage` des Hakens als `werte`, weder `mittel` noch die Ablage des Ereignisses
 + Skills, die eine angeborene Fähigkeit verbessern (Sprint, Meditieren, Zeitblinzeln), brauchen zuerst die Fähigkeit selbst
 + Die Grenzen der Kategorien aus den Einleitungen in `docs/Skills.md` einhalten: Sets der Wahrnehmung orten nie durch Wände, das gehört zu Magie und Psi; die Wahrnehmung sagt, wo etwas ist, die Kennerschaft, was es ist; überschreitet ein Wunsch oder Entwurf eine Grenze, gehört der Widerspruch in den Plan
 + Braucht ein Tier ein System, das erst mit dem Inhalt kommt (etwa Affixe für Kennerschaft, göttlich), zuerst eine Variante suchen, die heute geht, denn der Tier ist erwünscht; geht keine, wird das Set ohne ihn umgesetzt, und der Tier steht in Punkt 20 und im passenden Abschnitt von `docs/Ausblick.md`
@@ -47,6 +48,7 @@ Zuständiges Dokument: docs/Entwicklung.md, Ablauf einer Version. Ein Set ist ei
 + `node werkzeuge/arena.js archetypen 300` und dasselbe mit `--ep 0`, Zeilen ohne `Stufen` und Warnungen vergleichen
 + Ob die Messung gegen die Vorversion bitgleich bleibt, mit einer Arbeitskopie messen (`git worktree add <scratchpad>/basis HEAD`, danach `git worktree remove`), statt aus den Zahlen der Doku zu schließen; Zeilen mit Dauer und Version ausgenommen
 + Was sich ändert (Siege, LP-Verlust, Zeit, Getränke) kurz festhalten; trennt die Arena nicht, das sagen
++ Nennt kein Muster der Arena das Set (`datenproben/arenamuster.js`), das sagen und im Bericht vorschlagen, ob ein passender Archetyp es bekommen soll
 
 ## 5. Doku nachführen
 
