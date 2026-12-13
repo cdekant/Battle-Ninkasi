@@ -31,7 +31,7 @@ Die Archetypen aus [Spielverlauf.md](Spielverlauf.md), Was zwei Läufe untersche
 + Brauserkerin: Nahkampf allgemein, Wuchtwaffen, Zweihand, Spezialisierung Braupaddel, Schwere Rüstung, Zähigkeit, Rauschkraft, Kampftrinken, Standfestigkeit, Bierbauch
 + Meuchelmörderin: Nahkampf allgemein, Kurze Klingen, Spezialisierung Dolch, Schleichen, Präzision, Bestreichen, Leichte Rüstung, Ausweichen, Werfen
 + Jägerin: Fernkampf allgemein, Spannwaffen, Spezialisierung Bogen, Fernsicht, Dauerlauf, Leichte Rüstung; das Tier mit Wesenskunde allgemein, Tiere und Führung, sobald es Begleiter gibt
-+ Brau-Magierin: Magie allgemein, Bann, Zerstörung, Alchemie, Werfen, MP-Regeneration, Meditation, Brauen allgemein
++ Brau-Magierin: Magie allgemein, Bann, Zerstörung, Fokus, Alchemie, Werfen, MP-Regeneration, Meditation, Brauen allgemein
 + Rausch-Seherin: Psi allgemein, Kontrolle, Furcht, Selbstbeherrschung, Schärfe, Rauschgeist, Kampfrausch, Abschirmen
 + Allen gemeinsam sind die günstigen Sets des Körpers und der Wahrnehmung (Zähigkeit, Dauerlauf, Fernsicht, Kennerschaft, Fallengespür)
 
