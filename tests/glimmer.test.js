@@ -69,6 +69,19 @@ test("Glimmer: nur Psi hebt ihn, um die bezahlten PP mal dem Anteil beim Pegel; 
   assert.equal(glimmerZuwachs(spiel, ninkasi, 0), 0);
 });
 
+test("Glimmer: zählt die vollen PP-Kosten nach Modifikatoren, auch was der Pegel nach ppAusPegel deckt", () => {
+  const { spiel, ninkasi } = aufstellen({ tiefe: 0 });
+  spiel.daten.regeln.faehigkeiten = { pegelJeMp: 20, pegelJePp: 20 };
+  const ziel = wesen(spiel, 5, 2, "bakterien", 100);
+  modifikatorHinzufuegen(ninkasi, { ziel: "ppAusPegel", tag: "psi", art: "plus", betrag: 100, quelle: "test" });
+  ninkasi.werte.pp.aktuell = 4;
+  ninkasi.werte.pegel.aktuell = 1000;
+  befehlAusfuehren(spiel, ninkasi, { art: "faehigkeit", faehigkeit: "stich", ziel: { id: ziel.id } });
+  assert.deepEqual([ninkasi.werte.pp.aktuell, ninkasi.werte.pegel.aktuell], [0, 880], "6 PP aus dem Pegel");
+  assert.equal(ninkasi.werte.glimmer.aktuell, glimmerZuwachs(spiel, ninkasi, 10), "alle 10 PP zählen");
+  assert.ok(glimmerZuwachs(spiel, ninkasi, 10) > glimmerZuwachs(spiel, ninkasi, 4));
+});
+
 test("Jägerin: es kommt die mit der höchsten erreichten Schwelle", () => {
   const { spiel } = aufstellen({ jaegerinnen: { schwach: JAEGERIN(30), stark: JAEGERIN(100), vorlage: { ...JAEGERIN(10), abstrakt: true } } });
   assert.equal(jaegerinFuer(spiel, 29), null);

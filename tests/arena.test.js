@@ -127,6 +127,7 @@ test("Arena: Varianten der Aufstellung, Fehler in Aufstellung und Daten", () => 
     [(roh) => { roh.arenen.essigbakterien.ninkasi = { muster: "gibtesnicht" }; }, 'Muster "gibtesnicht" gibt es nicht'],
     [(roh) => { roh.arenen.essigbakterien.ninkasi = { ep: 100 }; }, "ep braucht ein Muster"],
     [(roh) => { roh.arenen.essigbakterien.ninkasi = { faehigkeiten: ["gibtesnicht"] }; }, 'Fähigkeit "gibtesnicht" gibt es nicht'],
+    [(roh) => { roh.arenen.essigbakterien.ninkasi = { ohneFaehigkeiten: ["gibtesnicht"] }; }, 'ohneFaehigkeiten: Fähigkeit "gibtesnicht" gibt es nicht'],
     [(roh) => { roh.arenamuster.jaegerin.eigenschaften.gewandtheit = 20; }, "arenamuster.jaegerin.eigenschaften: die Summe"],
     [(roh) => { roh.arenamuster.jaegerin.verteilung = [{ vorzug: "zufall" }]; }, "arenamuster.jaegerin.verteilung[0]: ein Vorzug"],
     [(roh) => { roh.arenamuster.jaegerin.verteilung = []; }, "verteilung muss eine nicht leere Liste"],
@@ -194,7 +195,7 @@ test("Verteilen ohne Wahl: Vorzüge der Reihe nach, die günstigste nächste Stu
 test("Arena mit Muster: Eigenschaften, Fähigkeiten, Taktik und Budget aus dem Muster, die Aufstellung ergänzt; EP liegen", () => {
   const roh = rohdatenMitTesteintraegen();
   roh.arenamuster.testmuster = {
-    text: "arenamuster.testmuster", taktik: "fernkampf", faehigkeiten: ["gedankenstich"], gepaeck: [{ typ: "bier" }],
+    text: "arenamuster.testmuster", taktik: "fernkampf", faehigkeiten: ["gedankenstich"], ohneFaehigkeiten: ["testfaehigkeit"], gepaeck: [{ typ: "bier" }],
     eigenschaften: { koerperlichkeit: 18, trinkfestigkeit: 16, gewandtheit: 12, sinnlichkeit: 12, klugheit: 12, braukunde: 10 },
     verteilung: [{ sets: ["testskill"] }],
   };
@@ -209,6 +210,8 @@ test("Arena mit Muster: Eigenschaften, Fähigkeiten, Taktik und Budget aus dem M
   const ninkasi = spielerin(spiel.zustand);
   assert.deepEqual([ninkasi.eigenschaften.koerperlichkeit, ninkasi.eigenschaften.braukunde, ninkasi.eigenschaften.klugheit], [18, 12, 10], "die Aufstellung ergänzt die Eigenschaften");
   assert.ok(ninkasi.faehigkeiten.includes("gedankenstich"));
+  assert.equal(ninkasi.faehigkeiten.includes("testfaehigkeit"), false, "ohneFaehigkeiten nimmt den Probezauber");
+  assert.ok(ninkasi.faehigkeiten.includes("sprint"), "die übrigen bleiben");
   assert.deepEqual(ninkasi.inventar.map((id) => spiel.zustand.entitaeten[id].typ), ["bier"]);
   assert.ok(stufeVon(spiel, ninkasi, "testskill_grund") > 0, "das Budget ist verteilt");
   assert.equal(spiel.zustand.arena.epLiegen, undefined, "alles aufgenommen");

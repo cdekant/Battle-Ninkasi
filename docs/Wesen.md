@@ -1,6 +1,6 @@
 # Battle Ninkasi - Wesen
 
-Stand: 2026-12-12
+Stand: 2026-12-13
 
 Zuständig für: `src/systeme/kampf.js`, `src/systeme/zuvorkommen.js`, `src/systeme/kampfzustand.js`, `src/systeme/fraktionen.js`, `src/systeme/wahrnehmung.js`, `src/systeme/sinne.js`, `src/systeme/bewegung.js`, `src/systeme/verschieben.js`, `src/systeme/werfen.js`, `src/systeme/fernkampf.js`, `src/systeme/flug.js`, `src/systeme/skills.js`, `src/systeme/lernen.js`, `src/systeme/eigenheiten.js`, `src/systeme/wissen.js`, `src/systeme/stoffwechsel.js`, `src/systeme/durst.js`, `src/systeme/bierbauch.js`, `src/systeme/abwehr.js`, `src/systeme/glimmer.js`, `src/ki/*`, `daten/ninkasi.js`, `daten/fraktionen.js`, `daten/schadensarten.js`, `daten/eigenschaften.js`, `daten/skills.js`, `daten/skillgruppen.js`, `daten/taktiken.js`, `daten/gattungen.js`
 
@@ -372,7 +372,7 @@ Daten:
 
 Schnittstellen:
 
-+ Haken `faehigkeit_gewirkt` (siehe [Wirkungen.md](Wirkungen.md), Fähigkeiten): eine Fähigkeit mit dem Tag `psi` hebt den Glimmer der Wirkenden um die bezahlten PP mal `zuwachs` beim Pegel (`glimmerZuwachs`), Modifikator `glimmer` auf den Zuwachs (Abschirmen); bei der Spielerin danach der Wurf `jaegerin` nach `psi`, bei Erfolg erscheint die Jägerin sofort
++ Haken `faehigkeit_gewirkt` (siehe [Wirkungen.md](Wirkungen.md), Fähigkeiten): eine Fähigkeit mit dem Tag `psi` hebt den Glimmer der Wirkenden um ihre PP-Kosten (`kosten`, nach Modifikatoren, auch was der Pegel nach `ppAusPegel` deckt) mal `zuwachs` beim Pegel (`glimmerZuwachs`), Modifikator `glimmer` auf den Zuwachs (Abschirmen); bei der Spielerin danach der Wurf `jaegerin` nach `psi`, bei Erfolg erscheint die Jägerin sofort
 + Haken `ebene_betreten` (`src/systeme/ebenen.js`): merkt den Besuch in `zustand.ebeneBetretenUm` und würfelt nach `betreten`; bei Erfolg kommt das Zeitereignis `jaegerin_eintreffen` nach `eintreffen` (Wurf `jaegerin_eintreffen`), es verfällt, wenn der Besuch inzwischen ein anderer ist
 + `jaegerinErscheinen(spiel)`, `jaegerinFuer(spiel, glimmer)` (die höchste erreichte Schwelle, bei Gleichstand die erste in den Daten), `istJaegerin`; Meldung `jaegerin_naht`
 

@@ -5,7 +5,8 @@
 // sind die, unter denen sie in daten/skills.js entstehen. Ein Set, das es noch nicht gibt, ist eine Warnung
 // (arenamusterWarnungen in src/kern/daten.js), sein Budget fließt in die folgenden Vorzüge oder bleibt liegen.
 //   name: { text, eigenschaften, verteilung: [{ sets: [set] } | { vorzug: "eigenschaften" | "guenstigste" } | { ohne: [set] }],
-//           ausruestung?, gepaeck?, faehigkeiten?, werte?, taktik? }; taktik ersetzt die der Arena (daten/taktiken.js)
+//           ausruestung?, gepaeck?, faehigkeiten?, ohneFaehigkeiten?, werte?, taktik? }; taktik ersetzt die der Arena
+//           (daten/taktiken.js), ohneFaehigkeiten nimmt Ninkasi Fähigkeiten der Grundausstattung
 
 // Nach den Kernsets erst die Skills der beiden höchsten Eigenschaften, dann die günstigsten
 const DANACH = [{ vorzug: "eigenschaften" }, { vorzug: "guenstigste" }];
@@ -56,7 +57,9 @@ export default {
     text: "arenamuster.rausch_seherin",
     eigenschaften: eigenschaften("sinnlichkeit", "trinkfestigkeit", "koerperlichkeit"),
     verteilung: [{ sets: ["psi_allgemein", "kontrolle", "furcht", "selbstbeherrschung", "schaerfe", "rauschgeist", "kampfrausch", "abschirmen"] }, OHNE_GEGEN_PSI, ...DANACH],
+    // ohne den Probezauber, den die Taktik fernkampf sonst dem Gedankenstich vorzieht
     faehigkeiten: ["gedankenstich"],
+    ohneFaehigkeiten: ["testfaehigkeit"],
     taktik: "fernkampf",
     gepaeck: [{ typ: "bier", anzahl: 3 }],
     werte: { pegel: 600, pp: 30 },

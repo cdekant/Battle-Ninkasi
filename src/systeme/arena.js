@@ -3,8 +3,9 @@
 // den Startoptionen (optionen.arena), so folgt jeder Kampf wie jeder Lauf aus Startwert, Optionen und Befehlen.
 //   Aufstellung: { name?, varianten?, karte, taktik?, abstand?, wachzustand?, start?: { x, y },
 //     ninkasi?: { muster?, ep?, grundausstattung?, eigenschaften?, skills?: { name: ep }, faehigkeiten?: [name],
-//       ausruestung?: [typ], gepaeck?: [{ typ, anzahl? }], werte? }; grundausstattung: false nimmt Ninkasi vorher die
-//       Ausstattung aus den Daten (Vorgabe: sie behält sie); muster nennt ein Muster aus datenproben/arenamuster.js, das
+//       ohneFaehigkeiten?: [name], ausruestung?: [typ], gepaeck?: [{ typ, anzahl? }], werte? }; grundausstattung: false
+//       nimmt Ninkasi vorher die Ausstattung aus den Daten (Vorgabe: sie behält sie); ohneFaehigkeiten nimmt ihr
+//       Fähigkeiten aus ihrer eigenen Liste, z.B. die testfaehigkeit des Probeinhalts, die eine Taktik sonst vorzieht; muster nennt ein Muster aus datenproben/arenamuster.js, das
 //       Eigenschaften, Ausrüstung, Gepäck, Fähigkeiten und Werte vorgibt (die Felder der Aufstellung ergänzen bzw.
 //       ersetzen sie) und ep nach seiner verteilung verteilt (systeme/lernen.js epVerteilen),
 //     wellen?: [[{ typ, anzahl? }]], population?: { tabelle?, tiefe, wellen?, alle? } }; geprüft in kern/daten.js
@@ -127,6 +128,7 @@ function ninkasiEinrichten(spiel, ninkasi, teil) {
   for (const [name, ep] of Object.entries(teil.skills ?? {})) liegen += epAufSkill(spiel, ninkasi, name, ep);
   if (teil.ep) liegen += epVerteilen(spiel, ninkasi, teil.ep, teil.verteilung ?? []);
   for (const name of teil.faehigkeiten ?? []) if (ninkasi.faehigkeiten && !ninkasi.faehigkeiten.includes(name)) ninkasi.faehigkeiten.push(name);
+  if (ninkasi.faehigkeiten && teil.ohneFaehigkeiten) ninkasi.faehigkeiten = ninkasi.faehigkeiten.filter((name) => !teil.ohneFaehigkeiten.includes(name));
   for (const { typ, anzahl = 1 } of teil.gepaeck ?? []) {
     for (let i = 0; i < anzahl; i++) insInventar(spiel, ninkasi, ausDatenErzeugen(spiel, "gegenstaende", typ, null));
   }

@@ -1238,6 +1238,42 @@ test("Grundgerüst Magie allgemein: vier Tiers, Verpatzen erst 5 ‰ später, ei
   assert.equal(bezahlungVon(spiel, ninkasi, { ...zauber, tags: ["psi"] }), null, "nur für Zauber");
 });
 
+test("Grundgerüst Psi allgemein: vier Tiers, halb so viele Fehlschläge, ein Viertel weniger PP, Fehlschlag zurückerstattet, göttlich zahlt mit dem Pegel", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "psi_allgemein");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  const voll = (name) => stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
+  const psi = { tags: ["psi"] };
+  const fehlschlag = spiel.daten.risiken.psi.find((ausgang) => ausgang.name === "fehlschlag");
+  const chance = (pegel, umstaende = psi) => risikochance(spiel, ninkasi, fehlschlag, pegel, umstaende);
+  const vorher = [chance(0), chance(3200)];
+  voll(lehrling);
+  assert.deepEqual([chance(0), chance(3200)], vorher.map((wert) => wert / 2), "Lehrling: halb so viele Fehlschläge, nüchtern wie im Vollrausch");
+  assert.equal(chance(0, { tags: ["magie"] }), vorher[0], "nur Psi");
+  const gedanke = { tags: ["psi"], verbrauch: { pp: 20 } };
+  voll(geselle);
+  assert.deepEqual(verbrauchVon(spiel, ninkasi, gedanke), { pp: 15 }, "Geselle: ein Viertel weniger PP");
+  const erstattung = () => modifiziert(spiel, ninkasi, "risikoerstattung.fehlschlag", 0, psi);
+  stufeSetzen(ninkasi, meister, schwellenVon(spiel, skillVon(spiel, meister))[0]);
+  assert.equal(erstattung(), 20, "Meister Stufe 1: ein Fünftel zurück");
+  voll(meister);
+  assert.equal(erstattung(), 100, "Stufe 5: ein Fehlschlag kostet keine PP");
+
+  // göttlich: fehlende PP deckt der Pegel, Stufe 1 bis 20 % der Kosten, Stufe 5 die ganze Fähigkeit
+  const kurs = spiel.daten.regeln.faehigkeiten.pegelJePp;
+  ninkasi.werte.pp.aktuell = 12;
+  ninkasi.werte.pegel.aktuell = 2000;
+  assert.equal(bezahlungVon(spiel, ninkasi, gedanke), null, "ohne göttlich reichen 12 PP nicht für 15");
+  stufeSetzen(ninkasi, goettlich, schwellenVon(spiel, skillVon(spiel, goettlich))[0]);
+  assert.deepEqual(bezahlungVon(spiel, ninkasi, gedanke), { pp: 12, pegel: 3 * kurs }, "Stufe 1: 3 von 15 PP aus dem Pegel");
+  voll(goettlich);
+  ninkasi.werte.pp.aktuell = 0;
+  assert.deepEqual(bezahlungVon(spiel, ninkasi, gedanke), { pp: 0, pegel: 15 * kurs }, "Stufe 5: die ganze Fähigkeit");
+  assert.equal(bezahlungVon(spiel, ninkasi, { tags: ["magie"], verbrauch: { pp: 15 } }), null, "nur für Psi");
+});
+
 test("Grundgerüst Selbstbeherrschung: vier Tiers, halber Rückschlag, Rückschlag erst 5 ‰ später, halber Kontrollverlust, göttlich trifft das Ziel", () => {
   const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
   const ninkasi = spielerin(spiel.zustand);

@@ -122,6 +122,45 @@ test("Fähigkeit: fehlende MP aus dem Pegel nach mpAusPegel, bezahlt wird beides
   assert.equal(pruefen(spiel, hexe, benutzen("gedanke", { id: feind.id })), "zu_wenig_pp", "nur MP, nicht PP");
 });
 
+test("Fähigkeit: fehlende PP aus dem Pegel nach ppAusPegel, zusammen mit mpAusPegel aus demselben Pegel", () => {
+  const { spiel, hexe, feind } = aufstellen();
+  spiel.daten.regeln.faehigkeiten = { pegelJeMp: 20, pegelJePp: 30 };
+  spiel.daten.faehigkeiten.beides = { text: "f.beides", tags: ["psi", "magie"], verbrauch: { mp: 10, pp: 10 }, ziel: { art: "wesen", reichweite: 5 }, wirkung: "spritzer" };
+  hexe.faehigkeiten.push("beides");
+  hexe.werte.mp.aktuell = 5;
+  hexe.werte.pp.aktuell = 5;
+  hexe.werte.pegel.aktuell = 250;
+  assert.equal(pruefen(spiel, hexe, benutzen("beides", { id: feind.id })), "zu_wenig_mp");
+  modifikatorHinzufuegen(hexe, { ziel: "mpAusPegel", tag: "magie", art: "plus", betrag: 50, quelle: "test" });
+  assert.notEqual(pruefen(spiel, hexe, benutzen("beides", { id: feind.id })), null, "die MP reichen, die PP nicht");
+  modifikatorHinzufuegen(hexe, { ziel: "ppAusPegel", tag: "psi", art: "plus", betrag: 50, quelle: "test" });
+  assert.equal(pruefen(spiel, hexe, benutzen("beides", { id: feind.id })), null, "5 x 20 + 5 x 30 = 250 Pegel, er reicht genau");
+  hexe.werte.pegel.aktuell = 249;
+  assert.notEqual(pruefen(spiel, hexe, benutzen("beides", { id: feind.id })), null, "der Pegel muss für beides reichen");
+  hexe.werte.pegel.aktuell = 250;
+  befehlAusfuehren(spiel, hexe, benutzen("beides", { id: feind.id }));
+  assert.deepEqual([hexe.werte.mp.aktuell, hexe.werte.pp.aktuell, hexe.werte.pegel.aktuell], [0, 0, 0]);
+});
+
+test("Risiko: risikoerstattung.<ausgang> gibt bei einem Ausgang ohne Wirkung einen Teil des Bezahlten zurück", () => {
+  const { spiel, hexe, feind } = aufstellen();
+  const meldungen = meldungenMitschneiden(spiel);
+  befehlAusfuehren(spiel, hexe, benutzen("gedanke", { id: feind.id }));
+  assert.equal(hexe.werte.pp.aktuell, 95, "ohne Modifikator nichts zurück");
+  assert.equal(meldungen.some((meldung) => meldung.art === "risiko_erstattet"), false);
+  modifikatorHinzufuegen(hexe, { ziel: "risikoerstattung.fehlschlag", tag: "psi", art: "plus", betrag: 60, quelle: "test" });
+  befehlAusfuehren(spiel, hexe, benutzen("gedanke", { id: feind.id }));
+  assert.equal(hexe.werte.pp.aktuell, 93, "3 von 5 PP zurück");
+  assert.deepEqual(meldungen.find((meldung) => meldung.art === "risiko_erstattet").erstattet, { pp: 3 });
+  modifikatorHinzufuegen(hexe, { ziel: "risikoerstattung.fehlschlag", tag: "psi", art: "plus", betrag: 100, quelle: "test2" });
+  befehlAusfuehren(spiel, hexe, benutzen("gedanke", { id: feind.id }));
+  assert.equal(hexe.werte.pp.aktuell, 93, "höchstens alles zurück");
+  hexe.werte.pegel.aktuell = 200;
+  befehlAusfuehren(spiel, hexe, benutzen("gedanke", { id: feind.id }));
+  assert.equal(hexe.werte.pp.aktuell, 88, "der Rückschlag ist ein anderer Ausgang");
+  assert.equal(feind.werte.lp.aktuell, 20);
+});
+
 test("Risiko: risikoverschiebung schiebt die Kurve eines Ausgangs nach rechts, mit den Tags der Fähigkeit", () => {
   const { spiel, hexe } = aufstellen();
   const rueckschlag = spiel.daten.risiken.psi[1];

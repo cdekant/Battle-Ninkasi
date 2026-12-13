@@ -1,8 +1,8 @@
 // Glimmer (siehe docs/Wesen.md, Glimmer): Psi lässt die Spielerin für Psi-Jägerinnen sichtbar werden.
 // Wert "glimmer" ohne Höchstwert an der Spielerin (daten/ninkasi.js), sinkt nie von selbst.
 // Regeln in regeln.glimmer:
-//   zuwachs:  Kurve [pegel, prozent]: jede Fähigkeit mit dem Tag "psi" hebt den Glimmer um die bezahlten PP mal diesem
-//             Anteil beim Pegel der Wirkenden; Modifikator "glimmer" (Plus oder Prozent) auf den Zuwachs (Abschirmen)
+//   zuwachs:  Kurve [pegel, prozent]: jede Fähigkeit mit dem Tag "psi" hebt den Glimmer um ihre PP-Kosten mal diesem
+//             Anteil (nach Modifikatoren, auch was der Pegel deckt, Psi allgemein, göttlich) beim Pegel der Wirkenden; Modifikator "glimmer" (Plus oder Prozent) auf den Zuwachs (Abschirmen)
 //   betreten: Kurve [glimmer, prozent]: Chance beim Betreten einer Ebene, dass eine Jägerin kommt; sie trifft zu einer
 //             Zeit nach eintreffen [von, bis] Zeiteinheiten ein, verlässt die Spielerin die Ebene vorher, verfällt es
 //   psi:      Kurve [glimmer, prozent]: Chance bei jeder Psi-Fähigkeit der Spielerin, dass sofort eine Jägerin erscheint
@@ -117,7 +117,7 @@ anmelden("haken", "faehigkeit_gewirkt", (spiel, kontext) => {
   if (!(kontext.tags || []).includes("psi")) return;
   const wesen = spiel.zustand.entitaeten[kontext.quelleId];
   if (!wesen || !hatWert(wesen, "glimmer")) return;
-  const zuwachs = glimmerZuwachs(spiel, wesen, kontext.verbrauch?.pp ?? 0);
+  const zuwachs = glimmerZuwachs(spiel, wesen, kontext.kosten?.pp ?? 0); // volle Kosten, auch was der Pegel deckt
   if (zuwachs > 0) wertAendern(spiel, wesen, "glimmer", zuwachs);
   if (wesen !== spielerin(spiel.zustand) || !jagdMoeglich(spiel, wesen)) return;
   if (trittEin(spiel, "jaegerin", wertAufKurve(spiel.daten.regeln.glimmer.psi, glimmerVon(wesen)))) jaegerinErscheinen(spiel);

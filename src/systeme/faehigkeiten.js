@@ -4,8 +4,9 @@
 //           skill?, anforderung?, ausbau? }
 //   art:             "aktiv" (Vorgabe) wirkt einmal; "aufrecht" setzt den Zustand an der Wirkenden, erneutes Benutzen beendet ihn
 //   verbrauch:       { mp: 10, pp: 5, pegel: 20 } Vorräte; Modifikatoren auf verbrauch.<wert> und verbrauch.alle mit den Tags;
-//                    fehlen MP, deckt der Pegel bis zu mpAusPegel Prozent der MP-Kosten, zu regeln.faehigkeiten.pegelJeMp
-//                    je MP (Magie allgemein, göttlich; bezahlungVon)
+//                    fehlen MP oder PP, deckt der Pegel bis zu mpAusPegel bzw. ppAusPegel Prozent ihrer Kosten, zu
+//                    regeln.faehigkeiten.pegelJeMp bzw. pegelJePp je Punkt (Magie allgemein und Psi allgemein, göttlich;
+//                    bezahlungVon)
 //   material:        [{ typ, anzahl }] Gegenstände aus dem Inventar, werden verbraucht
 //   zeit:            Grundkosten in Zeiteinheiten (Vorgabe kosten.faehigkeit der Wirkenden, sonst aktionen.faehigkeit);
 //                    Modifikatoren auf kosten.faehigkeit, kosten.alle
@@ -31,6 +32,9 @@
 //                    werte.staerkeProzent, Vorgabe 100; wirkt auf Schritte mit mitStaerke, Selbstbeherrschung);
 //                    Modifikator risikoumlenkung.<ausgang>: Chance in Prozent, dass der Effekt das einzelne Ziel der
 //                    Fähigkeit trifft statt die Wirkende, mit voller Stärke (Selbstbeherrschung, göttlich); beide mit den Tags
+//                    Modifikator risikoerstattung.<ausgang>: Prozent des bezahlten Verbrauchs, den ein Ausgang mit
+//                    wirkt: false zurückgibt (höchstens 100; Psi allgemein, Meister); Zeit, Abklingzeit und Glimmer
+//                    bleiben, Meldung risiko_erstattet
 //   ausbau:          [{ wenn, aendert }] Ausbau durch Skills: gilt wenn (Bedingungen an der Wirkenden, z.B. skill_ab),
 //                    legt sich aendert flach über die Definition, in Datenreihenfolge (faehigkeitFuer)
 //   dauer:           { schritte } lange Aktion (Ritual, Kanalisieren): bezahlt wird am Anfang, jeder Schritt kostet zeit,
@@ -57,7 +61,7 @@
 
 import { anmelden, alle } from "../kern/register.js";
 import { bausteinAnmelden, wirkungVorab } from "../kern/bausteine.js";
-import { modifiziert, hatWert, bedingungenErfuellt } from "../kern/werte.js";
+import { modifiziert, hatWert, bedingungenErfuellt, prozentVon } from "../kern/werte.js";
 import { effektAnwenden, wertAendern } from "../kern/effekte.js";
 import { melden, bezugAuf, hakenAusloesen } from "../kern/ereignisse.js";
 import { entitaetMitId, entitaetEntfernen, fraktionVon, grundkostenVon } from "../kern/zustand.js";
@@ -125,19 +129,27 @@ export function verbrauchVon(spiel, wesen, definition) {
   return ergebnis;
 }
 
+// Vorräte, deren Fehlen der Pegel decken kann: Modifikatorziel des Anteils und Regelwert des Pegels je Punkt
+// (regeln.faehigkeiten); Magie allgemein und Psi allgemein, göttlich
+const VORRAETE_AUS_PEGEL = [
+  { wertName: "mp", anteilZiel: "mpAusPegel", pegelJePunkt: "pegelJeMp" },
+  { wertName: "pp", anteilZiel: "ppAusPegel", pegelJePunkt: "pegelJePp" },
+];
+
 // Was die Wirkende jetzt bezahlt, z.B. { mp: 9 } oder mit fehlenden MP { mp: 4, pegel: 100 }; null, wenn es nicht reicht.
-// Fehlende MP deckt der Pegel bis zu mpAusPegel Prozent der MP-Kosten (höchstens 100), je MP regeln.faehigkeiten.pegelJeMp;
-// der Pegel muss dafür reichen, zusammen mit einem eigenen Verbrauch an Pegel
+// Fehlende MP bzw. PP deckt der Pegel bis zu mpAusPegel bzw. ppAusPegel Prozent ihrer Kosten (höchstens 100), je Punkt
+// regeln.faehigkeiten.pegelJeMp bzw. pegelJePp; der Pegel muss für alles zusammen reichen, auch einen eigenen Verbrauch
 export function bezahlungVon(spiel, wesen, definition) {
   const bezahlung = verbrauchVon(spiel, wesen, definition);
-  const kostenMp = bezahlung.mp ?? 0;
-  const vorhandenMp = hatWert(wesen, "mp") ? wesen.werte.mp.aktuell : 0;
-  if (kostenMp > vorhandenMp) {
-    const anteil = Math.min(100, Math.max(0, modifiziert(spiel, wesen, "mpAusPegel", 0, umstaendeVon(definition))));
-    const fehlendeMp = kostenMp - vorhandenMp;
-    if (fehlendeMp > Math.floor((kostenMp * anteil) / 100) || !hatWert(wesen, "pegel")) return null;
-    bezahlung.mp = vorhandenMp;
-    bezahlung.pegel = (bezahlung.pegel ?? 0) + fehlendeMp * spiel.daten.regeln.faehigkeiten.pegelJeMp;
+  for (const { wertName, anteilZiel, pegelJePunkt } of VORRAETE_AUS_PEGEL) {
+    const kosten = bezahlung[wertName] ?? 0;
+    const vorhanden = hatWert(wesen, wertName) ? wesen.werte[wertName].aktuell : 0;
+    if (kosten <= vorhanden) continue;
+    const anteil = Math.min(100, Math.max(0, modifiziert(spiel, wesen, anteilZiel, 0, umstaendeVon(definition))));
+    const fehlend = kosten - vorhanden;
+    if (fehlend > Math.floor((kosten * anteil) / 100) || !hatWert(wesen, "pegel")) return null;
+    bezahlung[wertName] = vorhanden;
+    bezahlung.pegel = (bezahlung.pegel ?? 0) + fehlend * spiel.daten.regeln.faehigkeiten[pegelJePunkt];
   }
   for (const [wertName, menge] of Object.entries(bezahlung)) {
     if (menge > 0 && (!hatWert(wesen, wertName) || wesen.werte[wertName].aktuell < menge)) return null;
@@ -333,6 +345,21 @@ function ausgangAnwenden(spiel, wesen, ausgang, name, definition, umgelenktAuf) 
   });
 }
 
+// Ein Ausgang mit wirkt: false gibt risikoerstattung.<ausgang> Prozent des bezahlten Verbrauchs zurück (Psi allgemein,
+// Meister); nur Vorräte, die die Wirkende noch hat
+function verbrauchErstatten(spiel, wesen, ausgang, name, definition, verbrauch) {
+  const anteil = Math.min(100, Math.max(0, modifiziert(spiel, wesen, `risikoerstattung.${ausgang.name}`, 0, umstaendeVon(definition))));
+  if (anteil === 0) return;
+  const erstattet = {};
+  for (const [wertName, menge] of Object.entries(verbrauch || {})) {
+    const zurueck = prozentVon(menge, anteil);
+    if (zurueck <= 0 || !hatWert(wesen, wertName)) continue;
+    const geaendert = wertAendern(spiel, wesen, wertName, zurueck);
+    if (geaendert !== 0) erstattet[wertName] = geaendert;
+  }
+  if (Object.keys(erstattet).length > 0) melden(spiel, "risiko_erstattet", { wer: bezugAuf(wesen), faehigkeit: name, ausgang: ausgang.name, erstattet });
+}
+
 // Risiko und Wirkung, sofort oder nach dem letzten Schritt einer langen Aktion; verbrauch ist der bezahlte
 function faehigkeitWirken(spiel, wesen, name, definition, zielangabe, verbrauch) {
   melden(spiel, "faehigkeit", { wer: bezugAuf(wesen), faehigkeit: name, text: definition.text });
@@ -342,7 +369,10 @@ function faehigkeitWirken(spiel, wesen, name, definition, zielangabe, verbrauch)
     const umgelenktAuf = ausgang.effekt ? umlenkzielVon(spiel, wesen, ausgang, definition, zielangabe) : null;
     melden(spiel, "risiko", { wer: bezugAuf(wesen), faehigkeit: name, ausgang: ausgang.name, wegen, aufZiel: umgelenktAuf ? bezugAuf(umgelenktAuf) : null });
     if (ausgang.effekt) ausgangAnwenden(spiel, wesen, ausgang, name, definition, umgelenktAuf);
-    if (!ausgang.wirkt) return;
+    if (!ausgang.wirkt) {
+      if (spiel.zustand.entitaeten[wesen.id]) verbrauchErstatten(spiel, wesen, ausgang, name, definition, verbrauch);
+      return;
+    }
   }
   if (definition.art === "aufrecht") {
     const instanz = zustandSetzen(spiel, wesen, definition.zustand, { quelleId: wesen.id, urheberId: wesen.id });
@@ -378,10 +408,12 @@ function faehigkeitAusfuehren(spiel, wesen, name, zielangabe) {
       return ergebnis;
     }
   }
+  const kosten = verbrauchVon(spiel, wesen, definition);
   const verbrauch = kostenBezahlen(spiel, wesen, name, definition);
   abklingenLassen(spiel, wesen, name, definition);
-  // gewirkt ist, was bezahlt ist: der Glimmer (systeme/glimmer.js) steigt auch bei einem Fehlschlag
-  hakenAusloesen(spiel, "faehigkeit_gewirkt", { quelleId: wesen.id, urheberId: wesen.id, zielId: wesen.id, ursache: "faehigkeit", kettentiefe: 0, mittel: { art: "faehigkeit", name }, tags: [...tagsVon(definition)], faehigkeit: name, verbrauch });
+  // gewirkt ist, was bezahlt ist: der Glimmer (systeme/glimmer.js) steigt auch bei einem Fehlschlag, nach den vollen
+  // Kosten (kosten), auch wo der Pegel fehlende PP deckt
+  hakenAusloesen(spiel, "faehigkeit_gewirkt", { quelleId: wesen.id, urheberId: wesen.id, zielId: wesen.id, ursache: "faehigkeit", kettentiefe: 0, mittel: { art: "faehigkeit", name }, tags: [...tagsVon(definition)], faehigkeit: name, verbrauch, kosten });
   if (definition.dauer) {
     const ziel = zielangabe === undefined ? null : structuredClone(zielangabe);
     const aufloesung = definition.ziel ? zielAufloesen(spiel, wesen, definition.ziel, zielangabe) : null;

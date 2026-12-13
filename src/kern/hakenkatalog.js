@@ -27,7 +27,8 @@ export const HAKENKATALOG = {
   aufgehoben: { inBetrieb: true, ausloeserErlaubt: true },
   // + gegenstandId, art ("trinken" | "werfen" | "anlegen" | "ablegen"); Quelle und Ziel die Benutzerin
   gegenstand_benutzt: { inBetrieb: true, ausloeserErlaubt: true },
-  // + faehigkeit (Name), verbrauch ({ wert: menge }, bezahlt); Quelle und Ziel die Wirkende; nach dem Bezahlen, vor Risiko
+  // + faehigkeit (Name), verbrauch ({ wert: menge }, bezahlt), kosten ({ wert: menge }, nach Modifikatoren, bevor der
+  // Pegel Fehlendes deckt); Quelle und Ziel die Wirkende; nach dem Bezahlen, vor Risiko
   // und Wirkung (auch wenn sie dann fehlschlägt), systeme/faehigkeiten.js
   faehigkeit_gewirkt: { inBetrieb: true, ausloeserErlaubt: true },
   // + faehigkeit, verbrauch wie faehigkeit_gewirkt, kritisch (ein Trefferwurf der Wirkung war kritisch), ablage

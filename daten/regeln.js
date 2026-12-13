@@ -144,9 +144,10 @@ export default {
   // Bestreichen von Waffen und Munition mit einem Absud, siehe src/systeme/bestreichen.js: so viele Treffer hält ein
   // Anstrich auf einer Waffe, so viele Stück Munition bestreicht ein Fläschchen (Modifikatoren auf "anstrichTreffer")
   bestreichen: { treffer: 3 },
-  // Fähigkeiten, siehe src/systeme/faehigkeiten.js: Pegel (Hundertstel ‰) je fehlendem MP, den mpAusPegel deckt (Magie
-  // allgemein, göttlich); ein Zauber zu 10 MP ganz aus dem Pegel kostet 2 ‰
-  faehigkeiten: { pegelJeMp: 20 },
+  // Fähigkeiten, siehe src/systeme/faehigkeiten.js: Pegel (Hundertstel ‰) je fehlendem MP bzw. PP, den mpAusPegel bzw.
+  // ppAusPegel deckt (Magie allgemein und Psi allgemein, göttlich); ein Zauber zu 10 MP oder eine Psi-Fähigkeit zu 10 PP
+  // ganz aus dem Pegel kostet 2 ‰
+  faehigkeiten: { pegelJeMp: 20, pegelJePp: 20 },
   // Lange Aktionen (Rituale, Brauen), siehe src/systeme/laufendeAktionen.js:
   // Gefahrenprüfungen (Register "gefahren"), die Ninkasi unterbrechen und fragen
   laufendeAktionen: {

@@ -1911,9 +1911,11 @@ function pruefeArenaNinkasi(daten, ninkasi, ort, fehler) {
   if (ninkasi.muster !== undefined && !daten.arenamuster?.[ninkasi.muster]) fehler.push(`${ort}: Muster "${ninkasi.muster}" gibt es nicht`);
   if (ninkasi.ep !== undefined && !istZahlAbNull(ninkasi.ep)) fehler.push(`${ort}: ep muss eine ganze Zahl >= 0 sein`);
   if (ninkasi.ep && ninkasi.muster === undefined && !ninkasi.verteilung) fehler.push(`${ort}: ep braucht ein Muster, das sie verteilt`);
-  if (ninkasi.faehigkeiten !== undefined && !istTextliste(ninkasi.faehigkeiten)) fehler.push(`${ort}: faehigkeiten muss eine Liste von Namen sein`);
-  for (const name of istTextliste(ninkasi.faehigkeiten) ? ninkasi.faehigkeiten : []) {
-    if (!daten.faehigkeiten?.[name]) fehler.push(`${ort}.faehigkeiten: Fähigkeit "${name}" gibt es nicht`);
+  for (const feld of ["faehigkeiten", "ohneFaehigkeiten"]) {
+    if (ninkasi[feld] !== undefined && !istTextliste(ninkasi[feld])) fehler.push(`${ort}: ${feld} muss eine Liste von Namen sein`);
+    for (const name of istTextliste(ninkasi[feld]) ? ninkasi[feld] : []) {
+      if (!daten.faehigkeiten?.[name]) fehler.push(`${ort}.${feld}: Fähigkeit "${name}" gibt es nicht`);
+    }
   }
   if (ninkasi.grundausstattung !== undefined && typeof ninkasi.grundausstattung !== "boolean") fehler.push(`${ort}: grundausstattung muss true oder false sein`);
   if (ninkasi.ausruestung !== undefined && !istTextliste(ninkasi.ausruestung)) fehler.push(`${ort}: ausruestung muss eine Liste von Typen sein`);
@@ -1958,9 +1960,9 @@ function pruefeArenaPopulation(daten, population, ort, fehler) {
 }
 
 // Muster der Arena (datenproben/arenamuster.js): { text, eigenschaften, verteilung: [{ sets: [set] } | { vorzug } | { ohne: [set] }], ausruestung?, gepaeck?,
-// faehigkeiten?, werte?, taktik? }; die Eigenschaften sind eine gültige Charaktererstellung, die übrigen Felder wie
+// faehigkeiten?, ohneFaehigkeiten?, werte?, taktik? }; die Eigenschaften sind eine gültige Charaktererstellung, die übrigen Felder wie
 // Ninkasis Teil einer Arena; taktik ersetzt die der Arena. Ein Set, das es noch nicht gibt, ist kein Fehler, sondern eine Warnung (arenamusterWarnungen)
-const ARENAMUSTER_FELDER = ["text", "eigenschaften", "verteilung", "ausruestung", "gepaeck", "faehigkeiten", "werte", "taktik"];
+const ARENAMUSTER_FELDER = ["text", "eigenschaften", "verteilung", "ausruestung", "gepaeck", "faehigkeiten", "ohneFaehigkeiten", "werte", "taktik"];
 
 function pruefeArenamuster(daten, sprache, fehler) {
   for (const [name, muster] of Object.entries(daten.arenamuster || {})) {

@@ -143,6 +143,9 @@ export function zeilenAusMeldung(kontext, meldung) {
       const schluessel = `log.risiko.${meldung.ausgang}`;
       return hatSchluessel(schluessel) ? geschehen(text(schluessel, meldung), "gefahr") : [];
     }
+    case "risiko_erstattet":
+      // Psi allgemein (Meister): ein Teil des Verbrauchs kommt nach dem Fehlschlag zurück
+      return geschehen(text("log.risiko_erstattet", meldung), "heilung");
     case "geheilt":
     case "wert_geaendert": {
       if (meldung.menge === 0) return [];

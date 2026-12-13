@@ -928,10 +928,11 @@ Drei Wege zu den Vorräten des Geistes: Die Meditation ist aktiv und bei leichte
 
 ### Psi allgemein
 
+**Im Spiel** (Zahlen in [Entwicklung.md](Entwicklung.md), Grundgerüst)
+
 + Eigenschaften: Sinnlichkeit, sekundär Klugheit
-+ Grundset mit vier Tiers: Lehrling seltener Fehlschläge, Geselle geringere Kosten an PP; Meister und göttlich offen, unabhängig von der Disziplin und ohne die Krits, die ein Set quer zu den Disziplinen trägt
++ Grundset mit vier Tiers, unabhängig von der Disziplin, ohne die Krits (Schärfe) und ohne Rückschlag und Kontrollverlust (Selbstbeherrschung): Lehrling seltener Fehlschläge, nüchtern wie im Rausch, Geselle geringere Kosten an PP, Meister ein Fehlschlag gibt einen Teil der PP zurück (der mildere Fehlschlag neben dem selteneren), göttlich fehlende PP deckt der Pegel, der Rausch selbst wird zum Treibstoff; der Glimmer wächst dabei nach den vollen Kosten
 + Voraussetzung für Disziplinen und die Sets quer zu ihnen
-+ Die Stärke der Ausgänge, an der Selbstbeherrschung ansetzt, kann auch hier einen Tier tragen, etwa einen milderen Fehlschlag statt eines selteneren
 
 ### Ekstase
 
@@ -988,7 +989,7 @@ Die angeborene Fähigkeit des PP-Vorrats (siehe [Charakter.md](Charakter.md), F�
 + Wirkt gegen jeden Psi-Schaden und jede geistige Kontrolle, auch gegen Rückschlag und Kontrollverlust der eigenen Psi; Selbstbeherrschung wirkt dort zusätzlich, gegen eine magische Verwirrung Magieabwehr (siehe Magie, Magieabwehr)
 + Tiers: Lehrling Verteidigung, Geselle Widerstand gegen Psi, Meister geistige Kontrolle hält kürzer, göttlich wer in ihren Geist greift, nährt ihn: der abgewehrte Psi-Schaden füllt die PP, das Gegenstück zum göttlichen Tier der Abwehr
 
-Umsetzung: teilweise, siehe [Wirkungen.md](Wirkungen.md), Fähigkeiten (Risikotabelle `psi` mit Fehlschlag, Rückschlag und Kontrollverlust, Stärke und Umlenkung der Ausgänge, Glimmer als vorbereiteter Wert, Kontrolle über die Fraktion, Springen) und Zustände (Tag `geist` für geistige Kontrolle), [Wesen.md](Wesen.md), Kampfwerte (`willenskraft`, Schadensart `psi`) und Stoffwechsel (Vorrat aus Widerstand); Glimmer und Psi-Jägerinnen in [Wesen.md](Wesen.md), Glimmer; offen: die Systeme der übrigen Sets, Ekstase, Zeitblinzeln, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
+Umsetzung: teilweise, siehe [Wirkungen.md](Wirkungen.md), Fähigkeiten (Risikotabelle `psi` mit Fehlschlag, Rückschlag und Kontrollverlust, Stärke, Umlenkung und Erstattung der Ausgänge, PP aus dem Pegel, Glimmer als vorbereiteter Wert, Kontrolle über die Fraktion, Springen) und Zustände (Tag `geist` für geistige Kontrolle), [Wesen.md](Wesen.md), Kampfwerte (`willenskraft`, Schadensart `psi`) und Stoffwechsel (Vorrat aus Widerstand); Glimmer und Psi-Jägerinnen in [Wesen.md](Wesen.md), Glimmer; offen: die Systeme der übrigen Sets, Ekstase, Zeitblinzeln, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Keystones
 

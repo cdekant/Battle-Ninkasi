@@ -386,6 +386,22 @@ const MAGIE_ALLGEMEIN_JE_TIER = [
   [{ ziel: "mpAusPegel", tag: "magie", art: "plus", betrag: 20 }],
 ];
 
+// Psi allgemein: Grundset der Psi (Spieldesign in docs/Skills.md, Psi), Voraussetzung für Disziplinen und die Sets quer zu
+// ihnen; ohne Krits (die trägt die Schärfe) und ohne Rückschlag und Kontrollverlust (die trägt die Selbstbeherrschung).
+// Lehrling -10 % je Stufe auf risiko.fehlschlag (mal 0,9 bis 0,5; nüchtern 30 → 15 %, bei 6 ‰ 5 → 3 %): Prozente statt
+// einer verschobenen Kurve, weil Psi ihr Optimum im leichten Rausch hat. Geselle -5 % je Stufe auf die PP-Kosten (mal
+// 0,75). Meister +20 je Stufe auf risikoerstattung.fehlschlag (src/systeme/faehigkeiten.js): ein Fehlschlag gibt 20 bis
+// 100 % der bezahlten PP zurück, Zeit, Abklingzeit und Glimmer bleiben; göttlich +20 je Stufe auf ppAusPegel: fehlende
+// PP deckt der Pegel bis zu 20 bis 100 % der Kosten, zu regeln.faehigkeiten.pegelJePp je PP; der Glimmer zählt die
+// vollen Kosten
+const PSI_ALLGEMEIN = { set: "psi_allgemein", primaer: "sinnlichkeit", sekundaer: "klugheit" };
+const PSI_ALLGEMEIN_JE_TIER = [
+  [{ ziel: "risiko.fehlschlag", tag: "psi", art: "prozent", betrag: -10 }],
+  [{ ziel: "verbrauch.pp", tag: "psi", art: "prozent", betrag: -5 }],
+  [{ ziel: "risikoerstattung.fehlschlag", tag: "psi", art: "plus", betrag: 20 }],
+  [{ ziel: "ppAusPegel", tag: "psi", art: "plus", betrag: 20 }],
+];
+
 // Selbstbeherrschung: Psi im Rausch beherrschen (Spieldesign in docs/Skills.md, Psi), quer zu den Disziplinen. Willenskraft
 // mildert Rückschlag und Kontrollverlust schon über Widerstand und Dauer; Selbstbeherrschung setzt an Stärke und Chance
 // der Ausgänge der Risikotabelle an (src/systeme/faehigkeiten.js) und wirkt zusätzlich. Lehrling -10 % je Stufe auf
@@ -696,6 +712,10 @@ export default {
   willenskraft_geselle: { ...WILLENSKRAFT, text: "skill.willenskraft_geselle", tier: 2, jeStufe: WILLENSKRAFT_JE_TIER[1] },
   willenskraft_meister: { ...WILLENSKRAFT, text: "skill.willenskraft_meister", tier: 3, jeStufe: WILLENSKRAFT_JE_TIER[2] },
   willenskraft_goettlich: { ...WILLENSKRAFT, text: "skill.willenskraft_goettlich", tier: 4, jeStufe: WILLENSKRAFT_JE_TIER[3] },
+  psi_allgemein_lehrling: { ...PSI_ALLGEMEIN, text: "skill.psi_allgemein_lehrling", tier: 1, jeStufe: PSI_ALLGEMEIN_JE_TIER[0] },
+  psi_allgemein_geselle: { ...PSI_ALLGEMEIN, text: "skill.psi_allgemein_geselle", tier: 2, jeStufe: PSI_ALLGEMEIN_JE_TIER[1] },
+  psi_allgemein_meister: { ...PSI_ALLGEMEIN, text: "skill.psi_allgemein_meister", tier: 3, jeStufe: PSI_ALLGEMEIN_JE_TIER[2] },
+  psi_allgemein_goettlich: { ...PSI_ALLGEMEIN, text: "skill.psi_allgemein_goettlich", tier: 4, jeStufe: PSI_ALLGEMEIN_JE_TIER[3] },
   selbstbeherrschung_lehrling: { ...SELBSTBEHERRSCHUNG, text: "skill.selbstbeherrschung_lehrling", tier: 1, jeStufe: SELBSTBEHERRSCHUNG_JE_TIER[0] },
   selbstbeherrschung_geselle: { ...SELBSTBEHERRSCHUNG, text: "skill.selbstbeherrschung_geselle", tier: 2, jeStufe: SELBSTBEHERRSCHUNG_JE_TIER[1] },
   selbstbeherrschung_meister: { ...SELBSTBEHERRSCHUNG, text: "skill.selbstbeherrschung_meister", tier: 3, jeStufe: SELBSTBEHERRSCHUNG_JE_TIER[2] },
