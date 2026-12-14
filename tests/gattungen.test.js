@@ -4,15 +4,16 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import "../src/kern/spiel.js"; // meldet Bausteine, Systeme und Verhaltensmodule an
 import { miniSpiel, wesen, lernendeSpielerin, gegenstandTragen, meldungenMitschneiden, rohdatenMitTesteintraegen } from "./hilfen.js";
-import { befehlGeben } from "../src/kern/spiel.js";
+import { befehlGeben, zeitkosten } from "../src/kern/spiel.js";
 import { akteurEinreihen } from "../src/kern/zeit.js";
 import { vorgangAbschliessen } from "../src/kern/vorgang.js";
 import { vorbereiten } from "../src/kern/daten.js";
 import { bedingungenErfuellt } from "../src/kern/werte.js";
-import { angriffeVon, nahkampf } from "../src/systeme/kampf.js";
+import { angriffeVon, nahkampf, angriffsdauer } from "../src/systeme/kampf.js";
 import { handhabungVon, tagsDesStuecks, ausweichabzugDes } from "../src/systeme/ausruestung.js";
 import { modifiziert } from "../src/kern/werte.js";
 import { effektAnwenden } from "../src/kern/effekte.js";
+import regeln from "../daten/regeln.js";
 
 const KARTE = ["#######", "#.....#", "#.....#", "#######"];
 const PLAETZE = { hand: 2, kopf: 1, brust: 1, beine: 1, hals: 1, finger: 2 };
@@ -61,16 +62,45 @@ test("Handhabung nach den Händen: Zweihänder, zwei Waffen, Waffe und leere Han
   let { spiel, ninkasi } = aufstellen(ZWEIHAENDER);
   assert.deepEqual(tagsDerProfile(spiel, ninkasi), [["nahkampf", "lange_klinge", "zweihand"]]);
   ({ spiel, ninkasi } = aufstellen(DOLCH, DOLCH));
-  assert.deepEqual(tagsDerProfile(spiel, ninkasi), [["nahkampf", "kurze_klinge", "zwei_waffen"], ["nahkampf", "kurze_klinge", "zwei_waffen"]]);
+  assert.deepEqual(tagsDerProfile(spiel, ninkasi), [["nahkampf", "kurze_klinge", "zwei_waffen", "erste_hand"], ["nahkampf", "kurze_klinge", "zwei_waffen", "zweite_hand"]]);
   ({ spiel, ninkasi } = aufstellen(DOLCH));
   assert.deepEqual(tagsDerProfile(spiel, ninkasi), [["nahkampf", "kurze_klinge", "einhand_frei"]]);
   assert.deepEqual(DOLCH.ausruestung.angriffe[0].tags, ["nahkampf", "kurze_klinge"], "die Daten bleiben unberührt");
 });
 
+test("Abzug der zweiten Hand: Genauigkeit und Schaden der zweiten, Aufschlag auf die ganze Aktion, gemindert über zweiteHand.<abzug>", () => {
+  const { spiel, ninkasi } = aufstellen(DOLCH, FACKEL);
+  const { genauigkeit, schaden, kosten } = spiel.daten.regeln.kampf.zweiteHand;
+  const [erste, zweite] = angriffeVon(spiel, ninkasi);
+  const wert = (ziel, profil) => modifiziert(spiel, ninkasi, ziel, 100, { tags: profil.tags });
+  assert.deepEqual([wert("genauigkeit", erste), wert("schaden", erste)], [100, 100], "die erste Hand ohne Abzug");
+  assert.deepEqual([wert("genauigkeit", zweite), wert("schaden", zweite)], [100 - genauigkeit, 100 - schaden]);
+  assert.equal(wert("kosten.nahkampf", erste), 100 + kosten, "der Aufschlag gilt für die ganze Aktion");
+  // ein Modifikator auf den Abzug selbst, halbiert und ganz aufgehoben, nie darunter
+  ninkasi.modifikatoren = [{ ziel: "zweiteHand.genauigkeit", art: "mal", betrag: 50 }, { ziel: "zweiteHand.kosten", art: "plus", betrag: -1000 }];
+  assert.equal(wert("genauigkeit", zweite), 100 - genauigkeit / 2);
+  assert.equal(wert("kosten.nahkampf", erste), 100, "der Aufschlag fällt nie unter 0");
+  ninkasi.modifikatoren = [];
+  // mit einer Waffe kein Abzug
+  ninkasi.ausgeruestet.pop();
+  assert.deepEqual([wert("genauigkeit", zweite), wert("kosten.nahkampf", erste)], [100, 100]);
+});
+
+test("Abzug der zweiten Hand: die Aktion mit zwei Waffen kostet mehr", () => {
+  const kosten = (...vorlagen) => {
+    const { spiel, ninkasi } = aufstellen(...vorlagen);
+    const { grundkosten, umstaende } = angriffsdauer(spiel, ninkasi);
+    return zeitkosten(spiel, ninkasi, "nahkampf", umstaende, grundkosten);
+  };
+  const eine = kosten(DOLCH), zwei = kosten(DOLCH, DOLCH);
+  assert.ok(eine > 0);
+  assert.equal(zwei, eine + (eine * regeln.kampf.zweiteHand.kosten) / 100);
+});
+
 test("Handhabung: die Fackel ist eine Waffe, die Laterne nicht, macht die Hand aber auch nicht frei; die Faust ohne", () => {
   let { spiel, ninkasi } = aufstellen(DOLCH, FACKEL);
   assert.equal(handhabungVon(spiel, ninkasi), "zwei_waffen");
-  assert.deepEqual(tagsDerProfile(spiel, ninkasi), [["nahkampf", "kurze_klinge", "zwei_waffen"], ["nahkampf", "wucht", "zwei_waffen"]]);
+  assert.deepEqual(tagsDerProfile(spiel, ninkasi), [["nahkampf", "kurze_klinge", "zwei_waffen", "erste_hand"], ["nahkampf", "wucht", "zwei_waffen", "zweite_hand"]]);
   ({ spiel, ninkasi } = aufstellen(DOLCH, LATERNE));
   assert.equal(handhabungVon(spiel, ninkasi), null);
   assert.deepEqual(tagsDerProfile(spiel, ninkasi), [["nahkampf", "kurze_klinge"]]);
@@ -185,6 +215,7 @@ test("Datenprüfung: genau eine Gattung an jedem Nahkampfprofil und jedem Schuss
   assert.ok(fehlerMit(mitWaffe(["nahkampf", "stangenwaffe"])).some((meldung) => meldung.includes("genau eine Gattung")), "ein Tippfehler fällt auf");
   assert.ok(fehlerMit(mitWaffe(["nahkampf", "wucht", "zweihand"])).some((meldung) => meldung.includes("zweihand setzt die Ausrüstung")));
   assert.ok(fehlerMit(mitWaffe(["einhand_frei"])).some((meldung) => meldung.includes("einhand_frei setzt die Ausrüstung")), "auch ohne nahkampf");
+  assert.ok(fehlerMit(mitWaffe(["nahkampf", "wucht", "zweite_hand"])).some((meldung) => meldung.includes("zweite_hand setzt die Ausrüstung")), "auch die Tags der Hände");
   assert.ok(fehlerMit((daten) => { daten.gegenstaende.testgegenstand.tags = ["zweihand"]; }).some((meldung) => meldung.includes("zweihand setzt die Ausrüstung")), "auch am Stück");
   assert.ok(fehlerMit((daten) => { daten.wesen.testwesen.angriffe = [{ name: "biss", genauigkeit: 80, effekt: "testeffekt", tags: ["nahkampf"] }]; })
     .some((meldung) => meldung.startsWith("wesen.testwesen") && meldung.includes("Gattung")), "auch an Wesen");

@@ -169,6 +169,9 @@ export default {
     // auch je abgewehrtem LP beim Pegel aus Widerstand (src/systeme/abwehr.js)
     ppJeSchaden: 1, // PP je abgewehrtem LP beim Vorrat aus Widerstand (src/systeme/abwehr.js, Willenskraft göttlich)
     mpJeSchaden: 1, // MP je abgewehrtem LP beim Vorrat aus Widerstand (src/systeme/abwehr.js, Magieabwehr göttlich)
+    // Abzug der zweiten Hand mit zwei Waffen in Prozent (src/systeme/ausruestung.js): Genauigkeit und Schaden der zweiten,
+    // Aufschlag auf die Kosten der ganzen Aktion; zwei Dolche ohne Skill etwa so stark wie einer (Set Zwei Waffen)
+    zweiteHand: { genauigkeit: 40, schaden: 50, kosten: 50 },
     wechselAbklingzeit: 3000, // Abklingzeit des freien Waffenwechsels (src/systeme/ausruestung.js), wie der Sprint
     nachwirkung: 500, // so lange nach dem letzten Angriff (eigener oder erlittener) ist ein Wesen im Kampf (src/systeme/kampfzustand.js)
   },

@@ -1868,6 +1868,52 @@ test("Grundgerüst Zweihand: Lehrling hebt die Anforderung auf, Geselle mindert 
   assert.equal(freundin.werte.lp.aktuell, 1000);
 });
 
+test("Grundgerüst Zwei Waffen: drei Tiers bauen den Abzug der zweiten Hand ganz ab, göttlich schlägt nach einem Krit die andere Hand", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "zwei_waffen");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  assert.deepEqual([lehrling, meister].map((name) => skillVon(spiel, name).voraussetzungen), [[{ skill: "nahkampf_allgemein_lehrling", stufe: 3 }], [{ skill: "nahkampf_allgemein_geselle", stufe: 3 }]], "gestaffelt an Nahkampf allgemein");
+  const voll = (name) => stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
+  // zwei Dolche: der vom Start und ein zweiter
+  const zweiter = gegenstandTragen(spiel, ninkasi, { typ: "dolch", ...structuredClone(spiel.daten.gegenstaende.dolch) });
+  ninkasi.ausgeruestet = [ninkasi.ausgeruestet.find((id) => spiel.zustand.entitaeten[id].typ === "dolch"), zweiter.id];
+  const zweiteHand = { tags: ["nahkampf", "kurze_klinge", "zwei_waffen", "zweite_hand"] };
+  const abzug = spiel.daten.regeln.kampf.zweiteHand;
+  const wert = (ziel) => modifiziert(spiel, ninkasi, ziel, 100, zweiteHand);
+  assert.deepEqual([wert("genauigkeit"), wert("schaden"), wert("kosten.nahkampf")], [100 - abzug.genauigkeit, 100 - abzug.schaden, 100 + abzug.kosten], "ohne Skill der volle Abzug");
+  voll(lehrling);
+  assert.equal(wert("genauigkeit"), 100, "Lehrling voll: die zweite Hand trifft wie die erste");
+  voll(geselle);
+  assert.equal(wert("schaden"), 100, "Geselle voll: sie schlägt so stark");
+  voll(meister);
+  assert.equal(wert("kosten.nahkampf"), 100, "Meister voll: die Aktion kostet wie die langsamere Waffe");
+
+  // göttlich am Pfahl: jeder Treffer ein Krit, so schlägt nach jedem die andere Hand, gedämpft je Kettenstufe
+  const kampf = miniSpiel(["#####", "#...#", "#####"], {
+    skills: spiel.daten.skills, effekte: spiel.daten.effekte, gegenstaende: spiel.daten.gegenstaende, zustaende: spiel.daten.zustaende,
+  });
+  const kaempferin = lernendeSpielerin(kampf, 1, 1);
+  Object.assign(kaempferin, { inventar: [], plaetze: { hand: 2 }, modifikatoren: [{ ziel: "kritchance", art: "plus", betrag: 100000 }] });
+  kaempferin.ausgeruestet = [0, 1].map(() => gegenstandTragen(kampf, kaempferin, { typ: "dolch", ...structuredClone(spiel.daten.gegenstaende.dolch) }).id);
+  const pfahl = wesen(kampf, 2, 1, "feinde", 1000000);
+  const meldungen = meldungenMitschneiden(kampf);
+  const schlaegeJeAktion = () => {
+    meldungen.length = 0;
+    let schlaege = 0;
+    for (let i = 0; i < 200; i++) {
+      nahkampf(kampf, kaempferin, pfahl);
+      vorgangAbschliessen(kampf);
+    }
+    schlaege = meldungen.filter((meldung) => meldung.art === "schaden" || meldung.art === "verfehlt").length;
+    return schlaege / 200;
+  };
+  assert.equal(schlaegeJeAktion(), 2, "ohne göttlich schlagen beide Hände einmal");
+  kaempferin.skills = { [goettlich]: { lernpunkte: schwellenVon(spiel, skillVon(spiel, goettlich))[4], rest: 0 } };
+  assert.ok(schlaegeJeAktion() > 3, "göttlich voll: nach jedem Krit schlägt die andere Hand noch einmal");
+});
+
 test("Grundgerüst Fechten: mit freier Hand weicht Ninkasi aus und pariert, die Finte täuscht das Ziel, göttlich krittet sie Getäuschte", () => {
   const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
   const ninkasi = spielerin(spiel.zustand);

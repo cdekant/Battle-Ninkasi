@@ -19,6 +19,14 @@ export default {
   kombination: {
     schritte: [{ baustein: "angreifen", tag: "waffenlos" }],
   },
+  // Wechselschlag der zwei Waffen (daten/skills.js, zwei_waffen_goettlich): nach einem Krit der einen Hand schlägt die
+  // andere, nur mit den Profilen ihrer Waffe (Tags der Hände, src/systeme/ausruestung.js)
+  schlag_der_ersten_hand: {
+    schritte: [{ baustein: "angreifen", tag: "erste_hand" }],
+  },
+  schlag_der_zweiten_hand: {
+    schritte: [{ baustein: "angreifen", tag: "zweite_hand" }],
+  },
   // Tritt der Trunkenen Faust (daten/ninkasi.js Profil tritt, daten/skills.js trunkene_faust_geselle): Schaden wie die
   // Faust ohne den Aufschlag, dann ein Feld zurück, mit 1W4 beim Aufprall
   tritt: {

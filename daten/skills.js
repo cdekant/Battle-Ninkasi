@@ -383,6 +383,19 @@ const STANGENWAFFEN = { set: "stangenwaffen", primaer: "gewandtheit", sekundaer:
 const ZWEIHAND = { set: "zweihand", primaer: "koerperlichkeit", sekundaer: "gewandtheit" };
 const RUNDUMSCHLAG = (ziel, betrag) => ({ ziel, tag: "rundumschlag", art: "prozent", betrag });
 
+// Zwei Waffen: Handhabung mit zwei Waffen (Tag zwei_waffen, die Hände erste_hand und zweite_hand nach der Reihenfolge
+// des Anlegens, src/systeme/ausruestung.js); ohne Skill trifft die zweite Hand um 40 % schlechter und um 50 % schwächer,
+// die Aktion kostet 50 % mehr (regeln.kampf.zweiteHand), zwei Dolche sind so etwa so stark wie einer. Jeder Tier baut
+// einen Abzug um 20 % je Stufe ab, voll ganz: Lehrling die Genauigkeit (der zweite Dolch trifft mit 54 → 90), Geselle
+// den Schaden, Meister den Aufschlag, die Aktion kostet dann so viel wie die langsamere Waffe; mit allen dreien sind
+// zwei Dolche doppelt so stark wie einer, mit Lehrling und Geselle ein Drittel stärker. Göttlich Wechselschlag: nach
+// einem Krit der einen Hand schlägt die andere mit 20 % je Stufe (voll sicher) sofort noch einmal, ohne Zeit
+// (daten/effekte.js schlag_der_ersten_hand und schlag_der_zweiten_hand), auch weiter im Wechsel, gedämpft je
+// Kettenstufe. Staffel zum Grundset: der Lehrling braucht Nahkampf allgemein (Lehrling) 3, der Meister Nahkampf
+// allgemein (Geselle) 3
+const ZWEI_WAFFEN = { set: "zwei_waffen", primaer: "gewandtheit", sekundaer: "sinnlichkeit" };
+const WECHSELSCHLAG = (tag, effekt) => ({ bei: "nach_treffer", rolle: "quelle", tag, nurKritisch: true, ziel: "ziel", effekt, chance: 20 });
+
 // Fechten: Handhabung mit einer einhändigen Waffe und freier zweiter Hand (Bedingung bzw. Tag einhand_frei,
 // src/systeme/ausruestung.js); eine Laterne oder ein Schild in der zweiten Hand macht sie nicht frei. Lehrling +3
 // Ausweichen je Stufe (+15, ein Tier Ausweichen gibt +20; keine Genauigkeit, die geben die Gattungen), Geselle +3
@@ -719,6 +732,21 @@ export default {
     jeStufe: [RUNDUMSCHLAG("schaden", 10), RUNDUMSCHLAG("abklingzeit", -10)],
   },
   zweihand_goettlich: { ...ZWEIHAND, text: "skill.zweihand_goettlich", tier: 4, jeStufe: [{ ziel: "durchschlag", art: "plus", betrag: 20 }] },
+  zwei_waffen_lehrling: {
+    ...ZWEI_WAFFEN, text: "skill.zwei_waffen_lehrling", tier: 1,
+    voraussetzungen: [{ skill: "nahkampf_allgemein_lehrling", stufe: 3 }],
+    jeStufe: [{ ziel: "zweiteHand.genauigkeit", art: "prozent", betrag: -20 }],
+  },
+  zwei_waffen_geselle: { ...ZWEI_WAFFEN, text: "skill.zwei_waffen_geselle", tier: 2, jeStufe: [{ ziel: "zweiteHand.schaden", art: "prozent", betrag: -20 }] },
+  zwei_waffen_meister: {
+    ...ZWEI_WAFFEN, text: "skill.zwei_waffen_meister", tier: 3,
+    voraussetzungen: [{ skill: "nahkampf_allgemein_geselle", stufe: 3 }],
+    jeStufe: [{ ziel: "zweiteHand.kosten", art: "prozent", betrag: -20 }],
+  },
+  zwei_waffen_goettlich: {
+    ...ZWEI_WAFFEN, text: "skill.zwei_waffen_goettlich", tier: 4,
+    ausloeserJeStufe: [WECHSELSCHLAG("erste_hand", "schlag_der_zweiten_hand"), WECHSELSCHLAG("zweite_hand", "schlag_der_ersten_hand")],
+  },
   fechten_lehrling: {
     ...FECHTEN, text: "skill.fechten_lehrling", tier: 1,
     voraussetzungen: [{ skill: "nahkampf_allgemein_lehrling", stufe: 3 }],

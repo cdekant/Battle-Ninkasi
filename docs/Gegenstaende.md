@@ -1,6 +1,6 @@
 # Battle Ninkasi - Gegenstände
 
-Stand: 2026-12-14
+Stand: 2026-12-15
 
 Zuständig für: `src/systeme/inventar.js`, `src/systeme/ausruestung.js`, `src/systeme/bestreichen.js`, `src/systeme/verschleiss.js`, `src/systeme/kennen.js`
 
@@ -79,7 +79,7 @@ Regeln:
 + Rüstung bremst nach ihrem Gewicht (entschieden in [Grundlagen.md](Grundlagen.md), Zeit und Tempo): angelegt zählt sie nicht zur Last, sondern verteuert jede Aktion um ihr gefühltes Gewicht in kg mal den Faktor ihrer Art, gerundet (14 kg schwere Rüstung 18 %); das gefühlte Gewicht folgt aus Modifikatoren auf `gewicht.<tag>` für jeden Tag des Stücks (die Rüstungsskills mit `ruestung_leicht` und `ruestung_schwer`), nie unter 0; im Gepäck zählt das volle Gewicht zur Last und nichts bremst
 + Der Abzug aufs Ausweichen ist ein Nachteil des angelegten Stücks: Modifikatoren auf `ausweichabzug.<tag>` mindern ihn für jedes Stück mit diesem Tag, nie unter 0; eine Waffe, die beide Hände belegt, trägt dafür `zweihand` (siehe [Wesen.md](Wesen.md), Kampfwerte, Handhabung); angefressen bleibt er voll
 + Anzeige: das Inventarfenster nennt bei Ausrüstung die Zeit zum An- und Ablegen mit allen Modifikatoren, bei Waffen mit dem Tag `waffenwechsel`, die wirksame Verlangsamung und den wirksamen Abzug aufs Ausweichen
-+ Waffen: angelegte Gegenstände mit `angriffe` ersetzen die eigenen Profile des Wesens (die Faust), zwei Waffen sind zwei Profile, die Aktion kostet so viel wie das langsamste; jedes Profil trägt eine Gattung, die Hände geben ihm einen Tag der Handhabung (siehe [Wesen.md](Wesen.md), Kampfwerte)
++ Waffen: angelegte Gegenstände mit `angriffe` ersetzen die eigenen Profile des Wesens (die Faust), zwei Waffen sind zwei Profile, die Aktion kostet so viel wie das langsamste, mit dem Abzug der zweiten Hand (siehe [Wesen.md](Wesen.md), Kampfwerte, Zwei Waffen); jedes Profil trägt eine Gattung, die Hände geben ihm einen Tag der Handhabung (siehe [Wesen.md](Wesen.md), Kampfwerte)
 + Auslöser an der Ausrüstung gelten für die Trägerin, nach ihren eigenen und denen ihrer Zustände
 + Fluch: angelegt lässt sich ein verfluchter Gegenstand weder ablegen noch fallen lassen, werfen oder beim Anlegen eines anderen wegtauschen; bekannt wird der Fluch beim Anlegen oder schon beim Aufheben mit Fluchgespür (im Gepäck dann "verflucht"); beim Tod fällt er mit allem anderen; `fluch_aufheben` nimmt die Flüche aller angelegten Gegenstände des Ziels, einen Gegenstand dafür gibt es noch nicht
 + Angefressene Ausrüstung wirkt schwächer: die Vorteile ihrer Modifikatoren (`plus` und `prozent` über 0, `mal` über 100) sinken im Verhältnis der Haltbarkeit (`haltbarkeitProzent`, skaliert wie bei den Zuständen), Nachteile bleiben voll; eine zerfressene Platte schützt kaum noch und bleibt doch schwer

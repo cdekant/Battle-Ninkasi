@@ -11,7 +11,7 @@ import { HINTERLASSENSCHAFT_REGELN, MODIFIKATORARTEN } from "./werte.js";
 import { TRIFFT_ARTEN, ZIELARTEN } from "../systeme/zielauswahl.js";
 import { STAPELREGELN, VERLAEUFE } from "../systeme/zustaende.js";
 import { KAMPFWERTE } from "../systeme/kampf.js";
-import { TAGS_DER_HANDHABUNG } from "../systeme/ausruestung.js";
+import { TAGS_DER_HANDHABUNG, TAGS_DER_HAENDE } from "../systeme/ausruestung.js";
 import { FAEHIGKEITSARTEN } from "../systeme/faehigkeiten.js";
 import { BEZIEHUNGEN } from "../systeme/fraktionen.js";
 import { WACHZUSTAENDE } from "../systeme/wahrnehmung.js";
@@ -227,7 +227,7 @@ function pruefeGattung(daten, art, tags, stelle, fehler) {
 }
 
 function pruefeOhneHandhabung(tags = [], stelle, fehler) {
-  const gesetzt = tags.filter((tag) => TAGS_DER_HANDHABUNG.includes(tag));
+  const gesetzt = tags.filter((tag) => TAGS_DER_HANDHABUNG.includes(tag) || TAGS_DER_HAENDE.includes(tag));
   if (gesetzt.length) fehler.push(`${stelle}: ${gesetzt.join(", ")} setzt die Ausrüstung nach den Händen, nicht die Daten`);
 }
 
@@ -239,7 +239,7 @@ function pruefeGattungen(daten, fehler) {
     if (!istTextliste(gattungen[art]) || gattungen[art].length === 0) { fehler.push(`gattungen.${art}: muss eine Liste von Tags sein`); continue; }
     for (const tag of gattungen[art]) {
       if (gesehen.has(tag)) fehler.push(`gattungen.${art}: ${tag} kommt doppelt vor`);
-      if (TAGS_DER_HANDHABUNG.includes(tag)) fehler.push(`gattungen.${art}: ${tag} ist ein Tag der Handhabung`);
+      if (TAGS_DER_HANDHABUNG.includes(tag) || TAGS_DER_HAENDE.includes(tag)) fehler.push(`gattungen.${art}: ${tag} ist ein Tag der Handhabung`);
       gesehen.add(tag);
     }
   }
@@ -421,6 +421,11 @@ function pruefeRegeln(daten, regeln, fehler) {
   for (const [feld, untergrenze] of Object.entries(KAMPFREGELN)) {
     const wert = regeln.kampf[feld];
     if (!istGanzzahl(wert) || wert < untergrenze) fehler.push(`regeln.kampf.${feld} muss eine ganze Zahl >= ${untergrenze} sein`);
+  }
+  // Abzug der zweiten Hand (systeme/ausruestung.js) in Prozent
+  const zweiteHand = regeln.kampf.zweiteHand;
+  if (!istObjekt(zweiteHand) || ["genauigkeit", "schaden", "kosten"].some((name) => !istZahlAbNull(zweiteHand[name])) || zweiteHand.genauigkeit > 100 || zweiteHand.schaden > 100) {
+    fehler.push("regeln.kampf.zweiteHand muss { genauigkeit, schaden, kosten } als ganze Zahlen >= 0 sein, genauigkeit und schaden höchstens 100");
   }
 }
 

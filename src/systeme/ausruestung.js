@@ -20,7 +20,12 @@
 //                  Handhabung: Profile mit dem Tag nahkampf bekommen einen Tag nach dem, was die Hände halten
 //                  (TAGS_DER_HANDHABUNG, nie in den Daten): zweihand für eine Waffe, die beide Hände belegt, zwei_waffen
 //                  für zwei Waffen, einhand_frei für eine einhändige Waffe neben einer leeren Hand; eine Fackel ist eine
-//                  Waffe, eine Laterne nicht, macht die Hand aber auch nicht frei
+//                  Waffe, eine Laterne nicht, macht die Hand aber auch nicht frei; bei zwei Waffen dazu erste_hand bzw.
+//                  zweite_hand (TAGS_DER_HAENDE, nach der Reihenfolge des Anlegens)
+// Abzug der zweiten Hand (Modifikatorquelle "handhabung", Quelle "handhabung"): mit zwei Waffen trifft die zweite
+//   schlechter und schwächer (genauigkeit und schaden mit dem Tag zweite_hand), die ganze Aktion kostet mehr (kosten.nahkampf
+//   mit dem Tag zwei_waffen), je um regeln.kampf.zweiteHand in Prozent; Modifikatoren auf zweiteHand.<abzug> mindern
+//   den Abzug selbst, nie unter 0 (Set Zwei Waffen, daten/skills.js)
 //   modifikatoren: wirken, solange der Gegenstand angelegt ist (Modifikatorquelle "ausruestung", Quelle
 //                  "ausruestung:<id>"), z.B. Rüstung, Abzug aufs Ausweichen, Set-Boni mit wenn traegt_tag
 //   ausloeser:     gelten für die Trägerin, nach ihren eigenen und denen ihrer Zustände (kern/ausloeser.js)
@@ -285,6 +290,8 @@ export function nahkampfwaffenInDerHand(spiel, wesen) {
 }
 
 export const TAGS_DER_HANDHABUNG = ["zweihand", "zwei_waffen", "einhand_frei"];
+// Tags der Hände bei zwei Waffen, nie in den Daten (die zweite auch für eine dritte und jede weitere Waffe)
+export const TAGS_DER_HAENDE = ["erste_hand", "zweite_hand"];
 
 // Tag der Handhabung nach dem, was die Hände halten, oder null (etwa Waffe und Laterne)
 export function handhabungVon(spiel, wesen) {
@@ -302,7 +309,7 @@ export function handhabungVon(spiel, wesen) {
 bedingungAnmelden("handhabung", { tag: TAGS_DER_HANDHABUNG }, (spiel, entitaet, { tag }) => handhabungVon(spiel, entitaet) === tag);
 
 // Die Angriffsprofile angelegter Waffen in der Reihenfolge des Anlegens oder null ohne Waffe; Profile mit dem Tag
-// nahkampf als Kopie mit dem Tag der Handhabung
+// nahkampf als Kopie mit dem Tag der Handhabung, bei zwei Waffen dazu dem Tag ihrer Hand
 export function waffenprofile(spiel, wesen) {
   if (!wesen.ausgeruestet?.length) return null;
   // jedes Profil kennt seine Waffe (gegenstandId), für den Anstrich (systeme/bestreichen.js)
@@ -310,8 +317,28 @@ export function waffenprofile(spiel, wesen) {
   if (!profile.length) return null;
   const handhabung = handhabungVon(spiel, wesen);
   if (!handhabung) return profile;
-  return profile.map((profil) => (profil.tags?.includes("nahkampf") ? { ...profil, tags: [...profil.tags, handhabung] } : profil));
+  const haende = handhabung === "zwei_waffen" ? nahkampfwaffenInDerHand(spiel, wesen).map((waffe) => waffe.id) : [];
+  return profile.map((profil) => {
+    if (!profil.tags?.includes("nahkampf")) return profil;
+    const hand = haende.indexOf(profil.gegenstandId);
+    const tags = hand < 0 ? [...profil.tags, handhabung] : [...profil.tags, handhabung, TAGS_DER_HAENDE[Math.min(hand, 1)]];
+    return { ...profil, tags };
+  });
 }
+
+// Modifikatorquelle "handhabung": der Abzug der zweiten Hand bei zwei Waffen, gemindert durch Modifikatoren auf
+// zweiteHand.<abzug> (ohne diese Quelle abgefragt)
+anmelden("modifikatorquellen", "handhabung", (spiel, wesen) => {
+  if (!wesen.ausgeruestet?.length || handhabungVon(spiel, wesen) !== "zwei_waffen") return [];
+  const abzuege = spiel.daten.regeln.kampf.zweiteHand;
+  const abzug = (name) => Math.max(0, modifiziert(spiel, wesen, `zweiteHand.${name}`, abzuege[name], { ohneQuelle: "handhabung" }));
+  const ergebnis = [
+    { ziel: "genauigkeit", tag: "zweite_hand", art: "prozent", betrag: -abzug("genauigkeit") },
+    { ziel: "schaden", tag: "zweite_hand", art: "prozent", betrag: -abzug("schaden") },
+    { ziel: "kosten.nahkampf", tag: "zwei_waffen", art: "prozent", betrag: abzug("kosten") },
+  ];
+  return ergebnis.filter((modifikator) => modifikator.betrag !== 0).map((modifikator) => ({ ...modifikator, quelle: "handhabung" }));
+});
 
 // Fähigkeiten der angelegten Gegenstände, in der Reihenfolge des Anlegens
 anmelden("faehigkeitsquellen", "ausruestung", (spiel, wesen) => {
