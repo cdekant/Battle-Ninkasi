@@ -382,7 +382,7 @@ Regeln:
 
 + Eine Jägerin kommt nur, wenn die Spielerin einen Glimmer hat, nicht im Hub (Tiefe 0), nicht in der Arena und solange keine lebende Jägerin auf der Ebene ist
 + Sie erscheint auf einem zufälligen freien Feld außer Sicht, auf dem sie stehen kann (keine geschlossene Tür) und von dem aus sie Ninkasi erreicht, mindestens `abstand` (mit `jaegerinAbstand`) Schritte entlang des Wegs entfernt (`abstandskarte`, Wurf `jaegerin_feld`); gibt es keins, kommt sie nicht und der Glimmer bleibt
-+ Sie kennt den Ort der Spielerin (Vorrangbefehl `angreifen`, siehe KI) und jagt sofort; mit der Chance `jaegerinOhneSpur` (Wurf `jaegerin_ohne_spur`, ohne Chance kein Wurf) kennt sie ihn nicht, kommt `wach` ohne Vorrangbefehl und muss die Spielerin erst bemerken (siehe Wahrnehmung); ihr Auftreten senkt den Glimmer um `senkenBeimAuftreten` Prozent (abgerundet)
++ Sie kennt den Ort der Spielerin (Vorrangbefehl `angreifen`, siehe KI) und jagt sofort; mit der Chance `jaegerinOhneSpur` (Wurf `jaegerin_ohne_spur`, ohne Chance kein Wurf) kennt sie ihn nicht, kommt `wach` ohne Vorrangbefehl und muss die Spielerin erst bemerken (siehe Wahrnehmung); ihr Auftreten senkt den Glimmer um `senkenBeimAuftreten` Prozent (kaufmännisch gerundet)
 + Sie gibt EP wie jedes Wesen ihrer Stärke
 
 ## Skills und Lernen

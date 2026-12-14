@@ -940,7 +940,7 @@ Drei Wege zu den Vorräten des Geistes: Die Meditation ist aktiv und bei leichte
 
 + Eigenschaften: Sinnlichkeit, sekundär Klugheit
 + Grundset mit vier Tiers, unabhängig von der Disziplin, ohne die Krits (Schärfe) und ohne Rückschlag und Kontrollverlust (Selbstbeherrschung): Lehrling seltener Fehlschläge, nüchtern wie im Rausch, Geselle geringere Kosten an PP, Meister ein Fehlschlag gibt einen Teil der PP zurück (der mildere Fehlschlag neben dem selteneren), göttlich fehlende PP deckt der Pegel, der Rausch selbst wird zum Treibstoff; der Glimmer wächst dabei nach den vollen Kosten
-+ Voraussetzung für Disziplinen und die Sets quer zu ihnen
++ Voraussetzung für Disziplinen und die Sets quer zu ihnen (Selbstbeherrschung, Schärfe, Abschirmen, Willenskraft)
 
 ### Ekstase
 
@@ -970,6 +970,7 @@ Die angeborene Fähigkeit des PP-Vorrats (siehe [Charakter.md](Charakter.md), F�
 **Im Spiel**
 
 + Eigenschaften: Sinnlichkeit, sekundär Trinkfestigkeit
++ Hängt gestaffelt an Psi allgemein (siehe vorne, Form)
 + Willenskraft mildert Rückschlag und Kontrollverlust schon über Widerstand und Dauer; Selbstbeherrschung setzt deshalb an Chance und Stärke der Ausgänge der Risikotabelle an und wirkt zusätzlich
 + Lehrling: ein Rückschlag wird schwächer
 + Geselle: seltener
@@ -999,6 +1000,7 @@ Die angeborene Fähigkeit des PP-Vorrats (siehe [Charakter.md](Charakter.md), F�
 **Im Spiel**
 
 + Eigenschaften: Klugheit, sekundär Trinkfestigkeit
++ Hängt gestaffelt an Psi allgemein, eine Stufe milder als die übrigen Sets der Psi (Lehrling und Meister verlangen Lehrling bzw. Geselle des Grundsets auf Stufe 2), weil die Abwehr des Geistes auch Builds dient, die selbst wenig Psi wirken
 + Hebt die Verteidigung `willenskraft` gegen Psi und den Widerstand gegen die Schadensart `psi`, mit der Obergrenze aller Widerstände (siehe Kampf, Verteidigung)
 + Geistige Kontrolle sind Zustände, die bestimmen, was ein Wesen will, nicht was sein Körper kann: Verwirrung, Beherrschung, Zwietracht, Furcht; Betäubung, Festhalten und Verlangsamung sind körperlich und gehören nicht dazu
 + Wirkt gegen jeden Psi-Schaden und jede geistige Kontrolle, auch gegen Rückschlag und Kontrollverlust der eigenen Psi; Selbstbeherrschung wirkt dort zusätzlich, gegen eine magische Verwirrung Magieabwehr (siehe Magie, Magieabwehr)

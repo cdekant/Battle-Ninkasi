@@ -153,7 +153,7 @@ anmelden("zeitereignisse", "jaegerin_eintreffen", (spiel, { tiefe, betretenUm })
   jaegerinErscheinen(spiel);
 });
 
-// Die Spielerin tötet eine Jägerin: ihr Glimmer sinkt nach glimmerBeimSieg (Prozent, abgerundet)
+// Die Spielerin tötet eine Jägerin: ihr Glimmer sinkt nach glimmerBeimSieg (Prozent, kaufmännisch gerundet)
 anmelden("haken", "nach_tod", (spiel, kontext) => {
   const ninkasi = spielerin(spiel.zustand);
   const opfer = spiel.zustand.entitaeten[kontext.zielId];

@@ -98,7 +98,7 @@ test("Jägerin bei Psi: erscheint außer Sicht mit Abstand, kennt Ninkasi, senkt
   assert.ok(jaegerin && !weitere.length);
   assert.ok(abstand(jaegerin.position, ninkasi.position) >= SICHER.abstand);
   assert.deepEqual(jaegerin.ki.vorrang, { anweisung: "angreifen", zielId: ninkasi.id });
-  assert.equal(ninkasi.werte.glimmer.aktuell, 40 - 13, "erst +10, dann ein Drittel weniger (abgerundet)");
+  assert.equal(ninkasi.werte.glimmer.aktuell, 40 - 13, "erst +10, dann ein Drittel weniger (kaufmännisch gerundet)");
   assert.ok(meldungen.some((meldung) => meldung.art === "jaegerin_naht"));
   ninkasi.abklingzeiten = {};
   befehlAusfuehren(spiel, ninkasi, { art: "faehigkeit", faehigkeit: "stich", ziel: { id: ziel.id } });

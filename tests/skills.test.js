@@ -1095,6 +1095,8 @@ test("Grundgerüst Willenskraft: vier Tiers, Psi trifft seltener, halber Psi-Sch
   const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "willenskraft");
   assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
   const [lehrling, geselle, meister, goettlich] = tiers;
+  assert.deepEqual(skillVon(spiel, lehrling).voraussetzungen, [{ skill: "psi_allgemein_lehrling", stufe: 2 }], "hängt gestaffelt an Psi allgemein, eine Stufe milder");
+  assert.deepEqual(skillVon(spiel, meister).voraussetzungen, [{ skill: "psi_allgemein_geselle", stufe: 2 }], "Meister über den Gesellen des Grundsets");
   const voll = (name) => stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
   const genauigkeit = spiel.daten.regeln.normierung.trefferchance.wesen;
   const chance = (gegen) => {
@@ -1282,6 +1284,8 @@ test("Grundgerüst Selbstbeherrschung: vier Tiers, halber Rückschlag, Rückschl
   const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "selbstbeherrschung");
   assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
   const [lehrling, geselle, meister, goettlich] = tiers;
+  assert.deepEqual(skillVon(spiel, lehrling).voraussetzungen, [{ skill: "psi_allgemein_lehrling", stufe: 3 }], "hängt gestaffelt an Psi allgemein");
+  assert.deepEqual(skillVon(spiel, meister).voraussetzungen, [{ skill: "psi_allgemein_geselle", stufe: 3 }], "Meister über den Gesellen des Grundsets");
   const voll = (name) => stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
   const psi = { tags: ["psi"] };
   const staerke = (ausgang, umstaende = psi) => modifiziert(spiel, ninkasi, `risikostaerke.${ausgang}`, 100, umstaende);

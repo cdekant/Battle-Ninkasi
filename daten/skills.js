@@ -380,7 +380,9 @@ const BESTREICHEN = { set: "bestreichen", primaer: "gewandtheit", sekundaer: "br
 // Skills allein), Meister -10 % je Stufe auf die Dauer von Zuständen mit dem Tag geist (geistige Kontrolle wie
 // verwirrt), bei "multiplizieren" mal 0,5, göttlich +20 % je Stufe auf ppAusWiderstand (src/systeme/abwehr.js): der
 // abgewehrte Psi-Schaden füllt die PP, voll ganz, zu regeln.kampf.ppJeSchaden 1 je LP (20 Psi, 10 abgewehrt: +10 PP).
-// Wirkt auch gegen Rückschlag und Kontrollverlust der eigenen Psi, Selbstbeherrschung kommt dazu.
+// Wirkt auch gegen Rückschlag und Kontrollverlust der eigenen Psi, Selbstbeherrschung kommt dazu. Hängt gestaffelt an
+// Psi allgemein, eine Stufe milder als die übrigen Sets der Psi (Lehrling 2, Geselle 2), weil die Abwehr auch Builds
+// ohne viel eigene Psi dient.
 const WILLENSKRAFT = { set: "willenskraft", primaer: "klugheit", sekundaer: "trinkfestigkeit" };
 const WILLENSKRAFT_JE_TIER = [
   [{ ziel: "willenskraft", art: "plus", betrag: 8 }],
@@ -422,7 +424,7 @@ const PSI_ALLGEMEIN_JE_TIER = [
 
 // Selbstbeherrschung: Psi im Rausch beherrschen (Spieldesign in docs/Skills.md, Psi), quer zu den Disziplinen. Willenskraft
 // mildert Rückschlag und Kontrollverlust schon über Widerstand und Dauer; Selbstbeherrschung setzt an Stärke und Chance
-// der Ausgänge der Risikotabelle an (src/systeme/faehigkeiten.js) und wirkt zusätzlich. Lehrling -10 % je Stufe auf
+// der Ausgänge der Risikotabelle an (src/systeme/faehigkeiten.js) und wirkt zusätzlich; hängt gestaffelt an Psi allgemein. Lehrling -10 % je Stufe auf
 // risikostaerke.rueckschlag (mal 0,9 bis 0,5: der Rückschlag halb so stark), Geselle +100 je Stufe auf
 // risikoverschiebung.rueckschlag (Rückschläge erst ab 13 bis 17 statt 12 ‰, bei 32 ‰ 15 statt 20 %), Meister -10 % je
 // Stufe auf risikostaerke.kontrollverlust (Schaden und Verwirrung mal 0,9 bis 0,5), göttlich +20 je Stufe auf
@@ -776,17 +778,29 @@ export default {
   kennerschaft_lehrling: { ...KENNERSCHAFT, text: "skill.kennerschaft_lehrling", tier: 1, jeStufe: [{ ziel: "kennerschaft", art: "plus", betrag: 12 }] },
   kennerschaft_geselle: { ...KENNERSCHAFT, text: "skill.kennerschaft_geselle", tier: 2, jeStufe: [{ ziel: "fluchGespuer", art: "plus", betrag: 20 }] },
   kennerschaft_meister: { ...KENNERSCHAFT, text: "skill.kennerschaft_meister", tier: 3, jeStufe: [{ ziel: "gegenstandspflege", art: "plus", betrag: 10 }] },
-  willenskraft_lehrling: { ...WILLENSKRAFT, text: "skill.willenskraft_lehrling", tier: 1, jeStufe: WILLENSKRAFT_JE_TIER[0] },
+  willenskraft_lehrling: {
+    ...WILLENSKRAFT, text: "skill.willenskraft_lehrling", tier: 1, jeStufe: WILLENSKRAFT_JE_TIER[0],
+    voraussetzungen: [{ skill: "psi_allgemein_lehrling", stufe: 2 }],
+  },
   willenskraft_geselle: { ...WILLENSKRAFT, text: "skill.willenskraft_geselle", tier: 2, jeStufe: WILLENSKRAFT_JE_TIER[1] },
-  willenskraft_meister: { ...WILLENSKRAFT, text: "skill.willenskraft_meister", tier: 3, jeStufe: WILLENSKRAFT_JE_TIER[2] },
+  willenskraft_meister: {
+    ...WILLENSKRAFT, text: "skill.willenskraft_meister", tier: 3, jeStufe: WILLENSKRAFT_JE_TIER[2],
+    voraussetzungen: [{ skill: "psi_allgemein_geselle", stufe: 2 }],
+  },
   willenskraft_goettlich: { ...WILLENSKRAFT, text: "skill.willenskraft_goettlich", tier: 4, jeStufe: WILLENSKRAFT_JE_TIER[3] },
   psi_allgemein_lehrling: { ...PSI_ALLGEMEIN, text: "skill.psi_allgemein_lehrling", tier: 1, jeStufe: PSI_ALLGEMEIN_JE_TIER[0] },
   psi_allgemein_geselle: { ...PSI_ALLGEMEIN, text: "skill.psi_allgemein_geselle", tier: 2, jeStufe: PSI_ALLGEMEIN_JE_TIER[1] },
   psi_allgemein_meister: { ...PSI_ALLGEMEIN, text: "skill.psi_allgemein_meister", tier: 3, jeStufe: PSI_ALLGEMEIN_JE_TIER[2] },
   psi_allgemein_goettlich: { ...PSI_ALLGEMEIN, text: "skill.psi_allgemein_goettlich", tier: 4, jeStufe: PSI_ALLGEMEIN_JE_TIER[3] },
-  selbstbeherrschung_lehrling: { ...SELBSTBEHERRSCHUNG, text: "skill.selbstbeherrschung_lehrling", tier: 1, jeStufe: SELBSTBEHERRSCHUNG_JE_TIER[0] },
+  selbstbeherrschung_lehrling: {
+    ...SELBSTBEHERRSCHUNG, text: "skill.selbstbeherrschung_lehrling", tier: 1, jeStufe: SELBSTBEHERRSCHUNG_JE_TIER[0],
+    voraussetzungen: [{ skill: "psi_allgemein_lehrling", stufe: 3 }],
+  },
   selbstbeherrschung_geselle: { ...SELBSTBEHERRSCHUNG, text: "skill.selbstbeherrschung_geselle", tier: 2, jeStufe: SELBSTBEHERRSCHUNG_JE_TIER[1] },
-  selbstbeherrschung_meister: { ...SELBSTBEHERRSCHUNG, text: "skill.selbstbeherrschung_meister", tier: 3, jeStufe: SELBSTBEHERRSCHUNG_JE_TIER[2] },
+  selbstbeherrschung_meister: {
+    ...SELBSTBEHERRSCHUNG, text: "skill.selbstbeherrschung_meister", tier: 3, jeStufe: SELBSTBEHERRSCHUNG_JE_TIER[2],
+    voraussetzungen: [{ skill: "psi_allgemein_geselle", stufe: 3 }],
+  },
   selbstbeherrschung_goettlich: { ...SELBSTBEHERRSCHUNG, text: "skill.selbstbeherrschung_goettlich", tier: 4, jeStufe: SELBSTBEHERRSCHUNG_JE_TIER[3] },
   abschirmen_lehrling: {
     ...ABSCHIRMEN, text: "skill.abschirmen_lehrling", tier: 1, jeStufe: ABSCHIRMEN_JE_TIER[0],
