@@ -27,7 +27,7 @@ Zuständiges Dokument: docs/Entwicklung.md, Ablauf einer Version. Ein Set ist ei
 + Hat das Set im Entwurf weniger als vier Tiers, schlägt der Plan einen göttlichen Tier vor (anders als die Tiers darunter, nicht nur mehr Zahl) oder begründet, warum keiner nötig ist
 + Für jeden Tier prüfen, ob schon Stufe 1 die Mechanik praktisch ganz erledigt (etwa Fallen auf Nachbarfeldern sicher ertasten: wer Feld für Feld geht, tritt nie mehr hinein) und so die übrigen Stufen, Tiers darunter oder Sets quer dazu entwertet; dann staffelt jede Stufe etwas, das im Spiel einen Unterschied macht (eine Schwelle wie die Tarnung, eine Chance, eine Abklingzeit), und der Plan nennt, was Stufe 1 und Stufe 5 ergeben
 + Neue Tags und Modifikatorziele vorher auf ihren Namen prüfen (`grep -rn` über `daten/`, `datenproben/`, `src/`, `tests/`): ein Name, der schon als Wesen, Zustand oder in Testdaten vorkommt, gilt dem Kompendium als Verweis
-+ Überschneidungen mit noch nicht umgesetzten Sets derselben Kategorie benennen (etwa Willenskraft und Selbstbeherrschung beim Rückschlag) und sagen, wo der Hinweis in `docs/Skills.md` hinkommt; auch Sets anderer Kategorien, die dieselbe Information liefern statt dieselbe Zahl (Gespür für Magie und Kennerschaft verrieten beide den Fluch)
++ Überschneidungen mit noch nicht umgesetzten Sets derselben Kategorie benennen (etwa Willenskraft und Selbstbeherrschung beim Rückschlag) und sagen, wo der Hinweis in `docs/Skills.md` hinkommt; auch Sets anderer Kategorien, die dieselbe Information liefern statt dieselbe Zahl (Gespür für Magie und Kennerschaft verrieten beide den Fluch); jede Überschneidung am Eintrag des anderen Sets in `docs/Skills.md` nachlesen, nicht aus dem Namen schließen (Zurückwerfen beim Schildkampf klingt nach Rückstoß, wirft aber Geschosse zurück)
 
 ## 3. Umsetzen
 
@@ -50,6 +50,7 @@ Zuständiges Dokument: docs/Entwicklung.md, Ablauf einer Version. Ein Set ist ei
 + Was sich ändert (Siege, LP-Verlust, Zeit, Getränke) kurz festhalten; trennt die Arena nicht, das sagen
 + Nennt kein Muster der Arena das Set (`datenproben/arenamuster.js`), das sagen und im Bericht vorschlagen, ob ein passender Archetyp es bekommen soll
 + Lernt ein Muster das Set, prüfen, ob die Lage der Arena seine Tiers auch erreicht (Pegel, Abklingzeit, Vorräte, Taktik; die Brau-Magierin zaubert nüchtern, das spätere Verpatzen von Magie allgemein greift nie); wenn nicht, das im Bericht sagen statt aus gleichen Zahlen auf ein schwaches Set zu schließen
++ Verdrängt das Set in der Verteilung eines Musters ein anderes (Rauschkraft nahm der Brauserkerin die Wuchtwaffen), dieselbe Verteilung zusätzlich ohne das Set messen, etwa mit einer Kopie des Musters, die es nicht nennt; sonst misst die Arena den Tausch statt des Sets
 
 ## 5. Doku nachführen
 
