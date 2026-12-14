@@ -156,6 +156,25 @@ test("Kampfespegel: jeder Treffer bringt Gewinn nach der Kurve über dem Pegel, 
   assert.equal(gewinnJeTreffer(spiel, trinkerin, "pp"), 600);
 });
 
+test("Kampfespegel: ein Modifikator mit Tag ausgeteilt oder erlitten wirkt nur auf diese Seite, die Kurve gilt auch für sein Plus", () => {
+  const { spiel, trinkerin, gegner } = zweiImKampf({ pegel: 150 });
+  trinkerin.stoffwechsel.kampfgewinn.pegel = { jeTreffer: 0, kurve: [[99, 0], [100, 100]] };
+  modifikatorHinzufuegen(trinkerin, { ziel: "kampfgewinn.pegel", tag: "ausgeteilt", art: "plus", betrag: 1000, quelle: "test" });
+  hakenAusloesen(spiel, "nach_treffer", { quelleId: gegner.id, urheberId: gegner.id, zielId: trinkerin.id, tags: [] });
+  assert.equal(trinkerin.werte.pegel.aktuell, 150, "erlitten: nichts");
+  hakenAusloesen(spiel, "nach_treffer", { quelleId: trinkerin.id, urheberId: trinkerin.id, zielId: gegner.id, tags: [] });
+  assert.equal(trinkerin.werte.pegel.aktuell, 160, "ausgeteilt: 10 Pegelpunkte");
+  modifikatorHinzufuegen(trinkerin, { ziel: "kampfgewinn.pegel", tag: "erlitten", art: "plus", betrag: 500, quelle: "test" });
+  hakenAusloesen(spiel, "nach_treffer", { quelleId: gegner.id, urheberId: gegner.id, zielId: trinkerin.id, tags: [] });
+  assert.equal(trinkerin.werte.pegel.aktuell, 165);
+  assert.equal(gewinnJeTreffer(spiel, trinkerin, "pegel"), 0, "ohne Seite wirkt keiner der beiden");
+
+  trinkerin.werte.pegel.aktuell = 50;
+  assert.equal(gewinnJeTreffer(spiel, trinkerin, "pegel", undefined, false, "ausgeteilt"), 0, "unter der Schwelle der Kurve auch kein Plus");
+  modifikatorHinzufuegen(trinkerin, { ziel: "kurvenverschiebung.kampfgewinn.pegel", art: "plus", betrag: -50, quelle: "test" });
+  assert.equal(gewinnJeTreffer(spiel, trinkerin, "pegel", undefined, false, "ausgeteilt"), 1000);
+});
+
 test("Kampfespegel: Verschiebung der Kurve des Gewinns, auch zu niedrigerem Pegel, und Gewinn bei Krits", () => {
   const { spiel, trinkerin, gegner } = zweiImKampf({ pegel: 0 });
   assert.equal(gewinnJeTreffer(spiel, trinkerin, "pp"), 0);

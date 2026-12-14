@@ -24,7 +24,8 @@
 //   "kurvenverschiebung.<wert>" Plus verschiebt die Kurve nach rechts (z.B. Optimum der LP nach oben)
 //   "abbau.pegel"               Plus oder Prozent auf den Abbau des Pegels
 //   "imKampf.<wert>"            Plus in Prozentpunkten auf den Anteil der Rate im Kampf (z.B. Regeneration im Kampf)
-//   "kampfgewinn.<wert>"        Plus oder Prozent auf den Gewinn je Treffer
+//   "kampfgewinn.<wert>"        Plus oder Prozent auf den Gewinn je Treffer, mit Tag "ausgeteilt" oder "erlitten" nur
+//                               auf eine Seite (Kampfrausch); danach gilt die Kurve
 //   "kurvenverschiebung.kampfgewinn.<wert>"  Plus verschiebt die Kurve des Gewinns, negativ zu niedrigerem Pegel (Rauschgeist)
 //   "kampfgewinnKrit.<wert>"    Prozent des Gewinns bei einem kritischen Treffer, ausgeteilt wie erlitten (Grundwert 100)
 //   "rausch.<veraenderer>"      Plus oder Prozent auf die Chance eines Befehlsveränderers aus dem Rausch (Standfestigkeit)
@@ -66,15 +67,18 @@ export function wirksameRate(spiel, entitaet, wertName) {
   return prozentVon(rateBeimPegel(spiel, entitaet, wertName), anteilImKampf(spiel, entitaet, wertName)) + 0;
 }
 
-// Gewinn eines Werts je Treffer in Hundertsteln beim aktuellen Pegel, mit Modifikatoren, nie negativ; dauer: Grundkosten
+// Gewinn eines Werts je Treffer in Hundertsteln beim aktuellen Pegel, mit Modifikatoren, nie negativ; die Kurve gilt nach
+// den Modifikatoren, so folgt auch ein Plus aus Skills der Schwelle (Kampfrausch bei Grundwert 0); dauer: Grundkosten
 // des Schlags, der Gewinn wächst mit ihr, so gewinnen schnelle und schwere Waffen je Zeit gleich viel (Vorgabe die Norm);
-// kritisch: der Treffer war ein Krit, dann gilt dazu "kampfgewinnKrit.<wert>"
-export function gewinnJeTreffer(spiel, entitaet, wertName, dauer = WELTTICK, kritisch = false) {
+// kritisch: der Treffer war ein Krit, dann gilt dazu "kampfgewinnKrit.<wert>"; seite: "ausgeteilt" oder "erlitten", als
+// Tag der Abfrage, so wirkt ein Modifikator mit diesem Tag nur auf eine Seite des Treffers
+export function gewinnJeTreffer(spiel, entitaet, wertName, dauer = WELTTICK, kritisch = false, seite = undefined) {
   const gewinn = entitaet.stoffwechsel?.kampfgewinn?.[wertName];
   if (!gewinn) return 0;
   const stelle = entitaet.werte.pegel.aktuell - modifiziert(spiel, entitaet, `kurvenverschiebung.kampfgewinn.${wertName}`, 0);
   const anteil = wertAufKurve(gewinn.kurve, stelle);
-  let jeNorm = Math.max(0, modifiziert(spiel, entitaet, `kampfgewinn.${wertName}`, prozentVon(gewinn.jeTreffer, anteil)));
+  const umstaende = seite ? { tags: [seite] } : {};
+  let jeNorm = Math.max(0, prozentVon(modifiziert(spiel, entitaet, `kampfgewinn.${wertName}`, gewinn.jeTreffer, umstaende), anteil));
   if (kritisch) jeNorm = prozentVon(jeNorm, Math.max(0, modifiziert(spiel, entitaet, `kampfgewinnKrit.${wertName}`, 100)));
   return Math.floor((jeNorm * dauer) / WELTTICK);
 }
@@ -142,7 +146,7 @@ anmelden("welttick", "stoffwechsel", (spiel) => {
 // Kampfespegel: jeder Treffer zwischen zwei Wesen bringt beiden ihren Gewinn, ausgeteilt wie erlitten; je Treffer
 // statt je Schadenspunkt, damit der Gewinn nicht mit dem Schaden der Tiefe wächst; gewichtet nach der Dauer des
 // Schlags (kontext.dauer, Grundkosten von Profil, Schuss oder Wurf; ohne sie die Norm); ein Krit (kontext.kritisch) zählt
-// für beide nach ihrem "kampfgewinnKrit"
+// für beide nach ihrem "kampfgewinnKrit"; die Seite (ausgeteilt, erlitten) geht als Tag an die Modifikatoren
 function kampfgewinnVerbuchen(spiel, kontext) {
   const entitaeten = spiel.zustand.entitaeten;
   const angreiferin = entitaeten[kontext.quelleId], ziel = entitaeten[kontext.zielId];
@@ -151,7 +155,8 @@ function kampfgewinnVerbuchen(spiel, kontext) {
     if (!wesen.stoffwechsel?.kampfgewinn || !hatWert(wesen, "pegel")) continue;
     for (const wertName of Object.keys(wesen.stoffwechsel.kampfgewinn)) {
       if (!hatWert(wesen, wertName)) continue;
-      const gewinn = gewinnJeTreffer(spiel, wesen, wertName, kontext.dauer ?? WELTTICK, kontext.kritisch === true);
+      const seite = wesen === angreiferin ? "ausgeteilt" : "erlitten";
+      const gewinn = gewinnJeTreffer(spiel, wesen, wertName, kontext.dauer ?? WELTTICK, kontext.kritisch === true, seite);
       if (gewinn > 0) wertAendernInHundertsteln(spiel, wesen, wertName, gewinn);
     }
   }

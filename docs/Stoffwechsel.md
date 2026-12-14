@@ -1,6 +1,6 @@
 # Battle Ninkasi - Stoffwechsel
 
-Stand: 2026-12-13
+Stand: 2026-12-14
 
 Mitprüfen bei Änderungen: [Grundlagen.md](Grundlagen.md), [Spielverlauf.md](Spielverlauf.md), [Wesen.md](Wesen.md), [Brauen.md](Brauen.md), [Skills.md](Skills.md), [Charakter.md](Charakter.md), [Ausblick.md](Ausblick.md), [Sude.md](Sude.md), [Wirkungen.md](Wirkungen.md)
 
@@ -48,6 +48,7 @@ Umsetzung: siehe [Wesen.md](Wesen.md), Stoffwechsel; offen: Brand füllt PP
 
 + Die Biergöttin braucht Bier: bleibt Ninkasi zu lange nüchtern, dürstet sie; der Durst ist der Druck gegen endloses Rasten, ein mildes Zeitmanagement wie die Nahrung in Brogue
 + Der Durst wächst, solange Ninkasi nüchtern ist; das erste alkoholhaltige Getränk löscht ihn ganz, gleich wie stark, Wasser löscht ihn nicht; herauszukommen geht also schnell, ohne Fässer über Fässer
++ Was sonst den Pegel hebt, löscht ihn ebenso, etwa Treffer mit Kampfrausch (göttlich, siehe [Skills.md](Skills.md), Kampfrausch): eine Pegelklasse kann so nüchtern in den Kampf gehen; der Druck gegen das Rasten bleibt, denn rastend trifft sie nichts
 + Stufen des Dursts bis ausgedorrt, mit steigenden Strafen: jede Aktion dauert länger, auf der letzten Stufe ein Vielfaches; der Durst tötet nie
 + Durstig regenerieren LP, MP und PP sehr schlecht: eine durstige Ninkasi rasten zu lassen macht sie nur durstiger
 + Ein teurer Skill lässt den Durst langsamer wachsen und mildert ihn, nimmt ihn aber nie (siehe [Skills.md](Skills.md), Durststrecke)

@@ -187,9 +187,13 @@ Die Kategorie hält alle Skills, die den Stoffwechsel verändern: Abbau des Pege
 
 ### Kampfrausch
 
+**Im Spiel**
+
 + Eigenschaften: Trinkfestigkeit, sekundär Sinnlichkeit
 + Die Göttin berauscht sich am Kampf selbst: jeder Treffer, ausgeteilt wie erlitten, hebt den Pegel ein wenig; für Psi-Zauberinnen und Psi-Kämpferinnen, auch wenn Brand vorhanden ist, damit sie ihren Pegel ausschöpfen und seltener in Engpässe geraten (siehe [Brauen.md](Brauen.md), Brauen und Pegel)
-+ Tiers: Lehrling Treffer heben den Pegel, Geselle mehr je Treffer, Meister im Kampf baut der Pegel nicht ab
++ Der Kampf berauscht erst, wer schon angeheitert ist; nüchtern hebt erst der göttliche Tier den Pegel, und weil jedes Steigen des Pegels den Durst löscht, ist das sein Lohn: eine Pegelklasse kann nüchtern in den Kampf gehen
++ Tiers: Lehrling im Kampf baut der Pegel nicht ab, Geselle ausgeteilte Treffer heben den Pegel, Meister erlittene ebenso, göttlich der Gewinn beginnt schon nüchtern
++ Neben Rauschgeist: Kampfrausch hebt den Pegel, Rauschgeist die PP aus Treffern beim Pegel; mehr Pegel bringt so auch mehr PP, gewollt; neben Abwehr (göttlich), die den Pegel aus abgewehrtem Gift hebt, eine eigene Quelle
 
 ### Rauschkraft
 
@@ -224,7 +228,7 @@ Die Kategorie hält alle Skills, die den Stoffwechsel verändern: Abbau des Pege
 + Ein Skill gegen die Uhr des Dursts (siehe [Stoffwechsel.md](Stoffwechsel.md), Durst), mit doppeltem Rang; Ninkasi dürstet weiter, nur später und milder
 + Zwei Tiers: Lehrling der Durst wächst langsamer, Geselle seine Strafen sind milder
 
-Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Stoffwechsel (samt Schaden auf den Pegel und Vorrat aus Widerstand), Zahlen der Sets im Spiel in [Entwicklung.md](Entwicklung.md), Grundgerüst; offen: die Bausteine der übrigen Sets der Kategorie, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
+Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Stoffwechsel (samt Schaden auf den Pegel, Vorrat aus Widerstand und Pegel aus Treffern je Seite), Zahlen der Sets im Spiel in [Entwicklung.md](Entwicklung.md), Grundgerüst; offen: die Bausteine der übrigen Sets der Kategorie, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Wahrnehmung
 
@@ -942,6 +946,7 @@ Drei Wege zu den Vorräten des Geistes: Die Meditation ist aktiv und bei leichte
 
 + Eigenschaften: Trinkfestigkeit, sekundär Sinnlichkeit
 + Passiv, keine Fähigkeit: Ab einem hohen Pegel wächst die Ekstase im Kampf mit jedem Schaden, den Ninkasi nimmt oder austeilt, und entlädt sich als Psi-Stoß oder als Raserei; die Form des Kampfespegels, der die PP im Kampf füllt (siehe [Stoffwechsel.md](Stoffwechsel.md), Regeneration)
++ Neben Kampfrausch: beide wachsen mit Treffern, ausgeteilt wie erlitten, Kampfrausch aber auf dem Pegel, Ekstase als eigener Wert mit Entladung
 + Lehrling: wächst schneller
 + Geselle: hält länger
 + Meister: stärkere Entladung
@@ -1015,6 +1020,7 @@ Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 + Rituale: wie sie als lange Aktionen außerhalb des Kampfes ins Spiel kommen und was sie lohnend macht; danach die Tiers des Sets Ritual (siehe Magie)
 + Verwandlung als mögliche Schule der Magie (Idee in [Ausblick.md](Ausblick.md), Verwandlung)
 + Krit der Spezialisierung Dolch als findbarer Skill: statt in der Spezialisierung auch als Fund denkbar (Keystone oder Gabe eines Fundstücks); Modifikatorziel `kritchance_wehrlos` und die Bedingung `gegenueber_ahnungslos` stehen
++ Siegestrunk als findbarer Skill oder Fähigkeit: ein Todesstoß Ninkasis hebt ihren Pegel (etwa 1 ‰), entworfen für Kampfrausch und dort nicht genommen; als Fund denkbar (Gabe eines Fundstücks oder Vorlage eines Keystones), technisch ein Auslöser bei `nach_tod` in der Rolle `quelle`
 + Durchschuss als findbarer Skill: ein Schuss durchschlägt das erste Wesen und trifft auch die dahinter; außer in den göttlichen Tiers von Spannwaffen und Energiewaffen auch als Fund denkbar, etwa als Vorlage eines Keystones mit Nachteil (siehe Keystones) oder als Gabe eines Fundstücks; offen, welche der beiden Formen und ob für alle Schusswaffen oder je Gattung
 + Brauen im Rausch: betrunken braut Ninkasi am besten; ein Brauskill, der beim Brauen mit Pegel Gelingen oder Güte hebt statt einer Strafe, als Set oder als Kniff einer Schule; das Brauen kennt heute keinen Abzug durch den Pegel (siehe [Brauen.md](Brauen.md), Brauen und Pegel)
 + Mehrere Kessel zugleich (Vorbild Mass Production in EVE Online), nur als Konzept: ein späterer Tier von Brauen allgemein, wenn das Brausystem es trägt; nebeneinander stehende Kessel widersprechen dem Bleiben am Kessel nicht

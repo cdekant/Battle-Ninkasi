@@ -12,6 +12,7 @@ import { effektAnwenden } from "../src/kern/effekte.js";
 import { vorgangAbschliessen } from "../src/kern/vorgang.js";
 import { modifiziert, modifikatorHinzufuegen, bedingungenErfuellt, werteAusDaten } from "../src/kern/werte.js";
 import { spielerin } from "../src/kern/zustand.js";
+import { hakenAusloesen } from "../src/kern/ereignisse.js";
 import { vorbereiten } from "../src/kern/daten.js";
 import { faehigkeitVon, faehigkeitFuer, risikochance, verbrauchVon, bezahlungVon } from "../src/systeme/faehigkeiten.js";
 import { gefuehltesGewicht, verlangsamungDes, ausweichabzugDes } from "../src/systeme/ausruestung.js";
@@ -1391,6 +1392,54 @@ test("Grundgerüst Rauschkraft: vier Tiers machen Nahkampf im Rausch härter, st
   assert.ok(mitGoettlich.aufprall > 200 && mitGoettlich.aufprall < 300, `ab 12 ‰ ebenso oft, gemessen ${mitGoettlich.aufprall}`);
   const anteil = (mitGoettlich.betaeubt * 100) / mitGoettlich.aufprall;
   assert.ok(anteil > 65 && anteil < 85, `göttlich 5: drei von vier Aufprallen betäuben, gemessen ${Math.round(anteil)} %`);
+});
+
+test("Grundgerüst Kampfrausch: kein Abbau im Kampf, Treffer heben den Pegel ab 2 ‰, göttlich auch nüchtern und löscht so den Durst", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "kampfrausch");
+  assert.equal(tiers.length, 4);
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  const gegner = wesen(spiel, ninkasi.position.x + 1, ninkasi.position.y, "feinde", 50);
+  const treffer = (quelle, ziel) => hakenAusloesen(spiel, "nach_treffer", { quelleId: quelle.id, urheberId: quelle.id, zielId: ziel.id, tags: [] });
+  const beiPegel = (pegel, seite) => {
+    ninkasi.werte.pegel.aktuell = pegel;
+    return gewinnJeTreffer(spiel, ninkasi, "pegel", undefined, false, seite);
+  };
+  const abbau = spiel.daten.wesen.ninkasi.stoffwechsel.abbauHundertstel;
+  ninkasi.kampfZuletzt = spiel.zustand.zeit;
+  assert.equal(modifiziert(spiel, ninkasi, "abbau.pegel", abbau), abbau);
+  assert.equal(beiPegel(600, "ausgeteilt") + beiPegel(600, "erlitten"), 0, "ohne Skill kein Gewinn");
+
+  stufeSetzen(ninkasi, lehrling, schwellenVon(spiel, skillVon(spiel, lehrling))[4]);
+  assert.equal(modifiziert(spiel, ninkasi, "abbau.pegel", abbau), 0, "Lehrling: im Kampf kein Abbau");
+  ninkasi.kampfZuletzt = undefined;
+  assert.equal(modifiziert(spiel, ninkasi, "abbau.pegel", abbau), abbau, "außerhalb des Kampfes wie sonst");
+
+  stufeSetzen(ninkasi, geselle, schwellenVon(spiel, skillVon(spiel, geselle))[4]);
+  const jeNormschlag = skillVon(spiel, geselle).jeStufe[0].betrag * 5;
+  assert.equal(jeNormschlag, 2000, "Geselle: 0,2 ‰ je Normschlag");
+  assert.equal(beiPegel(600, "ausgeteilt"), jeNormschlag);
+  assert.equal(beiPegel(600, "erlitten"), 0, "erlitten erst mit dem Meister");
+  assert.equal(beiPegel(199, "ausgeteilt"), 0, "nüchtern nichts");
+
+  stufeSetzen(ninkasi, meister, schwellenVon(spiel, skillVon(spiel, meister))[4]);
+  assert.equal(beiPegel(600, "erlitten"), jeNormschlag, "Meister: erlittene ebenso");
+  ninkasi.werte.pegel.aktuell = 600;
+  treffer(ninkasi, gegner);
+  treffer(gegner, ninkasi);
+  assert.equal(ninkasi.werte.pegel.aktuell, 600 + (2 * jeNormschlag) / 100);
+
+  ninkasi.werte.durst.aktuell = 2000;
+  ninkasi.werte.pegel.aktuell = 0;
+  treffer(ninkasi, gegner);
+  assert.equal(ninkasi.werte.pegel.aktuell, 0, "ohne göttlich nüchtern kein Pegel");
+  assert.equal(ninkasi.werte.durst.aktuell, 2000);
+  stufeSetzen(ninkasi, goettlich, schwellenVon(spiel, skillVon(spiel, goettlich))[4]);
+  assert.equal(beiPegel(0, "ausgeteilt"), jeNormschlag, "göttlich: der Gewinn beginnt bei 0 ‰");
+  treffer(ninkasi, gegner);
+  assert.equal(ninkasi.werte.pegel.aktuell, jeNormschlag / 100);
+  assert.equal(ninkasi.werte.durst.aktuell, 0, "der Treffer löscht den Durst");
 });
 
 test("Grundgerüst Rauschgeist: vier Tiers vierteln den Schwund, bringen nüchtern PP, mehr im Rausch und dreifach bei Krits", () => {

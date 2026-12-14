@@ -44,7 +44,12 @@ export default {
       // Norm (ein Dolchstich die Hälfte); unter 2 ‰ nichts, bei 6 ‰ 2 PP, ab 16 ‰ 4 PP je Normschlag; so reicht ein
       // gewöhnlicher Kampf (etwa 3 Normschläge ausgeteilt, also 6 Dolchstiche, 1 bis 2 erlitten) bei 6 ‰ für eine
       // Psi-Fähigkeit (10 PP)
-      kampfgewinn: { pp: { jeTreffer: 200, kurve: [[200, 0], [600, 100], [1600, 200]] } },
+      // Pegel je Treffer: von sich aus nichts, erst Kampfrausch gibt dazu (daten/skills.js), und das erst ab angeheitert
+      // (2 ‰), außer der göttliche Tier verschiebt die Kurve; nach den PP, so zählen die PP den Pegel vor dem Treffer
+      kampfgewinn: {
+        pp: { jeTreffer: 200, kurve: [[200, 0], [600, 100], [1600, 200]] },
+        pegel: { jeTreffer: 0, kurve: [[199, 0], [200, 100]] },
+      },
       // Strafen des Rauschs: ab berauscht (8 ‰) sinkt die Genauigkeit, im Rausch (ab 12 ‰) torkelt sie (nur Schritte) und
       // schlägt daneben (im Nahkampf, beim Schießen und Werfen)
       rausch: {

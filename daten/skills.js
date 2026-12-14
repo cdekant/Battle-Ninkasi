@@ -101,6 +101,14 @@ const KAMPF_MP_REGENERATION = {
 // sonst erst bei 6 ‰. Göttlich: ein Krit, ausgeteilt wie erlitten, +40 % je Stufe, bringt das Dreifache des Gewinns.
 const RAUSCHGEIST = { set: "rauschgeist", primaer: "sinnlichkeit", sekundaer: "trinkfestigkeit" };
 
+// Kampfrausch: der Kampf selbst hebt den Pegel (stoffwechsel.kampfgewinn.pegel in daten/ninkasi.js, Grundwert 0, Kurve
+// ab 2 ‰, src/systeme/stoffwechsel.js). Lehrling: Abbau des Pegels im Kampf -20 % je Stufe, auf Stufe 5 keiner mehr.
+// Geselle: ausgeteilte Treffer +400 Hundertstel je Stufe nach der Norm, auf Stufe 5 0,2 ‰ je Normschlag (ein Dolchstich
+// die Hälfte). Meister: dasselbe für erlittene Treffer; ein Kampf mit 3 ausgeteilten und 2 erlittenen Normschlägen bringt
+// mit beiden auf 5 also 1 ‰. Göttlich: die Kurve -40 je Stufe nach links, auf Stufe 5 beginnt der Gewinn bei 0 ‰; dann
+// hebt jeder Treffer auch nüchtern den Pegel und löscht damit den Durst (src/systeme/durst.js), gewollt als Lohn
+const KAMPFRAUSCH = { set: "kampfrausch", primaer: "trinkfestigkeit", sekundaer: "sinnlichkeit" };
+
 // Abwehr: gegen die inneren Schadensarten Gift und Alkohol, das Gegenstück zur Abhärtung. Lehrling und Geselle +10
 // Widerstand je Stufe: nach Lehrling 50 Punkte (Schaden mal 2/3), nach Geselle 100 (bei regeln.kampf.halbwertWiderstand
 // 100 der halbe Schaden), so viel tragen Skills allein. Meister -10 % je Stufe auf die Dauer von Zuständen mit dem Tag
@@ -686,6 +694,22 @@ export default {
   rauschgeist_goettlich: {
     ...RAUSCHGEIST, text: "skill.rauschgeist_goettlich", tier: 4,
     jeStufe: [{ ziel: "kampfgewinnKrit.pp", art: "prozent", betrag: 40 }],
+  },
+  kampfrausch_lehrling: {
+    ...KAMPFRAUSCH, text: "skill.kampfrausch_lehrling", tier: 1,
+    jeStufe: [{ ziel: "abbau.pegel", art: "prozent", betrag: -20, wenn: [{ bedingung: "im_kampf" }] }],
+  },
+  kampfrausch_geselle: {
+    ...KAMPFRAUSCH, text: "skill.kampfrausch_geselle", tier: 2,
+    jeStufe: [{ ziel: "kampfgewinn.pegel", tag: "ausgeteilt", art: "plus", betrag: 400 }],
+  },
+  kampfrausch_meister: {
+    ...KAMPFRAUSCH, text: "skill.kampfrausch_meister", tier: 3,
+    jeStufe: [{ ziel: "kampfgewinn.pegel", tag: "erlitten", art: "plus", betrag: 400 }],
+  },
+  kampfrausch_goettlich: {
+    ...KAMPFRAUSCH, text: "skill.kampfrausch_goettlich", tier: 4,
+    jeStufe: [{ ziel: "kurvenverschiebung.kampfgewinn.pegel", art: "plus", betrag: -40 }],
   },
   abwehr_lehrling: { ...ABWEHR, text: "skill.abwehr_lehrling", tier: 1, jeStufe: ABWEHR_JE_TIER[0] },
   abwehr_geselle: { ...ABWEHR, text: "skill.abwehr_geselle", tier: 2, jeStufe: ABWEHR_JE_TIER[1] },
