@@ -41,6 +41,18 @@ export default {
   betaeubender_schlag: {
     schritte: [{ baustein: "betaeuben", dauer: 100, zustand: "betaeubt" }],
   },
+  // Rückstoß der Rauschkraft (daten/skills.js, rauschkraft_geselle): ein Nahkampftreffer stößt das Ziel ein Feld, ab
+  // 12 ‰ zwei Felder zurück; hält ein Hindernis auf, 1W6 Aufprall je verbliebenem Feld (src/systeme/verschieben.js)
+  rauschstoss: {
+    schritte: [{ baustein: "stossen", weite: 1, wuerfel: "1W6" }],
+  },
+  rauschstoss_weit: {
+    schritte: [{ baustein: "stossen", weite: 2, wuerfel: "1W6" }],
+  },
+  // Betäubung beim Aufprall nach einem Stoß (daten/skills.js, rauschkraft_goettlich), wie betaeubender_schlag
+  aufprall_betaeubung: {
+    schritte: [{ baustein: "betaeuben", dauer: 100, zustand: "betaeubt" }],
+  },
   rauch_husten: {
     schritte: [{ baustein: "schaden", art: "gift", menge: 1 }],
   },

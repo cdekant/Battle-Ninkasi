@@ -1,6 +1,8 @@
 // Betäubung (siehe docs/Wirkungen.md, Kontrolle): schiebt die nächste Aktion des Ziels hinaus.
 // Baustein betaeuben { dauer, zustand } auf das Ziel:
-//   die Dauer läuft durch die abnehmende Kontrolle (systeme/zustaende.js kontrollDauer), immun heißt: nichts geschieht;
+//   die Dauer verrechnet zuerst die Modifikatoren des Ziels auf "dauer.zustand" mit den Tags des Zustands
+//   (systeme/zustaende.js zustandsdauer, z.B. Rauschkraft, Meister, mit dem Tag betaeubung), dann läuft sie durch die
+//   abnehmende Kontrolle (kontrollDauer), immun heißt: nichts geschieht;
 //   eine laufende lange Aktion bricht ab (Grund "betaeubt"); der Eintrag des Ziels in der Warteschlange rückt um die
 //   wirksame Dauer nach hinten; handelt das Ziel gerade selbst (kein Eintrag), merkt es sich den Aufschub in aufschub
 //   und kern/spiel.js befehlAusfuehren rechnet ihn beim Wiedereinreihen dazu;
@@ -10,11 +12,12 @@
 import { bausteinAnmelden } from "../kern/bausteine.js";
 import { akteurVerschieben } from "../kern/zeit.js";
 import { istWesen } from "../kern/zustand.js";
-import { kontrollDauer, zustandSetzen } from "./zustaende.js";
+import { kontrollDauer, zustandSetzen, zustandsdauer } from "./zustaende.js";
 import { aktionAbbrechen } from "./laufendeAktionen.js";
 
 export function betaeuben(spiel, ziel, dauer, zustandName, angaben = {}) {
-  const wirksam = kontrollDauer(spiel, ziel, dauer);
+  const grunddauer = zustandsdauer(spiel, ziel, spiel.daten.zustaende[zustandName], dauer);
+  const wirksam = kontrollDauer(spiel, ziel, grunddauer);
   if (wirksam === 0) return 0;
   if (ziel.laufendeAktion) aktionAbbrechen(spiel, ziel, "betaeubt");
   const zustand = spiel.zustand;

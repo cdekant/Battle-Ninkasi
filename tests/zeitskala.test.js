@@ -11,7 +11,7 @@ import { neuerZustand } from "../src/kern/zustand.js";
 import { effektAnwenden } from "../src/kern/effekte.js";
 import { vorgangAbschliessen } from "../src/kern/vorgang.js";
 import { holen } from "../src/kern/register.js";
-import { bedingungenErfuellt } from "../src/kern/werte.js";
+import { bedingungenErfuellt, modifikatorHinzufuegen } from "../src/kern/werte.js";
 import { kontrollDauer, zustandSetzen, istWehrlos } from "../src/systeme/zustaende.js";
 import { trefferwurf, kampfwert } from "../src/systeme/kampf.js";
 import { trefferchanceVorschau } from "../src/systeme/vorschau.js";
@@ -28,7 +28,7 @@ const EFFEKTE = {
 };
 const ZUSTAENDE = {
   sprint: { text: "z.sprint", dauer: 750, modifikatoren: [{ ziel: "kosten.bewegen", art: "prozent", betrag: -50 }] },
-  betaeubt: { text: "z.betaeubt", tags: ["kontrolle", "wehrlos"] },
+  betaeubt: { text: "z.betaeubt", tags: ["kontrolle", "wehrlos", "betaeubung"] },
   gefesselt: { text: "z.gefesselt", dauer: 400, tags: ["kontrolle"] },
 };
 const FAEHIGKEITEN = {
@@ -125,6 +125,20 @@ test("Betäubung ohne Eintrag (sie handelt gerade): der Aufschub kommt beim Wied
   assert.equal(kosten, 100);
   assert.equal(spiel.zustand.warteschlange.find((eintrag) => eintrag.akteurId === ziel.id).zeit, 300);
   assert.equal(ziel.aufschub, undefined);
+});
+
+test("Betäubung: Modifikatoren des Ziels auf dauer.zustand mit den Tags des Zustands kürzen sie vor der abnehmenden Kontrolle", () => {
+  const { spiel, ninkasi } = aufstellen();
+  const ziel = wesen(spiel, 3, 1, "feinde", 50);
+  akteurEinreihen(spiel.zustand, ziel.id, 30);
+  modifikatorHinzufuegen(ziel, { ziel: "dauer.zustand", tag: "betaeubung", art: "prozent", betrag: -50, quelle: "test" });
+  modifikatorHinzufuegen(ziel, { ziel: "dauer.zustand", tag: "gift", art: "prozent", betrag: -50, quelle: "test" });
+  effektAnwenden(spiel, "betaeuben", kontext(spiel, ninkasi, ziel));
+  vorgangAbschliessen(spiel);
+  assert.equal(spiel.zustand.warteschlange.find((eintrag) => eintrag.akteurId === ziel.id).zeit, 130, "200 halbiert, der fremde Tag zählt nicht");
+  delete ziel.zustaende;
+  effektAnwenden(spiel, "betaeuben", kontext(spiel, ninkasi, ziel));
+  assert.equal(spiel.zustand.warteschlange.find((eintrag) => eintrag.akteurId === ziel.id).zeit, 180, "die zweite in Folge wirkt nach der Kürzung zur Hälfte");
 });
 
 test("Wehrlos: sicher getroffen und nicht geblockt, aber ohne Krit; die Vorschau zeigt 100 %; Bedingung gegenueber_wehrlos", () => {

@@ -1,6 +1,6 @@
 # Battle Ninkasi - Skills
 
-Stand: 2026-12-13
+Stand: 2026-12-14
 
 Mitprüfen bei Änderungen: [Charakter.md](Charakter.md), [Wesen.md](Wesen.md), [Welt.md](Welt.md), [Gegenstaende.md](Gegenstaende.md), [Wirkungen.md](Wirkungen.md), [Texte.md](Texte.md), [Brauen.md](Brauen.md), [Stoffwechsel.md](Stoffwechsel.md), [Entwicklung.md](Entwicklung.md)
 
@@ -193,9 +193,13 @@ Die Kategorie hält alle Skills, die den Stoffwechsel verändern: Abbau des Pege
 
 ### Rauschkraft
 
+**Im Spiel**
+
 + Eigenschaften: Trinkfestigkeit, sekundär Körperlichkeit
-+ Die körperliche Seite zur Ekstase (siehe Psi), für die Brauserkerin
-+ Tiers: Lehrling Nahkampfschaden steigt mit dem Pegel, Geselle auch der Rückstoß, Meister im hohen Rausch spürt Ninkasi Schmerz später und Betäubung hält kürzer
++ Die körperliche Seite zur Ekstase (siehe Psi), für die Brauserkerin; steht allein
++ Tiers: Lehrling Nahkampfschaden steigt mit dem Pegel, Geselle Nahkampftreffer stoßen zurück, im Rausch weiter, Meister im hohen Rausch hält Betäubung kürzer, göttlich wer gegen ein Hindernis gestoßen wird, ist betäubt
++ Ninkasi spürt im Rausch nichts, das ist der Bierbauch; ein eigenes Schmerzsystem gibt es nicht
++ Berührt Wuchtwaffen (göttlich betäubt beim Krit, die Rauschkraft beim Aufprall; beides zählt zur abnehmenden Kontrolle), Kampfrausch (hebt den Pegel, von dem sie lebt) und den Bierbauch (senkt ihn und schwächt sie so)
 
 ### Fontäne
 

@@ -116,6 +116,16 @@ const ABWEHR_JE_TIER = [
   ABWEHR_ARTEN.map((schadensart) => ({ ziel: "pegelAusWiderstand", tag: schadensart, art: "plus", betrag: 20 })),
 ];
 
+// Rauschkraft: die körperliche Seite des Rauschs, für die Brauserkerin; steht allein. Lehrling: +2 % Nahkampfschaden je
+// Stufe ab 4, 8, 12 und 20 ‰ (je ein Eintrag, bei "multiplizieren" mal 1,1 je Schwelle): ab 4 ‰ +10 %, ab 8 ‰ +21 %,
+// ab 12 ‰ +33 %, ab 20 ‰ +46 %. Geselle: ab 4 ‰ stößt ein Nahkampftreffer mit 5 % je Stufe (bis 25 %) das Ziel ein Feld
+// zurück, ab 12 ‰ zwei Felder (daten/effekte.js rauschstoss, Aufprall 1W6 je verbliebenem Feld). Meister: ab 12 ‰ hält
+// eine Betäubung -10 % je Stufe kürzer, mal 0,5 (src/systeme/betaeubung.js). Göttlich: wen Ninkasi gegen ein Hindernis
+// stößt, ist mit 15 % je Stufe (bis 75 %) betäubt; ohne Dämpfung der Kette, sonst halbierte sie die Chance nach dem Stoß
+const RAUSCHKRAFT = { set: "rauschkraft", primaer: "trinkfestigkeit", sekundaer: "koerperlichkeit" };
+const RAUSCHKRAFT_SCHWELLEN = [400, 800, 1200, 2000];
+const RAUSCHSTOSS = { bei: "nach_treffer", rolle: "quelle", tag: "nahkampf", ziel: "ziel", chance: 5 };
+
 // Bierbauch: ein Teil des Schadens senkt den Pegel statt der LP (src/systeme/bierbauch.js, Kosten
 // regeln.kampf.pegelJeSchaden 10 Pegel je LP); der Pegel begrenzt, was abgefangen wird. Lehrling und Geselle je +5
 // Prozentpunkte Anteil je Stufe: 25 %, zusammen 50 %. Meister -10 % Kosten je Stufe, bei "multiplizieren" mal 0,5:
@@ -681,6 +691,25 @@ export default {
   abwehr_geselle: { ...ABWEHR, text: "skill.abwehr_geselle", tier: 2, jeStufe: ABWEHR_JE_TIER[1] },
   abwehr_meister: { ...ABWEHR, text: "skill.abwehr_meister", tier: 3, jeStufe: ABWEHR_JE_TIER[2] },
   abwehr_goettlich: { ...ABWEHR, text: "skill.abwehr_goettlich", tier: 4, jeStufe: ABWEHR_JE_TIER[3] },
+  rauschkraft_lehrling: {
+    ...RAUSCHKRAFT, text: "skill.rauschkraft_lehrling", tier: 1,
+    jeStufe: RAUSCHKRAFT_SCHWELLEN.map((wert) => ({ ziel: "schaden", tag: "nahkampf", art: "prozent", betrag: 2, wenn: [{ bedingung: "pegel_ab", wert }] })),
+  },
+  rauschkraft_geselle: {
+    ...RAUSCHKRAFT, text: "skill.rauschkraft_geselle", tier: 2,
+    ausloeserJeStufe: [
+      { ...RAUSCHSTOSS, effekt: "rauschstoss", wenn: [{ bedingung: "pegel_ab", wert: 400 }, { bedingung: "pegel_unter", wert: 1200 }] },
+      { ...RAUSCHSTOSS, effekt: "rauschstoss_weit", wenn: [{ bedingung: "pegel_ab", wert: 1200 }] },
+    ],
+  },
+  rauschkraft_meister: {
+    ...RAUSCHKRAFT, text: "skill.rauschkraft_meister", tier: 3,
+    jeStufe: [{ ziel: "dauer.zustand", tag: "betaeubung", art: "prozent", betrag: -10, wenn: [{ bedingung: "pegel_ab", wert: 1200 }] }],
+  },
+  rauschkraft_goettlich: {
+    ...RAUSCHKRAFT, text: "skill.rauschkraft_goettlich", tier: 4,
+    ausloeserJeStufe: [{ bei: "nach_schaden", rolle: "quelle", tag: "aufprall", ziel: "ziel", effekt: "aufprall_betaeubung", chance: 15, daempfung: 100 }],
+  },
   bierbauch_lehrling: { ...BIERBAUCH, text: "skill.bierbauch_lehrling", tier: 1, jeStufe: BIERBAUCH_JE_TIER[0] },
   bierbauch_geselle: { ...BIERBAUCH, text: "skill.bierbauch_geselle", tier: 2, jeStufe: BIERBAUCH_JE_TIER[1] },
   bierbauch_meister: { ...BIERBAUCH, text: "skill.bierbauch_meister", tier: 3, jeStufe: BIERBAUCH_JE_TIER[2] },

@@ -1327,6 +1327,72 @@ test("Grundgerüst Bierbauch: vier Tiers lenken die Hälfte des Schadens auf den
   assert.equal(bierbauchAnteil(spiel, ninkasi, {}, true), bierbauchAnteil(spiel, ninkasi), "göttlich: Krits wie jeder Treffer");
 });
 
+test("Grundgerüst Rauschkraft: vier Tiers machen Nahkampf im Rausch härter, stoßen zurück, kürzen Betäubung und betäuben beim Aufprall", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "rauschkraft");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  const voll = (name) => schwellenVon(spiel, skillVon(spiel, name))[4];
+  const nahkampfschaden = (pegel, tags = ["nahkampf"]) => {
+    ninkasi.werte.pegel.aktuell = pegel;
+    return modifiziert(spiel, ninkasi, "schaden", 1000, { tags });
+  };
+  stufeSetzen(ninkasi, lehrling, voll(lehrling));
+  assert.deepEqual([399, 400, 800, 1200, 2000, 6000].map((pegel) => nahkampfschaden(pegel)), [1000, 1100, 1210, 1331, 1464, 1464], "Lehrling: +10 % je Schwelle");
+  assert.equal(nahkampfschaden(2000, ["fernkampf"]), 1000, "nur im Nahkampf");
+
+  // Meister: im hohen Rausch hält eine Betäubung halb so lang
+  stufeSetzen(ninkasi, meister, voll(meister));
+  const betaeubung = (pegel) => {
+    ninkasi.werte.pegel.aktuell = pegel;
+    return modifiziert(spiel, ninkasi, "dauer.zustand", 100, { tags: spiel.daten.zustaende.betaeubt.tags });
+  };
+  assert.deepEqual([betaeubung(1199), betaeubung(1200)], [100, 50]);
+
+  // Geselle und göttlich: Rückstoß gegen die Wand, beim Aufprall betäubt
+  const kampf = miniSpiel(["#####", "#...#", "#####"], {
+    skills: spiel.daten.skills, zustaende: spiel.daten.zustaende,
+    effekte: { ...spiel.daten.effekte, schlag: { schritte: [{ baustein: "schaden", art: "stumpf", menge: 1 }] } },
+  });
+  const brauserkerin = wesen(kampf, 2, 1, "ninkasi", 100, {
+    werte: werteAusDaten({ lp: { grundwert: 100 }, pegel: { grundwert: 0 } }),
+    angriffe: [{ name: "hammer", genauigkeit: 1000, effekt: "schlag", tags: ["nahkampf"] }],
+  });
+  const pfahl = wesen(kampf, 3, 1, "feinde", 100000);
+  const zuschlagen = (pegel) => {
+    brauserkerin.werte.pegel.aktuell = pegel;
+    delete pfahl.zustaende;
+    delete pfahl.kontrolle;
+    versetzen(kampf, pfahl, { x: 1, y: 1 });
+    versetzen(kampf, brauserkerin, { x: 2, y: 1 });
+    versetzen(kampf, pfahl, { x: 3, y: 1 });
+    const lp = pfahl.werte.lp.aktuell;
+    nahkampf(kampf, brauserkerin, pfahl);
+    vorgangAbschliessen(kampf);
+    return { aufprall: lp - pfahl.werte.lp.aktuell > 1, betaeubt: Boolean(pfahl.zustaende?.some((instanz) => instanz.name === "betaeubt")) };
+  };
+  const zaehlen = (pegel) => {
+    const anzahl = { aufprall: 0, betaeubt: 0 };
+    for (let i = 0; i < 1000; i++) {
+      const ergebnis = zuschlagen(pegel);
+      anzahl.aufprall += ergebnis.aufprall;
+      anzahl.betaeubt += ergebnis.betaeubt;
+    }
+    return anzahl;
+  };
+  brauserkerin.skills = { [geselle]: { lernpunkte: voll(geselle), rest: 0 } };
+  assert.deepEqual(zaehlen(399), { aufprall: 0, betaeubt: 0 }, "nüchtern kein Rückstoß");
+  const rueckstoss = zaehlen(600);
+  assert.ok(rueckstoss.aufprall > 200 && rueckstoss.aufprall < 300, `Geselle 5: jeder vierte Treffer stößt, gemessen ${rueckstoss.aufprall} von 1000`);
+  assert.equal(rueckstoss.betaeubt, 0, "ohne göttlich betäubt der Aufprall nicht");
+  brauserkerin.skills[goettlich] = { lernpunkte: voll(goettlich), rest: 0 };
+  const mitGoettlich = zaehlen(1200);
+  assert.ok(mitGoettlich.aufprall > 200 && mitGoettlich.aufprall < 300, `ab 12 ‰ ebenso oft, gemessen ${mitGoettlich.aufprall}`);
+  const anteil = (mitGoettlich.betaeubt * 100) / mitGoettlich.aufprall;
+  assert.ok(anteil > 65 && anteil < 85, `göttlich 5: drei von vier Aufprallen betäuben, gemessen ${Math.round(anteil)} %`);
+});
+
 test("Grundgerüst Rauschgeist: vier Tiers vierteln den Schwund, bringen nüchtern PP, mehr im Rausch und dreifach bei Krits", () => {
   const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
   const ninkasi = spielerin(spiel.zustand);

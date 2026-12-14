@@ -20,8 +20,9 @@ export default {
     text: "zustand.verwundbar", adjektiv: "adjektiv.verwundbar", dauer: 300,
     modifikatoren: [{ ziel: "ruestung", art: "prozent", betrag: -30 }],
   },
-  // Betäubung (src/systeme/betaeubung.js), die Dauer setzt der Baustein betaeuben; wehrlos bis zum nächsten Zug
-  betaeubt: { text: "zustand.betaeubt", adjektiv: "adjektiv.betaeubt", tags: ["kontrolle", "wehrlos"] },
+  // Betäubung (src/systeme/betaeubung.js), die Dauer setzt der Baustein betaeuben; wehrlos bis zum nächsten Zug;
+  // der Tag betaeubung für Modifikatoren auf dauer.zustand (Rauschkraft, Meister)
+  betaeubt: { text: "zustand.betaeubt", adjektiv: "adjektiv.betaeubt", tags: ["kontrolle", "wehrlos", "betaeubung"] },
   // Sprint (daten/faehigkeiten.js): Bewegen in der halben Zeit, der Pegel sinkt doppelt so schnell; das Set Sprint
   // (daten/skills.js) verstärkt das Bewegen und mildert den Abbau mit hat_zustand sprint, verlängert über den Tag sprint
   sprint: {
