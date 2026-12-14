@@ -409,12 +409,14 @@ Die Faust ist, was bleibt, wenn die Waffe bricht, und sie soll bis in die Tiefe 
 
 #### Trunkene Faust
 
+**Im Spiel**
+
 + Eigenschaften: Trinkfestigkeit, sekundär Gewandtheit
-+ Was der Pegel sonst bestraft, wird im waffenlosen Kampf zum Vorteil, Gegenstück zur Standfestigkeit; der Faustkampf schlägt öfter, die Trunkene Faust weicht aus und wirft
-+ Lehrling: Torkeln gibt Ausweichen, je höher der Pegel, desto mehr
-+ Geselle: Tritt, der waffenlose Angriff bekommt mit einer Chance einen zweiten, der zurückstößt; der Skill baut den angeborenen Angriff aus, er gibt keine Fähigkeit
-+ Meister: Gegenwurf, weicht Ninkasi einem Nahkampfangriff aus, wirft sie den Angreifer mit einer Chance um, er ist dann wehrlos
-+ Göttlich: im Rausch wird die Strafe des Pegels für waffenlose Angriffe zum Bonus
++ Was der Pegel sonst bestraft, wird im waffenlosen Kampf zum Vorteil, Gegenstück zur Standfestigkeit; der Faustkampf schlägt öfter, die Trunkene Faust weicht aus und wirft; steht allein ohne Grundset
++ Lehrling: Torkeln gibt Ausweichen, je höher der Pegel, desto mehr, nur ohne Waffe in der Hand
++ Geselle: Tritt, der waffenlose Angriff bekommt mit einer Chance einen zweiten, der zurückstößt; der Skill baut den angeborenen Angriff aus, er gibt keine Fähigkeit; auch der zweite Schlag der Kombination (Faustkampf, Meister) kann treten
++ Meister: Gegenwurf, weicht Ninkasi ohne Waffe in der Hand einem Nahkampfangriff aus, wirft sie den Angreifer mit einer Chance um, er ist bis zu seinem nächsten Zug wehrlos
++ Göttlich: im Rausch wird die Strafe des Pegels auf die Genauigkeit für waffenlose Angriffe zum Bonus, erst auf den höheren Stufen ganz; das Danebenschlagen bleibt, das mildert die Standfestigkeit
 
 #### Ringen
 
@@ -648,7 +650,7 @@ Alle Fernwaffen folgen einem Modell, von der Schleuder bis zum Laser; was sie un
 + Steht allein wie Präzision; bestreichen lässt sich auch ohne das Set und auch im Kampf, nur langsam
 + Tiers: Lehrling ein Anstrich hält mehr Treffer, Geselle Auftragen kostet weniger Zeit und taugt so im Kampf, Meister ein Fläschchen reicht für einen ganzen Stapel Munition, göttlich ein Krit trifft auch mit dem Anstrich kritisch, er wirkt stärker
 
-Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Kampfwerte (Profile mit Tags, Gattungen und Handhabung, Kampfwerte, Wehrlos, Bedingungen `gegenueber_ahnungslos`, `gegenueber_wehrlos` und `pegel_ab`), Skills und Lernen, Fernkampf (das Modell der Fernwaffen mit Munition, Magazin und Salve, Abzug nach Entfernung, Weiterflug, Durchschuss), Tempo der Gattungen über die Tags an den Zeitkosten von Nahkampf, Schuss und Nachladen und Bewegung (Werfen mit Reichweite nach Gewicht, Streuung und Doppelwurf), Reichweite im Nahkampf und Zuvorkommen, Parieren mit Abklingzeit nach dem Tempo der Waffe und Riposte, Abwehr des Ziels umgehen über `ausweichen_des_ziels`, `ruestung_des_ziels` und `ruestung_bei_krit`, [Gegenstaende.md](Gegenstaende.md), Ausrüstung (Tags des Waffenwechsels, freier Wechsel mit Abklingzeit), [Wirkungen.md](Wirkungen.md), Zustände (Folgeschaden mit dem Tag seiner Schadensart, kürzer über `dauer.zustand`, Blutung, Immunität gegen Zustände nach Tags, Betäubung, Verwundbar, Auslöser nur bei Krit); offen: Schaden nach dem Ausweichen (Entrinnen), der Ausweichschritt als Fähigkeit aus der Welt, Tags der Waffentypen für die Spezialisierungen, Abzug der zweiten Hand, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
+Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Kampfwerte (Profile mit Tags, Gattungen und Handhabung, Kampfwerte, Wehrlos, Bedingungen `gegenueber_ahnungslos`, `gegenueber_wehrlos`, `pegel_ab` und `waffenlos`, Chance der Profile über `profilchance`), Skills und Lernen, Fernkampf (das Modell der Fernwaffen mit Munition, Magazin und Salve, Abzug nach Entfernung, Weiterflug, Durchschuss), Tempo der Gattungen über die Tags an den Zeitkosten von Nahkampf, Schuss und Nachladen und Bewegung (Werfen mit Reichweite nach Gewicht, Streuung und Doppelwurf), Reichweite im Nahkampf und Zuvorkommen, Parieren mit Abklingzeit nach dem Tempo der Waffe und Riposte, Abwehr des Ziels umgehen über `ausweichen_des_ziels`, `ruestung_des_ziels` und `ruestung_bei_krit`, [Gegenstaende.md](Gegenstaende.md), Ausrüstung (Tags des Waffenwechsels, freier Wechsel mit Abklingzeit), [Wirkungen.md](Wirkungen.md), Zustände (Folgeschaden mit dem Tag seiner Schadensart, kürzer über `dauer.zustand`, Blutung, Immunität gegen Zustände nach Tags, Betäubung, Umgeworfen, Verwundbar, Auslöser nur bei Krit oder nach dem Grund); offen: Schaden nach dem Ausweichen (Entrinnen), der Ausweichschritt als Fähigkeit aus der Welt, Tags der Waffentypen für die Spezialisierungen, Abzug der zweiten Hand, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Brauen
 

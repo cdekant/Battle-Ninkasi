@@ -262,6 +262,21 @@ test("chance je Profil; kommt keines zum Zug, greift das erste", () => {
   assert.equal(nurSelten.ziel.werte.lp.aktuell, 90, "das erste Profil");
 });
 
+test("profilchance: Modifikatoren mit den Tags des Profils heben seine chance, bei 0 ohne Wurf", () => {
+  const { spiel, quelle, ziel } = aufstellen({ angreifer: { angriffe: [BISS, { ...STOSS, chance: 0, tags: ["tritt"] }] } });
+  const ohneTritt = aufstellen({ angreifer: { angriffe: [BISS] } });
+  nahkampf(spiel, quelle, ziel);
+  nahkampf(ohneTritt.spiel, ohneTritt.quelle, ohneTritt.ziel);
+  assert.equal(ziel.werte.lp.aktuell, 98, "nur der Biss");
+  assert.deepEqual(spiel.zustand.zufallszustand, ohneTritt.spiel.zustand.zufallszustand, "chance 0 kostet keinen Wurf");
+  modifikatorHinzufuegen(quelle, { ziel: "profilchance", tag: "biss", art: "plus", betrag: 100, quelle: "test" });
+  nahkampf(spiel, quelle, ziel);
+  assert.equal(ziel.werte.lp.aktuell, 96, "ein anderer Tag hebt nichts");
+  modifikatorHinzufuegen(quelle, { ziel: "profilchance", tag: "tritt", art: "plus", betrag: 100, quelle: "test" });
+  nahkampf(spiel, quelle, ziel);
+  assert.equal(ziel.werte.lp.aktuell, 84, "Biss und Stoß");
+});
+
 test("Zeitkosten: die Aktion kostet so viel wie ihr langsamstes Profil, Modifikatoren wirken darauf", () => {
   const { spiel, quelle, ziel } = aufstellen({ angreifer: { angriffe: [{ ...BISS, kosten: 70 }, { ...STOSS, kosten: 150 }] } });
   assert.equal(nahkampf(spiel, quelle, ziel), 150);

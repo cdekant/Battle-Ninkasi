@@ -16,8 +16,12 @@ export default {
     // Tempo in Zeiteinheiten (siehe docs/Grundlagen.md, Zeit und Tempo): zu Fuß ein Fünftel langsamer als die Norm 100
     kosten: { bewegen: 120 },
     sicht: { reichweite: 3, imFinstern: 2 }, // weit unter einem gewöhnlichen Gegner (7), Fernsicht holt das auf; auf finstere Felder zwei Felder weit (src/systeme/sicht.js)
-    // gegen Ausweichen 0 und Grundverteidigung 20: 80 %; Tag nahkampf für die Kampfskills; Fäuste in der halben Zeit der Norm
-    angriffe: [{ name: "faust", genauigkeit: 80, effekt: "faustschlag", kosten: 50, tags: ["nahkampf", "waffenlos"] }],
+    // gegen Ausweichen 0 und Grundverteidigung 20: 80 %; Tag nahkampf für die Kampfskills; Fäuste in der halben Zeit der Norm;
+    // der Tritt kommt nie von selbst, erst Trunkene Faust (Geselle) hebt seine chance über profilchance (src/systeme/kampf.js)
+    angriffe: [
+      { name: "faust", genauigkeit: 80, effekt: "faustschlag", kosten: 50, tags: ["nahkampf", "waffenlos"] },
+      { name: "tritt", genauigkeit: 80, effekt: "tritt", kosten: 50, chance: 0, tags: ["nahkampf", "waffenlos", "tritt"] },
+    ],
     inventar: [],
     // Proben der Kulturen (src/systeme/kulturen.js): Ninkasi beginnt ohne und sammelt sie im Lauf
     kulturen: [],

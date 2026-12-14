@@ -42,7 +42,7 @@ Zuständiges Dokument: docs/Entwicklung.md, Ablauf einer Version. Ein Set ist ei
 + Texte in `sprache/de/texte.js` und `sprache/en/texte.js` bei den Skills: `skillset.<set>` und je Skill `skill.<name>` ("Zähigkeit (Lehrling)", "Toughness (apprentice)")
 + Neue Effekte in `ausloeserJeStufe`, Modifikatorziele und Tags brauchen `ui.ausloeser.<effekt>`, `ui.wert.<ziel>` bzw. `tag.<tag>` in beiden Sprachen; fehlende meldet `tests/sprachen.test.js`; wird eine Schadensart zum ersten Mal Tag eines Modifikators (etwa `widerstand` mit Tag `magie`), fehlt oft `tag.<schadensart>`
 + `node werkzeuge/namensbuch.js`
-+ Neue Felder an Ninkasi (`daten/ninkasi.js`) ändern die Fingerabdrücke in `tests/ebenen.test.js`: prüfen, dass ohne das Feld alles gleich bleibt, dann die neuen Werte eintragen und im Kommentar darüber vermerken
++ Neue Felder an Ninkasi (`daten/ninkasi.js`) ändern die Fingerabdrücke in `tests/ebenen.test.js`: prüfen, dass ohne das Feld alles gleich bleibt (`node werkzeuge/fingerabdruck.js --ohne wesen.ninkasi.<pfad>`, die Werte ohne das Feld müssen die alten im Test sein), dann die neuen Werte eintragen und im Kommentar darüber vermerken
 + Ein Test in `tests/skills.test.js` mit den echten Daten, der die Absicht des Sets prüft (z.B. "vier Tiers vervielfachen die LP"), Erwartungen aus den Daten abgeleitet
 + Ninkasi startet mit Ausrüstung (der Dolch in der Hand): berühren deren Modifikatoren den geprüften Wert, legt der Absichtstest sie zuerst ab (`ninkasi.ausgeruestet = []`), sonst verfälschen sie die Erwartung
 + Mit neuem System: Tests der Mechanik in der Testdatei des Systems, nicht nur die Absicht des Sets

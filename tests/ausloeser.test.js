@@ -195,6 +195,22 @@ test("nurKritisch filtert: der Auslöser greift nur bei einem kritischen Treffer
   assert.equal(angreifer.werte.lp.aktuell, 11, "gewöhnlicher Treffer: nichts");
 });
 
+test("grund filtert: der Auslöser greift nur beim genannten Grund des Ereignisses", () => {
+  const { spiel } = spielBauen();
+  const freude = { bei: "verfehlt", rolle: "ziel", grund: "ausgewichen", effekt: "freude" };
+  const angreifer = wesen(spiel, 1, 1, "feinde", 20, { angriffe: [{ name: "hieb", genauigkeit: 1, effekt: "dornen" }] });
+  const ziel = wesen(spiel, 2, 1, "ninkasi", 20, { ausloeser: [freude], kampfwerte: { ausweichen: 1_000_000_000 } });
+  ziel.werte.lp.aktuell = 10;
+  nahkampf(spiel, angreifer, ziel);
+  vorgangAbschliessen(spiel);
+  assert.equal(ziel.werte.lp.aktuell, 11, "ausgewichen");
+  ziel.kampfwerte = { blocken: 1_000_000_000 };
+  angreifer.angriffe[0].genauigkeit = 1_000_000_000;
+  nahkampf(spiel, angreifer, ziel);
+  vorgangAbschliessen(spiel);
+  assert.equal(ziel.werte.lp.aktuell, 11, "geblockt: nichts");
+});
+
 test("Baustein angreifen mit tag: nur die Profile mit dem Tag greifen an", () => {
   const { spiel, meldungen } = spielBauen();
   const angriffe = [{ name: "hieb", genauigkeit: 100, effekt: "dornen", tags: ["klinge"] }, { name: "stich", genauigkeit: 100, effekt: "stoss", tags: ["dolch"] }];

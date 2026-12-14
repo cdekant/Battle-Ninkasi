@@ -2,7 +2,6 @@
 // Plan des Laufs und Erzeugung in Schritten
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
 import { anmelden, abmelden } from "../src/kern/register.js";
 import { unerreichbareFelder } from "../src/welt/ebenenschritte.js";
 import "../src/kern/spiel.js"; // meldet Bausteine, Systeme und Verhaltensmodule an
@@ -18,6 +17,7 @@ import { ebeneWechseln } from "../src/systeme/ebenen.js";
 import { zustandSetzen } from "../src/systeme/zustaende.js";
 import { vorbereiten } from "../src/kern/daten.js";
 import { rohdatenMitTesteintraegen } from "./hilfen.js";
+import { fingerabdruecke, ohneFeld } from "../werkzeuge/fingerabdruck.js";
 
 const DATEN = datenLaden(rohdaten, { texte });
 const treppeUnter = (spiel) => { const { x, y } = spielerin(spiel.zustand).position; return gelaendeAuf(spiel, x, y)?.treppe ?? null; };
@@ -194,20 +194,22 @@ test("Datenprüfung: Abfolge, Starttiefe, feste Karte, Population und Tabellen",
 // neu mit 0.100.25 für das Schaummonster in der Population des Kellers (ohne den Eintrag blieben die Werte gleich);
 // neu mit 0.100.64 für kampfgewinn.pegel an Ninkasi (Kampfrausch; ohne den Eintrag blieben die Werte gleich); neu mit
 // 0.100.67 für die Eignung zum Parieren an Dolch, Fackel, Fasshammer und Prüfzweihänder (ohne sie blieben die Werte gleich);
-// neu mit 0.100.69 für Schwanz- und Schleimmonster in der Population des Kellers (ohne die Einträge blieben die Werte gleich).
+// neu mit 0.100.69 für Schwanz- und Schleimmonster in der Population des Kellers (ohne die Einträge blieben die Werte gleich);
+// neu mit 0.100.70 für das Profil tritt an Ninkasi (Trunkene Faust; ohne das Profil blieben die Werte gleich).
 test("Erzeugung in Schritten: dieselben Ebenen wie vorher", () => {
-  const erwartet = { 1: "23c55f39c7e38a53", 2: "79bded381b67e08d", 3: "84ccfec96d3df1e1", 42: "09edbaaa67fde74a", 4711: "8512b8336afbc74d" };
-  for (const [startwert, fingerabdruck] of Object.entries(erwartet)) {
-    const spiel = neuesSpiel(DATEN, Number(startwert));
-    for (const tiefe of [2, 3, 0]) ebeneWechseln(spiel, tiefe);
-    const { ebene, abgelegteEbenen, entitaeten } = spiel.zustand;
-    // die Erinnerung der Karte (seit 0.37.0) ist Wissen Ninkasis und der Duft (seit 0.53.0) ihre Spur, beides nicht
-    // Teil der Erzeugung, sie zählen nicht mit
-    const ohneErinnerung = (karte) => { const { erinnerung, erinnerteDinge, duft, ...rest } = karte; return rest; };
-    const abgelegt = Object.fromEntries(Object.entries(abgelegteEbenen).map(([tiefe, eintrag]) => [tiefe, { ...eintrag, ebene: ohneErinnerung(eintrag.ebene) }]));
-    const ergebnis = createHash("sha256").update(JSON.stringify({ ebene: ohneErinnerung(ebene), abgelegt, entitaeten })).digest("hex").slice(0, 16);
-    assert.equal(ergebnis, fingerabdruck, `Startwert ${startwert}`);
-  }
+  const erwartet = { 1: "811b2989f039278f", 2: "2907b41f0cbeb038", 3: "9902137769c2d6d8", 42: "25e2abcd3d4063d1", 4711: "e78ba081a84a5813" };
+  // gerechnet in werkzeuge/fingerabdruck.js (ohne Erinnerung der Karte und Duft); mit --ohne prüft das Werkzeug, dass ein
+  // neues Feld die Ebenen nur durch sein Dasein ändert
+  assert.deepEqual(fingerabdruecke(DATEN), erwartet);
+});
+
+test("Werkzeug Fingerabdruck: ohneFeld nimmt Schlüssel und Listeneinträge nach Name oder Index heraus", () => {
+  const roh = { wesen: { a: { angriffe: [{ name: "faust" }, { name: "tritt" }], sicht: { reichweite: 3, imFinstern: 2 } } } };
+  assert.deepEqual(ohneFeld(roh, "wesen.a.angriffe.tritt").wesen.a.angriffe, [{ name: "faust" }]);
+  assert.deepEqual(ohneFeld(roh, "wesen.a.angriffe.0").wesen.a.angriffe, [{ name: "tritt" }]);
+  assert.deepEqual(ohneFeld(roh, "wesen.a.sicht.imFinstern").wesen.a.sicht, { reichweite: 3 });
+  assert.equal(roh.wesen.a.angriffe.length, 2, "die Rohdaten bleiben unberührt");
+  assert.throws(() => ohneFeld(roh, "wesen.a.angriffe.biss"), /"biss" gibt es nicht/);
 });
 
 test("Plan des Laufs: beim Start aus Startwert und Daten, eigene Planschritte erreichen die Ebenenschritte", () => {

@@ -331,6 +331,20 @@ const NACHSETZEN = { rolle: "quelle", tag: "lange_klinge", ziel: "ziel", effekt:
 // (src/systeme/kampf.js), voll zählt bei jedem Treffer nur die halbe Rüstung
 const FAUSTKAMPF = { set: "faustkampf", primaer: "koerperlichkeit", sekundaer: "gewandtheit" };
 
+// Trunkene Faust: waffenloser Kampf im Rausch, steht allein wie der Faustkampf; Lehrling und Meister gelten nur, wenn
+// Ninkasi waffenlos kämpft (Bedingung waffenlos, src/systeme/kampf.js), Geselle und göttlich über den Tag waffenlos.
+// Lehrling Torkeln: +1 Ausweichen je Stufe ab 4, 8, 12 und 20 ‰ (bei 20 ‰ +4 je Stufe, voll +20 wie ein Tier
+// Ausweichen; ein Angriff mit Genauigkeit 70 trifft dann zu 64 statt 78 %). Geselle Tritt: +5 % je Stufe auf die chance
+// des Profils tritt an Ninkasi (daten/ninkasi.js, chance 0), voll 25 %; der Tritt folgt der Faust in derselben Aktion
+// (daten/effekte.js tritt, 1W6 und ein Feld zurück). Meister Gegenwurf: weicht Ninkasi einem Nahkampfangriff aus, wirft
+// sie den Angreifer mit 5 % je Stufe (voll 25 %) um, er ist bis zu seinem nächsten Zug wehrlos (daten/effekte.js
+// gegenwurf, Zustand umgeworfen). Göttlich: +2 Genauigkeit je Stufe für waffenlose Angriffe an jeder Schwelle der
+// Rauschstrafe (8, 12, 20, 32 ‰, -5 je Schwelle in daten/ninkasi.js stoffwechsel.rausch): Stufe 1 -3, Stufe 3 +1,
+// Stufe 5 +5 je Schwelle, bei 32 ‰ also +20 statt -20; das Danebenschlagen bleibt
+const TRUNKENE_FAUST = { set: "trunkene_faust", primaer: "trinkfestigkeit", sekundaer: "gewandtheit" };
+const TORKELN_SCHWELLEN = [400, 800, 1200, 2000];
+const RAUSCHSTRAFE_SCHWELLEN = [800, 1200, 2000, 3200];
+
 // Wuchtwaffen: Gattung des Nahkampfs (Schöpfkelle, Fasshammer, Streitkolben), wirkt für jeden Angriff mit dem Tag
 // wucht. Lehrling +4 Genauigkeit je Stufe (+20, der Fasshammer trifft mit 90 statt 70), Geselle +5 % Schaden je Stufe
 // (mal 1,25, der Hammerschlag 2W6+3 im Mittel 10 → 12,5), Meister -4 % Zeit je Stufe für den Angriff (mal 0,8,
@@ -600,6 +614,19 @@ export default {
     ausloeserJeStufe: [{ bei: "nach_treffer", rolle: "quelle", tag: "waffenlos", ziel: "ziel", effekt: "kombination", chance: 5 }],
   },
   faustkampf_goettlich: { ...FAUSTKAMPF, text: "skill.faustkampf_goettlich", tier: 4, jeStufe: [{ ziel: "ruestung_des_ziels", tag: "waffenlos", art: "prozent", betrag: -10 }] },
+  trunkene_faust_lehrling: {
+    ...TRUNKENE_FAUST, text: "skill.trunkene_faust_lehrling", tier: 1,
+    jeStufe: TORKELN_SCHWELLEN.map((wert) => ({ ziel: "ausweichen", art: "plus", betrag: 1, wenn: [{ bedingung: "pegel_ab", wert }, { bedingung: "waffenlos" }] })),
+  },
+  trunkene_faust_geselle: { ...TRUNKENE_FAUST, text: "skill.trunkene_faust_geselle", tier: 2, jeStufe: [{ ziel: "profilchance", tag: "tritt", art: "plus", betrag: 5 }] },
+  trunkene_faust_meister: {
+    ...TRUNKENE_FAUST, text: "skill.trunkene_faust_meister", tier: 3,
+    ausloeserJeStufe: [{ bei: "verfehlt", rolle: "ziel", tag: "nahkampf", grund: "ausgewichen", ziel: "quelle", effekt: "gegenwurf", chance: 5, wenn: [{ bedingung: "waffenlos" }] }],
+  },
+  trunkene_faust_goettlich: {
+    ...TRUNKENE_FAUST, text: "skill.trunkene_faust_goettlich", tier: 4,
+    jeStufe: RAUSCHSTRAFE_SCHWELLEN.map((wert) => ({ ziel: "genauigkeit", tag: "waffenlos", art: "plus", betrag: 2, wenn: [{ bedingung: "pegel_ab", wert }] })),
+  },
   kurze_klingen_lehrling: {
     ...KURZE_KLINGEN, text: "skill.kurze_klingen_lehrling", tier: 1,
     voraussetzungen: [{ skill: "nahkampf_allgemein_lehrling", stufe: 3 }],

@@ -18,7 +18,8 @@
 //                                   Ebene, mit linie: true nur der eigenen Abstammungslinie (topfId, systeme/lernen.js);
 //                                   z.B. Obergrenze einer Art für die Teilung
 // Bedingungen des Skillsystems (skill_ab, eigenschaft_ab, eigenschaft_unter) stehen in systeme/skills.js; die
-// beiden zu Eigenschaften lesen als Ausnahme den wirksamen Wert samt Modifikatoren.
+// beiden zu Eigenschaften lesen als Ausnahme den wirksamen Wert samt Modifikatoren. waffenlos {} (alle Angriffe tragen
+// den Tag waffenlos, keine Waffe in der Hand außer Waffen für die Faust) steht in systeme/kampf.js.
 //
 // Auren (Modifikatorquelle "auren"): an Wesen und Zuständen
 //   auren: [{ reichweite, trifft, selbst?, sichtlinie?, modifikatoren }]

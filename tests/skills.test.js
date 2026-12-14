@@ -20,7 +20,7 @@ import { reichweiteSicht, sichtJeStufe } from "../src/systeme/sicht.js";
 import { reichweiteDuft, haltbarkeitDuft } from "../src/systeme/duft.js";
 import { reichweiteSpueren } from "../src/systeme/sinne.js";
 import { trefferanteil, anteilInProzent, widerstandGegen, schadenNachWiderstand, kampfwert, nahkampf, ruestungGegen } from "../src/systeme/kampf.js";
-import { zustandSetzen } from "../src/systeme/zustaende.js";
+import { zustandSetzen, istWehrlos } from "../src/systeme/zustaende.js";
 import { rateBeimPegel, gewinnJeTreffer, anteilImKampf, optimalerPegel, rauschchance, filmrisschance } from "../src/systeme/stoffwechsel.js";
 import { bierbauchAnteil, pegelJeSchaden } from "../src/systeme/bierbauch.js";
 import { anteilAusWiderstand } from "../src/systeme/abwehr.js";
@@ -896,6 +896,83 @@ test("Grundgerüst Faustkampf: vier Tiers machen die Faust genauer, deutlich hä
   boxerin.angriffe[0].tags = [...schwert, "verfehlt_nie"];
   delete pfahl.kampfwerte;
   assert.equal(schlagen(200), 200, "mit einer Waffe kombiniert sie nie");
+});
+
+test("Grundgerüst Trunkene Faust: vier Tiers lassen waffenlos im Rausch torkeln, treten, Angreifer umwerfen und die Strafe des Pegels umkehren", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "trunkene_faust");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  assert.ok(tiers.every((name) => !skillVon(spiel, name).voraussetzungen), "steht allein ohne Grundset");
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  const voll = (name) => schwellenVon(spiel, skillVon(spiel, name))[4];
+  // Ninkasi startet mit dem Dolch in der Hand; waffenlos erst ohne ihn
+  const mitDolch = ninkasi.ausgeruestet;
+  ninkasi.ausgeruestet = [];
+  const faust = ninkasi.angriffe.find((profil) => profil.name === "faust");
+  const tritt = ninkasi.angriffe.find((profil) => profil.name === "tritt");
+  const beimPegel = (pegel, ziel, basis, tags = []) => {
+    ninkasi.werte.pegel.aktuell = pegel;
+    return modifiziert(spiel, ninkasi, ziel, basis, { tags });
+  };
+
+  // Lehrling: Torkeln, je Schwelle ab 4 ‰ +1 Ausweichen je Stufe, nur waffenlos
+  stufeSetzen(ninkasi, lehrling, voll(lehrling));
+  assert.deepEqual([399, 400, 800, 1200, 2000, 6000].map((pegel) => beimPegel(pegel, "ausweichen", 0)), [0, 5, 10, 15, 20, 20], "Lehrling: bis +20 wie ein Tier Ausweichen");
+  ninkasi.ausgeruestet = mitDolch;
+  assert.equal(beimPegel(2000, "ausweichen", 0), 0, "mit dem Dolch torkelt sie nicht");
+  ninkasi.ausgeruestet = [];
+
+  // Geselle: der Tritt kommt nie von selbst, voll in einem Viertel der Aktionen
+  assert.equal(modifiziert(spiel, ninkasi, "profilchance", tritt.chance, { tags: tritt.tags }), 0, "ohne den Gesellen nie");
+  stufeSetzen(ninkasi, geselle, voll(geselle));
+  assert.equal(modifiziert(spiel, ninkasi, "profilchance", tritt.chance, { tags: tritt.tags }), 25, "Geselle: Tritt zu 25 %");
+  assert.equal(modifiziert(spiel, ninkasi, "profilchance", 0, { tags: faust.tags }), 0, "die Faust bleibt");
+
+  // göttlich: die Strafe des Pegels auf die Genauigkeit (-5 je Schwelle ab 8 ‰) wird für waffenlose Angriffe zum Bonus
+  const dolch = ["nahkampf", "kurze_klinge"];
+  const strafe = [799, 800, 3200].map((pegel) => beimPegel(pegel, "genauigkeit", 80, faust.tags));
+  assert.deepEqual(strafe, [80, 75, 60], "ohne den Tier die Strafe");
+  stufeSetzen(ninkasi, goettlich, voll(goettlich));
+  assert.deepEqual([799, 800, 3200].map((pegel) => beimPegel(pegel, "genauigkeit", 80, faust.tags)), [80, 85, 100], "göttlich: +20 statt -20 bei 32 ‰");
+  assert.equal(beimPegel(3200, "genauigkeit", 80, dolch), 60, "Waffen bleiben bestraft");
+
+  // Tritt und Gegenwurf im Kampf, mit den echten Profilen und Effekten
+  const kampf = miniSpiel(["#######", "#.....#", "#######"], {
+    skills: spiel.daten.skills, zustaende: spiel.daten.zustaende,
+    effekte: { ...spiel.daten.effekte, klaps: { schritte: [{ baustein: "schaden", art: "stumpf", menge: 1 }] } },
+  });
+  const trinkerin = wesen(kampf, 2, 1, "ninkasi", 100000, { angriffe: ninkasi.angriffe.map((profil) => ({ ...profil, tags: [...profil.tags, "verfehlt_nie"] })) });
+  trinkerin.skills = { [geselle]: { lernpunkte: voll(geselle), rest: 0 } };
+  const pfahl = wesen(kampf, 3, 1, "feinde", 100000, { angriffe: [{ name: "hieb", genauigkeit: 1, effekt: "klaps", tags: ["nahkampf"] }] });
+  const meldungen = meldungenMitschneiden(kampf);
+  const aktionen = 1000;
+  for (let i = 0; i < aktionen; i++) {
+    versetzen(kampf, pfahl, { x: 3, y: 1 });
+    nahkampf(kampf, trinkerin, pfahl);
+    vorgangAbschliessen(kampf);
+  }
+  const tritte = meldungen.filter((meldung) => meldung.art === "gestossen").length / aktionen;
+  assert.ok(tritte > 0.21 && tritte < 0.29, `Tritt in rund 25 % der Aktionen, gemessen ${tritte}`);
+
+  // Meister: weicht sie waffenlos einem Nahkampfangriff aus, liegt der Angreifer mit 25 % wehrlos am Boden
+  trinkerin.skills = { [meister]: { lernpunkte: voll(meister), rest: 0 } };
+  trinkerin.kampfwerte = { ausweichen: 1_000_000_000 };
+  const angreifen = (anzahl) => {
+    let umgeworfen = 0;
+    for (let i = 0; i < anzahl; i++) {
+      delete pfahl.zustaende;
+      delete pfahl.kontrolle;
+      nahkampf(kampf, pfahl, trinkerin);
+      vorgangAbschliessen(kampf);
+      if (istWehrlos(kampf, pfahl)) umgeworfen += 1;
+    }
+    return umgeworfen / anzahl;
+  };
+  const geworfen = angreifen(1000);
+  assert.ok(geworfen > 0.21 && geworfen < 0.29, `Gegenwurf in rund 25 %, gemessen ${geworfen}`);
+  trinkerin.angriffe = [{ name: "dolch", genauigkeit: 90, effekt: "klaps", tags: dolch }];
+  assert.equal(angreifen(200), 0, "mit einer Waffe wirft sie nie");
 });
 
 test("Grundgerüst Lange Klingen: vier Tiers machen lange Klingen genauer, härter, schneller und lassen sie nachsetzen", (t) => {

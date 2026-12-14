@@ -3,7 +3,7 @@
 //
 // Angriffsprofile in den Daten: angriffe: [{ name, genauigkeit, effekt, kosten?, chance?, tags?, kritchance?, muster?, trifft?, reichweite? }]
 //   Eine Angriffsaktion führt die Profile nacheinander in der Reihenfolge der Daten aus, jedes mit eigenem Wurf;
-//   ein Profil mit chance (Prozent) wird nur so oft mitgenommen, kommt keines zum Zug, das erste.
+//   ein Profil mit chance (Prozent, Modifikatorziel profilchance) wird nur so oft mitgenommen, kommt keines zum Zug, das erste.
 //   kosten: Zeitkosten des Profils (Vorgabe kosten.nahkampf des Wesens, sonst aktionen.nahkampf); die Aktion kostet so
 //   viel wie ihr langsamstes Profil,
 //   Modifikatoren auf kosten.nahkampf und kosten.alle wirken darauf, mit den Tags dieses Profils als Umständen
@@ -57,6 +57,7 @@ import { musterFelder, entitaetenAufFeldern } from "./zielauswahl.js";
 import { beziehungZwischen, urheberVon } from "./fraktionen.js";
 import { istAhnungslos, laermMachen } from "./wahrnehmung.js";
 import { istWehrlos } from "./zustaende.js";
+import { bedingungAnmelden } from "./modifikatoren.js";
 import { abstand } from "../welt/karte.js";
 import { flugbahn, inReichweite } from "../welt/geometrie.js";
 import { waffenprofile, ausweichabzugVon, nahkampfwaffenInDerHand } from "./ausruestung.js";
@@ -161,7 +162,7 @@ function riposte(spiel, verteidigerin, angreifer, tags, kettentiefe) {
   if (profile.length === 0) return;
   if (chance < 100 && !wurfProzent(spiel, "riposte", chance)) return;
   melden(spiel, "riposte", { quelle: bezugAuf(verteidigerin), ziel: bezugAuf(angreifer) });
-  const ausgefuehrt = profileDerAktion(spiel, profile).map((profil) => ({ ...profil, tags: [...profil.tags, "riposte"] }));
+  const ausgefuehrt = profileDerAktion(spiel, verteidigerin, profile).map((profil) => ({ ...profil, tags: [...profil.tags, "riposte"] }));
   if (ausgefuehrt.length > 0) profileAusfuehren(spiel, verteidigerin, angreifer, ausgefuehrt, kettentiefe + 1);
 }
 
@@ -172,6 +173,15 @@ const tagsDesEffekts = (spiel, effektName) => spiel.daten.effekte?.[effektName]?
 export function angriffeVon(spiel, wesen) {
   return waffenprofile(spiel, wesen) ?? eigeneAngriffeVon(wesen);
 }
+
+// Waffenlos kämpft, wessen Angriffe alle den Tag waffenlos tragen: keine Waffe in der Hand außer Waffen für die Faust;
+// Bedingung waffenlos für Modifikatoren und Auslöser (z.B. Trunkene Faust)
+export function kaempftWaffenlos(spiel, wesen) {
+  const angriffe = angriffeVon(spiel, wesen);
+  return angriffe.length > 0 && angriffe.every((profil) => (profil.tags || []).includes("waffenlos"));
+}
+
+bedingungAnmelden("waffenlos", {}, (spiel, entitaet) => kaempftWaffenlos(spiel, entitaet));
 
 export function kannAngreifen(spiel, wesen) {
   return angriffeVon(spiel, wesen).length > 0;
@@ -235,10 +245,18 @@ export function angriffAufAbstand(spiel, wesen, beute) {
   return angriffsgrund(spiel, wesen, beute) ? null : { art: "angreifen", zielId: beute.id };
 }
 
-// Welche Profile eine Aktion ausführt: ohne chance immer, sonst nach Wurf; kommt keines zum Zug, das erste
-function profileDerAktion(spiel, profile) {
-  const gewaehlt = profile.filter((profil) => profil.chance === undefined || wurfProzent(spiel, "angriffsprofil", profil.chance));
+// Welche Profile eine Aktion ausführt: ohne chance immer, sonst nach Wurf; kommt keines zum Zug, das erste.
+// Die chance verrechnet Modifikatoren auf "profilchance" mit den Tags des Profils (z.B. Trunkene Faust, Geselle, für
+// den Tritt); bei 0 und ab 100 wird nicht gewürfelt, so kostet ein Profil mit chance 0 keinen Wurf
+function profileDerAktion(spiel, angreifer, profile) {
+  const gewaehlt = profile.filter((profil) => profil.chance === undefined || profilKommtZumZug(spiel, angreifer, profil));
   return gewaehlt.length > 0 ? gewaehlt : profile.slice(0, 1);
+}
+
+function profilKommtZumZug(spiel, angreifer, profil) {
+  const chance = modifiziert(spiel, angreifer, "profilchance", profil.chance, { tags: profil.tags || [] });
+  if (chance <= 0) return false;
+  return chance >= 100 || wurfProzent(spiel, "angriffsprofil", chance);
 }
 
 function angriffsziele(spiel, angreifer, profil, ziel) {
@@ -279,9 +297,9 @@ function profileAusfuehren(spiel, angreifer, ziel, ausgefuehrt, kettentiefe) {
 }
 
 // Angriff ohne Zeitkosten mit den genannten Profilen (z.B. das Zuvorkommen, systeme/zuvorkommen.js), auf der Kettentiefe
-// der Aufruferin; ohne Prüfung von Reichweite und Bahn
+// der Aufruferin; ohne Prüfung von Reichweite und Bahn; Profile mit chance nur nach ihrem Wurf wie in jeder Aktion
 export function freierAngriff(spiel, angreifer, ziel, profile, kettentiefe) {
-  if (profile.length > 0) profileAusfuehren(spiel, angreifer, ziel, profile, kettentiefe);
+  if (profile.length > 0) profileAusfuehren(spiel, angreifer, ziel, profileDerAktion(spiel, angreifer, profile), kettentiefe);
 }
 
 // Angriffsaktion gegen ein Ziel mit allen Profilen; gibt { grundkosten, umstaende } nach den ausgeführten Profilen
@@ -289,7 +307,7 @@ export function freierAngriff(spiel, angreifer, ziel, profile, kettentiefe) {
 export function nahkampfAusfuehren(spiel, angreifer, ziel) {
   const profile = profileInReichweite(spiel, angreifer, ziel);
   if (profile.length === 0) return { grundkosten: grundkostenVon(spiel, angreifer, "nahkampf"), umstaende: {} };
-  const ausgefuehrt = profileDerAktion(spiel, profile);
+  const ausgefuehrt = profileDerAktion(spiel, angreifer, profile);
   const lautlos = profileAusfuehren(spiel, angreifer, ziel, ausgefuehrt, 0);
   const dauer = dauerDerProfile(spiel, angreifer, ausgefuehrt);
   return lautlos ? { ...dauer, letzteAktion: "lautlos" } : dauer;
@@ -346,7 +364,7 @@ bausteinAnmelden("angreifen", { profil: "text?", tag: "text?" }, (spiel, kontext
   const angreifer = entitaeten[kontext.quelleId], ziel = entitaeten[kontext.zielId];
   if (!angreifer || angriffsgrund(spiel, angreifer, ziel)) return;
   const profile = profileInReichweite(spiel, angreifer, ziel);
-  let ausgefuehrt = parameter.profil === undefined ? profileDerAktion(spiel, profile) : profile.filter((profil) => profil.name === parameter.profil);
+  let ausgefuehrt = parameter.profil === undefined ? profileDerAktion(spiel, angreifer, profile) : profile.filter((profil) => profil.name === parameter.profil);
   if (parameter.tag !== undefined) ausgefuehrt = ausgefuehrt.filter((profil) => (profil.tags || []).includes(parameter.tag));
   if (ausgefuehrt.length === 0) return;
   profileAusfuehren(spiel, angreifer, ziel, ausgefuehrt, kontext.kettentiefe ?? 0);

@@ -23,6 +23,9 @@ export default {
   // Betäubung (src/systeme/betaeubung.js), die Dauer setzt der Baustein betaeuben; wehrlos bis zum nächsten Zug;
   // der Tag betaeubung für Modifikatoren auf dauer.zustand (Rauschkraft, Meister)
   betaeubt: { text: "zustand.betaeubt", adjektiv: "adjektiv.betaeubt", tags: ["kontrolle", "wehrlos", "betaeubung"] },
+  // Umgeworfen (Trunkene Faust, Meister; später die Würfe des Ringens): wie betäubt über den Baustein betaeuben, wehrlos
+  // bis zum nächsten Zug, aber ohne den Tag betaeubung, so kürzt ihn Rauschkraft (Meister) nicht
+  umgeworfen: { text: "zustand.umgeworfen", adjektiv: "adjektiv.umgeworfen", tags: ["kontrolle", "wehrlos"] },
   // Festhalten (Ringen, siehe docs/Wirkungen.md, Kontrolle): kein Schritt, Angreifen, Werfen, Schießen und Wirken bleiben;
   // Ausweichen -2, nicht wehrlos; endet nach 300 (3 Weltticks), mit dem Tod der Haltenden oder sobald sie
   // weiter als 2 Felder entfernt steht; als Kontrolle bei Wiederholung kürzer

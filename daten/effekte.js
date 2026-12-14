@@ -19,6 +19,16 @@ export default {
   kombination: {
     schritte: [{ baustein: "angreifen", tag: "waffenlos" }],
   },
+  // Tritt der Trunkenen Faust (daten/ninkasi.js Profil tritt, daten/skills.js trunkene_faust_geselle): Schaden wie die
+  // Faust ohne den Aufschlag, dann ein Feld zurück, mit 1W4 beim Aufprall
+  tritt: {
+    schritte: [{ baustein: "schaden", art: "stumpf", wuerfel: "1W6" }, { baustein: "stossen", weite: 1, wuerfel: "1W4" }],
+  },
+  // Gegenwurf der Trunkenen Faust (daten/skills.js, trunkene_faust_meister): der Angreifer liegt bis zu seinem nächsten
+  // Zug und ist so lange wehrlos
+  gegenwurf: {
+    schritte: [{ baustein: "betaeuben", dauer: 100, zustand: "umgeworfen" }],
+  },
   // Blutung (daten/zustaende.js): je Welttick 1 Schnittschaden je Stapel; der Tag ignoriert_ruestung kommt vom Zustand
   bluten: {
     schritte: [{ baustein: "schaden", art: "schnitt", menge: 1, mitStaerke: true }],
