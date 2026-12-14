@@ -75,6 +75,17 @@ test("gegenueber_tag: Genauigkeit nur gegen Bakterien, im Nahkampf über die Ums
   assert.equal(bakterium.werte.lp.aktuell, 9);
 });
 
+test("gegenueber_zustand: Kritchance nur gegen ein Gegenüber mit dem Zustand", () => {
+  const spiel = miniSpiel(KARTE, { zustaende: { getaeuscht: { text: "zustand.getaeuscht", dauer: 100 } } });
+  const fechterin = wesen(spiel, 1, 1, "ninkasi", 10, { modifikatoren: [{ ziel: "kritchance", art: "plus", betrag: 50, wenn: [{ bedingung: "gegenueber_zustand", zustand: "getaeuscht" }] }] });
+  const ziel = wesen(spiel, 2, 1, "feinde", 10);
+  assert.equal(modifiziert(spiel, fechterin, "kritchance", 0, { gegenueberId: ziel.id }), 0);
+  zustandSetzen(spiel, ziel, "getaeuscht");
+  assert.equal(modifiziert(spiel, fechterin, "kritchance", 0, { gegenueberId: ziel.id }), 50);
+  assert.equal(modifiziert(spiel, fechterin, "kritchance", 0), 0, "ohne Gegenüber nicht");
+  assert.equal(modifiziert(spiel, ziel, "kritchance", 0, { gegenueberId: fechterin.id }), 0, "es zählt das Gegenüber, nicht die Trägerin");
+});
+
 test("Rekursion über eine Bedingung wird mit klarer Meldung abgebrochen", () => {
   const spiel = miniSpiel(KARTE);
   const kreisende = (spielDerAbfrage, entitaet) => modifiziert(spielDerAbfrage, entitaet, "lp", 0) > 0;

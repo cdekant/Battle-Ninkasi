@@ -20,6 +20,13 @@ export default {
     text: "zustand.verwundbar", adjektiv: "adjektiv.verwundbar", dauer: 300,
     modifikatoren: [{ ziel: "ruestung", art: "prozent", betrag: -30 }],
   },
+  // Getäuscht (daten/skills.js, fechten_meister): -50 % Ausweichen, Blocken und Parieren bis nach dem nächsten
+  // Trefferwurf gegen die Trägerin, von wem auch immer, höchstens 200 Zeiteinheiten (2 Weltticks); die
+  // Grundverteidigung bleibt, gegen ein Ziel ohne Verteidigung wirkt die Finte nicht
+  getaeuscht: {
+    text: "zustand.getaeuscht", adjektiv: "adjektiv.getaeuscht", dauer: 200, endetNachAngriff: true,
+    modifikatoren: [{ ziel: "ausweichen", art: "prozent", betrag: -50 }, { ziel: "blocken", art: "prozent", betrag: -50 }, { ziel: "parieren", art: "prozent", betrag: -50 }],
+  },
   // Betäubung (src/systeme/betaeubung.js), die Dauer setzt der Baustein betaeuben; wehrlos bis zum nächsten Zug;
   // der Tag betaeubung für Modifikatoren auf dauer.zustand (Rauschkraft, Meister)
   betaeubt: { text: "zustand.betaeubt", adjektiv: "adjektiv.betaeubt", tags: ["kontrolle", "wehrlos", "betaeubung"] },

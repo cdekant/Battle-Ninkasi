@@ -56,7 +56,7 @@ export { istWesen };
 import { musterFelder, entitaetenAufFeldern } from "./zielauswahl.js";
 import { beziehungZwischen, urheberVon } from "./fraktionen.js";
 import { istAhnungslos, laermMachen } from "./wahrnehmung.js";
-import { istWehrlos } from "./zustaende.js";
+import { istWehrlos, zustaendeNachAngriffBeenden } from "./zustaende.js";
 import { bedingungAnmelden } from "./modifikatoren.js";
 import { abstand } from "../welt/karte.js";
 import { flugbahn, inReichweite } from "../welt/geometrie.js";
@@ -107,7 +107,14 @@ export function trefferanteil(spiel, { quelle, ziel, genauigkeit, gegen = "auswe
 // Hinterhalt: ein ahnungsloses Ziel (systeme/wahrnehmung.js) wird sicher getroffen, nicht geblockt und kritisch;
 // ein wehrloses (systeme/zustaende.js istWehrlos) sicher und nicht geblockt, aber nicht von selbst kritisch, auch von
 // einer Falle: den Krit würfelt nur der Modifikator kritchance_wehrlos der Quelle (Vorgabe 0, z.B. Kurze Klingen)
+// Danach enden die Zustände des Ziels mit endetNachAngriff (systeme/zustaende.js), etwa getäuscht durch die Finte
 export function trefferwurf(spiel, wurf) {
+  const ergebnis = trefferwurfWuerfeln(spiel, wurf);
+  zustaendeNachAngriffBeenden(spiel, wurf.ziel);
+  return ergebnis;
+}
+
+function trefferwurfWuerfeln(spiel, wurf) {
   const { quelle, ziel, tags = [] } = wurf;
   if (quelle && istAhnungslos(ziel)) {
     melden(spiel, "hinterhalt", { quelle: bezugAuf(quelle), ziel: bezugAuf(ziel) });

@@ -372,6 +372,18 @@ const RIPOSTE = [{ ziel: "riposte", art: "plus", betrag: 5 }];
 
 const STANGENWAFFEN = { set: "stangenwaffen", primaer: "gewandtheit", sekundaer: "klugheit" };
 
+// Fechten: Handhabung mit einer einhändigen Waffe und freier zweiter Hand (Bedingung bzw. Tag einhand_frei,
+// src/systeme/ausruestung.js); eine Laterne oder ein Schild in der zweiten Hand macht sie nicht frei. Lehrling +3
+// Ausweichen je Stufe (+15, ein Tier Ausweichen gibt +20; keine Genauigkeit, die geben die Gattungen), Geselle +3
+// Parieren je Stufe (+15, stapelt mit Parieren: mit dessen vollen Tiers 45 Punkte, 47 statt 37,5 % der Nahkampftreffer),
+// Meister Finte: nach jedem Angriff mit freier Hand, ob Treffer oder nicht, ist das Ziel mit 5 % je Stufe (voll 25 %)
+// getäuscht (daten/zustaende.js, -50 % Ausweichen, Blocken und Parieren bis nach dem nächsten Angriff gegen es),
+// göttlich Blöße: +10 Kritchance je Stufe gegen getäuschte Ziele (+50, der Dolch krittet zu 55 statt 17 %). Staffel
+// zum Grundset: der Lehrling braucht Nahkampf allgemein (Lehrling) 3, der Meister Nahkampf allgemein (Geselle) 3
+const FECHTEN = { set: "fechten", primaer: "gewandtheit", sekundaer: "klugheit" };
+const FREIE_HAND = [{ bedingung: "handhabung", tag: "einhand_frei" }];
+const FINTE = { rolle: "quelle", tag: "einhand_frei", ziel: "ziel", effekt: "finte", chance: 5 };
+
 // Waffenwechsel: steht allein, quer zu Fern- und Nahkampf; ein Wechsel ist jedes An- oder Ablegen, an dem eine Waffe
 // beteiligt ist (src/systeme/ausruestung.js, Tags waffenwechsel und fern_nah). Lehrling -6 % Zeit je Stufe für jeden
 // Wechsel (mal 0,7: zwei Dolche tauschen 200 → 140), Geselle -8 % je Stufe zwischen Fern- und Nahkampf (mal 0,6, mit
@@ -684,6 +696,21 @@ export default {
     jeStufe: [{ ziel: "kosten.nahkampf", tag: "stange", art: "prozent", betrag: -4 }],
   },
   stangenwaffen_goettlich: { ...STANGENWAFFEN, text: "skill.stangenwaffen_goettlich", tier: 4, jeStufe: [{ ziel: "zuvorkommen", tag: "stange", art: "plus", betrag: 20 }] },
+  fechten_lehrling: {
+    ...FECHTEN, text: "skill.fechten_lehrling", tier: 1,
+    voraussetzungen: [{ skill: "nahkampf_allgemein_lehrling", stufe: 3 }],
+    jeStufe: [{ ziel: "ausweichen", art: "plus", betrag: 3, wenn: FREIE_HAND }],
+  },
+  fechten_geselle: { ...FECHTEN, text: "skill.fechten_geselle", tier: 2, jeStufe: [{ ziel: "parieren", art: "plus", betrag: 3, wenn: FREIE_HAND }] },
+  fechten_meister: {
+    ...FECHTEN, text: "skill.fechten_meister", tier: 3,
+    voraussetzungen: [{ skill: "nahkampf_allgemein_geselle", stufe: 3 }],
+    ausloeserJeStufe: [{ bei: "nach_treffer", ...FINTE }, { bei: "verfehlt", ...FINTE }],
+  },
+  fechten_goettlich: {
+    ...FECHTEN, text: "skill.fechten_goettlich", tier: 4,
+    jeStufe: [{ ziel: "kritchance", art: "plus", betrag: 10, wenn: [{ bedingung: "gegenueber_zustand", zustand: "getaeuscht" }] }],
+  },
   waffenwechsel_lehrling: { ...WAFFENWECHSEL, text: "skill.waffenwechsel_lehrling", tier: 1, jeStufe: WECHSELKOSTEN("waffenwechsel", -6) },
   waffenwechsel_geselle: { ...WAFFENWECHSEL, text: "skill.waffenwechsel_geselle", tier: 2, jeStufe: WECHSELKOSTEN("fern_nah", -8) },
   waffenwechsel_meister: {

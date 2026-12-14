@@ -8,6 +8,7 @@
 //   wert_unter_prozent { wert, prozent }  aktueller Wert unter prozent des Grundwerts (ohne Modifikatoren)
 //   gegenueber_tag { tag }          das Gegenüber der Abfrage (umstaende.gegenueberId) trägt den Tag
 //   gegenueber_ahnungslos {}        das Gegenüber ist ahnungslos (Hinterhalt, systeme/wahrnehmung.js)
+//   gegenueber_zustand { zustand }  das Gegenüber trägt den Zustand, z.B. Fechten (göttlich) gegen getäuschte Ziele
 //   hat_tag { tag }                 die Entität trägt den Tag (tags in den Daten)
 //   ohne_tag { tag }                die Entität trägt den Tag nicht, z.B. Gas wirkt nur auf Wesen ohne "anaerob"
 //   traegt_tag { tag, anzahl? }     mindestens anzahl (Vorgabe 1) angelegte Gegenstände tragen den Tag (Sets)
@@ -19,7 +20,8 @@
 //                                   z.B. Obergrenze einer Art für die Teilung
 // Bedingungen des Skillsystems (skill_ab, eigenschaft_ab, eigenschaft_unter) stehen in systeme/skills.js; die
 // beiden zu Eigenschaften lesen als Ausnahme den wirksamen Wert samt Modifikatoren. waffenlos {} (alle Angriffe tragen
-// den Tag waffenlos, keine Waffe in der Hand außer Waffen für die Faust) steht in systeme/kampf.js.
+// den Tag waffenlos, keine Waffe in der Hand außer Waffen für die Faust) steht in systeme/kampf.js, handhabung { tag }
+// (die Hände halten, was der Tag der Handhabung sagt, etwa einhand_frei) in systeme/ausruestung.js.
 //
 // Auren (Modifikatorquelle "auren"): an Wesen und Zuständen
 //   auren: [{ reichweite, trifft, selbst?, sichtlinie?, modifikatoren }]
@@ -59,6 +61,11 @@ bedingungAnmelden("wert_unter_prozent", { wert: "text", prozent: "ganzzahl" }, (
 bedingungAnmelden("gegenueber_tag", { tag: "text" }, (spiel, entitaet, parameter, umstaende) => {
   const gegenueber = spiel.zustand.entitaeten[umstaende.gegenueberId];
   return Boolean(gegenueber?.tags?.includes(parameter.tag));
+});
+
+bedingungAnmelden("gegenueber_zustand", { zustand: "zustand" }, (spiel, entitaet, parameter, umstaende) => {
+  const gegenueber = spiel.zustand.entitaeten[umstaende.gegenueberId];
+  return Boolean(gegenueber && traegtZustand(gegenueber, parameter.zustand));
 });
 
 bedingungAnmelden("gegenueber_ahnungslos", {}, (spiel, entitaet, parameter, umstaende) => istAhnungslos(spiel.zustand.entitaeten[umstaende.gegenueberId]));

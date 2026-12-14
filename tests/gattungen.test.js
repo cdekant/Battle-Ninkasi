@@ -8,6 +8,7 @@ import { befehlGeben } from "../src/kern/spiel.js";
 import { akteurEinreihen } from "../src/kern/zeit.js";
 import { vorgangAbschliessen } from "../src/kern/vorgang.js";
 import { vorbereiten } from "../src/kern/daten.js";
+import { bedingungenErfuellt } from "../src/kern/werte.js";
 import { angriffeVon, nahkampf } from "../src/systeme/kampf.js";
 import { handhabungVon } from "../src/systeme/ausruestung.js";
 
@@ -60,6 +61,20 @@ test("Handhabung: die Fackel ist eine Waffe, die Laterne nicht, macht die Hand a
   assert.deepEqual(tagsDerProfile(spiel, ninkasi), [["nahkampf", "kurze_klinge"]]);
   ({ spiel, ninkasi } = aufstellen(LATERNE));
   assert.deepEqual(tagsDerProfile(spiel, ninkasi), [["nahkampf", "waffenlos"]], "nur die Laterne: die Faust, ohne Handhabung");
+});
+
+test("Bedingung handhabung: Ausweichen nur mit freier Hand, nicht mit Laterne, Fackel oder Zweihänder", () => {
+  const mitFreierHand = (...vorlagen) => {
+    const { spiel, ninkasi } = aufstellen(...vorlagen);
+    return bedingungenErfuellt(spiel, ninkasi, [{ bedingung: "handhabung", tag: "einhand_frei" }]);
+  };
+  assert.equal(mitFreierHand(DOLCH), true);
+  assert.equal(mitFreierHand(DOLCH, LATERNE), false, "die Laterne belegt die Hand");
+  assert.equal(mitFreierHand(DOLCH, FACKEL), false, "zwei Waffen");
+  assert.equal(mitFreierHand(ZWEIHAENDER), false);
+  assert.equal(mitFreierHand(), false, "die Faust hat keine Handhabung");
+  const { spiel, ninkasi } = aufstellen(ZWEIHAENDER);
+  assert.equal(bedingungenErfuellt(spiel, ninkasi, [{ bedingung: "handhabung", tag: "zweihand" }]), true);
 });
 
 test("Skills über die Tags: ein Dolchstich trägt Gattung und Handhabung, die Wucht wirkt nicht", () => {

@@ -41,6 +41,10 @@ export default {
   schwachstelle: {
     schritte: [{ baustein: "zustand_setzen", zustand: "verwundbar" }],
   },
+  // Finte des Fechtens (daten/skills.js, fechten_meister): das Ziel ist getäuscht bis nach dem nächsten Angriff
+  finte: {
+    schritte: [{ baustein: "zustand_setzen", zustand: "getaeuscht" }],
+  },
   // Fokus (göttlich): die bezahlten MP eines kritischen Zaubers zurück, aus der Ablage von faehigkeit_vollendet
   // (daten/skills.js, fokus_goettlich)
   fokus_erstatten: {

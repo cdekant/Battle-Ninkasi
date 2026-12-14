@@ -1811,6 +1811,61 @@ test("Grundgerüst Parieren: Lehrling und Geselle parieren Nahkampftreffer, Meis
   assert.equal(kampfwert(spiel, ninkasi, "parieren"), 15, "der Fasshammer halbiert die Punkte");
 });
 
+test("Grundgerüst Fechten: mit freier Hand weicht Ninkasi aus und pariert, die Finte täuscht das Ziel, göttlich krittet sie Getäuschte", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "fechten");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  assert.deepEqual([lehrling, meister].map((name) => skillVon(spiel, name).voraussetzungen), [[{ skill: "nahkampf_allgemein_lehrling", stufe: 3 }], [{ skill: "nahkampf_allgemein_geselle", stufe: 3 }]], "gestaffelt an Nahkampf allgemein");
+  const voll = (name) => stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
+  // der Dolch vom Start in der einen Hand, die andere frei; eine Laterne dazu belegt sie
+  const laterne = gegenstandTragen(spiel, ninkasi, { typ: "laterne", ...structuredClone(spiel.daten.gegenstaende.laterne) });
+  const mitLaterne = (abfrage) => {
+    ninkasi.ausgeruestet.push(laterne.id);
+    const wert = abfrage();
+    ninkasi.ausgeruestet.pop();
+    return wert;
+  };
+  const verteidigung = () => [kampfwert(spiel, ninkasi, "ausweichen"), kampfwert(spiel, ninkasi, "parieren")];
+  const ohneSkill = verteidigung();
+  voll(lehrling);
+  assert.equal(verteidigung()[0], ohneSkill[0] + 15, "Lehrling: +15 Ausweichen mit freier Hand");
+  assert.deepEqual(mitLaterne(verteidigung), ohneSkill, "die Laterne macht die Hand nicht frei");
+  voll(geselle);
+  assert.ok(verteidigung()[1] > ohneSkill[1], "Geselle: mehr Parieren mit freier Hand");
+  assert.deepEqual(mitLaterne(verteidigung), ohneSkill);
+
+  // Meister und göttlich am Pfahl: die Finte täuscht mit 25 %, ein getäuschtes Ziel krittet göttlich +50
+  const kampf = miniSpiel(["#####", "#...#", "#####"], {
+    skills: spiel.daten.skills, zustaende: spiel.daten.zustaende,
+    effekte: { ...spiel.daten.effekte, stich: { schritte: [{ baustein: "schaden", art: "schnitt", menge: 1 }] } },
+  });
+  const fechterin = wesen(kampf, 1, 1, "ninkasi", 100, { angriffe: [{ name: "degen", genauigkeit: 80, effekt: "stich", tags: ["nahkampf", "einhand_frei"] }] });
+  fechterin.skills = { [meister]: { lernpunkte: schwellenVon(spiel, skillVon(spiel, meister))[4], rest: 0 } };
+  const pfahl = wesen(kampf, 2, 1, "feinde", 100000, { kampfwerte: { ausweichen: 40, blocken: 20 } });
+  const getaeuscht = () => Boolean(pfahl.zustaende?.some((instanz) => instanz.name === "getaeuscht"));
+  let finten = 0;
+  for (let i = 0; i < 1000; i++) {
+    delete pfahl.zustaende;
+    nahkampf(kampf, fechterin, pfahl);
+    vorgangAbschliessen(kampf);
+    if (getaeuscht()) finten += 1;
+  }
+  assert.ok(finten > 210 && finten < 290, `Meister: jeder vierte Angriff, Treffer oder nicht, gemessen ${finten} von 1000`);
+  zustandSetzen(kampf, pfahl, "getaeuscht");
+  assert.deepEqual([kampfwert(kampf, pfahl, "ausweichen"), kampfwert(kampf, pfahl, "blocken")], [20, 10], "getäuscht: Verteidigung halb");
+  const kritchance = () => kampfwert(kampf, fechterin, "kritchance", { gegenueberId: pfahl.id, tags: ["nahkampf"] });
+  const ohneBloesse = kritchance();
+  fechterin.skills[goettlich] = { lernpunkte: schwellenVon(spiel, skillVon(spiel, goettlich))[4], rest: 0 };
+  assert.equal(kritchance(), ohneBloesse + 50, "göttlich: +50 Kritchance gegen Getäuschte");
+  delete fechterin.skills[meister]; // ohne neue Finte
+  nahkampf(kampf, fechterin, pfahl);
+  vorgangAbschliessen(kampf);
+  assert.equal(getaeuscht(), false, "nach dem Angriff ist die Täuschung verbraucht");
+  assert.equal(kritchance(), ohneBloesse, "die Blöße mit ihr");
+});
+
 test("Grundgerüst Waffenwechsel: vier Tiers machen den Wechsel billiger, den Angriff danach genauer und ihn einmal je Abklingzeit frei", () => {
   const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
   const ninkasi = spielerin(spiel.zustand);

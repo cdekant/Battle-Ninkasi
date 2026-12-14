@@ -46,6 +46,7 @@ import { melden, bezugAuf, hakenAusloesen } from "../kern/ereignisse.js";
 import { entitaetMitId, plaetzeVon, grundkostenVon } from "../kern/zustand.js";
 import { modifikatorSkaliert, modifiziert } from "../kern/werte.js";
 import { bausteinAnmelden } from "../kern/bausteine.js";
+import { bedingungAnmelden } from "./modifikatoren.js";
 
 // Angelegte Gegenstände; einer ohne Komponente ausruestung (nur in einem kaputten Zustand möglich) zählt nicht
 export function ausgeruestete(spiel, wesen) {
@@ -286,6 +287,10 @@ export function handhabungVon(spiel, wesen) {
   if (waffen.length === 1 && inDenHaenden.length === 1 && stellen >= 2) return "einhand_frei";
   return null;
 }
+
+// Bedingung handhabung { tag }: die Hände halten, was der Tag sagt, für Werte ohne die Tags des Angriffs (Ausweichen,
+// Parieren), z.B. Fechten (daten/skills.js) mit einhand_frei
+bedingungAnmelden("handhabung", { tag: TAGS_DER_HANDHABUNG }, (spiel, entitaet, { tag }) => handhabungVon(spiel, entitaet) === tag);
 
 // Die Angriffsprofile angelegter Waffen in der Reihenfolge des Anlegens oder null ohne Waffe; Profile mit dem Tag
 // nahkampf als Kopie mit dem Tag der Handhabung

@@ -7,6 +7,7 @@ import { vorgangAbschliessen } from "../src/kern/vorgang.js";
 import { modifiziert, modifikatorHinzufuegen } from "../src/kern/werte.js";
 import { zustandSetzen, hatZustand } from "../src/systeme/zustaende.js";
 import { versetzen } from "../src/systeme/bewegung.js";
+import { nahkampf } from "../src/systeme/kampf.js";
 
 const KARTE = ["#######", "#.....#", "#######"];
 
@@ -32,6 +33,7 @@ const ZUSTAENDE = {
   dornenhaut: { text: "zustand.dornenhaut", dauer: 500, ausloeser: [{ bei: "nach_schaden", rolle: "ziel", ziel: "quelle", effekt: "dornen" }] },
   gebannt: { text: "zustand.gebannt", gebundenAnQuelle: true },
   gehalten: { text: "zustand.gehalten", dauer: 1000, endetUeberAbstand: 2 },
+  getaeuscht: { text: "zustand.getaeuscht", dauer: 1000, endetNachAngriff: true },
   brennend: { text: "zustand.brennend", tags: ["feuer"], dauer: 400 },
   gelaehmt: { text: "zustand.gelaehmt", tags: ["kontrolle", "feuer"], dauer: 400 },
   ewig_brennend: { text: "zustand.ewig_brennend", tags: ["feuer"] },
@@ -204,6 +206,25 @@ test("endetUeberAbstand: endet erst, wenn Trägerin oder Quelle sich weiter als 
   zustandSetzen(spiel, gehaltene, "gehalten", { quelleId: haltende.id });
   versetzen(spiel, haltende, { x: 2, y: 1 }, "schritt");
   assert.ok(!hatZustand(gehaltene, "gehalten"), "die Quelle auf 3 Felder: endet");
+});
+
+test("endetNachAngriff: endet nach dem nächsten Trefferwurf gegen die Trägerin, ob er trifft oder nicht, sonst mit der Dauer", () => {
+  const spiel = miniSpiel(KARTE, { effekte: { ...EFFEKTE, stich: { schritte: [{ baustein: "schaden", menge: 1 }] } }, zustaende: ZUSTAENDE });
+  const meldungen = meldungenMitschneiden(spiel);
+  const angreiferin = wesen(spiel, 1, 1, "ninkasi", 100, { angriffe: [{ name: "stich", genauigkeit: 0, effekt: "stich", tags: ["nahkampf"] }] });
+  const opfer = wesen(spiel, 2, 1, "feinde", 100);
+  const fremde = wesen(spiel, 4, 1, "feinde", 100);
+  zustandSetzen(spiel, opfer, "getaeuscht");
+  nahkampf(spiel, angreiferin, fremde);
+  assert.ok(hatZustand(opfer, "getaeuscht"), "ein Angriff gegen eine andere zählt nicht");
+  nahkampf(spiel, angreiferin, opfer);
+  vorgangAbschliessen(spiel);
+  assert.equal(opfer.werte.lp.aktuell, 100, "Genauigkeit 0 verfehlt");
+  assert.ok(!hatZustand(opfer, "getaeuscht"), "auch ein Fehlschlag verbraucht ihn");
+  assert.equal(meldungen.find((meldung) => meldung.art === "zustand_endet").grund, "verbraucht");
+  zustandSetzen(spiel, opfer, "getaeuscht");
+  weltLaufenLassen(spiel, 1000);
+  assert.ok(!hatZustand(opfer, "getaeuscht"), "ohne Angriff endet er mit der Dauer");
 });
 
 test("dauer.zustand: Modifikatoren mit dem Tag des Zustands kürzen ihn, vor der Kontrolle; unbegrenzt bleibt unbegrenzt", () => {

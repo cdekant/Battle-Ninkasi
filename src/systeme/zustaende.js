@@ -1,7 +1,7 @@
 // Zustände (siehe docs/Wirkungen.md, Zustände): zeitlich begrenzte Wirkungen an einer Entität.
 // Daten (datenproben/zustaende.js):
 //   name: { text, adjektiv?, tags?, dauer?, stapel?, hoechstStapel?, verlauf?, modifikatoren?, jeTick?, beimBeginn?,
-//           beimEnde?, beimAblauf?, ausloeser?, gebundenAnQuelle?, endetUeberAbstand?, faehigkeiten? }
+//           beimEnde?, beimAblauf?, ausloeser?, gebundenAnQuelle?, endetUeberAbstand?, endetNachAngriff?, faehigkeiten? }
 //   adjektiv:     Textschlüssel eines Adjektivs, das vor dem Namen der Trägerin steht (Affix: ein gereiztes Essigbakterium)
 //   dauer:        Zeiteinheiten; ohne Angabe unbegrenzt, bis der Zustand entfernt wird
 //   stapel:       was beim erneuten Anwenden desselben Zustands geschieht (Vorgabe "erneuern"):
@@ -20,6 +20,8 @@
 //   gebundenAnQuelle: endet mit dem Tod oder Verschwinden der Quelle (aufrechterhaltener Zauber, Beschworene)
 //   endetUeberAbstand: n  endet mit dem Grund "abstand", sobald nach einer Bewegung der Trägerin oder der Quelle beide
 //                 weiter als n Felder (Schachbrett) auseinander stehen oder die Quelle keinen Platz mehr hat (Festhalten)
+//   endetNachAngriff: true  endet mit dem Grund "verbraucht" nach dem nächsten Trefferwurf gegen die Trägerin, von wem
+//                 auch immer (systeme/kampf.js trefferwurf), z.B. getäuscht durch die Finte (Fechten)
 //   unterhalt: { mp: 2 } kostet die Trägerin je Welttick, vor jeTick; Modifikatoren auf unterhalt.<wert> mit den Tags;
 //              reicht ein Vorrat nicht, endet der Zustand mit dem Grund "unterhalt" (aufrechterhaltene Zauber)
 //   handlungsunfaehig: true  die Trägerin muss warten (Ninkasi: jede Eingabe wird zu warten, siehe kern/spiel.js)
@@ -243,7 +245,7 @@ export function zustandSetzen(spiel, traegerin, name, angaben = {}) {
   return instanz;
 }
 
-// Beendet eine Instanz; grund: "abgelaufen" | "entfernt" | "quelle_tot" | "unterhalt" | "abstand"
+// Beendet eine Instanz; grund: "abgelaufen" | "entfernt" | "quelle_tot" | "unterhalt" | "abstand" | "verbraucht"
 export function zustandBeenden(spiel, traegerin, instanz, grund, kettentiefe = 0) {
   if (!traegerin.zustaende?.includes(instanz)) return;
   traegerin.zustaende = traegerin.zustaende.filter((andere) => andere !== instanz);
@@ -308,6 +310,13 @@ export function quelleEntfaellt(spiel, quelleId, kettentiefe = 0) {
 }
 
 anmelden("haken", "nach_tod", (spiel, kontext) => quelleEntfaellt(spiel, kontext.zielId, kontext.kettentiefe ?? 0));
+
+// Nach einem Trefferwurf gegen die Trägerin enden ihre Zustände mit endetNachAngriff (systeme/kampf.js trefferwurf)
+export function zustaendeNachAngriffBeenden(spiel, traegerin) {
+  for (const instanz of [...(traegerin.zustaende || [])]) {
+    if (definitionVon(spiel, instanz.name).endetNachAngriff) zustandBeenden(spiel, traegerin, instanz, "verbraucht");
+  }
+}
 
 // Abstand zur Quelle (endetUeberAbstand): nach jeder Bewegung prüfen die Trägerinnen von Zuständen, ob die bewegte
 // Entität sie selbst oder die Quelle eines solchen Zustands ist
