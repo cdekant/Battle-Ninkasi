@@ -21,6 +21,7 @@ Zuständiges Dokument: docs/Entwicklung.md, Ablauf einer Version. Ein Set ist ei
 + Prüfen, ob es die Zustände, Schadensarten und Tags gibt, die der Entwurf nennt (z.B. fehlte für Abwehr die Infektion); fehlt eins, gehört die Lösung in den Plan
 + Prüfen, ob das Set nur Daten braucht oder ein fehlendes System (Baustein, Haken, Zustand; die offenen stehen in Punkt 20); dann gehört das System mit in den Plan, samt der Frage, ob System und Set eine Version oder zwei werden
 + Hängt ein Tier an einem Haken, im Code prüfen, wann er läuft (`faehigkeit_gewirkt` etwa vor der Wirkung, ein Krit steht da noch nicht fest) und was der Effekt eines Auslösers davon bekommt: nur Trägerin, Quelle und Ziel, dazu die `ablage` des Hakens als `werte`, weder `mittel` noch die Ablage des Ereignisses
++ Was Entwurf oder Punkt 20 technisch vorgeben ("Auslöser am Skill", "Blocken mit Tag `nahkampf`"), im Code nachprüfen statt übernehmen: trägt das Ereignis den Tag wirklich (Gegnerprofile hatten `nahkampf` nicht), würfelt ein Auslöser je Tier doppelt; passt es nicht, gehört die bessere Lösung in den Plan und der Entwurf wird angeglichen
 + Skills, die eine angeborene Fähigkeit verbessern (Sprint, Meditieren, Zeitblinzeln), brauchen zuerst die Fähigkeit selbst
 + Die Grenzen der Kategorien aus den Einleitungen in `docs/Skills.md` einhalten: Sets der Wahrnehmung orten nie durch Wände, das gehört zu Magie und Psi; die Wahrnehmung sagt, wo etwas ist, die Kennerschaft, was es ist; überschreitet ein Wunsch oder Entwurf eine Grenze, gehört der Widerspruch in den Plan
 + Braucht ein Tier ein System, das erst mit dem Inhalt kommt (etwa Affixe für Kennerschaft, göttlich), zuerst eine Variante suchen, die heute geht, denn der Tier ist erwünscht; geht keine, wird das Set ohne ihn umgesetzt, und der Tier steht in Punkt 20 und im passenden Abschnitt von `docs/Ausblick.md`
@@ -43,12 +44,14 @@ Zuständiges Dokument: docs/Entwicklung.md, Ablauf einer Version. Ein Set ist ei
 + `node werkzeuge/namensbuch.js`
 + Neue Felder an Ninkasi (`daten/ninkasi.js`) ändern die Fingerabdrücke in `tests/ebenen.test.js`: prüfen, dass ohne das Feld alles gleich bleibt, dann die neuen Werte eintragen und im Kommentar darüber vermerken
 + Ein Test in `tests/skills.test.js` mit den echten Daten, der die Absicht des Sets prüft (z.B. "vier Tiers vervielfachen die LP"), Erwartungen aus den Daten abgeleitet
++ Ninkasi startet mit Ausrüstung (der Dolch in der Hand): berühren deren Modifikatoren den geprüften Wert, legt der Absichtstest sie zuerst ab (`ninkasi.ausgeruestet = []`), sonst verfälschen sie die Erwartung
 + Mit neuem System: Tests der Mechanik in der Testdatei des Systems, nicht nur die Absicht des Sets
 
 ## 4. Messen
 
 + `node werkzeuge/arena.js archetypen 300` und dasselbe mit `--ep 0`, Zeilen ohne `Stufen` und Warnungen vergleichen
 + Ob die Messung gegen die Vorversion bitgleich bleibt, mit einer Arbeitskopie messen (`git worktree add <scratchpad>/basis HEAD`, danach `git worktree remove`), statt aus den Zahlen der Doku zu schließen; Zeilen mit Dauer und Version ausgenommen; die Arbeitskopie erst fertig anlegen, dann die Messungen parallel starten (nicht in derselben Hintergrundkette, sonst misst die Vorversion ins Leere); auf das Ende warten, indem jede Messung in ihre Ausgabedatei schreibt und die Warteschleife auf die fertigen Dateien prüft, nicht mit `pgrep -f` auf den Namen des Skripts, das findet die Shell der Warteschleife selbst und wartet ewig
++ Vor dem Vergleich prüfen, dass jede Ausgabedatei die Tabelle enthält (eine Messung kann ohne Fehlermeldung leer bleiben, `diff` meldet dann nur fehlende Zeilen); eine leere wiederholen
 + Was sich ändert (Siege, LP-Verlust, Zeit, Getränke) kurz festhalten; trennt die Arena nicht, das sagen
 + Nennt kein Muster der Arena das Set (`datenproben/arenamuster.js`), das sagen und im Bericht vorschlagen, ob ein passender Archetyp es bekommen soll
 + Lernt ein Muster das Set, prüfen, ob die Lage der Arena seine Tiers auch erreicht (Pegel, Abklingzeit, Vorräte, Taktik; die Brau-Magierin zaubert nüchtern, das spätere Verpatzen von Magie allgemein greift nie); wenn nicht, das im Bericht sagen statt aus gleichen Zahlen auf ein schwaches Set zu schließen
