@@ -368,19 +368,21 @@ Daten:
 
 + Wert `glimmer` ohne Grundwert an Ninkasi (`daten/ninkasi.js`), sinkt nie von selbst
 + `regeln.glimmer` (`daten/regeln.js`, umgesetzt in `src/systeme/glimmer.js`): `zuwachs` Kurve [Pegel, Prozent] (nüchtern 100, ab 32 ‰ 200), `betreten` und `psi` Kurven [Glimmer, Prozent] (ab 30: 25 % bzw. 2 %, bei 200: 75 % bzw. 10 %), `eintreffen` [von, bis] in Zeiteinheiten (10000 bis 100000, also 100 bis 1000 Weltticks), `abstand` (20 Schritte), `senkenBeimAuftreten` (33 %)
++ Modifikatoren der Spielerin (Abschirmen): `glimmer` auf den Zuwachs, `jaegerinEintreffen` (Prozent) auf die gewürfelte Zeit bis zum Eintreffen, `jaegerinAbstand` auf `abstand`, `jaegerinOhneSpur` als Chance in Prozent, dass die Jägerin den Ort nicht kennt, `glimmerBeimSieg` in Prozent des Glimmers, der beim Sieg über eine Jägerin sinkt
 + Psi-Jägerin: ein Wesen mit `psiJaegerin: { glimmerAb }`; im Probeinhalt `psi_jaegerin` ab 30 (siehe [Entwicklung.md](Entwicklung.md), Probeinhalt)
 
 Schnittstellen:
 
-+ Haken `faehigkeit_gewirkt` (siehe [Wirkungen.md](Wirkungen.md), Fähigkeiten): eine Fähigkeit mit dem Tag `psi` hebt den Glimmer der Wirkenden um ihre PP-Kosten (`kosten`, nach Modifikatoren, auch was der Pegel nach `ppAusPegel` deckt) mal `zuwachs` beim Pegel (`glimmerZuwachs`), Modifikator `glimmer` auf den Zuwachs (Abschirmen); bei der Spielerin danach der Wurf `jaegerin` nach `psi`, bei Erfolg erscheint die Jägerin sofort
-+ Haken `ebene_betreten` (`src/systeme/ebenen.js`): merkt den Besuch in `zustand.ebeneBetretenUm` und würfelt nach `betreten`; bei Erfolg kommt das Zeitereignis `jaegerin_eintreffen` nach `eintreffen` (Wurf `jaegerin_eintreffen`), es verfällt, wenn der Besuch inzwischen ein anderer ist
-+ `jaegerinErscheinen(spiel)`, `jaegerinFuer(spiel, glimmer)` (die höchste erreichte Schwelle, bei Gleichstand die erste in den Daten), `istJaegerin`; Meldung `jaegerin_naht`
++ Haken `faehigkeit_gewirkt` (siehe [Wirkungen.md](Wirkungen.md), Fähigkeiten): eine Fähigkeit mit dem Tag `psi` hebt den Glimmer der Wirkenden um ihre PP-Kosten (`kosten`, nach Modifikatoren, auch was der Pegel nach `ppAusPegel` deckt) mal `zuwachs` beim Pegel (`glimmerZuwachs`), Modifikator `glimmer` auf den Zuwachs; bei der Spielerin danach der Wurf `jaegerin` nach `psi`, bei Erfolg erscheint die Jägerin sofort
++ Haken `ebene_betreten` (`src/systeme/ebenen.js`): merkt den Besuch in `zustand.ebeneBetretenUm` und würfelt nach `betreten`; bei Erfolg kommt das Zeitereignis `jaegerin_eintreffen` nach `eintreffen` (Wurf `jaegerin_eintreffen`, mal `jaegerinEintreffen`), es verfällt, wenn der Besuch inzwischen ein anderer ist
++ `jaegerinErscheinen(spiel)`, `jaegerinFuer(spiel, glimmer)` (die höchste erreichte Schwelle, bei Gleichstand die erste in den Daten), `istJaegerin`; Meldungen `jaegerin_naht` und `jaegerin_ohne_spur`
++ Haken `nach_tod`: tötet die Spielerin eine Jägerin (Urheberin des Todes), sinkt ihr Glimmer um `glimmerBeimSieg` Prozent (gerundet, höchstens 100)
 
 Regeln:
 
 + Eine Jägerin kommt nur, wenn die Spielerin einen Glimmer hat, nicht im Hub (Tiefe 0), nicht in der Arena und solange keine lebende Jägerin auf der Ebene ist
-+ Sie erscheint auf einem zufälligen freien Feld außer Sicht, auf dem sie stehen kann (keine geschlossene Tür) und von dem aus sie Ninkasi erreicht, mindestens `abstand` Schritte entlang des Wegs entfernt (`abstandskarte`, Wurf `jaegerin_feld`); gibt es keins, kommt sie nicht und der Glimmer bleibt
-+ Sie kennt den Ort der Spielerin (Vorrangbefehl `angreifen`, siehe KI) und jagt sofort; ihr Auftreten senkt den Glimmer um `senkenBeimAuftreten` Prozent (abgerundet)
++ Sie erscheint auf einem zufälligen freien Feld außer Sicht, auf dem sie stehen kann (keine geschlossene Tür) und von dem aus sie Ninkasi erreicht, mindestens `abstand` (mit `jaegerinAbstand`) Schritte entlang des Wegs entfernt (`abstandskarte`, Wurf `jaegerin_feld`); gibt es keins, kommt sie nicht und der Glimmer bleibt
++ Sie kennt den Ort der Spielerin (Vorrangbefehl `angreifen`, siehe KI) und jagt sofort; mit der Chance `jaegerinOhneSpur` (Wurf `jaegerin_ohne_spur`, ohne Chance kein Wurf) kennt sie ihn nicht, kommt `wach` ohne Vorrangbefehl und muss die Spielerin erst bemerken (siehe Wahrnehmung); ihr Auftreten senkt den Glimmer um `senkenBeimAuftreten` Prozent (abgerundet)
 + Sie gibt EP wie jedes Wesen ihrer Stärke
 
 ## Skills und Lernen

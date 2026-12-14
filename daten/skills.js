@@ -435,6 +435,21 @@ const SELBSTBEHERRSCHUNG_JE_TIER = [
   [{ ziel: "risikoumlenkung.rueckschlag", tag: "psi", art: "plus", betrag: 20 }],
 ];
 
+// Abschirmen: die Heimlichkeit gegen den Geist (Spieldesign in docs/Skills.md, Psi), quer zu den Disziplinen, hängt
+// gestaffelt an Psi allgemein; wirkt auf Glimmer und Psi-Jägerinnen (src/systeme/glimmer.js). Lehrling -10 % je Stufe auf
+// den Zuwachs des Glimmers (mal 0,9 bis 0,5), Geselle +20 % je Stufe auf die Zeit bis zum Eintreffen nach dem Betreten
+// einer Ebene (mal 1,2 bis 2, also 200 bis 2000 statt 100 bis 1000 Weltticks) und +2 Schritte je Stufe auf den Abstand
+// beim sofortigen Erscheinen (22 bis 30 statt 20), Meister +20 je Stufe Chance, dass die Jägerin Ninkasis Ort nicht kennt
+// und wach statt jagend kommt (20 bis 100 %), göttlich +10 je Stufe: tötet Ninkasi eine Jägerin, sinkt ihr Glimmer um 10
+// bis 50 %, zusätzlich zu dem Drittel beim Auftreten
+const ABSCHIRMEN = { set: "abschirmen", primaer: "sinnlichkeit", sekundaer: "klugheit" };
+const ABSCHIRMEN_JE_TIER = [
+  [{ ziel: "glimmer", art: "prozent", betrag: -10 }],
+  [{ ziel: "jaegerinEintreffen", art: "prozent", betrag: 20 }, { ziel: "jaegerinAbstand", art: "plus", betrag: 2 }],
+  [{ ziel: "jaegerinOhneSpur", art: "plus", betrag: 20 }],
+  [{ ziel: "glimmerBeimSieg", art: "plus", betrag: 10 }],
+];
+
 // Fokus: Krits der Magie, das Gegenstück zur Präzision (Spieldesign in docs/Skills.md, Magie), für Zauber mit dem Tag
 // magie und Trefferwurf. Lehrling +2 Kritchance je Stufe (+10, wie Nahkampf allgemein (Meister); ein Zauber ohne eigene
 // Kritchance krittet zu 17 statt 0 %), Geselle +10 Kritfaktor je Stufe (x1,5 → x2,0), Meister +20 % je Stufe auf
@@ -773,6 +788,16 @@ export default {
   selbstbeherrschung_geselle: { ...SELBSTBEHERRSCHUNG, text: "skill.selbstbeherrschung_geselle", tier: 2, jeStufe: SELBSTBEHERRSCHUNG_JE_TIER[1] },
   selbstbeherrschung_meister: { ...SELBSTBEHERRSCHUNG, text: "skill.selbstbeherrschung_meister", tier: 3, jeStufe: SELBSTBEHERRSCHUNG_JE_TIER[2] },
   selbstbeherrschung_goettlich: { ...SELBSTBEHERRSCHUNG, text: "skill.selbstbeherrschung_goettlich", tier: 4, jeStufe: SELBSTBEHERRSCHUNG_JE_TIER[3] },
+  abschirmen_lehrling: {
+    ...ABSCHIRMEN, text: "skill.abschirmen_lehrling", tier: 1, jeStufe: ABSCHIRMEN_JE_TIER[0],
+    voraussetzungen: [{ skill: "psi_allgemein_lehrling", stufe: 3 }],
+  },
+  abschirmen_geselle: { ...ABSCHIRMEN, text: "skill.abschirmen_geselle", tier: 2, jeStufe: ABSCHIRMEN_JE_TIER[1] },
+  abschirmen_meister: {
+    ...ABSCHIRMEN, text: "skill.abschirmen_meister", tier: 3, jeStufe: ABSCHIRMEN_JE_TIER[2],
+    voraussetzungen: [{ skill: "psi_allgemein_geselle", stufe: 3 }],
+  },
+  abschirmen_goettlich: { ...ABSCHIRMEN, text: "skill.abschirmen_goettlich", tier: 4, jeStufe: ABSCHIRMEN_JE_TIER[3] },
   magie_allgemein_lehrling: { ...MAGIE_ALLGEMEIN, text: "skill.magie_allgemein_lehrling", tier: 1, jeStufe: MAGIE_ALLGEMEIN_JE_TIER[0] },
   magie_allgemein_geselle: { ...MAGIE_ALLGEMEIN, text: "skill.magie_allgemein_geselle", tier: 2, jeStufe: MAGIE_ALLGEMEIN_JE_TIER[1] },
   magie_allgemein_meister: { ...MAGIE_ALLGEMEIN, text: "skill.magie_allgemein_meister", tier: 3, jeStufe: MAGIE_ALLGEMEIN_JE_TIER[2] },

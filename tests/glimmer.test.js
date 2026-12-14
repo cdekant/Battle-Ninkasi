@@ -154,6 +154,55 @@ test("Jägerin beim Betreten: das Eintreffen kommt später und verfällt, wenn N
   assert.equal(jaegerinnenIm(zweites.spiel).length, 0);
 });
 
+test("Abschirmen: jaegerinEintreffen streckt die Zeit bis zum Eintreffen, jaegerinAbstand hält sie ferner", () => {
+  const { spiel, ninkasi } = aufstellen({ glimmer: 60 });
+  modifikatorHinzufuegen(ninkasi, { ziel: "jaegerinEintreffen", art: "prozent", betrag: 100, quelle: "skill:abschirmen_geselle" });
+  hakenAusloesen(spiel, "ebene_betreten", { quelleId: ninkasi.id, zielId: ninkasi.id, tiefe: 1 });
+  const eintrag = spiel.zustand.warteschlange.find((kandidat) => kandidat.ereignistyp === "jaegerin_eintreffen");
+  assert.equal(eintrag.zeit, spiel.zustand.zeit + 200, "doppelt so spät");
+
+  // im Raum liegen höchstens 11 Schritte zwischen Ninkasi (x 1) und dem rechten Rand
+  const fern = aufstellen({ glimmer: 30 });
+  modifikatorHinzufuegen(fern.ninkasi, { ziel: "jaegerinAbstand", art: "plus", betrag: 6, quelle: "skill:abschirmen_geselle" });
+  for (let i = 0; i < 5; i++) {
+    const jaegerin = jaegerinErscheinen(fern.spiel);
+    assert.ok(abstand(jaegerin.position, fern.ninkasi.position) >= SICHER.abstand + 6);
+    entitaetEntfernen(fern.spiel.zustand, jaegerin.id);
+    fern.ninkasi.werte.glimmer.aktuell = 30;
+  }
+  const zuFern = aufstellen({ glimmer: 30 });
+  modifikatorHinzufuegen(zuFern.ninkasi, { ziel: "jaegerinAbstand", art: "plus", betrag: 20, quelle: "skill:abschirmen_geselle" });
+  assert.equal(jaegerinErscheinen(zuFern.spiel), null, "kein Feld weit genug, sie kommt nicht");
+  assert.equal(zuFern.ninkasi.werte.glimmer.aktuell, 30, "und der Glimmer bleibt");
+});
+
+test("Abschirmen: mit jaegerinOhneSpur kommt die Jägerin wach, ohne Vorrangbefehl, und meldet sich anders", () => {
+  const { spiel, ninkasi } = aufstellen({ glimmer: 30 });
+  const meldungen = meldungenMitschneiden(spiel);
+  modifikatorHinzufuegen(ninkasi, { ziel: "jaegerinOhneSpur", art: "plus", betrag: 100, quelle: "skill:abschirmen_meister" });
+  const jaegerin = jaegerinErscheinen(spiel);
+  assert.equal(jaegerin.ki.wachzustand, "wach");
+  assert.equal(jaegerin.ki.vorrang, undefined);
+  assert.ok(meldungen.some((meldung) => meldung.art === "jaegerin_ohne_spur"));
+  assert.ok(!meldungen.some((meldung) => meldung.art === "jaegerin_naht"));
+  assert.equal(ninkasi.werte.glimmer.aktuell, 30 - 10, "der Glimmer sinkt beim Auftreten wie sonst (ein Drittel, gerundet)");
+});
+
+test("Abschirmen: tötet Ninkasi eine Jägerin, sinkt der Glimmer nach glimmerBeimSieg; tötet sie jemand anders, nicht", () => {
+  const sieg = (urheberIstNinkasi) => {
+    const { spiel, ninkasi } = aufstellen({ glimmer: 30 });
+    const jaegerin = jaegerinErscheinen(spiel);
+    ninkasi.werte.glimmer.aktuell = 100;
+    modifikatorHinzufuegen(ninkasi, { ziel: "glimmerBeimSieg", art: "plus", betrag: 50, quelle: "skill:abschirmen_goettlich" });
+    const andere = wesen(spiel, 2, 1);
+    hakenAusloesen(spiel, "nach_tod", { quelleId: null, urheberId: urheberIstNinkasi ? ninkasi.id : andere.id, zielId: jaegerin.id, position: jaegerin.position });
+    hakenAusloesen(spiel, "nach_tod", { quelleId: null, urheberId: ninkasi.id, zielId: andere.id, position: andere.position });
+    return ninkasi.werte.glimmer.aktuell;
+  };
+  assert.equal(sieg(true), 50, "halbiert; das zweite Opfer ist keine Jägerin");
+  assert.equal(sieg(false), 100);
+});
+
 function trinkerinMitFilmriss(spiel, ninkasi, { chance = [[0, 100]] } = {}) {
   ninkasi.stoffwechsel = { filmriss: { alleTicks: 1, chance, effekt: "filmriss" } };
   ninkasi.werte.pegel.aktuell = 4000;

@@ -12,5 +12,5 @@ export default {
   anlagen_und_fallen: { text: "skillgruppe.anlagen_und_fallen", sets: [] },
   soziales: { text: "skillgruppe.soziales", sets: [] },
   magie: { text: "skillgruppe.magie", sets: ["magie_allgemein", "fokus", "magieabwehr"] },
-  psi: { text: "skillgruppe.psi", sets: ["psi_allgemein", "selbstbeherrschung", "willenskraft"] },
+  psi: { text: "skillgruppe.psi", sets: ["psi_allgemein", "selbstbeherrschung", "abschirmen", "willenskraft"] },
 };

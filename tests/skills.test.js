@@ -30,6 +30,7 @@ import { nachrueckenEinstellungen } from "../src/systeme/nachruecken.js";
 import { entdeckenVon, reichweiteEntdecken, reichweiteWarnung, tastsinnVon } from "../src/systeme/fallen.js";
 import { kennerschaftVon, fluchGespuerVon } from "../src/systeme/kennen.js";
 import { pflegeVon } from "../src/systeme/verschleiss.js";
+import { glimmerZuwachs } from "../src/systeme/glimmer.js";
 import {
   schwellenVon, stufeVon, skillVon, epAufSkill, epBisHoechststufe, skillGesperrt, voraussetzungenVon,
   eigenschaftGrundwert, eigenschaftWirksam, epBisStufe, bezahlbareStufe, lernvorschau, ermoeglicht, skillUebersicht, lerntempoProzent,
@@ -1305,6 +1306,33 @@ test("Grundgerüst Selbstbeherrschung: vier Tiers, halber Rückschlag, Rückschl
   voll(goettlich);
   assert.equal(umlenkung(), 100, "Stufe 5: jeder");
   assert.equal(spiel.daten.effekte[rueckschlag.effekt].schritte.every((schritt) => schritt.mitStaerke), true, "der Rückschlag skaliert mit der Stärke");
+});
+
+test("Grundgerüst Abschirmen: vier Tiers, halber Glimmer, Jägerin doppelt so spät und ferner, dann ohne Spur, göttlich senkt der Sieg den Glimmer", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "abschirmen");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  assert.deepEqual(skillVon(spiel, lehrling).voraussetzungen, [{ skill: "psi_allgemein_lehrling", stufe: 3 }], "hängt gestaffelt an Psi allgemein");
+  assert.deepEqual(skillVon(spiel, meister).voraussetzungen, [{ skill: "psi_allgemein_geselle", stufe: 3 }], "Meister über den Gesellen des Grundsets");
+  const voll = (name) => stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
+  const regeln = spiel.daten.regeln.glimmer;
+  const vorher = glimmerZuwachs(spiel, ninkasi, 20);
+  voll(lehrling);
+  assert.equal(glimmerZuwachs(spiel, ninkasi, 20), vorher / 2, "Lehrling: der Glimmer wächst halb so schnell");
+  const [, bis] = regeln.eintreffen;
+  voll(geselle);
+  assert.equal(modifiziert(spiel, ninkasi, "jaegerinEintreffen", bis), 2 * bis, "Geselle: die Jägerin kommt doppelt so spät");
+  assert.equal(modifiziert(spiel, ninkasi, "jaegerinAbstand", regeln.abstand), regeln.abstand + 10, "und erscheint 10 Schritte ferner");
+  const ohneSpur = () => modifiziert(spiel, ninkasi, "jaegerinOhneSpur", 0);
+  assert.equal(ohneSpur(), 0);
+  stufeSetzen(ninkasi, meister, schwellenVon(spiel, skillVon(spiel, meister))[0]);
+  assert.equal(ohneSpur(), 20, "Meister Stufe 1: jede fünfte Jägerin kennt Ninkasis Ort nicht");
+  voll(meister);
+  assert.equal(ohneSpur(), 100, "Stufe 5: keine");
+  voll(goettlich);
+  assert.equal(modifiziert(spiel, ninkasi, "glimmerBeimSieg", 0), 50, "göttlich: der Sieg über eine Jägerin halbiert den Glimmer");
 });
 
 test("Grundgerüst Bierbauch: vier Tiers lenken die Hälfte des Schadens auf den Pegel, halbieren die Kosten und schließen Krits ein", () => {

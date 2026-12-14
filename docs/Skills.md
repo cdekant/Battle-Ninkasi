@@ -984,9 +984,15 @@ Die angeborene Fähigkeit des PP-Vorrats (siehe [Charakter.md](Charakter.md), F�
 
 ### Abschirmen
 
+**Im Spiel** (Zahlen in [Entwicklung.md](Entwicklung.md), Grundgerüst)
+
 + Eigenschaften: Sinnlichkeit, sekundär Klugheit
-+ Der Glimmer wächst langsamer, Psi-Jägerinnen und Geister früherer Läufe finden Ninkasi später (siehe [Ausblick.md](Ausblick.md), Geister früherer Läufe), telepathische Gegner spüren sie schlechter; die Heimlichkeit gegen den Geist
-+ Tiers: Lehrling Glimmer langsamer, Geselle Jägerinnen finden Ninkasi später, Meister telepathische Gegner spüren sie schlechter
++ Der Glimmer wächst langsamer, Psi-Jägerinnen und Geister früherer Läufe finden Ninkasi später (siehe [Ausblick.md](Ausblick.md), Geister früherer Läufe), telepathische Gegner spüren sie schlechter; die Heimlichkeit gegen den Geist, wie Schleichen und Unauffälligkeit die des Körpers; gegen das körperliche Spüren wirkt es nicht
++ Hängt gestaffelt an Psi allgemein (siehe vorne, Form); Psi allgemein (göttlich) lässt den Glimmer nach den vollen Kosten wachsen, Abschirmen ist der Weg, ihn zu bremsen und zu senken
++ Lehrling: der Glimmer wächst langsamer
++ Geselle: Jägerinnen finden Ninkasi später, nach dem Betreten einer Ebene treffen sie später ein, bei einer Psi-Fähigkeit erscheinen sie ferner
++ Meister: telepathische Gegner spüren sie schlechter; heute ist das die Jägerin, die mit einer Chance Ninkasis Ort nicht kennt und sie erst bemerken muss; ein telepathischer Sinn, der durch Wände nur Wesen mit Geist wahrnimmt, kommt mit dem Inhalt
++ Göttlich: wer eine Jägerin besiegt, senkt den Glimmer; die Jagd wird zur Läuterung
 
 ### Willenskraft
 
@@ -1021,6 +1027,7 @@ Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 + Verwandlung als mögliche Schule der Magie (Idee in [Ausblick.md](Ausblick.md), Verwandlung)
 + Krit der Spezialisierung Dolch als findbarer Skill: statt in der Spezialisierung auch als Fund denkbar (Keystone oder Gabe eines Fundstücks); Modifikatorziel `kritchance_wehrlos` und die Bedingung `gegenueber_ahnungslos` stehen
 + Siegestrunk als findbarer Skill oder Fähigkeit: ein Todesstoß Ninkasis hebt ihren Pegel (etwa 1 ‰), entworfen für Kampfrausch und dort nicht genommen; als Fund denkbar (Gabe eines Fundstücks oder Vorlage eines Keystones), technisch ein Auslöser bei `nach_tod` in der Rolle `quelle`
++ Verfliegen als findbarer Skill oder Fähigkeit: beim Betreten einer Ebene verfliegt ein Teil des Glimmers, entworfen als göttlicher Tier von Abschirmen und dort nicht genommen; als Fund denkbar, technisch ein Modifikator am Haken `ebene_betreten` vor dem Wurf auf eine Jägerin
 + Durchschuss als findbarer Skill: ein Schuss durchschlägt das erste Wesen und trifft auch die dahinter; außer in den göttlichen Tiers von Spannwaffen und Energiewaffen auch als Fund denkbar, etwa als Vorlage eines Keystones mit Nachteil (siehe Keystones) oder als Gabe eines Fundstücks; offen, welche der beiden Formen und ob für alle Schusswaffen oder je Gattung
 + Brauen im Rausch: betrunken braut Ninkasi am besten; ein Brauskill, der beim Brauen mit Pegel Gelingen oder Güte hebt statt einer Strafe, als Set oder als Kniff einer Schule; das Brauen kennt heute keinen Abzug durch den Pegel (siehe [Brauen.md](Brauen.md), Brauen und Pegel)
 + Mehrere Kessel zugleich (Vorbild Mass Production in EVE Online), nur als Konzept: ein späterer Tier von Brauen allgemein, wenn das Brausystem es trägt; nebeneinander stehende Kessel widersprechen dem Bleiben am Kessel nicht
