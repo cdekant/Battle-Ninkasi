@@ -372,6 +372,17 @@ const RIPOSTE = [{ ziel: "riposte", art: "plus", betrag: 5 }];
 
 const STANGENWAFFEN = { set: "stangenwaffen", primaer: "gewandtheit", sekundaer: "klugheit" };
 
+// Zweihand: Handhabung mit einer Waffe, die beide Hände belegt (Tag zweihand am Profil und am Stück,
+// src/systeme/ausruestung.js tagsDesStuecks). Lehrling -1 je Stufe auf jede Anforderung der Zweihandwaffe (-5: bei
+// Körperlichkeit 10 trägt Ninkasi den Prüfzweihänder mit 15 ohne Abzug statt mit -25 % Genauigkeit und Schaden),
+// Geselle -12 % Ausweichabzug je Stufe (mal 0,4: der Fasshammer nimmt 2 statt 5 Ausweichen), Meister +10 % Schaden und
+// -10 % Abklingzeit je Stufe für den Rundumschlag (mal 1,5 bzw. mal 0,5; die Fähigkeit kommt mit der Waffe), göttlich
+// Durchschlag: 20 % je Stufe des Schadens über die letzten LP eines getöteten Ziels trifft einen Feind daneben (100 %,
+// src/systeme/durchschlag.js). Staffel zum Grundset: der Lehrling braucht Nahkampf allgemein (Lehrling) 3, der
+// Meister Nahkampf allgemein (Geselle) 3
+const ZWEIHAND = { set: "zweihand", primaer: "koerperlichkeit", sekundaer: "gewandtheit" };
+const RUNDUMSCHLAG = (ziel, betrag) => ({ ziel, tag: "rundumschlag", art: "prozent", betrag });
+
 // Fechten: Handhabung mit einer einhändigen Waffe und freier zweiter Hand (Bedingung bzw. Tag einhand_frei,
 // src/systeme/ausruestung.js); eine Laterne oder ein Schild in der zweiten Hand macht sie nicht frei. Lehrling +3
 // Ausweichen je Stufe (+15, ein Tier Ausweichen gibt +20; keine Genauigkeit, die geben die Gattungen), Geselle +3
@@ -398,7 +409,7 @@ const NACH_DEM_WECHSEL = [{ bedingung: "letzte_aktion", aktion: "waffenwechsel" 
 // umgeht die Abwehr, statt die Krits der Grundsets zu doppeln. Lehrling gezielter Treffer: -6 % Ausweichen des Ziels je
 // Stufe (mal 0,7; der Dolch mit 90 trifft ein Ziel mit 80 Ausweichen zu 54 statt 47 %, die Grundverteidigung bleibt),
 // Geselle +2 Kritchance je Stufe nur für Schüsse und Würfe (+10, das Gegenstück zu Nahkampf allgemein (Meister); der
-// Kurzbogen krittet zu 17 statt 0 %), Meister Durchschlag: bei einem Krit -10 % Rüstung des Ziels je Stufe (voll halb),
+// Kurzbogen krittet zu 17 statt 0 %), Meister Panzerbrecher: bei einem Krit -10 % Rüstung des Ziels je Stufe (voll halb),
 // göttlich Schwachstelle: ein Krit macht das Ziel mit 20 % je Stufe (voll sicher) verwundbar (daten/zustaende.js
 // verwundbar, -30 % Rüstung für 300 Zeiteinheiten, für alle, die es angreifen)
 const PRAEZISION = { set: "praezision", primaer: "gewandtheit", sekundaer: "sinnlichkeit" };
@@ -696,6 +707,18 @@ export default {
     jeStufe: [{ ziel: "kosten.nahkampf", tag: "stange", art: "prozent", betrag: -4 }],
   },
   stangenwaffen_goettlich: { ...STANGENWAFFEN, text: "skill.stangenwaffen_goettlich", tier: 4, jeStufe: [{ ziel: "zuvorkommen", tag: "stange", art: "plus", betrag: 20 }] },
+  zweihand_lehrling: {
+    ...ZWEIHAND, text: "skill.zweihand_lehrling", tier: 1,
+    voraussetzungen: [{ skill: "nahkampf_allgemein_lehrling", stufe: 3 }],
+    jeStufe: [{ ziel: "anforderung.zweihand", art: "plus", betrag: -1 }],
+  },
+  zweihand_geselle: { ...ZWEIHAND, text: "skill.zweihand_geselle", tier: 2, jeStufe: [{ ziel: "ausweichabzug.zweihand", art: "prozent", betrag: -12 }] },
+  zweihand_meister: {
+    ...ZWEIHAND, text: "skill.zweihand_meister", tier: 3,
+    voraussetzungen: [{ skill: "nahkampf_allgemein_geselle", stufe: 3 }],
+    jeStufe: [RUNDUMSCHLAG("schaden", 10), RUNDUMSCHLAG("abklingzeit", -10)],
+  },
+  zweihand_goettlich: { ...ZWEIHAND, text: "skill.zweihand_goettlich", tier: 4, jeStufe: [{ ziel: "durchschlag", art: "plus", betrag: 20 }] },
   fechten_lehrling: {
     ...FECHTEN, text: "skill.fechten_lehrling", tier: 1,
     voraussetzungen: [{ skill: "nahkampf_allgemein_lehrling", stufe: 3 }],

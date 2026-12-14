@@ -288,14 +288,14 @@ function lautloserTod(spiel, angreifer, angegriffene, ausgefuehrt) {
 
 // Führt die Profile gegen ein Ziel aus (Kettentiefe für Angriffe aus Auslösern) und macht Lärm, außer beim lautlosen
 // Tod; gibt zurück, ob die Aktion lautlos blieb
-function profileAusfuehren(spiel, angreifer, ziel, ausgefuehrt, kettentiefe) {
+function profileAusfuehren(spiel, angreifer, ziel, ausgefuehrt, kettentiefe, zusatzTags = []) {
   const angegriffene = [];
   ausgefuehrt.forEach((profil, nummer) => {
     for (const getroffenes of angriffsziele(spiel, angreifer, profil, ziel)) {
       if (!spiel.zustand.entitaeten[getroffenes.id]) continue;
       if (nummer > 0 && !lebenswertUeberNull(getroffenes)) continue;
       if (!angegriffene.some(({ wesen }) => wesen.id === getroffenes.id)) angegriffene.push({ wesen: getroffenes, ahnungslos: istAhnungslos(getroffenes) });
-      einzelangriff(spiel, angreifer, profil, getroffenes, kettentiefe);
+      einzelangriff(spiel, angreifer, profil, getroffenes, kettentiefe, zusatzTags);
     }
   });
   if (lautloserTod(spiel, angreifer, angegriffene, ausgefuehrt)) return true;
@@ -337,8 +337,9 @@ export function nahkampf(spiel, angreifer, ziel) {
   return nahkampfAusfuehren(spiel, angreifer, ziel).grundkosten;
 }
 
-function einzelangriff(spiel, angreifer, profil, ziel, kettentiefe = 0) {
+function einzelangriff(spiel, angreifer, profil, ziel, kettentiefe = 0, zusatzTags = []) {
   const tags = [...(profil.tags || [])];
+  for (const tag of zusatzTags) if (!tags.includes(tag)) tags.push(tag);
   for (const tag of tagsDesEffekts(spiel, profil.effekt)) if (!tags.includes(tag)) tags.push(tag);
   // die Waffe des Profils, wenn sie bestrichen ist (systeme/bestreichen.js)
   const waffe = profil.gegenstandId !== undefined ? entitaetMitId(spiel.zustand, profil.gegenstandId) : null;
@@ -360,13 +361,15 @@ function einzelangriff(spiel, angreifer, profil, ziel, kettentiefe = 0) {
   }
 }
 
-// Angriff als Baustein, z.B. Konter aus einem Auslöser: { baustein: "angreifen", profil?, tag? }
+// Angriff als Baustein, z.B. Konter aus einem Auslöser: { baustein: "angreifen", profil?, tag?, mitTags? }
 //   Die Quelle greift das Ziel mit ihren Angriffsprofilen an wie bei einer Angriffsaktion, ohne Zeitkosten;
 //   mit profil nur dieses eine Profil, mit tag nur die Profile der Aktion mit diesem Tag (Nachsetzen der langen
 //   Klinge, nicht die zweite Waffe); fehlt ein passendes, passiert nichts. Nur gegen ein Ziel in Reichweite der
 //   Profile mit freier Bahn (angriffsgrund).
 //   Die Angriffe laufen auf der Kettentiefe des Effekts, so enden gegenseitige Konter an der höchsten Kettentiefe.
-bausteinAnmelden("angreifen", { profil: "text?", tag: "text?" }, (spiel, kontext, parameter) => {
+//   mitTags: true gibt den Angriffen die Tags des Effekts dazu (die Tags der Fähigkeit, etwa rundumschlag, für die
+//   Modifikatoren auf Schaden und Genauigkeit); ohne bleiben es die Tags der Profile.
+bausteinAnmelden("angreifen", { profil: "text?", tag: "text?", mitTags: "wahrheitswert?" }, (spiel, kontext, parameter) => {
   const entitaeten = spiel.zustand.entitaeten;
   const angreifer = entitaeten[kontext.quelleId], ziel = entitaeten[kontext.zielId];
   if (!angreifer || angriffsgrund(spiel, angreifer, ziel)) return;
@@ -374,7 +377,7 @@ bausteinAnmelden("angreifen", { profil: "text?", tag: "text?" }, (spiel, kontext
   let ausgefuehrt = parameter.profil === undefined ? profileDerAktion(spiel, angreifer, profile) : profile.filter((profil) => profil.name === parameter.profil);
   if (parameter.tag !== undefined) ausgefuehrt = ausgefuehrt.filter((profil) => (profil.tags || []).includes(parameter.tag));
   if (ausgefuehrt.length === 0) return;
-  profileAusfuehren(spiel, angreifer, ziel, ausgefuehrt, kontext.kettentiefe ?? 0);
+  profileAusfuehren(spiel, angreifer, ziel, ausgefuehrt, kontext.kettentiefe ?? 0, parameter.mitTags ? kontext.tags || [] : []);
 }, { brauchtZiel: true });
 
 // Trefferwurf als Baustein für Fernkampf, Magie, Psi und Flächen:
@@ -416,10 +419,11 @@ export function trefferwurfMitFolgen(spiel, kontextVorher, parameter) {
 // Schadensrechnung am Haken vor_schaden; kontext: { quelleId, zielId, tags, kritisch, schadensart, menge }
 const umstaendeDesSchadens = (kontext, gegenueberId) => ({ gegenueberId, tags: kontext.schadensart ? [...kontext.tags, kontext.schadensart] : kontext.tags });
 
-// Angreifer: Modifikator "schaden" (mit den Tags und der Schadensart), danach der Krit
+// Angreifer: Modifikator "schaden" (mit den Tags und der Schadensart), danach der Krit; nicht beim Durchschlag, der
+// trägt den Schaden, den die Modifikatoren schon gemacht haben, weiter (systeme/durchschlag.js)
 anmelden("haken", "vor_schaden", (spiel, kontext) => {
   const quelle = spiel.zustand.entitaeten[kontext.quelleId];
-  if (!quelle) return;
+  if (!quelle || kontext.tags.includes("durchschlag")) return;
   const umstaende = umstaendeDesSchadens(kontext, kontext.zielId);
   kontext.menge = modifiziert(spiel, quelle, "schaden", kontext.menge, umstaende);
   if (kontext.kritisch) {

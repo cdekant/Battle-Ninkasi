@@ -1,6 +1,6 @@
 # Battle Ninkasi - Spielverlauf
 
-Stand: 2026-12-06
+Stand: 2026-12-14
 
 Mitprüfen bei Änderungen: [Grundlagen.md](Grundlagen.md), [Charakter.md](Charakter.md), [Ausblick.md](Ausblick.md), [Fundus.md](Fundus.md), [Brauen.md](Brauen.md), [Stoffwechsel.md](Stoffwechsel.md), [Wesen.md](Wesen.md), [Welt.md](Welt.md)
 
@@ -109,7 +109,7 @@ Umsetzung: siehe [Wesen.md](Wesen.md), Stoffwechsel und Durst
 
 Jede Entscheidung soll zwei echte Seiten haben statt einer Wahl, die immer gewinnt; geordnet nach den Zeitskalen der Kreisläufe:
 
-+ Zug: schnelle Waffe (mehr Würfe, mehr Wirkungen beim Treffer) gegen schwere (Durchschlag gegen Rüstung); im Kampf trinken (heilen, Pegel heben) gegen schlagen; der Sprint als Flucht gegen seine Abklingzeit; den Kampfplatz suchen gegen Zeit und Weg; die Waffe wechseln gegen die Zeit dafür; Fernkampf ohne Berührung gegen Munition, Nachladen und Gewicht; Psi stark und sofort gegen den Glimmer, der den ganzen Lauf bleibt; das Zeitblinzeln gegen Kosten und Abklingzeit
++ Zug: schnelle Waffe (mehr Würfe, mehr Wirkungen beim Treffer) gegen schwere (Wucht gegen Rüstung); im Kampf trinken (heilen, Pegel heben) gegen schlagen; der Sprint als Flucht gegen seine Abklingzeit; den Kampfplatz suchen gegen Zeit und Weg; die Waffe wechseln gegen die Zeit dafür; Fernkampf ohne Berührung gegen Munition, Nachladen und Gewicht; Psi stark und sofort gegen den Glimmer, der den ganzen Lauf bleibt; das Zeitblinzeln gegen Kosten und Abklingzeit
 + Ebene: erkunden gegen absteigen; rasten gegen Durst, sinkenden Pegel und nachrückende Gegner; den Pegel einstellen (das Optimum der LP, leicht für Magie, hoch für Psi) gegen Getränke, Strafen des Rauschs und Glimmer; ein Bier jetzt trinken oder für den Kampf aufheben; reifen lassen gegen Verderben; Licht tragen (weiter sehen) gegen gesehen werden; schleichen gegen Tempo; Unbekanntes ausprobieren gegen Gift und Fluch; tragen gegen die Last; Rüstung gegen Last und Verlangsamung
 + Lauf: spezialisieren gegen breit lernen; EP sparen gegen jetzt stärker sein; Eigenheiten, Punkte gegen Nachteil oder Preis; Magie, Psi oder gemischt, jede mit eigenem Band des Pegels; beim Brauen wenige starke Flaschen gegen viele, Rezept gegen freie Entdeckung, vielschichtig gegen gebündelt, die Brauschule und ihre Bedingungen, spontane Gärung gegen Verderben, ein mobiler Kessel gegen sein Gewicht
 + Gründlich erkunden ist die Norm: Beute, Wissen und EP lohnen es, und eine voll erkundete Ebene führt bei normalem Spiel nicht in Not mit Pegel und Durst; Eile ist die Antwort auf Not, nicht der bessere Weg; die Not kommt ab der zweiten Ebene über knappe Vorräte (siehe Offen, Ökonomie)

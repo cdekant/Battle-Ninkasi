@@ -64,7 +64,8 @@ const MENGE = { wuerfel: "wuerfel|menge", auf: ["ziel", "quelle"] };
 const wirkkontext = (kontext, parameter) => (parameter.auf === "quelle" ? { ...kontext, zielId: kontext.quelleId } : kontext);
 
 // Schaden an den LP des Ziels; Parameter: art (Schadensart aus daten/schadensarten.js), Menge siehe mengeBestimmen
-// Haken "vor_schaden" darf die Menge ändern oder abbrechen (Treffer abgefangen), "nach_schaden" folgt bei Schaden > 0.
+// Haken "vor_schaden" darf die Menge ändern oder abbrechen (Treffer abgefangen), "nach_schaden" folgt bei Schaden > 0,
+// mit ueberschuss: was über die letzten LP hinausging (0, solange das Ziel lebt; Durchschlag in systeme/durchschlag.js).
 // Die Schadensrechnung (Angreifer, Krit, Rüstung, Widerstand) hängt mit festen Rängen an vor_schaden (systeme/kampf.js).
 // Der tatsächliche Verlust kommt in die Ablage (werte.summeSchaden), z.B. für Lebensraub.
 // Getötet wird erst in der Zustandsprüfung nach dem Vorgang (systeme/tod.js).
@@ -85,7 +86,7 @@ bausteinAnmelden("schaden", { art: "schadensart", ...MENGE }, (spiel, kontextDes
     kritisch: beteiligte.kritisch, ruestungAbzug: hakenKontext.ruestungAbzug ?? 0, widerstanden: hakenKontext.widerstanden ?? 0, aufPegel: hakenKontext.aufPegel ?? 0, immun: Boolean(hakenKontext.immun),
     trefferchance: beteiligte.trefferchance ?? null, kritfaktor: hakenKontext.kritfaktor ?? null,
   });
-  if (schadenspunkte > 0) hakenAusloesen(spiel, "nach_schaden", { ...beteiligte, schadensart: hakenKontext.schadensart, menge: schadenspunkte });
+  if (schadenspunkte > 0) hakenAusloesen(spiel, "nach_schaden", { ...beteiligte, schadensart: hakenKontext.schadensart, menge: schadenspunkte, ueberschuss: schadenspunkte - verlust });
 }, { brauchtZiel: true });
 
 // Heilt einen Wert (Standard LP); Parameter: wertName, Menge siehe mengeBestimmen

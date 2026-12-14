@@ -7,7 +7,7 @@
 
 export const HAKENKATALOG = {
   vor_schaden: { inBetrieb: true, ausloeserErlaubt: false, ersatzErlaubt: true },      // + schadensart, menge; Handler ändern menge oder brechen ab (Ränge siehe unten)
-  nach_schaden: { inBetrieb: true, ausloeserErlaubt: true },      // + schadensart, menge (> 0)
+  nach_schaden: { inBetrieb: true, ausloeserErlaubt: true },      // + schadensart, menge (> 0), ueberschuss
   nach_treffer: { inBetrieb: true, ausloeserErlaubt: true },      // kritisch im Kontext
   verfehlt: { inBetrieb: true, ausloeserErlaubt: true },          // + grund ("ausgewichen" | "geblockt" | "pariert")
   vor_tod: { inBetrieb: true, ausloeserErlaubt: false, ersatzErlaubt: true }, // Abbruch verhindert den Tod, wenn der Lebenswert wieder über 0 liegt

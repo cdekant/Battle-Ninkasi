@@ -506,12 +506,14 @@ Zweihand, Zwei Waffen und Fechten hängen wie die Gattungen gestaffelt an Nahkam
 
 #### Zweihand
 
+**Im Spiel**
+
 + Eigenschaften: Körperlichkeit, sekundär Gewandtheit
-+ Lehrling: der Abzug fehlender Körperlichkeit sinkt, schwere Waffen werden früher führbar
++ Lehrling: die Anforderungen zweihändiger Waffen sinken, schwere Waffen werden früher führbar; eine Eigenschaft über der Anforderung bringt nichts dazu, Eigenschaften speisen keine Kampfwerte (siehe [Charakter.md](Charakter.md), Eigenschaften)
 + Geselle: der Abzug zweihändiger Waffen aufs Ausweichen sinkt, wie bei den Rüstungsskills; der Kritfaktor gehört zu Nahkampf allgemein (göttlich)
-+ Meister: Rundumschlag und Anstürmen werden stärker, mit kürzerer Abklingzeit
-+ Göttlich: Durchschlag, was ein tödlicher Hieb an Schaden übrig hat, trifft einen Feind daneben
-+ Voraussetzung für Rundumschlag und Anstürmen, Fähigkeiten aus der Welt
++ Meister: Rundumschlag und Anstürmen werden stärker, mit kürzerer Abklingzeit; beide kommen als Fähigkeiten mit der Waffe, heute nur der Rundumschlag am Probezweihänder
++ Göttlich: Durchschlag, was ein tödlicher Hieb an Schaden übrig hat, trifft einen Feind daneben, den Ninkasi erreicht; ohne Trefferwurf, ohne Krit und nie weiter
++ Überschneidung mit der Spezialisierung Braupaddel: auch sie stärkt Rundumschlag und Anstürmen; beide wirken über den Tag der Fähigkeit und stapeln
 
 #### Zwei Waffen
 
@@ -642,7 +644,7 @@ Alle Fernwaffen folgen einem Modell, von der Schleuder bis zum Laser; was sie un
 + Steht allein und umgeht die Abwehr, statt Krits zu verstärken: Kritchance im Nahkampf und Kritfaktor geben schon Meister und göttlich der Grundsets Nahkampf allgemein und Fernkampf allgemein
 + Lehrling: gezielter Treffer, ein Teil des Ausweichens des Ziels zählt nicht
 + Geselle: Kritchance für Schüsse und Würfe, das Gegenstück zum Meister von Nahkampf allgemein
-+ Meister: Durchschlag, bei einem Krit zählt ein Teil der Rüstung des Ziels nicht
++ Meister: Panzerbrecher, bei einem Krit zählt ein Teil der Rüstung des Ziels nicht
 + Göttlich: Schwachstelle, ein Krit macht das Ziel für kurze Zeit verwundbar (weniger Rüstung), auch für Verbündete
 
 ### Bestreichen

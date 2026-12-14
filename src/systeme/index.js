@@ -7,6 +7,7 @@ import "./wahrnehmung.js";
 import "./duft.js";
 import "./kampf.js";
 import "./zuvorkommen.js";
+import "./durchschlag.js";
 import "./bewegung.js";
 import "./inventar.js";
 import "./ausruestung.js";

@@ -566,6 +566,7 @@ export default {
   "faehigkeit.saeurespucke": "Säurespucke",
   "faehigkeit.gedankenstich": "Gedankenstich",
   "faehigkeit.schaumstoss": "Schaumstoß",
+  "faehigkeit.rundumschlag": "Rundumschlag",
   "faehigkeit.schwanzstoss": "Schwanzstoß",
   "faehigkeit.schwanzgriff": "Schwanzgriff",
   "faehigkeit.schleimwurf": "Schleimwurf",

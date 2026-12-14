@@ -65,6 +65,9 @@ export default {
   pruefschwert_hieb: { schritte: [{ baustein: "schaden", art: "schnitt", wuerfel: "1W6+15" }] },
   pruefspeer_stoss: { schritte: [{ baustein: "schaden", art: "schnitt", wuerfel: "1W8+11" }] },
   pruefzweihaender_schlag: { schritte: [{ baustein: "schaden", art: "stumpf", wuerfel: "3W6+18" }] },
+  // Rundumschlag des Prüfzweihänders (datenproben/faehigkeiten.js): ein Angriff mit der Waffe gegen jeden Feind
+  // daneben, mit dem Tag der Fähigkeit für die Modifikatoren (Zweihand, Meister)
+  rundumschlag: { schritte: [{ baustein: "angreifen", mitTags: true }] },
   // Wurfwaffen (datenproben/wurfgegenstaende.js): der Schaden beim Treffer, den Trefferwurf macht das Werfen
   wurfmesser_treffer: { schritte: [{ baustein: "schaden", art: "schnitt", wuerfel: "1W6+2" }] },
   wurfspeer_treffer: { schritte: [{ baustein: "schaden", art: "schnitt", wuerfel: "2W6+3" }] },

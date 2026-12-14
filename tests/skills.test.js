@@ -14,7 +14,7 @@ import { modifiziert, modifikatorHinzufuegen, bedingungenErfuellt, werteAusDaten
 import { spielerin } from "../src/kern/zustand.js";
 import { hakenAusloesen } from "../src/kern/ereignisse.js";
 import { vorbereiten } from "../src/kern/daten.js";
-import { faehigkeitVon, faehigkeitFuer, risikochance, verbrauchVon, bezahlungVon } from "../src/systeme/faehigkeiten.js";
+import { faehigkeitVon, faehigkeitFuer, risikochance, verbrauchVon, bezahlungVon, faehigkeitenVon } from "../src/systeme/faehigkeiten.js";
 import { gefuehltesGewicht, verlangsamungDes, ausweichabzugDes } from "../src/systeme/ausruestung.js";
 import { reichweiteSicht, sichtJeStufe } from "../src/systeme/sicht.js";
 import { reichweiteDuft, haltbarkeitDuft } from "../src/systeme/duft.js";
@@ -1809,6 +1809,63 @@ test("Grundgerüst Parieren: Lehrling und Geselle parieren Nahkampftreffer, Meis
   assert.equal(riposte(), 50, "göttlich: jede zweite Parade kontert");
   for (const modifikator of spiel.daten.gegenstaende.fasshammer.ausruestung.modifikatoren) modifikatorHinzufuegen(ninkasi, { ...modifikator, quelle: "test" });
   assert.equal(kampfwert(spiel, ninkasi, "parieren"), 15, "der Fasshammer halbiert die Punkte");
+});
+
+test("Grundgerüst Zweihand: Lehrling hebt die Anforderung auf, Geselle mindert den Ausweichabzug, Meister stärkt den Rundumschlag, göttlich schlägt durch", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "zweihand");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  assert.deepEqual([lehrling, meister].map((name) => skillVon(spiel, name).voraussetzungen), [[{ skill: "nahkampf_allgemein_lehrling", stufe: 3 }], [{ skill: "nahkampf_allgemein_geselle", stufe: 3 }]], "gestaffelt an Nahkampf allgemein");
+  const voll = (name) => stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
+  const anlegen = (typ) => {
+    const stueck = gegenstandTragen(spiel, ninkasi, { typ, ...structuredClone(spiel.daten.gegenstaende[typ]) });
+    ninkasi.ausgeruestet = [stueck.id];
+    return stueck;
+  };
+  // Lehrling: bei Körperlichkeit 10 fehlen dem Prüfzweihänder alle Punkte, die fünf Stufen erlassen
+  const zweihaender = anlegen("pruefzweihaender");
+  ninkasi.eigenschaften.koerperlichkeit = 15 - 5;
+  const genauigkeit = () => modifiziert(spiel, ninkasi, "genauigkeit", 100);
+  assert.equal(genauigkeit(), 100 - 5 * 5, "ohne Skill -5 % je fehlendem Punkt");
+  voll(lehrling);
+  assert.equal(genauigkeit(), 100, "Lehrling voll: kein Abzug");
+  // Geselle: der Fasshammer nimmt 2 statt 5 Ausweichen
+  const fasshammer = anlegen("fasshammer");
+  const grundabzug = spiel.daten.gegenstaende.fasshammer.ausruestung.ausweichabzug;
+  assert.equal(ausweichabzugDes(spiel, ninkasi, fasshammer), grundabzug);
+  voll(geselle);
+  assert.equal(ausweichabzugDes(spiel, ninkasi, fasshammer), Math.round((grundabzug * (100 - 5 * 12)) / 100), "Geselle voll: mal 0,4");
+  // Meister: der Rundumschlag kommt mit dem Prüfzweihänder, voll anderthalbfacher Schaden und halbe Abklingzeit
+  anlegen("pruefzweihaender");
+  assert.ok(faehigkeitenVon(spiel, ninkasi).includes("rundumschlag"));
+  const rundumschlag = { tags: ["rundumschlag"] };
+  const abklingzeit = spiel.daten.faehigkeiten.rundumschlag.abklingzeit;
+  voll(meister);
+  assert.equal(modifiziert(spiel, ninkasi, "schaden", 100, rundumschlag), 150);
+  assert.equal(modifiziert(spiel, ninkasi, "abklingzeit", abklingzeit, rundumschlag), abklingzeit / 2);
+  assert.equal(modifiziert(spiel, ninkasi, "schaden", 100, { tags: ["nahkampf"] }), 100, "nur der Rundumschlag");
+  // göttlich: der ganze Überschuss schlägt durch
+  assert.equal(modifiziert(spiel, ninkasi, "durchschlag", 0), 0);
+  voll(goettlich);
+  assert.equal(modifiziert(spiel, ninkasi, "durchschlag", 0), 100);
+
+  // Rundumschlag am Pfahl: trifft beide Feinde daneben mit dem Tag der Fähigkeit, nicht die Verbündete
+  const kampf = miniSpiel(["#####", "#...#", "#...#", "#####"], {
+    skills: spiel.daten.skills, effekte: spiel.daten.effekte, faehigkeiten: spiel.daten.faehigkeiten, gegenstaende: spiel.daten.gegenstaende,
+  });
+  const kaempferin = lernendeSpielerin(kampf, 2, 1, { eigenschaften: { koerperlichkeit: 15 } });
+  Object.assign(kaempferin, { inventar: [], plaetze: { hand: 2 } });
+  akteurEinreihen(kampf.zustand, kaempferin.id, 0);
+  const waffe = gegenstandTragen(kampf, kaempferin, { typ: "pruefzweihaender", ...structuredClone(spiel.daten.gegenstaende.pruefzweihaender) });
+  kaempferin.ausgeruestet = [waffe.id];
+  const links = wesen(kampf, 1, 1, "feinde", 1000), rechts = wesen(kampf, 3, 2, "feinde", 1000), freundin = wesen(kampf, 2, 2, "ninkasi", 1000);
+  const meldungen = meldungenMitschneiden(kampf);
+  assert.equal(befehlGeben(kampf, { art: "faehigkeit", faehigkeit: "rundumschlag" }).ok, true);
+  const getroffen = meldungen.filter((meldung) => meldung.art === "schaden" || meldung.art === "verfehlt").map((meldung) => meldung.ziel.id);
+  assert.deepEqual([...getroffen].sort(), [links.id, rechts.id].sort());
+  assert.equal(freundin.werte.lp.aktuell, 1000);
 });
 
 test("Grundgerüst Fechten: mit freier Hand weicht Ninkasi aus und pariert, die Finte täuscht das Ziel, göttlich krittet sie Getäuschte", () => {

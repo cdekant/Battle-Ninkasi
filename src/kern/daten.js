@@ -642,6 +642,7 @@ function pruefeGegenstand(daten, sprache, name, gegenstand, fehler) {
     if (zwecke !== undefined) pruefeZwecke(daten, zwecke, `${ort}.${nutzung.feld}`, fehler);
   }
   if (gegenstand.tags !== undefined && !istTextliste(gegenstand.tags)) fehler.push(`${ort}: tags muss eine Liste von Texten sein`);
+  else pruefeOhneHandhabung(gegenstand.tags, ort, fehler); // zweihand am Stück errechnet systeme/ausruestung.js
   // Stapel, Ladungen, Behälter, Gewicht, siehe systeme/inventar.js
   pruefeParameter(daten, { stapelbar: "wahrheitswert?", gewicht: "ganzzahl?" }, gegenstand, ort, fehler);
   if (gegenstand.wirdZu !== undefined && !daten.gegenstaende[gegenstand.wirdZu]) fehler.push(`${ort}: wirdZu: Gegenstand "${gegenstand.wirdZu}" gibt es nicht`);

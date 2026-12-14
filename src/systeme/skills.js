@@ -24,14 +24,15 @@
 // Anforderungen an Ausrüstung: ausruestung.anforderung: { koerperlichkeit: 15 }, wahlweise ausruestung.abzugJePunkt
 //   (sonst regeln.lernen.anforderungAbzug); je fehlendem Punkt (wirksamer Wert) gilt der Abzug einmal, für die
 //   Trägerin insgesamt (Modifikatorquelle "anforderungen", Quelle anforderung:<id>). Ein Prozentabzug sinkt nicht
-//   unter -100. Abzüge auf eigenschaft.* verbietet die Datenprüfung, sonst fragte die Quelle sich selbst ab.
+//   unter -100. Modifikatoren auf anforderung.<tag> für jeden Tag des Stücks (systeme/ausruestung.js tagsDesStuecks)
+//   ändern jeden geforderten Wert, nie unter 0 (Zweihand, Lehrling). Abzüge auf eigenschaft.* verbietet die Datenprüfung, sonst fragte die Quelle sich selbst ab.
 
 import { anmelden } from "../kern/register.js";
 import { modifiziert } from "../kern/werte.js";
 import { melden, bezugAuf } from "../kern/ereignisse.js";
 import { bausteinAnmelden, mengeBestimmen } from "../kern/bausteine.js";
 import { bedingungAnmelden } from "./modifikatoren.js";
-import { ausgeruestete } from "./ausruestung.js";
+import { ausgeruestete, zieleNachTags } from "./ausruestung.js";
 
 export const HOECHSTE_STUFE = 5;
 export const ANZAHL_TIERS = 4;
@@ -289,6 +290,15 @@ anmelden("modifikatorquellen", "skills", (spiel, wesen) => {
   return ergebnis;
 });
 
+// Anforderung eines angelegten Stücks für diese Trägerin nach den Modifikatoren auf anforderung.<tag>, oder null
+export function wirksameAnforderung(spiel, wesen, gegenstand) {
+  const anforderung = gegenstand.ausruestung?.anforderung;
+  if (!anforderung) return null;
+  const ziele = zieleNachTags(gegenstand, "anforderung");
+  if (ziele.length === 0) return anforderung;
+  return Object.fromEntries(Object.entries(anforderung).map(([name, wert]) => [name, Math.max(0, modifiziert(spiel, wesen, ziele, wert))]));
+}
+
 // Modifikatorquelle "anforderungen": Abzüge für angelegte Gegenstände, deren Anforderung die Trägerin nicht erfüllt.
 // Während sie die Eigenschaften liest, liefert sie selbst nichts (ihre Abzüge treffen nie eigenschaft.*).
 let anforderungenWerdenGelesen = false;
@@ -299,7 +309,7 @@ anmelden("modifikatorquellen", "anforderungen", (spiel, wesen) => {
   anforderungenWerdenGelesen = true;
   try {
     for (const gegenstand of ausgeruestete(spiel, wesen)) {
-      const anforderung = gegenstand.ausruestung?.anforderung;
+      const anforderung = wirksameAnforderung(spiel, wesen, gegenstand);
       if (!anforderung) continue;
       const fehlend = fehlendePunkte(spiel, wesen, anforderung);
       if (fehlend === 0) continue;

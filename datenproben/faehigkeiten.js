@@ -14,6 +14,12 @@ export default {
     text: "faehigkeit.gedankenstich", zweck: ["angriff"], tags: ["psi"], verbrauch: { pp: 10 }, abklingzeit: 300, risiko: "psi",
     ziel: { art: "wesen", reichweite: 6 }, wirkung: "gedankenstich",
   },
+  // Rundumschlag, gewährt vom Prüfzweihänder (datenproben/ausruestung.js): greift jeden Feind daneben mit der Waffe
+  // an; Zweihand (Meister) stärkt ihn über den Tag rundumschlag
+  rundumschlag: {
+    text: "faehigkeit.rundumschlag", tags: ["rundumschlag"], zweck: ["angriff"], abklingzeit: 600,
+    ziel: { art: "selbst", muster: { art: "angrenzend" }, trifft: "feinde", ohneUrheber: true }, wirkung: "rundumschlag",
+  },
   // Geschoss über Verbündete hinweg, mit Trefferwurf
   saeurespucke: {
     text: "faehigkeit.saeurespucke", tags: ["koerper"], zweck: ["angriff"], abklingzeit: 400,

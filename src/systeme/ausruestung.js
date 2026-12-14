@@ -7,8 +7,10 @@
 //   zeit:          Zeiteinheiten, um dieses Stück an- oder abzulegen (Vorgabe die Kosten anlegen bzw. ablegen der
 //                  Trägerin); ein Waffenwechsel kostet so die Summe der Stücke, die ab- und angelegt werden
 //   ausweichabzug: so viele Punkte weniger Ausweichen, solange das Stück angelegt ist (systeme/kampf.js kampfwert);
-//                  Modifikatoren auf ausweichabzug.<tag> für jeden Tag des Stücks mindern ihn (Rüstungsskills), nie
-//                  unter 0; ein Nachteil, er bleibt bei Verschleiß voll
+//                  Modifikatoren auf ausweichabzug.<tag> für jeden Tag des Stücks mindern ihn (Rüstungsskills, Zweihand),
+//                  nie unter 0; ein Nachteil, er bleibt bei Verschleiß voll
+//   Tags des Stücks (tagsDesStuecks): die aus den Daten, dazu zweihand für eine Waffe mit belegt 2, für alle Ziele
+//                  nach Tags (gewicht, ausweichabzug, anforderung in systeme/skills.js)
 // Rüstung: ein Stück mit einem Tag aus regeln.ausruestung.verlangsamungJeKg (Art der Rüstung). Angelegt zählt es nicht
 //   zur Last (systeme/inventar.js lastVon), sondern bremst jede Aktion (kern/spiel.js zeitkosten) um sein gefühltes
 //   Gewicht mal den Faktor seiner Art (Zehntelprozent je kg); das gefühlte Gewicht folgt aus Modifikatoren auf
@@ -59,8 +61,15 @@ export function istAngelegt(wesen, gegenstandId) {
 
 const belegtVon = (gegenstand) => gegenstand.ausruestung.belegt ?? 1;
 
-// Modifikatorziele je Tag eines Stücks, z.B. gewicht.ruestung_leicht
-const zieleNachTags = (gegenstand, ziel) => (gegenstand.tags || []).map((tag) => `${ziel}.${tag}`);
+// Tags eines Stücks für die Modifikatorziele: die aus den Daten, dazu zweihand für eine Waffe, die beide Hände belegt
+// (errechnet wie die Handhabung, in den Daten verboten; Zweihand in daten/skills.js)
+export function tagsDesStuecks(gegenstand) {
+  const tags = gegenstand.tags || [];
+  return gegenstand.ausruestung && belegtVon(gegenstand) >= 2 && istNahkampfwaffe(gegenstand) ? [...tags, "zweihand"] : tags;
+}
+
+// Modifikatorziele je Tag eines Stücks, z.B. gewicht.ruestung_leicht oder ausweichabzug.zweihand
+export const zieleNachTags = (gegenstand, ziel) => tagsDesStuecks(gegenstand).map((tag) => `${ziel}.${tag}`);
 
 // Zeiteinheiten, um ein Stück anzulegen oder abzulegen (art "anlegen" oder "ablegen")
 export function wechselzeit(spiel, wesen, gegenstand, art) {
@@ -81,7 +90,7 @@ export function zaehltZurLast(spiel, traegerin, gegenstand) {
 // Gefühltes Gewicht eines Stücks in Gramm für diese Trägerin, nach den Modifikatoren auf gewicht.<tag>
 export function gefuehltesGewicht(spiel, traegerin, gegenstand) {
   const gewicht = gegenstand.gewicht ?? 0;
-  if (!gewicht || !gegenstand.tags?.length) return gewicht;
+  if (!gewicht || !tagsDesStuecks(gegenstand).length) return gewicht;
   return Math.max(0, modifiziert(spiel, traegerin, zieleNachTags(gegenstand, "gewicht"), gewicht));
 }
 

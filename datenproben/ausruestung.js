@@ -85,6 +85,9 @@ export default {
       angriffe: [{ name: "pruefzweihaender", genauigkeit: 70, effekt: "pruefzweihaender_schlag", kosten: 100, tags: ["nahkampf", "lange_klinge"] }],
       ausweichabzug: 5,
       modifikatoren: [PARIERT_SCHLECHT],
+      // schwer zu führen (Zweihand, Lehrling, mindert sie) und mit dem Rundumschlag (Zweihand, Meister)
+      anforderung: { koerperlichkeit: 15 },
+      faehigkeiten: ["rundumschlag"],
     },
   },
   // Rüstung in zwei Familien (leicht, schwer), das Gewicht ist ein eigener Wert; Leder ist gegen Säure unempfindlich
