@@ -11,5 +11,12 @@ export default {
     { typ: "schaummonster", gewicht: 11, tiefe: [1, 3] },
     { typ: "fernkaempfer_test", gewicht: 2, tiefe: [1, 1] },
     { typ: "fernkaempfer_test", gewicht: 5, tiefe: [2, 3] },
+    // Schwanz- und Schleimmonster (Stärke 3) immer allein, nach unten häufiger
+    { typ: "schwanzmonster", gewicht: 2, tiefe: [1, 1] },
+    { typ: "schwanzmonster", gewicht: 4, tiefe: [2, 2] },
+    { typ: "schwanzmonster", gewicht: 6, tiefe: [3, 3] },
+    { typ: "schleimmonster", gewicht: 2, tiefe: [1, 1] },
+    { typ: "schleimmonster", gewicht: 4, tiefe: [2, 2] },
+    { typ: "schleimmonster", gewicht: 6, tiefe: [3, 3] },
   ],
 };
