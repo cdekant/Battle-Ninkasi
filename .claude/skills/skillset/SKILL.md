@@ -25,6 +25,7 @@ Zuständiges Dokument: docs/Entwicklung.md, Ablauf einer Version. Ein Set ist ei
 + Die Grenzen der Kategorien aus den Einleitungen in `docs/Skills.md` einhalten: Sets der Wahrnehmung orten nie durch Wände, das gehört zu Magie und Psi; die Wahrnehmung sagt, wo etwas ist, die Kennerschaft, was es ist; überschreitet ein Wunsch oder Entwurf eine Grenze, gehört der Widerspruch in den Plan
 + Braucht ein Tier ein System, das erst mit dem Inhalt kommt (etwa Affixe für Kennerschaft, göttlich), zuerst eine Variante suchen, die heute geht, denn der Tier ist erwünscht; geht keine, wird das Set ohne ihn umgesetzt, und der Tier steht in Punkt 20 und im passenden Abschnitt von `docs/Ausblick.md`
 + Hat das Set im Entwurf weniger als vier Tiers, schlägt der Plan einen göttlichen Tier vor (anders als die Tiers darunter, nicht nur mehr Zahl) oder begründet, warum keiner nötig ist
++ Ein Tier, den der Plan vorschlägt und der Nutzer verwirft, verschwindet nicht: er kommt als findbarer Skill oder Fähigkeit in `docs/Skills.md`, Offen (wie Siegestrunk)
 + Für jeden Tier prüfen, ob schon Stufe 1 die Mechanik praktisch ganz erledigt (etwa Fallen auf Nachbarfeldern sicher ertasten: wer Feld für Feld geht, tritt nie mehr hinein) und so die übrigen Stufen, Tiers darunter oder Sets quer dazu entwertet; dann staffelt jede Stufe etwas, das im Spiel einen Unterschied macht (eine Schwelle wie die Tarnung, eine Chance, eine Abklingzeit), und der Plan nennt, was Stufe 1 und Stufe 5 ergeben
 + Neue Tags und Modifikatorziele vorher auf ihren Namen prüfen (`grep -rn` über `daten/`, `datenproben/`, `src/`, `tests/`): ein Name, der schon als Wesen, Zustand oder in Testdaten vorkommt, gilt dem Kompendium als Verweis
 + Überschneidungen mit noch nicht umgesetzten Sets derselben Kategorie benennen (etwa Willenskraft und Selbstbeherrschung beim Rückschlag) und sagen, wo der Hinweis in `docs/Skills.md` hinkommt; auch Sets anderer Kategorien, die dieselbe Information liefern statt dieselbe Zahl (Gespür für Magie und Kennerschaft verrieten beide den Fluch); jede Überschneidung am Eintrag des anderen Sets in `docs/Skills.md` nachlesen, nicht aus dem Namen schließen (Zurückwerfen beim Schildkampf klingt nach Rückstoß, wirft aber Geschosse zurück)
@@ -40,13 +41,14 @@ Zuständiges Dokument: docs/Entwicklung.md, Ablauf einer Version. Ein Set ist ei
 + Texte in `sprache/de/texte.js` und `sprache/en/texte.js` bei den Skills: `skillset.<set>` und je Skill `skill.<name>` ("Zähigkeit (Lehrling)", "Toughness (apprentice)")
 + Neue Effekte in `ausloeserJeStufe`, Modifikatorziele und Tags brauchen `ui.ausloeser.<effekt>`, `ui.wert.<ziel>` bzw. `tag.<tag>` in beiden Sprachen; fehlende meldet `tests/sprachen.test.js`; wird eine Schadensart zum ersten Mal Tag eines Modifikators (etwa `widerstand` mit Tag `magie`), fehlt oft `tag.<schadensart>`
 + `node werkzeuge/namensbuch.js`
++ Neue Felder an Ninkasi (`daten/ninkasi.js`) ändern die Fingerabdrücke in `tests/ebenen.test.js`: prüfen, dass ohne das Feld alles gleich bleibt, dann die neuen Werte eintragen und im Kommentar darüber vermerken
 + Ein Test in `tests/skills.test.js` mit den echten Daten, der die Absicht des Sets prüft (z.B. "vier Tiers vervielfachen die LP"), Erwartungen aus den Daten abgeleitet
 + Mit neuem System: Tests der Mechanik in der Testdatei des Systems, nicht nur die Absicht des Sets
 
 ## 4. Messen
 
 + `node werkzeuge/arena.js archetypen 300` und dasselbe mit `--ep 0`, Zeilen ohne `Stufen` und Warnungen vergleichen
-+ Ob die Messung gegen die Vorversion bitgleich bleibt, mit einer Arbeitskopie messen (`git worktree add <scratchpad>/basis HEAD`, danach `git worktree remove`), statt aus den Zahlen der Doku zu schließen; Zeilen mit Dauer und Version ausgenommen
++ Ob die Messung gegen die Vorversion bitgleich bleibt, mit einer Arbeitskopie messen (`git worktree add <scratchpad>/basis HEAD`, danach `git worktree remove`), statt aus den Zahlen der Doku zu schließen; Zeilen mit Dauer und Version ausgenommen; die Arbeitskopie erst fertig anlegen, dann die Messungen parallel starten (nicht in derselben Hintergrundkette, sonst misst die Vorversion ins Leere)
 + Was sich ändert (Siege, LP-Verlust, Zeit, Getränke) kurz festhalten; trennt die Arena nicht, das sagen
 + Nennt kein Muster der Arena das Set (`datenproben/arenamuster.js`), das sagen und im Bericht vorschlagen, ob ein passender Archetyp es bekommen soll
 + Lernt ein Muster das Set, prüfen, ob die Lage der Arena seine Tiers auch erreicht (Pegel, Abklingzeit, Vorräte, Taktik; die Brau-Magierin zaubert nüchtern, das spätere Verpatzen von Magie allgemein greift nie); wenn nicht, das im Bericht sagen statt aus gleichen Zahlen auf ein schwaches Set zu schließen
