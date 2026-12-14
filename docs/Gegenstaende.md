@@ -1,6 +1,6 @@
 # Battle Ninkasi - Gegenstände
 
-Stand: 2026-12-12
+Stand: 2026-12-14
 
 Zuständig für: `src/systeme/inventar.js`, `src/systeme/ausruestung.js`, `src/systeme/bestreichen.js`, `src/systeme/verschleiss.js`, `src/systeme/kennen.js`
 
@@ -53,6 +53,7 @@ Daten:
 + Gegenstand (`datenproben/ausruestung.js`): `ausruestung: { platz, belegt?, zeit?, ausweichabzug?, angriffe?, modifikatoren?, ausloeser?, faehigkeiten?, anforderung?, abzugJePunkt? }` und `tags` (Sets, Art der Rüstung für die Rüstungsskills, siehe [Wesen.md](Wesen.md), Skills und Lernen); `faehigkeiten: [name]` gewährt diese Fähigkeiten, solange der Gegenstand angelegt ist (z.B. ein Zauberstab in der Hand); `belegt` (Vorgabe 1) zählt die Stellen, ein Zweihänder belegt beide Hände; Anforderungen siehe [Wesen.md](Wesen.md), Skills und Lernen
 + `zeit`: Zeiteinheiten, um dieses Stück an- oder abzulegen, Vorgabe die Kosten `anlegen` bzw. `ablegen` der Trägerin; Probewerte Ring, Kette, Laterne und Kelle 50, Helm 100, Fasshammer 150, Schürze und Hose 200
 + `ausweichabzug`: so viele Punkte weniger Ausweichen, solange das Stück angelegt ist (abgezogen in `kampfwert`, siehe [Wesen.md](Wesen.md), Kampfwerte); Probewerte leichte Rüstung 3 bis 5, schwere 8 und 12, schwere Waffen 5
++ Eignung zum Parieren: ein Modifikator der Waffe auf `parieren` (siehe [Wesen.md](Wesen.md), Kampfwerte), meist in Prozent, so wirkt er auf die Punkte aus den Skills und ohne Skill gar nicht; Probewerte Fasshammer, Prüfzweihänder und Fackel -50 %, Dolch -25 %, Schwert, Speer und Kelle neutral; das Tempo der Waffe bestimmt die Abklingzeit der Parade
 + Art der Rüstung: der erste Tag des Stücks mit einem Faktor in `regeln.ausruestung.verlangsamungJeKg` (Zehntelprozent je kg), heute `ruestung_leicht` 10 und `ruestung_schwer` 13; ein Stück mit Art ist Rüstung
 + `verflucht: true` am Gegenstand, `fluchBekannt` nach dem Anlegen oder dem Fluchgespür beim Aufheben (siehe Unbekanntes)
 + Angelegt ist, was in `ausgeruestet: [IDs]` am Wesen steht; der Gegenstand bleibt im Inventar
@@ -63,7 +64,7 @@ Schnittstellen (`src/systeme/ausruestung.js`):
 + Befehle `anlegen { gegenstandId }` und `ablegen { gegenstandId }`; Ablehnungen `nicht_im_gepaeck`, `nicht_anlegbar`, `schon_angelegt`, `kein_platz`, `nicht_angelegt`, `verflucht`; Meldungen `angelegt`, `abgelegt`, `fluch_entdeckt`, `fluch_aufgehoben`
 + `wechselTags(stuecke)`: die Tags eines Wechsels dieser an- und abgelegten Stücke, `[]` ohne Waffe, sonst `waffenwechsel`, dazu `fern_nah` mit einer Fern- und einer Nahkampfwaffe; Merker `wechselBereitAb` (Zeitpunkt) am Wesen für den freien Wechsel
 + `belegungDerPlaetze(spiel, wesen)`: `{ <platz>: [gegenstand | null] }` mit so vielen Stellen, wie das Wesen hat, in der Reihenfolge des Anlegens, ein Stück mit `belegt` 2 auf beiden (für die Anzeige, siehe [Bedienung.md](Bedienung.md), Fenster)
-+ `ausgeruestete` (nur Gegenstände mit der Komponente `ausruestung`, ein anderer in `ausgeruestet` zählt nicht), `istAngelegt`, `zuTauschen` (Plätze aus `plaetzeVon`, siehe [Architektur.md](Architektur.md), Entitäten und Komponenten), `fluchHindert`, `waffenprofile` (für `angriffeVon` in `src/systeme/kampf.js`), `haltbarkeitProzent`, `wechselzeit(spiel, wesen, gegenstand, art)`, `ruestungsartVon`, `zaehltZurLast` (für `lastVon`), `gefuehltesGewicht`, `verlangsamungDes` (ein Stück) und `verlangsamungVon` (Summe, wirkt in `zeitkosten`, siehe [Architektur.md](Architektur.md), Befehle), `ausweichabzugDes` und `ausweichabzugVon` (Summe, wirkt in `kampfwert`)
++ `ausgeruestete` (nur Gegenstände mit der Komponente `ausruestung`, ein anderer in `ausgeruestet` zählt nicht), `istAngelegt`, `zuTauschen` (Plätze aus `plaetzeVon`, siehe [Architektur.md](Architektur.md), Entitäten und Komponenten), `fluchHindert`, `waffenprofile` (für `angriffeVon` in `src/systeme/kampf.js`), `nahkampfwaffenInDerHand` (für das Parieren), `haltbarkeitProzent`, `wechselzeit(spiel, wesen, gegenstand, art)`, `ruestungsartVon`, `zaehltZurLast` (für `lastVon`), `gefuehltesGewicht`, `verlangsamungDes` (ein Stück) und `verlangsamungVon` (Summe, wirkt in `zeitkosten`, siehe [Architektur.md](Architektur.md), Befehle), `ausweichabzugDes` und `ausweichabzugVon` (Summe, wirkt in `kampfwert`)
 + Modifikatorquelle `ausruestung` (Quelle `ausruestung:<id>`); Fähigkeitsquelle `ausruestung` (siehe [Wirkungen.md](Wirkungen.md), Fähigkeiten); Auslöser der Ausrüstung in der Kaskade (siehe [Wirkungen.md](Wirkungen.md), Auslöser); Baustein `fluch_aufheben`
 + Haken `gegenstand_benutzt` mit `gegenstandId` und `art` (`trinken`, `lesen`, `werfen`, `anlegen`, `ablegen`); Haken `aufgehoben` nach dem Aufheben mit `gegenstandId` des Stapels, in den der Gegenstand kam (z.B. Kulturen gewinnen, siehe [Sude.md](Sude.md), Befehl)
 

@@ -1,4 +1,4 @@
-// Kampf (siehe docs/Wesen.md, Kampfwerte): Trefferwurf, Blocken, Krit, Nahkampf und die Schadensrechnung
+// Kampf (siehe docs/Wesen.md, Kampfwerte): Trefferwurf, Blocken, Parieren, Krit, Nahkampf und die Schadensrechnung
 // über Rüstung, Widerstand und Immunität.
 //
 // Angriffsprofile in den Daten: angriffe: [{ name, genauigkeit, effekt, kosten?, chance?, tags?, kritchance?, muster?, trifft?, reichweite? }]
@@ -17,7 +17,7 @@
 //   Befehl angreifen; eine Aktion führt nur die Profile aus, die das Ziel erreichen.
 //   Vor jedem einzelnen Angriff läuft der Haken vor_angriff; ein Abbruch lässt diesen Angriff aus.
 // Zugriff auf die Profile nur über angriffeVon: angelegte Waffen ersetzen die eigenen Profile (systeme/ausruestung.js).
-// Kampfwerte am Wesen: kampfwerte: { ausweichen?, willenskraft?, blocken?, ruestung?, kritchance?, heimlichkeit? } als Punkte
+// Kampfwerte am Wesen: kampfwerte: { ausweichen?, willenskraft?, blocken?, parieren?, ruestung?, kritchance?, heimlichkeit? } als Punkte
 //   (Vorgabe 0, heimlichkeit siehe systeme/wahrnehmung.js, entdecken siehe systeme/fallen.js, kennerschaft siehe systeme/kennen.js,
 //   kraeuterkunde siehe systeme/absud.js),
 //   abgefragt über Modifikatoren mit gleichnamigem Ziel; widerstaende: { saeure: 100, feuer: -50 }; immun: ["psi"]
@@ -25,6 +25,17 @@
 //   Trefferchance: genauigkeit / (genauigkeit + verteidigung + grundverteidigung)
 //   Widerstand R:  menge × H / (H + R), negativ menge × (H − 2R) / (H − R), nähert sich also dem Doppelten
 // Marker als Tags an Angriff oder Effekt: verfehlt_nie, unblockbar, ignoriert_ruestung
+// Parieren (pariert): nur bei Angriffen im Nahkampf (Angriffsprofile, nie Schüsse, Würfe oder der Baustein trefferwurf),
+//   nach dem Blocken und nur mit einer Nahkampfwaffe in der Hand (systeme/ausruestung.js nahkampfwaffenInDerHand), nicht
+//   gegen unblockbar; Punkte im Kampfwert parieren mit dem Angreifer als Gegenüber und den Tags des Angriffs, Halbwert
+//   regeln.kampf.halbwertParieren, Wurf "parieren" (bei 0 Punkten keiner). Nach einer gelungenen Parade ist die
+//   Verteidigerin erst ab paradeBereitAb (Merker, Zeitpunkt) wieder bereit: regeln.kampf.paradeErholung Prozent der
+//   Kosten des schnellsten Profils ihrer Waffen in der Hand, mit Modifikatoren auf abklingzeit mit dem Tag parieren.
+//   Ergebnis "pariert" wie "geblockt" ohne Schaden. Waffen tragen ihre Eignung als Modifikatoren auf parieren.
+// Riposte: nach einer Parade schlägt die Verteidigerin mit der Chance aus Modifikatoren auf "riposte" (Prozent, Basis 0,
+//   Angreifer als Gegenüber, Tags des Angriffs; Wurf "riposte", bei 100 keiner) ohne Zeit mit ihren Profilen mit dem
+//   Tag nahkampf zurück, die den Angreifer erreichen, eine Kettenstufe tiefer (Meldung riposte); die Profile tragen
+//   dabei den Tag riposte, auf eine Riposte folgt keine weitere. Z.B. das Set Parieren (daten/skills.js)
 // Modifikatoren der Angreiferin auf die Abwehr des Ziels, mit den Tags des Angriffs und dem Ziel als Gegenüber:
 //   ausweichen_des_ziels auf das Ausweichen des Ziels (nicht auf die Grundverteidigung), ruestung_des_ziels auf seine
 //   Rüstung bei jedem Treffer, ruestung_bei_krit danach nur bei einem Krit; z.B. Präzision und Faustkampf (daten/skills.js)
@@ -48,9 +59,9 @@ import { istAhnungslos, laermMachen } from "./wahrnehmung.js";
 import { istWehrlos } from "./zustaende.js";
 import { abstand } from "../welt/karte.js";
 import { flugbahn, inReichweite } from "../welt/geometrie.js";
-import { waffenprofile, ausweichabzugVon } from "./ausruestung.js";
+import { waffenprofile, ausweichabzugVon, nahkampfwaffenInDerHand } from "./ausruestung.js";
 
-export const KAMPFWERTE = ["ausweichen", "willenskraft", "blocken", "ruestung", "kritchance", "heimlichkeit", "entdecken", "kennerschaft", "kraeuterkunde"];
+export const KAMPFWERTE = ["ausweichen", "willenskraft", "blocken", "parieren", "ruestung", "kritchance", "heimlichkeit", "entdecken", "kennerschaft", "kraeuterkunde"];
 export const VERTEIDIGUNGEN = ["ausweichen", "willenskraft"];
 export const MARKER = ["verfehlt_nie", "unblockbar", "ignoriert_ruestung"];
 
@@ -88,9 +99,10 @@ export function trefferanteil(spiel, { quelle, ziel, genauigkeit, gegen = "auswe
   return { zaehler: wirksameGenauigkeit, nenner: wirksameGenauigkeit + verteidigung };
 }
 
-// Trefferwurf, Blocken und Krit nacheinander; gibt { ergebnis: "treffer" | "ausgewichen" | "geblockt", kritisch, hinterhalt,
-// trefferchance } zurück (trefferchance in Prozent vor dem Blocken, nur für die Anzeige im Log)
-// wurf wie bei trefferanteil, dazu kritchance? (Punkte zusätzlich zu denen der Quelle)
+// Trefferwurf, Blocken, Parieren und Krit nacheinander; gibt { ergebnis: "treffer" | "ausgewichen" | "geblockt" | "pariert",
+// kritisch, hinterhalt, trefferchance } zurück (trefferchance in Prozent vor dem Blocken, nur für die Anzeige im Log)
+// wurf wie bei trefferanteil, dazu kritchance? (Punkte zusätzlich zu denen der Quelle) und nahkampf? (true: ein Angriff
+// im Nahkampf, nur der darf pariert werden)
 // Hinterhalt: ein ahnungsloses Ziel (systeme/wahrnehmung.js) wird sicher getroffen, nicht geblockt und kritisch;
 // ein wehrloses (systeme/zustaende.js istWehrlos) sicher und nicht geblockt, aber nicht von selbst kritisch, auch von
 // einer Falle: den Krit würfelt nur der Modifikator kritchance_wehrlos der Quelle (Vorgabe 0, z.B. Kurze Klingen)
@@ -112,9 +124,45 @@ export function trefferwurf(spiel, wurf) {
   if (!tags.includes("unblockbar")) {
     const blocken = kampfwert(spiel, ziel, "blocken", { gegenueberId: quelle?.id, tags });
     if (wurfAnteil(spiel, "blocken", blocken, blocken + regeln.halbwertBlocken)) return { ergebnis: "geblockt", kritisch: false, hinterhalt: false, trefferchance };
+    if (wurf.nahkampf && pariert(spiel, quelle, ziel, tags)) return { ergebnis: "pariert", kritisch: false, hinterhalt: false, trefferchance };
   }
   const kritchance = quelle ? kampfwert(spiel, quelle, "kritchance", { gegenueberId: ziel.id, tags }, wurf.kritchance ?? 0) : 0;
   return { ergebnis: "treffer", kritisch: wurfAnteil(spiel, "kritisch", kritchance, kritchance + regeln.halbwertKritchance), hinterhalt: false, trefferchance };
+}
+
+// Ob die Verteidigerin eine Nahkampfwaffe in der Hand hat und nicht mehr in der Abklingzeit einer Parade ist
+export function paradeBereit(spiel, wesen) {
+  return (wesen.paradeBereitAb ?? 0) <= spiel.zustand.zeit && nahkampfwaffenInDerHand(spiel, wesen).length > 0;
+}
+
+// Abklingzeit nach einer Parade: paradeErholung Prozent der Kosten des schnellsten Profils der Waffen in der Hand
+export function paradeAbklingzeit(spiel, wesen) {
+  const kosten = nahkampfwaffenInDerHand(spiel, wesen).flatMap((waffe) => waffe.ausruestung.angriffe.map((profil) => kostenDesProfils(spiel, wesen, profil)));
+  if (kosten.length === 0) return 0;
+  const erholung = Math.floor((Math.min(...kosten) * kampfregeln(spiel).paradeErholung) / 100);
+  return Math.max(0, modifiziert(spiel, wesen, "abklingzeit", erholung, { tags: ["parieren"] }));
+}
+
+// Parierwurf (siehe oben, Parieren); setzt nach einer gelungenen Parade die Abklingzeit
+function pariert(spiel, quelle, ziel, tags) {
+  if (!paradeBereit(spiel, ziel)) return false;
+  const parieren = kampfwert(spiel, ziel, "parieren", { gegenueberId: quelle?.id, tags });
+  if (!wurfAnteil(spiel, "parieren", parieren, parieren + kampfregeln(spiel).halbwertParieren)) return false;
+  ziel.paradeBereitAb = spiel.zustand.zeit + paradeAbklingzeit(spiel, ziel);
+  return true;
+}
+
+// Riposte nach einer Parade (siehe oben); verteidigerin schlägt den Angreifer
+function riposte(spiel, verteidigerin, angreifer, tags, kettentiefe) {
+  if (tags.includes("riposte") || !lebenswertUeberNull(verteidigerin) || !lebenswertUeberNull(angreifer)) return;
+  const chance = Math.min(100, Math.max(0, modifiziert(spiel, verteidigerin, "riposte", 0, { gegenueberId: angreifer.id, tags })));
+  if (chance === 0 || angriffsgrund(spiel, verteidigerin, angreifer)) return;
+  const profile = profileInReichweite(spiel, verteidigerin, angreifer).filter((profil) => (profil.tags || []).includes("nahkampf"));
+  if (profile.length === 0) return;
+  if (chance < 100 && !wurfProzent(spiel, "riposte", chance)) return;
+  melden(spiel, "riposte", { quelle: bezugAuf(verteidigerin), ziel: bezugAuf(angreifer) });
+  const ausgefuehrt = profileDerAktion(spiel, profile).map((profil) => ({ ...profil, tags: [...profil.tags, "riposte"] }));
+  if (ausgefuehrt.length > 0) profileAusfuehren(spiel, verteidigerin, angreifer, ausgefuehrt, kettentiefe + 1);
 }
 
 const tagsDesEffekts = (spiel, effektName) => spiel.daten.effekte?.[effektName]?.tags || [];
@@ -274,7 +322,7 @@ function einzelangriff(spiel, angreifer, profil, ziel, kettentiefe = 0) {
   const urheberId = angreifer.beschworenVon ?? angreifer.id;
   const vorher = hakenAusloesen(spiel, "vor_angriff", { quelleId: angreifer.id, urheberId, zielId: ziel.id, ursache: "nahkampf", kettentiefe, mittel, tags, angriff: profil.name, abgebrochen: false });
   if (vorher.abgebrochen) return;
-  const { ergebnis, kritisch, trefferchance } = trefferwurf(spiel, { quelle: angreifer, ziel, genauigkeit: profil.genauigkeit, tags, kritchance: profil.kritchance });
+  const { ergebnis, kritisch, trefferchance } = trefferwurf(spiel, { quelle: angreifer, ziel, genauigkeit: profil.genauigkeit, tags, kritchance: profil.kritchance, nahkampf: true });
   const beteiligte = { quelleId: angreifer.id, urheberId, zielId: ziel.id, ursache: "nahkampf", kettentiefe, mittel, tags, kritisch, trefferchance, dauer: kostenDesProfils(spiel, angreifer, profil) };
   if (ergebnis === "treffer") {
     effektAnwenden(spiel, profil.effekt, beteiligte);
@@ -283,6 +331,7 @@ function einzelangriff(spiel, angreifer, profil, ziel, kettentiefe = 0) {
   } else {
     melden(spiel, "verfehlt", { quelle: bezugAuf(angreifer), ziel: bezugAuf(ziel), grund: ergebnis, trefferchance });
     hakenAusloesen(spiel, "verfehlt", { ...beteiligte, grund: ergebnis });
+    if (ergebnis === "pariert") riposte(spiel, ziel, angreifer, tags, kettentiefe);
   }
 }
 

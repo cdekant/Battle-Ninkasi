@@ -347,6 +347,15 @@ const WUCHTWAFFEN = { set: "wuchtwaffen", primaer: "koerperlichkeit", sekundaer:
 // göttlich Zuvorkommen: tritt ein Feind in die Reichweite der Stangenwaffe, sticht sie mit 20 % je Stufe (voll sicher)
 // sofort zu, ohne Zeit (src/systeme/zuvorkommen.js); mit Reichweite 2 meist schon zwei Felder vor ihr. Staffel zum
 // Grundset: der Lehrling braucht Nahkampf allgemein (Lehrling) 3, der Meister Nahkampf allgemein (Geselle) 3
+// Parieren (src/systeme/kampf.js, Parieren): nur im Nahkampf und mit einer Nahkampfwaffe in der Hand, nach dem Blocken,
+// danach eine Abklingzeit nach dem Tempo der Waffe (regeln.kampf.paradeErholung). Lehrling und Geselle +3 Parieren je
+// Stufe: 15 Punkte parieren mit dem Halbwert 50 23 % der Nahkampftreffer, 30 Punkte 37,5 %; die Waffe wirkt darauf
+// (der Fasshammer halbiert). Meister und göttlich je +5 % Riposte je Stufe (25 %, zusammen 50 %): nach einer Parade
+// schlägt Ninkasi ohne Zeit mit ihren Nahkampfwaffen zurück
+const PARIEREN = { set: "parieren", primaer: "gewandtheit", sekundaer: "koerperlichkeit" };
+const PARADE = [{ ziel: "parieren", art: "plus", betrag: 3 }];
+const RIPOSTE = [{ ziel: "riposte", art: "plus", betrag: 5 }];
+
 const STANGENWAFFEN = { set: "stangenwaffen", primaer: "gewandtheit", sekundaer: "klugheit" };
 
 // Waffenwechsel: steht allein, quer zu Fern- und Nahkampf; ein Wechsel ist jedes An- oder Ablegen, an dem eine Waffe
@@ -541,6 +550,10 @@ export default {
   ausweichen_geselle: { ...AUSWEICHEN, text: "skill.ausweichen_geselle", tier: 2 },
   ausweichen_meister: { ...AUSWEICHEN, text: "skill.ausweichen_meister", tier: 3 },
   ausweichen_goettlich: { ...AUSWEICHEN, text: "skill.ausweichen_goettlich", tier: 4 },
+  parieren_lehrling: { ...PARIEREN, text: "skill.parieren_lehrling", tier: 1, jeStufe: PARADE },
+  parieren_geselle: { ...PARIEREN, text: "skill.parieren_geselle", tier: 2, jeStufe: PARADE },
+  parieren_meister: { ...PARIEREN, text: "skill.parieren_meister", tier: 3, jeStufe: RIPOSTE },
+  parieren_goettlich: { ...PARIEREN, text: "skill.parieren_goettlich", tier: 4, jeStufe: RIPOSTE },
   abhaertung_hitze_lehrling: { ...ABHAERTUNG_HITZE, text: "skill.abhaertung_hitze_lehrling", tier: 1, jeStufe: ABHAERTUNG_HITZE_JE_TIER[0] },
   abhaertung_hitze_geselle: { ...ABHAERTUNG_HITZE, text: "skill.abhaertung_hitze_geselle", tier: 2, jeStufe: ABHAERTUNG_HITZE_JE_TIER[1] },
   abhaertung_hitze_meister: { ...ABHAERTUNG_HITZE, text: "skill.abhaertung_hitze_meister", tier: 3, jeStufe: ABHAERTUNG_HITZE_JE_TIER[2] },

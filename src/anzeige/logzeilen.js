@@ -15,6 +15,9 @@ import { beziehungZwischen, urheberVon } from "../systeme/fraktionen.js";
 import { spielerin } from "../kern/zustand.js";
 import { kulturBezug, SPONTAN } from "../systeme/sud.js";
 
+// Logzeile eines abgewehrten Angriffs nach dem Grund am Haken verfehlt; sonst log.verfehlt
+const GRUENDE_DER_ABWEHR = { geblockt: "log.geblockt", pariert: "log.pariert" };
+
 // Arten mit Symbol, in dieser Reihenfolge auch im Filter des Verlaufs; Farbe nie allein (Prinzip 6)
 export const ARTEN = {
   gefahr: "⚠",
@@ -112,7 +115,7 @@ export function zeilenAusMeldung(kontext, meldung) {
     }
     case "verfehlt": {
       const zahlen = meldung.trefferchance !== null && meldung.trefferchance !== undefined ? [{ text: prozentText(texte, meldung.trefferchance), klasse: "chance" }] : [];
-      return kampf(text(meldung.grund === "geblockt" ? "log.geblockt" : "log.verfehlt", meldung), "abgewehrt", seiteVon(spiel, meldung.quelle), "abgewehrt", { zahlen });
+      return kampf(text(GRUENDE_DER_ABWEHR[meldung.grund] ?? "log.verfehlt", meldung), "abgewehrt", seiteVon(spiel, meldung.quelle), "abgewehrt", { zahlen });
     }
     case "hinterhalt":
       return hatSchluessel("log.hinterhalt") ? kampf(text("log.hinterhalt", meldung), "krit", seiteVon(spiel, meldung.quelle), "krit") : [];

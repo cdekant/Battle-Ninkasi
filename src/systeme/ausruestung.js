@@ -269,6 +269,11 @@ bausteinAnmelden("fluch_aufheben", {}, (spiel, kontext) => {
   }
 }, { brauchtZiel: true });
 
+// Nahkampfwaffen in den Händen in der Reihenfolge des Anlegens, für das Parieren (systeme/kampf.js)
+export function nahkampfwaffenInDerHand(spiel, wesen) {
+  return aufDemPlatz(spiel, wesen, "hand").filter(istNahkampfwaffe);
+}
+
 export const TAGS_DER_HANDHABUNG = ["zweihand", "zwei_waffen", "einhand_frei"];
 
 // Tag der Handhabung nach dem, was die Hände halten, oder null (etwa Waffe und Laterne)

@@ -159,6 +159,8 @@ export default {
     grundverteidigung: 20, // kommt zu jeder Verteidigung; Genauigkeit 80 gegen 0 Ausweichen trifft so zu 80 %
     halbwertWiderstand: 100, // 100 Punkte halber Schaden, 300 ein Viertel; -100 Punkte das Anderthalbfache
     halbwertBlocken: 50,
+    halbwertParieren: 50, // Parieren mit einer Nahkampfwaffe (Kampfwert parieren), nach dem Blocken
+    paradeErholung: 50, // Abklingzeit nach einer Parade in Prozent der Kosten der schnellsten Waffe in der Hand (Dolch 50 → 25)
     halbwertKritchance: 50,
     kritfaktor: 150, // in Prozent, x1,5; Modifikatoren auf "kritfaktor" heben ihn nach oben offen
     mindestschadenNachRuestung: 1, // Rüstung senkt einen Treffer mit Schaden nicht unter diesen Wert

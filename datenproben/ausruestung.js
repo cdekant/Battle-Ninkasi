@@ -5,6 +5,10 @@
 // statt zur Last zu zählen; ausweichabzug: so viele Punkte weniger Ausweichen, solange das Stück angelegt ist.
 // Haltbarkeit (src/systeme/verschleiss.js): Säure frisst an Rüstung, angefressen schützt sie weniger, bei 0 bleiben Reste;
 // Leder ist gegen Säure unempfindlich (haltbarkeit.unempfindlich) und schützt ein wenig vor ihr (ruestung.saeure).
+// Eignung zum Parieren (src/systeme/kampf.js, Parieren): schwere und kurze Waffen parieren schlechter, Schwert, Speer und
+// Kelle neutral; als Prozent wirkt sie auf die Punkte aus den Skills, ohne Skill pariert keine Waffe
+const PARIERT_SCHLECHT = { ziel: "parieren", art: "prozent", betrag: -50 };
+const PARIERT_KURZ = { ziel: "parieren", art: "prozent", betrag: -25 };
 const KUPFERSET = { ziel: "willenskraft", art: "plus", betrag: 10, wenn: [{ bedingung: "traegt_tag", tag: "kupfer", anzahl: 2 }] };
 
 export default {
@@ -20,6 +24,7 @@ export default {
       platz: "hand", belegt: 2, zeit: 150,
       angriffe: [{ name: "fasshammer", genauigkeit: 70, effekt: "hammerschlag", kosten: 100, tags: ["nahkampf", "wucht"] }],
       ausweichabzug: 5,
+      modifikatoren: [PARIERT_SCHLECHT],
     },
   },
   lederschuerze: {
@@ -37,7 +42,7 @@ export default {
   fackel: {
     text: "gegenstand.fackel", aufhebbar: true, gewicht: 600,
     licht: { reichweite: 3, staerke: 70, farbe: "#ff9a3c" },
-    ausruestung: { platz: "hand", zeit: 50, angriffe: [{ name: "fackel", genauigkeit: 75, effekt: "fackelschlag", kosten: 70, tags: ["nahkampf", "wucht"] }] },
+    ausruestung: { platz: "hand", zeit: 50, angriffe: [{ name: "fackel", genauigkeit: 75, effekt: "fackelschlag", kosten: 70, tags: ["nahkampf", "wucht"] }], modifikatoren: [PARIERT_SCHLECHT] },
   },
   kupferhelm: {
     text: "gegenstand.kupferhelm", aufhebbar: true, gewicht: 1500, tags: ["kupfer", "ruestung_schwer"], haltbarkeit: { hoechstens: 40, wirdZu: "kupferschrott" },
@@ -60,7 +65,7 @@ export default {
   // Zeiteinheiten: Faust 8,8, Dolch 10,6 (dazu Krits), Speer 10,9 (trifft zwei in Linie), Schwert 12,0, Zweihänder 14,4.
   dolch: {
     text: "gegenstand.dolch", aufhebbar: true, gewicht: 500,
-    ausruestung: { platz: "hand", zeit: 50, angriffe: [{ name: "dolch", genauigkeit: 90, effekt: "dolchstich", kosten: 50, kritchance: 10, tags: ["nahkampf", "kurze_klinge"] }] },
+    ausruestung: { platz: "hand", zeit: 50, angriffe: [{ name: "dolch", genauigkeit: 90, effekt: "dolchstich", kosten: 50, kritchance: 10, tags: ["nahkampf", "kurze_klinge"] }], modifikatoren: [PARIERT_KURZ] },
   },
   pruefschwert: {
     text: "gegenstand.pruefschwert", aufhebbar: true, gewicht: 1500,
@@ -79,6 +84,7 @@ export default {
       platz: "hand", belegt: 2, zeit: 150,
       angriffe: [{ name: "pruefzweihaender", genauigkeit: 70, effekt: "pruefzweihaender_schlag", kosten: 100, tags: ["nahkampf", "lange_klinge"] }],
       ausweichabzug: 5,
+      modifikatoren: [PARIERT_SCHLECHT],
     },
   },
   // Rüstung in zwei Familien (leicht, schwer), das Gewicht ist ein eigener Wert; Leder ist gegen Säure unempfindlich

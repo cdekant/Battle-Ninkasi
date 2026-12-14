@@ -1,12 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { miniSpiel, wesen, meldungenMitschneiden, hakenFuerTest } from "./hilfen.js";
+import { miniSpiel, wesen, meldungenMitschneiden, hakenFuerTest, gegenstandTragen } from "./hilfen.js";
 import { holen } from "../src/kern/register.js";
 import { zeitkosten } from "../src/kern/spiel.js";
 import { effektAnwenden } from "../src/kern/effekte.js";
 import { modifikatorHinzufuegen } from "../src/kern/werte.js";
 import { zufallErzeugen, mitAnteil } from "../src/kern/zufall.js";
-import { nahkampf, trefferanteil, anteilInProzent, schadenNachWiderstand, kampfwert } from "../src/systeme/kampf.js";
+import { nahkampf, trefferanteil, anteilInProzent, schadenNachWiderstand, kampfwert, paradeAbklingzeit } from "../src/systeme/kampf.js";
 
 const KARTE = [
   "#######",
@@ -22,6 +22,7 @@ const EFFEKTE = {
   gedankenstoss: { schritte: [{ baustein: "trefferwurf", genauigkeit: 100, gegen: "willenskraft", effekt: "psischaden", sonst: "streifschuss" }] },
   psischaden: { schritte: [{ baustein: "schaden", art: "psi", menge: 8 }] },
   streifschuss: { schritte: [{ baustein: "schaden", art: "psi", menge: 4 }] },
+  stich: { schritte: [{ baustein: "trefferwurf", genauigkeit: 100, effekt: "hieb" }] },
   durchbohren: { schritte: [{ baustein: "schaden", art: "stumpf", menge: 10 }], tags: ["ignoriert_ruestung"] },
 };
 
@@ -115,6 +116,65 @@ test("Blocken fängt einen gelungenen Treffer ab, unblockbar umgeht es", () => {
   quelle.angriffe[0].tags = ["unblockbar"];
   nahkampf(spiel, quelle, ziel);
   assert.equal(ziel.werte.lp.aktuell, 90);
+});
+
+// Eine Waffe in die Hand des Wesens legen
+function waffeAnlegen(spiel, traegerin, kosten = 50, belegt = 1) {
+  const waffe = gegenstandTragen(spiel, traegerin, { ausruestung: { platz: "hand", belegt, angriffe: [{ name: "klinge", genauigkeit: 100, effekt: "hieb", kosten, tags: ["nahkampf", "kurze_klinge"] }] } });
+  traegerin.ausgeruestet = [...(traegerin.ausgeruestet || []), waffe.id];
+  return waffe;
+}
+
+test("Parieren: nur im Nahkampf mit einer Waffe in der Hand, nicht gegen unblockbar, danach Abklingzeit", () => {
+  const angreifer = { angriffe: [{ name: "hieb", genauigkeit: 100, effekt: "hieb" }] };
+  const { spiel, quelle, ziel } = aufstellen({ angreifer, ziel: { kampfwerte: { parieren: SEHR_VIEL } } });
+  const meldungen = meldungenMitschneiden(spiel);
+  nahkampf(spiel, quelle, ziel);
+  assert.equal(ziel.werte.lp.aktuell, 90, "ohne Waffe kein Parieren");
+  waffeAnlegen(spiel, ziel, 50);
+  nahkampf(spiel, quelle, ziel);
+  assert.equal(ziel.werte.lp.aktuell, 90);
+  assert.equal(meldungen.filter((meldung) => meldung.art === "verfehlt").at(-1).grund, "pariert");
+  assert.equal(ziel.paradeBereitAb, spiel.zustand.zeit + 25, "Hälfte der Kosten der Waffe");
+  nahkampf(spiel, quelle, ziel);
+  assert.equal(ziel.werte.lp.aktuell, 80, "in der Abklingzeit kein Parieren, auch nicht zur selben Zeit");
+  spiel.zustand.zeit = ziel.paradeBereitAb;
+  nahkampf(spiel, quelle, ziel);
+  assert.equal(ziel.werte.lp.aktuell, 80, "danach wieder bereit");
+  spiel.zustand.zeit = ziel.paradeBereitAb;
+  effektAnwenden(spiel, "stich", { quelleId: quelle.id, zielId: ziel.id });
+  assert.equal(ziel.werte.lp.aktuell, 70, "der Baustein trefferwurf ist kein Nahkampf");
+  quelle.angriffe[0].tags = ["unblockbar"];
+  nahkampf(spiel, quelle, ziel);
+  assert.equal(ziel.werte.lp.aktuell, 60, "unblockbar");
+});
+
+test("Parieren: Abklingzeit nach der schnellsten Waffe, Modifikatoren mit dem Tag parieren kürzen sie", () => {
+  const { spiel, ziel } = aufstellen();
+  waffeAnlegen(spiel, ziel, 100, 2);
+  assert.equal(paradeAbklingzeit(spiel, ziel), 50);
+  modifikatorHinzufuegen(ziel, { ziel: "abklingzeit", tag: "parieren", art: "prozent", betrag: -50, quelle: "test" });
+  assert.equal(paradeAbklingzeit(spiel, ziel), 25);
+  const zweiWaffen = aufstellen();
+  waffeAnlegen(zweiWaffen.spiel, zweiWaffen.ziel, 100);
+  waffeAnlegen(zweiWaffen.spiel, zweiWaffen.ziel, 40);
+  assert.equal(paradeAbklingzeit(zweiWaffen.spiel, zweiWaffen.ziel), 20, "die schnellere Waffe");
+});
+
+test("Riposte: nach einer Parade ein Gegenschlag mit der Waffe, auf eine Riposte folgt keine weitere", () => {
+  const fechterin = { kampfwerte: { parieren: SEHR_VIEL }, modifikatoren: [{ ziel: "riposte", art: "plus", betrag: 100, quelle: "test" }] };
+  const { spiel, quelle, ziel } = aufstellen({ angreifer: structuredClone(fechterin), ziel: structuredClone(fechterin) });
+  waffeAnlegen(spiel, quelle, 50);
+  waffeAnlegen(spiel, ziel, 50);
+  const meldungen = meldungenMitschneiden(spiel);
+  nahkampf(spiel, quelle, ziel);
+  assert.equal(meldungen.filter((meldung) => meldung.art === "riposte").length, 1);
+  assert.deepEqual(meldungen.filter((meldung) => meldung.art === "verfehlt").map((meldung) => meldung.grund), ["pariert", "pariert"], "die Riposte wird pariert, ohne Gegenriposte");
+  const ohne = aufstellen({ angreifer: { angriffe: [{ name: "hieb", genauigkeit: 100, effekt: "hieb" }] }, ziel: structuredClone(fechterin) });
+  waffeAnlegen(ohne.spiel, ohne.ziel, 50);
+  nahkampf(ohne.spiel, ohne.quelle, ohne.ziel);
+  assert.equal(ohne.quelle.werte.lp.aktuell, 90, "die Riposte trifft");
+  assert.equal(ohne.ziel.werte.lp.aktuell, 100);
 });
 
 test("Krit: Faktor aus den Regeln, über Modifikatoren nach oben offen, vor der Rüstung", () => {

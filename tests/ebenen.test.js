@@ -192,9 +192,10 @@ test("Datenprüfung: Abfolge, Starttiefe, feste Karte, Population und Tabellen",
 // Torkeln Ninkasis (ohne das Feld blieben die Werte gleich); neu mit 0.100.20 für die Sichtweite 3 statt 6 Ninkasis
 // (mit 6 blieben die Werte gleich; es ändern sich nur ihr Wert, die erkundeten Felder und die EP fürs erste Sehen);
 // neu mit 0.100.25 für das Schaummonster in der Population des Kellers (ohne den Eintrag blieben die Werte gleich);
-// neu mit 0.100.64 für kampfgewinn.pegel an Ninkasi (Kampfrausch; ohne den Eintrag blieben die Werte gleich).
+// neu mit 0.100.64 für kampfgewinn.pegel an Ninkasi (Kampfrausch; ohne den Eintrag blieben die Werte gleich); neu mit
+// 0.100.67 für die Eignung zum Parieren an Dolch, Fackel, Fasshammer und Prüfzweihänder (ohne sie blieben die Werte gleich).
 test("Erzeugung in Schritten: dieselben Ebenen wie vorher", () => {
-  const erwartet = { 1: "700434f8f1dd7481", 2: "0b90fea1316a7670", 3: "38957dd17053b540", 42: "6807507483c250c8", 4711: "9f8e704795eb9df8" };
+  const erwartet = { 1: "069a76b65b0dab9a", 2: "f86b20cee26e7406", 3: "fc88c0d2ce74f520", 42: "8cee5bffd1813e80", 4711: "03fa3be78bc9617a" };
   for (const [startwert, fingerabdruck] of Object.entries(erwartet)) {
     const spiel = neuesSpiel(DATEN, Number(startwert));
     for (const tiefe of [2, 3, 0]) ebeneWechseln(spiel, tiefe);

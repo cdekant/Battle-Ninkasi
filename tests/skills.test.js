@@ -1705,6 +1705,33 @@ test("Grundgerüst Präzision: vier Tiers umgehen Ausweichen und Rüstung körpe
   assert.ok(schwachstellen > 160 && schwachstellen < 240, `Stufe 1: rund jeder fünfte Krit, gemessen ${schwachstellen} von 1000`);
 });
 
+test("Grundgerüst Parieren: Lehrling und Geselle parieren Nahkampftreffer, Meister und göttlich kontern, die Waffe zählt", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  ninkasi.ausgeruestet = []; // ohne den Dolch vom Start, der die Punkte um ein Viertel senkt
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "parieren");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  const halbwert = spiel.daten.regeln.kampf.halbwertParieren;
+  const parade = () => anteilInProzent(kampfwert(spiel, ninkasi, "parieren"), kampfwert(spiel, ninkasi, "parieren") + halbwert);
+  const riposte = () => modifiziert(spiel, ninkasi, "riposte", 0);
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  const voll = (name) => stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
+  assert.equal(parade(), 0, "ohne Skill pariert Ninkasi nie");
+  stufeSetzen(ninkasi, lehrling, schwellenVon(spiel, skillVon(spiel, lehrling))[0]);
+  assert.ok(parade() > 0 && parade() < 10, "Stufe 1 erledigt die Mechanik nicht");
+  voll(lehrling);
+  assert.equal(parade(), 23, "Lehrling: 15 Punkte");
+  voll(geselle);
+  assert.equal(parade(), 38, "Geselle: 30 Punkte, 37,5 %");
+  assert.equal(riposte(), 0, "ohne Meister keine Riposte");
+  voll(meister);
+  assert.equal(riposte(), 25);
+  voll(goettlich);
+  assert.equal(riposte(), 50, "göttlich: jede zweite Parade kontert");
+  for (const modifikator of spiel.daten.gegenstaende.fasshammer.ausruestung.modifikatoren) modifikatorHinzufuegen(ninkasi, { ...modifikator, quelle: "test" });
+  assert.equal(kampfwert(spiel, ninkasi, "parieren"), 15, "der Fasshammer halbiert die Punkte");
+});
+
 test("Grundgerüst Waffenwechsel: vier Tiers machen den Wechsel billiger, den Angriff danach genauer und ihn einmal je Abklingzeit frei", () => {
   const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
   const ninkasi = spielerin(spiel.zustand);
