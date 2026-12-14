@@ -48,6 +48,7 @@ export default {
   "faehigkeit.sprint": "Sprint",
   "zustand.unwohl": "Queasy",
   "zustand.betaeubt": "Stunned",
+  "zustand.festgehalten": "Held",
   "zustand.verwundbar": "Vulnerable",
   "log.jaegerin_naht": "A foreign mind has caught the scent of {wer.akk}. {was.nom.ein} is on the hunt.",
   "log.jaegerin_ohne_spur": "A foreign mind gropes for {wer.akk}, but something shields her. {was.nom.ein} searches without a trail.",
@@ -122,6 +123,8 @@ export default {
   "log.verpufft": "{wer.nom} loses the thread. The effect fizzles out.",
   "log.zustand_beginnt": "{zustand} takes hold of {wer.akk}.",
   "log.zustand_endet": "{zustand} lets go of {wer.akk}.",
+  "log.zustand.festgehalten.beginnt": "{wer.nom} is held fast.",
+  "log.zustand.festgehalten.endet": "{wer.nom} breaks free.",
   "log.abgewichen": "{wer.nom} does something other than intended.",
   "log.beschworen": "{wer.nom} calls forth {was.akk.ein}.",
   "log.erschienen": "{was.nom.ein} appears.",
@@ -507,6 +510,7 @@ export default {
   "adjektiv.blutend": { adjektiv: "bleeding" },
   "adjektiv.unwohl": { adjektiv: "queasy" },
   "adjektiv.betaeubt": { adjektiv: "stunned" },
+  "adjektiv.festgehalten": { adjektiv: "held" },
   "adjektiv.verwundbar": { adjektiv: "vulnerable" },
 
   // Feldschichten

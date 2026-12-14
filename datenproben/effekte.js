@@ -37,6 +37,17 @@ export default {
   saeureschwall: {
     schritte: [{ baustein: "schaden", art: "saeure", wuerfel: "2W4" }, { baustein: "abnutzen", art: "saeure", menge: 2 }],
   },
+  // Schwanzmonster (datenproben/faehigkeiten.js): der Stoß schiebt ein Feld zurück (1W3 Aufprall, wenn etwas im Weg
+  // steht), der Griff hält fest (daten/zustaende.js festgehalten), der Schleim trifft schwach
+  schwanzstoss: { schritte: [{ baustein: "trefferwurf", genauigkeit: 47, effekt: "schwanzstoss_treffer" }] },
+  schwanzstoss_treffer: { schritte: [{ baustein: "schaden", art: "stumpf", wuerfel: "1W4" }, { baustein: "stossen", weite: 1, wuerfel: "1W3" }] },
+  schwanzgriff: { schritte: [{ baustein: "trefferwurf", genauigkeit: 47, effekt: "schwanzgriff_treffer" }] },
+  schwanzgriff_treffer: { schritte: [{ baustein: "zustand_setzen", zustand: "festgehalten" }] },
+  schleimwurf: { schritte: [{ baustein: "trefferwurf", genauigkeit: 47, effekt: "schleimwurf_treffer" }] },
+  schleimwurf_treffer: { schritte: [{ baustein: "schaden", art: "stumpf", wuerfel: "1W6+2" }] },
+  // Schleimmonster (datenproben/gegner.js): Umschlingen, mit 25 % ein halber Welttick Betäubung (daten/effekte.js)
+  umschlingen: { schritte: [{ baustein: "schaden", art: "stumpf", wuerfel: "2W6" }, { baustein: "zufall", chance: 25, effekt: "umschlingen_betaeubung" }] },
+  umschlingen_betaeubung: { schritte: [{ baustein: "betaeuben", dauer: 50, zustand: "betaeubt" }] },
   // Waffen (daten/ausruestung.js); vorläufig
   // stumpf und Feuer zugleich: Rüstung mindert den einen Teil, Abhärtung gegen Hitze den anderen
   fackelschlag: {

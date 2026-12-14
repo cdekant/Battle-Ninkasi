@@ -46,11 +46,13 @@ test("Mitwirkende: alle Abschnitte in fester Folge, Rollen und Bibliotheken gül
 
 test("Mitwirkende: Tiles nach Quellenangabe gruppiert, mit Namen aus den Texten; abweichende Sätze einzeln", () => {
   const gleich = mitwirkendeSammeln(texte, { daten, tileset }).find(({ abschnitt }) => abschnitt === "tiles").zeilen;
-  assert.deepEqual(gleich.map(({ text }) => text), ["mit KI erstellt: Claude", "chd", "dpd"], "Tiles von Claude, dann eigene, dann von anderen");
+  assert.deepEqual(gleich.map(({ text }) => text), ["mit KI erstellt: Claude", "chd", "dpd", "mad"], "Tiles von Claude, dann eigene, dann von anderen");
   assert.match(gleich[0].was, /Bier/);
   assert.match(gleich[0].was, /Wand/);
   assert.match(gleich[1].was, /Klappergeschirr/, "Name einer Falle aus den Texten");
   assert.match(gleich[2].was, /Schaummonster/, "Name eines Wesens aus den Texten");
+  assert.match(gleich[2].was, /Schwanzmonster/);
+  assert.match(gleich[3].was, /Schleimmonster/);
   const tile = { groesse: 2, pixel: ["..", ".."] };
   const gemischt = {
     palette: tileset.palette,

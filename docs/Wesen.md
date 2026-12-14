@@ -106,7 +106,7 @@ Regeln:
 + Standardangriff ist das erste Angriffsprofil; sein mittlerer Schaden kommt aus dem ersten Baustein `schaden`, auch hinter einem `trefferwurf`; Fernangriffe aus Fähigkeiten zählen nicht mit
 + Treffer bis zum Tod sind LP durch mittleren Schaden, ohne Rüstung und Widerstand; Zeit bis zum Tod sind Treffer durch Trefferchance mal Kosten des Profils
 + Die Stärke eines Wesens ist die nächste nach der Summe der Abweichungen beider Trefferzahlen; ein Normwesen muss seine Ziele innerhalb der Toleranz treffen, seine EP genau, die Trefferchancen auf 2 Punkte (`tests/normierung.test.js`)
-+ Eingeordnet: das Essigbakterium ist Stärke 1, der Fernkämpfer-Test im Nahkampf Stärke 2 (seine Fernangriffe kommen dazu); Befund der Arena siehe [Entwicklung.md](Entwicklung.md), Messwerte
++ Eingeordnet: das Essigbakterium ist Stärke 1, der Fernkämpfer-Test im Nahkampf Stärke 2 (seine Fernangriffe kommen dazu), Schwanz- und Schleimmonster Stärke 3 (Griff, Stoß, Schleim und Betäubung kommen dazu); Befund der Arena siehe [Entwicklung.md](Entwicklung.md), Messwerte
 
 ## Fraktionen
 

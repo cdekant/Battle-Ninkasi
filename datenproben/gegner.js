@@ -80,6 +80,38 @@ export default {
     },
   },
 
+  // Schwanzmonster (Tile von dpd): Stärke 3 der Normierung, kämpft auf Abstand; stößt Ninkasi mit dem Schwanz weg, wenn
+  // sie daneben steht, hält sie auf 2 Felder mit dem Schwanz fest (Zustand festgehalten, daten/zustaende.js) und
+  // bewirft sie mit Schleim; weicht auf 2 Felder zurück und wartet dort, so löst es den Griff nicht selbst; vorläufig
+  schwanzmonster: {
+    vorlage: "normwesen",
+    text: "wesen.schwanzmonster",
+    werte: { lp: { grundwert: 30 } },
+    ep: 140,
+    angriffe: [{ name: "schwanzhieb", genauigkeit: 47, effekt: "normschlag_2" }],
+    faehigkeiten: ["schwanzstoss", "schwanzgriff", "schleimwurf"],
+    ki: {
+      modul: "jagen", letzteBekanntePosition: null,
+      handlungen: [
+        { handlung: "faehigkeit", name: "schwanzstoss", abstandBis: 1 },
+        { handlung: "faehigkeit", name: "schwanzgriff", abstandAb: 2, abstandBis: 2 },
+        { handlung: "faehigkeit", name: "schleimwurf", abstandAb: 2 },
+        { handlung: "abstand_halten", abstand: 2 },
+      ],
+    },
+  },
+
+  // Schleimmonster (Tile von mad): Stärke 3 der Normierung im Nahkampf; umschlingt mit etwas weniger Schaden als die
+  // Norm und betäubt mit 25 % für 50 Zeiteinheiten (ein halber Welttick); öffnet keine Türen; vorläufig
+  schleimmonster: {
+    vorlage: "normwesen",
+    text: "wesen.schleimmonster",
+    tueren: "nicht",
+    werte: { lp: { grundwert: 30 } },
+    ep: 140,
+    angriffe: [{ name: "umschlingen", genauigkeit: 47, effekt: "umschlingen" }],
+  },
+
   // Schützin mit Schleuder (src/systeme/fernkampf.js): Stärke 2 der Normierung im Nahkampf, dazu der Schuss; schießt aus
   // Abstand, hält ihn, wenn sie kann, und schlägt zu, wenn Ninkasi daneben steht; in keiner Population, nur in der Arena
   schuetzin_test: {

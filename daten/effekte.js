@@ -4,9 +4,9 @@ export default {
   sprint: {
     schritte: [{ baustein: "zustand_setzen", zustand: "sprint" }],
   },
-  // göttlicher Sprint (daten/skills.js, sprint_goettlich): löst Zustände, die verlangsamen
+  // göttlicher Sprint (daten/skills.js, sprint_goettlich): löst Zustände, die verlangsamen, und das Festhalten
   sprint_befreien: {
-    schritte: [{ baustein: "zustand_entfernen", tag: "verlangsamung" }],
+    schritte: [{ baustein: "zustand_entfernen", tag: "verlangsamung" }, { baustein: "zustand_entfernen", zustand: "festgehalten" }],
   },
   faustschlag: {
     schritte: [{ baustein: "schaden", art: "stumpf", wuerfel: "1W6+2" }],

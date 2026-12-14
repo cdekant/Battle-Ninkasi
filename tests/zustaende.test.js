@@ -6,6 +6,7 @@ import { effektAnwenden } from "../src/kern/effekte.js";
 import { vorgangAbschliessen } from "../src/kern/vorgang.js";
 import { modifiziert, modifikatorHinzufuegen } from "../src/kern/werte.js";
 import { zustandSetzen, hatZustand } from "../src/systeme/zustaende.js";
+import { versetzen } from "../src/systeme/bewegung.js";
 
 const KARTE = ["#######", "#.....#", "#######"];
 
@@ -30,6 +31,7 @@ const ZUSTAENDE = {
   vorstufe: { text: "zustand.vorstufe", tags: ["gift"], dauer: 300, beimEnde: "erfrischen", beimAblauf: "panzern" },
   dornenhaut: { text: "zustand.dornenhaut", dauer: 500, ausloeser: [{ bei: "nach_schaden", rolle: "ziel", ziel: "quelle", effekt: "dornen" }] },
   gebannt: { text: "zustand.gebannt", gebundenAnQuelle: true },
+  gehalten: { text: "zustand.gehalten", dauer: 1000, endetUeberAbstand: 2 },
   brennend: { text: "zustand.brennend", tags: ["feuer"], dauer: 400 },
   gelaehmt: { text: "zustand.gelaehmt", tags: ["kontrolle", "feuer"], dauer: 400 },
   ewig_brennend: { text: "zustand.ewig_brennend", tags: ["feuer"] },
@@ -180,6 +182,28 @@ test("gebundenAnQuelle: Zustand endet mit dem Tod der Wirkenden", () => {
   vorgangAbschliessen(spiel);
   assert.ok(!hatZustand(opfer, "gebannt"));
   assert.equal(meldungen.find((meldung) => meldung.art === "zustand_endet").grund, "quelle_tot");
+});
+
+test("endetUeberAbstand: endet erst, wenn Trägerin oder Quelle sich weiter als die Grenze entfernen; Fremde zählen nicht", () => {
+  const spiel = spielBauen();
+  const meldungen = meldungenMitschneiden(spiel);
+  const haltende = wesen(spiel, 1, 1, "verderber");
+  const gehaltene = wesen(spiel, 3, 1, "ninkasi");
+  const fremde = wesen(spiel, 5, 1, "feinde");
+  zustandSetzen(spiel, gehaltene, "gehalten", { quelleId: haltende.id });
+  versetzen(spiel, haltende, { x: 2, y: 1 }, "schritt");
+  versetzen(spiel, gehaltene, { x: 4, y: 1 }, "stoss");
+  assert.ok(hatZustand(gehaltene, "gehalten"), "2 Felder sind noch nah genug");
+  versetzen(spiel, fremde, { x: 3, y: 1 }, "schritt");
+  assert.ok(hatZustand(gehaltene, "gehalten"), "eine fremde Bewegung beendet nichts");
+  versetzen(spiel, gehaltene, { x: 5, y: 1 }, "stoss");
+  assert.ok(!hatZustand(gehaltene, "gehalten"), "die Trägerin auf 3 Felder: endet");
+  assert.equal(meldungen.find((meldung) => meldung.art === "zustand_endet").grund, "abstand");
+  versetzen(spiel, fremde, { x: 1, y: 1 }, "schritt");
+  versetzen(spiel, haltende, { x: 3, y: 1 }, "schritt");
+  zustandSetzen(spiel, gehaltene, "gehalten", { quelleId: haltende.id });
+  versetzen(spiel, haltende, { x: 2, y: 1 }, "schritt");
+  assert.ok(!hatZustand(gehaltene, "gehalten"), "die Quelle auf 3 Felder: endet");
 });
 
 test("dauer.zustand: Modifikatoren mit dem Tag des Zustands kürzen ihn, vor der Kontrolle; unbegrenzt bleibt unbegrenzt", () => {

@@ -7,9 +7,15 @@ import { rohdaten, texteDe, probenamen, probentexte } from "../src/inhalt.js";
 import grundgeruest from "../daten/index.js";
 import probeinhalt from "../datenproben/index.js";
 import texteGrund from "../sprache/de/texte.js";
-import { datenLaden, neuesSpiel } from "../src/kern/spiel.js";
+import { datenLaden, neuesSpiel, befehlGeben } from "../src/kern/spiel.js";
 import { lueckenFinden } from "../werkzeuge/luecken.js";
-import { miniSpiel, wesen } from "./hilfen.js";
+import { miniSpiel, wesen, spielerinSetzen, allesSichtbar } from "./hilfen.js";
+import { holen } from "../src/kern/register.js";
+import { akteurEinreihen } from "../src/kern/zeit.js";
+import { positionSetzen } from "../src/kern/zustand.js";
+import { effektAnwenden } from "../src/kern/effekte.js";
+import { versetzen } from "../src/systeme/bewegung.js";
+import { hatZustand } from "../src/systeme/zustaende.js";
 import { zielAufloesen } from "../src/systeme/zielauswahl.js";
 
 const grundstock = {
@@ -104,4 +110,37 @@ test("Probegegner Schaummonster: sehr langsam, immer allein und so häufig wie d
   assert.deepEqual(aufloesung.felder.map(({ x, y }) => `${x},${y}`).sort(), ["3,2", "3,3", "4,2", "4,3"], "2x2 weg vom Monster");
   assert.deepEqual(aufloesung.betroffene, [ziel.id]);
   assert.equal(zielAufloesen(spiel, schaeumer, schaumstoss.ziel, { x: 4, y: 1 }).ok, false, "nicht weiter als zwei Felder");
+});
+
+test("Probegegner Schwanzmonster: stößt weg, hält auf 2 Felder fest, wirft Schleim; der Griff endet, wenn es sich entfernt", () => {
+  const daten = datenLaden(rohdaten, { texte: texteDe });
+  const vorlage = daten.wesen.schwanzmonster;
+  assert.equal(vorlage.ep, daten.wesen.normwesen_3.ep, "Stärke 3 der Normierung");
+  const spiel = miniSpiel(["#########", "#.......#", "#.......#", "#.......#", "#########"], { effekte: daten.effekte, zustaende: daten.zustaende, faehigkeiten: daten.faehigkeiten });
+  const ninkasi = spielerinSetzen(spiel, 1, 2);
+  akteurEinreihen(spiel.zustand, ninkasi.id, 0);
+  allesSichtbar(spiel);
+  const monster = wesen(spiel, 3, 2, "verderber", 30, { ki: structuredClone(vorlage.ki), sicht: { reichweite: 7 }, faehigkeiten: [...vorlage.faehigkeiten], angriffe: vorlage.angriffe });
+  const entscheiden = () => holen("ki", "jagen")(spiel, monster, monster.ki);
+  assert.equal(entscheiden().faehigkeit, "schwanzgriff", "auf 2 Felder greift es zu");
+  positionSetzen(spiel.zustand, monster, { x: 2, y: 2 });
+  assert.equal(entscheiden().faehigkeit, "schwanzstoss", "daneben stößt es weg");
+  positionSetzen(spiel.zustand, monster, { x: 3, y: 2 });
+  monster.abklingendBis = { schwanzgriff: spiel.zustand.zeit + 1000 };
+  assert.equal(entscheiden().faehigkeit, "schleimwurf", "der Griff klingt ab: Schleim");
+  effektAnwenden(spiel, "schwanzgriff_treffer", { quelleId: monster.id, urheberId: monster.id, zielId: ninkasi.id, kettentiefe: 0 });
+  assert.ok(hatZustand(ninkasi, "festgehalten"));
+  assert.deepEqual(befehlGeben(spiel, { art: "bewegen", dx: 0, dy: 1 }), { ok: false, grund: "unbeweglich" });
+  versetzen(spiel, monster, { x: 4, y: 2 }, "schritt");
+  assert.ok(!hatZustand(ninkasi, "festgehalten"), "auf 3 Felder lässt es los");
+});
+
+test("Probegegner Schleimmonster: Stärke 3, umschlingt und betäubt mit 25 % für einen halben Welttick", () => {
+  const daten = datenLaden(rohdaten, { texte: texteDe });
+  const monster = daten.wesen.schleimmonster;
+  assert.equal(monster.ep, daten.wesen.normwesen_3.ep, "Stärke 3 der Normierung");
+  const [umschlingen] = monster.angriffe;
+  const zufall = daten.effekte[umschlingen.effekt].schritte.find(({ baustein }) => baustein === "zufall");
+  assert.equal(zufall.chance, 25);
+  assert.deepEqual(daten.effekte[zufall.effekt].schritte, [{ baustein: "betaeuben", dauer: 50, zustand: "betaeubt" }]);
 });

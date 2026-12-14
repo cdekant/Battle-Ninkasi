@@ -423,14 +423,16 @@ test("Grundgerüst Sprint: angeboren; vier Tiers machen ihn stärker, länger, s
   stufeSetzen(ninkasi, meister, schwellen(meister)[4]);
   assert.equal(sprinten().abklingzeit, 1800, "Meister: Abklingzeit mal 0,6");
 
-  // göttlich: Stufe 5 löst jede Verlangsamung sicher, ohne den Skill bleibt sie
-  const eingeschaeumt = () => Boolean(ninkasi.zustaende?.some((instanz) => instanz.name === "eingeschaeumt"));
+  // göttlich: Stufe 5 löst jede Verlangsamung und das Festhalten sicher, ohne den Skill bleiben sie
+  const traegt = (name) => Boolean(ninkasi.zustaende?.some((instanz) => instanz.name === name));
   zustandSetzen(spiel, ninkasi, "eingeschaeumt");
+  zustandSetzen(spiel, ninkasi, "festgehalten");
   sprinten();
-  assert.ok(eingeschaeumt(), "ohne den göttlichen Tier bleibt der Schaum");
+  assert.ok(traegt("eingeschaeumt") && traegt("festgehalten"), "ohne den göttlichen Tier bleiben Schaum und Griff");
   stufeSetzen(ninkasi, goettlich, schwellen(goettlich)[4]);
   sprinten();
-  assert.equal(eingeschaeumt(), false, "göttlich: der Sprint löst den Schaum");
+  assert.equal(traegt("eingeschaeumt"), false, "göttlich: der Sprint löst den Schaum");
+  assert.equal(traegt("festgehalten"), false, "und den Griff");
   assert.ok(sprintZustand(), "und sprintet trotzdem");
 });
 

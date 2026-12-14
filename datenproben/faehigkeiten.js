@@ -28,6 +28,20 @@ export default {
     dauer: { schritte: 3 }, ankuendigung: "faehigkeit.schaumstoss.ankuendigung", unterbrechbar: true,
     ziel: { art: "feld", reichweite: 2, muster: { art: "quadrat", kante: 2 }, trifft: "wesen" }, wirkung: "schaumstoss",
   },
+  // Fähigkeiten des Schwanzmonsters (datenproben/gegner.js): Stoß auf ein Wesen daneben, Griff auf bis zu 2 Felder,
+  // Schleim als Geschoss
+  schwanzstoss: {
+    text: "faehigkeit.schwanzstoss", tags: ["koerper"], zweck: ["angriff"], abklingzeit: 300,
+    ziel: { art: "wesen", reichweite: 1 }, wirkung: "schwanzstoss",
+  },
+  schwanzgriff: {
+    text: "faehigkeit.schwanzgriff", tags: ["koerper"], zweck: ["angriff"], abklingzeit: 1000,
+    ziel: { art: "wesen", reichweite: 2 }, wirkung: "schwanzgriff",
+  },
+  schleimwurf: {
+    text: "faehigkeit.schleimwurf", tags: ["koerper"], zweck: ["angriff"], abklingzeit: 300,
+    ziel: { art: "geschoss", reichweite: 5, trifft: "wesen", ueberVerbuendete: true }, wirkung: "schleimwurf",
+  },
   saeureschwall: {
     text: "faehigkeit.saeureschwall", tags: ["koerper"], zweck: ["angriff"], abklingzeit: 900,
     dauer: { schritte: 3 }, ankuendigung: "faehigkeit.saeureschwall.ankuendigung", unterbrechbar: true,

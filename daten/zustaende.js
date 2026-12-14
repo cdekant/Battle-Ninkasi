@@ -23,6 +23,14 @@ export default {
   // Betäubung (src/systeme/betaeubung.js), die Dauer setzt der Baustein betaeuben; wehrlos bis zum nächsten Zug;
   // der Tag betaeubung für Modifikatoren auf dauer.zustand (Rauschkraft, Meister)
   betaeubt: { text: "zustand.betaeubt", adjektiv: "adjektiv.betaeubt", tags: ["kontrolle", "wehrlos", "betaeubung"] },
+  // Festhalten (Ringen, siehe docs/Wirkungen.md, Kontrolle): kein Schritt, Angreifen, Werfen, Schießen und Wirken bleiben;
+  // Ausweichen -2, nicht wehrlos; endet nach 300 (3 Weltticks), mit dem Tod der Haltenden oder sobald sie
+  // weiter als 2 Felder entfernt steht; als Kontrolle bei Wiederholung kürzer
+  festgehalten: {
+    text: "zustand.festgehalten", adjektiv: "adjektiv.festgehalten", tags: ["kontrolle"],
+    dauer: 300, bewegung: "unbeweglich", gebundenAnQuelle: true, endetUeberAbstand: 2,
+    modifikatoren: [{ ziel: "ausweichen", art: "plus", betrag: -2 }],
+  },
   // Sprint (daten/faehigkeiten.js): Bewegen in der halben Zeit, der Pegel sinkt doppelt so schnell; das Set Sprint
   // (daten/skills.js) verstärkt das Bewegen und mildert den Abbau mit hat_zustand sprint, verlängert über den Tag sprint
   sprint: {

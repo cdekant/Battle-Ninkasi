@@ -1,7 +1,7 @@
 // Zustände (siehe docs/Wirkungen.md, Zustände): zeitlich begrenzte Wirkungen an einer Entität.
 // Daten (datenproben/zustaende.js):
 //   name: { text, adjektiv?, tags?, dauer?, stapel?, hoechstStapel?, verlauf?, modifikatoren?, jeTick?, beimBeginn?,
-//           beimEnde?, beimAblauf?, ausloeser?, gebundenAnQuelle?, faehigkeiten? }
+//           beimEnde?, beimAblauf?, ausloeser?, gebundenAnQuelle?, endetUeberAbstand?, faehigkeiten? }
 //   adjektiv:     Textschlüssel eines Adjektivs, das vor dem Namen der Trägerin steht (Affix: ein gereiztes Essigbakterium)
 //   dauer:        Zeiteinheiten; ohne Angabe unbegrenzt, bis der Zustand entfernt wird
 //   stapel:       was beim erneuten Anwenden desselben Zustands geschieht (Vorgabe "erneuern"):
@@ -18,6 +18,8 @@
 //                 Vorstufe bricht so nicht aus)
 //   faehigkeiten: ["name"] gewährt der Trägerin, solange der Zustand wirkt (Fähigkeitsquelle "zustaende")
 //   gebundenAnQuelle: endet mit dem Tod oder Verschwinden der Quelle (aufrechterhaltener Zauber, Beschworene)
+//   endetUeberAbstand: n  endet mit dem Grund "abstand", sobald nach einer Bewegung der Trägerin oder der Quelle beide
+//                 weiter als n Felder (Schachbrett) auseinander stehen oder die Quelle keinen Platz mehr hat (Festhalten)
 //   unterhalt: { mp: 2 } kostet die Trägerin je Welttick, vor jeTick; Modifikatoren auf unterhalt.<wert> mit den Tags;
 //              reicht ein Vorrat nicht, endet der Zustand mit dem Grund "unterhalt" (aufrechterhaltene Zauber)
 //   handlungsunfaehig: true  die Trägerin muss warten (Ninkasi: jede Eingabe wird zu warten, siehe kern/spiel.js)
@@ -40,13 +42,14 @@
 
 import { anmelden, holen } from "../kern/register.js";
 import { alleEntitaeten, fraktionVon } from "../kern/zustand.js";
-import { zustaendeGeaendert } from "../kern/raumindex.js";
+import { zustaendeGeaendert, traegerinnenIds } from "../kern/raumindex.js";
 import { ereignisEinreihen } from "../kern/zeit.js";
 import { hakenAusloesen, melden, bezugAuf } from "../kern/ereignisse.js";
 import { effektAnwenden, wertAendern } from "../kern/effekte.js";
 import { bausteinAnmelden } from "../kern/bausteine.js";
 import { wertAufKurve } from "../kern/kurven.js";
 import { modifikatorSkaliert, modifiziert, hatWert, prozentVon } from "../kern/werte.js";
+import { abstand } from "../welt/karte.js";
 
 export const STAPELREGELN = ["erneuern", "aufaddieren", "staerkster", "einzeln"];
 
@@ -240,7 +243,7 @@ export function zustandSetzen(spiel, traegerin, name, angaben = {}) {
   return instanz;
 }
 
-// Beendet eine Instanz; grund: "abgelaufen" | "entfernt" | "quelle_tot" | "unterhalt"
+// Beendet eine Instanz; grund: "abgelaufen" | "entfernt" | "quelle_tot" | "unterhalt" | "abstand"
 export function zustandBeenden(spiel, traegerin, instanz, grund, kettentiefe = 0) {
   if (!traegerin.zustaende?.includes(instanz)) return;
   traegerin.zustaende = traegerin.zustaende.filter((andere) => andere !== instanz);
@@ -305,6 +308,22 @@ export function quelleEntfaellt(spiel, quelleId, kettentiefe = 0) {
 }
 
 anmelden("haken", "nach_tod", (spiel, kontext) => quelleEntfaellt(spiel, kontext.zielId, kontext.kettentiefe ?? 0));
+
+// Abstand zur Quelle (endetUeberAbstand): nach jeder Bewegung prüfen die Trägerinnen von Zuständen, ob die bewegte
+// Entität sie selbst oder die Quelle eines solchen Zustands ist
+anmelden("haken", "betritt_feld", (spiel, kontext) => {
+  const bewegtId = kontext.zielId;
+  for (const traegerinId of traegerinnenIds(spiel.zustand)) {
+    const traegerin = spiel.zustand.entitaeten[traegerinId];
+    for (const instanz of [...(traegerin?.zustaende || [])]) {
+      const grenze = definitionVon(spiel, instanz.name).endetUeberAbstand;
+      if (grenze === undefined || (traegerinId !== bewegtId && instanz.quelleId !== bewegtId)) continue;
+      const quelle = spiel.zustand.entitaeten[instanz.quelleId];
+      if (quelle?.position && traegerin.position && abstand(quelle.position, traegerin.position) <= grenze) continue;
+      zustandBeenden(spiel, traegerin, instanz, "abstand", kontext.kettentiefe ?? 0);
+    }
+  }
+});
 
 // Befehl verändern: jeder Zustand mit befehl wendet seinen Veränderer an, in der Reihenfolge der Zustände
 anmelden("haken", "vor_befehl", (spiel, kontext) => {

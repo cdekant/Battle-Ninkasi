@@ -199,6 +199,18 @@ export default {
     text: "arena.schuetzin", karte: "arena_offen", taktik: "fernkampf", abstand: 6,
     wellen: [[{ typ: "schuetzin_test" }]],
   },
+  // Schwanz- und Schleimmonster (Stärke 3) je allein, mit dem Dolch der Grundausstattung
+  monster: {
+    text: "arena.monster", karte: "arena_offen", taktik: "nahkampf",
+    wellen: [[{ typ: "schwanzmonster" }]],
+    varianten: {
+      gegner: {
+        schwanz: { wellen: [[{ typ: "schwanzmonster" }]] },
+        schleim: { wellen: [[{ typ: "schleimmonster" }]] },
+        normwesen: { wellen: [[{ typ: "normwesen_3" }]] },
+      },
+    },
+  },
   normwesen_drei: {
     text: "arena.normwesen_drei", karte: "arena_offen", taktik: "nahkampf",
     wellen: [[{ typ: "normwesen_1", anzahl: 3 }]],

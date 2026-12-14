@@ -244,6 +244,7 @@ test("Verhalten in Zuständen und Beschwören werden geprüft", () => {
   assert.deepEqual(mitZustand(gueltig), []);
   const erwartet = [
     [{ handlungsunfaehig: "ja" }, "handlungsunfaehig"],
+    [{ endetUeberAbstand: "weit" }, "endetUeberAbstand"],
     [{ fraktion: 3 }, "fraktion"],
     [{ ki: { modul: "tanzen" } }, "Verhaltensmodul"],
     [{ ki: { modul: "jagen", trifft: "niemand" } }, "trifft"],

@@ -49,6 +49,7 @@ export default {
   "faehigkeit.sprint": "Sprint",
   "zustand.unwohl": "Unwohl",
   "zustand.betaeubt": "Betäubt",
+  "zustand.festgehalten": "Festgehalten",
   "zustand.verwundbar": "Verwundbar",
   "log.jaegerin_naht": "Ein fremder Geist hat {wer.akk} gewittert. {was.nom.ein} ist auf der Jagd.",
   "log.jaegerin_ohne_spur": "Ein fremder Geist tastet nach {wer.dat}, doch etwas schirmt sie ab. {was.nom.ein} sucht ohne Spur.",
@@ -123,6 +124,8 @@ export default {
   "log.verpufft": "{wer.nom} verliert den Faden. Die Wirkung verpufft.",
   "log.zustand_beginnt": "{zustand} erfasst {wer.akk}.",
   "log.zustand_endet": "{zustand} lässt von {wer.dat} ab.",
+  "log.zustand.festgehalten.beginnt": "{wer.nom} wird festgehalten.",
+  "log.zustand.festgehalten.endet": "{wer.nom} kommt wieder frei.",
   "log.abgewichen": "{wer.nom} tut etwas anderes als gedacht.",
   "log.beschworen": "{wer.nom} ruft {was.akk.ein} herbei.",
   "log.erschienen": "{was.nom.ein} erscheint.",
@@ -534,6 +537,7 @@ export default {
   "adjektiv.blutend": { adjektiv: "blutend" },
   "adjektiv.unwohl": { adjektiv: "unwohl" },
   "adjektiv.betaeubt": { adjektiv: "betäubt" },
+  "adjektiv.festgehalten": { adjektiv: "festgehalten" },
   "adjektiv.verwundbar": { adjektiv: "verwundbar" },
 
   // Feldschichten

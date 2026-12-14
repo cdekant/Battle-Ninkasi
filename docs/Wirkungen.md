@@ -154,11 +154,11 @@ Regeln:
 
 Daten:
 
-+ Zustand (`datenproben/zustaende.js`, mit Vorlagen): `{ text, adjektiv, tags, dauer, stapel, hoechstStapel, verlauf, modifikatoren, auren, jeTick, beimBeginn, beimEnde, beimAblauf, ausloeser, ersatz, gebundenAnQuelle, unterhalt, handlungsunfaehig, befehl, ki, fraktion, faehigkeiten }`
++ Zustand (`datenproben/zustaende.js`, mit Vorlagen): `{ text, adjektiv, tags, dauer, stapel, hoechstStapel, verlauf, modifikatoren, auren, jeTick, beimBeginn, beimEnde, beimAblauf, ausloeser, ersatz, gebundenAnQuelle, endetUeberAbstand, bewegung, unterhalt, handlungsunfaehig, befehl, ki, fraktion, faehigkeiten }`
   + `dauer` in Zeiteinheiten, ohne Angabe unbegrenzt bis zum Entfernen; beim Setzen verrechnet `zustandsdauer` die Modifikatoren der Trägerin auf `dauer.zustand` mit den Tags des Zustands, vor der abnehmenden Kontrolle, nie unter 1; eine schon bemessene Dauer (`kontrolleGeprueft`) bleibt; aus einem kritischen Treffer verlängert der Baustein `zustand_setzen` die Dauer zuvor um den Modifikator `zustandsdauer_bei_krit` der Quelle mit den Tags des Effekts (`dauerBeiKrit`, Fokus, Meister), unbegrenzt bleibt unbegrenzt
   + `stapel`: `erneuern` (Vorgabe: eine Instanz, höhere Stärke, längere Dauer), `aufaddieren` (Stärken addiert bis `hoechstStapel` Anwendungen, Dauer erneuert), `staerkster` (nur eine mindestens gleich starke Anwendung ersetzt, sonst nichts), `einzeln` (eigene Instanzen mit eigenem Ende, höchstens `hoechstStapel`)
   + `verlauf`: `gleichbleibend` (Vorgabe), `abklingend`, `ansteigend` oder eine eigene Kurve `[[anteilProzent, staerkeProzent], ...]` über den Anteil der verstrichenen Dauer
-  + `unterhalt: { mp: 2 }` kostet die Trägerin je Welttick (aufrechterhaltene Zauber); `gebundenAnQuelle: true` endet mit dem Tod oder Verschwinden der Quelle
+  + `unterhalt: { mp: 2 }` kostet die Trägerin je Welttick (aufrechterhaltene Zauber); `gebundenAnQuelle: true` endet mit dem Tod oder Verschwinden der Quelle; `endetUeberAbstand: n` endet mit dem Grund `abstand`, sobald nach einer Bewegung der Trägerin oder der Quelle (Haken `betritt_feld`) beide weiter als n Felder (Schachbrett) auseinander stehen oder die Quelle keinen Platz mehr hat
   + `faehigkeiten: [name]` gewährt der Trägerin diese Fähigkeiten, solange der Zustand wirkt (siehe Fähigkeiten)
   + `adjektiv`: Textschlüssel eines Adjektivs, das vor dem Namen der Trägerin steht, solange der Zustand wirkt (Affix, siehe [Texte.md](Texte.md), Grammatik); die Instanz trägt es mit, wie Fraktion und KI
   + `kulturmerkmal`: macht den Zustand zum Merkmal der Kultur seiner Trägerin (siehe [Sude.md](Sude.md), Kulturen)
@@ -169,7 +169,7 @@ Daten:
 Schnittstellen:
 
 + Bausteine `zustand_setzen { zustand, dauer?, staerke?, mitStaerke? }` (`mitStaerke: true` skaliert die Dauer mit `werte.staerkeProzent` der Ablage, nie unter 1) und `zustand_entfernen { zustand?, tag? }` auf das Ziel; `zustandSetzen(spiel, traegerin, name, angaben)` mit `angaben.kontrolleGeprueft`, wenn die Dauer schon durch die abnehmende Kontrolle lief, `null` auch bei Immunität (vor Dauer und Kontrolle, eine abgewehrte Kontrolle zählt nicht); `istImmunGegen(traegerin, definition)`
-+ Haken `zustand_beginnt` und `zustand_endet` (mit `grund`: `abgelaufen`, `entfernt`, `quelle_tot`, `unterhalt`, `verbraucht`), Meldungen gleichen Namens
++ Haken `zustand_beginnt` und `zustand_endet` (mit `grund`: `abgelaufen`, `entfernt`, `quelle_tot`, `unterhalt`, `verbraucht`, `abstand`), Meldungen gleichen Namens
 + Zeitereignis `zustand_ende`, gebunden an die Trägerin; Modifikatorquelle `zustaende`; `modifikatorSkaliert` in `src/kern/werte.js`
 + Register `befehlsveraenderer` (`src/systeme/befehlsveraenderer.js`, aufgerufen am Haken `vor_befehl`), mitgeliefert: `ziel_verfehlen { chance }` für Verwirrung beim Befehl `faehigkeit` (das Ziel rutscht auf ein anderes Wesen daneben, ein Feld auf ein Nachbarfeld, eine Richtung um 45°, nur auf Ziele, die der Befehl zulässt) und `daneben_schlagen { chance }` für den Fehlschlag im Rausch beim Angriff: durch Hineinlaufen trifft der Schlag ein Nachbarfeld um 45° daneben, ein Wesen dort, Feind wie Verbündeter, oder ins Leere mit `insLeere` (siehe [Wesen.md](Wesen.md), Bewegung; Meldung `daneben_geschlagen`), `schiessen` und `werfen` zielen auf ein Nachbarfeld des Ziels, das der Befehl zulässt, die Bahn trifft, was auf ihr steht (Meldung `daneben_gezielt`), und `abweichen { chance, freundeAngreifen?, nurSchritte? }` für Torkeln und Verwirrung: ein Schritt geht mit der Chance, skaliert mit der Stärke, auf ein zufälliges anderes freies Nachbarfeld (im Gang also zurück), gibt es keins, wie gewollt; ein Feind dort wird angegriffen, ein Verbündeter nur mit `freundeAngreifen`, sonst zählt sein Feld nicht als frei; mit `nurSchritte` (Torkeln im Rausch) bleibt ein Angriff durch Hineinlaufen, ohne (Verwirrung) weicht auch er ab
 + `fraktionVon` und `kiVon` (`src/kern/zustand.js`) liefern die des jüngsten überlagernden Zustands, sonst die eigene
@@ -198,7 +198,8 @@ Daten:
 
 + Regelwerte `regeln.kontrolle: { stufen: [100, 50, 25], erholung: 1000 }`, vorläufig
 + Am Ziel: `kontrolle: { anzahl, ende }` zählt die Kontrollwirkungen in Folge, `ende` ist das späteste Ende der bisherigen; `aufschub` hält eine Betäubung fest, die das Ziel traf, während es selbst handelte
-+ Zustände mit dem Tag `kontrolle` (Grundgerüst: `betaeubt`) laufen durch die abnehmende Kontrolle; der Tag `wehrlos` (`betaeubt`, später gefesselt und umgeworfen, nicht festgehalten) macht wehrlos
++ Zustände mit dem Tag `kontrolle` (Grundgerüst: `betaeubt`, `festgehalten`) laufen durch die abnehmende Kontrolle; der Tag `wehrlos` (`betaeubt`, später gefesselt und umgeworfen, nicht festgehalten) macht wehrlos
++ Festhalten (`festgehalten` im Grundgerüst): Bewegungsart `unbeweglich` (kein Schritt, kein Stoß, kein Teleport; Angreifen, Werfen, Schießen und Wirken bleiben), Ausweichen -2, Grunddauer 300, gebunden an die Haltende, endet über 2 Felder Abstand; die Haltende setzt ihn mit `zustand_setzen` hinter einem Trefferwurf (im Probeinhalt der Schwanzgriff); vorläufig
 
 Schnittstellen:
 
