@@ -75,7 +75,7 @@ import "./anzeige/braufenster.js";
 import "./anzeige/systemfenster.js";
 import { Bedienzeile } from "./anzeige/bedienzeile.js";
 import { minikartenBild, zeichnen as minikarteZeichnen, feldgroesseFuer, feldAmPunkt } from "./anzeige/minikarte.js";
-import { zielmodusBeginnen, zielmodusTaste, zielmodusVorschau, zielmodusBestaetigen, cursorSetzen } from "./eingabe/zielmodus.js";
+import { zielmodusBeginnen, zielmodusTaste, zielmodusVorschau, zielmodusBestaetigen, cursorSetzen, untersuchenUmschalten } from "./eingabe/zielmodus.js";
 import { fernangriffAuswahl, geworfeneWurfwaffe } from "./eingabe/fernangriff.js";
 import { istSichtbar } from "./systeme/sicht.js";
 import { neueAnimation, geschossEinreihen, laeuftAnimation, aktuellesGeschoss, animationWeiter, animationLeeren } from "./anzeige/animation.js";
@@ -534,11 +534,10 @@ function leisteAendern(aenderung) {
 }
 const platzSchluesselVon = (platz) => (platz.art === "faehigkeit" ? `faehigkeit:${platz.faehigkeit}` : `gegenstand:${platz.typ}`);
 
-// Tooltip: Kurzfassung des Feldes unter dem Zeiger, beim Untersuchen unter dem Cursor (auch per Tastatur);
-// rechts neben dem Feld, am rechten Rand links davon
+// Tooltip: Kurzfassung des Feldes unter dem Cursor, nur beim Untersuchen (Taste X oder Rechtsklick), damit er beim
+// Überfahren mit der Maus nicht die Sicht verdeckt; rechts neben dem Feld, am rechten Rand links davon
 function tooltipZeigen() {
-  const untersuchen = zielModus?.auswahl.zweck === "untersuchen";
-  const feld = untersuchen ? zielModus.cursor : feldUnterZeiger;
+  const feld = zielModus?.auswahl.zweck === "untersuchen" ? zielModus.cursor : null;
   const html = feld && !laufenderAblauf ? oberflaeche.tooltipHtml(spiel, feld) : "";
   tooltipElement.hidden = !html;
   if (!html) return;
@@ -1173,7 +1172,7 @@ kartenCanvas.addEventListener("mouseleave", () => {
   zeichnen();
 });
 
-// Rechtsklick untersucht; das Kontextmenü des Browsers bleibt über der Karte zu
+// Rechtsklick schaltet Untersuchen ein und aus; das Kontextmenü des Browsers bleibt über der Karte zu
 kartenCanvas.addEventListener("contextmenu", (mausereignis) => mausereignis.preventDefault());
 
 kartenCanvas.addEventListener("mousedown", (mausereignis) => {
@@ -1187,8 +1186,7 @@ kartenCanvas.addEventListener("mousedown", (mausereignis) => {
   const feld = feldAnPixel(mausereignis.offsetX, mausereignis.offsetY, kamera, einstellungen.zoom);
   if (belegung.maus[mausereignis.button] === "untersuchen") {
     mausereignis.preventDefault();
-    const beginn = zielModus?.auswahl.zweck === "untersuchen" ? zielModus : zielmodusBeginnen(spiel, { zweck: "untersuchen" }).modus;
-    zielModus = cursorSetzen(spiel, beginn, feld);
+    zielModus = untersuchenUmschalten(spiel, zielModus, feld);
     return zeichnen();
   }
   if (belegung.maus[mausereignis.button] !== "handeln") return;

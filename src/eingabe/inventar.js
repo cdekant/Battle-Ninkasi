@@ -11,7 +11,8 @@
 //   offen, nichts gewählt: a bis z, dann A bis Z wählt den Gegenstand an dieser Stelle des Gepäcks (52 Stellen,
 //                       INVENTARBUCHSTABEN; ein Inventar hat keine Höchstzahl an Stapeln, darüber nur Pfeile und
 //                       Klicks), Esc oder i schließt; im Reiter Getränke bleibt Umschalt+S die Sortierung;
-//                       mit absicht lässt der Buchstabe den Gegenstand gleich fallen bzw. wirft ihn
+//                       mit absicht lässt der Buchstabe den Gegenstand gleich fallen bzw. wirft ihn; nach dem
+//                       Fallenlassen bleibt das Fenster mit der Absicht offen, für das nächste Stück
 //   offen, gewählt:     t trinken, l lesen, a anlegen oder ablegen (je nachdem), f fallen lassen (der ganze Stapel),
 //                       w werfen (schließt und gibt die Auswahl für den Zielmodus zurück, eingabe/zielmodus.js),
 //                       b auf einem Absud: bestreichen, das Fenster wählt dann mit Absicht "bestreichen" das Stück
@@ -20,9 +21,9 @@
 //                       (ergebnis.leiste, eingabe/schnellleiste.js), Enter die Standardhandlung (trinken, wenn trinkbar,
 //                       lesen, wenn lesbar, sonst anlegen oder ablegen, wenn ausrüstbar),
 //                       Esc zurück zur Auswahl;
-//                       lesen, anlegen und ablegen lassen das Fenster offen und den Gegenstand gewählt, trinken und
-//                       fallen lassen schließen es; liegt der gewählte Gegenstand nicht mehr im Gepäck (die letzte
-//                       Rolle ist gelesen), gilt nichts als gewählt
+//                       lesen, anlegen und ablegen lassen das Fenster offen und den Gegenstand gewählt, fallen lassen
+//                       lässt es offen ohne Wahl, trinken schließt es; liegt der gewählte Gegenstand nicht mehr im
+//                       Gepäck (die letzte Rolle ist gelesen, der Stapel liegt am Boden), gilt nichts als gewählt
 // Pfeile hoch und runter wählen den nächsten Gegenstand (rundum, eingabe/liste.js), Leertaste wirkt wie Enter; mit Absicht
 //   wählen die Pfeile nur, Enter oder Leertaste lassen den gewählten fallen bzw. werfen ihn, Buchstaben wirken gleich
 // Maus (klick mit { stelle }): wählt die Zeile; mit Absicht wirkt sie gleich; die schon gewählte Zeile wirkt wie Enter;
@@ -149,7 +150,7 @@ export function inventarTaste(fensterVorher, tastencode, spiel, zeichen, belegun
   if (buchstabe === "t") return { fenster: null, befehl: { art: "trinken", gegenstandId: fenster.gewaehlt } };
   if (buchstabe === "l") return { fenster, befehl: { art: "lesen", gegenstandId: fenster.gewaehlt } };
   if (buchstabe === "w") return { fenster: null, auswahl: { zweck: "werfen", gegenstandId: fenster.gewaehlt } };
-  if (buchstabe === "f") return { fenster: null, befehl: { art: "fallenlassen", gegenstandId: fenster.gewaehlt } };
+  if (buchstabe === "f") return { fenster: { ...fenster, gewaehlt: null }, befehl: { art: "fallenlassen", gegenstandId: fenster.gewaehlt } };
   const gegenstand = entitaetMitId(spiel.zustand, fenster.gewaehlt);
   if (buchstabe === "b" && gegenstand?.absud) return { fenster: { ...fenster, gewaehlt: null, absicht: "bestreichen", absud: gegenstand.id } };
   if (buchstabe === "x" && gegenstand?.bestrichen) return { fenster, befehl: { art: "abwischen", gegenstandId: gegenstand.id } };
@@ -205,11 +206,12 @@ function kulturenTaste(fenster, tastencode, spiel, zeichen, umschalt) {
   return { fenster: gewaehlt ? { ...fenster, kultur: gewaehlt } : fenster };
 }
 
-// Mit Absicht: den Gegenstand werfen (Zielmodus), mit dem gewählten Absud bestreichen oder fallen lassen; schließt das Fenster
+// Mit Absicht: den Gegenstand werfen (Zielmodus) oder mit dem gewählten Absud bestreichen, beides schließt das Fenster;
+// oder fallen lassen, das Fenster bleibt mit der Absicht und ohne Wahl offen für das nächste Stück
 function absichtAusfuehren(fenster, gegenstandId) {
   if (fenster.absicht === "werfen") return { fenster: null, auswahl: { zweck: "werfen", gegenstandId } };
   if (fenster.absicht === "bestreichen") return { fenster: null, befehl: { art: "bestreichen", gegenstandId: fenster.absud, zielId: gegenstandId } };
-  return { fenster: null, befehl: { art: "fallenlassen", gegenstandId } };
+  return { fenster: { ...fenster, gewaehlt: null }, befehl: { art: "fallenlassen", gegenstandId } };
 }
 
 // Enter auf einem gewählten Gegenstand: trinken, wenn trinkbar, lesen, wenn lesbar, sonst anlegen oder ablegen

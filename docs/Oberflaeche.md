@@ -1,6 +1,6 @@
 # Battle Ninkasi - Oberfläche
 
-Stand: 2026-12-02
+Stand: 2026-12-16
 
 Mitprüfen bei Änderungen: [Anzeige.md](Anzeige.md), [Bedienung.md](Bedienung.md), [Animationen.md](Animationen.md), [Klang.md](Klang.md), [Titelbildschirm.md](Titelbildschirm.md)
 
@@ -24,7 +24,7 @@ Schema der Oberfläche: Prinzipien, Layout, Leisten, Log, Fenster, Tastatur, Ein
 2. Was eine erfahrene Spielerin ständig braucht, steht ohne Fenster da; alles andere öffnet sich bei Bedarf (Cogmind)
 3. Jedes Element kostet Aufmerksamkeit (Shafer); Elemente stehen in Prioritätsstufen (siehe unten), höhere Stufen bekommen Platz, Größe und Kontrast
 4. Tastatur zuerst, ohne Ziffernblock spielbar, Belegung angelehnt an vi bzw. neovim; die Maus kann alles auch, das Gamepad wird vorbereitet (siehe Gamepad)
-5. Keine Information nur beim Darüberfahren: was der Tooltip zeigt, zeigt auch Untersuchen (X), damit Tastatur und Gamepad nichts verpassen
+5. Keine Information nur beim Darüberfahren: die Kurzfassung eines Feldes zeigt allein Untersuchen (X oder Rechtsklick), damit Tastatur und Gamepad nichts verpassen und der Zeiger die Sicht nicht verdeckt
 6. Farbe nie allein, immer mit Form, Symbol oder Text; Symbole mit Text; Text untereinander statt nebeneinander
 7. Vorsicht mit Reitern: sie verstecken Information vor Neulingen (Shafer); wo es Reiter gibt, zeigt die Kopfzeile alle
 8. Rückmeldung zuerst auf der Karte, das Log liefert die Einzelheiten
@@ -267,7 +267,7 @@ Umsetzung: siehe [Bedienung.md](Bedienung.md), Eingabe
 + Klickregeln wie bisher (aufheben, angreifen, reisen), dazu Klick auf Minikarte, Schaltflächen, Plätze der Schnellleiste und Wesen in der Seitenleiste
 + Wer mit etwas umgehen kann (bisher der Kessel), muss nicht erst daneben stehen: ein Klick aus der Entfernung geht hin und handelt bei der Ankunft, ein Schritt dagegen handelt gleich; hält der Weg wegen einer Gefahr, geschieht nichts
 + Ziehen belegt die Schnellleiste
-+ Rechtsklick auf ein Feld öffnet dessen ausführliche Beschreibung wie Untersuchen mit X, das Kontextmenü des Browsers wird dafür unterdrückt; der linke Klick handelt wie bisher
++ Rechtsklick auf ein Feld schaltet Untersuchen ein und aus wie X, das Kontextmenü des Browsers wird dafür unterdrückt; der linke Klick handelt wie bisher
 + Mausrad zoomt über der Karte und blättert über Listen und Log
 + In Fenstern: ein Klick wirkt wie die Taste des Eintrags oder Knopfs; der zweite Klick auf die gewählte Zeile wie Enter; Rechtsklick wie Esc; Klick außerhalb des obersten Fensters schließt es, außer Charaktererstellung und Bestätigung; Darüberfahren hebt nur hervor
 
@@ -287,7 +287,7 @@ Umsetzung: offen
 
 ## Einstellungen
 
-+ Anzeige: Zoom, Größe der Oberfläche, Schriftgröße, Vollbild, Layout (Variante A, B, kompakt), Seitenleiste links oder rechts, Log oben oder unten und seine Zeilen, Minikarte an oder aus, Verzögerung des Tooltips
++ Anzeige: Zoom, Größe der Oberfläche, Schriftgröße, Vollbild, Layout (Variante A, B, kompakt), Seitenleiste links oder rechts, Log oben oder unten und seine Zeilen, Minikarte an oder aus
 + Klang: an oder aus, Gesamtlautstärke, je Kanal ein Regler (siehe [Klang.md](Klang.md), Katalog, Kanäle und Dateien)
 + Spiel: Reisetempo, Haltegründe, Bestätigungen, Animationen und Geschossbahn, "sofort auslösen" der Schnellleiste
 + Tasten: Belegung jeder Aktion mit Erkennung von Konflikten, Vorgabe wiederherstellen
@@ -295,7 +295,7 @@ Umsetzung: offen
 + Später: Gamepad
 + Gespeichert wird wie bisher nur die Abweichung von der Vorgabe (`src/eingabe/einstellungen.js`)
 
-Umsetzung: teilweise, siehe [Bedienung.md](Bedienung.md), Einstellungen; offen: weitere Kanäle des Klangs, Gamepad, Metaeffekte, Seitenleiste links, Log oben, Verzögerung des Tooltips, Schnellleiste an oder aus, Bestätigungen außer beim Neustart
+Umsetzung: teilweise, siehe [Bedienung.md](Bedienung.md), Einstellungen; offen: weitere Kanäle des Klangs, Gamepad, Metaeffekte, Seitenleiste links, Log oben, Schnellleiste an oder aus, Bestätigungen außer beim Neustart
 
 ## Mechaniken, die noch kommen, und ihr Platz
 

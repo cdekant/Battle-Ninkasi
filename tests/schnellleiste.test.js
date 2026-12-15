@@ -113,7 +113,7 @@ test("Fenster: Ziffer legt das Gewählte auf die Leiste, Entf nimmt es herunter,
   assert.deepEqual(faehigkeitenTaste({ gewaehlt: null }, "ArrowDown", spiel).fenster, { gewaehlt: faehigkeiten[0] }, "Pfeil runter wählt die erste");
   assert.deepEqual(faehigkeitenTaste({ gewaehlt: faehigkeiten[0] }, "Space", spiel).auswahl, { zweck: "faehigkeit", faehigkeit: faehigkeiten[0] }, "Leertaste wirkt wie Enter");
   assert.deepEqual(inventarTaste({ gewaehlt: bier.id }, "Digit0", spiel, "0", belegung).leiste, { belegen: { stelle: 9, platz: { art: "gegenstand", typ: "bier" } } });
-  assert.deepEqual(inventarTaste({ gewaehlt: null, absicht: "fallenlassen" }, "KeyA", spiel, "a", belegung), { fenster: null, befehl: { art: "fallenlassen", gegenstandId: bier.id } });
+  assert.deepEqual(inventarTaste({ gewaehlt: null, absicht: "fallenlassen" }, "KeyA", spiel, "a", belegung), { fenster: { gewaehlt: null, absicht: "fallenlassen" }, befehl: { art: "fallenlassen", gegenstandId: bier.id } });
   assert.deepEqual(inventarTaste({ gewaehlt: null, absicht: "werfen" }, "KeyA", spiel, "a", belegung), { fenster: null, auswahl: { zweck: "werfen", gegenstandId: bier.id } });
 });
 

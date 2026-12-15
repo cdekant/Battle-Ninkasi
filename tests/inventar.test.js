@@ -222,11 +222,25 @@ test("Inventarfenster: ist die letzte Rolle gelesen, gilt nichts mehr als gewäh
   assert.deepEqual(inventarTaste(fenster, "KeyA", spiel), { fenster: { gewaehlt: buch } }, "a wählt den ersten Gegenstand");
 });
 
-test("Inventarfenster: F lässt fallen", () => {
+test("Inventarfenster: F lässt fallen, das Fenster bleibt offen ohne Wahl", () => {
   const { spiel, ninkasi } = aufstellen();
   const bier = entitaetErzeugen(spiel.zustand, { ...structuredClone(GEGENSTAENDE.testbier), typ: "testbier", getragenVon: ninkasi.id });
   ninkasi.inventar.push(bier.id);
-  assert.deepEqual(inventarTaste({ gewaehlt: bier.id }, "KeyF", spiel).befehl, { art: "fallenlassen", gegenstandId: bier.id });
+  assert.deepEqual(inventarTaste({ gewaehlt: bier.id, reiter: "getraenke" }, "KeyF", spiel), {
+    fenster: { gewaehlt: null, reiter: "getraenke" }, befehl: { art: "fallenlassen", gegenstandId: bier.id },
+  });
+});
+
+test("Inventarfenster: mit Absicht fallenlassen bleibt das Fenster offen für das nächste Stück, Werfen schließt", () => {
+  const { spiel, ninkasi } = aufstellen();
+  const stuecke = [1, 2].map(() => entitaetErzeugen(spiel.zustand, { ...structuredClone(GEGENSTAENDE.testbier), typ: "testbier", getragenVon: ninkasi.id }));
+  ninkasi.inventar.push(...stuecke.map(({ id }) => id));
+  const erstes = inventarTaste({ gewaehlt: null, absicht: "fallenlassen" }, "KeyA", spiel);
+  assert.deepEqual(erstes, { fenster: { gewaehlt: null, absicht: "fallenlassen" }, befehl: { art: "fallenlassen", gegenstandId: stuecke[0].id } });
+  assert.equal(befehlGeben(spiel, erstes.befehl).ok, true);
+  assert.deepEqual(inventarTaste(erstes.fenster, "KeyA", spiel).befehl, { art: "fallenlassen", gegenstandId: stuecke[1].id }, "a ist jetzt das nächste Stück");
+  assert.equal(inventarTaste(erstes.fenster, "Escape", spiel).fenster, null, "Esc schließt");
+  assert.equal(inventarTaste({ gewaehlt: null, absicht: "werfen" }, "KeyA", spiel).fenster, null);
 });
 
 test("Datenprüfung: Stapel, Gewicht, Ladungen, wirdZu und Regeln des Tragens", () => {

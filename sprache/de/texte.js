@@ -1165,7 +1165,7 @@ export default {
   "hilfe.zielmodus_titel": "Zielen und Untersuchen",
   "hilfe.zielmodus": "Die Bewegungstasten oder die Maus schieben den Cursor, Tab springt zum nächsten Wesen in Sicht, Enter oder Klick bestätigt, Esc bricht ab. Aus der Schnellleiste bestätigt dieselbe Ziffer noch einmal.",
   "hilfe.maus_titel": "Maus",
-  "hilfe.maus": "Ein Klick reist zum Feld, greift einen Feind daneben an oder hebt auf, was unter Ninkasi liegt. Ein Rechtsklick untersucht das Feld. Das Rad zoomt. Jede Taste und jeder Klick hält eine Reise an. Die Knöpfe und Plätze unten tun dasselbe wie ihre Tasten. In Fenstern wählt ein Klick, ein zweiter Klick auf dieselbe Zeile wirkt wie Enter, ein Rechtsklick oder ein Klick daneben schließt.",
+  "hilfe.maus": "Ein Klick reist zum Feld, greift einen Feind daneben an oder hebt auf, was unter Ninkasi liegt. Ein Rechtsklick untersucht das Feld, ein zweiter beendet das Untersuchen. Das Rad zoomt. Jede Taste und jeder Klick hält eine Reise an. Die Knöpfe und Plätze unten tun dasselbe wie ihre Tasten. In Fenstern wählt ein Klick, ein zweiter Klick auf dieselbe Zeile wirkt wie Enter, ein Rechtsklick oder ein Klick daneben schließt.",
   "menue.titel": "Spielmenü",
   "menue.fortsetzen": "Fortsetzen",
   "menue.hilfe": "Hilfe",

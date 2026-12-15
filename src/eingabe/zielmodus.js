@@ -2,7 +2,8 @@
 // Anzeige-Zustand, nicht im Spielzustand: null oder { auswahl, zielart, cursor: { x, y }, platz? }
 //   auswahl wie in systeme/vorschau.js: { zweck: "werfen", gegenstandId }, { zweck: "schiessen", waffeId } oder
 //   { zweck: "faehigkeit", faehigkeit },
-//   dazu { zweck: "untersuchen" } (Taste X): derselbe Cursor ohne Befehl, Enter tut nichts, Esc oder X schließt;
+//   dazu { zweck: "untersuchen" } (Taste X oder Maustaste der Aktion untersuchen, Vorgabe rechts): derselbe Cursor
+//   ohne Befehl, Enter tut nichts, Esc, X oder die Maustaste schließt;
 //   was der Cursor zeigt, beschreibt systeme/untersuchen.js
 //   Bewegungstasten der Belegung verschieben den Cursor, die Maus setzt ihn; Tab springt zum nächsten Ziel in Sicht,
 //   Enter bestätigt (nur, wenn die Vorschau keinen Grund dagegen nennt), Esc bricht ab.
@@ -133,6 +134,13 @@ export function zielmodusVorschau(spiel, modus) {
 export function cursorSetzen(spiel, modus, feld) {
   if (!aufDerKarte(spiel.zustand.ebene, feld.x, feld.y)) return modus;
   return { ...modus, cursor: { x: feld.x, y: feld.y } };
+}
+
+// Maustaste der Aktion untersuchen (wie die Taste X): schaltet Untersuchen aus, wenn es läuft, sonst ein, mit dem
+// Cursor auf dem angeklickten Feld; ein anderer Zielmodus weicht dem Untersuchen
+export function untersuchenUmschalten(spiel, modus, feld) {
+  if (modus && istUntersuchen(modus)) return null;
+  return cursorSetzen(spiel, zielmodusBeginnen(spiel, { zweck: "untersuchen" }).modus, feld);
 }
 
 // Bestätigen: { modus: null, befehl } oder, wenn die Vorschau einen Grund nennt, { modus, grund }; Untersuchen bleibt offen

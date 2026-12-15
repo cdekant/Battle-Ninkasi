@@ -14,7 +14,7 @@ import { KAMPFWERTE } from "../src/systeme/kampf.js";
 import { nahkampfchanceVorschau } from "../src/systeme/vorschau.js";
 import { feldBeschreiben, zustaendeVon, werteAufschluesseln, herkunftVon, laufendeAktionVon, kostenVon, tempoVon, tempostufe, wesenBeschreiben } from "../src/systeme/untersuchen.js";
 import { meldungWahrnehmbar, richtungZu, geraeuschGehoert } from "../src/systeme/wahrnehmbar.js";
-import { zielmodusBeginnen, zielmodusTaste, zielmodusVorschau, zielmodusBestaetigen } from "../src/eingabe/zielmodus.js";
+import { zielmodusBeginnen, zielmodusTaste, zielmodusVorschau, zielmodusBestaetigen, untersuchenUmschalten } from "../src/eingabe/zielmodus.js";
 import { buchstabeDerTaste, inventarTaste } from "../src/eingabe/inventar.js";
 import { faehigkeitenTaste } from "../src/eingabe/faehigkeiten.js";
 import belegung from "../src/eingabe/belegung.js";
@@ -176,6 +176,19 @@ test("Untersuchen mit X: Cursor ohne Befehl, Enter bleibt, X und Esc schließen,
   // beim Werfen oder Zielen schließt X nicht
   const zielen = { auswahl: { zweck: "faehigkeit", faehigkeit: "x" }, zielart: { art: "feld" }, cursor: { x: 2, y: 2 } };
   assert.notEqual(zielmodusTaste(spiel, zielen, "KeyX", belegung).modus, null);
+});
+
+test("Untersuchen mit der rechten Maustaste: ein auf dem angeklickten Feld, wieder aus wie X", () => {
+  const { spiel } = aufstellen();
+  assert.equal(belegung.maus[2], "untersuchen");
+  const an = untersuchenUmschalten(spiel, null, { x: 3, y: 1 });
+  assert.equal(an.auswahl.zweck, "untersuchen");
+  assert.deepEqual(an.cursor, { x: 3, y: 1 });
+  assert.equal(untersuchenUmschalten(spiel, an, { x: 4, y: 2 }), null, "läuft es, schaltet der Klick aus, wo er auch trifft");
+  const zielen = { auswahl: { zweck: "faehigkeit", faehigkeit: "x" }, zielart: { art: "feld" }, cursor: { x: 2, y: 2 } };
+  const statt = untersuchenUmschalten(spiel, zielen, { x: 2, y: 1 });
+  assert.equal(statt.auswahl.zweck, "untersuchen", "ein anderer Zielmodus weicht dem Untersuchen");
+  assert.deepEqual(statt.cursor, { x: 2, y: 1 });
 });
 
 test("Buchstaben nach dem Zeichen der Taste: Z auf deutscher Tastatur (Tastencode KeyY) ist z", () => {

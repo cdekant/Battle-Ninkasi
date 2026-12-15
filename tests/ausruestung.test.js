@@ -157,8 +157,8 @@ test("Inventarfenster: wählen, handeln, zurück und schließen", () => {
   const fallen = { gewaehlt: null, absicht: "fallenlassen" };
   const markiert = inventarTaste(fallen, "ArrowDown", spiel).fenster;
   assert.deepEqual(markiert, { gewaehlt: schuerze.id, absicht: "fallenlassen" }, "mit Absicht wählen die Pfeile nur");
-  assert.deepEqual(inventarTaste(markiert, "Space", spiel), { fenster: null, befehl: { art: "fallenlassen", gegenstandId: schuerze.id } });
-  assert.deepEqual(inventarTaste(markiert, "KeyB", spiel, "b"), { fenster: null, befehl: { art: "fallenlassen", gegenstandId: bier.id } }, "ein Buchstabe wirkt gleich");
+  assert.deepEqual(inventarTaste(markiert, "Space", spiel), { fenster: fallen, befehl: { art: "fallenlassen", gegenstandId: schuerze.id } });
+  assert.deepEqual(inventarTaste(markiert, "KeyB", spiel, "b"), { fenster: fallen, befehl: { art: "fallenlassen", gegenstandId: bier.id } }, "ein Buchstabe wirkt gleich");
   assert.deepEqual(inventarTaste(markiert, "Escape", spiel).fenster, fallen, "Esc behält die Absicht");
 });
 

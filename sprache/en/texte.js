@@ -1146,7 +1146,7 @@ export default {
   "hilfe.zielmodus_titel": "Aiming and examining",
   "hilfe.zielmodus": "The movement keys or the mouse move the cursor, Tab jumps to the next creature in sight, Enter or a click confirms, Esc cancels. From the quick bar, the same digit again confirms.",
   "hilfe.maus_titel": "Mouse",
-  "hilfe.maus": "A click travels to the square, attacks an adjacent enemy or picks up what lies under Ninkasi. A right click examines the square. The wheel zooms. Every key and every click stops a journey. The buttons and slots at the bottom do the same as their keys. In windows a click selects, a second click on the same line acts like Enter, a right click or a click outside closes.",
+  "hilfe.maus": "A click travels to the square, attacks an adjacent enemy or picks up what lies under Ninkasi. A right click examines the square, a second one ends examining. The wheel zooms. Every key and every click stops a journey. The buttons and slots at the bottom do the same as their keys. In windows a click selects, a second click on the same line acts like Enter, a right click or a click outside closes.",
   "menue.titel": "Game menu",
   "menue.fortsetzen": "Continue",
   "menue.hilfe": "Help",
