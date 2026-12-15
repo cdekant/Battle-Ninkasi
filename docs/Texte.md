@@ -1,6 +1,6 @@
 # Battle Ninkasi - Texte und Textkorpus
 
-Stand: 2026-12-14
+Stand: 2026-12-15
 
 Zuständig für: `sprache/*`, `src/anzeige/texte.js`, `src/anzeige/grammatik.js`, `src/anzeige/korpus.js`, `src/anzeige/quellenangabe.js`, `src/anzeige/glossar.js`, `daten/glossar.js`, `daten/bierstile.js`
 
@@ -188,7 +188,7 @@ Jeder Inhalt sagt, wer ihn gemacht hat, wonach, wo man nachlesen kann welche KI 
 + Zeile (`quellenangabeText`): bei `chd` zuerst "chd", bei `von` das Kürzel aus `wer`, dann je nach `art` "nachgedichtet nach", "frei nach" oder "nach" mit `nach`, dann "vgl." mit dem Kurzbeleg, dann "mit KI erstellt:" mit den Beteiligten, je Werkzeug einmal mit seinen Anteilen; bei `chd` und `von` heißt es "mit KI:", denn gemacht hat es dann die Person ("chd · mit KI: Claude (Ausarbeitung)"); was fehlt, fällt weg; wo die Zeile ohne Zusammenhang steht, benennt `was` den Inhalt ("Titelbild mit KI erstellt: …"); am Ende "gespielt von" mit den Musikern, je Name einmal mit seinen Instrumenten ("chd · gespielt von dpd (Horn)")
 + Volle Literaturangabe (`literaturangabe`) für das Verzeichnis der Mitwirkenden: "Familienname, Vorname; … (Jahr): Titel. In: Herausgeber (Hrsg.): Sammelwerk. Ort: Verlag."; ohne Autorschaft stehen die Herausgeber vorn, was fehlt, fällt weg
 + Prüfung (`quellenangabeFehler`): bekannte `art`, `generiert` nur mit `beteiligt`, `von` nur mit `wer`, `quelle` im Literaturverzeichnis, Anteile mit Text, `gespielt` mit `wer` und einem Instrument mit Text; für Korpustexte und Titelbilder in `tests/quellenangabe.test.js`, für den Korpus auch im Kompendium, für Tiles in `tilesetPruefen` (siehe [Tileset.md](Tileset.md), Ablage und Lizenz), für die Rollen der Mitwirkenden in `tests/mitwirkende.test.js`, für Klänge in `tests/klangplan.test.js`
-+ Stand: alle Korpustexte sind mit Claude geschrieben (`beteiligt: Claude`), die bestehenden Tiles von Claude gezeichnet (`generiert` mit Claude, als Vorgabe in `grafik/quellenangabe.js`), die von Hand gemalten Tiles und die Klänge von chd, die Tiles des Schaummonsters und des Schwanzmonsters von dpd, das des Schleimmonsters von mad, das Titelbild siehe [Titelbildschirm.md](Titelbildschirm.md)
++ Stand: alle Korpustexte sind mit Claude geschrieben (`beteiligt: Claude`), die bestehenden Tiles von Claude gezeichnet (`generiert` mit Claude, als Vorgabe in `grafik/quellenangabe.js`), die von Hand gemalten Tiles (auch Ninkasi) und die Klänge von chd, die Tiles des Schaummonsters und des Schwanzmonsters von dpd, die des Schleimmonsters und des Fernkämpfer-Tests von mad, das Titelbild siehe [Titelbildschirm.md](Titelbildschirm.md)
 
 ## Offen
 

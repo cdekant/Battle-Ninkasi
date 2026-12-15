@@ -207,9 +207,10 @@ export function ableitungPruefen(vorlage, abgeleitet, palette) {
   return warnungen;
 }
 
-// Dateiname klein mit Bindestrichen, Schlüssel in camelCase
+// Dateiname klein mit Bindestrichen, Schlüssel wie in daten/zeichen.js mit Unterstrichen (fernkaempfer-test.js wird
+// fernkaempfer_test, so findet der Renderer das Tile unter dem Namen des Wesens)
 function schluesselAusDateiname(dateiname) {
-  return dateiname.replace(/\.js$/, "").replace(/-([a-z])/g, (_, buchstabe) => buchstabe.toUpperCase());
+  return dateiname.replace(/\.js$/, "").replaceAll("-", "_");
 }
 
 // quellenangabe (wahlweise): die eigene Angabe der Vorlage, sonst gilt grafik/quellenangabe.js

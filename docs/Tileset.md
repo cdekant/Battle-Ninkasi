@@ -1,6 +1,6 @@
 # Battle Ninkasi - Tileset
 
-Stand: 2026-12-08
+Stand: 2026-12-15
 
 Zuständig für: `grafik/palette.js`, `grafik/quellenangabe.js`, `grafik/tileset.js`, `grafik/vorschau.html`, `grafik/tiles/*`, `src/anzeige/tilebilder.js`, `daten/zeichen.js`, `werkzeuge/tiles-ableiten.js`, `werkzeuge/palette-exportieren.js`, `werkzeuge/png.js`, `werkzeuge/png-einlesen.js`, `werkzeuge/png-ausgeben.js`
 
@@ -154,6 +154,6 @@ Entwurf, zurückgestellt (Stand 2026-11-20); entschieden sind nur die zwei Stufe
 + Tiles und Palette liegen in `grafik/`, getrennt von `daten/`, weil für sie die Grafiklizenz gilt (CC BY-NC-SA 4.0) und nicht die Codelizenz; siehe [LIZENZEN.md](../LIZENZEN.md)
 + `grafik/palette.js`: Palette
 + `grafik/tileset.js`: Palette, Quellenangabe und Tiles je Satz (`saetze: { 64: { bier, boden, ... }, 48: { ... }, 32: { ... }, 16: { ... } }`), Einstieg für Renderer und Vorschau; erzeugt vom Werkzeug, nicht von Hand ändern
-+ `grafik/tiles/<Satz>/<name>.js`: ein Tile je Datei, Dateinamen klein mit Bindestrichen (z. B. `ninkasi.js`)
-+ Quellenangabe der Tiles (Format in [Texte.md](Texte.md), Quellenangabe): `grafik/quellenangabe.js` hält von Hand `{ vorgabe, saetze }`, die Vorgabe gilt für alle Tiles, ein Eintrag unter `saetze` statt ihrer für einen ganzen Satz; ein Tile mit eigenem Feld `quellenangabe` geht beidem vor; `tileQuellenangabe` in `src/anzeige/tilebilder.js` sucht die geltende, `tilesetPruefen` verlangt für jedes Tile eine gültige; das Werkzeug zum Ableiten wird nie genannt; die Tilewerkstatt zeigt die Angabe unter dem Namen; heute gilt die Vorgabe `generiert` mit Claude, außer für die von Hand gemalten Tiles (`chd`) und das Schaummonster (`von` dpd)
++ `grafik/tiles/<Satz>/<name>.js`: ein Tile je Datei, Dateinamen klein mit Bindestrichen (z. B. `ninkasi.js`); der Schlüssel in `grafik/tileset.js` ist der Dateiname mit Unterstrichen statt Bindestrichen, wie in `daten/zeichen.js` (`fernkaempfer-test.js` ist das Tile von `fernkaempfer_test`)
++ Quellenangabe der Tiles (Format in [Texte.md](Texte.md), Quellenangabe): `grafik/quellenangabe.js` hält von Hand `{ vorgabe, saetze }`, die Vorgabe gilt für alle Tiles, ein Eintrag unter `saetze` statt ihrer für einen ganzen Satz; ein Tile mit eigenem Feld `quellenangabe` geht beidem vor; `tileQuellenangabe` in `src/anzeige/tilebilder.js` sucht die geltende, `tilesetPruefen` verlangt für jedes Tile eine gültige; das Werkzeug zum Ableiten wird nie genannt; die Tilewerkstatt zeigt die Angabe unter dem Namen; heute gilt die Vorgabe `generiert` mit Claude, außer für die von Hand gemalten Tiles (`chd`, auch Ninkasi), Schaummonster und Schwanzmonster (`von` dpd), Schleimmonster und Fernkämpfer-Test (`von` mad)
 + `grafik/vorschau.html`: Vorschauseite; sie ist Code und steht unter der Codelizenz

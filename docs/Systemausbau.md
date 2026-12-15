@@ -124,6 +124,10 @@ Status: zurückgestellt, Entwurf in [Animationen.md](Animationen.md) und [Tilese
 + Gerüst für Effekte im Bildtakt statt `src/anzeige/animation.js`
 + Kampfanimation: schwebende Zahlen für Schaden, Krit und Heilung, Aufblitzen bei Treffern, Explosion und Schwall aus der Meldung `flaeche`, Geschosse
 + Varianten und Schmuck für Boden und Wand, Vorderseite der Wand
++ Nächste Sitzung (vorgemerkt 2026-12-15): ein System zur Anzeige über die einfache Darstellung hinaus, mit drei Fragen:
+  + Bodenarten: Erde, Stein, Holz, Metall als eigene Gelände mit Eigenschaften (etwa Geräusch beim Schritt), jede in mehreren Tiles; `grafik/varianten.js` ordnet einer Bodenart ihre Bilder mit Gewicht zu (Erde: `domi-erde-01` und `domi-wiesen-01` von dpd im privaten Repo, je 6 %), der Renderer wählt fest nach Ebene und Feld; der Ebenenbau muss die Bodenarten legen (ändert Fingerabdrücke und Bot)
+  + Animation der Ninkasi: ein Bild weiter je Aktion, Folge 1, 2, 3, 2 (`ninkasi_0001` bis `_0003` von chd im privaten Repo, Bild 1 ist heute das Standbild); von 1 auf 2 ändern sich nur die Beine, von 2 auf 3 Kopf, Arme und Oberkörper
+  + Rüstung als Pixelschichten je Platz am Körper, passend zur Pose der Animation (eine Hose braucht Bild 1 und 2, ein Helm Bild 2 und 3)
 + Bewegte Tiles
 + Rüstung und Schmuck verändern das Aussehen von Ninkasis Tile: je Platz am Körper eine eigene Pixelschicht über dem Grundtile (siehe [Tileset.md](Tileset.md))
 + Metaeffekte des Pegels und der LP (siehe [Oberflaeche.md](Oberflaeche.md), Klassen der Elemente)

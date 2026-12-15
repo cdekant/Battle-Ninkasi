@@ -195,9 +195,10 @@ test("Datenprüfung: Abfolge, Starttiefe, feste Karte, Population und Tabellen",
 // neu mit 0.100.64 für kampfgewinn.pegel an Ninkasi (Kampfrausch; ohne den Eintrag blieben die Werte gleich); neu mit
 // 0.100.67 für die Eignung zum Parieren an Dolch, Fackel, Fasshammer und Prüfzweihänder (ohne sie blieben die Werte gleich);
 // neu mit 0.100.69 für Schwanz- und Schleimmonster in der Population des Kellers (ohne die Einträge blieben die Werte gleich);
-// neu mit 0.100.70 für das Profil tritt an Ninkasi (Trunkene Faust; ohne das Profil blieben die Werte gleich).
+// neu mit 0.100.70 für das Profil tritt an Ninkasi (Trunkene Faust; ohne das Profil blieben die Werte gleich); neu mit
+// 0.100.77 für die Gewichte 6 und 8 der Fernkämpfer in Tiefe 2 und 3 (mit 5 blieben die Werte gleich).
 test("Erzeugung in Schritten: dieselben Ebenen wie vorher", () => {
-  const erwartet = { 1: "811b2989f039278f", 2: "2907b41f0cbeb038", 3: "9902137769c2d6d8", 42: "25e2abcd3d4063d1", 4711: "e78ba081a84a5813" };
+  const erwartet = { 1: "4f2f4c89bbe15317", 2: "0cbc8a896d787f4b", 3: "ad6f970606f0fb1b", 42: "024600c3aaf5c84f", 4711: "87649916568dd279" };
   // gerechnet in werkzeuge/fingerabdruck.js (ohne Erinnerung der Karte und Duft); mit --ohne prüft das Werkzeug, dass ein
   // neues Feld die Ebenen nur durch sein Dasein ändert
   assert.deepEqual(fingerabdruecke(DATEN), erwartet);
