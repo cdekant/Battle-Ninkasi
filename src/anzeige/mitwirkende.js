@@ -8,9 +8,13 @@ import { fensterinhaltAnmelden } from "./fenster.js";
 import { quellenangabeText, quellenangabeAusKopf, literaturangabe } from "./quellenangabe.js";
 import { TITELBILDER } from "./titelbilder.js";
 import { tileQuellenangabe } from "./tilebilder.js";
+import { aussehenDesTiles } from "./posen.js";
+import posen from "../../grafik/posen.js";
+import schichten from "../../grafik/schichten.js";
+import varianten from "../../grafik/varianten.js";
 
-// Wer das Spiel macht; kuerzel ist die Art "chd" der Quellenangaben
-export const IMPRESSUM = { name: "Christian Dekant", kuerzel: "chd", repo: "https://github.com/cdekant/Battle-Ninkasi" };
+// Wer das Spiel macht
+export const IMPRESSUM = { name: "Christian Dekant", repo: "https://github.com/cdekant/Battle-Ninkasi" };
 
 // Rollen am Spiel selbst, die in keinem einzelnen Werk stecken; Text unter mitwirkende.rolle.<rolle>
 export const ROLLEN = [
@@ -32,24 +36,25 @@ function tileName(texte, daten, name) {
 }
 
 // Tiles nach gleicher Quellenangabe: [{ was, angabe }]; weicht die Angabe eines Tiles zwischen den Sätzen ab, steht es
-// je Satz mit der Größe da ("Bier (16 px)")
+// je Satz mit der Größe da ("Bier (16 px)"); die Bilder einer Pose (grafik/posen.js) stehen einmal unter ihrem
+// Aussehen, die Schichten (grafik/schichten.js) unter ihrem Stück, Varianten (grafik/varianten.js) unter ihrem Gelände
 function tileGruppen(texte, daten, tileset) {
   const satzGroessen = Object.keys(tileset.saetze).map(Number).sort((erste, zweite) => zweite - erste);
   const namen = [...new Set(satzGroessen.flatMap((satzGroesse) => Object.keys(tileset.saetze[satzGroesse])))];
   const gruppen = new Map();
   const eintragen = (was, angabe) => {
     const schluessel = JSON.stringify(angabe);
-    if (!gruppen.has(schluessel)) gruppen.set(schluessel, { namen: [], angabe });
-    gruppen.get(schluessel).namen.push(was);
+    if (!gruppen.has(schluessel)) gruppen.set(schluessel, { namen: new Set(), angabe });
+    gruppen.get(schluessel).namen.add(was);
   };
   for (const name of namen) {
     const jeSatz = satzGroessen.filter((satzGroesse) => tileset.saetze[satzGroesse][name])
       .map((satzGroesse) => ({ satzGroesse, angabe: tileQuellenangabe(tileset, satzGroesse, name) }));
-    const anzeigename = tileName(texte, daten, name);
+    const anzeigename = tileName(texte, daten, aussehenDesTiles(name, { posen, schichten, varianten }));
     if (new Set(jeSatz.map(({ angabe }) => JSON.stringify(angabe))).size === 1) eintragen(anzeigename, jeSatz[0].angabe);
     else for (const { satzGroesse, angabe } of jeSatz) eintragen(`${anzeigename} (${satzGroesse} px)`, angabe);
   }
-  return [...gruppen.values()].map(({ namen: gruppenNamen, angabe }) => ({ was: gruppenNamen.join(", "), angabe }));
+  return [...gruppen.values()].map(({ namen: gruppenNamen, angabe }) => ({ was: [...gruppenNamen].join(", "), angabe }));
 }
 
 // Abschnitte des Fensters: [{ abschnitt, zeilen: [{ was, text?, link? }] }]; Abschnitte ohne Zeilen fallen weg
@@ -57,10 +62,7 @@ export function mitwirkendeSammeln(texte, { daten = null, tileset = null, klangk
   const { text } = texte;
   const angabe = (quellenangabe) => quellenangabeText(texte, quellenangabe, literatur);
   const abschnitte = [
-    { abschnitt: "impressum", zeilen: [
-      { was: IMPRESSUM.name, link: IMPRESSUM.repo },
-      { was: text("mitwirkende.kuerzel", { kuerzel: IMPRESSUM.kuerzel, name: IMPRESSUM.name }) },
-    ] },
+    { abschnitt: "impressum", zeilen: [{ was: IMPRESSUM.name, link: IMPRESSUM.repo }] },
     { abschnitt: "spiel", zeilen: ROLLEN.map(({ rolle, quellenangabe }) => ({ was: text(`mitwirkende.rolle.${rolle}`), text: angabe(quellenangabe) })) },
     { abschnitt: "vorbilder", zeilen: [{ was: VORBILDER.join(", ") }] },
     { abschnitt: "titelbilder", zeilen: titelbilder.map((bild, stelle) => ({ was: text("mitwirkende.titelbild", { nummer: stelle + 1 }), text: angabe(bild.quellenangabe) })) },

@@ -2,6 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { passendeSaetze, pixelZuRgba, tilesetPruefen, tileQuellenangabe } from "../src/anzeige/tilebilder.js";
 import tileset from "../grafik/tileset.js";
+import posen from "../grafik/posen.js";
+import schichten from "../grafik/schichten.js";
+import varianten from "../grafik/varianten.js";
 import { rohdaten, texte as texteJeSprache } from "../src/inhalt.js";
 const zeichensatz = rohdaten.zeichen; // Grundgerüst und Probeinhalt
 
@@ -68,11 +71,21 @@ test("das Tileset in grafik/ ist fehlerfrei, jedes Tile mit Quellenangabe", () =
   assert.deepEqual(tilesetPruefen(tileset, { texte: texteJeSprache.en }), []);
 });
 
+// Bilder einer Pose (grafik/posen.js) haben kein eigenes Zeichen, ihr Ersatz ist das Zeichen ihres Aussehens;
+// Schichten (grafik/schichten.js) liegen nur über einem Tile und brauchen keinen Ersatz; Varianten (grafik/varianten.js)
+// haben das Zeichen ihres Geländes
 test("jedes Tile hat einen Eintrag in den Zeichen als Ersatz", () => {
   const zeichenNamen = new Set([
     ...Object.keys(zeichensatz.gelaende), ...Object.keys(zeichensatz.wesen), ...Object.keys(zeichensatz.gegenstaende),
     ...Object.keys(zeichensatz.fallen ?? {}),
   ]);
+  for (const [aussehen, pose] of Object.entries(posen)) {
+    if (zeichenNamen.has(aussehen)) for (const tile of Object.values(pose.bilder)) zeichenNamen.add(tile);
+  }
+  for (const jeTraeger of Object.values(schichten.stuecke)) {
+    for (const bilder of Object.values(jeTraeger)) for (const tile of Object.values(bilder)) zeichenNamen.add(tile);
+  }
+  for (const [gelaende, liste] of Object.entries(varianten)) if (zeichenNamen.has(gelaende)) for (const { tile } of liste) zeichenNamen.add(tile);
   for (const satz of Object.values(tileset.saetze)) {
     for (const name of Object.keys(satz)) assert.ok(zeichenNamen.has(name), `${name} fehlt in den Zeichen`);
   }

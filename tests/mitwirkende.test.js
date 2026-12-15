@@ -31,7 +31,7 @@ test("Mitwirkende: alle Abschnitte in fester Folge, Rollen und Bibliotheken gül
   assert.deepEqual(abschnitte.map(({ abschnitt }) => abschnitt), ["impressum", "spiel", "vorbilder", "titelbilder", "tiles", "texte", "literatur", "bibliotheken"]);
   for (const { abschnitt } of abschnitte) assert.ok(texteJeSprache.en[`mitwirkende.abschnitt.${abschnitt}`], `en: ${abschnitt}`);
   const zeilen = (name) => abschnitte.find(({ abschnitt }) => abschnitt === name).zeilen;
-  assert.deepEqual(zeilen("impressum"), [{ was: IMPRESSUM.name, link: IMPRESSUM.repo }, { was: `chd: ${IMPRESSUM.name}` }]);
+  assert.deepEqual(zeilen("impressum"), [{ was: IMPRESSUM.name, link: IMPRESSUM.repo }]);
   assert.deepEqual(zeilen("spiel").map(({ text }) => text), ["chd", "chd · mit KI: Claude (Ausarbeitung)", "mit KI erstellt: Claude"]);
   for (const { rolle, quellenangabe } of ROLLEN) {
     for (const code of ["de", "en"]) {
@@ -54,6 +54,7 @@ test("Mitwirkende: Tiles nach Quellenangabe gruppiert, mit Namen aus den Texten;
   assert.match(gleich[0].was, /Wand/);
   assert.match(von("chd"), /Klappergeschirr/, "Name einer Falle aus den Texten");
   assert.match(von("chd"), /Ninkasi/);
+  assert.doesNotMatch(von("chd"), /ninkasi_2|Ninkasi.*Ninkasi/, "Bilder der Pose einmal unter dem Aussehen");
   assert.match(von("dpd"), /Schaummonster/, "Name eines Wesens aus den Texten");
   assert.match(von("dpd"), /Schwanzmonster/);
   assert.match(von("mad"), /Schleimmonster/);

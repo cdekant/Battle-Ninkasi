@@ -12,6 +12,9 @@ import { schichtenVon, feldVonIndex } from "../welt/schichten.js";
 import { aussehenVon, gesteuerteEntitaet } from "../kern/zustand.js";
 import { lichtWirkt, lichtAufFeld, stufeVonHelligkeit } from "../systeme/licht.js";
 import { wesenMitWahrnehmungsart } from "../systeme/sinne.js";
+import { poseBildnummer, schichtTiles } from "./posen.js";
+import { ausgeruestete } from "../systeme/ausruestung.js";
+import { variantenTile } from "./varianten.js";
 
 // Zeichen für ein Wesen, das Ninkasi nur spürt; ein eigenes Tile kommt mit der Darstellung (docs/Systemausbau.md, Punkt 13)
 const GESPUERT = { zeichen: "?", farbe: "#c9a0dc" };
@@ -26,12 +29,16 @@ const LICHT_UNTERSTE = 0.3, FARBANTEIL = 0.5;
 const farbeAlsZahlen = (farbe) => [1, 3, 5].map((stelle) => parseInt(farbe.slice(stelle, stelle + 2), 16));
 
 export class Renderer {
-  // zeichensatz: daten/zeichen.js; tilebilder: aus tilebilderErstellen oder null (nur Zeichen)
-  constructor(canvas, zeichensatz, tilebilder = null) {
+  // zeichensatz: daten/zeichen.js; tilebilder: aus tilebilderErstellen oder null (nur Zeichen);
+  // posen, schichten und varianten: grafik/posen.js, grafik/schichten.js und grafik/varianten.js
+  constructor(canvas, zeichensatz, tilebilder = null, { posen = {}, schichten = {}, varianten = {} } = {}) {
     this.canvas = canvas;
     this.pinsel = canvas.getContext("2d");
     this.zeichensatz = zeichensatz;
     this.tilebilder = tilebilder;
+    this.posen = posen;
+    this.schichten = schichten;
+    this.varianten = varianten;
   }
 
   tilebild(name, zoom) {
@@ -105,7 +112,10 @@ export class Renderer {
         // in Sicht das echte Gelände, sonst das erinnerte
         const sichtbar = sichtbareFelder.has(feldIndex);
         const gelaendeName = gelaendeNameNachKennung[sichtbar ? ebene.felder[y][x] : erinnert];
-        this.feldZeichnen(bildX, bildY, zoom, gelaendeName, zeichensatz.gelaende[gelaendeName], sichtbar ? 1 : DECKKRAFT_ERINNERT);
+        // die Variante des Felds, fest nach Tiefe und Lage; fehlt sie im passenden Satz, das Tile des Geländes
+        const variante = variantenTile(this.varianten, gelaendeName, zustand.tiefe, x, y);
+        const tileName = this.tilebild(variante, zoom) ? variante : gelaendeName;
+        this.feldZeichnen(bildX, bildY, zoom, tileName, zeichensatz.gelaende[gelaendeName], sichtbar ? 1 : DECKKRAFT_ERINNERT);
         if (!sichtbar) this.erinnerteDingeZeichnen(ebene, feldIndex, bildX, bildY, zoom);
       }
     }
@@ -132,7 +142,8 @@ export class Renderer {
       const bodenName = gelaendeNameNachKennung[ebene.felder[entitaet.position.y][entitaet.position.x]];
       const bodenAlsZeichen = !this.tilebild(bodenName, zoom);
       const hintergrund = bodenAlsZeichen ? zeichensatz.gelaende[bodenName]?.hintergrund : undefined;
-      this.feldZeichnen(bildX, bildY, zoom, aussehen, { ...zeichenEintrag, hintergrund }, 1);
+      if (istWesen(entitaet)) this.wesenZeichnen(spiel, entitaet, aussehen, bildX, bildY, zoom, { ...zeichenEintrag, hintergrund });
+      else this.feldZeichnen(bildX, bildY, zoom, aussehen, { ...zeichenEintrag, hintergrund }, 1);
     }
 
     // Gas schwebt über allem, das Licht liegt über dem Bild
@@ -140,6 +151,21 @@ export class Renderer {
     if (lichtWirkt(spiel)) this.lichtZeichnen(spiel, kamera, ansicht, zoom, sichtbareFelder);
     this.gespuertesZeichnen(spiel, kamera, ansicht, zoom);
     this.markierungenZeichnen(kamera, ansicht, zoom, markierungen);
+  }
+
+  // Ein Wesen im Bild seiner Pose (fehlt es im passenden Satz, unter dem Aussehen, dann als Bild 1), darüber die
+  // Schichten seiner angelegten Rüstung; als Zeichen gezeichnet bleibt es ohne Schichten
+  wesenZeichnen(spiel, wesen, aussehen, bildX, bildY, zoom, zeichenEintrag) {
+    const nummer = poseBildnummer(this.posen[aussehen], wesen);
+    const poseTile = nummer !== null ? this.posen[aussehen].bilder[nummer] : null;
+    const mitPose = Boolean(poseTile && this.tilebild(poseTile, zoom));
+    this.feldZeichnen(bildX, bildY, zoom, mitPose ? poseTile : aussehen, zeichenEintrag, 1);
+    if (!mitPose && !this.tilebild(aussehen, zoom)) return;
+    const stuecke = ausgeruestete(spiel, wesen).map((stueck) => ({ aussehen: aussehenVon(stueck), platz: stueck.ausruestung.platz }));
+    for (const schicht of schichtTiles(this.schichten, aussehen, mitPose ? nummer : 1, stuecke)) {
+      const bild = this.tilebild(schicht, zoom);
+      if (bild) this.pinsel.drawImage(bild, bildX * zoom, bildY * zoom, zoom, zoom);
+    }
   }
 
   // Wesen, die Ninkasi nur spürt (systeme/sinne.js): ein neutrales Zeichen ohne ihre Art, über dem Licht, damit es auch

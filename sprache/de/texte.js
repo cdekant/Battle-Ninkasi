@@ -1237,7 +1237,6 @@ export default {
   "mitwirkende.abschnitt.texte": "Texte",
   "mitwirkende.abschnitt.literatur": "Literatur",
   "mitwirkende.abschnitt.bibliotheken": "Bibliotheken und Lizenzen",
-  "mitwirkende.kuerzel": "{kuerzel}: {name}",
   "mitwirkende.rolle.idee": "Idee und Spieldesign",
   "mitwirkende.rolle.ausarbeitung": "Ausarbeitung von Design und Regeln",
   "mitwirkende.rolle.code": "Code",

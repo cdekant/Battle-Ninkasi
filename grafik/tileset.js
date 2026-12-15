@@ -6,67 +6,135 @@ import quellenangabe from "./quellenangabe.js";
 import bier64 from "./tiles/64/bier.js";
 import boden64 from "./tiles/64/boden.js";
 import braukessel64 from "./tiles/64/braukessel.js";
+import erde_0164 from "./tiles/64/erde-01.js";
 import essigbakterium64 from "./tiles/64/essigbakterium.js";
 import fernkaempfer_test64 from "./tiles/64/fernkaempfer-test.js";
 import holzkessel64 from "./tiles/64/holzkessel.js";
 import klappergeschirr64 from "./tiles/64/klappergeschirr.js";
+import kupferhelm_ninkasi64 from "./tiles/64/kupferhelm-ninkasi.js";
 import kupferkessel64 from "./tiles/64/kupferkessel.js";
+import lederhose_ninkasi_264 from "./tiles/64/lederhose-ninkasi-2.js";
+import lederhose_ninkasi64 from "./tiles/64/lederhose-ninkasi.js";
+import lederschuerze_ninkasi64 from "./tiles/64/lederschuerze-ninkasi.js";
+import lederwams_ninkasi_364 from "./tiles/64/lederwams-ninkasi-3.js";
+import lederwams_ninkasi64 from "./tiles/64/lederwams-ninkasi.js";
+import ninkasi_264 from "./tiles/64/ninkasi-2.js";
+import ninkasi_364 from "./tiles/64/ninkasi-3.js";
 import ninkasi64 from "./tiles/64/ninkasi.js";
+import plattenharnisch_ninkasi_364 from "./tiles/64/plattenharnisch-ninkasi-3.js";
+import plattenharnisch_ninkasi64 from "./tiles/64/plattenharnisch-ninkasi.js";
+import polsterrock_ninkasi_264 from "./tiles/64/polsterrock-ninkasi-2.js";
+import polsterrock_ninkasi_364 from "./tiles/64/polsterrock-ninkasi-3.js";
+import polsterrock_ninkasi64 from "./tiles/64/polsterrock-ninkasi.js";
 import schaummonster64 from "./tiles/64/schaummonster.js";
 import schleimmonster64 from "./tiles/64/schleimmonster.js";
+import schuppenhemd_ninkasi_364 from "./tiles/64/schuppenhemd-ninkasi-3.js";
+import schuppenhemd_ninkasi64 from "./tiles/64/schuppenhemd-ninkasi.js";
 import schwanzmonster64 from "./tiles/64/schwanzmonster.js";
 import tonkessel64 from "./tiles/64/tonkessel.js";
 import wand64 from "./tiles/64/wand.js";
+import wiese_0164 from "./tiles/64/wiese-01.js";
 import bier48 from "./tiles/48/bier.js";
 import boden48 from "./tiles/48/boden.js";
 import braukessel48 from "./tiles/48/braukessel.js";
+import erde_0148 from "./tiles/48/erde-01.js";
 import essigbakterium48 from "./tiles/48/essigbakterium.js";
 import fernkaempfer_test48 from "./tiles/48/fernkaempfer-test.js";
 import holzkessel48 from "./tiles/48/holzkessel.js";
 import klappergeschirr48 from "./tiles/48/klappergeschirr.js";
+import kupferhelm_ninkasi48 from "./tiles/48/kupferhelm-ninkasi.js";
 import kupferkessel48 from "./tiles/48/kupferkessel.js";
+import lederhose_ninkasi_248 from "./tiles/48/lederhose-ninkasi-2.js";
+import lederhose_ninkasi48 from "./tiles/48/lederhose-ninkasi.js";
+import lederschuerze_ninkasi48 from "./tiles/48/lederschuerze-ninkasi.js";
+import lederwams_ninkasi_348 from "./tiles/48/lederwams-ninkasi-3.js";
+import lederwams_ninkasi48 from "./tiles/48/lederwams-ninkasi.js";
+import ninkasi_248 from "./tiles/48/ninkasi-2.js";
+import ninkasi_348 from "./tiles/48/ninkasi-3.js";
 import ninkasi48 from "./tiles/48/ninkasi.js";
+import plattenharnisch_ninkasi_348 from "./tiles/48/plattenharnisch-ninkasi-3.js";
+import plattenharnisch_ninkasi48 from "./tiles/48/plattenharnisch-ninkasi.js";
+import polsterrock_ninkasi_248 from "./tiles/48/polsterrock-ninkasi-2.js";
+import polsterrock_ninkasi_348 from "./tiles/48/polsterrock-ninkasi-3.js";
+import polsterrock_ninkasi48 from "./tiles/48/polsterrock-ninkasi.js";
 import schaummonster48 from "./tiles/48/schaummonster.js";
 import schleimmonster48 from "./tiles/48/schleimmonster.js";
+import schuppenhemd_ninkasi_348 from "./tiles/48/schuppenhemd-ninkasi-3.js";
+import schuppenhemd_ninkasi48 from "./tiles/48/schuppenhemd-ninkasi.js";
 import schwanzmonster48 from "./tiles/48/schwanzmonster.js";
 import tonkessel48 from "./tiles/48/tonkessel.js";
 import wand48 from "./tiles/48/wand.js";
+import wiese_0148 from "./tiles/48/wiese-01.js";
 import bier32 from "./tiles/32/bier.js";
 import boden32 from "./tiles/32/boden.js";
 import braukessel32 from "./tiles/32/braukessel.js";
+import erde_0132 from "./tiles/32/erde-01.js";
 import essigbakterium32 from "./tiles/32/essigbakterium.js";
 import fernkaempfer_test32 from "./tiles/32/fernkaempfer-test.js";
 import holzkessel32 from "./tiles/32/holzkessel.js";
 import klappergeschirr32 from "./tiles/32/klappergeschirr.js";
+import kupferhelm_ninkasi32 from "./tiles/32/kupferhelm-ninkasi.js";
 import kupferkessel32 from "./tiles/32/kupferkessel.js";
+import lederhose_ninkasi_232 from "./tiles/32/lederhose-ninkasi-2.js";
+import lederhose_ninkasi32 from "./tiles/32/lederhose-ninkasi.js";
+import lederschuerze_ninkasi32 from "./tiles/32/lederschuerze-ninkasi.js";
+import lederwams_ninkasi_332 from "./tiles/32/lederwams-ninkasi-3.js";
+import lederwams_ninkasi32 from "./tiles/32/lederwams-ninkasi.js";
+import ninkasi_232 from "./tiles/32/ninkasi-2.js";
+import ninkasi_332 from "./tiles/32/ninkasi-3.js";
 import ninkasi32 from "./tiles/32/ninkasi.js";
+import plattenharnisch_ninkasi_332 from "./tiles/32/plattenharnisch-ninkasi-3.js";
+import plattenharnisch_ninkasi32 from "./tiles/32/plattenharnisch-ninkasi.js";
+import polsterrock_ninkasi_232 from "./tiles/32/polsterrock-ninkasi-2.js";
+import polsterrock_ninkasi_332 from "./tiles/32/polsterrock-ninkasi-3.js";
+import polsterrock_ninkasi32 from "./tiles/32/polsterrock-ninkasi.js";
 import schaummonster32 from "./tiles/32/schaummonster.js";
 import schleimmonster32 from "./tiles/32/schleimmonster.js";
+import schuppenhemd_ninkasi_332 from "./tiles/32/schuppenhemd-ninkasi-3.js";
+import schuppenhemd_ninkasi32 from "./tiles/32/schuppenhemd-ninkasi.js";
 import schwanzmonster32 from "./tiles/32/schwanzmonster.js";
 import tonkessel32 from "./tiles/32/tonkessel.js";
 import wand32 from "./tiles/32/wand.js";
+import wiese_0132 from "./tiles/32/wiese-01.js";
 import bier16 from "./tiles/16/bier.js";
 import boden16 from "./tiles/16/boden.js";
 import braukessel16 from "./tiles/16/braukessel.js";
+import erde_0116 from "./tiles/16/erde-01.js";
 import essigbakterium16 from "./tiles/16/essigbakterium.js";
 import fernkaempfer_test16 from "./tiles/16/fernkaempfer-test.js";
 import holzkessel16 from "./tiles/16/holzkessel.js";
 import klappergeschirr16 from "./tiles/16/klappergeschirr.js";
+import kupferhelm_ninkasi16 from "./tiles/16/kupferhelm-ninkasi.js";
 import kupferkessel16 from "./tiles/16/kupferkessel.js";
+import lederhose_ninkasi_216 from "./tiles/16/lederhose-ninkasi-2.js";
+import lederhose_ninkasi16 from "./tiles/16/lederhose-ninkasi.js";
+import lederschuerze_ninkasi16 from "./tiles/16/lederschuerze-ninkasi.js";
+import lederwams_ninkasi_316 from "./tiles/16/lederwams-ninkasi-3.js";
+import lederwams_ninkasi16 from "./tiles/16/lederwams-ninkasi.js";
+import ninkasi_216 from "./tiles/16/ninkasi-2.js";
+import ninkasi_316 from "./tiles/16/ninkasi-3.js";
 import ninkasi16 from "./tiles/16/ninkasi.js";
+import plattenharnisch_ninkasi_316 from "./tiles/16/plattenharnisch-ninkasi-3.js";
+import plattenharnisch_ninkasi16 from "./tiles/16/plattenharnisch-ninkasi.js";
+import polsterrock_ninkasi_216 from "./tiles/16/polsterrock-ninkasi-2.js";
+import polsterrock_ninkasi_316 from "./tiles/16/polsterrock-ninkasi-3.js";
+import polsterrock_ninkasi16 from "./tiles/16/polsterrock-ninkasi.js";
 import schaummonster16 from "./tiles/16/schaummonster.js";
 import schleimmonster16 from "./tiles/16/schleimmonster.js";
+import schuppenhemd_ninkasi_316 from "./tiles/16/schuppenhemd-ninkasi-3.js";
+import schuppenhemd_ninkasi16 from "./tiles/16/schuppenhemd-ninkasi.js";
 import schwanzmonster16 from "./tiles/16/schwanzmonster.js";
 import tonkessel16 from "./tiles/16/tonkessel.js";
 import wand16 from "./tiles/16/wand.js";
+import wiese_0116 from "./tiles/16/wiese-01.js";
 
 export default {
   palette,
   quellenangabe,
   saetze: {
-    64: { bier: bier64, boden: boden64, braukessel: braukessel64, essigbakterium: essigbakterium64, fernkaempfer_test: fernkaempfer_test64, holzkessel: holzkessel64, klappergeschirr: klappergeschirr64, kupferkessel: kupferkessel64, ninkasi: ninkasi64, schaummonster: schaummonster64, schleimmonster: schleimmonster64, schwanzmonster: schwanzmonster64, tonkessel: tonkessel64, wand: wand64 },
-    48: { bier: bier48, boden: boden48, braukessel: braukessel48, essigbakterium: essigbakterium48, fernkaempfer_test: fernkaempfer_test48, holzkessel: holzkessel48, klappergeschirr: klappergeschirr48, kupferkessel: kupferkessel48, ninkasi: ninkasi48, schaummonster: schaummonster48, schleimmonster: schleimmonster48, schwanzmonster: schwanzmonster48, tonkessel: tonkessel48, wand: wand48 },
-    32: { bier: bier32, boden: boden32, braukessel: braukessel32, essigbakterium: essigbakterium32, fernkaempfer_test: fernkaempfer_test32, holzkessel: holzkessel32, klappergeschirr: klappergeschirr32, kupferkessel: kupferkessel32, ninkasi: ninkasi32, schaummonster: schaummonster32, schleimmonster: schleimmonster32, schwanzmonster: schwanzmonster32, tonkessel: tonkessel32, wand: wand32 },
-    16: { bier: bier16, boden: boden16, braukessel: braukessel16, essigbakterium: essigbakterium16, fernkaempfer_test: fernkaempfer_test16, holzkessel: holzkessel16, klappergeschirr: klappergeschirr16, kupferkessel: kupferkessel16, ninkasi: ninkasi16, schaummonster: schaummonster16, schleimmonster: schleimmonster16, schwanzmonster: schwanzmonster16, tonkessel: tonkessel16, wand: wand16 },
+    64: { bier: bier64, boden: boden64, braukessel: braukessel64, erde_01: erde_0164, essigbakterium: essigbakterium64, fernkaempfer_test: fernkaempfer_test64, holzkessel: holzkessel64, klappergeschirr: klappergeschirr64, kupferhelm_ninkasi: kupferhelm_ninkasi64, kupferkessel: kupferkessel64, lederhose_ninkasi_2: lederhose_ninkasi_264, lederhose_ninkasi: lederhose_ninkasi64, lederschuerze_ninkasi: lederschuerze_ninkasi64, lederwams_ninkasi_3: lederwams_ninkasi_364, lederwams_ninkasi: lederwams_ninkasi64, ninkasi_2: ninkasi_264, ninkasi_3: ninkasi_364, ninkasi: ninkasi64, plattenharnisch_ninkasi_3: plattenharnisch_ninkasi_364, plattenharnisch_ninkasi: plattenharnisch_ninkasi64, polsterrock_ninkasi_2: polsterrock_ninkasi_264, polsterrock_ninkasi_3: polsterrock_ninkasi_364, polsterrock_ninkasi: polsterrock_ninkasi64, schaummonster: schaummonster64, schleimmonster: schleimmonster64, schuppenhemd_ninkasi_3: schuppenhemd_ninkasi_364, schuppenhemd_ninkasi: schuppenhemd_ninkasi64, schwanzmonster: schwanzmonster64, tonkessel: tonkessel64, wand: wand64, wiese_01: wiese_0164 },
+    48: { bier: bier48, boden: boden48, braukessel: braukessel48, erde_01: erde_0148, essigbakterium: essigbakterium48, fernkaempfer_test: fernkaempfer_test48, holzkessel: holzkessel48, klappergeschirr: klappergeschirr48, kupferhelm_ninkasi: kupferhelm_ninkasi48, kupferkessel: kupferkessel48, lederhose_ninkasi_2: lederhose_ninkasi_248, lederhose_ninkasi: lederhose_ninkasi48, lederschuerze_ninkasi: lederschuerze_ninkasi48, lederwams_ninkasi_3: lederwams_ninkasi_348, lederwams_ninkasi: lederwams_ninkasi48, ninkasi_2: ninkasi_248, ninkasi_3: ninkasi_348, ninkasi: ninkasi48, plattenharnisch_ninkasi_3: plattenharnisch_ninkasi_348, plattenharnisch_ninkasi: plattenharnisch_ninkasi48, polsterrock_ninkasi_2: polsterrock_ninkasi_248, polsterrock_ninkasi_3: polsterrock_ninkasi_348, polsterrock_ninkasi: polsterrock_ninkasi48, schaummonster: schaummonster48, schleimmonster: schleimmonster48, schuppenhemd_ninkasi_3: schuppenhemd_ninkasi_348, schuppenhemd_ninkasi: schuppenhemd_ninkasi48, schwanzmonster: schwanzmonster48, tonkessel: tonkessel48, wand: wand48, wiese_01: wiese_0148 },
+    32: { bier: bier32, boden: boden32, braukessel: braukessel32, erde_01: erde_0132, essigbakterium: essigbakterium32, fernkaempfer_test: fernkaempfer_test32, holzkessel: holzkessel32, klappergeschirr: klappergeschirr32, kupferhelm_ninkasi: kupferhelm_ninkasi32, kupferkessel: kupferkessel32, lederhose_ninkasi_2: lederhose_ninkasi_232, lederhose_ninkasi: lederhose_ninkasi32, lederschuerze_ninkasi: lederschuerze_ninkasi32, lederwams_ninkasi_3: lederwams_ninkasi_332, lederwams_ninkasi: lederwams_ninkasi32, ninkasi_2: ninkasi_232, ninkasi_3: ninkasi_332, ninkasi: ninkasi32, plattenharnisch_ninkasi_3: plattenharnisch_ninkasi_332, plattenharnisch_ninkasi: plattenharnisch_ninkasi32, polsterrock_ninkasi_2: polsterrock_ninkasi_232, polsterrock_ninkasi_3: polsterrock_ninkasi_332, polsterrock_ninkasi: polsterrock_ninkasi32, schaummonster: schaummonster32, schleimmonster: schleimmonster32, schuppenhemd_ninkasi_3: schuppenhemd_ninkasi_332, schuppenhemd_ninkasi: schuppenhemd_ninkasi32, schwanzmonster: schwanzmonster32, tonkessel: tonkessel32, wand: wand32, wiese_01: wiese_0132 },
+    16: { bier: bier16, boden: boden16, braukessel: braukessel16, erde_01: erde_0116, essigbakterium: essigbakterium16, fernkaempfer_test: fernkaempfer_test16, holzkessel: holzkessel16, klappergeschirr: klappergeschirr16, kupferhelm_ninkasi: kupferhelm_ninkasi16, kupferkessel: kupferkessel16, lederhose_ninkasi_2: lederhose_ninkasi_216, lederhose_ninkasi: lederhose_ninkasi16, lederschuerze_ninkasi: lederschuerze_ninkasi16, lederwams_ninkasi_3: lederwams_ninkasi_316, lederwams_ninkasi: lederwams_ninkasi16, ninkasi_2: ninkasi_216, ninkasi_3: ninkasi_316, ninkasi: ninkasi16, plattenharnisch_ninkasi_3: plattenharnisch_ninkasi_316, plattenharnisch_ninkasi: plattenharnisch_ninkasi16, polsterrock_ninkasi_2: polsterrock_ninkasi_216, polsterrock_ninkasi_3: polsterrock_ninkasi_316, polsterrock_ninkasi: polsterrock_ninkasi16, schaummonster: schaummonster16, schleimmonster: schleimmonster16, schuppenhemd_ninkasi_3: schuppenhemd_ninkasi_316, schuppenhemd_ninkasi: schuppenhemd_ninkasi16, schwanzmonster: schwanzmonster16, tonkessel: tonkessel16, wand: wand16, wiese_01: wiese_0116 },
   },
 };

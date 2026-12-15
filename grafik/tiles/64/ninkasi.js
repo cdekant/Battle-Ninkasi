@@ -1,5 +1,5 @@
 // Ninkasi: frontal nach dem Burney-Relief, nackt ohne Ausrüstung (Start), dunkler Rand; von chd gezeichnet, Bild 1 der
-// Animation (nach ninkasi_0001, die Bilder 2 und 3 warten im privaten Repo auf die Animation)
+// Animation (nach ninkasi_0001) und Standbild; Bilder 2 und 3 in ninkasi-2.js und ninkasi-3.js, Folge in grafik/posen.js
 // Pixelmatrix 64x64, ein Zeichen je Pixel, Schlüssel in ../../palette.js, "." durchsichtig
 export default {
   quellenangabe: {"art":"chd"},

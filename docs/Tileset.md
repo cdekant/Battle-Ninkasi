@@ -1,8 +1,8 @@
 # Battle Ninkasi - Tileset
 
-Stand: 2026-12-15
+Stand: 2026-12-16
 
-Zuständig für: `grafik/palette.js`, `grafik/quellenangabe.js`, `grafik/tileset.js`, `grafik/vorschau.html`, `grafik/tiles/*`, `src/anzeige/tilebilder.js`, `daten/zeichen.js`, `werkzeuge/tiles-ableiten.js`, `werkzeuge/palette-exportieren.js`, `werkzeuge/png.js`, `werkzeuge/png-einlesen.js`, `werkzeuge/png-ausgeben.js`
+Zuständig für: `grafik/palette.js`, `grafik/quellenangabe.js`, `grafik/tileset.js`, `grafik/posen.js`, `grafik/schichten.js`, `grafik/varianten.js`, `src/anzeige/posen.js`, `src/anzeige/varianten.js`, `grafik/vorschau.html`, `grafik/tiles/*`, `src/anzeige/tilebilder.js`, `daten/zeichen.js`, `werkzeuge/tiles-ableiten.js`, `werkzeuge/palette-exportieren.js`, `werkzeuge/png.js`, `werkzeuge/png-einlesen.js`, `werkzeuge/png-ausgeben.js`
 
 Mitprüfen bei Änderungen: [Anzeige.md](Anzeige.md), [Grundlagen.md](Grundlagen.md)
 
@@ -17,7 +17,7 @@ Verbindliche Regeln für jedes Tile, damit das Tileset wie aus einem Guss wirkt;
 + Draufsicht für den Boden, Figuren und Wände frontal bis leicht von vorn
 + Licht von links oben: Höhen oben links in der hellsten, Schatten unten rechts in der dunkelsten Stufe der eigenen Rampe; kein Licht von rechts, keine Glanzpunkte unten
 + Figuren mit dunklem Rand, Umgebung gedämpft, damit Figuren und Gegenstände sich abheben
-+ Zunächst keine Animation; Flackern von Licht ist ausgenommen, es entsteht in der Lichtkarte, nicht im Tile (Entwurf für bewegte Tiles siehe Varianten und Bewegung)
++ Keine laufende Animation: ein Wesen darf Posen haben, die je Aktion ein Bild weiterschalten (siehe Posen), die Bilder einer Pose unterscheiden sich nur in den bewegten Teilen; Flackern von Licht entsteht in der Lichtkarte, nicht im Tile (Entwurf siehe Bewegte Tiles)
 + Dynamisches Licht kommt zur eingezeichneten Beleuchtung hinzu (Lichtkarte über der Karte, siehe Licht in [Welt.md](Welt.md)); Tiles mit leuchtenden Pixeln (Augen, Glut) bekommen dafür später eine Maske
 + Farbwelt: Biertöne, Edelstahl, Kupfer, Stein, dazu Signalfarben (siehe Design in [Grundlagen.md](Grundlagen.md))
 
@@ -108,7 +108,7 @@ Verbindliche Regeln für jedes Tile, damit das Tileset wie aus einem Guss wirkt;
 + Innerhalb einer Rampe von dunkel nach hell; `.` ist durchsichtig
 + Signalfarben tragen eine Bedeutung im Spiel und stehen nicht großflächig für neutrales Material (Hopfen hat deshalb eine eigene Rampe); kleine Akzente wie rote Augen sind erlaubt
 + Die Namen der Tiles folgen den Schlüsseln in `daten/zeichen.js` (`boden`, `wand`, `ninkasi`, `essigbakterium`, `bier` usw.)
-+ Ninkasi ist frontal nach dem Burney-Relief gezeichnet (gemeinfreies altbabylonisches Relief, nur als Vorlage benutzt), nackt, da sie ohne Ausrüstung startet; Ausrüstung kommt später als eigene Tiles oder Varianten
++ Ninkasi ist frontal nach dem Burney-Relief gezeichnet (gemeinfreies altbabylonisches Relief, nur als Vorlage benutzt), nackt, da sie ohne Ausrüstung startet; drei Bilder für ihre Posen (`ninkasi`, `ninkasi_2`, `ninkasi_3`): von Bild 1 auf 2 ändern sich nur die Beine, von 2 auf 3 Kopf, Arme und Oberkörper; Rüstung liegt als Pixelschicht über ihr (siehe Schichten); die Lippen sind in allen Bildern Rosa, keine Signalfarbe, weil diese beim Ableiten Vorrang hat und in 16 und 32 px das Gesicht rot färbt
 + Erste Entwürfe darf Claude mit einem Hilfsskript vorzeichnen (Fugen, Rauschen) und dann von Hand nacharbeiten; maßgeblich ist allein die Datendatei, das Hilfsskript kommt nicht ins Repo
 + Der Renderer baut die Bilder beim Start aus den Pixeldaten (Offscreen-Canvas); kein Build-Schritt, keine PNG-Dateien im Repo
 + Vorteile: Änderungen sind im Git-Diff lesbar, Claude kann jedes Pixel gezielt ändern, Palettenwechsel färbt alle Tiles zugleich um
@@ -119,17 +119,75 @@ Verbindliche Regeln für jedes Tile, damit das Tileset wie aus einem Guss wirkt;
 + Vorerst ein einziges Wand-Tile: helle Quader mit Mauerkrone, deutlich heller als der dunkle Boden
 + Später möglich: zwei Ansichten (Oberseite, Vorderseite), der Renderer wählt die Vorderseite, wenn unter der Wand ein begehbares Feld liegt; reine Anzeige, weitere Nachbarschaftsregeln (Ecken, Übergänge) erst bei Bedarf
 
-## Varianten und Bewegung
+## Posen
 
-Entwurf, zurückgestellt (Stand 2026-11-20); entschieden sind nur die zwei Stufen der Varianten, die Fibel ändert sich erst beim Wiederaufnehmen. Gehört zu Punkt 12 in [Systemausbau.md](Systemausbau.md), die Effektschicht steht in [Animationen.md](Animationen.md).
+Ein Wesen kann statt eines Tiles mehrere Bilder haben, zwischen denen es mit jeder eigenen Aktion weiterschaltet; das Bild läuft nicht von selbst, sondern zeigt, dass gehandelt wurde.
 
-+ Ziel: Boden und Wände nicht alle identisch, sondern mit kleinen Variationen, damit die Karte lebendiger wirkt
-+ Der Renderer wählt die Variante fest nach Ebene und Feld (Streuwert aus Ebene und Koordinaten), nicht mit dem Spiel-Zufall: gleich nach dem Neuladen, das Nachspielen bleibt unberührt
-+ Varianten als eigene Tiles mit Nummer (`boden-01`, `boden-02` ...) und Gewicht, z.B. der schlichte Boden häufig, Riss oder Fleck selten
-+ Entschieden zwei Stufen: Grundvarianten mit kaum sichtbaren Unterschieden (etwa 3 je Geländeart) und seltene Schmuckstücke (Risse, Pfützen, Moos); Schmuck wahlweise als eigene Schicht über dem Boden, dann frei kombinierbar
-+ Regeln für die Fibel: dieselbe Palette, kein neuer Blickfang, nahtlos kachelbar (Prüfung in der 3x3-Kachelung der Vorschau); die kleinen Sätze werden wie gewohnt abgeleitet
+Daten:
+
++ `grafik/posen.js`: je Aussehen (Schlüssel wie in `daten/zeichen.js`) `bilder` als Nummer zu Tile-Schlüssel und `folgen` als Liste von Nummern je Aktionsart, dazu Pflicht `vorgabe`; heute nur Ninkasi mit `vorgabe: [1, 2, 3, 2]`
++ Aktionsarten einer Folge sind die Werte der letzten Aktion: die Schlüssel in `daten/aktionen.js` und die eigenen Namen `waffenwechsel` und `lautlos` (siehe [Architektur.md](Architektur.md), Befehle); eine eigene Folge für Angriff oder Zauber ist ein weiterer Eintrag unter `folgen`
++ Die Bilder sind gewöhnliche Tiles mit eigener Quellenangabe; ihr Ersatz ist das Zeichen ihres Aussehens
+
+Schnittstellen (`src/anzeige/posen.js`, ohne DOM):
+
++ `poseBildnummer(pose, entitaet)`: Folge nach `entitaet.letzteAktion`, sonst `vorgabe`, Stelle `zuege` modulo Länge; null ohne Folge
++ `posenPruefen(posen, tileset, aktionsarten)`: jedes Bild ein Tile im größten Satz, jede Folge eine bekannte Aktionsart, nicht leer, nur vorhandene Bilder, `vorgabe` vorhanden; `aktionsartenDerPosen(daten)` liefert die erlaubten Aktionsarten; `src/main.js` prüft beim Start, Fehler erscheinen wie Datenfehler
++ `aussehenDesTiles(posen, tile, schichten?)`: das Aussehen, zu dessen Pose ein Tile gehört, oder das Stück, dessen Schicht es ist (Mitwirkende nennen die Bilder einmal unter ihm)
+
+Regeln:
+
++ Reine Anzeige ohne eigenen Zustand: `zuege` und `letzteAktion` führt die Logik ohnehin (`befehlAusfuehren` in `src/kern/spiel.js`), nur Aktionen mit Zeit zählen; ein geladener Stand zeigt dasselbe Bild
++ Der Renderer zeichnet für Wesen das Bild der Pose, fehlt es im passenden Satz, das Tile unter dem Aussehen
+
+## Schichten
+
+Angelegte Rüstung liegt als eigene Pixelschicht über dem Bild der Trägerin, passend zum Bild ihrer Pose; so braucht ein Stück keine eigene Figur, und Stücke lassen sich frei kombinieren.
+
+Daten:
+
++ `grafik/schichten.js`: `reihenfolge` der Plätze von unten nach oben (heute `beine`, `brust`, `kopf`; Hand, Hals und Finger ohne Schicht) und `stuecke` je Gegenstand (Schlüssel wie sein Aussehen) und Aussehen der Trägerin die Tiles je Bild der Pose; eine Trägerin ohne Posen hat nur Bild 1
++ Ein Schicht-Tile heißt nach Stück und Trägerin (`lederhose_ninkasi`), weitere Bilder mit ihrer Nummer (`lederhose_ninkasi_2`); Bilder, die gleich aussehen, teilen sich ein Tile
++ Schichten sind Figuren nach der Fibel (Umriss, Licht von links oben), deckungsgleich mit der Trägerin gezeichnet und ohne Zeichen als Ersatz
++ Heute Probeschichten von Claude für die sieben Rüstungsteile des Probeinhalts (Lederhose, Lederwams, Lederschürze, Polsterrock, Schuppenhemd, Plattenharnisch, Kupferhelm), aus der Körperfläche der Pose in der Rampe des Materials gefärbt, Säume, wo die Schicht an Haut grenzt
+
+Schnittstellen (`src/anzeige/posen.js`):
+
++ `schichtTiles(schichten, traegerAussehen, bildnummer, stuecke)`: Tiles in Zeichenfolge; `stuecke` sind die angelegten Stücke als `{ aussehen, platz }`, ohne Pose gilt Bild 1; Stücke ohne Schicht oder auf Plätzen außerhalb der Reihenfolge fallen weg
++ `schichtenPruefen(schichten, tileset, posen, daten)`: jedes Tile im größten Satz, jedes Stück ein Gegenstand zum Anlegen mit Platz in der Reihenfolge, jedes Bild der Pose belegt und kein anderes, jeder Platz der Reihenfolge einer aus `regeln.ausruestung.plaetze`; `src/main.js` prüft beim Start mit den Posen
+
+Regeln:
+
++ Der Renderer zeichnet die Schichten über ein Wesen, das als Tile gezeichnet ist, im selben Satz; fehlt das Bild der Pose im Satz, gilt für Figur und Schichten Bild 1; fehlt eine Schicht im Satz, fällt nur sie weg
++ Waffen in der Hand und Schmuck haben noch keine Schicht (siehe [Systemausbau.md](Systemausbau.md), Punkt 13)
+
+## Varianten
+
+Boden und Wände sind nicht alle gleich, sondern zeigen hier und da eine Variante, damit die Karte lebendiger wirkt.
+
+Daten:
+
++ `grafik/varianten.js`: je Gelände (Schlüssel wie in `daten/gelaende.js`) eine Liste `{ tile, gewicht }` mit ganzen Gewichten; das Grundbild steht selbst in der Liste; heute `boden` mit `boden` 86, `erde_01` 7 und `wiese_01` 7 (Erde und Wiese von dpd)
++ Varianten sind gewöhnliche Tiles mit eigener Quellenangabe und dem Zeichen ihres Geländes als Ersatz; die Mitwirkenden nennen sie unter ihrem Gelände
+
+Schnittstellen (`src/anzeige/varianten.js`, ohne DOM):
+
++ `streuwert(tiefe, x, y)`: ganze Zahl von 0 bis 2^32-1, gemischt nach Art von murmur3 mit `Math.imul`
++ `variantenTile(varianten, gelaende, tiefe, x, y)`: Tile nach Gewicht aus dem Streuwert, ohne Varianten das Gelände
++ `variantenPruefen(varianten, tileset, daten)`: jedes Gelände vorhanden, Liste nicht leer, jedes Tile im größten Satz, jedes Gewicht eine ganze Zahl über 0; `src/main.js` prüft beim Start mit Posen und Schichten
+
+Regeln:
+
++ Der Renderer wählt die Variante fest nach Tiefe (`zustand.tiefe`) und Feld, nicht mit dem Spiel-Zufall: gleich nach dem Neuladen und beim Wiederkehren, das Nachspielen bleibt unberührt; erinnerte Felder zeigen dieselbe Variante; fehlt die Variante im passenden Satz, das Tile des Geländes
++ Zwei Stufen sind entschieden: Grundvarianten mit kaum sichtbaren Unterschieden (etwa 3 je Geländeart) und seltene Schmuckstücke (Risse, Pfützen, Moos); Schmuck wahlweise später als eigene Schicht über dem Boden, dann frei kombinierbar
++ Regeln für die Fibel: dieselbe Palette, kein neuer Blickfang, nahtlos kachelbar (Prüfung in der 3x3-Kachelung der Vorschau); die kleinen Sätze werden wie gewohnt abgeleitet; Erde und Wiese sind von dpd und bleiben vorerst wie gemalt, auch wenn die Wiese heller ist und Säure und Gift als Tupfen nutzt (die in 48, 32 und 16 px beim Ableiten wegfallen)
 + Die Vorderseite der Wand (siehe Wände von vorn) passt in dasselbe Paket
-+ Bewegte Tiles (blubbernder Gärbottich, flackerndes Feuer, wogendes Gas): mehrere Bilder je Tile, Takt aus der Effektschicht ([Animationen.md](Animationen.md)), auch wenn keine Spielzeit vergeht; hebt "Zunächst keine Animation" auf
+
+## Bewegte Tiles
+
+Entwurf, zurückgestellt; gehört zu Punkt 13 in [Systemausbau.md](Systemausbau.md), die Effektschicht steht in [Animationen.md](Animationen.md).
+
++ Bewegte Tiles (blubbernder Gärbottich, flackerndes Feuer, wogendes Gas): mehrere Bilder je Tile, Takt aus der Effektschicht ([Animationen.md](Animationen.md)), auch wenn keine Spielzeit vergeht; hebt "Keine laufende Animation" auf
 
 ## Vorschau und Abstimmung
 
@@ -155,5 +213,5 @@ Entwurf, zurückgestellt (Stand 2026-11-20); entschieden sind nur die zwei Stufe
 + `grafik/palette.js`: Palette
 + `grafik/tileset.js`: Palette, Quellenangabe und Tiles je Satz (`saetze: { 64: { bier, boden, ... }, 48: { ... }, 32: { ... }, 16: { ... } }`), Einstieg für Renderer und Vorschau; erzeugt vom Werkzeug, nicht von Hand ändern
 + `grafik/tiles/<Satz>/<name>.js`: ein Tile je Datei, Dateinamen klein mit Bindestrichen (z. B. `ninkasi.js`); der Schlüssel in `grafik/tileset.js` ist der Dateiname mit Unterstrichen statt Bindestrichen, wie in `daten/zeichen.js` (`fernkaempfer-test.js` ist das Tile von `fernkaempfer_test`)
-+ Quellenangabe der Tiles (Format in [Texte.md](Texte.md), Quellenangabe): `grafik/quellenangabe.js` hält von Hand `{ vorgabe, saetze }`, die Vorgabe gilt für alle Tiles, ein Eintrag unter `saetze` statt ihrer für einen ganzen Satz; ein Tile mit eigenem Feld `quellenangabe` geht beidem vor; `tileQuellenangabe` in `src/anzeige/tilebilder.js` sucht die geltende, `tilesetPruefen` verlangt für jedes Tile eine gültige; das Werkzeug zum Ableiten wird nie genannt; die Tilewerkstatt zeigt die Angabe unter dem Namen; heute gilt die Vorgabe `generiert` mit Claude, außer für die von Hand gemalten Tiles (`chd`, auch Ninkasi), Schaummonster und Schwanzmonster (`von` dpd), Schleimmonster und Fernkämpfer-Test (`von` mad)
++ Quellenangabe der Tiles (Format in [Texte.md](Texte.md), Quellenangabe): `grafik/quellenangabe.js` hält von Hand `{ vorgabe, saetze }`, die Vorgabe gilt für alle Tiles, ein Eintrag unter `saetze` statt ihrer für einen ganzen Satz; ein Tile mit eigenem Feld `quellenangabe` geht beidem vor; `tileQuellenangabe` in `src/anzeige/tilebilder.js` sucht die geltende, `tilesetPruefen` verlangt für jedes Tile eine gültige; das Werkzeug zum Ableiten wird nie genannt; die Tilewerkstatt zeigt die Angabe unter dem Namen; heute gilt die Vorgabe `generiert` mit Claude, außer für die von Hand gemalten Tiles (`chd`, auch Ninkasi mit ihren Posen), Schaummonster und Schwanzmonster (`von` dpd), Schleimmonster und Fernkämpfer-Test (`von` mad)
 + `grafik/vorschau.html`: Vorschauseite; sie ist Code und steht unter der Codelizenz

@@ -1,6 +1,6 @@
 # Battle Ninkasi - Systemausbau
 
-Stand: 2026-12-15
+Stand: 2026-12-16
 
 Mitprüfen bei Änderungen: alle Dokumente, deren Punkte hier umgesetzt werden
 
@@ -119,17 +119,15 @@ Status: offen, ohne festen Platz in der Reihenfolge
 
 ## 13. Darstellung
 
-Status: zurückgestellt, Entwurf in [Animationen.md](Animationen.md) und [Tileset.md](Tileset.md), Varianten und Bewegung; reine Anzeige ohne Einfluss auf die Logik
+Status: begonnen (Posen, Schichten und Varianten in [Tileset.md](Tileset.md)), sonst zurückgestellt, Entwurf in [Animationen.md](Animationen.md) und [Tileset.md](Tileset.md), Bewegte Tiles; reine Anzeige ohne Einfluss auf die Logik
 
 + Gerüst für Effekte im Bildtakt statt `src/anzeige/animation.js`
 + Kampfanimation: schwebende Zahlen für Schaden, Krit und Heilung, Aufblitzen bei Treffern, Explosion und Schwall aus der Meldung `flaeche`, Geschosse
-+ Varianten und Schmuck für Boden und Wand, Vorderseite der Wand
-+ Nächste Sitzung (vorgemerkt 2026-12-15): ein System zur Anzeige über die einfache Darstellung hinaus, mit drei Fragen:
-  + Bodenarten: Erde, Stein, Holz, Metall als eigene Gelände mit Eigenschaften (etwa Geräusch beim Schritt), jede in mehreren Tiles; `grafik/varianten.js` ordnet einer Bodenart ihre Bilder mit Gewicht zu (Erde: `domi-erde-01` und `domi-wiesen-01` von dpd im privaten Repo, je 6 %), der Renderer wählt fest nach Ebene und Feld; der Ebenenbau muss die Bodenarten legen (ändert Fingerabdrücke und Bot)
-  + Animation der Ninkasi: ein Bild weiter je Aktion, Folge 1, 2, 3, 2 (`ninkasi_0001` bis `_0003` von chd im privaten Repo, Bild 1 ist heute das Standbild); von 1 auf 2 ändern sich nur die Beine, von 2 auf 3 Kopf, Arme und Oberkörper
-  + Rüstung als Pixelschichten je Platz am Körper, passend zur Pose der Animation (eine Hose braucht Bild 1 und 2, ein Helm Bild 2 und 3)
++ Weitere Varianten und Schmuck für Boden und Wand (siehe [Tileset.md](Tileset.md), Varianten), Vorderseite der Wand
++ Bodenarten als eigene Gelände (Erde, Stein, Holz, Metall) mit Eigenschaften, etwa Geräusch beim Schritt, jede mit eigenen Varianten; zurückgestellt bis zum leisen Lärm für Schritte, weil sie sich ohne Geräusch in der Logik nicht unterscheiden; der Ebenenbau legt sie dann je Ebene (`ebenendaten.gelaende.boden`) und später je Raum, `zerstoerbar.wird` und `verbrenntZu` der Tür verweisen dann auf den Boden der Ebene statt auf `boden`; ändert Fingerabdrücke und Bot
 + Bewegte Tiles
-+ Rüstung und Schmuck verändern das Aussehen von Ninkasis Tile: je Platz am Körper eine eigene Pixelschicht über dem Grundtile (siehe [Tileset.md](Tileset.md))
++ Schichten für Waffen in der Hand und Schmuck an Hals und Finger, für Wesen außer Ninkasi und echte Bilder statt der Probeschichten (siehe [Tileset.md](Tileset.md), Schichten)
++ Eigene Folgen der Posen je Aktion (Angriff, Zauber) und nach Lage (im Kampf, ein bestimmter Spruch): die Daten tragen Folgen je Aktionsart schon (siehe [Tileset.md](Tileset.md), Posen), Lage und Spruch brauchen eine Bedingung in `grafik/posen.js` und Bilder
 + Metaeffekte des Pegels und der LP (siehe [Oberflaeche.md](Oberflaeche.md), Klassen der Elemente)
 + Weiches Scrollen der Kamera (siehe [Anzeige.md](Anzeige.md), Kamera)
 + Licht: leuchtende Pixel (Augen, Glut) nach der Abdunklung neu zeichnen, mit einer Maske je Tile; Flackern über den kosmetischen Zufall; dieselbe Abdunklung auch für erinnerte Felder (siehe [Anzeige.md](Anzeige.md), Anzeige und [Tileset.md](Tileset.md))

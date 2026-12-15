@@ -1,6 +1,6 @@
 # Battle Ninkasi - Anzeige
 
-Stand: 2026-12-10
+Stand: 2026-12-16
 
 Zuständig für: `schrift/*`, `src/anzeige/renderer.js`, `src/anzeige/kamera.js`, `src/anzeige/oberflaeche.js`, `src/anzeige/log.js`, `src/anzeige/logzeilen.js`, `src/anzeige/ankuendigungen.js`, `src/anzeige/animation.js`, `src/anzeige/pegelanzeige.js`, `src/anzeige/minikarte.js`, `src/anzeige/bedienzeile.js`, `src/anzeige/beschreibung.js`, `src/anzeige/symbole.js`, `src/anzeige/stil.css`, `src/systeme/wahrnehmbar.js`, `src/anzeige/klangplan.js`, `src/anzeige/klangspieler.js`, `klang/*`
 
@@ -20,7 +20,7 @@ Daten:
 
 Schnittstellen:
 
-+ `Renderer` (`src/anzeige/renderer.js`): zeichnet die Karte auf ein Canvas und liest den Zustand nur; `ansicht(zoom)` passt das Canvas an seinen Container an und gibt den Ausschnitt in Feldern; Bilder aus `src/anzeige/tilebilder.js`, beim Start gebaut, Fehler im Tileset erscheinen wie Datenfehler; Zeichen und Tile einer Entität sucht er unter `aussehenVon` (Vorgabe der Typ, siehe [Architektur.md](Architektur.md), Entitäten und Komponenten); was die Erinnerung festhält, steht schon als Typ darin
++ `Renderer` (`src/anzeige/renderer.js`): zeichnet die Karte auf ein Canvas und liest den Zustand nur; `ansicht(zoom)` passt das Canvas an seinen Container an und gibt den Ausschnitt in Feldern; Bilder aus `src/anzeige/tilebilder.js`, beim Start gebaut, Fehler im Tileset erscheinen wie Datenfehler; Zeichen und Tile einer Entität sucht er unter `aussehenVon` (Vorgabe der Typ, siehe [Architektur.md](Architektur.md), Entitäten und Komponenten), für Wesen mit Posen das Bild ihres Zugs und darüber die Schichten ihrer angelegten Rüstung (`{ posen, schichten, varianten }` aus `grafik/posen.js`, `grafik/schichten.js` und `grafik/varianten.js` im Konstruktor, siehe [Tileset.md](Tileset.md), Posen und Schichten), für Gelände die Variante des Felds (siehe [Tileset.md](Tileset.md), Varianten); was die Erinnerung festhält, steht schon als Typ darin
 + Markierungen über der Karte: Wegvorschau, Feld unter dem Zeiger, die Zielfelder angekündigter Angriffe sichtbarer Gegner (rötlich, `angekuendigteFelder` in `src/anzeige/ankuendigungen.js`, beim Zeichnen aus `laufendeAktion` berechnet, nicht gespeichert), die Vorschau des Zielmodus und das fliegende Geschoss (`src/anzeige/animation.js`, siehe [Bedienung.md](Bedienung.md), Zielmodus)
 + Bilder von Gegenständen im HTML (`src/anzeige/symbole.js`): `symbolquelle(tilebilder)` macht aus den Tiles des Satzes 32 je Name einmal eine data-URL (in `src/main.js` gebaut, für Fenster als `symbole` der Umgebung, für die Seitenleiste im Konstruktor von `Oberflaeche`); `symbolHtml(daten, bilder, gegenstand, titel?)` gibt das Bild unter `aussehenVon` oder, ohne Tile oder ohne Bilder (Node), das Zeichen aus `daten/zeichen.js` in seiner Farbe
 + Wahrnehmbarkeit (`src/systeme/wahrnehmbar.js`, reine Lesefunktionen mit Tests): `meldungWahrnehmbar`, `geraeuschGehoert`, `richtungZu` (acht Himmelsrichtungen)
@@ -146,7 +146,7 @@ Regeln:
 
 ## Tests
 
-+ `tests/oberflaeche.test.js` (Seite, Logzeilen, Log, Anzeige von Menü, Seitenleiste und Bedienzeile, Minikarte), `tests/pegelanzeige.test.js`, `tests/untersuchen.test.js` (Wahrnehmbarkeit der Meldungen), `tests/tilebilder.test.js` und `tests/tiles-ableiten.test.js` (siehe [Tileset.md](Tileset.md)), `tests/kompendium.test.js` (Steckbriefe und Lücken), `tests/klangplan.test.js` (Katalog gegen die Meldungen der Logik und die Dateien, Muster, Takt, Ausdünnen, Übergänge, Stimmen); den Abspieler prüft nur das Ohr im Browser
++ `tests/oberflaeche.test.js` (Seite, Logzeilen, Log, Anzeige von Menü, Seitenleiste und Bedienzeile, Minikarte), `tests/pegelanzeige.test.js`, `tests/untersuchen.test.js` (Wahrnehmbarkeit der Meldungen), `tests/tilebilder.test.js`, `tests/tiles-ableiten.test.js` `tests/posen.test.js` und `tests/varianten.test.js` (siehe [Tileset.md](Tileset.md)), `tests/kompendium.test.js` (Steckbriefe und Lücken), `tests/klangplan.test.js` (Katalog gegen die Meldungen der Logik und die Dateien, Muster, Takt, Ausdünnen, Übergänge, Stimmen); den Abspieler prüft nur das Ohr im Browser
 
 ## Verweise
 

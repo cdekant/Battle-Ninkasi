@@ -1,6 +1,6 @@
 # Battle Ninkasi - Titelbildschirm
 
-Stand: 2026-11-30
+Stand: 2026-12-16
 
 Zuständig für: `src/eingabe/titel.js`, `src/eingabe/arenawahl.js`, `src/eingabe/chronik.js`, `src/eingabe/mitwirkende.js`, `src/anzeige/titel.js`, `src/anzeige/titelbilder.js`, `src/anzeige/titeleffekte.js`, `src/anzeige/mitwirkende.js`, `grafik/titel/*`
 
@@ -122,11 +122,11 @@ Damit die Ideen später ohne Umbau dazukommen:
 
 + Menü: nach Hilfe der Eintrag Mitwirkende; er öffnet die Fensterart `mitwirkende` (`src/eingabe/mitwirkende.js`), nur zum Lesen, Esc schließt; den Inhalt baut `src/anzeige/mitwirkende.js`, gesammelt von `mitwirkendeSammeln` ohne DOM
 + Abschnitte in fester Folge, je Zeile was und leise dahinter die Quellenangabe (siehe [Texte.md](Texte.md), Quellenangabe); ein Abschnitt ohne Daten fällt weg:
-  + Impressum: Name mit Link zum Repo und die Auflösung des Kürzels "chd" (`IMPRESSUM`)
+  + Impressum: Name mit Link zum Repo (`IMPRESSUM`)
   + Spiel: die Rollen am Spiel selbst (`ROLLEN`), je mit Quellenangabe: Idee und Spieldesign `chd`, Ausarbeitung von Design und Regeln `chd` mit Claude (Ausarbeitung), Code `generiert` mit Claude
   + Vorbilder: die Spiele, von denen Ideen kommen, nur die Titel (`VORBILDER`)
   + Titelbilder: alle, auch nicht freigeschaltete, nur als "Titelbild 1" usw., damit kein Motiv verraten wird
-  + Tiles: nach gleicher Quellenangabe gruppiert, mit den Namen aus den Texten von Gelände, Wesen, Gegenständen und Fallen gleichen Schlüssels; weicht die Angabe eines Tiles zwischen den Sätzen ab, steht es je Satz mit Größe da (siehe [Tileset.md](Tileset.md), Ablage und Lizenz)
+  + Tiles: nach gleicher Quellenangabe gruppiert, mit den Namen aus den Texten von Gelände, Wesen, Gegenständen und Fallen gleichen Schlüssels; die Bilder einer Pose stehen einmal unter ihrem Aussehen (siehe [Tileset.md](Tileset.md), Posen); weicht die Angabe eines Tiles zwischen den Sätzen ab, steht es je Satz mit Größe da (siehe [Tileset.md](Tileset.md), Ablage und Lizenz)
   + Klänge: je Klang aus `klang/klaenge.js` mit seiner Quellenangabe und dem Namen aus den Texten wie bei den Tiles, darin wer ihn mit welchem Instrument gespielt hat (siehe [Anzeige.md](Anzeige.md), Klang)
   + Texte: jeder Korpustext der gewählten Sprache mit Titel und Quellenangabe aus dem Kopf
   + Literatur: das ganze Verzeichnis `sprache/literatur.json` als volle Angabe (`literaturangabe`), alphabetisch

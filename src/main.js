@@ -6,6 +6,9 @@
 import VERSION from "./version.js";
 import { rohdaten, texte as texteJeSprache } from "./inhalt.js";
 import tileset from "../grafik/tileset.js";
+import posen from "../grafik/posen.js";
+import schichten from "../grafik/schichten.js";
+import varianten from "../grafik/varianten.js";
 import grammatikDe from "../sprache/de/grammatik.js";
 import grammatikEn from "../sprache/en/grammatik.js";
 import { spracheWaehlen } from "./eingabe/einstellungskatalog.js";
@@ -25,6 +28,8 @@ import { erstelleTexte } from "./anzeige/texte.js";
 import { erstelleGrammatik } from "./anzeige/grammatik.js";
 import { Renderer } from "./anzeige/renderer.js";
 import { tilebilderErstellen } from "./anzeige/tilebilder.js";
+import { posenPruefen, schichtenPruefen, aktionsartenDerPosen } from "./anzeige/posen.js";
+import { variantenPruefen } from "./anzeige/varianten.js";
 import { symbolquelle } from "./anzeige/symbole.js";
 import { neueKamera, folgen } from "./anzeige/kamera.js";
 import { Oberflaeche } from "./anzeige/oberflaeche.js";
@@ -214,6 +219,8 @@ let daten, tilebilder;
 try {
   daten = datenLaden(rohdaten, { texte: texteJeSprache.de, nomenPruefen: grammatik.pruefen });
   tilebilder = tilebilderErstellen(tileset);
+  const grafikFehler = [...posenPruefen(posen, tileset, aktionsartenDerPosen(daten)), ...schichtenPruefen(schichten, tileset, posen, daten), ...variantenPruefen(varianten, tileset, daten)];
+  if (grafikFehler.length) throw new Error(grafikFehler.join("\n"));
 } catch (fehler) {
   fehlerZeigen(texte.text("ui.datenfehler"), fehler.message);
   throw fehler;
@@ -226,7 +233,7 @@ if (ninkasiBild) document.getElementById("favicon").href = ninkasiBild.toDataURL
 const spielElement = document.getElementById("spiel");
 
 const kartenCanvas = document.getElementById("karte-canvas");
-const renderer = new Renderer(kartenCanvas, daten.zeichen, tilebilder);
+const renderer = new Renderer(kartenCanvas, daten.zeichen, tilebilder, { posen, schichten, varianten });
 const symbole = symbolquelle(tilebilder);
 const oberflaeche = new Oberflaeche(document.getElementById("seiteninhalt"), texte, VERSION, symbole);
 const seitenkopfElement = document.getElementById("seitenkopf");
