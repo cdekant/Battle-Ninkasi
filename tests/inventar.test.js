@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import "../src/kern/spiel.js"; // meldet Bausteine, Systeme und Verhaltensmodule an
-import { miniSpiel, spielerinSetzen, allesSichtbar, rohdatenMitTesteintraegen } from "./hilfen.js";
+import { miniSpiel, spielerinSetzen, allesSichtbar, rohdatenMitTesteintraegen, meldungenMitschneiden } from "./hilfen.js";
 import { befehlGeben, zeitkosten } from "../src/kern/spiel.js";
 import { akteurEinreihen } from "../src/kern/zeit.js";
 import { entitaetErzeugen, entitaetenAuf, alleEntitaeten } from "../src/kern/zustand.js";
@@ -79,6 +79,36 @@ test("Ladungen: das Fass gibt 20 Schlucke, wird mit jedem leichter, danach bleib
   fass.ladungen.aktuell = 1;
   befehlGeben(spiel, { art: "trinken", gegenstandId: fass.id });
   assert.deepEqual(imGepaeck(spiel, ninkasi), [["testleerfass", 1]]);
+});
+
+test("Kampftrinken: der zweite Schluck nimmt ein zweites Stück, solange eins da ist; ohne Chance kein Wurf", () => {
+  const { spiel, ninkasi } = aufstellen();
+  hinlegen(spiel, 1, 1, "testbier", { anzahl: 3 });
+  befehlGeben(spiel, { art: "aufheben" });
+  const bier = spiel.zustand.entitaeten[ninkasi.inventar[0]];
+  const meldungen = meldungenMitschneiden(spiel);
+  const zufall = structuredClone(spiel.zustand.zufallszustand);
+  befehlGeben(spiel, { art: "trinken", gegenstandId: bier.id });
+  assert.equal(bier.anzahl, 2);
+  assert.deepEqual(spiel.zustand.zufallszustand, zufall, "ohne Modifikator wird nicht gewürfelt");
+  modifikatorHinzufuegen(ninkasi, { ziel: "zweiterSchluck", art: "plus", betrag: 100, quelle: "probe" });
+  befehlGeben(spiel, { art: "trinken", gegenstandId: bier.id });
+  assert.deepEqual(imGepaeck(spiel, ninkasi), [["testflasche", 3]], "zwei Schlucke in einer Aktion, der Stapel ist leer");
+  assert.deepEqual(meldungen.filter((meldung) => ["getrunken", "zweiter_schluck"].includes(meldung.art)).map((meldung) => meldung.art), ["getrunken", "getrunken", "zweiter_schluck"]);
+});
+
+test("Kampftrinken: ein Getränk ohne Zeit, höchstens eins zwischen zwei Aktionen mit Zeit", () => {
+  const { spiel, ninkasi } = aufstellen();
+  hinlegen(spiel, 1, 1, "testfass");
+  befehlGeben(spiel, { art: "aufheben" });
+  const fass = spiel.zustand.entitaeten[ninkasi.inventar[0]];
+  modifikatorHinzufuegen(ninkasi, { ziel: "trinkenOhneZeit", art: "plus", betrag: 100, quelle: "probe" });
+  const zuege = ninkasi.zuege;
+  befehlGeben(spiel, { art: "trinken", gegenstandId: fass.id });
+  assert.deepEqual([ninkasi.zuege, ninkasi.ohneZeitGenutzt], [zuege, true], "kostet keine Zeit und keinen Zug");
+  befehlGeben(spiel, { art: "trinken", gegenstandId: fass.id });
+  assert.deepEqual([ninkasi.zuege, ninkasi.ohneZeitGenutzt], [zuege + 1, undefined], "das zweite kostet wieder Zeit");
+  assert.equal(fass.ladungen.aktuell, 18);
 });
 
 test("Werfen nimmt einen vom Stapel, Fallenlassen den ganzen Stapel, Angelegtes wird dabei abgelegt", () => {

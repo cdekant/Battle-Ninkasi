@@ -17,6 +17,10 @@
 //   anzahl 1), mit angelegt schon angelegt (ohne Zeit, systeme/ausruestung.js anlegenOhneZeit),
 //   z.B. Bier zum Heilen für einen Gegner; stapelbare fließen zu einem Stapel zusammen
 // Nutzung für die KI (Register "nutzungen", ki/nutzen.js): trinkbar.zweck sagt, wozu ein Wesen den Gegenstand selbst trinkt
+// Kampftrinken (Modifikatoren der Trinkerin, Basis 0, Chance in Prozent; ohne Chance kein Wurf): "zweiterSchluck" trinkt
+//   in derselben Aktion ein zweites Stück oder eine zweite Ladung desselben Gegenstands (Meldung zweiter_schluck, Wurf
+//   zweiter_schluck), "trinkenOhneZeit" lässt das Trinken keine Zeit kosten (Wurf trinken_ohne_zeit), höchstens eine
+//   Aktion ohne Zeit zwischen zweien mit Zeit (Merker ohneZeitGenutzt, kern/spiel.js); die Skills setzen beide nur im Kampf
 // Tragkraft: wesen.tragkraft, sonst regeln.tragen.tragkraft, mit Modifikatoren auf "tragkraft"; Überladung verteuert das
 //   Bewegen in Stufen (regeln.tragen.stufen: [{ ab: Prozent der Tragkraft, kosten: Prozent mehr }]), der Zuschlag mit
 //   Modifikatoren auf "ueberladung"; verboten ist nichts.
@@ -26,6 +30,7 @@ import { entitaetenAuf, entitaetMitId, entitaetEntfernen, entitaetErzeugen, enti
 import { effektAnwenden } from "../kern/effekte.js";
 import { melden, bezugAuf, hakenAusloesen } from "../kern/ereignisse.js";
 import { modifiziert } from "../kern/werte.js";
+import { wurfProzent } from "../kern/wurf.js";
 import { ereignisEinreihen, gebundeneEreignisseEntfernen } from "../kern/zeit.js";
 import { erkennen, beimAufhebenErkennen } from "./kennen.js";
 import { fluchHindert, zaehltZurLast, anlegenOhneZeit } from "./ausruestung.js";
@@ -208,18 +213,33 @@ anmelden("befehle", "trinken", {
     return gegenstand && gegenstand.trinkbar ? null : "nicht_trinkbar";
   },
   ausfuehren(spiel, akteur, befehl) {
-    const gegenstand = entitaetMitId(spiel.zustand, befehl.gegenstandId);
-    melden(spiel, "getrunken", { wer: bezugAuf(akteur), was: bezugAuf(gegenstand) });
-    benutzt(spiel, akteur, gegenstand, "trinken");
-    const effekt = gegenstand.trinkbar.effekt, typ = gegenstand.typ;
-    const werte = ablageDesGetraenks(gegenstand);
-    einStueckVerbrauchen(spiel, akteur, gegenstand);
-    // wer trinkt, merkt, was es war (Vorbild Brogue); erkannt vor der Wirkung, damit deren Meldungen den Namen tragen
-    erkennen(spiel, akteur, typ);
-    effektAnwenden(spiel, effekt, { quelleId: akteur.id, zielId: akteur.id, ursache: "trinken", mittel: { art: "gegenstand", name: typ }, werte });
-    return "trinken";
+    schluckNehmen(spiel, akteur, entitaetMitId(spiel.zustand, befehl.gegenstandId), "getrunken");
+    const nochDa = entitaetMitId(spiel.zustand, befehl.gegenstandId);
+    if (nochDa && imGepaeck(akteur, nochDa.id) && chanceGelingt(spiel, akteur, "zweiterSchluck", "zweiter_schluck")) {
+      schluckNehmen(spiel, akteur, nochDa, "zweiter_schluck");
+    }
+    const ohneZeit = !akteur.ohneZeitGenutzt && chanceGelingt(spiel, akteur, "trinkenOhneZeit", "trinken_ohne_zeit");
+    return ohneZeit ? { aktion: "trinken", ohneZeit: true } : "trinken";
   },
 });
+
+// Ein Schluck: meldet ihn (getrunken, zweiter_schluck), verbraucht ein Stück und wendet die Wirkung an
+function schluckNehmen(spiel, akteur, gegenstand, meldungsart) {
+  melden(spiel, meldungsart, { wer: bezugAuf(akteur), was: bezugAuf(gegenstand) });
+  benutzt(spiel, akteur, gegenstand, "trinken");
+  const effekt = gegenstand.trinkbar.effekt, typ = gegenstand.typ;
+  const werte = ablageDesGetraenks(gegenstand);
+  einStueckVerbrauchen(spiel, akteur, gegenstand);
+  // wer trinkt, merkt, was es war (Vorbild Brogue); erkannt vor der Wirkung, damit deren Meldungen den Namen tragen
+  erkennen(spiel, akteur, typ);
+  effektAnwenden(spiel, effekt, { quelleId: akteur.id, zielId: akteur.id, ursache: "trinken", mittel: { art: "gegenstand", name: typ }, werte });
+}
+
+// Chance aus Modifikatoren der Trägerin (Basis 0), ohne Chance kein Wurf
+function chanceGelingt(spiel, wesen, ziel, wurfname) {
+  const chance = modifiziert(spiel, wesen, ziel, 0);
+  return chance >= 100 || (chance > 0 && wurfProzent(spiel, wurfname, chance));
+}
 
 anmelden("befehle", "lesen", {
   pruefen(spiel, akteur, befehl) {

@@ -1840,6 +1840,24 @@ test("Grundgerüst Reaktion: Lehrling entgeht Fallen, Geselle mindert ihren Scha
   assert.equal(modifiziert(spiel, ninkasi, "fallenVerpuffen", 0), 50, "göttlich: jede zweite Falle verpufft");
 });
 
+test("Grundgerüst Kampftrinken: Lehrling trinkt schneller, Geselle ohne Zeit, Meister zweimal, göttlich wirkt Gebrautes stärker, die Chancen nur im Kampf", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "kampftrinken");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  const stufe = (name, n) => stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[n - 1]);
+  const grundwerte = { "kosten.trinken": 100, trinkenOhneZeit: 0, zweiterSchluck: 0, "trinken.wirkung": 100 };
+  const werte = () => Object.entries(grundwerte).map(([ziel, grundwert]) => modifiziert(spiel, ninkasi, ziel, grundwert));
+  assert.deepEqual(werte(), [100, 0, 0, 100]);
+  for (const name of tiers) stufe(name, 1);
+  assert.deepEqual(werte(), [90, 0, 0, 100], "außer Kampf nur der Lehrling");
+  ninkasi.kampfZuletzt = spiel.zustand.zeit;
+  assert.deepEqual(werte(), [90, 10, 10, 110], "Stufe 1 erledigt keine Mechanik");
+  for (const name of [lehrling, geselle, meister, goettlich]) stufe(name, 5);
+  assert.deepEqual(werte(), [50, 50, 50, 150], "voll ausgebaut: halbe Zeit, jedes zweite Getränk umsonst oder doppelt, anderthalbfache Wirkung");
+});
+
 test("Grundgerüst Zweihand: Lehrling hebt die Anforderung auf, Geselle mindert den Ausweichabzug, Meister stärkt den Rundumschlag, göttlich schlägt durch", () => {
   const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
   const ninkasi = spielerin(spiel.zustand);

@@ -147,6 +147,14 @@ const BIERBAUCH_JE_TIER = [
   [{ ziel: "schadenAufPegelKrit", art: "plus", betrag: 20 }],
 ];
 
+// Kampftrinken: das Trinken im Kampf (src/systeme/inventar.js, Befehl trinken), je Tier eine eigene Wirkung, die
+// Chancen nur im Kampf. Lehrling -10 % Zeit je Stufe für jedes Getränk (100 → 50), Geselle +10 % Chance je Stufe, dass
+// ein Getränk im Kampf keine Zeit kostet (bis 50 %; höchstens eine Aktion ohne Zeit zwischen zweien mit Zeit), Meister
+// +10 % Chance je Stufe auf einen zweiten Schluck desselben Getränks in derselben Aktion (bis 50 %, verbraucht ein
+// zweites Stück), göttlich +10 % Wirkung je Stufe für gebraute Sude im Kampf (trinken.wirkung, bis +50 %)
+const KAMPFTRINKEN = { set: "kampftrinken", primaer: "trinkfestigkeit", sekundaer: "gewandtheit" };
+const IM_KAMPF = [{ bedingung: "im_kampf" }];
+
 // Durststrecke: gegen die Uhr des Dursts (src/systeme/durst.js, Stufen in daten/ninkasi.js), mit doppeltem Rang (2 und
 // 4 statt 1 und 2), nimmt den Druck nie ganz; je Tier -10 % je Stufe, bei "multiplizieren" mal 0,5. Lehrling: der Durst
 // wächst halb so schnell ("wachstum.durst"), "durstig" nach 3000 statt 1500 Weltticks, "ausgedorrt" nach 14 000 statt
@@ -885,6 +893,19 @@ export default {
   bierbauch_geselle: { ...BIERBAUCH, text: "skill.bierbauch_geselle", tier: 2, jeStufe: BIERBAUCH_JE_TIER[1] },
   bierbauch_meister: { ...BIERBAUCH, text: "skill.bierbauch_meister", tier: 3, jeStufe: BIERBAUCH_JE_TIER[2] },
   bierbauch_goettlich: { ...BIERBAUCH, text: "skill.bierbauch_goettlich", tier: 4, jeStufe: BIERBAUCH_JE_TIER[3] },
+  kampftrinken_lehrling: { ...KAMPFTRINKEN, text: "skill.kampftrinken_lehrling", tier: 1, jeStufe: [{ ziel: "kosten.trinken", art: "prozent", betrag: -10 }] },
+  kampftrinken_geselle: {
+    ...KAMPFTRINKEN, text: "skill.kampftrinken_geselle", tier: 2,
+    jeStufe: [{ ziel: "trinkenOhneZeit", art: "plus", betrag: 10, wenn: IM_KAMPF }],
+  },
+  kampftrinken_meister: {
+    ...KAMPFTRINKEN, text: "skill.kampftrinken_meister", tier: 3,
+    jeStufe: [{ ziel: "zweiterSchluck", art: "plus", betrag: 10, wenn: IM_KAMPF }],
+  },
+  kampftrinken_goettlich: {
+    ...KAMPFTRINKEN, text: "skill.kampftrinken_goettlich", tier: 4,
+    jeStufe: [{ ziel: "trinken.wirkung", art: "prozent", betrag: 10, wenn: IM_KAMPF }],
+  },
   durststrecke_lehrling: {
     ...DURSTSTRECKE, text: "skill.durststrecke_lehrling", tier: 1, rang: 2,
     jeStufe: [{ ziel: "wachstum.durst", art: "prozent", betrag: -10 }],

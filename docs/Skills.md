@@ -181,9 +181,13 @@ Die Kategorie hält alle Skills, die den Stoffwechsel verändern: Abbau des Pege
 
 ### Kampftrinken
 
+**Im Spiel**
+
 + Eigenschaften: Trinkfestigkeit, sekundär Gewandtheit
 + Das Trinken mitten im Kampf, das Brot der Bier-Göttin: schneller und wirksamer
-+ Tiers: Lehrling Trinken kostet weniger Zeit, Geselle aus einem Gefäß in der Hand trinken, ohne es erst aus dem Gepäck zu holen, Meister ein zweiter Schluck in derselben Aktion, Göttlich Getrunkenes wirkt im Kampf stärker
++ Tiers: Lehrling Trinken kostet weniger Zeit, Geselle griffbereit: im Kampf kostet ein Getränk mit einer Chance gar keine Zeit, Meister ein zweiter Schluck desselben Getränks in derselben Aktion mit einer Chance, Göttlich Gebrautes wirkt im Kampf stärker
++ Geselle und Meister sparen beide Zeit, aber verschieden: der eine macht ein Getränk umsonst, der andere zwei zum Preis von einem
++ Aus einem angelegten Gefäß zu trinken, ohne es erst aus dem Gepäck zu holen, war der Entwurf des Gesellen; es braucht einen Platz für Gefäße und einen Aufschlag fürs Gepäck und bleibt eine Idee für den Inhalt (siehe [Systemausbau.md](Systemausbau.md), Punkt 20)
 
 ### Kampfrausch
 
