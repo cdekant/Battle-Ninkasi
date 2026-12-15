@@ -15,7 +15,7 @@ import { spielerin } from "../src/kern/zustand.js";
 import { hakenAusloesen } from "../src/kern/ereignisse.js";
 import { vorbereiten } from "../src/kern/daten.js";
 import { faehigkeitVon, faehigkeitFuer, risikochance, verbrauchVon, bezahlungVon, faehigkeitenVon } from "../src/systeme/faehigkeiten.js";
-import { gefuehltesGewicht, verlangsamungDes, ausweichabzugDes } from "../src/systeme/ausruestung.js";
+import { gefuehltesGewicht, verlangsamungDes, ausweichabzugDes, schildBlocken } from "../src/systeme/ausruestung.js";
 import { reichweiteSicht, sichtJeStufe } from "../src/systeme/sicht.js";
 import { reichweiteDuft, haltbarkeitDuft } from "../src/systeme/duft.js";
 import { reichweiteSpueren } from "../src/systeme/sinne.js";
@@ -2112,4 +2112,48 @@ test("Grundgerüst Kennerschaft: Lehrling erkennt schneller, Geselle spürt jede
   assert.equal(pflege, 50, "Meister: halb so viel Abnutzen, Verderben halb so schnell");
   assert.equal(skillVon(spiel, meister).primaer, "sinnlichkeit");
   assert.equal(skillVon(spiel, lehrling).sekundaer, "braukunde");
+});
+
+test("Grundgerüst Schildkampf: der Schild wird leichter, blockt öfter, deckt gegen Flächen, schlägt härter und wirft zurück", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "schildkampf");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  assert.ok(tiers.every((name) => !skillVon(spiel, name).voraussetzungen), "steht allein");
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  const voll = (name) => stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
+  // ohne den Dolch vom Start, nur der Prüfschild
+  const vorlage = spiel.daten.gegenstaende.pruefschild;
+  const pruefschild = gegenstandTragen(spiel, ninkasi, { typ: "pruefschild", ...structuredClone(vorlage) });
+  ninkasi.ausgeruestet = [pruefschild.id];
+  const halbwert = spiel.daten.regeln.kampf.halbwertBlocken;
+  const grundblocken = vorlage.ausruestung.schild.blocken;
+  const nahkampf = { tags: ["nahkampf"] };
+  const flaeche = { tags: ["flaeche"] };
+  const werte = () => ({
+    blocken: schildBlocken(spiel, ninkasi, nahkampf),
+    deckung: modifiziert(spiel, ninkasi, "widerstand", 0, flaeche),
+    schildschlag: modifiziert(spiel, ninkasi, "schaden", 100, { tags: ["schildschlag", "nahkampf"] }),
+    zurueckwerfen: modifiziert(spiel, ninkasi, "zurueckwerfen", 0),
+    gewicht: gefuehltesGewicht(spiel, ninkasi, pruefschild),
+    ausweichabzug: ausweichabzugDes(spiel, ninkasi, pruefschild),
+  });
+  const ohne = werte();
+  assert.deepEqual(ohne, { blocken: grundblocken, deckung: 20, schildschlag: 100, zurueckwerfen: 0, gewicht: vorlage.gewicht, ausweichabzug: vorlage.ausruestung.ausweichabzug });
+  assert.equal(schildBlocken(spiel, ninkasi, { tags: ["magie"] }), 0, "Magie blockt der Prüfschild nicht");
+  for (const name of tiers) voll(name);
+  const mit = werte();
+  assert.equal(mit.blocken, grundblocken + 5 * 4, "Lehrling: +20 Blocken");
+  assert.equal(Math.round((mit.blocken * 100) / (mit.blocken + halbwert)), 44, "der Schild blockt 44 statt 29 %");
+  assert.equal(mit.deckung, 100, "Geselle: mit dem Schild halber Flächenschaden");
+  assert.equal(mit.schildschlag, 200, "Meister: Schildschlag mal 2");
+  assert.equal(mit.zurueckwerfen, 50, "göttlich: jedes zweite geblockte Geschoss fliegt zurück");
+  assert.equal(mit.gewicht, Math.round(vorlage.gewicht * 0.75 ** 4), "je Tier -25 %, vier Tiers mal 0,32");
+  assert.equal(mit.ausweichabzug, 1);
+  assert.ok(verlangsamungDes(spiel, ninkasi, pruefschild) < 4, "bremst weniger als ohne Skill");
+  // die Deckung des Gesellen gilt nur mit Schild
+  ninkasi.ausgeruestet = [];
+  assert.equal(modifiziert(spiel, ninkasi, "widerstand", 0, flaeche), 0);
+  assert.equal(modifiziert(spiel, ninkasi, "schaden", 100, nahkampf), 100, "der Meister stärkt nur den Schildschlag");
+  assert.deepEqual([lehrling, geselle, meister, goettlich].map((name) => skillVon(spiel, name).primaer), Array(4).fill("koerperlichkeit"));
 });

@@ -24,6 +24,9 @@
 // Punkte werden über einen Halbwert zu Anteilen, die sich 100 % nur annähern: punkte / (punkte + halbwert).
 //   Trefferchance: genauigkeit / (genauigkeit + verteidigung + grundverteidigung)
 //   Widerstand R:  menge × H / (H + R), negativ menge × (H − 2R) / (H − R), nähert sich also dem Doppelten
+// Blocken: Punkte im Kampfwert blocken, dazu die angelegter Schilde gegen die Tags des Angriffs (systeme/ausruestung.js
+//   schildBlocken; ein Angriff aus einem Profil zählt dabei immer als nahkampf), mit dem Angreifer als Gegenüber und den
+//   Tags des Angriffs, Halbwert regeln.kampf.halbwertBlocken
 // Marker als Tags an Angriff oder Effekt: verfehlt_nie, unblockbar, ignoriert_ruestung
 // Parieren (pariert): nur bei Angriffen im Nahkampf (Angriffsprofile, nie Schüsse, Würfe oder der Baustein trefferwurf),
 //   nach dem Blocken und nur mit einer Nahkampfwaffe in der Hand (systeme/ausruestung.js nahkampfwaffenInDerHand), nicht
@@ -61,7 +64,7 @@ import { entgehtUeberraschung } from "./reaktion.js";
 import { bedingungAnmelden } from "./modifikatoren.js";
 import { abstand } from "../welt/karte.js";
 import { flugbahn, inReichweite } from "../welt/geometrie.js";
-import { waffenprofile, ausweichabzugVon, nahkampfwaffenInDerHand } from "./ausruestung.js";
+import { waffenprofile, ausweichabzugVon, nahkampfwaffenInDerHand, schildBlocken } from "./ausruestung.js";
 
 export const KAMPFWERTE = ["ausweichen", "willenskraft", "blocken", "parieren", "reaktion", "ruestung", "kritchance", "heimlichkeit", "entdecken", "kennerschaft", "kraeuterkunde"];
 export const VERTEIDIGUNGEN = ["ausweichen", "willenskraft"];
@@ -133,7 +136,11 @@ function trefferwurfWuerfeln(spiel, wurf) {
   if (entgehtUeberraschung(spiel, quelle, ziel, tags)) return { ergebnis: "reagiert", kritisch: false, hinterhalt: false, trefferchance };
   if (!wurfAnteil(spiel, "treffer", zaehler, nenner)) return { ergebnis: "ausgewichen", kritisch: false, hinterhalt: false, trefferchance };
   if (!tags.includes("unblockbar")) {
-    const blocken = kampfwert(spiel, ziel, "blocken", { gegenueberId: quelle?.id, tags });
+    // die Schilde zählen zur Grundlage, so wirken Modifikatoren auf blocken (getäuscht) auch auf sie; ein Angriff aus
+    // einem Profil (wurf.nahkampf) gilt dem Schild als nahkampf, auch wenn das Profil den Tag nicht trägt (Gegner)
+    const umstaende = { gegenueberId: quelle?.id, tags };
+    const schildTags = wurf.nahkampf && !tags.includes("nahkampf") ? [...tags, "nahkampf"] : tags;
+    const blocken = kampfwert(spiel, ziel, "blocken", umstaende, schildBlocken(spiel, ziel, { ...umstaende, tags: schildTags }));
     if (wurfAnteil(spiel, "blocken", blocken, blocken + regeln.halbwertBlocken)) return { ergebnis: "geblockt", kritisch: false, hinterhalt: false, trefferchance };
     if (wurf.nahkampf && pariert(spiel, quelle, ziel, tags)) return { ergebnis: "pariert", kritisch: false, hinterhalt: false, trefferchance };
   }
@@ -414,7 +421,9 @@ export function trefferwurfMitFolgen(spiel, kontextVorher, parameter) {
     return ergebnis;
   }
   melden(spiel, "verfehlt", { quelle: quelle ? bezugAuf(quelle) : null, ziel: bezugAuf(ziel), grund: ergebnis, trefferchance });
-  hakenAusloesen(spiel, "verfehlt", { ...beteiligteAus(kontext), kritisch: false, grund: ergebnis });
+  // trefferwurfDaten: was geflogen ist, damit ein Schild es zurückwerfen kann (systeme/schild.js)
+  const trefferwurfDaten = { genauigkeit: parameter.genauigkeit, effekt: parameter.effekt, dazu: parameter.dazu ?? null, kritchance: parameter.kritchance ?? 0 };
+  hakenAusloesen(spiel, "verfehlt", { ...beteiligteAus(kontext), kritisch: false, grund: ergebnis, trefferwurfDaten });
   if (parameter.sonst) effektAnwenden(spiel, parameter.sonst, { ...kontext, kritisch: false });
   return ergebnis;
 }

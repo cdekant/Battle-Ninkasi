@@ -673,6 +673,12 @@ function pruefeGegenstand(daten, sprache, name, gegenstand, fehler) {
       if (ausruestung.ausloeser !== undefined) pruefeAusloeser(daten, ausruestung.ausloeser, `${ort}.ausruestung`, fehler);
       if (ausruestung.ersatz !== undefined) pruefeErsatz(daten, ausruestung.ersatz, `${ort}.ausruestung`, fehler);
       if (ausruestung.faehigkeiten !== undefined) pruefeFaehigkeitsliste(daten, ausruestung.faehigkeiten, `${ort}.ausruestung`, fehler);
+      // Schild: Punkte Blocken gegen Angriffe mit diesen Tags
+      if (ausruestung.schild !== undefined) {
+        const schild = ausruestung.schild;
+        if (!istObjekt(schild) || !istZahlAbNull(schild.blocken) || !istTextliste(schild.gegen) || schild.gegen.length === 0) fehler.push(`${ort}.ausruestung: schild muss { blocken: ganze Zahl >= 0, gegen: [Tags] } sein`);
+        if (!gegenstand.tags?.includes("schild")) fehler.push(`${ort}: ein Gegenstand mit ausruestung.schild trägt den Tag schild`);
+      }
       // Anforderungen, siehe systeme/skills.js
       if (ausruestung.anforderung !== undefined) pruefeAnforderung(daten, ausruestung.anforderung, `${ort}.ausruestung.anforderung`, fehler);
       if (ausruestung.abzugJePunkt !== undefined) pruefeAnforderungsabzug(daten, ausruestung.abzugJePunkt, `${ort}.ausruestung.abzugJePunkt`, fehler);

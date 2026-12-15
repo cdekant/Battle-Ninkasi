@@ -20,6 +20,12 @@ export default {
     text: "faehigkeit.rundumschlag", tags: ["rundumschlag"], zweck: ["angriff"], abklingzeit: 600,
     ziel: { art: "selbst", muster: { art: "angrenzend" }, trifft: "feinde", ohneUrheber: true }, wirkung: "rundumschlag",
   },
+  // Schildschlag, gewährt vom Prüfschild (datenproben/ausruestung.js): stößt ein Wesen daneben ein Feld weg;
+  // Schildkampf (Meister) stärkt ihn über den Tag schildschlag
+  schildschlag: {
+    text: "faehigkeit.schildschlag", tags: ["schildschlag", "nahkampf"], zweck: ["angriff"], abklingzeit: 500,
+    ziel: { art: "wesen", reichweite: 1 }, wirkung: "schildschlag",
+  },
   // Geschoss über Verbündete hinweg, mit Trefferwurf
   saeurespucke: {
     text: "faehigkeit.saeurespucke", tags: ["koerper"], zweck: ["angriff"], abklingzeit: 400,

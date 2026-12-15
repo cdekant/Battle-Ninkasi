@@ -45,12 +45,13 @@ export default {
       schuss: { name: "druckstoss", genauigkeit: 75, effekt: "druckstoss", reichweite: 6, kosten: 100, laerm: 6, magazin: { fasst: 3, auffuellen: { je: 300 } }, tags: ["fernkampf", "druck"] },
     },
   },
-  // Energie: Zellen im Magazin, verbraucht nach dem Schuss; der Strahl trifft wie jeder Schuss das erste Wesen
+  // Energie: Zellen im Magazin, verbraucht nach dem Schuss; der Strahl trifft wie jeder Schuss das erste Wesen; Tag
+  // strahl: gewöhnliche Schilde blocken ihn nicht (src/systeme/ausruestung.js blocktSchild)
   laser: {
     text: "gegenstand.laser", aufhebbar: true, gewicht: 3000,
     ausruestung: {
       platz: "hand", belegt: 2,
-      schuss: { name: "laserstrahl", genauigkeit: 95, effekt: "laserstrahl", reichweite: 10, sorte: "zelle", kosten: 100, laerm: 3, magazin: { fasst: 20, nachladen: 150 }, tags: ["fernkampf", "energie"] },
+      schuss: { name: "laserstrahl", genauigkeit: 95, effekt: "laserstrahl", reichweite: 10, sorte: "zelle", kosten: 100, laerm: 3, magazin: { fasst: 20, nachladen: 150 }, tags: ["fernkampf", "energie", "strahl"] },
     },
   },
 

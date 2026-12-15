@@ -123,6 +123,8 @@ export function zeilenAusMeldung(kontext, meldung) {
       return hatSchluessel("log.zuvorgekommen") ? kampf(text("log.zuvorgekommen", meldung), "angriff", seiteVon(spiel, meldung.quelle), "treffer") : [];
     case "durchschlag":
       return hatSchluessel("log.durchschlag") ? kampf(text("log.durchschlag", meldung), "angriff", seiteVon(spiel, meldung.quelle), "treffer") : [];
+    case "zurueckgeworfen":
+      return hatSchluessel("log.zurueckgeworfen") ? kampf(text("log.zurueckgeworfen", meldung), "angriff", seiteVon(spiel, meldung.quelle), "treffer") : [];
     case "faehigkeit":
       return kampf(text("log.faehigkeit", { ...meldung, faehigkeit: hatSchluessel(meldung.text) ? text(meldung.text) : meldung.faehigkeit }), "angriff", seiteVon(spiel, meldung.wer), "treffer");
     case "aktion_beginnt": {

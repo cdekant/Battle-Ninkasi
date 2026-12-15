@@ -70,6 +70,7 @@ export default {
     pruefschwert: { zeichen: ")", farbe: "#a8b8c8" },
     pruefspeer: { zeichen: "/", farbe: "#a07a4a" },
     pruefzweihaender: { zeichen: ")", farbe: "#8c8c8c" },
+    pruefschild: { zeichen: "[", farbe: "#a08060" },
     lederwams: { zeichen: "[", farbe: "#8c5a33" },
     polsterrock: { zeichen: "[", farbe: "#b09a70" },
     schuppenhemd: { zeichen: "[", farbe: "#9aa8a8" },

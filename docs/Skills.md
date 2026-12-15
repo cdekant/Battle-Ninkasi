@@ -364,6 +364,7 @@ Jede Schadensart hat ihre Abwehr an genau einer Stelle: Stumpf und Schnitt Rüst
 + Eigenschaften: Gewandtheit, sekundär Sinnlichkeit
 + Gegen Flächen und Explosionen: Weicht Ninkasi aus, nimmt sie weniger als den halben Schaden, manchmal gar keinen, aber nie sicher keinen (Vorbild Evasion in D&D)
 + Zwei Tiers, die sich stapeln: Lehrling gleichmäßig weniger Schaden nach dem Ausweichen, Geselle eine gedeckelte Chance, ganz ohne Schaden zu bleiben
++ Überschneidung mit Schildkampf: dessen Deckung mindert Flächenschaden immer, solange Ninkasi einen Schild trägt, Entrinnen nur nach einem Ausweichen; beide wirken nacheinander
 
 #### Reaktion
 
@@ -639,15 +640,19 @@ Alle Fernwaffen folgen einem Modell, von der Schleuder bis zum Laser; was sie un
 
 #### Schildkampf
 
+**Im Spiel**
+
 + Eigenschaften: Körperlichkeit, sekundär Gewandtheit
++ Steht allein, ohne Grundset
 + Ein Schild blockt Angriffe im Nahkampf und Geschosse; besondere, magische Schilde auch Magie, Psi und Strahlen, wenn ihre Daten es sagen
 + Jeder Tier senkt nebenbei Gewicht und Verlangsamung des Schilds: wer mit dem Schild blockt, trägt ihn auch leichter; Schilde brauchen so keine Rüstungsskills
 + Lehrling: mehr Blocken
 + Überschneidung mit Parieren: das Blocken des Schilds kommt vor dem Parieren der Waffe und ist ein eigener Wurf; Schild und Waffe wehren also nacheinander ab, keiner hebt den Wert des anderen
 + Geselle: Deckung, hinter dem Schild trifft Ninkasi von Flächen und Explosionen nur ein Teil
-+ Meister: der Schildschlag wird stärker, eine Fähigkeit aus der Welt, die stößt oder kurz betäubt; Schildkampf ist ihre Voraussetzung
++ Überschneidung mit Entrinnen: beide mindern Schaden von Flächen und Explosionen, Entrinnen nur nach einem Ausweichen, die Deckung immer, solange Ninkasi einen Schild trägt; beide wirken nacheinander
++ Meister: der Schildschlag wird stärker, eine Fähigkeit, die mit dem Schild kommt und stößt oder kurz betäubt; wie der Rundumschlag beim Zweihänder führt ihn jede, die den Schild trägt, der Meister macht ihn wirksamer
 + Göttlich: Zurückwerfen, ein geblocktes Geschoss oder ein geblockter Strahl prallt mit einer Chance auf die Schützin zurück; nur, was der Schild blocken kann
-+ Schildarten in den Daten: Buckler (leicht, schnell, passt zum Fechten), Schild, Turmschild (schwer, viel Deckung, bremst), später etwa ein Energieschild
++ Schildarten in den Daten: Buckler (leicht, schnell, passt zum Fechten), Schild, Turmschild (schwer, viel Deckung, bremst), später etwa ein Energieschild; damit der Buckler zum Fechten passt, braucht es eine Handhabung für Waffe und Schild, heute zählt der Schild in der zweiten Hand wie eine Laterne
 
 ### Präzision
 
@@ -670,7 +675,7 @@ Alle Fernwaffen folgen einem Modell, von der Schleuder bis zum Laser; was sie un
 + Steht allein wie Präzision; bestreichen lässt sich auch ohne das Set und auch im Kampf, nur langsam
 + Tiers: Lehrling ein Anstrich hält mehr Treffer, Geselle Auftragen kostet weniger Zeit und taugt so im Kampf, Meister ein Fläschchen reicht für einen ganzen Stapel Munition, göttlich ein Krit trifft auch mit dem Anstrich kritisch, er wirkt stärker
 
-Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Kampfwerte (Profile mit Tags, Gattungen und Handhabung, Kampfwerte, Wehrlos, Bedingungen `gegenueber_ahnungslos`, `gegenueber_wehrlos`, `gegenueber_zustand`, `pegel_ab`, `waffenlos` und `handhabung`, Chance der Profile über `profilchance`), Skills und Lernen, Fernkampf (das Modell der Fernwaffen mit Munition, Magazin und Salve, Abzug nach Entfernung, Weiterflug, Durchschuss), Tempo der Gattungen über die Tags an den Zeitkosten von Nahkampf, Schuss und Nachladen und Bewegung (Werfen mit Reichweite nach Gewicht, Streuung und Doppelwurf), Reichweite im Nahkampf und Zuvorkommen, Parieren mit Abklingzeit nach dem Tempo der Waffe und Riposte, Abzug der zweiten Hand mit Minderung über `zweiteHand.<abzug>`, Abwehr des Ziels umgehen über `ausweichen_des_ziels`, `ruestung_des_ziels` und `ruestung_bei_krit`, Rettungswurf vor Fallen und Überraschungen, [Gegenstaende.md](Gegenstaende.md), Ausrüstung (Tags des Waffenwechsels, freier Wechsel mit Abklingzeit), [Wirkungen.md](Wirkungen.md), Zustände (Folgeschaden mit dem Tag seiner Schadensart, kürzer über `dauer.zustand`, Blutung, Immunität gegen Zustände nach Tags, Betäubung, Umgeworfen, Verwundbar, Getäuscht bis zum nächsten Angriff, Auslöser nur bei Krit oder nach dem Grund); offen: Schaden nach dem Ausweichen (Entrinnen), der Ausweichschritt als Fähigkeit aus der Welt, Tags der Waffentypen für die Spezialisierungen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
+Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Kampfwerte (Profile mit Tags, Gattungen und Handhabung, Kampfwerte, Wehrlos, Bedingungen `gegenueber_ahnungslos`, `gegenueber_wehrlos`, `gegenueber_zustand`, `pegel_ab`, `waffenlos` und `handhabung`, Chance der Profile über `profilchance`), Skills und Lernen, Fernkampf (das Modell der Fernwaffen mit Munition, Magazin und Salve, Abzug nach Entfernung, Weiterflug, Durchschuss), Tempo der Gattungen über die Tags an den Zeitkosten von Nahkampf, Schuss und Nachladen und Bewegung (Werfen mit Reichweite nach Gewicht, Streuung und Doppelwurf), Reichweite im Nahkampf und Zuvorkommen, Parieren mit Abklingzeit nach dem Tempo der Waffe und Riposte, Abzug der zweiten Hand mit Minderung über `zweiteHand.<abzug>`, Abwehr des Ziels umgehen über `ausweichen_des_ziels`, `ruestung_des_ziels` und `ruestung_bei_krit`, Rettungswurf vor Fallen und Überraschungen, Zurückwerfen, [Gegenstaende.md](Gegenstaende.md), Ausrüstung (Tags des Waffenwechsels, freier Wechsel mit Abklingzeit, Schilde mit Blocken nach den Tags des Angriffs, Deckung über den Tag `flaeche`), [Wirkungen.md](Wirkungen.md), Zustände (Folgeschaden mit dem Tag seiner Schadensart, kürzer über `dauer.zustand`, Blutung, Immunität gegen Zustände nach Tags, Betäubung, Umgeworfen, Verwundbar, Getäuscht bis zum nächsten Angriff, Auslöser nur bei Krit oder nach dem Grund); offen: Schaden nach dem Ausweichen (Entrinnen), eine Handhabung für Waffe und Schild, der Ausweichschritt als Fähigkeit aus der Welt, Tags der Waffentypen für die Spezialisierungen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Brauen
 

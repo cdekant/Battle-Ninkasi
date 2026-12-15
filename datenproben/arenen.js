@@ -12,13 +12,14 @@ const WAFFEN = {
   zweihaender: { ausruestung: ["pruefzweihaender"] },
   fasshammer: { ausruestung: ["fasshammer"] },
 };
-// je Familie zwei Gewichte, mit dem Prüfschwert
+// je Familie zwei Gewichte, mit dem Prüfschwert; dazu der Prüfschild in der zweiten Hand
 const RUESTUNGEN = {
   ohne: { ausruestung: ["pruefschwert"] },
   lederwams: { ausruestung: ["pruefschwert", "lederwams"] },
   polsterrock: { ausruestung: ["pruefschwert", "polsterrock"] },
   schuppenhemd: { ausruestung: ["pruefschwert", "schuppenhemd"] },
   plattenharnisch: { ausruestung: ["pruefschwert", "plattenharnisch"] },
+  schild: { ausruestung: ["pruefschwert", "pruefschild"] },
 };
 
 export default {

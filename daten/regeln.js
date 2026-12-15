@@ -118,8 +118,9 @@ export default {
   ausruestung: {
     plaetze: ["hand", "kopf", "brust", "beine", "hals", "finger"],
     // Arten der Rüstung nach Tag: angelegt bremst ein Stück jede Aktion um so viele Zehntelprozent je kg gefühltes
-    // Gewicht, statt zur Last zu zählen (src/systeme/ausruestung.js); 14 kg Plattenharnisch bremsen um 18 %
-    verlangsamungJeKg: { ruestung_leicht: 10, ruestung_schwer: 13 },
+    // Gewicht, statt zur Last zu zählen (src/systeme/ausruestung.js); 14 kg Plattenharnisch bremsen um 18 %; Schilde
+    // bremsen wie leichte Rüstung, ihr Gewicht mindert Schildkampf (daten/skills.js)
+    verlangsamungJeKg: { ruestung_leicht: 10, ruestung_schwer: 13, schild: 10 },
   },
   // Tragen, siehe src/systeme/inventar.js; das Set Tragen wirkt auf "tragkraft" und "ueberladung"
   tragen: {

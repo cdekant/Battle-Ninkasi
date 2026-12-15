@@ -90,6 +90,18 @@ export default {
       faehigkeiten: ["rundumschlag"],
     },
   },
+  // Schild (src/systeme/ausruestung.js, Schilde): blockt Nahkampf und Geschosse, keine Strahlen, Magie oder Psi; deckt
+  // gegen Flächen (Widerstand mit dem Tag flaeche, 20: ein Sechstel weniger) und gewährt den Schildschlag; bremst wie
+  // leichte Rüstung (4 %), Schildkampf (daten/skills.js) macht ihn leichter, blockt und deckt besser
+  pruefschild: {
+    text: "gegenstand.pruefschild", aufhebbar: true, gewicht: 4000, tags: ["schild"],
+    ausruestung: {
+      platz: "hand", zeit: 100, ausweichabzug: 3,
+      schild: { blocken: 20, gegen: ["nahkampf", "fernkampf", "wurf", "geschoss"] },
+      modifikatoren: [{ ziel: "widerstand", tag: "flaeche", art: "plus", betrag: 20 }],
+      faehigkeiten: ["schildschlag"],
+    },
+  },
   // Rüstung in zwei Familien (leicht, schwer), das Gewicht ist ein eigener Wert; Leder ist gegen Säure unempfindlich
   // und schützt ein wenig vor ihr, Metall nicht, hält dafür länger
   lederwams: {

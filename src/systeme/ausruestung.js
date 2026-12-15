@@ -9,6 +9,8 @@
 //   ausweichabzug: so viele Punkte weniger Ausweichen, solange das Stück angelegt ist (systeme/kampf.js kampfwert);
 //                  Modifikatoren auf ausweichabzug.<tag> für jeden Tag des Stücks mindern ihn (Rüstungsskills, Zweihand),
 //                  nie unter 0; ein Nachteil, er bleibt bei Verschleiß voll
+//   schild:        { blocken, gegen } ein Schild (Tag schild in den Daten): blocken Punkte gegen Angriffe mit einem Tag
+//                  aus gegen (schildBlocken), zum Kampfwert blocken im Trefferwurf (systeme/kampf.js); siehe Schilde unten
 //   Tags des Stücks (tagsDesStuecks): die aus den Daten, dazu zweihand für eine Waffe mit belegt 2, für alle Ziele
 //                  nach Tags (gewicht, ausweichabzug, anforderung in systeme/skills.js)
 // Rüstung: ein Stück mit einem Tag aus regeln.ausruestung.verlangsamungJeKg (Art der Rüstung). Angelegt zählt es nicht
@@ -122,6 +124,31 @@ export function ausweichabzugDes(spiel, wesen, gegenstand) {
 export function ausweichabzugVon(spiel, wesen) {
   if (!wesen?.ausgeruestet?.length) return 0;
   return ausgeruestete(spiel, wesen).reduce((summe, gegenstand) => summe + ausweichabzugDes(spiel, wesen, gegenstand), 0);
+}
+
+// Schilde (siehe docs/Gegenstaende.md, Ausrüstung): ein angelegtes Stück mit schild { blocken, gegen } blockt Angriffe,
+// die einen Tag aus gegen tragen (heute nahkampf, fernkampf, wurf, geschoss); Strahlen (Tag strahl, etwa der Laser)
+// nur, wenn gegen auch strahl nennt, so halten besondere Schilde über ihre Daten auch Magie, Psi und Strahlen ab.
+// Die Punkte kommen zum Kampfwert blocken (ein Wurf, systeme/kampf.js trefferwurf); Modifikatoren auf blocken.schild
+// heben sie (Schildkampf, daten/skills.js), Verschleiß senkt sie wie jeden Vorteil. Gewicht und Verlangsamung über die
+// Art schild in regeln.ausruestung.verlangsamungJeKg, gemindert über gewicht.schild und ausweichabzug.schild
+export function blocktSchild(gegenstand, tags = []) {
+  const gegen = gegenstand.ausruestung?.schild?.gegen;
+  if (!gegen) return false;
+  if (tags.includes("strahl") && !gegen.includes("strahl")) return false;
+  return tags.some((tag) => gegen.includes(tag));
+}
+
+// Blocken aller angelegten Schilde in Punkten gegen einen Angriff mit diesen Tags (0 ohne)
+export function schildBlocken(spiel, wesen, umstaende = {}) {
+  if (!wesen?.ausgeruestet?.length) return 0;
+  let summe = 0;
+  for (const gegenstand of ausgeruestete(spiel, wesen)) {
+    if (!blocktSchild(gegenstand, umstaende.tags)) continue;
+    const grundwert = Math.floor((gegenstand.ausruestung.schild.blocken * haltbarkeitProzent(gegenstand)) / 100);
+    summe += Math.max(0, modifiziert(spiel, wesen, "blocken.schild", grundwert, umstaende));
+  }
+  return summe;
 }
 
 // Ob ein Fluch das Wesen hindert, den Gegenstand loszuwerden (nur angelegt wirkt er)

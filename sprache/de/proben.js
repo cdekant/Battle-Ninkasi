@@ -212,6 +212,11 @@ export default {
     einzahl: { nom: "Prüfzweihänder", gen: "Prüfzweihänders", dat: "Prüfzweihänder", akk: "Prüfzweihänder" },
     mehrzahl: { nom: "Prüfzweihänder", gen: "Prüfzweihänder", dat: "Prüfzweihändern", akk: "Prüfzweihänder" },
   },
+  "gegenstand.pruefschild": {
+    geschlecht: "m",
+    einzahl: { nom: "Prüfschild", gen: "Prüfschilds", dat: "Prüfschild", akk: "Prüfschild" },
+    mehrzahl: { nom: "Prüfschilde", gen: "Prüfschilde", dat: "Prüfschilden", akk: "Prüfschilde" },
+  },
   "gegenstand.lederwams": {
     geschlecht: "n",
     einzahl: { nom: "Lederwams", gen: "Lederwamses", dat: "Lederwams", akk: "Lederwams" },
@@ -567,6 +572,7 @@ export default {
   "faehigkeit.gedankenstich": "Gedankenstich",
   "faehigkeit.schaumstoss": "Schaumstoß",
   "faehigkeit.rundumschlag": "Rundumschlag",
+  "faehigkeit.schildschlag": "Schildschlag",
   "faehigkeit.schwanzstoss": "Schwanzstoß",
   "faehigkeit.schwanzgriff": "Schwanzgriff",
   "faehigkeit.schleimwurf": "Schleimwurf",

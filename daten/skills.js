@@ -299,6 +299,16 @@ const FERNKAMPF_ALLGEMEIN_JE_TIER = [
 // der Lehrling braucht Fernkampf allgemein (Lehrling) 3, der Meister Fernkampf allgemein (Geselle) 3; Krits bleiben
 // bei Fernkampf allgemein (göttlich)
 const SPANNWAFFEN = { set: "spannwaffen", primaer: "gewandtheit", sekundaer: "koerperlichkeit" };
+
+// Schildkampf (src/systeme/ausruestung.js, Schilde; src/systeme/schild.js): steht allein. Jeder Tier -5 % je Stufe auf
+// Gewicht und Ausweichabzug des Schilds (je Tier mal 0,75, alle vier mal 0,32: der Prüfschild bremst 1 statt 4 % und
+// nimmt 1 statt 3 Ausweichen). Lehrling +4 Blocken je Stufe nur für den Schild (der Prüfschild blockt mit 20 Punkten und dem Halbwert
+// 50 29 %, mit Stufe 5 40/90 = 44 %); Geselle Deckung +16 Widerstand gegen Flächen je Stufe, nur mit Schild (mit den 20
+// des Prüfschilds 100: halber Schaden); Meister +20 % Schaden des Schildschlags je Stufe (mal 2), die Fähigkeit kommt
+// mit dem Schild; göttlich +10 % Zurückwerfen je Stufe: ein geblocktes Geschoss fliegt zu 50 % auf die Schützin zurück
+const SCHILDKAMPF = { set: "schildkampf", primaer: "koerperlichkeit", sekundaer: "gewandtheit" };
+const SCHILD_LEICHTER = [{ ziel: "gewicht.schild", art: "prozent", betrag: -5 }, { ziel: "ausweichabzug.schild", art: "prozent", betrag: -5 }];
+const MIT_SCHILD = [{ bedingung: "traegt_tag", tag: "schild" }];
 const EIN_DURCHSCHUSS = { modifikatoren: [{ ziel: "durchschuss", tag: "spann", art: "plus", betrag: 1 }] };
 
 // Werfen: steht allein, ohne Grundset (die Brau-Magierin wirft Tränke auch ohne Fernkampf), wirkt für jeden Wurf mit dem
@@ -656,6 +666,10 @@ export default {
     jeStufe: [{ ziel: "kosten.schiessen", tag: "spann", art: "prozent", betrag: -4 }, { ziel: "kosten.nachladen", tag: "spann", art: "prozent", betrag: -4 }],
   },
   spannwaffen_goettlich: { ...SPANNWAFFEN, text: "skill.spannwaffen_goettlich", tier: 4, abStufe: { 1: EIN_DURCHSCHUSS, 3: EIN_DURCHSCHUSS, 5: EIN_DURCHSCHUSS } },
+  schildkampf_lehrling: { ...SCHILDKAMPF, text: "skill.schildkampf_lehrling", tier: 1, jeStufe: [...SCHILD_LEICHTER, { ziel: "blocken.schild", art: "plus", betrag: 4 }] },
+  schildkampf_geselle: { ...SCHILDKAMPF, text: "skill.schildkampf_geselle", tier: 2, jeStufe: [...SCHILD_LEICHTER, { ziel: "widerstand", tag: "flaeche", art: "plus", betrag: 16, wenn: MIT_SCHILD }] },
+  schildkampf_meister: { ...SCHILDKAMPF, text: "skill.schildkampf_meister", tier: 3, jeStufe: [...SCHILD_LEICHTER, { ziel: "schaden", tag: "schildschlag", art: "prozent", betrag: 20 }] },
+  schildkampf_goettlich: { ...SCHILDKAMPF, text: "skill.schildkampf_goettlich", tier: 4, jeStufe: [...SCHILD_LEICHTER, { ziel: "zurueckwerfen", art: "plus", betrag: 10 }] },
   werfen_lehrling: {
     ...WERFEN, text: "skill.werfen_lehrling", tier: 1,
     jeStufe: [{ ziel: "genauigkeit", tag: "wurf", art: "plus", betrag: 4 }, { ziel: "streuung.chance", tag: "wurf", art: "plus", betrag: -6 }],

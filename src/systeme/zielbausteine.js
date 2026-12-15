@@ -10,6 +10,8 @@
 //                    bis zu anzahl Mal zum nächsten noch nicht getroffenen lebenden Wesen im Kreis mit Sichtlinie;
 //                    werte.getroffeneIds, werte.sprungnummer (0 für das erste Ziel); je Sprung Meldung "geschoss"
 // trifft: siehe systeme/zielauswahl.js; Vorgabe "alle", bei springen "wesen". wahl: "naechstes" (Vorgabe) | "zufaellig"
+// Tags: fuer_jedes_ziel und auf_feld geben dem inneren Effekt den Tag flaeche (Deckung des Schilds, Widerstand mit
+// diesem Tag), geschoss den Tag geschoss (das Blocken eines Schilds, systeme/ausruestung.js)
 
 import { bausteinAnmelden } from "../kern/bausteine.js";
 import { effektAnwenden } from "../kern/effekte.js";
@@ -20,6 +22,7 @@ import { flugbahn, linie } from "../welt/geometrie.js";
 import { musterFelder, entitaetenAufFeldern, verbuendeteUeberspringen, TRIFFT_ARTEN } from "./zielauswahl.js";
 
 const feldKopie = (feld) => ({ x: feld.x, y: feld.y });
+const mitTag = (kontext, tag) => ({ ...kontext, tags: kontext.tags?.includes(tag) ? kontext.tags : [...(kontext.tags || []), tag] });
 
 function quellbezug(spiel, kontext) {
   const quelle = spiel.zustand.entitaeten[kontext.quelleId];
@@ -49,14 +52,16 @@ bausteinAnmelden("fuer_jedes_ziel", { muster: "muster", effekt: "effekt", ...TRE
   melden(spiel, "flaeche", { quelle: quellbezug(spiel, kontext), felder });
   const ziele = entitaetenAufFeldern(spiel, felder, trefferoptionen(kontext, parameter, "alle"));
   kontext.werte.anzahlZiele = ziele.length;
-  for (const ziel of ziele) aufEntitaet(spiel, kontext, parameter.effekt, ziel);
+  const inDerFlaeche = mitTag(kontext, "flaeche");
+  for (const ziel of ziele) aufEntitaet(spiel, inDerFlaeche, parameter.effekt, ziel);
 });
 
 bausteinAnmelden("auf_feld", { muster: "muster", effekt: "effekt" }, (spiel, kontext, parameter) => {
   const felder = felderDesMusters(spiel, kontext, parameter.muster);
   if (!felder.length) return;
   melden(spiel, "flaeche", { quelle: quellbezug(spiel, kontext), felder });
-  for (const feld of felder) effektAnwenden(spiel, parameter.effekt, { ...kontext, zielId: null, zielfeld: feld });
+  const inDerFlaeche = mitTag(kontext, "flaeche");
+  for (const feld of felder) effektAnwenden(spiel, parameter.effekt, { ...inDerFlaeche, zielId: null, zielfeld: feld });
 });
 
 bausteinAnmelden("geschoss", { reichweite: "ganzzahl", effekt: "effekt", durchdringend: "wahrheitswert?", ueberZielHinaus: "wahrheitswert?", ueberVerbuendete: "wahrheitswert?" }, (spiel, kontext, parameter) => {
@@ -65,15 +70,16 @@ bausteinAnmelden("geschoss", { reichweite: "ganzzahl", effekt: "effekt", durchdr
   const bahn = flugbahn(spiel, kontext.ursprung, kontext.zielfeld, { ...parameter, ueberspringen });
   melden(spiel, "geschoss", { quelle: quellbezug(spiel, kontext), bahn: bahn.felder, aufschlag: bahn.aufschlag });
   const entitaeten = spiel.zustand.entitaeten;
+  const imFlug = mitTag(kontext, "geschoss");
   if (parameter.durchdringend) {
     for (const getroffenId of bahn.getroffene) {
       const getroffen = entitaeten[getroffenId];
-      if (getroffen) aufEntitaet(spiel, kontext, parameter.effekt, getroffen, { ursprung: feldKopie(getroffen.position) });
+      if (getroffen) aufEntitaet(spiel, imFlug, parameter.effekt, getroffen, { ursprung: feldKopie(getroffen.position) });
     }
     return;
   }
   const zielId = bahn.getroffene[0] ?? null;
-  effektAnwenden(spiel, parameter.effekt, { ...kontext, zielId, ursprung: bahn.aufschlag, zielfeld: bahn.aufschlag });
+  effektAnwenden(spiel, parameter.effekt, { ...imFlug, zielId, ursprung: bahn.aufschlag, zielfeld: bahn.aufschlag });
 });
 
 function lebt(entitaet) {

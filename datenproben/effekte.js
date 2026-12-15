@@ -68,6 +68,9 @@ export default {
   // Rundumschlag des Prüfzweihänders (datenproben/faehigkeiten.js): ein Angriff mit der Waffe gegen jeden Feind
   // daneben, mit dem Tag der Fähigkeit für die Modifikatoren (Zweihand, Meister)
   rundumschlag: { schritte: [{ baustein: "angreifen", mitTags: true }] },
+  // Schildschlag des Prüfschilds (datenproben/faehigkeiten.js): wenig Schaden, dann ein Feld weit gestoßen (Aufprall 1W4)
+  schildschlag: { schritte: [{ baustein: "trefferwurf", genauigkeit: 80, effekt: "schildschlag_treffer" }] },
+  schildschlag_treffer: { schritte: [{ baustein: "schaden", art: "stumpf", wuerfel: "1W4+2" }, { baustein: "stossen", weite: 1, wuerfel: "1W4" }] },
   // Wurfwaffen (datenproben/wurfgegenstaende.js): der Schaden beim Treffer, den Trefferwurf macht das Werfen
   wurfmesser_treffer: { schritte: [{ baustein: "schaden", art: "schnitt", wuerfel: "1W6+2" }] },
   wurfspeer_treffer: { schritte: [{ baustein: "schaden", art: "schnitt", wuerfel: "2W6+3" }] },

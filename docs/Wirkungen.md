@@ -235,6 +235,7 @@ Schnittstellen:
   + `fuer_jedes_ziel`: `{ muster, effekt, trifft, ohneUrheber }` auf jede getroffene Entität im Muster
   + `auf_feld`: `{ muster, effekt }` auf jedes Feld, auch leere (Ziel null); Grundlage für Feldschichten
   + `geschoss`: `{ reichweite, effekt, durchdringend, ueberZielHinaus, ueberVerbuendete }` vom Ursprung zum Zielfeld, der Effekt wirkt am ersten Wesen oder am Aufschlag, dort liegen dann Ursprung und Zielfeld (z.B. Explosion mit `fuer_jedes_ziel`); durchdringend auf jedes Wesen der Bahn
+  + Tags: `fuer_jedes_ziel` und `auf_feld` geben dem inneren Effekt den Tag `flaeche` (Deckung eines Schilds als Widerstand mit diesem Tag, siehe [Gegenstaende.md](Gegenstaende.md), Ausrüstung), `geschoss` den Tag `geschoss` (das Blocken eines Schilds)
   + `springen` (Kettenblitz): `{ anzahl, reichweite, effekt, trifft, ohneUrheber, wahl }` wirkt auf das Ziel und springt bis zu `anzahl` Mal zum nächsten noch nicht getroffenen lebenden Wesen im Kreis mit Sichtlinie (`wahl`: `naechstes` als Vorgabe oder `zufaellig`), `trifft` hier Vorgabe `wesen`; auch für springende Krankheit oder übergreifende Psi-Kontrolle
 + Nahkampf mit Muster: `muster` am Angriffsprofil vom Angreifer in Richtung des Ziels, z.B. Rundumschlag `{ art: "angrenzend" }`, Speer `{ art: "linie", laenge: 2 }` (mit `reichweite` 2 greift er auch ein Ziel zwei Felder weit an, siehe [Wesen.md](Wesen.md), Kampfwerte); jedes getroffene Wesen bekommt einen eigenen Trefferwurf (siehe [Wesen.md](Wesen.md), Kampfwerte), `trifft` am Profil Vorgabe `wesen`, der Angreifer nie selbst
 
