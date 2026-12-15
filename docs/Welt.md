@@ -1,6 +1,6 @@
 # Battle Ninkasi - Welt
 
-Stand: 2026-12-12
+Stand: 2026-12-15
 
 Zuständig für: `src/welt/ebene.js`, `src/welt/ebenenschritte.js`, `src/welt/plan.js`, `src/welt/population.js`, `src/welt/karte.js`, `src/welt/schichten.js`, `src/welt/wege.js`, `src/systeme/gelaende.js`, `src/systeme/fallen.js`, `src/systeme/schichten.js`, `src/systeme/ebenen.js`, `src/systeme/nachruecken.js`, `src/systeme/sicht.js`, `src/systeme/licht.js`, `src/systeme/duft.js`, `src/systeme/erinnerung.js`, `src/systeme/gefahr.js`, `daten/gelaende.js`, `daten/schichten.js`, `daten/ebenen.js`
 
@@ -27,7 +27,7 @@ Schnittstellen:
 + `gelaendeSetzen(spiel, feld, name)` (`src/systeme/gelaende.js`): ändert ein Feld, meldet `gelaende_geaendert`, berechnet Ninkasis Sichtfeld neu, wenn das Feld in ihrer Sichtweite liegt, und merkt Wesen darauf für die Lageprüfung vor (eine Wand auf ihrem Feld klemmt sie ein, siehe [Wesen.md](Wesen.md), Bewegung)
 + Bausteine `gelaende_setzen { gelaende, muster? }` (Zielfeld oder Felder des Musters) und `gelaende_zerstoeren { muster? }` (Gelände mit `zerstoerbar` wird zu `wird`, z.B. eine Tür zu Boden); Parameterart `gelaende` in der Datenprüfung
 + Befehl `benutzen { dx, dy }` auf ein Nachbarfeld oder das eigene: Gelände mit `beimBenutzen` (Hebel, Schalter, Aushang), Ziel des Effekts ist die Benutzerin (`zielId`) und das Feld (`zielfeld`), Ursache `benutzen`, Meldung `benutzt`, Zeitkosten `aktionen.benutzen`; Ablehnung `nichts_zu_benutzen`
-+ Fallen (`src/systeme/fallen.js`): `istBekannt`, `fallenMeiden` (für die Wegfindung), `entdeckenVon`, `entdeckenChance`, `reichweiteEntdecken`, `reichweiteWarnung`, `tastsinnVon`; Meldungen `falle_ausgeloest`, `falle_entdeckt`, `falle_geahnt` (ohne Falle, also ohne Ort)
++ Fallen (`src/systeme/fallen.js`): `istBekannt`, `fallenMeiden` (für die Wegfindung), `entdeckenVon`, `entdeckenChance`, `reichweiteEntdecken`, `reichweiteWarnung`, `tastsinnVon`; Meldungen `falle_ausgeloest`, `falle_entdeckt`, `falle_geahnt` (ohne Falle, also ohne Ort), `falle_reagiert`, `falle_verpufft`
 
 Regeln:
 
@@ -35,7 +35,7 @@ Regeln:
 + Türen: betritt ein Wesen, das Türen öffnet, die geschlossene, geht sie auf (Haken `betritt_feld`), verlässt das letzte Wesen die offene und liegt nichts darin, geht sie zu (`verlaesst_feld`); geschlossen versperrt sie die Sicht und dämpft Lärm (`laermdaempfung` 3); der Schritt auf die geschlossene kostet `aufschlag` Prozent mehr als die eigenen Grundkosten fürs Bewegen (vor den Modifikatoren, `src/systeme/bewegung.js`), aus der offenen heraus nicht
 + Bakterien öffnen keine Türen, eine geschlossene Tür hält sie auf; für sie ist die Tür wie eine Wand, auch in der Wegfindung (Option `oeffnetTueren`)
 + Die Ebene setzt Türen an die Zugänge der Räume, die rot.js meldet, mit `tuerChance` Prozent und eigenem abgeleitetem Zufall; in Türöffnungen entsteht nichts
-+ Fallen lösen am Haken `betritt_feld` aus, nur für die Bewegungsarten in `ausloesenFuer` (Vorgabe `laufend`), Quelle die Falle, Ursache `falle`, eine Kettenstufe tiefer; danach gilt sie als entdeckt; Fallen wecken nicht und ziehen keinen Zorn auf sich (das gilt nur für Wesen als Urheberin)
++ Fallen lösen am Haken `betritt_feld` aus, nur für die Bewegungsarten in `ausloesenFuer` (Vorgabe `laufend`), Quelle die Falle, Ursache und Tag `falle`, eine Kettenstufe tiefer; danach gilt sie als entdeckt; vor der Wirkung kann sie verpuffen (entfernt, `falle_verpufft`) oder das Wesen ihr im Rettungswurf entgehen (`falle_reagiert`, beides siehe [Wesen.md](Wesen.md), Kampfwerte, Rettungswurf); Fallen wecken nicht und ziehen keinen Zorn auf sich (das gilt nur für Wesen als Urheberin)
 + Entdecken am Haken `zug_ende`, nur für Ninkasi, je verborgene Falle nach ID in dieser Reihenfolge: Tasten, Entdecken, zuletzt die Ahnung
 + Tasten: eine Falle auf einem Nachbarfeld mit Tarnung höchstens `tastsinn` (Modifikatorziel, Vorgabe 0, also nie) entdeckt sie sicher, ohne Licht und ohne Wurf
 + Entdecken: für jede verborgene Falle, die sie sieht und die höchstens `reichweiteEntdecken` (Modifikatorziel auf `reichweite`) entfernt ist, ein Wurf mit E / (E + Tarnung), E = Entdecken × 2 / (1 + Abstand); Entdecken ist ein Kampfwert (Vorgabe `entdeckenVorgabe`), Skills ändern ihn über Modifikatoren; Beispiel Entdecken 30 gegen Tarnung 30: daneben 50 %, auf 3 Felder 33 % je Zug

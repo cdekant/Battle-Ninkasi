@@ -1,6 +1,6 @@
 # Battle Ninkasi - Wirkungen
 
-Stand: 2026-12-14
+Stand: 2026-12-15
 
 Zuständig für: `src/kern/effekte.js`, `src/kern/bausteine.js`, `src/kern/ausloeser.js`, `src/kern/vorgang.js`, `src/kern/werte.js`, `src/systeme/modifikatoren.js`, `src/systeme/zustaende.js`, `src/systeme/betaeubung.js`, `src/systeme/befehlsveraenderer.js`, `src/systeme/beschwoerung.js`, `src/systeme/zielauswahl.js`, `src/systeme/zielbausteine.js`, `src/systeme/faehigkeiten.js`, `src/systeme/laufendeAktionen.js`, `src/systeme/tod.js`, `src/systeme/ersatz.js`, `src/welt/geometrie.js`, `daten/effekte.js`, `daten/zustaende.js`, `daten/faehigkeiten.js`, `daten/risiken.js`
 
@@ -102,7 +102,7 @@ Daten:
   + `rolle`: Rolle der Trägerin im Ereignis (`quelle` oder `ziel`, ohne Angabe jede; `AUSLOESER_ROLLEN`)
   + `tag`: nur Ereignisse, deren Tags ihn tragen, geprüft beim Vormerken; z.B. `nach_treffer` nur mit einer langen Klinge (Tag `lange_klinge`), nicht mit der Faust
   + `nurKritisch: true`: nur Ereignisse mit `kritisch` im Kontext, geprüft beim Vormerken; z.B. `nach_treffer` nur bei einem Krit (Betäubung der Wuchtwaffe)
-  + `grund`: nur Ereignisse mit diesem `grund` im Kontext, geprüft beim Vormerken; z.B. `verfehlt` nur mit `ausgewichen` (Gegenwurf der Trunkenen Faust), nicht `geblockt` oder `pariert`
+  + `grund`: nur Ereignisse mit diesem `grund` im Kontext, geprüft beim Vormerken; z.B. `verfehlt` nur mit `ausgewichen` (Gegenwurf der Trunkenen Faust), nicht `geblockt`, `pariert` oder `reagiert`
   + `ziel`: worauf der Effekt wirkt (`AUSLOESER_ZIELE`): `selbst` (Vorgabe), `quelle`, `ziel` oder `feld`, die Position im Ereignis, bei `nach_tod` die letzte Position des Opfers, sonst die der Trägerin; der Effekt läuft dann ohne Wesen als Ziel mit Ursprung und Zielfeld dort, z.B. Sporen im Kreis
   + `chance` in Prozent, Vorgabe 100; `daempfung` überschreibt die Regel (100 heißt ungedämpft)
   + `wenn`: Bedingungen wie an Modifikatoren, geprüft an der Trägerin beim Ausführen und vor dem Wurf, Gegenüber ist die andere Partei des Ereignisses; Bossphase: `{ bei: "nach_schaden", rolle: "ziel", wenn: [{ bedingung: "wert_unter_prozent", wert: "lp", prozent: 50 }, { bedingung: "ohne_zustand", zustand: "raserei" }], effekt: "raserei_setzen" }` beginnt genau einmal

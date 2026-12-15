@@ -143,6 +143,31 @@ test("Fallen lösen beim Betreten aus und gelten dann als entdeckt; Fliegende ge
   assert.equal(fliegerin.werte.lp.aktuell, 10);
 });
 
+test("Reaktion: Rettungswurf vor einer ausgelösten Falle, Widerstand mit dem Tag falle, Verpuffen entfernt sie", () => {
+  const { spiel, meldungen } = spielBauen(["######", "#....#", "######"]);
+  const ninkasi = ninkasiAmZug(spiel, 1, 1);
+  const falle = falleLegen(spiel, 2, 1, { tarnung: 50, effekt: "stich" });
+  modifikatorHinzufuegen(ninkasi, { ziel: "reaktion", art: "plus", betrag: 1_000_000_000, quelle: "test" });
+  befehlGeben(spiel, { art: "bewegen", dx: 1, dy: 0 });
+  assert.equal(ninkasi.werte.lp.aktuell, 100, "entgangen");
+  assert.equal(falle.entdeckt, true, "ausgelöst gilt sie als entdeckt");
+  assert.ok(meldungen.some((meldung) => meldung.art === "falle_reagiert"));
+
+  const zweite = falleLegen(spiel, 3, 1, { tarnung: 50, effekt: "stich" });
+  modifikatorHinzufuegen(ninkasi, { ziel: "reaktion", art: "prozent", betrag: -100, quelle: "test" });
+  modifikatorHinzufuegen(ninkasi, { ziel: "widerstand", tag: "falle", art: "plus", betrag: 100, quelle: "test" });
+  befehlGeben(spiel, { art: "bewegen", dx: 1, dy: 0 });
+  assert.equal(ninkasi.werte.lp.aktuell, 98, "ohne Reaktion trifft sie, mit Widerstand 100 gegen Fallen nur halb (3 → 2)");
+  assert.ok(spiel.zustand.entitaeten[zweite.id]);
+
+  const dritte = falleLegen(spiel, 4, 1, { tarnung: 50, effekt: "stich" });
+  modifikatorHinzufuegen(ninkasi, { ziel: "fallenVerpuffen", art: "plus", betrag: 100, quelle: "test" });
+  befehlGeben(spiel, { art: "bewegen", dx: 1, dy: 0 });
+  assert.equal(ninkasi.werte.lp.aktuell, 98);
+  assert.equal(spiel.zustand.entitaeten[dritte.id], undefined, "die Falle verpufft");
+  assert.ok(meldungen.some((meldung) => meldung.art === "falle_verpufft"));
+});
+
 test("Entdecken: Chance nach Tarnung und Abstand, nur in Sicht und Reichweite, am Ende von Ninkasis Zug", () => {
   assert.deepEqual(entdeckenChance(30, 30, 1), { zaehler: 60, nenner: 120 }, "daneben 50 %");
   assert.deepEqual(entdeckenChance(30, 30, 3), { zaehler: 60, nenner: 180 }, "auf 3 Felder ein Drittel");

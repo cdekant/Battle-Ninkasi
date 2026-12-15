@@ -361,6 +361,14 @@ const WUCHTWAFFEN = { set: "wuchtwaffen", primaer: "koerperlichkeit", sekundaer:
 // göttlich Zuvorkommen: tritt ein Feind in die Reichweite der Stangenwaffe, sticht sie mit 20 % je Stufe (voll sicher)
 // sofort zu, ohne Zeit (src/systeme/zuvorkommen.js); mit Reichweite 2 meist schon zwei Felder vor ihr. Staffel zum
 // Grundset: der Lehrling braucht Nahkampf allgemein (Lehrling) 3, der Meister Nahkampf allgemein (Geselle) 3
+// Reaktion (src/systeme/reaktion.js): Rettungswurf mit dem Kampfwert reaktion gegen den Halbwert
+// regeln.kampf.halbwertReaktion 50. Lehrling +10 Reaktion je Stufe: einer ausgelösten Falle entgeht Ninkasi mit 17 %
+// (Stufe 1) bis 50 % (Stufe 5); Geselle +20 Widerstand je Stufe gegen Schaden mit dem Tag falle (100: halber Schaden);
+// Meister +20 % je Stufe reaktionUeberraschung: gegen Angriffe von Wesen, die sie nicht wahrnimmt, zählt dieser Anteil
+// der Reaktion (mit Lehrling 5 von 17 % bis 50 %); göttlich +10 % je Stufe fallenVerpuffen: die Falle verpufft beim
+// Auslösen ganz, vor dem Rettungswurf (50 %, zusammen mit dem Lehrling entgeht sie drei von vier Fallen)
+const REAKTION = { set: "reaktion", primaer: "gewandtheit", sekundaer: "sinnlichkeit" };
+
 // Parieren (src/systeme/kampf.js, Parieren): nur im Nahkampf und mit einer Nahkampfwaffe in der Hand, nach dem Blocken,
 // danach eine Abklingzeit nach dem Tempo der Waffe (regeln.kampf.paradeErholung). Lehrling und Geselle +3 Parieren je
 // Stufe: 15 Punkte parieren mit dem Halbwert 50 23 % der Nahkampftreffer, 30 Punkte 37,5 %; die Waffe wirkt darauf
@@ -600,6 +608,10 @@ export default {
   ausweichen_geselle: { ...AUSWEICHEN, text: "skill.ausweichen_geselle", tier: 2 },
   ausweichen_meister: { ...AUSWEICHEN, text: "skill.ausweichen_meister", tier: 3 },
   ausweichen_goettlich: { ...AUSWEICHEN, text: "skill.ausweichen_goettlich", tier: 4 },
+  reaktion_lehrling: { ...REAKTION, text: "skill.reaktion_lehrling", tier: 1, jeStufe: [{ ziel: "reaktion", art: "plus", betrag: 10 }] },
+  reaktion_geselle: { ...REAKTION, text: "skill.reaktion_geselle", tier: 2, jeStufe: [{ ziel: "widerstand", tag: "falle", art: "plus", betrag: 20 }] },
+  reaktion_meister: { ...REAKTION, text: "skill.reaktion_meister", tier: 3, jeStufe: [{ ziel: "reaktionUeberraschung", art: "plus", betrag: 20 }] },
+  reaktion_goettlich: { ...REAKTION, text: "skill.reaktion_goettlich", tier: 4, jeStufe: [{ ziel: "fallenVerpuffen", art: "plus", betrag: 10 }] },
   parieren_lehrling: { ...PARIEREN, text: "skill.parieren_lehrling", tier: 1, jeStufe: PARADE },
   parieren_geselle: { ...PARIEREN, text: "skill.parieren_geselle", tier: 2, jeStufe: PARADE },
   parieren_meister: { ...PARIEREN, text: "skill.parieren_meister", tier: 3, jeStufe: RIPOSTE },

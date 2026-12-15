@@ -28,6 +28,7 @@ import { anstrichTreffer, anstrichStaerke } from "../src/systeme/bestreichen.js"
 import { durststrafeProzent } from "../src/systeme/durst.js";
 import { nachrueckenEinstellungen } from "../src/systeme/nachruecken.js";
 import { entdeckenVon, reichweiteEntdecken, reichweiteWarnung, tastsinnVon } from "../src/systeme/fallen.js";
+import { reaktionGegen } from "../src/systeme/reaktion.js";
 import { kennerschaftVon, fluchGespuerVon } from "../src/systeme/kennen.js";
 import { pflegeVon } from "../src/systeme/verschleiss.js";
 import { glimmerZuwachs } from "../src/systeme/glimmer.js";
@@ -1809,6 +1810,34 @@ test("Grundgerüst Parieren: Lehrling und Geselle parieren Nahkampftreffer, Meis
   assert.equal(riposte(), 50, "göttlich: jede zweite Parade kontert");
   for (const modifikator of spiel.daten.gegenstaende.fasshammer.ausruestung.modifikatoren) modifikatorHinzufuegen(ninkasi, { ...modifikator, quelle: "test" });
   assert.equal(kampfwert(spiel, ninkasi, "parieren"), 15, "der Fasshammer halbiert die Punkte");
+});
+
+test("Grundgerüst Reaktion: Lehrling entgeht Fallen, Geselle mindert ihren Schaden, Meister reagiert auf Überraschungen, göttlich verpuffen Fallen", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "reaktion");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  const halbwert = spiel.daten.regeln.kampf.halbwertReaktion;
+  const rettung = (anlass) => anteilInProzent(reaktionGegen(spiel, ninkasi, anlass), reaktionGegen(spiel, ninkasi, anlass) + halbwert);
+  const stufe = (name, n) => stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[n - 1]);
+  assert.equal(rettung("falle"), 0, "ohne Skill kein Rettungswurf");
+  stufe(lehrling, 1);
+  assert.equal(rettung("falle"), 17, "Stufe 1 erledigt die Mechanik nicht");
+  stufe(lehrling, 5);
+  assert.equal(rettung("falle"), 50);
+  assert.equal(rettung("ueberraschung"), 0, "gegen Überraschungen erst mit dem Meister");
+  const widerstand = () => widerstandGegen(spiel, ninkasi, "saeure", { tags: ["falle", "saeure"] });
+  stufe(geselle, 5);
+  assert.equal(schadenNachWiderstand(10, widerstand(), spiel.daten.regeln.kampf.halbwertWiderstand), 5, "Geselle: halber Schaden durch Fallen");
+  assert.equal(widerstandGegen(spiel, ninkasi, "saeure", { tags: ["saeure"] }), 0, "nur gegen Fallen");
+  stufe(meister, 1);
+  assert.equal(rettung("ueberraschung"), 17);
+  stufe(meister, 5);
+  assert.equal(rettung("ueberraschung"), 50, "Meister: die volle Reaktion des Lehrlings");
+  assert.equal(modifiziert(spiel, ninkasi, "fallenVerpuffen", 0), 0);
+  stufe(goettlich, 5);
+  assert.equal(modifiziert(spiel, ninkasi, "fallenVerpuffen", 0), 50, "göttlich: jede zweite Falle verpufft");
 });
 
 test("Grundgerüst Zweihand: Lehrling hebt die Anforderung auf, Geselle mindert den Ausweichabzug, Meister stärkt den Rundumschlag, göttlich schlägt durch", () => {

@@ -17,8 +17,8 @@
 //   Befehl angreifen; eine Aktion führt nur die Profile aus, die das Ziel erreichen.
 //   Vor jedem einzelnen Angriff läuft der Haken vor_angriff; ein Abbruch lässt diesen Angriff aus.
 // Zugriff auf die Profile nur über angriffeVon: angelegte Waffen ersetzen die eigenen Profile (systeme/ausruestung.js).
-// Kampfwerte am Wesen: kampfwerte: { ausweichen?, willenskraft?, blocken?, parieren?, ruestung?, kritchance?, heimlichkeit? } als Punkte
-//   (Vorgabe 0, heimlichkeit siehe systeme/wahrnehmung.js, entdecken siehe systeme/fallen.js, kennerschaft siehe systeme/kennen.js,
+// Kampfwerte am Wesen: kampfwerte: { ausweichen?, willenskraft?, blocken?, parieren?, reaktion?, ruestung?, kritchance?, heimlichkeit? } als Punkte
+//   (Vorgabe 0, reaktion siehe systeme/reaktion.js, heimlichkeit siehe systeme/wahrnehmung.js, entdecken siehe systeme/fallen.js, kennerschaft siehe systeme/kennen.js,
 //   kraeuterkunde siehe systeme/absud.js),
 //   abgefragt über Modifikatoren mit gleichnamigem Ziel; widerstaende: { saeure: 100, feuer: -50 }; immun: ["psi"]
 // Punkte werden über einen Halbwert zu Anteilen, die sich 100 % nur annähern: punkte / (punkte + halbwert).
@@ -57,12 +57,13 @@ import { musterFelder, entitaetenAufFeldern } from "./zielauswahl.js";
 import { beziehungZwischen, urheberVon } from "./fraktionen.js";
 import { istAhnungslos, laermMachen } from "./wahrnehmung.js";
 import { istWehrlos, zustaendeNachAngriffBeenden } from "./zustaende.js";
+import { entgehtUeberraschung } from "./reaktion.js";
 import { bedingungAnmelden } from "./modifikatoren.js";
 import { abstand } from "../welt/karte.js";
 import { flugbahn, inReichweite } from "../welt/geometrie.js";
 import { waffenprofile, ausweichabzugVon, nahkampfwaffenInDerHand } from "./ausruestung.js";
 
-export const KAMPFWERTE = ["ausweichen", "willenskraft", "blocken", "parieren", "ruestung", "kritchance", "heimlichkeit", "entdecken", "kennerschaft", "kraeuterkunde"];
+export const KAMPFWERTE = ["ausweichen", "willenskraft", "blocken", "parieren", "reaktion", "ruestung", "kritchance", "heimlichkeit", "entdecken", "kennerschaft", "kraeuterkunde"];
 export const VERTEIDIGUNGEN = ["ausweichen", "willenskraft"];
 export const MARKER = ["verfehlt_nie", "unblockbar", "ignoriert_ruestung"];
 
@@ -100,7 +101,8 @@ export function trefferanteil(spiel, { quelle, ziel, genauigkeit, gegen = "auswe
   return { zaehler: wirksameGenauigkeit, nenner: wirksameGenauigkeit + verteidigung };
 }
 
-// Trefferwurf, Blocken, Parieren und Krit nacheinander; gibt { ergebnis: "treffer" | "ausgewichen" | "geblockt" | "pariert",
+// Rettungswurf gegen eine Überraschung (systeme/reaktion.js), Trefferwurf, Blocken, Parieren und Krit nacheinander;
+// gibt { ergebnis: "treffer" | "reagiert" | "ausgewichen" | "geblockt" | "pariert",
 // kritisch, hinterhalt, trefferchance } zurück (trefferchance in Prozent vor dem Blocken, nur für die Anzeige im Log)
 // wurf wie bei trefferanteil, dazu kritchance? (Punkte zusätzlich zu denen der Quelle) und nahkampf? (true: ein Angriff
 // im Nahkampf, nur der darf pariert werden)
@@ -128,6 +130,7 @@ function trefferwurfWuerfeln(spiel, wurf) {
   }
   const { zaehler, nenner } = trefferanteil(spiel, wurf);
   const trefferchance = anteilInProzent(zaehler, nenner);
+  if (entgehtUeberraschung(spiel, quelle, ziel, tags)) return { ergebnis: "reagiert", kritisch: false, hinterhalt: false, trefferchance };
   if (!wurfAnteil(spiel, "treffer", zaehler, nenner)) return { ergebnis: "ausgewichen", kritisch: false, hinterhalt: false, trefferchance };
   if (!tags.includes("unblockbar")) {
     const blocken = kampfwert(spiel, ziel, "blocken", { gegenueberId: quelle?.id, tags });
@@ -390,7 +393,7 @@ bausteinAnmelden("trefferwurf", { genauigkeit: "ganzzahl", effekt: "effekt", geg
 
 // Der Trefferwurf mit seinen Folgen (Effekt, Meldung, Haken), für den Baustein, für Wurfwaffen (systeme/werfen.js) und
 // Schüsse (systeme/fernkampf.js); kontext ist ein vollständiger Effektkontext mit zielId, gibt das Ergebnis zurück
-// ("treffer", "ausgewichen", "geblockt"); parameter.dazu wirkt bei einem Treffer nach effekt (die Wirkung der Munition),
+// ("treffer", "reagiert", "ausgewichen", "geblockt"); parameter.dazu wirkt bei einem Treffer nach effekt (die Wirkung der Munition),
 // parameter.anstrich ist der Träger eines Anstrichs (das fliegende Stück, systeme/bestreichen.js), mit Tag "anstrich"
 export function trefferwurfMitFolgen(spiel, kontextVorher, parameter) {
   const anstrich = parameter.anstrich ?? null;

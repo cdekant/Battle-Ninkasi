@@ -288,6 +288,7 @@ Die Kategorie hält die eigenen Sinne der Göttin: Sehen, Spüren und Hören in 
 + Die Richtung eines Geräuschs kennt Ninkasi ohne Skill; die Tiers machen das Hören genauer: weiter hören, die Art erkennen ("ein Ork"), die Anzahl ("zwei Orks"), zuletzt gehörte Wesen kurz auf der Karte
 + Lohnt erst, wenn auch Schritte leisen Lärm machen
 + Tiers: Lehrling weiter hören, Geselle die Art, Meister die Anzahl, göttlich gehörte Wesen kurz auf der Karte
++ Überschneidung mit Reaktion: wird das Hören ein Sinn, gilt ein gehörtes Wesen als wahrgenommen, und sein Angriff überrascht Ninkasi nicht mehr; Lauschen nimmt dem Meister der Reaktion dann Anlässe, beide wirken nie zugleich auf denselben Angriff
 
 ### Fallengespür
 
@@ -362,11 +363,15 @@ Jede Schadensart hat ihre Abwehr an genau einer Stelle: Stumpf und Schnitt Rüst
 
 #### Reaktion
 
+**Im Spiel**
+
 + Eigenschaften: Gewandtheit, sekundär Sinnlichkeit
++ Ein eigener Rettungswurf vor der Überraschung, nicht das Ausweichen: er kommt vor dem Trefferwurf und hebt das Ausweichen nicht; die Chance wächst mit jeder Stufe, sicher wird sie nie
 + Lehrling: Rettungswurf gegen ausgelöste Fallen
-+ Geselle: weniger Schaden durch Fallen
-+ Meister: Rettungswurf auch gegen andere Überraschungen, etwa herabfallende Steine oder einen Angriff aus dem Verborgenen
-+ Göttlich: beim Auslösen springt Ninkasi auf ein Nachbarfeld, die Falle verpufft
++ Geselle: weniger Schaden durch Fallen; gegen eine Falle mit Säure oder Feuer stapelt er mit der Abhärtung, bis die Obergrenze des Widerstands kommt
++ Meister: Rettungswurf auch gegen andere Überraschungen, heute gegen jeden Angriff eines Wesens, das Ninkasi nicht wahrnimmt (ein Schütze aus dem Dunkeln), später etwa herabfallende Steine; er nutzt die Reaktion des Lehrlings, mit jeder Stufe einen größeren Teil davon
++ Göttlich: beim Auslösen verpufft die Falle mit einer Chance ganz, noch vor dem Rettungswurf, für alle, die nach Ninkasi kommen; Ninkasi bleibt stehen
++ Jeder Sinn, der Ninkasi mehr wahrnehmen lässt (Lauschen, später Telepathie), macht weniger Angriffe zu Überraschungen; Fallengespür entdeckt Fallen vorher, Reaktion rettet, wenn das misslingt
 
 #### Parieren
 
@@ -661,7 +666,7 @@ Alle Fernwaffen folgen einem Modell, von der Schleuder bis zum Laser; was sie un
 + Steht allein wie Präzision; bestreichen lässt sich auch ohne das Set und auch im Kampf, nur langsam
 + Tiers: Lehrling ein Anstrich hält mehr Treffer, Geselle Auftragen kostet weniger Zeit und taugt so im Kampf, Meister ein Fläschchen reicht für einen ganzen Stapel Munition, göttlich ein Krit trifft auch mit dem Anstrich kritisch, er wirkt stärker
 
-Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Kampfwerte (Profile mit Tags, Gattungen und Handhabung, Kampfwerte, Wehrlos, Bedingungen `gegenueber_ahnungslos`, `gegenueber_wehrlos`, `gegenueber_zustand`, `pegel_ab`, `waffenlos` und `handhabung`, Chance der Profile über `profilchance`), Skills und Lernen, Fernkampf (das Modell der Fernwaffen mit Munition, Magazin und Salve, Abzug nach Entfernung, Weiterflug, Durchschuss), Tempo der Gattungen über die Tags an den Zeitkosten von Nahkampf, Schuss und Nachladen und Bewegung (Werfen mit Reichweite nach Gewicht, Streuung und Doppelwurf), Reichweite im Nahkampf und Zuvorkommen, Parieren mit Abklingzeit nach dem Tempo der Waffe und Riposte, Abzug der zweiten Hand mit Minderung über `zweiteHand.<abzug>`, Abwehr des Ziels umgehen über `ausweichen_des_ziels`, `ruestung_des_ziels` und `ruestung_bei_krit`, [Gegenstaende.md](Gegenstaende.md), Ausrüstung (Tags des Waffenwechsels, freier Wechsel mit Abklingzeit), [Wirkungen.md](Wirkungen.md), Zustände (Folgeschaden mit dem Tag seiner Schadensart, kürzer über `dauer.zustand`, Blutung, Immunität gegen Zustände nach Tags, Betäubung, Umgeworfen, Verwundbar, Getäuscht bis zum nächsten Angriff, Auslöser nur bei Krit oder nach dem Grund); offen: Schaden nach dem Ausweichen (Entrinnen), der Ausweichschritt als Fähigkeit aus der Welt, Tags der Waffentypen für die Spezialisierungen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
+Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Kampfwerte (Profile mit Tags, Gattungen und Handhabung, Kampfwerte, Wehrlos, Bedingungen `gegenueber_ahnungslos`, `gegenueber_wehrlos`, `gegenueber_zustand`, `pegel_ab`, `waffenlos` und `handhabung`, Chance der Profile über `profilchance`), Skills und Lernen, Fernkampf (das Modell der Fernwaffen mit Munition, Magazin und Salve, Abzug nach Entfernung, Weiterflug, Durchschuss), Tempo der Gattungen über die Tags an den Zeitkosten von Nahkampf, Schuss und Nachladen und Bewegung (Werfen mit Reichweite nach Gewicht, Streuung und Doppelwurf), Reichweite im Nahkampf und Zuvorkommen, Parieren mit Abklingzeit nach dem Tempo der Waffe und Riposte, Abzug der zweiten Hand mit Minderung über `zweiteHand.<abzug>`, Abwehr des Ziels umgehen über `ausweichen_des_ziels`, `ruestung_des_ziels` und `ruestung_bei_krit`, Rettungswurf vor Fallen und Überraschungen, [Gegenstaende.md](Gegenstaende.md), Ausrüstung (Tags des Waffenwechsels, freier Wechsel mit Abklingzeit), [Wirkungen.md](Wirkungen.md), Zustände (Folgeschaden mit dem Tag seiner Schadensart, kürzer über `dauer.zustand`, Blutung, Immunität gegen Zustände nach Tags, Betäubung, Umgeworfen, Verwundbar, Getäuscht bis zum nächsten Angriff, Auslöser nur bei Krit oder nach dem Grund); offen: Schaden nach dem Ausweichen (Entrinnen), der Ausweichschritt als Fähigkeit aus der Welt, Tags der Waffentypen für die Spezialisierungen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Brauen
 

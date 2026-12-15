@@ -125,6 +125,21 @@ function waffeAnlegen(spiel, traegerin, kosten = 50, belegt = 1) {
   return waffe;
 }
 
+test("Reaktion: gegen einen Angriff aus dem Verborgenen nur mit reaktionUeberraschung, nie gegen Wahrgenommene", () => {
+  const angreifer = { angriffe: [{ name: "hieb", genauigkeit: SEHR_VIEL, effekt: "hieb" }] };
+  const { spiel, quelle, ziel } = aufstellen({ angreifer, ziel: { kampfwerte: { reaktion: SEHR_VIEL } } });
+  const meldungen = meldungenMitschneiden(spiel);
+  nahkampf(spiel, quelle, ziel);
+  assert.equal(ziel.werte.lp.aktuell, 90, "Reaktion allein hilft nicht gegen Überraschungen");
+  modifikatorHinzufuegen(ziel, { ziel: "reaktionUeberraschung", art: "plus", betrag: 100, quelle: "test" });
+  nahkampf(spiel, quelle, ziel);
+  assert.equal(ziel.werte.lp.aktuell, 90, "das Ziel ohne Sicht nimmt die Angreiferin nicht wahr und reagiert");
+  assert.equal(meldungen.filter((meldung) => meldung.art === "verfehlt").at(-1).grund, "reagiert");
+  ziel.sicht = { reichweite: 5 };
+  nahkampf(spiel, quelle, ziel);
+  assert.equal(ziel.werte.lp.aktuell, 80, "wer die Angreiferin sieht, wird nicht überrascht");
+});
+
 test("Parieren: nur im Nahkampf mit einer Waffe in der Hand, nicht gegen unblockbar, danach Abklingzeit", () => {
   const angreifer = { angriffe: [{ name: "hieb", genauigkeit: 100, effekt: "hieb" }] };
   const { spiel, quelle, ziel } = aufstellen({ angreifer, ziel: { kampfwerte: { parieren: SEHR_VIEL } } });

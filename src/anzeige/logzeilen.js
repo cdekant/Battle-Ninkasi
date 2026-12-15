@@ -16,7 +16,7 @@ import { spielerin } from "../kern/zustand.js";
 import { kulturBezug, SPONTAN } from "../systeme/sud.js";
 
 // Logzeile eines abgewehrten Angriffs nach dem Grund am Haken verfehlt; sonst log.verfehlt
-const GRUENDE_DER_ABWEHR = { geblockt: "log.geblockt", pariert: "log.pariert" };
+const GRUENDE_DER_ABWEHR = { geblockt: "log.geblockt", pariert: "log.pariert", reagiert: "log.reagiert" };
 
 // Arten mit Symbol, in dieser Reihenfolge auch im Filter des Verlaufs; Farbe nie allein (Prinzip 6)
 export const ARTEN = {

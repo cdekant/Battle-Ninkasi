@@ -1,10 +1,12 @@
 // Fallen (siehe docs/Welt.md, Gelände): Entitäten auf einem Feld mit der Komponente falle.
 // Daten (datenproben/fallen.js): { text, falle: { tarnung, effekt, ausloesenFuer? }, verborgen? }
 //   tarnung:       Punkte gegen das Entdecken, die Qualität der Falle (z.B. 20 plump, 80 meisterhaft)
-//   effekt:        wirkt auf das Wesen, das hineintritt (Quelle die Falle, Ursache "falle"), eine Kettenstufe tiefer
+//   effekt:        wirkt auf das Wesen, das hineintritt (Quelle die Falle, Ursache "falle", Tag "falle"), eine Kettenstufe tiefer
 //   ausloesenFuer: Bewegungsarten, die sie auslösen (Vorgabe ["laufend"]; Fliegende und Schwebende gehen darüber)
 //   verborgen:     Vorgabe true; die Anzeige zeigt sie erst, wenn sie entdeckt ist (entdeckt: true an der Falle)
-// Auslösen am Haken betritt_feld; die Falle gilt danach als entdeckt (Meldung "falle_ausgeloest").
+// Auslösen am Haken betritt_feld; die Falle gilt danach als entdeckt (Meldung "falle_ausgeloest"). Vor der Wirkung
+// kann sie verpuffen (entfernt, Meldung "falle_verpufft") oder das Wesen ihr im Rettungswurf entgehen (Meldung
+// "falle_reagiert"), beides aus systeme/reaktion.js.
 // Entdecken am Haken zug_ende, nur für Ninkasi, in dieser Reihenfolge je verborgene Falle, nach ID:
 //   Tasten:    auf Nachbarfeldern sicher, ohne Licht und ohne Wurf, wenn die Tarnung höchstens tastsinn ist
 //              (Modifikatorziel, Vorgabe 0: ohne Skill nie)
@@ -23,11 +25,12 @@ import { modifiziert } from "../kern/werte.js";
 import { effektAnwenden } from "../kern/effekte.js";
 import { melden, bezugAuf } from "../kern/ereignisse.js";
 import { wurfAnteil } from "../kern/wurf.js";
-import { entitaetenAuf, bewegungVon, gesteuerteEntitaet } from "../kern/zustand.js";
+import { entitaetenAuf, bewegungVon, gesteuerteEntitaet, entitaetEntfernen } from "../kern/zustand.js";
 import { fallenIds } from "../kern/raumindex.js";
 import { abstand } from "../welt/karte.js";
 import { istSichtbar } from "./sicht.js";
 import { spuerweg } from "./sinne.js";
+import { rettungswurf, falleVerpufft } from "./reaktion.js";
 
 export function istBekannt(falle) {
   return falle.verborgen === false || Boolean(falle.entdeckt);
@@ -64,10 +67,19 @@ anmelden("haken", "betritt_feld", (spiel, kontext) => {
     if (!(falle.falle.ausloesenFuer ?? ["laufend"]).includes(bewegungVon(wesen))) continue;
     falle.entdeckt = true;
     melden(spiel, "falle_ausgeloest", { wer: bezugAuf(wesen), was: bezugAuf(falle) });
+    if (falleVerpufft(spiel, wesen)) {
+      melden(spiel, "falle_verpufft", { wer: bezugAuf(wesen), was: bezugAuf(falle) });
+      entitaetEntfernen(spiel.zustand, falle.id);
+      continue;
+    }
+    if (rettungswurf(spiel, wesen, "falle")) {
+      melden(spiel, "falle_reagiert", { wer: bezugAuf(wesen), was: bezugAuf(falle) });
+      continue;
+    }
     const feld = { x: kontext.position.x, y: kontext.position.y };
     effektAnwenden(spiel, falle.falle.effekt, {
       quelleId: falle.id, zielId: wesen.id, ursprung: feld, zielfeld: feld,
-      ursache: "falle", mittel: { art: "falle", name: falle.typ }, kettentiefe: kettentiefe + 1,
+      ursache: "falle", mittel: { art: "falle", name: falle.typ }, tags: ["falle"], kettentiefe: kettentiefe + 1,
     });
   }
 });
