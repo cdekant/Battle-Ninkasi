@@ -17,7 +17,7 @@ Zuständiges Dokument: docs/Entwicklung.md, Ablauf einer Version. Ein Set ist ei
 ## 2. Plan vorlegen und Freigabe abwarten
 
 + Kein Code ohne Freigabe (CLAUDE.md)
-+ Der Plan nennt: Tiers, Kennungen, Eigenschaften, Modifikatoren mit Zahlen und was sie über alle Stufen und Tiers ergeben, Kosten in EP je Tier
++ Der Plan nennt: Tiers, Kennungen, Eigenschaften, Modifikatoren mit Zahlen und was sie über alle Stufen und Tiers ergeben, Kosten in EP je Tier; Prozente nach `regeln.lernen.verrechnung` rechnen: die Stufen eines Skills addieren sich (5 × +20 % ist mal 2), erst die Tiers untereinander multiplizieren (vier Tiers je -25 % sind mal 0,32)
 + Prüfen, ob es die Zustände, Schadensarten und Tags gibt, die der Entwurf nennt (z.B. fehlte für Abwehr die Infektion); fehlt eins, gehört die Lösung in den Plan
 + Prüfen, ob das Set nur Daten braucht oder ein fehlendes System (Baustein, Haken, Zustand; die offenen stehen in Punkt 20); dann gehört das System mit in den Plan, samt der Frage, ob System und Set eine Version oder zwei werden
 + Hängt ein Tier an einem Haken, im Code prüfen, wann er läuft (`faehigkeit_gewirkt` etwa vor der Wirkung, ein Krit steht da noch nicht fest) und was der Effekt eines Auslösers davon bekommt: nur Trägerin, Quelle und Ziel, dazu die `ablage` des Hakens als `werte`, weder `mittel` noch die Ablage des Ereignisses
@@ -57,6 +57,7 @@ Zuständiges Dokument: docs/Entwicklung.md, Ablauf einer Version. Ein Set ist ei
 + Vor dem Vergleich prüfen, dass jede Ausgabedatei die Tabelle enthält (eine Messung kann ohne Fehlermeldung leer bleiben, `diff` meldet dann nur fehlende Zeilen); eine leere wiederholen
 + Was sich ändert (Siege, LP-Verlust, Zeit, Getränke) kurz festhalten; trennt die Arena nicht, das sagen
 + Nennt kein Muster der Arena das Set (`datenproben/arenamuster.js`), das sagen und im Bericht vorschlagen, ob ein passender Archetyp es bekommen soll
++ Trennt die Arena `archetypen` das Set nicht, die neue Mechanik in einer Prüfarena messen (etwa eine Variante mit dem neuen Gegenstand in `datenproben/arenen.js`) und prüfen, dass sie gegen die Gegner dort überhaupt wirkt; beim Schildkampf zeigte erst die Prüfarena, dass Gegnerprofile den Tag `nahkampf` nicht tragen
 + Lernt ein Muster das Set, prüfen, ob die Lage der Arena seine Tiers auch erreicht (Pegel, Abklingzeit, Vorräte, Taktik; die Brau-Magierin zaubert nüchtern, das spätere Verpatzen von Magie allgemein greift nie); wenn nicht, das im Bericht sagen statt aus gleichen Zahlen auf ein schwaches Set zu schließen
 + Verdrängt das Set in der Verteilung eines Musters ein anderes (Rauschkraft nahm der Brauserkerin die Wuchtwaffen), dieselbe Verteilung zusätzlich ohne das Set messen, etwa mit einer Kopie des Musters, die es nicht nennt; sonst misst die Arena den Tausch statt des Sets
 
