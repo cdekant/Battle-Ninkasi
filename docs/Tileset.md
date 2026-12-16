@@ -167,7 +167,7 @@ Boden und Wände sind nicht alle gleich, sondern zeigen hier und da eine Variant
 
 Daten:
 
-+ `grafik/varianten.js`: je Gelände (Schlüssel wie in `daten/gelaende.js`) eine Liste `{ tile, gewicht }` mit ganzen Gewichten; das Grundbild steht selbst in der Liste; heute `boden` mit `boden` 86, `erde_01` 7 und `wiese_01` 7 (Erde und Wiese von dpd)
++ `grafik/varianten.js`: je Gelände (Schlüssel wie in `daten/gelaende.js`) eine Liste `{ tile, gewicht }` mit ganzen Gewichten; das Grundbild steht selbst in der Liste; heute `boden` mit `boden` 86, `erde_01` 7 und `wiese_01` 7 (Erde von dpd, Wiese von chd)
 + Varianten sind gewöhnliche Tiles mit eigener Quellenangabe und dem Zeichen ihres Geländes als Ersatz; die Mitwirkenden nennen sie unter ihrem Gelände
 
 Schnittstellen (`src/anzeige/varianten.js`, ohne DOM):
@@ -180,7 +180,7 @@ Regeln:
 
 + Der Renderer wählt die Variante fest nach Tiefe (`zustand.tiefe`) und Feld, nicht mit dem Spiel-Zufall: gleich nach dem Neuladen und beim Wiederkehren, das Nachspielen bleibt unberührt; erinnerte Felder zeigen dieselbe Variante; fehlt die Variante im passenden Satz, das Tile des Geländes
 + Zwei Stufen sind entschieden: Grundvarianten mit kaum sichtbaren Unterschieden (etwa 3 je Geländeart) und seltene Schmuckstücke (Risse, Pfützen, Moos); Schmuck wahlweise später als eigene Schicht über dem Boden, dann frei kombinierbar
-+ Regeln für die Fibel: dieselbe Palette, kein neuer Blickfang, nahtlos kachelbar (Prüfung in der 3x3-Kachelung der Vorschau); die kleinen Sätze werden wie gewohnt abgeleitet; Erde und Wiese sind von dpd und bleiben vorerst wie gemalt, auch wenn die Wiese heller ist und Säure und Gift als Tupfen nutzt (die in 48, 32 und 16 px beim Ableiten wegfallen)
++ Regeln für die Fibel: dieselbe Palette, kein neuer Blickfang, nahtlos kachelbar (Prüfung in der 3x3-Kachelung der Vorschau); die kleinen Sätze werden wie gewohnt abgeleitet; Erde und Wiese bleiben vorerst wie gemalt, auch wenn die Wiese heller als der Boden ist und Signalfarben nutzt: Lauge (`S`) großflächig, das in den kleinen Sätzen durch den Vorrang zunimmt, und Magie für die Blüten (siehe [Ausblick.md](Ausblick.md), Palette und Signalfarben)
 + Die Vorderseite der Wand (siehe Wände von vorn) passt in dasselbe Paket
 
 ## Bewegte Tiles
@@ -214,5 +214,5 @@ Entwurf, zurückgestellt; gehört zu Punkt 13 in [Systemausbau.md](Systemausbau.
 + `grafik/palette.js`: Palette
 + `grafik/tileset.js`: Palette, Quellenangabe und Tiles je Satz (`saetze: { 64: { bier, boden, ... }, 48: { ... }, 32: { ... }, 16: { ... } }`), Einstieg für Renderer und Vorschau; erzeugt vom Werkzeug, nicht von Hand ändern
 + `grafik/tiles/<Satz>/<name>.js`: ein Tile je Datei, Dateinamen klein mit Bindestrichen (z. B. `ninkasi.js`); der Schlüssel in `grafik/tileset.js` ist der Dateiname mit Unterstrichen statt Bindestrichen, wie in `daten/zeichen.js` (`fernkaempfer-test.js` ist das Tile von `fernkaempfer_test`)
-+ Quellenangabe der Tiles (Format in [Texte.md](Texte.md), Quellenangabe): `grafik/quellenangabe.js` hält von Hand `{ vorgabe, saetze }`, die Vorgabe gilt für alle Tiles, ein Eintrag unter `saetze` statt ihrer für einen ganzen Satz; ein Tile mit eigenem Feld `quellenangabe` geht beidem vor; `tileQuellenangabe` in `src/anzeige/tilebilder.js` sucht die geltende, `tilesetPruefen` verlangt für jedes Tile eine gültige; das Werkzeug zum Ableiten wird nie genannt; die Tilewerkstatt zeigt die Angabe unter dem Namen; heute gilt die Vorgabe `generiert` mit Claude, außer für die von Hand gemalten Tiles (`chd`, auch Ninkasi mit ihren Posen), Schaummonster und Schwanzmonster (`von` dpd), Schleimmonster und Fernkämpfer-Test (`von` mad)
++ Quellenangabe der Tiles (Format in [Texte.md](Texte.md), Quellenangabe): `grafik/quellenangabe.js` hält von Hand `{ vorgabe, saetze }`, die Vorgabe gilt für alle Tiles, ein Eintrag unter `saetze` statt ihrer für einen ganzen Satz; ein Tile mit eigenem Feld `quellenangabe` geht beidem vor; `tileQuellenangabe` in `src/anzeige/tilebilder.js` sucht die geltende, `tilesetPruefen` verlangt für jedes Tile eine gültige; das Werkzeug zum Ableiten wird nie genannt; die Tilewerkstatt zeigt die Angabe unter dem Namen; heute gilt die Vorgabe `generiert` mit Claude, außer für die von Hand gemalten Tiles (`chd`, auch Ninkasi mit ihren Posen und die Wiese), Erde, Schaummonster und Schwanzmonster (`von` dpd), Schleimmonster und Fernkämpfer-Test (`von` mad)
 + `grafik/vorschau.html`: Vorschauseite; sie ist Code und steht unter der Codelizenz

@@ -43,6 +43,7 @@ Abgrenzung: [Systemausbau.md](Systemausbau.md) ist die Arbeitsliste beschlossene
 | Schutz gegen Krits | ungeklärt | gering | nein |
 | Erzeugte Gegenstände | hoch | gering bis mittel | ja (Werte am Stück lesen) |
 | Skills erwerben | ungeklärt | gering bis mittel | erledigt (`freischaltung`) |
+| Palette und Signalfarben | ungeklärt | gering, wächst mit jedem echten Tile | ja (vor den ersten echten Tiles entscheiden) |
 
 Umsetzung: keine
 
@@ -425,6 +426,18 @@ Umsetzung: offen
 + Berührt: Anfangsbalance und Start-EP (siehe [Charakter.md](Charakter.md), Anfangsbalance), die Muster der Arena (sie lernen heute frei, siehe [Entwicklung.md](Entwicklung.md), Werkzeuge), den Grundsatz "klassenlos, frei verteilen" und das Skillfenster (verborgen, was nicht erworben ist)
 + Umbaurisiko: gering bis mittel
 + Vorkehrung: erledigt; `freischaltung` an Skills und der Baustein `skill_freischalten` stehen (siehe [Wesen.md](Wesen.md), Skills und Lernen), es fehlen nur Preis und Quelle
+
+Umsetzung: offen
+
+## Palette und Signalfarben
+
++ Wichtigkeit: ungeklärt, Idee des Nutzers (2026-12-16): die Palette vor den ersten echten Tiles auf weniger Farben mit mehr Kontrast verkleinern und dabei überdenken, wie mit den Signalfarben umzugehen ist
++ Anlass: die neue Wiese nutzt Lauge großflächig und Magie für Blüten, gegen die Regel der Fibel; die Tilewerkstatt zeigt solche Fälle seit 2026-12-16 an (siehe [Tileset.md](Tileset.md), Vorschau und Abstimmung)
++ Frage: Die Signalfarben haben heute zwei Aufgaben, eine Bedeutung im Bild (Gift, Säure, Blut erkennbar) und den Vorrang beim Ableiten (Augen und Wunden bleiben in 16 px sichtbar); eine kleinere Palette mit mehr Kontrast macht die erste vielleicht überflüssig, die zweite braucht eine Regel, welche Farben beim Verkleinern gewinnen, sonst gehen Akzente verloren
++ Braucht: eine Zuordnung alte Zeichen zu neuen Zeichen; ein Hilfsskript, das sie über alle Tiles in `grafik/tiles/` legt; neues Ableiten der Sätze 48, 32 und 16 (nachgearbeitete mit "nicht überschreiben" von Hand prüfen); neue GIMP-Palette für Pixelorama und PNGs aus den Daten (`png-ausgeben.js --ueberschreiben`), weil gemalte Dateien in `privat/` noch die alten Farben tragen
++ Berührt: Artstyle-Fibel und Pixeldaten ([Tileset.md](Tileset.md)), `signalRampen` und das Ableiten, Ersatzfarben der Zeichen in `daten/zeichen.js` und `datenproben/zeichen.js` (nach der Palette gewählt)
++ Umbaurisiko: gering, solange es nur Probe-Tiles gibt; nur Hexwerte ändern färbt alle Tiles ohne Arbeit um, Farben streichen braucht die Zuordnung und einen Blick auf jedes Tile; mit jedem echten, von Hand gemalten Tile wächst die Nacharbeit
++ Vorkehrung: vor den ersten echten Tiles entscheiden
 
 Umsetzung: offen
 
