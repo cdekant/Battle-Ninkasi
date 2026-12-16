@@ -31,7 +31,7 @@ import { getraenkFuer } from "../systeme/absud.js";
 import { bestreichbarAls } from "../systeme/bestreichen.js";
 import { wirkungBerechnen, kulturBezug, kulturdatenVon } from "../systeme/sud.js";
 import { bezahlungVon, faehigkeitFuer, faehigkeitenVon, herkunftDer, verbrauchVon, zeitBisBereit } from "../systeme/faehigkeiten.js";
-import { BUCHSTABEN, INVENTARBUCHSTABEN, REITER, gewaehlterGegenstand, gegenstaendeImReiter, kulturenImReiter } from "../eingabe/inventar.js";
+import { BUCHSTABEN, INVENTARTASTEN, REITER, gewaehlterGegenstand, gegenstaendeImReiter, kulturenImReiter } from "../eingabe/inventar.js";
 import { hilfeGruppen } from "../eingabe/hilfe.js";
 import { stellenVon } from "../eingabe/schnellleiste.js";
 import { spinnennetzSvg, achsenBeschriftungen } from "./spinnennetz.js";
@@ -44,7 +44,7 @@ export function fensterinhaltAnmelden(art, inhalt) {
   inhalte.set(art, inhalt);
 }
 
-// Buchstabe vor einer Zeile; das Inventar gibt seine 52 Buchstaben mit (INVENTARBUCHSTABEN)
+// Buchstabe vor einer Zeile; das Inventar gibt seine 36 Tasten mit (INVENTARTASTEN, a bis z und 0 bis 9)
 export const buchstabeHtml = (stelle, buchstaben = BUCHSTABEN) => `<span class="buchstabe">${buchstaben[stelle] ?? " "})</span> `;
 
 const attributwert = (wert) => JSON.stringify(wert).replace(/&/g, "&amp;").replace(/"/g, "&quot;");
@@ -197,7 +197,7 @@ fensterinhaltAnmelden("inventar", (umgebung, zustand) => {
   const reiter = zustand.reiter ?? "alles";
   const reiterleiste = `<div class="reiterleiste">${REITER.filter((name) => !zustand.absicht || name !== "kulturen")
     .map((name) => `<span class="reiter${name === reiter ? " gewaehlt" : ""}"${zielAttribut({ reiter: name })}>${text(`ui.inventar_reiter.${name}`)}</span>`).join("")}</div>`;
-  const titel = zustand.absicht ? text(`ui.inventar_titel.${zustand.absicht}`) : text("ui.inventar");
+  const titel = zustand.leiste ? text("ui.inventar_titel.leiste") : zustand.absicht ? text(`ui.inventar_titel.${zustand.absicht}`) : text("ui.inventar");
   const kopf = reiterleiste;
   // feste Größe: Reiter und Auswahl lassen das Fenster stehen, rechts ohne Auswahl leer
   const rahmen = { titel, titelZusatz: lastTitelHtml(spiel, texte, gesteuerte), kopf, fest: true };
@@ -207,7 +207,7 @@ fensterinhaltAnmelden("inventar", (umgebung, zustand) => {
     const angelegt = istAngelegt(gesteuerte, gegenstand.id) ? ` <span class="angelegt" title="${text("ui.angelegt")}">•</span>` : "";
     const gewaehlt = zustand.gewaehlt === gegenstand.id ? ' class="gewaehlt"' : "";
     const ladungen = gegenstand.ladungen ? ` (${ladungenVon(gegenstand)}/${gegenstand.ladungen.hoechstens})` : "";
-    return `<li${gewaehlt}${zielAttribut({ stelle })}${ziehbar(`gegenstand:${gegenstand.typ}`)}>${buchstabeHtml(stelle, INVENTARBUCHSTABEN)}${symbolHtml(spiel.daten, umgebung.symbole, gegenstand)} ${nomenForm(gegenstand, "nom", "zahl")}${ladungen}${anstrichKurz(texte, gegenstand)}${verschleissText(texte, gegenstand)}${angelegt}</li>`;
+    return `<li${gewaehlt}${zielAttribut({ stelle })}${ziehbar(`gegenstand:${gegenstand.typ}`)}>${buchstabeHtml(stelle, INVENTARTASTEN)}${symbolHtml(spiel.daten, umgebung.symbole, gegenstand)} ${nomenForm(gegenstand, "nom", "zahl")}${ladungen}${anstrichKurz(texte, gegenstand)}${verschleissText(texte, gegenstand)}${angelegt}</li>`;
   });
   const liste = `<ul>${zeilen.length ? zeilen.join("") : `<li class="leise">${text("ui.leer")}</li>`}</ul>`;
   const gewaehlt = gewaehlterGegenstand(zustand, spiel);
@@ -231,13 +231,15 @@ fensterinhaltAnmelden("inventar", (umgebung, zustand) => {
     : "";
   const knoepfe = [];
   if (gewaehlt) {
-    if (gewaehlt.trinkbar) knoepfe.push({ taste: { code: "KeyT", zeichen: "t" }, text: text("ui.knopf.trinken") });
-    if (gewaehlt.lesbar) knoepfe.push({ taste: { code: "KeyL", zeichen: "l" }, text: text("ui.knopf.lesen") });
-    if (gewaehlt.ausruestung) knoepfe.push({ taste: { code: "KeyA", zeichen: "a" }, text: text(istAngelegt(gesteuerte, gewaehlt.id) ? "ui.knopf.ablegen" : "ui.knopf.anlegen") });
-    if (gewaehlt.absud) knoepfe.push({ taste: { code: "KeyB", zeichen: "b" }, text: text("ui.knopf.bestreichen") });
-    if (gewaehlt.bestrichen) knoepfe.push({ taste: { code: "KeyX", zeichen: "x" }, text: text("ui.knopf.abwischen") });
-    knoepfe.push({ taste: { code: "KeyW", zeichen: "w" }, text: text("ui.knopf.werfen") }, { taste: { code: "KeyF", zeichen: "f" }, text: text("ui.knopf.fallenlassen") });
-    knoepfe.push({ taste: { code: "Delete" }, text: text("ui.knopf.herunter") });
+    // Handlungen liegen auf Umschalt+Buchstabe, die kleinen Buchstaben und Ziffern wählen (eingabe/inventar.js)
+    const handlung = (buchstabe) => ({ code: `Key${buchstabe}`, zeichen: buchstabe, umschalt: true });
+    if (gewaehlt.trinkbar) knoepfe.push({ taste: handlung("T"), text: text("ui.knopf.trinken") });
+    if (gewaehlt.lesbar) knoepfe.push({ taste: handlung("L"), text: text("ui.knopf.lesen") });
+    if (gewaehlt.ausruestung) knoepfe.push({ taste: handlung("A"), text: text(istAngelegt(gesteuerte, gewaehlt.id) ? "ui.knopf.ablegen" : "ui.knopf.anlegen") });
+    if (gewaehlt.absud) knoepfe.push({ taste: handlung("B"), text: text("ui.knopf.bestreichen") });
+    if (gewaehlt.bestrichen) knoepfe.push({ taste: handlung("X"), text: text("ui.knopf.abwischen") });
+    knoepfe.push({ taste: handlung("W"), text: text("ui.knopf.werfen") }, { taste: handlung("F"), text: text("ui.knopf.fallenlassen") });
+    knoepfe.push({ taste: handlung("Q"), text: text("ui.knopf.auf_leiste") }, { taste: { code: "Delete" }, text: text("ui.knopf.herunter") });
   }
   if (reiter === "getraenke") knoepfe.push({ taste: { code: "KeyS", zeichen: "S", umschalt: true }, text: text("ui.sortierung", { wie: text(`ui.sortierung.${zustand.sortierung ?? "gepaeck"}`) }) });
   // im Reiter Alles rechts oben das Schema der Ausrüstung, darunter das Gewählte
@@ -273,7 +275,7 @@ export function ausruestungsschemaHtml(umgebung, wesen, zustand = {}) {
 function kulturenInhalt(spiel, texte, zustand) {
   const { text, nomenForm } = texte;
   const kulturen = kulturenImReiter(spiel);
-  const zeilen = kulturen.map((kultur, stelle) => `<li${zustand.kultur === kultur ? ' class="gewaehlt"' : ""}${zielAttribut({ stelle })}>${buchstabeHtml(stelle, INVENTARBUCHSTABEN)}${nomenForm(kulturBezug(spiel.daten, kultur), "nom", "ohne")}</li>`);
+  const zeilen = kulturen.map((kultur, stelle) => `<li${zustand.kultur === kultur ? ' class="gewaehlt"' : ""}${zielAttribut({ stelle })}>${buchstabeHtml(stelle, INVENTARTASTEN)}${nomenForm(kulturBezug(spiel.daten, kultur), "nom", "ohne")}</li>`);
   const liste = zeilen.length ? `<ul>${zeilen.join("")}</ul>` : `<p class="leise">${text("ui.kulturen_keine")}</p>`;
   if (!kulturen.includes(zustand.kultur)) return { liste };
   const kultur = kulturdatenVon(spiel.daten, zustand.kultur);

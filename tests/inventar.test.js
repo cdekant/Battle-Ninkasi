@@ -204,7 +204,7 @@ test("Lesen: eine Rolle vom Stapel ist verbraucht, ein Buch bleibt; der Effekt t
   befehlGeben(spiel, { art: "aufheben" });
   assert.equal(befehlGeben(spiel, { art: "lesen", gegenstandId: ninkasi.inventar.at(-1) }).grund, "nicht_lesbar");
   assert.equal(befehlGeben(spiel, { art: "lesen", gegenstandId: 999 }).grund, "nicht_im_gepaeck");
-  assert.deepEqual(inventarTaste({ gewaehlt: buch }, "KeyL", spiel), { fenster: { gewaehlt: buch }, befehl: { art: "lesen", gegenstandId: buch } }, "bleibt offen und gewählt");
+  assert.deepEqual(inventarTaste({ gewaehlt: buch }, "KeyL", spiel, "L"), { fenster: { gewaehlt: buch }, befehl: { art: "lesen", gegenstandId: buch } }, "bleibt offen und gewählt");
   assert.deepEqual(inventarTaste({ gewaehlt: buch }, "Enter", spiel).befehl, { art: "lesen", gegenstandId: buch });
 });
 
@@ -215,18 +215,18 @@ test("Inventarfenster: ist die letzte Rolle gelesen, gilt nichts mehr als gewäh
   hinlegen(spiel, 1, 1, "testbuch");
   befehlGeben(spiel, { art: "aufheben" });
   const [rolle, buch] = ninkasi.inventar;
-  const { fenster, befehl } = inventarTaste({ gewaehlt: rolle }, "KeyL", spiel);
+  const { fenster, befehl } = inventarTaste({ gewaehlt: rolle }, "KeyL", spiel, "L");
   assert.equal(befehlGeben(spiel, befehl).ok, true);
   assert.equal(gewaehlterGegenstand(fenster, spiel), null);
   assert.deepEqual(inventarTaste(fenster, "KeyL", spiel), { fenster: { gewaehlt: null } }, "l wählt jetzt, was an der Stelle liegt: nichts");
   assert.deepEqual(inventarTaste(fenster, "KeyA", spiel), { fenster: { gewaehlt: buch } }, "a wählt den ersten Gegenstand");
 });
 
-test("Inventarfenster: F lässt fallen, das Fenster bleibt offen ohne Wahl", () => {
+test("Inventarfenster: Umschalt+F lässt fallen, das Fenster bleibt offen ohne Wahl", () => {
   const { spiel, ninkasi } = aufstellen();
   const bier = entitaetErzeugen(spiel.zustand, { ...structuredClone(GEGENSTAENDE.testbier), typ: "testbier", getragenVon: ninkasi.id });
   ninkasi.inventar.push(bier.id);
-  assert.deepEqual(inventarTaste({ gewaehlt: bier.id, reiter: "getraenke" }, "KeyF", spiel), {
+  assert.deepEqual(inventarTaste({ gewaehlt: bier.id, reiter: "getraenke" }, "KeyF", spiel, "F"), {
     fenster: { gewaehlt: null, reiter: "getraenke" }, befehl: { art: "fallenlassen", gegenstandId: bier.id },
   });
 });

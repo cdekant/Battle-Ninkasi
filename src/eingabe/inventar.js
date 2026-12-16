@@ -7,29 +7,33 @@
 //               Kulturen; Buchstaben, Pfeile und Klicks zählen in der Liste des Reiters
 //   sortierung: der Getränke, "gepaeck" (Vorgabe), "wirkung" (nach der stärksten Wirkung gruppiert) oder "menge"
 //               (absteigend); Umschalt+S wechselt im Reiter Getränke
+//   leiste:     true nach Umschalt+Q: die nächste Ziffer legt den gewählten Gegenstand auf diesen Platz der aktiven
+//               Leiste, jede andere Taste bricht ab
 //   zu:                 Taste i öffnet; d und w öffnen mit absicht "fallenlassen" bzw. "werfen"
-//   offen, nichts gewählt: a bis z, dann A bis Z wählt den Gegenstand an dieser Stelle des Gepäcks (52 Stellen,
-//                       INVENTARBUCHSTABEN; ein Inventar hat keine Höchstzahl an Stapeln, darüber nur Pfeile und
-//                       Klicks), Esc oder i schließt; im Reiter Getränke bleibt Umschalt+S die Sortierung;
-//                       mit absicht lässt der Buchstabe den Gegenstand gleich fallen bzw. wirft ihn; nach dem
+//   offen:              a bis z, dann 0 bis 9 wählen immer den Gegenstand an dieser Stelle des Reiters (36 Stellen,
+//                       INVENTARTASTEN; ein Inventar hat keine Höchstzahl an Stapeln, darüber nur Pfeile und Klicks),
+//                       auch wenn schon einer gewählt ist; Esc nimmt die Wahl zurück, dann schließt es (i schließt nicht,
+//                       i ist die 9. Stelle); im Reiter Getränke wechselt Umschalt+S die Sortierung;
+//                       mit absicht lässt die Taste den Gegenstand gleich fallen bzw. wirft ihn; nach dem
 //                       Fallenlassen bleibt das Fenster mit der Absicht offen, für das nächste Stück
-//   offen, gewählt:     t trinken, l lesen, a anlegen oder ablegen (je nachdem), f fallen lassen (der ganze Stapel),
-//                       w werfen (schließt und gibt die Auswahl für den Zielmodus zurück, eingabe/zielmodus.js),
-//                       b auf einem Absud: bestreichen, das Fenster wählt dann mit Absicht "bestreichen" das Stück
-//                       (systeme/bestreichen.js), x auf einem bestrichenen Stück: den Anstrich abwischen,
-//                       eine Ziffer legt die Art auf diesen Platz der aktiven Leiste, Entf nimmt sie von allen Leisten
-//                       (ergebnis.leiste, eingabe/schnellleiste.js), Enter die Standardhandlung (trinken, wenn trinkbar,
-//                       lesen, wenn lesbar, sonst anlegen oder ablegen, wenn ausrüstbar),
-//                       Esc zurück zur Auswahl;
+//   offen, gewählt:     Handlungen mit Umschalt: T trinken, L lesen, A anlegen oder ablegen (je nachdem), F fallen lassen
+//                       (der ganze Stapel), W werfen (schließt und gibt die Auswahl für den Zielmodus zurück,
+//                       eingabe/zielmodus.js), B auf einem Absud: bestreichen, das Fenster wählt dann mit Absicht
+//                       "bestreichen" das Stück (systeme/bestreichen.js), X auf einem bestrichenen Stück: den Anstrich
+//                       abwischen, Q und dann eine Ziffer legt die Art auf diesen Platz der aktiven Leiste, Entf nimmt
+//                       sie von allen Leisten (ergebnis.leiste, eingabe/schnellleiste.js), Enter die Standardhandlung
+//                       (trinken, wenn trinkbar, lesen, wenn lesbar, sonst anlegen oder ablegen, wenn ausrüstbar);
 //                       lesen, anlegen und ablegen lassen das Fenster offen und den Gegenstand gewählt, fallen lassen
 //                       lässt es offen ohne Wahl, trinken schließt es; liegt der gewählte Gegenstand nicht mehr im
 //                       Gepäck (die letzte Rolle ist gelesen, der Stapel liegt am Boden), gilt nichts als gewählt
 // Pfeile hoch und runter wählen den nächsten Gegenstand (rundum, eingabe/liste.js), Leertaste wirkt wie Enter; mit Absicht
-//   wählen die Pfeile nur, Enter oder Leertaste lassen den gewählten fallen bzw. werfen ihn, Buchstaben wirken gleich
+//   wählen die Pfeile nur, Enter oder Leertaste lassen den gewählten fallen bzw. werfen ihn, Buchstaben und Ziffern wirken
+//   gleich
 // Maus (klick mit { stelle }): wählt die Zeile; mit Absicht wirkt sie gleich; die schon gewählte Zeile wirkt wie Enter;
 //   { reiter } wechselt den Reiter, { gegenstandId } (ein Platz im Schema der Ausrüstung) wählt das angelegte Stück
 // Buchstaben gelten nach dem Zeichen der Taste (KeyboardEvent.key), so passen sie zu jeder Tastaturbelegung;
-// ohne Zeichen (Tests, Bot) nach dem Tastencode der US-Belegung, groß mit Umschalt.
+// ohne Zeichen (Tests, Bot) nach dem Tastencode der US-Belegung, groß mit Umschalt. Groß ist eine Handlung, nie eine Stelle,
+// so gibt es keine Überschneidung zwischen Wählen und Handeln.
 
 import { gesteuerteEntitaet, entitaetMitId } from "../kern/zustand.js";
 import { wirkungBerechnen } from "../systeme/sud.js";
@@ -46,8 +50,8 @@ export const SORTIERUNGEN = ["gepaeck", "wirkung", "menge"];
 
 export const BUCHSTABEN = "abcdefghijklmnopqrstuvwxyz";
 
-// Inventar und Kulturen: erst die kleinen, dann die großen Buchstaben
-export const INVENTARBUCHSTABEN = BUCHSTABEN + BUCHSTABEN.toUpperCase();
+// Stellen im Inventar und bei den Kulturen: erst die Buchstaben, dann die Ziffern 0 bis 9
+export const INVENTARTASTEN = `${BUCHSTABEN}0123456789`;
 
 // Buchstabe a bis z einer Taste oder null; zeichen ist KeyboardEvent.key
 export function buchstabeDerTaste(tastencode, zeichen) {
@@ -58,12 +62,25 @@ export function buchstabeDerTaste(tastencode, zeichen) {
   return /^Key([A-Z])$/.exec(tastencode)?.[1]?.toLowerCase() ?? null;
 }
 
-// Stelle in INVENTARBUCHSTABEN einer Taste oder -1: nach dem Zeichen, groß und klein verschieden; ohne Zeichen nach
-// dem Tastencode, mit Umschalt groß
+// Stelle in INVENTARTASTEN einer Taste oder -1: nach dem Zeichen (ein großer Buchstabe ist keine Stelle); ohne Zeichen
+// nach dem Tastencode (KeyA bis KeyZ ohne Umschalt, Digit0 bis Digit9)
 export function inventarstelleDerTaste(tastencode, zeichen, umschalt = false) {
-  if (typeof zeichen === "string" && zeichen.length === 1) return INVENTARBUCHSTABEN.indexOf(zeichen);
-  const klein = /^Key([A-Z])$/.exec(tastencode)?.[1]?.toLowerCase();
-  return klein ? BUCHSTABEN.indexOf(klein) + (umschalt ? BUCHSTABEN.length : 0) : -1;
+  if (typeof zeichen === "string" && zeichen.length === 1) return INVENTARTASTEN.indexOf(zeichen);
+  const buchstabe = /^Key([A-Z])$/.exec(tastencode)?.[1];
+  if (buchstabe) return umschalt ? -1 : BUCHSTABEN.indexOf(buchstabe.toLowerCase());
+  const ziffer = /^Digit([0-9])$/.exec(tastencode)?.[1];
+  return ziffer && !umschalt ? INVENTARTASTEN.indexOf(ziffer) : -1;
+}
+
+// Handlung einer Taste mit Umschalt als kleiner Buchstabe a bis z oder null: nach dem Zeichen ein großer Buchstabe,
+// ohne Zeichen KeyA bis KeyZ mit Umschalt
+export function handlungDerTaste(tastencode, zeichen, umschalt = false) {
+  if (typeof zeichen === "string" && zeichen.length === 1) {
+    const klein = zeichen.toLowerCase();
+    return zeichen !== klein && BUCHSTABEN.includes(klein) ? klein : null;
+  }
+  const buchstabe = /^Key([A-Z])$/.exec(tastencode)?.[1];
+  return buchstabe && umschalt ? buchstabe.toLowerCase() : null;
 }
 
 const reiterVon = (fenster) => fenster.reiter ?? "alles";
@@ -126,7 +143,14 @@ function auswahlBereinigt(fenster, spiel) {
 export function inventarTaste(fensterVorher, tastencode, spiel, zeichen, belegung, umschalt = false) {
   const fenster = auswahlBereinigt(fensterVorher, spiel);
   if (reiterVon(fenster) === "kulturen") return kulturenTaste(fenster, tastencode, spiel, zeichen, umschalt);
-  if (tastencode === "Escape" || tastencode === "KeyI") return { fenster: fenster.gewaehlt !== null ? { ...fenster, gewaehlt: null } : null };
+  // nach Umschalt+Q: eine Ziffer legt auf die Leiste, jede andere Taste bricht nur ab
+  if (fenster.leiste) {
+    const { leiste, ...ohneLeiste } = fenster;
+    const typ = gewaehlterGegenstand(fenster, spiel)?.typ;
+    const stelle = typ && belegung ? platzDerTaste(belegung, tastencode) : null;
+    return stelle !== null ? { fenster: ohneLeiste, leiste: { belegen: { stelle, platz: { art: "gegenstand", typ } } } } : { fenster: ohneLeiste };
+  }
+  if (tastencode === "Escape") return { fenster: fenster.gewaehlt !== null ? { ...fenster, gewaehlt: null } : null };
   const richtung = richtungDerTaste({ code: tastencode });
   if (richtung === "links" || richtung === "rechts") return { fenster: reiterWechseln(fenster, richtung) };
   if (richtung === "hoch" || richtung === "runter") {
@@ -140,13 +164,12 @@ export function inventarTaste(fensterVorher, tastencode, spiel, zeichen, belegun
   if (fenster.gewaehlt !== null && !fenster.absicht) {
     const typ = entitaetMitId(spiel.zustand, fenster.gewaehlt)?.typ;
     if (typ && (tastencode === "Delete" || tastencode === "Backspace")) return { fenster, leiste: { entfernen: { art: "gegenstand", typ } } };
-    const stelle = typ && belegung ? platzDerTaste(belegung, tastencode) : null;
-    if (stelle !== null) return { fenster, leiste: { belegen: { stelle, platz: { art: "gegenstand", typ } } } };
   }
-  if (fenster.gewaehlt === null || fenster.absicht) return stelleWaehlen(fenster, spiel, inventarstelleDerTaste(tastencode, zeichen, umschalt));
-  const buchstabe = buchstabeDerTaste(tastencode, zeichen);
-  if (!buchstabe) return { fenster };
+  const buchstabe = handlungDerTaste(tastencode, zeichen, umschalt);
+  if (buchstabe === null) return stelleWaehlen(fenster, spiel, inventarstelleDerTaste(tastencode, zeichen, umschalt));
+  if (fenster.gewaehlt === null || fenster.absicht) return { fenster };
   const gesteuerte = gesteuerteEntitaet(spiel.zustand);
+  if (buchstabe === "q") return { fenster: { ...fenster, leiste: true } };
   if (buchstabe === "t") return { fenster: null, befehl: { art: "trinken", gegenstandId: fenster.gewaehlt } };
   if (buchstabe === "l") return { fenster, befehl: { art: "lesen", gegenstandId: fenster.gewaehlt } };
   if (buchstabe === "w") return { fenster: null, auswahl: { zweck: "werfen", gegenstandId: fenster.gewaehlt } };
@@ -161,8 +184,8 @@ export function inventarTaste(fensterVorher, tastencode, spiel, zeichen, belegun
   return { fenster };
 }
 
-// Ohne Wahl oder mit Absicht: den Gegenstand an dieser Stelle des Reiters wählen, mit Absicht gleich fallen lassen
-// oder werfen
+// Den Gegenstand an dieser Stelle des Reiters wählen (auch statt eines schon gewählten), mit Absicht gleich fallen
+// lassen oder werfen
 function stelleWaehlen(fenster, spiel, stelle) {
   const gegenstand = stelle >= 0 ? gegenstandAnStelle(spiel, stelle, fenster) : null;
   if (!gegenstand) return { fenster };
@@ -190,7 +213,7 @@ function sortierungWechseln(fenster) {
 function kulturenTaste(fenster, tastencode, spiel, zeichen, umschalt) {
   const kulturen = kulturenImReiter(spiel);
   const kultur = kulturen.includes(fenster.kultur) ? fenster.kultur : null;
-  if (tastencode === "Escape" || tastencode === "KeyI") {
+  if (tastencode === "Escape") {
     if (!kultur) return { fenster: null };
     const { kultur: weg, ...ohneKultur } = fenster;
     return { fenster: ohneKultur };

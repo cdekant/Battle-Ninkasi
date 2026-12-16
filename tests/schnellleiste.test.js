@@ -104,7 +104,7 @@ test("Auslösen: Getränk wird zum Befehl, Wurfwaffe und Fähigkeit zur Auswahl,
   assert.deepEqual(platzZustand(spiel, aktivePlaetze(leisten)[3]), { platz: aktivePlaetze(leisten)[3], anzahl: 0, grund: "nichts_mehr_davon" });
 });
 
-test("Fenster: Ziffer legt das Gewählte auf die Leiste, Entf nimmt es herunter, d und w handeln direkt", () => {
+test("Fenster: Ziffer (im Inventar nach Umschalt+Q) legt das Gewählte auf die Leiste, Entf nimmt es herunter, d und w handeln direkt", () => {
   const { spiel, ninkasi } = aufstellen();
   const bier = gegenstandTragen(spiel, ninkasi, { typ: "bier", trinkbar: true });
   assert.deepEqual(faehigkeitenTaste({ gewaehlt: "pflege" }, "Digit3", spiel, "3", belegung).leiste, { belegen: { stelle: 2, platz: { art: "faehigkeit", faehigkeit: "pflege" } } });
@@ -112,7 +112,11 @@ test("Fenster: Ziffer legt das Gewählte auf die Leiste, Entf nimmt es herunter,
   const faehigkeiten = faehigkeitenVon(spiel, ninkasi);
   assert.deepEqual(faehigkeitenTaste({ gewaehlt: null }, "ArrowDown", spiel).fenster, { gewaehlt: faehigkeiten[0] }, "Pfeil runter wählt die erste");
   assert.deepEqual(faehigkeitenTaste({ gewaehlt: faehigkeiten[0] }, "Space", spiel).auswahl, { zweck: "faehigkeit", faehigkeit: faehigkeiten[0] }, "Leertaste wirkt wie Enter");
-  assert.deepEqual(inventarTaste({ gewaehlt: bier.id }, "Digit0", spiel, "0", belegung).leiste, { belegen: { stelle: 9, platz: { art: "gegenstand", typ: "bier" } } });
+  const leiste = inventarTaste({ gewaehlt: bier.id }, "KeyQ", spiel, "Q", belegung).fenster;
+  assert.deepEqual(leiste, { gewaehlt: bier.id, leiste: true }, "Umschalt+Q fragt nach dem Platz");
+  assert.deepEqual(inventarTaste(leiste, "Digit0", spiel, "0", belegung), { fenster: { gewaehlt: bier.id }, leiste: { belegen: { stelle: 9, platz: { art: "gegenstand", typ: "bier" } } } });
+  assert.deepEqual(inventarTaste(leiste, "KeyA", spiel, "a", belegung), { fenster: { gewaehlt: bier.id } }, "jede andere Taste bricht nur ab");
+  assert.deepEqual(inventarTaste({ gewaehlt: bier.id }, "Delete", spiel, "Delete", belegung).leiste, { entfernen: { art: "gegenstand", typ: "bier" } });
   assert.deepEqual(inventarTaste({ gewaehlt: null, absicht: "fallenlassen" }, "KeyA", spiel, "a", belegung), { fenster: { gewaehlt: null, absicht: "fallenlassen" }, befehl: { art: "fallenlassen", gegenstandId: bier.id } });
   assert.deepEqual(inventarTaste({ gewaehlt: null, absicht: "werfen" }, "KeyA", spiel, "a", belegung), { fenster: null, auswahl: { zweck: "werfen", gegenstandId: bier.id } });
 });

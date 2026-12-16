@@ -133,7 +133,7 @@ test("Entfernen und Tod räumen die Ausrüstung mit auf", () => {
   assert.deepEqual(spiel.zustand.entitaeten[kelle.id].position, { x: 4, y: 2 }, "fällt zu Boden");
 });
 
-test("Inventarfenster: wählen, handeln, zurück und schließen", () => {
+test("Inventarfenster: wählen, mit Umschalt handeln, zurück und schließen", () => {
   const { spiel, ninkasi } = aufstellen();
   const schuerze = tragen(spiel, ninkasi, SCHUERZE);
   const bier = tragen(spiel, ninkasi, { typ: "bier", text: "g.bier", trinkbar: { effekt: "heil" } });
@@ -141,13 +141,18 @@ test("Inventarfenster: wählen, handeln, zurück und schließen", () => {
   assert.deepEqual(inventarTaste(fenster, "KeyZ", spiel), { fenster }, "an Z liegt nichts");
   fenster = inventarTaste(fenster, "KeyA", spiel).fenster;
   assert.deepEqual(fenster, { gewaehlt: schuerze.id });
-  assert.deepEqual(inventarTaste(fenster, "KeyA", spiel), { fenster, befehl: { art: "anlegen", gegenstandId: schuerze.id } }, "bleibt offen und gewählt");
+  assert.deepEqual(inventarTaste(fenster, "KeyA", spiel, "A"), { fenster, befehl: { art: "anlegen", gegenstandId: schuerze.id } }, "bleibt offen und gewählt");
   ninkasi.ausgeruestet = [schuerze.id];
-  assert.deepEqual(inventarTaste(fenster, "KeyA", spiel), { fenster, befehl: { art: "ablegen", gegenstandId: schuerze.id } });
+  assert.deepEqual(inventarTaste(fenster, "KeyA", spiel, undefined, undefined, true), { fenster, befehl: { art: "ablegen", gegenstandId: schuerze.id } });
   assert.deepEqual(inventarTaste(fenster, "Enter", spiel).fenster, fenster, "Enter legt ebenfalls bei offenem Fenster ab");
   assert.deepEqual(inventarTaste(fenster, "Escape", spiel), { fenster: { gewaehlt: null } });
   assert.deepEqual(inventarTaste({ gewaehlt: null }, "Escape", spiel), { fenster: null });
-  assert.deepEqual(inventarTaste({ gewaehlt: bier.id }, "KeyT", spiel).befehl, { art: "trinken", gegenstandId: bier.id });
+  assert.deepEqual(inventarTaste({ gewaehlt: bier.id }, "KeyT", spiel, "T").befehl, { art: "trinken", gegenstandId: bier.id });
+  // klein wählt immer, auch mit Wahl: a ist die Schürze, kein Anlegen; i schließt nicht
+  assert.deepEqual(inventarTaste({ gewaehlt: bier.id }, "KeyA", spiel, "a"), { fenster: { gewaehlt: schuerze.id } }, "a wählt die Schürze statt zu handeln");
+  assert.deepEqual(inventarTaste({ gewaehlt: schuerze.id }, "KeyB", spiel, "b"), { fenster: { gewaehlt: bier.id } });
+  assert.deepEqual(inventarTaste({ gewaehlt: null }, "KeyI", spiel, "i"), { fenster: { gewaehlt: null } }, "i ist die 9. Stelle, hier leer");
+  assert.deepEqual(inventarTaste({ gewaehlt: null }, "KeyT", spiel, "T"), { fenster: { gewaehlt: null } }, "ohne Wahl tut eine Handlung nichts");
   // Pfeile wählen rundum, Leertaste wirkt wie Enter; mit Absicht wirken Enter, Leertaste und Buchstaben gleich
   assert.deepEqual(inventarTaste({ gewaehlt: null }, "ArrowDown", spiel).fenster, { gewaehlt: schuerze.id }, "runter beginnt oben");
   assert.deepEqual(inventarTaste({ gewaehlt: null }, "ArrowUp", spiel).fenster, { gewaehlt: bier.id }, "hoch beginnt unten");

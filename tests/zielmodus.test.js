@@ -142,7 +142,7 @@ test("Fähigkeitenfenster und Werfen aus dem Inventar führen zur Auswahl für d
   assert.deepEqual(faehigkeitenTaste(gewaehlt, "Escape", spiel), { fenster: { gewaehlt: null } }, "Esc erst zurück zur Auswahl");
   assert.deepEqual(faehigkeitenTaste({ gewaehlt: null }, "Escape", spiel), { fenster: null });
   const flasche = gegenstandTragen(spiel, ninkasi, { typ: "flasche", wurf: { effekt: "zerspringt" } });
-  assert.deepEqual(inventarTaste({ gewaehlt: flasche.id }, "KeyW", spiel), { fenster: null, auswahl: { zweck: "werfen", gegenstandId: flasche.id } });
+  assert.deepEqual(inventarTaste({ gewaehlt: flasche.id }, "KeyW", spiel, "W"), { fenster: null, auswahl: { zweck: "werfen", gegenstandId: flasche.id } });
 });
 
 test("Animation: Bahnen nacheinander Feld für Feld, Leeren überspringt alles", () => {

@@ -193,14 +193,14 @@ test("Treffer je Anstrich mit Modifikatoren, nach Art des Stücks; Stärke bei e
   assert.equal(anstrichStaerke(spiel, ninkasi, { grad: 4 }, { kritisch: false }), 4);
 });
 
-test("Inventarfenster: b auf einem Absud wählt das Stück, x wischt ab", () => {
+test("Inventarfenster: Umschalt+B auf einem Absud wählt das Stück, Umschalt+X wischt ab", () => {
   const { spiel, ninkasi } = spielBauen();
   const gift = tragen(spiel, ninkasi, "feuergift"), dolch = tragen(spiel, ninkasi, "dolch");
-  const erst = inventarTaste({ gewaehlt: gift.id }, "KeyB", spiel, "b");
+  const erst = inventarTaste({ gewaehlt: gift.id }, "KeyB", spiel, "B");
   assert.deepEqual(erst.fenster, { gewaehlt: null, absicht: "bestreichen", absud: gift.id });
   const dann = inventarTaste(erst.fenster, "KeyB", spiel, "b");
   assert.deepEqual(dann.befehl, { art: "bestreichen", gegenstandId: gift.id, zielId: dolch.id });
-  assert.equal(inventarTaste({ gewaehlt: dolch.id }, "KeyB", spiel, "b").befehl, undefined, "b nur auf einem Absud");
+  assert.equal(inventarTaste({ gewaehlt: dolch.id }, "KeyB", spiel, "B").befehl, undefined, "B nur auf einem Absud");
   dolch.bestrichen = { richtung: "feuer", pol: "gift", grad: 1, treffer: 3 };
-  assert.deepEqual(inventarTaste({ gewaehlt: dolch.id }, "KeyX", spiel, "x").befehl, { art: "abwischen", gegenstandId: dolch.id });
+  assert.deepEqual(inventarTaste({ gewaehlt: dolch.id }, "KeyX", spiel, "X").befehl, { art: "abwischen", gegenstandId: dolch.id });
 });
