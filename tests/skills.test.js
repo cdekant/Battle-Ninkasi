@@ -14,7 +14,7 @@ import { modifiziert, modifikatorHinzufuegen, bedingungenErfuellt, werteAusDaten
 import { spielerin } from "../src/kern/zustand.js";
 import { hakenAusloesen } from "../src/kern/ereignisse.js";
 import { vorbereiten } from "../src/kern/daten.js";
-import { faehigkeitVon, faehigkeitFuer, risikochance, verbrauchVon, bezahlungVon, faehigkeitenVon } from "../src/systeme/faehigkeiten.js";
+import { faehigkeitVon, faehigkeitFuer, risikochance, verbrauchVon, bezahlungVon, faehigkeitenVon, herkunftDer } from "../src/systeme/faehigkeiten.js";
 import { gefuehltesGewicht, verlangsamungDes, ausweichabzugDes, schildBlocken } from "../src/systeme/ausruestung.js";
 import { reichweiteSicht, sichtJeStufe } from "../src/systeme/sicht.js";
 import { reichweiteDuft, haltbarkeitDuft } from "../src/systeme/duft.js";
@@ -32,6 +32,7 @@ import { reaktionGegen } from "../src/systeme/reaktion.js";
 import { kennerschaftVon, fluchGespuerVon } from "../src/systeme/kennen.js";
 import { pflegeVon } from "../src/systeme/verschleiss.js";
 import { glimmerZuwachs } from "../src/systeme/glimmer.js";
+import { losreissChance } from "../src/systeme/festhalten.js";
 import {
   schwellenVon, stufeVon, skillVon, epAufSkill, epBisHoechststufe, skillGesperrt, voraussetzungenVon,
   eigenschaftGrundwert, eigenschaftWirksam, epBisStufe, bezahlbareStufe, lernvorschau, ermoeglicht, skillUebersicht, lerntempoProzent,
@@ -58,6 +59,7 @@ const SKILLS = {
   },
   geheim: { text: "s.geheim", set: "geheim", tier: 1, primaer: "braukunde", sekundaer: "klugheit", freischaltung: true },
   stachel: { text: "s.stachel", set: "stachel", tier: 1, primaer: "koerperlichkeit", sekundaer: "klugheit", abStufe: { 1: { ausloeser: [DORNEN] } } },
+  griff: { text: "s.griff", set: "griff", tier: 1, primaer: "koerperlichkeit", sekundaer: "gewandtheit", techniken: ["schlag"] },
 };
 
 const EFFEKTE = {
@@ -299,6 +301,16 @@ test("Startoption eigenschaften: geprüft, im Spielstand, Lernen wird gleich nac
   assert.equal(stufeVon(nachgespielt, nachher, "testskill_grund"), 2);
 });
 
+test("Techniken: ein Skill gewährt seine Fähigkeit ab Stufe 1, als Herkunft der Skill", () => {
+  const { spiel, ninkasi } = aufstellen();
+  assert.ok(!faehigkeitenVon(spiel, ninkasi).includes("schlag"), "Stufe 0: keine Technik");
+  ninkasi.skills = { griff: { lernpunkte: 50, rest: 0 } };
+  assert.ok(faehigkeitenVon(spiel, ninkasi).includes("schlag"));
+  assert.deepEqual(herkunftDer(spiel, ninkasi, "schlag"), { eigen: false, quellen: [{ faehigkeit: "schlag", quelle: "skill:griff", skill: "griff" }] });
+  befehlAusfuehren(spiel, ninkasi, { art: "faehigkeit", faehigkeit: "schlag" });
+  assert.equal(ninkasi.werte.lp.aktuell, 99, "gewirkt");
+});
+
 test("Datenprüfung: Skills, Kreise, Tiers je Set, Eigenschaften und Anforderungen", () => {
   const fehlerMit = (aendern) => {
     const daten = rohdatenMitTesteintraegen();
@@ -314,6 +326,7 @@ test("Datenprüfung: Skills, Kreise, Tiers je Set, Eigenschaften und Anforderung
   enthaelt(fehlerMit((daten) => { daten.skills.testskill_grund.jeStufe = [{ ziel: "lp", art: "mal", betrag: 110 }]; }), "plus oder prozent");
   enthaelt(fehlerMit((daten) => { daten.skills.testskill_grund.lernt = [{ anlass: "wirkung" }]; }), 'unbekanntes Feld "lernt"');
   enthaelt(fehlerMit((daten) => { daten.skills.testskill_grund.primaer = "schoenheit"; }), "Eigenschaft \"schoenheit\"");
+  enthaelt(fehlerMit((daten) => { daten.skills.testskill_grund.techniken = ["gibtesnicht"]; }), 'techniken[0].faehigkeit: Fähigkeit "gibtesnicht"');
   enthaelt(fehlerMit((daten) => {
     daten.skills.testskill_grund.abStufe = { 2: { modifikatoren: [{ ziel: "eigenschaft.klugheit", art: "plus", betrag: 1, wenn: [{ bedingung: "eigenschaft_ab", eigenschaft: "klugheit", wert: 12 }] }] } };
   }), "keine Bedingung auf Eigenschaften");
@@ -974,6 +987,61 @@ test("Grundgerüst Trunkene Faust: vier Tiers lassen waffenlos im Rausch torkeln
   assert.ok(geworfen > 0.21 && geworfen < 0.29, `Gegenwurf in rund 25 %, gemessen ${geworfen}`);
   trinkerin.angriffe = [{ name: "dolch", genauigkeit: 90, effekt: "klaps", tags: dolch }];
   assert.equal(angreifen(200), 0, "mit einer Waffe wirft sie nie");
+});
+
+test("Grundgerüst Ringen: vier Tiers erschließen das Festhalten, machen es genauer und länger, lösen aus Griffen und klammern", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "ringen");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  assert.ok(tiers.every((name) => !skillVon(spiel, name).voraussetzungen), "Grundset, steht allein");
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  const voll = (name) => schwellenVon(spiel, skillVon(spiel, name))[4];
+  ninkasi.ausgeruestet = []; // der Dolch in der Hand hindert das Festhalten
+  const technik = faehigkeitVon(spiel, "festhalten");
+
+  // Lehrling: die Technik erst mit Stufe 1, dann +3 Genauigkeit je Stufe
+  assert.ok(!faehigkeitenVon(spiel, ninkasi).includes("festhalten"), "ohne Ringen kein Festhalten");
+  stufeSetzen(ninkasi, lehrling, schwellenVon(spiel, skillVon(spiel, lehrling))[0]);
+  assert.ok(faehigkeitenVon(spiel, ninkasi).includes("festhalten"), "Lehrling 1 erschließt die Technik");
+  stufeSetzen(ninkasi, lehrling, voll(lehrling));
+  const genauigkeit = spiel.daten.effekte.festhalten.schritte[0].genauigkeit;
+  assert.equal(modifiziert(spiel, ninkasi, "genauigkeit", genauigkeit, { tags: technik.tags }), genauigkeit + 15, "voll +15");
+  assert.equal(modifiziert(spiel, ninkasi, "genauigkeit", 80, { tags: ["nahkampf", "waffenlos"] }), 80, "die Faust bleibt");
+
+  // Geselle: der Griff hält doppelt so lange, vor der abnehmenden Kontrolle des Ziels
+  const kampf = miniSpiel(["#######", "#.....#", "#######"], { skills: spiel.daten.skills, zustaende: spiel.daten.zustaende, effekte: spiel.daten.effekte, faehigkeiten: spiel.daten.faehigkeiten });
+  const ringerin = wesen(kampf, 2, 1, "ninkasi", 100000, { angriffe: ninkasi.angriffe.filter((profil) => profil.name === "faust").map((profil) => ({ ...profil, tags: [...profil.tags, "verfehlt_nie"] })) });
+  const pfahl = wesen(kampf, 3, 1, "feinde", 100000);
+  const grunddauer = spiel.daten.zustaende.festgehalten.dauer;
+  const greifen = () => {
+    delete pfahl.zustaende;
+    delete pfahl.kontrolle;
+    effektAnwenden(kampf, "festhalten_treffer", { quelleId: ringerin.id, zielId: pfahl.id });
+    const instanz = pfahl.zustaende.find((eintrag) => eintrag.name === "festgehalten");
+    return instanz.ende - kampf.zustand.zeit;
+  };
+  assert.equal(greifen(), grunddauer);
+  ringerin.skills = { [geselle]: { lernpunkte: voll(geselle), rest: 0 } };
+  assert.equal(greifen(), grunddauer * 2, "Geselle voll: mal 2");
+
+  // Meister: wer Ninkasi hält, hält sie schlechter
+  stufeSetzen(ninkasi, meister, voll(meister));
+  zustandSetzen(spiel, ninkasi, "festgehalten");
+  assert.equal(losreissChance(spiel, ninkasi), spiel.daten.regeln.kampf.losreissen + 50, "Meister voll: +50");
+
+  // göttlich: Klammern, jeder zweite waffenlose Treffer hält fest
+  ringerin.skills = { [goettlich]: { lernpunkte: voll(goettlich), rest: 0 } };
+  const aktionen = 1000;
+  let gehalten = 0;
+  for (let i = 0; i < aktionen; i++) {
+    delete pfahl.zustaende;
+    delete pfahl.kontrolle;
+    nahkampf(kampf, ringerin, pfahl);
+    vorgangAbschliessen(kampf);
+    if (pfahl.zustaende?.some((eintrag) => eintrag.name === "festgehalten")) gehalten += 1;
+  }
+  assert.ok(gehalten / aktionen > 0.45 && gehalten / aktionen < 0.55, `Klammern in rund 50 %, gemessen ${gehalten / aktionen}`);
 });
 
 test("Grundgerüst Lange Klingen: vier Tiers machen lange Klingen genauer, härter, schneller und lassen sie nachsetzen", (t) => {
@@ -1718,7 +1786,7 @@ for (const wertName of ["lp", "mp"]) {
 test("Skillübersicht: nach Set und Tier, Skills mit freischaltung erst nach der Freischaltung", () => {
   const { spiel, ninkasi } = aufstellen();
   const namen = () => skillUebersicht(spiel, ninkasi).map((eintrag) => eintrag.name);
-  assert.deepEqual(namen(), ["kraft_grund", "kraft_experte", "zaeh", "stachel"], "geheim fehlt");
+  assert.deepEqual(namen(), ["kraft_grund", "kraft_experte", "zaeh", "stachel", "griff"], "geheim fehlt");
   ninkasi.freigeschaltet.push("geheim");
   assert.ok(namen().includes("geheim"));
   const experte = skillUebersicht(spiel, ninkasi).find((eintrag) => eintrag.name === "kraft_experte");

@@ -363,6 +363,15 @@ const TRUNKENE_FAUST = { set: "trunkene_faust", primaer: "trinkfestigkeit", seku
 const TORKELN_SCHWELLEN = [400, 800, 1200, 2000];
 const RAUSCHSTRAFE_SCHWELLEN = [800, 1200, 2000, 3200];
 
+// Ringen: das Halten selbst, Grundset für Griffe; der Lehrling erschließt die Technik festhalten (daten/faehigkeiten.js,
+// Feld techniken), nur waffenlos. Lehrling +3 Genauigkeit je Stufe für das Festhalten (Tag festhalten, dazu Nahkampf
+// allgemein über nahkampf; voll 95 statt 80, gegen Ausweichen 20 trifft es mit 70 % statt 67 %), Geselle
+// +20 % je Stufe zustandsdauer_gesetzt mit dem Tag des Zustands festgehalten (src/systeme/zustaende.js dauerDerQuelle;
+// 300 → 360, voll 600, vor der abnehmenden Kontrolle), Meister +10 je Stufe auf losreissen (25 % → 35 %, voll 75 %;
+// src/systeme/festhalten.js), göttlich Klammern: jeder waffenlose Treffer hält das Ziel mit 10 % je Stufe (voll 50 %)
+// fest (daten/effekte.js festhalten_treffer); wer schon ein anderes hält, lässt es dafür los
+const RINGEN = { set: "ringen", primaer: "koerperlichkeit", sekundaer: "gewandtheit" };
+
 // Wuchtwaffen: Gattung des Nahkampfs (Schöpfkelle, Fasshammer, Streitkolben), wirkt für jeden Angriff mit dem Tag
 // wucht. Lehrling +4 Genauigkeit je Stufe (+20, der Fasshammer trifft mit 90 statt 70), Geselle +5 % Schaden je Stufe
 // (mal 1,25, der Hammerschlag 2W6+3 im Mittel 10 → 12,5), Meister -4 % Zeit je Stufe für den Angriff (mal 0,8,
@@ -696,6 +705,16 @@ export default {
   trunkene_faust_goettlich: {
     ...TRUNKENE_FAUST, text: "skill.trunkene_faust_goettlich", tier: 4,
     jeStufe: RAUSCHSTRAFE_SCHWELLEN.map((wert) => ({ ziel: "genauigkeit", tag: "waffenlos", art: "plus", betrag: 2, wenn: [{ bedingung: "pegel_ab", wert }] })),
+  },
+  ringen_lehrling: {
+    ...RINGEN, text: "skill.ringen_lehrling", tier: 1, techniken: ["festhalten"],
+    jeStufe: [{ ziel: "genauigkeit", tag: "festhalten", art: "plus", betrag: 3 }],
+  },
+  ringen_geselle: { ...RINGEN, text: "skill.ringen_geselle", tier: 2, jeStufe: [{ ziel: "zustandsdauer_gesetzt", tag: "festhalten", art: "prozent", betrag: 20 }] },
+  ringen_meister: { ...RINGEN, text: "skill.ringen_meister", tier: 3, jeStufe: [{ ziel: "losreissen", art: "plus", betrag: 10 }] },
+  ringen_goettlich: {
+    ...RINGEN, text: "skill.ringen_goettlich", tier: 4,
+    ausloeserJeStufe: [{ bei: "nach_treffer", rolle: "quelle", tag: "waffenlos", ziel: "ziel", effekt: "festhalten_treffer", chance: 10 }],
   },
   kurze_klingen_lehrling: {
     ...KURZE_KLINGEN, text: "skill.kurze_klingen_lehrling", tier: 1,

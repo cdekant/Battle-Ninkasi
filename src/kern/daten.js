@@ -1091,8 +1091,8 @@ function pruefeLernregeln(daten, lernen, fehler) {
   pruefeAnforderungsabzug(daten, lernen.anforderungAbzug ?? "fehlt", `${ort}.anforderungAbzug`, fehler);
 }
 
-// Skills: { text, set, tier, rang?, primaer, sekundaer, voraussetzungen?, freischaltung?, jeStufe?, ausloeserJeStufe?, abStufe? }
-const SKILL_FELDER = ["text", "set", "tier", "rang", "primaer", "sekundaer", "voraussetzungen", "freischaltung", "jeStufe", "ausloeserJeStufe", "abStufe"];
+// Skills: { text, set, tier, rang?, primaer, sekundaer, voraussetzungen?, freischaltung?, techniken?, jeStufe?, ausloeserJeStufe?, abStufe? }
+const SKILL_FELDER = ["text", "set", "tier", "rang", "primaer", "sekundaer", "voraussetzungen", "freischaltung", "techniken", "jeStufe", "ausloeserJeStufe", "abStufe"];
 
 function pruefeSkill(daten, sprache, name, skill, fehler) {
   const ort = `skills.${name}`;
@@ -1110,6 +1110,10 @@ function pruefeSkill(daten, sprache, name, skill, fehler) {
       pruefeParameter(daten, { skill: "skill" }, voraussetzung ?? {}, stelle, fehler);
       pruefeStufe(voraussetzung?.stufe, stelle, fehler);
     });
+  }
+  if (skill.techniken !== undefined) {
+    if (!Array.isArray(skill.techniken)) fehler.push(`${ort}: techniken muss eine Liste von Fähigkeiten sein`);
+    else skill.techniken.forEach((faehigkeit, nummer) => pruefeParameter(daten, { faehigkeit: "faehigkeit" }, { faehigkeit }, `${ort}.techniken[${nummer}]`, fehler));
   }
   if (skill.jeStufe !== undefined) {
     pruefeModifikatoren(daten, skill.jeStufe, `${ort}.jeStufe`, fehler);

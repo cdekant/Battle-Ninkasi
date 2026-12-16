@@ -325,7 +325,8 @@ export function verbrauchText(spiel, texte, wesen, definition) {
     .map(([wertName, menge]) => (wertName === "pegel" ? promilleText(menge) : `${menge} ${texte.text(`ui.${wertName}`)}`)).join(", ");
 }
 
-// Woher eine gewährte Fähigkeit kommt, als Zeile (leer bei eigenen): "Gewährt von: Braupaddel"
+// Woher eine gewährte Fähigkeit kommt, als Zeile (leer bei eigenen): "Gewährt von: Braupaddel", auch ein Zustand oder
+// ein Skill (Technik)
 function herkunftText(spiel, texte, wesen, name) {
   const herkunft = herkunftDer(spiel, wesen, name);
   if (herkunft.eigen || !herkunft.quellen.length) return "";
@@ -334,6 +335,7 @@ function herkunftText(spiel, texte, wesen, name) {
       const gegenstand = entitaetMitId(spiel.zustand, eintrag.gegenstandId);
       return gegenstand ? texte.nomenForm({ ...gegenstand, anzahl: 1 }, "nom", "ohne") : "";
     }
+    if (eintrag.skill !== undefined) return texte.text(spiel.daten.skills[eintrag.skill].text);
     const definition = spiel.daten.zustaende?.[eintrag.zustand];
     return definition ? texte.text(definition.text) : eintrag.zustand;
   });

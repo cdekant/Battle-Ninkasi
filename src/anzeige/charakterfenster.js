@@ -67,7 +67,8 @@ function skillDetails(spiel, texte, ninkasi, eintrag) {
     zeilen.push(`<li class="gut">${text("ui.skill_vollendet")}</li>`);
   }
   zeilen.push(`<li>${text("ui.lerntempo", { prozent: eintrag.lerntempo, primaer: eigenschaft(definition.primaer), sekundaer: eigenschaft(definition.sekundaer) })}</li>`);
-  const wirkung = (definition.jeStufe || []).map((modifikator) => `<li>${jeStufeText(texte, modifikator, stufe)}</li>`);
+  const wirkung = (definition.techniken || []).map((faehigkeit) => `<li${stufe > 0 ? "" : ' class="leise"'}>${text("ui.skill_technik", { faehigkeit: text(spiel.daten.faehigkeiten[faehigkeit].text) })}</li>`);
+  for (const modifikator of definition.jeStufe || []) wirkung.push(`<li>${jeStufeText(texte, modifikator, stufe)}</li>`);
   for (const zeile of ausloeserJeStufeTexte(texte, definition, stufe)) wirkung.push(`<li>${zeile}</li>`);
   for (const ab of Object.keys(definition.abStufe || {}).sort((links, rechts) => links - rechts)) {
     wirkung.push(`<li${stufe >= Number(ab) ? "" : ' class="leise"'}>${text("ui.skill_ab_stufe", { stufe: ab })}</li>`);

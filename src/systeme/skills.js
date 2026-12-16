@@ -3,10 +3,12 @@
 //   vorübergehende Änderungen sind Modifikatoren auf eigenschaft.<name>. Das Lerntempo rechnet mit dem Grundwert,
 //   Anforderungen und Bedingungen mit dem wirksamen Wert (eigenschaftWirksam).
 // Skills (daten/skills.js):
-//   name: { text, set, tier, rang?, primaer, sekundaer, voraussetzungen?, freischaltung?, jeStufe?, ausloeserJeStufe?, abStufe? }
+//   name: { text, set, tier, rang?, primaer, sekundaer, voraussetzungen?, freischaltung?, techniken?, jeStufe?, ausloeserJeStufe?, abStufe? }
 //   tier:            1 Lehrling, 2 Geselle, 3 Meister, 4 göttlich; rang ohne Angabe aus regeln.lernen.raengeNachTier
 //   voraussetzungen: [{ skill, stufe }] zusätzlich zu denen der Tiers (regeln.lernen.tierVoraussetzungen im selben Set)
 //   freischaltung:   true heißt, erst der Baustein skill_freischalten macht den Skill lernbar
+//   techniken:       ["festhalten"] Fähigkeiten, die der Skill ab Stufe 1 gewährt (Register "faehigkeitsquellen");
+//                    nur Techniken, die zum Kern des Sets gehören (siehe docs/Charakter.md, Fähigkeiten)
 //   jeStufe:         Modifikatoren je Stufe, nur plus und prozent; plus wächst mit der Stufe, prozent wird bei
 //                    regeln.lernen.verrechnung "multiplizieren" zu einem mal (100 + Prozent x Stufe), sonst prozent
 //   ausloeserJeStufe: Auslöser wie in kern/ausloeser.js, chance je Stufe: wirksam chance x Stufe, höchstens 100
@@ -333,6 +335,16 @@ anmelden("ausloeserquellen", "skills", (spiel, wesen) => {
     for (const { ab, eintrag } of erreichteAbStufe(definition, stufe)) {
       (eintrag.ausloeser || []).forEach((ausloeser, nummer) => ergebnis.push({ ausloeser, schluessel: `${wesen.id}:s${name}:${ab}:${nummer}` }));
     }
+  }
+  return ergebnis;
+});
+
+// Techniken der Skills (siehe oben, techniken), Quelle skill:<name>
+anmelden("faehigkeitsquellen", "skills", (spiel, wesen) => {
+  if (!wesen.skills) return [];
+  const ergebnis = [];
+  for (const { name, definition } of wirksameSkills(spiel, wesen)) {
+    for (const faehigkeit of definition.techniken || []) ergebnis.push({ faehigkeit, quelle: `skill:${name}`, skill: name });
   }
   return ergebnis;
 });

@@ -255,6 +255,33 @@ test("immunGegenZustaende: kein Zustand mit einem dieser Tags haftet, auch keine
   assert.deepEqual(automat.zustaende.map((instanz) => instanz.name), ["vergiftet"]);
 });
 
+test("zustand_setzen: zustandsdauer_gesetzt der Quelle verlängert mit den Tags des Zustands, vor dem Krit und den Kürzungen des Ziels", () => {
+  const spiel = miniSpiel(KARTE, {
+    zustaende: { gepackt: { text: "z.gepackt", tags: ["griff"], dauer: 100 }, lahm: { text: "z.lahm", dauer: 100 }, ewig: { text: "z.ewig", tags: ["griff"] } },
+    effekte: {
+      packen: { schritte: [{ baustein: "zustand_setzen", zustand: "gepackt" }] },
+      lahmen: { schritte: [{ baustein: "zustand_setzen", zustand: "lahm" }] },
+      ewig_machen: { schritte: [{ baustein: "zustand_setzen", zustand: "ewig" }] },
+    },
+  });
+  const ringerin = wesen(spiel, 1, 1, "hefen", 50);
+  const opfer = wesen(spiel, 2, 1, "bakterien", 50);
+  modifikatorHinzufuegen(ringerin, { ziel: "zustandsdauer_gesetzt", tag: "griff", art: "prozent", betrag: 100, quelle: "test" });
+  modifikatorHinzufuegen(ringerin, { ziel: "zustandsdauer_bei_krit", art: "prozent", betrag: 50, quelle: "test" });
+  modifikatorHinzufuegen(opfer, { ziel: "dauer.zustand", art: "prozent", betrag: -50, quelle: "test" });
+  const restdauer = (effekt, name, kontext = {}) => {
+    delete opfer.zustaende;
+    effektAnwenden(spiel, effekt, { quelleId: ringerin.id, zielId: opfer.id, ...kontext });
+    const instanz = opfer.zustaende.find((zustand) => zustand.name === name);
+    return instanz.ende === null ? null : instanz.ende - spiel.zustand.zeit;
+  };
+  assert.equal(restdauer("packen", "gepackt"), 100, "doppelt so lang, dann halbiert das Ziel");
+  assert.equal(restdauer("packen", "gepackt", { kritisch: true }), 150, "der Krit kommt darauf");
+  assert.equal(restdauer("lahmen", "lahm"), 50, "ohne den Tag am Zustand nichts, auch nicht über die Tags des Effekts");
+  assert.equal(restdauer("lahmen", "lahm", { tags: ["griff"] }), 50);
+  assert.equal(restdauer("ewig_machen", "ewig"), null, "unbegrenzt bleibt unbegrenzt");
+});
+
 test("zustand_setzen: ein kritischer Treffer verlängert die Dauer nach zustandsdauer_bei_krit der Quelle, mit den Tags des Effekts", () => {
   const spiel = miniSpiel(KARTE, {
     zustaende: { lahm: { text: "z.lahm", dauer: 100 }, ewig: { text: "z.ewig" } },

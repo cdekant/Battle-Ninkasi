@@ -47,7 +47,7 @@
 //                    (systeme/laufendeAktionen.js)
 // Befehl: { art: "faehigkeit", faehigkeit, ziel?: { x, y } | { id } | { dx, dy } }
 // Wesen kennen ihre eigenen Fähigkeiten als Liste: faehigkeiten: ["name"]; dazu kommen gewährte aus dem Register
-//   "faehigkeitsquellen" (angelegte Gegenstände mit ausruestung.faehigkeiten, Zustände mit faehigkeiten), solange die
+//   "faehigkeitsquellen" (angelegte Gegenstände mit ausruestung.faehigkeiten, Zustände mit faehigkeiten, Skills mit techniken), solange die
 //   Quelle besteht; alle zusammen liefert faehigkeitenVon, nie wesen.faehigkeiten direkt lesen.
 //   Abklingen in Weltzeit, je Fähigkeit und nicht je Quelle; schnelles Handeln beschleunigt es nicht:
 //   abklingendBis: { name: zeitpunkt } ab diesem Zeitpunkt (zustand.zeit) wieder bereit
