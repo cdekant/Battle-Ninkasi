@@ -4,6 +4,7 @@ import { tileAbleiten, umrissFinden, umrissSetzen, ableitungPruefen } from "../w
 
 const palette = {
   durchsichtig: ".",
+  signalRampen: ["blut"],
   farben: [
     { zeichen: "0", rampe: "schwarz", stufe: 0, hex: "#000000" },
     { zeichen: "a", rampe: "probe", stufe: 0, hex: "#404040" },

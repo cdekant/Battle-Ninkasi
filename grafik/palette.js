@@ -8,6 +8,8 @@
 // Säure, Gift, Psi und Magie enden in einer Leuchtfarbe, Leuchtrot steht einzeln.
 export default {
   durchsichtig: ".",
+  // Rampen der Signalfarben: beim Ableiten der kleinen Sätze haben sie Vorrang, die Tilewerkstatt markiert sie
+  signalRampen: ["blut", "saeure", "gift", "lauge", "psi", "magie", "leuchtrot"],
   farben: [
     // Schwarz: Umriss, tiefster Schatten von Stein und Bier (Stout)
     { zeichen: "0", rampe: "schwarz", stufe: 0, hex: "#100a0a" },

@@ -46,6 +46,10 @@
   .feld .farbe { height: 40px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06); }
   .feld .schluessel { font: 600 0.95rem/1 var(--schrift-daten); }
   .feld .hex { font: 0.68rem/1 var(--schrift-daten); color: var(--leise); font-variant-numeric: tabular-nums; }
+  .rampe .signal, .tile .signal { color: var(--warnung); }
+  .rampe.signalrampe .farbe { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06), 0 0 0 2px var(--warnung); }
+  .tile .signale { font: 0.78rem/1.3 var(--schrift-daten); color: var(--leise); }
+  .tile .signale.grossflaechig { color: var(--warnung); font-weight: 600; }
 
   .tiles { display: flex; flex-wrap: wrap; gap: 32px; }
   .tile { display: grid; gap: 8px; align-content: start; }
@@ -76,13 +80,13 @@
 
   <section aria-labelledby="titel-palette">
     <h2 id="titel-palette">Palette</h2>
-    <p>Jede Farbe mit ihrem Zeichen, so wie es in den Pixelmatrizen steht. Rampen von dunkel nach hell.</p>
+    <p>Jede Farbe mit ihrem Zeichen, so wie es in den Pixelmatrizen steht. Rampen von dunkel nach hell. Signalfarben sind rot umrandet: Sie tragen eine Bedeutung im Spiel, gehören nicht großflächig auf neutrales Material und haben beim Ableiten der kleinen Sätze Vorrang.</p>
     <div class="rampen" id="rampen"></div>
   </section>
 
   <section aria-labelledby="titel-tiles">
     <h2 id="titel-tiles">Tiles</h2>
-    <p>Jedes Tile in den Sätzen 64, 48, 32 und 16 px, jeweils in Originalgröße und auf 128 px vergrößert, dazu der Satz 64 als 3x3-Kachelung, um Nahtstellen zu prüfen. Unter dem Namen die Quellenangabe, getrennt mit "/", wenn sie zwischen den Sätzen abweicht.</p>
+    <p>Jedes Tile in den Sätzen 64, 48, 32 und 16 px, jeweils in Originalgröße und auf 128 px vergrößert, dazu der Satz 64 als 3x3-Kachelung, um Nahtstellen zu prüfen. Unter dem Namen die Quellenangabe, getrennt mit "/", wenn sie zwischen den Sätzen abweicht, und die Signalfarben des Satzes 64 mit ihrem Anteil; rot, wenn sie zusammen mindestens 5 % der Fläche decken.</p>
     <div class="tiles" id="tiles"></div>
   </section>
 
@@ -99,14 +103,34 @@
   import tileset from "./tileset.js";
   import { tileQuellenangabe } from "../src/anzeige/tilebilder.js";
 
-  // Quellenangabe roh, ohne Texte der Sprache: "generiert · Claude (anteil)"; je Satz, wenn sie abweicht
+  // Quellenangabe roh, ohne Texte der Sprache: "generiert · Claude (anteil)", "von · dpd"; je Satz, wenn sie abweicht
   const angabeRoh = (angabe) => angabe
-    ? [angabe.art, ...(angabe.beteiligt ?? []).map(({ wer, anteil }) => (anteil ? `${wer} (${anteil})` : wer))].join(" · ")
+    ? [angabe.art, angabe.wer, ...(angabe.beteiligt ?? []).map(({ wer, anteil }) => (anteil ? `${wer} (${anteil})` : wer))]
+      .filter(Boolean).join(" · ")
     : "ohne Quellenangabe";
+
+  // Signalfarben (Rampen aus palette.signalRampen) und ab welchem Anteil an der Fläche ein Tile sie großflächig nutzt
+  const SIGNAL_GROSSFLAECHIG_PROZENT = 5;
 
   const palette = tileset.palette;
   const farbeNachZeichen = new Map(palette.farben.map((farbe) => [farbe.zeichen, farbe.hex]));
   const fehlermeldungen = [];
+  const signalRampen = new Set(palette.signalRampen ?? []);
+  const signalZeichen = new Set(palette.farben.filter((farbe) => signalRampen.has(farbe.rampe)).map((farbe) => farbe.zeichen));
+
+  // Anteile der Signalfarben eines Tiles in Prozent der ganzen Fläche, häufigste zuerst
+  function signalAnteile(tile) {
+    const anzahlNachZeichen = new Map();
+    for (const zeile of tile.pixel) {
+      for (const zeichen of zeile) {
+        if (signalZeichen.has(zeichen)) anzahlNachZeichen.set(zeichen, (anzahlNachZeichen.get(zeichen) ?? 0) + 1);
+      }
+    }
+    const flaeche = tile.groesse * tile.groesse;
+    return [...anzahlNachZeichen].map(([zeichen, anzahl]) => ({ zeichen, prozent: (anzahl * 100) / flaeche }))
+      .sort((erster, zweiter) => zweiter.prozent - erster.prozent);
+  }
+  const prozentText = (prozent) => `${prozent < 1 ? prozent.toFixed(1).replace(".", ",") : Math.round(prozent)} %`;
 
   function hexZuRgb(hex) {
     const zahl = parseInt(hex.slice(1), 16);
@@ -154,8 +178,9 @@
   const rampenNamen = [...new Set(palette.farben.map((farbe) => farbe.rampe))];
   for (const rampenName of rampenNamen) {
     const zeile = document.createElement("div");
-    zeile.className = "rampe";
-    zeile.innerHTML = `<span class="etikett">${rampenName}</span><div class="felder"></div>`;
+    const istSignal = signalRampen.has(rampenName);
+    zeile.className = istSignal ? "rampe signalrampe" : "rampe";
+    zeile.innerHTML = `<span class="etikett">${rampenName}${istSignal ? '<br><span class="signal">Signal</span>' : ""}</span><div class="felder"></div>`;
     for (const farbe of palette.farben.filter((eintrag) => eintrag.rampe === rampenName)) {
       const feld = document.createElement("div");
       feld.className = "feld";
@@ -180,7 +205,12 @@
     karte.style.margin = "0";
     const angaben = [...new Set(satzGroessen.filter((satzGroesse) => tileset.saetze[satzGroesse][name])
       .map((satzGroesse) => angabeRoh(tileQuellenangabe(tileset, satzGroesse, name))))];
-    karte.innerHTML = `<figcaption class="name">${name}</figcaption><span class="etikett">${angaben.join(" / ")}</span><div class="ansichten"></div>`;
+    const anteile = signalAnteile(tileset.saetze[satzGroessen[0]][name]);
+    const summe = anteile.reduce((bisher, { prozent }) => bisher + prozent, 0);
+    const signalZeile = anteile.length
+      ? `<span class="signale${summe >= SIGNAL_GROSSFLAECHIG_PROZENT ? " grossflaechig" : ""}">Signalfarben: ${anteile.map(({ zeichen, prozent }) => `${zeichen} ${prozentText(prozent)}`).join(", ")}</span>`
+      : "";
+    karte.innerHTML = `<figcaption class="name">${name}</figcaption><span class="etikett">${angaben.join(" / ")}</span>${signalZeile}<div class="ansichten"></div>`;
     const ansichten = karte.querySelector(".ansichten");
     // jeder Satz in Originalgröße, dazu auf 128 px vergrößert zum Vergleich; der größte Satz zusätzlich als 3x3-Kachelung
     for (const satzGroesse of satzGroessen) {

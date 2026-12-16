@@ -47,6 +47,10 @@ export function tilesetPruefen(tileset, { texte = null } = {}) {
   const zeichenDerPalette = new Set(tileset.palette.farben.map((farbe) => farbe.zeichen));
   if (zeichenDerPalette.size !== tileset.palette.farben.length) fehler.push("palette: Zeichen doppelt vergeben");
   if (zeichenDerPalette.has(tileset.palette.durchsichtig)) fehler.push("palette: Zeichen für durchsichtig ist zugleich eine Farbe");
+  const rampenDerPalette = new Set(tileset.palette.farben.map((farbe) => farbe.rampe));
+  for (const rampe of tileset.palette.signalRampen ?? []) {
+    if (!rampenDerPalette.has(rampe)) fehler.push(`palette: Signalrampe "${rampe}" hat keine Farbe`);
+  }
   const angabenPruefen = (ort, angabe) => fehler.push(...quellenangabeFehler(angabe, { texte }).map((meldung) => `${ort}: ${meldung}`));
   if (tileset.quellenangabe?.vorgabe) angabenPruefen("quellenangabe.vorgabe", tileset.quellenangabe.vorgabe);
   for (const [satzGroesse, angabe] of Object.entries(tileset.quellenangabe?.saetze ?? {})) angabenPruefen(`quellenangabe.saetze.${satzGroesse}`, angabe);

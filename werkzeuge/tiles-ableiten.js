@@ -25,8 +25,6 @@ const MINDESTDECKUNG = 0.35; // Anteil deckender Vorlagenfläche, ab dem ein Zie
 const FUGENLINIE = 0.9;
 const FUGENVERLUST = 0.5;    // Warnung, wenn der Fugenanteil auf weniger als diesen Teil der Vorlage sinkt
 const UMRISS = "0";
-// Rampen der Palette, deren Farben beim Ableiten Vorrang haben (Signalfarben der Fibel)
-export const VORRANG_RAMPEN = ["blut", "saeure", "gift", "lauge", "psi", "magie", "leuchtrot"];
 
 const NACHBARN = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
@@ -79,8 +77,10 @@ function helligkeit([rot, gruen, blau]) {
   return 0.2126 * rot + 0.7152 * gruen + 0.0722 * blau;
 }
 
+// Farben mit Vorrang: die Signalfarben, deren Rampen die Palette in signalRampen nennt
 function vorrangZeichen(palette) {
-  return new Set(palette.farben.filter((farbe) => VORRANG_RAMPEN.includes(farbe.rampe)).map((farbe) => farbe.zeichen));
+  const signalRampen = palette.signalRampen ?? [];
+  return new Set(palette.farben.filter((farbe) => signalRampen.includes(farbe.rampe)).map((farbe) => farbe.zeichen));
 }
 
 // Leitet eine Pixelmatrix auf eine kleinere Kantenlänge ab; palette wie in grafik/palette.js

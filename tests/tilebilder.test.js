@@ -47,6 +47,11 @@ test("tilesetPruefen meldet falsche Größe, falsche Zeilen und unbekannte Zeich
   ]);
 });
 
+test("tilesetPruefen meldet Signalrampen ohne Farbe in der Palette", () => {
+  const fehler = tilesetPruefen({ palette: { ...palette, signalRampen: ["probe", "gibtsnicht"] }, quellenangabe: { vorgabe: { art: "chd" } }, saetze: {} });
+  assert.deepEqual(fehler, ['palette: Signalrampe "gibtsnicht" hat keine Farbe']);
+});
+
 test("Quellenangabe der Tiles: Tile vor Satz vor Vorgabe; fehlende und fehlerhafte Angaben werden gemeldet", () => {
   const tile = { groesse: 2, pixel: ["a.", "0a"] };
   const claude = { art: "generiert", beteiligt: [{ wer: "Claude" }] };

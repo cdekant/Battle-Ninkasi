@@ -85,7 +85,7 @@ Verbindliche Regeln für jedes Tile, damit das Tileset wie aus einem Guss wirkt;
 + `werkzeuge/tiles-ableiten.js` leitet aus dem Satz 64 die Sätze 48, 32 und 16 ab und schreibt `grafik/tileset.js` neu; Aufruf `node werkzeuge/tiles-ableiten.js [--ueberschreiben] [tilename ...]`
 + Verfahren je Zielpixel über die Fläche der Vorlage (auch beim krummen Faktor 64 zu 48):
   + Umriss der Vorlage ausblenden; zu wenig Deckung ergibt Durchsichtigkeit
-  + Vorrangfarben: Kommt eine Signalfarbe (Blut, Säure, Gift, Lauge, Psi, Magie, Leuchtrot) in der Fläche vor, gewinnt sie; Augen, Wunden und Glut bleiben so in jeder Größe sichtbar
+  + Vorrangfarben: Kommt eine Signalfarbe (Rampen in `signalRampen` der Palette) in der Fläche vor, gewinnt sie; Augen, Wunden und Glut bleiben so in jeder Größe sichtbar
   + Fugen: Bei Gelände (ohne Durchsichtigkeit) gewinnt die dunkelste Farbe, wenn sie etwa eine durchgehende Linie von 1 px über die Fläche bildet; einzelne dunkle Körner zählen nicht
   + sonst Flächenmittel, gesetzt auf die nächste Farbe aus den Farben der Vorlage
   + Umriss in Schwarz neu setzen, wenn die Vorlage einen hatte
@@ -104,7 +104,7 @@ Verbindliche Regeln für jedes Tile, damit das Tileset wie aus einem Guss wirkt;
 + Jedes Tile darf jede Farbe benutzen, die Rampen ordnen nur
 + Materialien: `0` Schwarz (Umriss, tiefster Schatten, Stout), `1` bis `5` Stein, `a` bis `g` Bier (Porter bis Pils), `6` `7` Schaum, `8` Glanz, `h` `i` `j` Holz, `k` `l` `m` Kupfer, `n` `o` `p` Edelstahl, `q` `r` `s` Gold, `t` `u` `v` Hopfen, `w` `x` `y` Rosa, `A` bis `F` Haut, `G` `H` `I` Lapis
 + Geteilte Schatten: Rampen mit drei Stufen leihen sich ihre dunkelste Farbe bei einer Nachbarrampe (Holz und Kupfer bei Bier und Haut, Stahl bei Stein, Gold und Hopfen bei Holz, Rosa bei Blut und Magie, Lapis beim Schwarz)
-+ Signalfarben mit je drei Stufen: `J` `K` `L` Blut, `M` `N` `O` Säure, `P` `Q` `R` Gift, `S` `T` `U` Lauge, `V` `W` `X` Psi, `Y` `Z` `z` Magie; Säure, Gift, Psi und Magie enden in einer Leuchtfarbe, dazu `9` Leuchtrot einzeln
++ Signalfarben mit je drei Stufen: `J` `K` `L` Blut, `M` `N` `O` Säure, `P` `Q` `R` Gift, `S` `T` `U` Lauge, `V` `W` `X` Psi, `Y` `Z` `z` Magie; Säure, Gift, Psi und Magie enden in einer Leuchtfarbe, dazu `9` Leuchtrot einzeln; welche Rampen Signalfarben sind, steht einzig im Feld `signalRampen` der Palette, das Ableiten, Tilewerkstatt und `tilesetPruefen` (jede genannte Rampe muss Farben haben) lesen
 + Innerhalb einer Rampe von dunkel nach hell; `.` ist durchsichtig
 + Signalfarben tragen eine Bedeutung im Spiel und stehen nicht großflächig für neutrales Material (Hopfen hat deshalb eine eigene Rampe); kleine Akzente wie rote Augen sind erlaubt
 + Die Namen der Tiles folgen den Schlüsseln in `daten/zeichen.js` (`boden`, `wand`, `ninkasi`, `essigbakterium`, `bier` usw.)
@@ -191,7 +191,8 @@ Entwurf, zurückgestellt; gehört zu Punkt 13 in [Systemausbau.md](Systemausbau.
 
 ## Vorschau und Abstimmung
 
-+ Die Vorschauseite `grafik/vorschau.html` zeigt Palette, alle Tiles in allen Sätzen in Originalgröße und vergrößert, den Satz 64 als 3x3-Kachelung (Nahtstellen) und eine Testszene mit Zoomwahl, gelesen aus denselben Datendateien wie das Spiel; lokal unter `http://localhost:8000/grafik/vorschau.html`
++ Die Vorschauseite `grafik/vorschau.html` zeigt Palette, alle Tiles in allen Sätzen in Originalgröße und vergrößert, den Satz 64 als 3x3-Kachelung (Nahtstellen) und eine Testszene mit Zoomwahl, gelesen aus denselben Datendateien wie das Spiel; lokal unter `http://localhost:8000/grafik/vorschau.html`, nur über den Webserver (beim Öffnen als Datei blockiert der Browser die Module, Palette und Tiles bleiben leer)
++ Signalfarben sind in der Palette rot umrandet; jedes Tile nennt unter der Quellenangabe die Signalfarben seines Satzes 64 mit Anteil an der Fläche, rot ab zusammen 5 %, damit großflächige Signalfarben (gegen die Fibel, beim Ableiten färben sie die kleinen Sätze) vor dem Ableiten auffallen
 + Zum Abstimmen veröffentlicht Claude die Vorschauseite als Artifact auf claude.ai (Tilewerkstatt: https://claude.ai/artifact/97GFDzcvppAWoM23EPijm5, privat); die Datendateien gehen mit denselben relativen Pfaden mit, deshalb liegt die Seite in `grafik/`
 + Dort lassen sich Kommentare an einzelne Stellen hängen, Claude liest sie und überarbeitet die Pixeldaten im Repo
 + Maßgeblich sind immer die Dateien im Repo, das Artifact ist nur Ansicht
