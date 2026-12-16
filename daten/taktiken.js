@@ -9,6 +9,15 @@ export default {
       { handlung: "nutzen", zweck: "heilen", bewertung: [{ eingabe: "eigeneLpProzent", kurve: [[0, 1000], [39, 1000], [40, 0]] }] },
     ],
   },
+  // trinkt unter 40 % LP; daneben hält sie fest und würgt (Zweck griff: festhalten, wuergen), sonst Nahkampf; ohne
+  // Ringen kennt sie keinen Griff und kämpft wie nahkampf
+  ringen: {
+    text: "taktik.ringen",
+    handlungen: [
+      { handlung: "nutzen", zweck: "heilen", bewertung: [{ eingabe: "eigeneLpProzent", kurve: [[0, 1000], [39, 1000], [40, 0]] }] },
+      { handlung: "nutzen", zweck: "griff", abstandBis: 1 },
+    ],
+  },
   // trinkt unter 40 % LP; aus Abstand schießt sie mit der Fernwaffe und lädt nach, wenn sie leer ist, sonst nutzt sie,
   // was dem Angriff dient (Fähigkeiten, dann Würfe); steht der Feind daneben, Nahkampf (auch statt nachzuladen)
   fernkampf: {

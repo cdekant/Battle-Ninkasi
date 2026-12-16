@@ -69,7 +69,7 @@ test("Grundgerüst: lädt allein ohne Fehler, ein Lauf beginnt im Hub", () => {
 
 test("Inhalt: Grundgerüst und Probeinhalt zusammen, Ninkasi mit den Fähigkeiten des Probeinhalts", () => {
   assert.deepEqual(rohdaten.abfolge, probeinhalt.abfolge);
-  assert.deepEqual(rohdaten.wesen.ninkasi.faehigkeiten, ["testfaehigkeit", "sprint", "gedankenstich"]);
+  assert.deepEqual(rohdaten.wesen.ninkasi.faehigkeiten, ["testfaehigkeit", "sprint", "gedankenstich", "schulterwurf"]);
   assert.deepEqual(grundgeruest.wesen.ninkasi.faehigkeiten, ["sprint"], "das Grundgerüst kennt nur den angeborenen Sprint");
   assert.ok(probenamen.wesen.includes("essigbakterium"));
   assert.ok(probentexte.includes("wesen.essigbakterium") && "wesen.essigbakterium" in texteDe);

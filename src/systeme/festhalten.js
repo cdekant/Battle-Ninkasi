@@ -9,8 +9,16 @@
 //   endetMitWaffe: true  am Zustand: legt die Quelle etwas an und kämpft danach nicht mehr waffenlos (systeme/kampf.js
 //                kaempftWaffenlos), enden ihre Zustände dieser Art mit dem Grund "losgelassen"; gehalten wird mit
 //                freien Händen
+// Baustein griff { effekt, loesen?, nichtSchon? } (Griffe, siehe docs/Wirkungen.md, Kontrolle): wirkt den Effekt nur
+//   gegen ein Ziel, das die Quelle selbst festhält (Vorabprüfung "nicht_festgehalten"; als eigener Schritt mit
+//   Untereffekt, weil eine Wirkung nur abgelehnt wird, wenn jeder Schritt ablehnt); nichtSchon: "zustand" lehnt ab,
+//   solange das Ziel diesen Zustand derselben Quelle trägt (Vorabprüfung "wirkt_schon", damit niemand ein Gewürgtes
+//   noch einmal würgt); mit loesen: true endet vor dem Effekt ihr Festhalten am Ziel mit dem Grund "losgelassen" und mit
+//   ihm, was daran hängt (gewürgt über endetMit), etwa vor dem Stoß des Schulterwurfs
 
 import { anmelden } from "../kern/register.js";
+import { bausteinAnmelden } from "../kern/bausteine.js";
+import { effektAnwenden } from "../kern/effekte.js";
 import { melden, bezugAuf } from "../kern/ereignisse.js";
 import { wurfProzent } from "../kern/wurf.js";
 import { modifiziert } from "../kern/werte.js";
@@ -45,6 +53,26 @@ export function losreissen(spiel, wesen) {
   for (const instanz of losreissbareZustaende(spiel, wesen)) zustandBeenden(spiel, wesen, instanz, "losgerissen");
   return true;
 }
+
+// Die Instanzen des Festhaltens, mit denen die Quelle das Ziel hält
+function eigeneGriffe(spiel, quelleId, ziel) {
+  return (ziel?.zustaende || []).filter((instanz) => instanz.quelleId === quelleId && definitionVon(spiel, instanz.name).losreissbar);
+}
+
+function griffVorab(spiel, kontext, parameter) {
+  const ziel = spiel.zustand.entitaeten[kontext.zielId];
+  if (!eigeneGriffe(spiel, kontext.quelleId, ziel).length) return "nicht_festgehalten";
+  const schon = parameter.nichtSchon && ziel.zustaende.some((instanz) => instanz.name === parameter.nichtSchon && instanz.quelleId === kontext.quelleId);
+  return schon ? "wirkt_schon" : null;
+}
+
+bausteinAnmelden("griff", { effekt: "effekt", loesen: "wahrheitswert?", nichtSchon: "zustand?" }, (spiel, kontext, parameter) => {
+  const ziel = spiel.zustand.entitaeten[kontext.zielId];
+  const griffe = eigeneGriffe(spiel, kontext.quelleId, ziel);
+  if (!griffe.length) return;
+  if (parameter.loesen) for (const instanz of griffe) zustandBeenden(spiel, ziel, instanz, "losgelassen", kontext.kettentiefe);
+  if (spiel.zustand.entitaeten[ziel.id]) effektAnwenden(spiel, parameter.effekt, kontext);
+}, { brauchtZiel: true, vorab: griffVorab });
 
 // Greift die Haltende zur Waffe, lässt sie los
 anmelden("haken", "gegenstand_benutzt", (spiel, kontext) => {

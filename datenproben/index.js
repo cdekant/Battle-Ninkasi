@@ -58,7 +58,8 @@ export default {
     absudrichtungen,
     eigenheiten,
   },
-  // Ninkasi bekommt zum angeborenen Sprint die vorläufige Fähigkeit für den Zielmodus und eine Psi-Fähigkeit, dazu die
+  // Ninkasi bekommt zum angeborenen Sprint die vorläufige Fähigkeit für den Zielmodus, eine Psi-Fähigkeit und den
+  // Schulterwurf als Griff aus der Welt (wirkt erst mit Ringen, das das Festhalten erschließt), dazu die
   // Grundausstattung (docs/Charakter.md, Startwerte): den Dolch angelegt und Wurfmesser im Gepäck; Kulturen gewinnt sie
   // im Lauf (docs/Sude.md, Kulturen): wilde Hefe lebt im Keller, Bierhefe und Milchsäure liegen dort als Krüge
   ergaenzen: {
@@ -69,7 +70,7 @@ export default {
     gegenstaende: { essig: { tags: ["essig"], zutat: { art: "grundstoff", aromen: { saeure: 100 }, richtungen: { saeure: 40 } } } },
     wesen: {
       ninkasi: {
-        faehigkeiten: ["testfaehigkeit", "sprint", "gedankenstich"],
+        faehigkeiten: ["testfaehigkeit", "sprint", "gedankenstich", "schulterwurf"],
         ausstattung: [{ typ: "dolch", angelegt: true }, { typ: "wurfmesser", anzahl: 8 }],
       },
     },

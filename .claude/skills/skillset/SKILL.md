@@ -72,7 +72,7 @@ Zuständiges Dokument: docs/Entwicklung.md, Ablauf einer Version. Ein Set ist ei
 
 ## 6. Abschließen
 
-+ Nummer in `src/version.js` erhöhen
++ Nummer in `src/version.js` erhöhen, erst nach den Messungen (Schritt 4), sonst steht in der Kopfzeile der Messung je nach Zeitpunkt die alte oder die neue Nummer
 + `node --test tests/` und `node werkzeuge/bot.js` fehlerfrei
 + Scheitert der Bot, nicht vorschnell das Set verdächtigen: neue Daten verschieben die Entscheidungen des Bots und können alte Fehler sichtbar machen; meldet er "Text fehlt", den Ort wie in `docs/Entwicklung.md`, Stolpersteine, suchen
 + Bericht mit Zahlen und Messung; Commit (`Version X.Y.Z: Set <Name>`), annotierter Tag und Push erst auf Zuruf

@@ -2,7 +2,7 @@
 // Daten (datenproben/zustaende.js):
 //   name: { text, adjektiv?, tags?, dauer?, stapel?, hoechstStapel?, verlauf?, modifikatoren?, jeTick?, beimBeginn?,
 //           beimEnde?, beimAblauf?, ausloeser?, gebundenAnQuelle?, endetUeberAbstand?, einzigeJeQuelle?, losreissbar?,
-//           endetMitWaffe?, endetNachAngriff?, faehigkeiten? }
+//           endetMitWaffe?, endetNachAngriff?, endetMit?, waechst?, faehigkeiten? }
 //   adjektiv:     Textschlüssel eines Adjektivs, das vor dem Namen der Trägerin steht (Affix: ein gereiztes Essigbakterium)
 //   dauer:        Zeiteinheiten; ohne Angabe unbegrenzt, bis der Zustand entfernt wird
 //   stapel:       was beim erneuten Anwenden desselben Zustands geschieht (Vorgabe "erneuern"):
@@ -10,6 +10,11 @@
 //                 "aufaddieren" eine Instanz, Stärken addiert bis hoechstStapel Anwendungen, Dauer erneuert
 //                 "staerkster"  nur eine mindestens gleich starke Anwendung ersetzt die alte, sonst nichts
 //                 "einzeln"     jede Anwendung eine eigene Instanz, höchstens hoechstStapel
+//   hoechstStapel: mit dem Modifikator "hoechststapel" der Quelle (Plus, mit den Tags des Zustands; Griffe, Meister)
+//   waechst: true  gewinnt je Welttick nach jeTick einen Stapel (Stärke +1) bis hoechstStapel, mit der Chance
+//                 "zweiterStapel" der Quelle (Prozent, mit den Tags des Zustands) einen zweiten (Würgen)
+//   endetMit: "zustand"  hält nur, solange die Trägerin diesen Zustand derselben Quelle trägt: ohne ihn wird er nicht
+//                 gesetzt, endet jener, endet er mit demselben Grund (gewürgt nur, solange festgehalten)
 //   verlauf:      "gleichbleibend" (Vorgabe) | "abklingend" | "ansteigend" | eigene Kurve
 //                 [[anteilProzent, staerkeProzent], ...] über den Anteil der verstrichenen Dauer
 //   modifikatoren: [{ ziel, art, betrag }], betrag je Stärke 1, mit dem Verlauf skaliert (siehe modifikatorSkaliert)
@@ -57,6 +62,7 @@ import { effektAnwenden, wertAendern } from "../kern/effekte.js";
 import { bausteinAnmelden } from "../kern/bausteine.js";
 import { wertAufKurve } from "../kern/kurven.js";
 import { modifikatorSkaliert, modifiziert, hatWert, prozentVon } from "../kern/werte.js";
+import { wurfProzent } from "../kern/wurf.js";
 import { abstand } from "../welt/karte.js";
 
 export const STAPELREGELN = ["erneuern", "aufaddieren", "staerkster", "einzeln"];
@@ -213,6 +219,7 @@ export function istImmunGegen(traegerin, definition) {
 export function zustandSetzen(spiel, traegerin, name, angaben = {}) {
   const definition = definitionVon(spiel, name);
   if (istImmunGegen(traegerin, definition)) return null;
+  if (definition.endetMit && !traegtVonQuelle(traegerin, definition.endetMit, angaben.quelleId ?? null)) return null;
   if (!angaben.kontrolleGeprueft) {
     const grunddauer = zustandsdauer(spiel, traegerin, definition, angaben.dauer ?? definition.dauer);
     if (grunddauer !== undefined && (definition.tags || []).includes("kontrolle")) {
@@ -237,7 +244,7 @@ export function zustandSetzen(spiel, traegerin, name, angaben = {}) {
 function nachStapelregel(spiel, traegerin, name, definition, vollstaendig, ende) {
   const vorhandene = (traegerin.zustaende || []).filter((instanz) => instanz.name === name);
   const regel = definition.stapel ?? "erneuern";
-  const hoechstStapel = definition.hoechstStapel ?? Infinity;
+  const hoechstStapel = hoechstStapelVon(spiel, definition, vollstaendig.quelleId);
   if (regel === "einzeln") return vorhandene.length < hoechstStapel ? neueInstanz(spiel, traegerin, name, vollstaendig, ende) : null;
   const instanz = vorhandene[0];
   if (!instanz) return neueInstanz(spiel, traegerin, name, vollstaendig, ende);
@@ -256,6 +263,32 @@ function nachStapelregel(spiel, traegerin, name, definition, vollstaendig, ende)
     dauerErneuern(spiel, instanz, vollstaendig, ende);
   }
   return instanz;
+}
+
+// Ob die Trägerin den Zustand derselben Quelle trägt (endetMit)
+function traegtVonQuelle(traegerin, name, quelleId) {
+  return (traegerin.zustaende || []).some((instanz) => instanz.name === name && instanz.quelleId === quelleId);
+}
+
+// Höchste Zahl der Stapel: hoechstStapel mit dem Modifikator "hoechststapel" der Quelle und den Tags des Zustands,
+// mindestens 1; ohne hoechstStapel unbegrenzt
+export function hoechstStapelVon(spiel, definition, quelleId) {
+  if (definition.hoechstStapel === undefined) return Infinity;
+  const quelle = spiel.zustand.entitaeten[quelleId];
+  if (!quelle) return definition.hoechstStapel;
+  return Math.max(1, modifiziert(spiel, quelle, "hoechststapel", definition.hoechstStapel, { tags: definition.tags || [] }));
+}
+
+// Wachsen (waechst): ein Stapel je Welttick bis zur Obergrenze, mit der Chance "zweiterStapel" der Quelle ein zweiter
+function wachsen(spiel, instanz, definition) {
+  const hoechstStapel = hoechstStapelVon(spiel, definition, instanz.quelleId);
+  if (instanz.stapel >= hoechstStapel) return;
+  let zuwachs = 1;
+  const quelle = spiel.zustand.entitaeten[instanz.quelleId];
+  const chance = quelle ? modifiziert(spiel, quelle, "zweiterStapel", 0, { tags: definition.tags || [] }) : 0;
+  if (chance > 0 && instanz.stapel + 1 < hoechstStapel && wurfProzent(spiel, "zweiter_stapel", chance)) zuwachs = 2;
+  instanz.stapel += zuwachs;
+  instanz.staerke += zuwachs;
 }
 
 // Bindung an die Quelle nach dem Setzen: endetUeberAbstand gilt höchstens für den Abstand beim Setzen
@@ -289,6 +322,10 @@ export function zustandBeenden(spiel, traegerin, instanz, grund, kettentiefe = 0
   const definition = definitionVon(spiel, instanz.name);
   zustandsEffekt(spiel, traegerin, instanz, definition.beimEnde, kettentiefe);
   if (grund === "abgelaufen" && spiel.zustand.entitaeten[traegerin.id]) zustandsEffekt(spiel, traegerin, instanz, definition.beimAblauf, kettentiefe);
+  if (traegtVonQuelle(traegerin, instanz.name, instanz.quelleId)) return;
+  for (const abhaengige of [...(traegerin.zustaende || [])]) {
+    if (abhaengige.quelleId === instanz.quelleId && definitionVon(spiel, abhaengige.name).endetMit === instanz.name) zustandBeenden(spiel, traegerin, abhaengige, grund, kettentiefe);
+  }
 }
 
 anmelden("zeitereignisse", "zustand_ende", (spiel, { traegerinId, nummer }) => {
@@ -314,7 +351,7 @@ function unterhaltBezahlen(spiel, traegerin, instanz) {
   return true;
 }
 
-// Je Welttick: Unterhalt, dann jeTick; Entitäten nach ID, Zustände in ihrer Reihenfolge
+// Je Welttick: Unterhalt, dann jeTick, dann Wachsen; Entitäten nach ID, Zustände in ihrer Reihenfolge
 anmelden("welttick", "zustaende", (spiel) => {
   const zustand = spiel.zustand;
   for (const traegerin of alleEntitaeten(zustand)) {
@@ -325,7 +362,9 @@ anmelden("welttick", "zustaende", (spiel) => {
         zustandBeenden(spiel, traegerin, instanz, "unterhalt");
         continue;
       }
-      zustandsEffekt(spiel, traegerin, instanz, definitionVon(spiel, instanz.name).jeTick, 0);
+      const definition = definitionVon(spiel, instanz.name);
+      zustandsEffekt(spiel, traegerin, instanz, definition.jeTick, 0);
+      if (definition.waechst && zustand.entitaeten[traegerin.id] && traegerin.zustaende?.includes(instanz)) wachsen(spiel, instanz, definition);
     }
   }
 });

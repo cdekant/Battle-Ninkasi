@@ -22,11 +22,11 @@ export default {
   },
   faehigkeiten: {
     fest: [],
-    vorlaeufig: ["sprint", "festhalten"],
+    vorlaeufig: ["sprint", "festhalten", "wuergen"],
   },
   zustaende: {
     fest: [],
-    vorlaeufig: ["filmriss", "unwohl", "blutung", "verwundbar", "getaeuscht", "betaeubt", "umgeworfen", "festgehalten", "sprint", "gestaerkt"],
+    vorlaeufig: ["filmriss", "unwohl", "blutung", "verwundbar", "getaeuscht", "betaeubt", "umgeworfen", "festgehalten", "gewuergt", "sprint", "gestaerkt"],
   },
   fallen: {
     fest: [],

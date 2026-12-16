@@ -15,6 +15,17 @@ export default {
   festhalten_treffer: {
     schritte: [{ baustein: "zustand_setzen", zustand: "festgehalten" }],
   },
+  // Würgen (daten/faehigkeiten.js): nur gegen ein Ziel, das die Wirkende selbst festhält und noch nicht würgt (Baustein griff), dann
+  // gewürgt (daten/zustaende.js) mit 2 Schaden je Stapel und Welttick; der Tag ignoriert_ruestung kommt vom Zustand
+  wuergen: {
+    schritte: [{ baustein: "griff", nichtSchon: "gewuergt", effekt: "wuergen_griff" }],
+  },
+  wuergen_griff: {
+    schritte: [{ baustein: "zustand_setzen", zustand: "gewuergt" }],
+  },
+  wuergen_schaden: {
+    schritte: [{ baustein: "schaden", art: "stumpf", menge: 2, mitStaerke: true }],
+  },
   faustschlag: {
     schritte: [{ baustein: "schaden", art: "stumpf", wuerfel: "1W6+2" }],
   },

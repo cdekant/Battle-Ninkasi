@@ -26,6 +26,13 @@ export default {
     text: "faehigkeit.schildschlag", tags: ["schildschlag", "nahkampf"], zweck: ["angriff"], abklingzeit: 500,
     ziel: { art: "wesen", reichweite: 1 }, wirkung: "schildschlag",
   },
+  // Schulterwurf, ein Griff aus der Welt (docs/Skills.md, Griffe), vorläufig für Ninkasi (datenproben/index.js): nur
+  // gegen ein Ziel, das sie selbst festhält, lässt los, wirft es ein Feld weg und um; ohne zweck, sonst löste die
+  // Taktik ringen den Griff gleich nach dem Würgen wieder
+  schulterwurf: {
+    text: "faehigkeit.schulterwurf", tags: ["koerper", "griff", "schulterwurf", "nahkampf"], abklingzeit: 500,
+    voraussetzungen: [{ bedingung: "waffenlos" }], ziel: { art: "wesen", reichweite: 1 }, wirkung: "schulterwurf",
+  },
   // Geschoss über Verbündete hinweg, mit Trefferwurf
   saeurespucke: {
     text: "faehigkeit.saeurespucke", tags: ["koerper"], zweck: ["angriff"], abklingzeit: 400,

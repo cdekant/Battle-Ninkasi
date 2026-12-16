@@ -37,6 +37,16 @@ export default {
   saeureschwall: {
     schritte: [{ baustein: "schaden", art: "saeure", wuerfel: "2W4" }, { baustein: "abnutzen", art: "saeure", menge: 2 }],
   },
+  // Schulterwurf (datenproben/faehigkeiten.js): lässt los (Baustein griff), 1W6 Schaden, ein Feld weg mit 1W6 Aufprall
+  // je verbliebenem Feld an einem Hindernis, dann 100 Zeiteinheiten umgeworfen (wehrlos, nach der abnehmenden
+  // Kontrolle meist die Hälfte, weil das Festhalten schon zählte)
+  schulterwurf: { schritte: [{ baustein: "griff", loesen: true, effekt: "schulterwurf_wurf" }] },
+  schulterwurf_wurf: {
+    schritte: [
+      { baustein: "schaden", art: "stumpf", wuerfel: "1W6" }, { baustein: "stossen", weite: 1, wuerfel: "1W6" },
+      { baustein: "betaeuben", dauer: 100, zustand: "umgeworfen" },
+    ],
+  },
   // Schwanzmonster (datenproben/faehigkeiten.js): der Stoß schiebt ein Feld zurück (1W3 Aufprall, wenn etwas im Weg
   // steht), der Griff hält fest (daten/zustaende.js festgehalten), der Schleim trifft schwach
   schwanzstoss: { schritte: [{ baustein: "trefferwurf", genauigkeit: 47, effekt: "schwanzstoss_treffer" }] },
