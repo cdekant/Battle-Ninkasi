@@ -7,7 +7,8 @@
 // insLeere: true ist ein Schlag auf ein Feld ohne Wesen (Fehlschlag im Rausch, systeme/befehlsveraenderer.js): kostet
 // einen Angriff, bewegt nicht und trifft nichts; steht doch ein Wesen dort, gilt es als Angriff mit angreifen: true.
 // Bewegungsarten siehe welt/karte.js: betretbar ist, was die wirksame Bewegungsart des Wesens zulässt;
-// ein unbewegliches Wesen greift an, bewegt sich aber nicht und lässt sich nicht verschieben (systeme/verschieben.js).
+// ein unbewegliches Wesen greift an, bewegt sich aber nicht und lässt sich nicht verschieben (systeme/verschieben.js);
+// hält es nur ein losreißbarer Zustand fest, ist sein Schritt ein Versuch, sich loszureißen (systeme/festhalten.js).
 // Tür: der Schritt auf eine geschlossene Tür mit tuer.aufschlag (daten/gelaende.js) kostet so viel Prozent mehr als
 // die eigenen Grundkosten fürs Bewegen; geöffnet wird sie beim Betreten (systeme/gelaende.js).
 
@@ -20,6 +21,7 @@ import { istWesen, feindlich, nahkampfAusfuehren, kannAngreifen, angriffsdauer }
 import { sichtfeldAktualisieren, traegtLicht } from "./sicht.js";
 import { lichtWirkt } from "./licht.js";
 import { aktionAbbrechen } from "./laufendeAktionen.js";
+import { kannLosreissen, losreissen } from "./festhalten.js";
 
 export const VERSETZARTEN = ["schritt", "stoss", "zug", "tausch", "teleport", "herausgedrueckt"];
 
@@ -102,7 +104,7 @@ anmelden("befehle", "bewegen", {
     const anderesWesen = wesenAuf(spiel, feld.x, feld.y);
     if (anderesWesen) return greiftAn(spiel, akteur, anderesWesen, befehl) || (befehl.angreifen !== true && platztauschMoeglich(spiel, akteur, anderesWesen)) ? null : "besetzt";
     if (befehl.insLeere === true) return kannAngreifen(spiel, akteur) ? null : "ungueltig";
-    if (istUnbeweglich(akteur)) return "unbeweglich";
+    if (istUnbeweglich(akteur)) return kannLosreissen(spiel, akteur) ? null : "unbeweglich";
     if (!betretbar(spiel, akteur, feld)) return "wand";
     return null;
   },
@@ -120,6 +122,10 @@ anmelden("befehle", "bewegen", {
     if (befehl.insLeere === true) {
       melden(spiel, "ins_leere", { wer: bezugAuf(akteur), felder: [feld] });
       return { aktion: "nahkampf", ...(angriffsdauer(spiel, akteur) ?? { grundkosten: grundkostenVon(spiel, akteur, "nahkampf") }) };
+    }
+    if (istUnbeweglich(akteur)) {
+      losreissen(spiel, akteur);
+      return "bewegen";
     }
     const aufschlag = gelaendeAuf(spiel, feld.x, feld.y)?.tuer?.aufschlag ?? 0;
     versetzen(spiel, akteur, feld, "schritt");

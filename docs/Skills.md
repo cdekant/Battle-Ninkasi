@@ -1,6 +1,6 @@
 # Battle Ninkasi - Skills
 
-Stand: 2026-12-15
+Stand: 2026-12-16
 
 Mitprüfen bei Änderungen: [Charakter.md](Charakter.md), [Wesen.md](Wesen.md), [Welt.md](Welt.md), [Gegenstaende.md](Gegenstaende.md), [Wirkungen.md](Wirkungen.md), [Texte.md](Texte.md), [Brauen.md](Brauen.md), [Stoffwechsel.md](Stoffwechsel.md), [Entwicklung.md](Entwicklung.md)
 
@@ -290,7 +290,7 @@ Die Kategorie hält die eigenen Sinne der Göttin: Sehen, Spüren und Hören in 
 
 + Eigenschaften: Sinnlichkeit, sekundär Gewandtheit
 + Die Richtung eines Geräuschs kennt Ninkasi ohne Skill; die Tiers machen das Hören genauer: weiter hören, die Art erkennen ("ein Ork"), die Anzahl ("zwei Orks"), zuletzt gehörte Wesen kurz auf der Karte
-+ Lohnt erst, wenn auch Schritte leisen Lärm machen
++ Lohnt erst, wenn auch Schritte leisen Lärm machen; zurückgestellt bis zur Animation, die Gehörtes auf der Karte zeigt (siehe [Animationen.md](Animationen.md))
 + Tiers: Lehrling weiter hören, Geselle die Art, Meister die Anzahl, göttlich gehörte Wesen kurz auf der Karte
 + Überschneidung mit Reaktion: wird das Hören ein Sinn, gilt ein gehörtes Wesen als wahrgenommen, und sein Angriff überrascht Ninkasi nicht mehr; Lauschen nimmt dem Meister der Reaktion dann Anlässe, beide wirken nie zugleich auf denselben Angriff
 
@@ -431,8 +431,24 @@ Die Faust ist, was bleibt, wenn die Waffe bricht, und sie soll bis in die Tiefe 
 #### Ringen
 
 + Eigenschaften: Körperlichkeit, sekundär Gewandtheit
-+ Voraussetzung für Fähigkeiten aus der Welt: Festhalten (das Ziel kann sich nicht bewegen und weicht schlechter aus) und Griffe, die nur gegen ein festgehaltenes Ziel gehen und es danach wieder freigeben: Gegner werfen (ein Feld weit, danach umgeworfen und damit wehrlos), Würgen, ein Kopfstoß mit mehr Wirkung
-+ Tiers: Lehrling Chance des Festhaltens, Geselle Dauer, Meister Schaden und Weite der Griffe, göttlich auch große Wesen halten (braucht eine Größe der Wesen)
++ Das Halten selbst; Grundset für Griffe, mit vier Tiers
++ Erschließt das Festhalten als Technik (siehe [Charakter.md](Charakter.md), Fähigkeiten): nur mit freien Händen, ein Wesen daneben, eines auf einmal; das Ziel kann sich nicht bewegen und weicht schlechter aus, ein Schritt von ihm ist ein Versuch, sich loszureißen; ein Schritt weg oder eine Waffe in der Hand lässt los
++ Lehrling: Chance des Festhaltens
++ Geselle: das Festhalten hält länger
++ Meister: Ninkasi reißt sich leichter los, wenn sie selbst gehalten wird, die Seite der Abwehr
++ Göttlich: Klammern, jeder waffenlose Treffer hält das Ziel mit einer Chance fest; anders als die Kombination des Faustkampfs, die nur ein zweites Mal schlägt
++ Ein Kopfstoß gegen ein festgehaltenes Ziel wirkt stärker; der Kopfstoß selbst gehört zum Faustkampf
+
+#### Griffe
+
++ Eigenschaften: Gewandtheit, sekundär Körperlichkeit
++ Was Ninkasi mit einem Gehaltenen macht; hängt gestaffelt an Ringen; die Griffe sind Fähigkeiten aus der Welt und gehen nur gegen ein Ziel, das Ninkasi selbst festhält
++ Würgen: lässt nicht los, der Schaden steigt, solange der Griff hält; damit lohnt Ringen gegen einzelne, zähe Gegner, und das längere Halten aus Ringen (Geselle) wird zum Hebel
++ Schulterwurf: gibt frei, wirft das Ziel ein Feld weg und um, ein Hindernis gibt Aufprall
++ Lehrling: Schaden der Griffe
++ Geselle: das Würgen steigt schneller
++ Meister: das Würgen steigt höher
++ Göttlich: Ohnmacht, wer bis zum Höchsten gewürgt ist, wird bewusstlos und wehrlos
 
 ### Nahkampf mit Waffen
 
@@ -675,7 +691,7 @@ Alle Fernwaffen folgen einem Modell, von der Schleuder bis zum Laser; was sie un
 + Steht allein wie Präzision; bestreichen lässt sich auch ohne das Set und auch im Kampf, nur langsam
 + Tiers: Lehrling ein Anstrich hält mehr Treffer, Geselle Auftragen kostet weniger Zeit und taugt so im Kampf, Meister ein Fläschchen reicht für einen ganzen Stapel Munition, göttlich ein Krit trifft auch mit dem Anstrich kritisch, er wirkt stärker
 
-Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Kampfwerte (Profile mit Tags, Gattungen und Handhabung, Kampfwerte, Wehrlos, Bedingungen `gegenueber_ahnungslos`, `gegenueber_wehrlos`, `gegenueber_zustand`, `pegel_ab`, `waffenlos` und `handhabung`, Chance der Profile über `profilchance`), Skills und Lernen, Fernkampf (das Modell der Fernwaffen mit Munition, Magazin und Salve, Abzug nach Entfernung, Weiterflug, Durchschuss), Tempo der Gattungen über die Tags an den Zeitkosten von Nahkampf, Schuss und Nachladen und Bewegung (Werfen mit Reichweite nach Gewicht, Streuung und Doppelwurf), Reichweite im Nahkampf und Zuvorkommen, Parieren mit Abklingzeit nach dem Tempo der Waffe und Riposte, Abzug der zweiten Hand mit Minderung über `zweiteHand.<abzug>`, Abwehr des Ziels umgehen über `ausweichen_des_ziels`, `ruestung_des_ziels` und `ruestung_bei_krit`, Rettungswurf vor Fallen und Überraschungen, Zurückwerfen, [Gegenstaende.md](Gegenstaende.md), Ausrüstung (Tags des Waffenwechsels, freier Wechsel mit Abklingzeit, Schilde mit Blocken nach den Tags des Angriffs, Deckung über den Tag `flaeche`), [Wirkungen.md](Wirkungen.md), Zustände (Folgeschaden mit dem Tag seiner Schadensart, kürzer über `dauer.zustand`, Blutung, Immunität gegen Zustände nach Tags, Betäubung, Umgeworfen, Verwundbar, Getäuscht bis zum nächsten Angriff, Auslöser nur bei Krit oder nach dem Grund); offen: Schaden nach dem Ausweichen (Entrinnen), eine Handhabung für Waffe und Schild, der Ausweichschritt als Fähigkeit aus der Welt, Tags der Waffentypen für die Spezialisierungen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
+Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Kampfwerte (Profile mit Tags, Gattungen und Handhabung, Kampfwerte, Wehrlos, Bedingungen `gegenueber_ahnungslos`, `gegenueber_wehrlos`, `gegenueber_zustand`, `pegel_ab`, `waffenlos` und `handhabung`, Chance der Profile über `profilchance`), Skills und Lernen, Fernkampf (das Modell der Fernwaffen mit Munition, Magazin und Salve, Abzug nach Entfernung, Weiterflug, Durchschuss), Tempo der Gattungen über die Tags an den Zeitkosten von Nahkampf, Schuss und Nachladen und Bewegung (Werfen mit Reichweite nach Gewicht, Streuung und Doppelwurf), Reichweite im Nahkampf und Zuvorkommen, Parieren mit Abklingzeit nach dem Tempo der Waffe und Riposte, Abzug der zweiten Hand mit Minderung über `zweiteHand.<abzug>`, Abwehr des Ziels umgehen über `ausweichen_des_ziels`, `ruestung_des_ziels` und `ruestung_bei_krit`, Rettungswurf vor Fallen und Überraschungen, Zurückwerfen, [Gegenstaende.md](Gegenstaende.md), Ausrüstung (Tags des Waffenwechsels, freier Wechsel mit Abklingzeit, Schilde mit Blocken nach den Tags des Angriffs, Deckung über den Tag `flaeche`), [Wirkungen.md](Wirkungen.md), Zustände (Folgeschaden mit dem Tag seiner Schadensart, kürzer über `dauer.zustand`, Blutung, Immunität gegen Zustände nach Tags, Betäubung, Umgeworfen, Festhalten mit Losreißen, Verwundbar, Getäuscht bis zum nächsten Angriff, Auslöser nur bei Krit oder nach dem Grund); offen: die Griffe gegen Festgehaltene (Ringen), Schaden nach dem Ausweichen (Entrinnen), eine Handhabung für Waffe und Schild, der Ausweichschritt als Fähigkeit aus der Welt, Tags der Waffentypen für die Spezialisierungen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Brauen
 
@@ -976,6 +992,7 @@ Drei Wege zu den Vorräten des Geistes: Die Meditation ist aktiv und bei leichte
 
 ### Ekstase
 
++ Ein findbarer Skill, kein Set zum freien Lernen: erst mit einem Fund lernbar (`freischaltung`, siehe [Charakter.md](Charakter.md), Fähigkeiten)
 + Eigenschaften: Trinkfestigkeit, sekundär Sinnlichkeit
 + Passiv, keine Fähigkeit: Ab einem hohen Pegel wächst die Ekstase im Kampf mit jedem Schaden, den Ninkasi nimmt oder austeilt, und entlädt sich als Psi-Stoß oder als Raserei; die Form des Kampfespegels, der die PP im Kampf füllt (siehe [Stoffwechsel.md](Stoffwechsel.md), Regeneration)
 + Neben Kampfrausch: beide wachsen mit Treffern, ausgeteilt wie erlitten, Kampfrausch aber auf dem Pegel, Ekstase als eigener Wert mit Entladung
@@ -1060,6 +1077,7 @@ Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 + Rituale: wie sie als lange Aktionen außerhalb des Kampfes ins Spiel kommen und was sie lohnend macht; danach die Tiers des Sets Ritual (siehe Magie)
 + Verwandlung als mögliche Schule der Magie (Idee in [Ausblick.md](Ausblick.md), Verwandlung)
 + Krit der Spezialisierung Dolch als findbarer Skill: statt in der Spezialisierung auch als Fund denkbar (Keystone oder Gabe eines Fundstücks); Modifikatorziel `kritchance_wehrlos` und die Bedingung `gegenueber_ahnungslos` stehen
++ Findbare Skills zu Ringen, entworfen als göttlicher Tier und dort nicht genommen: Mitschleifen (geht Ninkasi, folgt ihr der Gehaltene ein Feld, Halten als Kontrolle über die Bewegung, in Fallen und aus dem Rudel; braucht einen Befehl zum Loslassen), Schleudern (der Schulterwurf wirft weiter, der Aufprall schadet je verbliebenem Feld, gegen die Wand wird die Nähe zum Schaden; technisch ein Modifikator auf die Weite des Stoßens), große Wesen halten (braucht eine Größe der Wesen)
 + Siegestrunk als findbarer Skill oder Fähigkeit: ein Todesstoß Ninkasis hebt ihren Pegel (etwa 1 ‰), entworfen für Kampfrausch und dort nicht genommen; als Fund denkbar (Gabe eines Fundstücks oder Vorlage eines Keystones), technisch ein Auslöser bei `nach_tod` in der Rolle `quelle`
 + Verfliegen als findbarer Skill oder Fähigkeit: beim Betreten einer Ebene verfliegt ein Teil des Glimmers, entworfen als göttlicher Tier von Abschirmen und dort nicht genommen; als Fund denkbar, technisch ein Modifikator am Haken `ebene_betreten` vor dem Wurf auf eine Jägerin
 + Klingenspiel als findbarer Skill: nach einer Parade ist der Angreifer getäuscht (siehe Fechten), die Riposte trifft ihn so gleich geschwächt; entworfen als göttlicher Tier von Fechten und dort nicht genommen; als Fund denkbar, technisch ein Auslöser bei `verfehlt` mit Grund `pariert` und dem Effekt `finte`

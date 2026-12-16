@@ -130,7 +130,7 @@ test("Probegegner Schwanzmonster: stößt weg, hält auf 2 Felder fest, wirft Sc
   assert.equal(entscheiden().faehigkeit, "schleimwurf", "der Griff klingt ab: Schleim");
   effektAnwenden(spiel, "schwanzgriff_treffer", { quelleId: monster.id, urheberId: monster.id, zielId: ninkasi.id, kettentiefe: 0 });
   assert.ok(hatZustand(ninkasi, "festgehalten"));
-  assert.deepEqual(befehlGeben(spiel, { art: "bewegen", dx: 0, dy: 1 }), { ok: false, grund: "unbeweglich" });
+  assert.equal(ninkasi.zustaende.find((instanz) => instanz.name === "festgehalten").abstandHoechstens, 2, "auf 2 Felder gegriffen, hält es auf 2");
   versetzen(spiel, monster, { x: 4, y: 2 }, "schritt");
   assert.ok(!hatZustand(ninkasi, "festgehalten"), "auf 3 Felder lässt es los");
 });

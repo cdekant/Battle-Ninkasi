@@ -8,6 +8,13 @@ export default {
   sprint_befreien: {
     schritte: [{ baustein: "zustand_entfernen", tag: "verlangsamung" }, { baustein: "zustand_entfernen", zustand: "festgehalten" }],
   },
+  // Festhalten (daten/faehigkeiten.js): Genauigkeit wie der Faustschlag, bei Treffer festgehalten
+  festhalten: {
+    schritte: [{ baustein: "trefferwurf", genauigkeit: 80, effekt: "festhalten_treffer" }],
+  },
+  festhalten_treffer: {
+    schritte: [{ baustein: "zustand_setzen", zustand: "festgehalten" }],
+  },
   faustschlag: {
     schritte: [{ baustein: "schaden", art: "stumpf", wuerfel: "1W6+2" }],
   },

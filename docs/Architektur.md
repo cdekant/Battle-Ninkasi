@@ -1,6 +1,6 @@
 # Battle Ninkasi - Architektur
 
-Stand: 2026-12-15
+Stand: 2026-12-16
 
 Zuständig für: `index.html`, `package.json`, `lib/*`, `src/main.js`, `src/version.js`, `src/kern/spiel.js`, `src/kern/zustand.js`, `src/kern/zeit.js`, `src/kern/zufall.js`, `src/kern/wurf.js`, `src/kern/ereignisse.js`, `src/kern/hakenkatalog.js`, `src/kern/register.js`, `src/kern/daten.js`, `src/kern/raumindex.js`, `src/kern/kurven.js`, `src/kern/pruefsumme.js`, `src/kern/zusammenfuegen.js`, `src/inhalt.js`, `src/systeme/index.js`, `src/systeme/allmacht.js`, `src/systeme/arena.js`, `src/eingabe/speicherstand.js`, `src/eingabe/umbenennen.js`, `daten/index.js`, `daten/regeln.js`, `daten/aktionen.js`, `daten/namensbuch.js`, `daten/umbenennungen.js`
 
@@ -73,7 +73,7 @@ Schnittstellen:
 
 + Erzeugen: `entitaetErzeugen`, `entitaetAusDatensatz`; danach laufen die Handler des Registers `beimErzeugen` (`(zustand, entitaet) => void`), auch für einen abgespaltenen Teil eines Stapels; so planen Gegenstände ihr Verderben ein und bekommen ihr Etikett
 + Erzeugen aus Daten: `ausDatenErzeugen(spiel, bereich, typ, position)` (`bereich` `"wesen"` oder `"gegenstaende"`) erzeugt aus `spiel.daten[bereich][typ]` und lässt danach die Handler des Registers `ausDaten` (`(spiel, entitaet, datensatz) => void`) ergänzen, was nur aus den Daten folgt, z.B. die Ausstattung eines Wesens (siehe [Gegenstaende.md](Gegenstaende.md), Inventar); alles, was im Spiel aus Daten entsteht (Start, Ebenen, Population, Beschwören, Allmacht), geht hier durch, außer Gegenständen, die nur einen anderen ersetzen (Rückstand, Verderben); Felder eines Datensatzes, die keine Komponenten werden: `vorlage`, `abstrakt`, `werte` (werden umgerechnet), `ausstattung`
-+ Lesen: `entitaetMitId`, `alleEntitaeten`, `entitaetenAuf`, `entitaetenImUmkreis`, `entitaetenMitPosition`, `spielerin`, `gesteuerteEntitaet`, `istGesteuert`, `istWesen`, `fraktionVon`, `kiVon`, `bewegungVon`, `plaetzeVon`, `tuerenVon`, `sichtVon`, `eigeneAngriffeVon`, `aussehenVon`, `anzahlWesen`
++ Lesen: `entitaetMitId`, `alleEntitaeten`, `entitaetenAuf`, `entitaetenImUmkreis`, `entitaetenMitPosition`, `spielerin`, `gesteuerteEntitaet`, `istGesteuert`, `istWesen`, `fraktionVon`, `kiVon`, `bewegungVon`, `eigeneBewegungVon`, `plaetzeVon`, `tuerenVon`, `sichtVon`, `eigeneAngriffeVon`, `aussehenVon`, `anzahlWesen`
 + Entfernen: `entitaetEntfernen` (mit gebundenen Zeitereignissen), `ausDemInventarNehmen`
 
 Regeln:

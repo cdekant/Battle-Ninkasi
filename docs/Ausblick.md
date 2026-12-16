@@ -1,6 +1,6 @@
 # Battle Ninkasi - Ausblick
 
-Stand: 2026-12-14
+Stand: 2026-12-16
 
 Mitprüfen bei Änderungen: [Dokumentation.md](Dokumentation.md), [Grundlagen.md](Grundlagen.md), [Architektur.md](Architektur.md), [Systemausbau.md](Systemausbau.md), [Wesen.md](Wesen.md), [Welt.md](Welt.md), [Charakter.md](Charakter.md), [Spielverlauf.md](Spielverlauf.md), [Brauen.md](Brauen.md), [Stoffwechsel.md](Stoffwechsel.md)
 
@@ -42,6 +42,7 @@ Abgrenzung: [Systemausbau.md](Systemausbau.md) ist die Arbeitsliste beschlossene
 | Spielstände als Dateien | ungeklärt | gering | ja (Ablage als Schnittstelle) |
 | Schutz gegen Krits | ungeklärt | gering | nein |
 | Erzeugte Gegenstände | hoch | gering bis mittel | ja (Werte am Stück lesen) |
+| Skills erwerben | ungeklärt | gering bis mittel | erledigt (`freischaltung`) |
 
 Umsetzung: keine
 
@@ -412,6 +413,18 @@ Umsetzung: offen
 + Berührt: Keystones (dasselbe Muster aus Vorlage und Platzhaltern, ein gemeinsamer Erzeuger statt zweier, siehe [Skills.md](Skills.md), Keystones), Kennerschaft (ihr Geselle spürt verborgene Affixe beim Aufheben, ihr göttlicher Tier weckt verborgene Stärken und wartet auf diese Idee, siehe [Skills.md](Skills.md), Kennerschaft), Unbekanntes, Stapeln (Stücke mit verschiedenen Werten stapeln nicht), Beute und Population, Erzeugte Geschichte (Relikte)
 + Umbaurisiko: gering bis mittel; gering, solange jedes System Werte eines Gegenstands am Stück liest; mittel, wo eines sie aus dem Typ in `spiel.daten` holt
 + Vorkehrung: ja; Systeme lesen Werte eines Gegenstands am Stück statt am Typ; wird die Idee beschlossen, bekommt sie ein eigenes Design-Dokument
+
+Umsetzung: offen
+
+## Skills erwerben
+
++ Wichtigkeit: ungeklärt, Idee des Nutzers (2026-12-16)
++ Vorbild: EVE Online (Skillbücher: jeder Skill außer den Grundskills muss gekauft oder gefunden werden, bevor er lernbar ist, zu sehr unterschiedlichem Preis)
++ Idee: alle Sets außer den Grundsets (die "... allgemein" und die Sets für Körper und Pegel, die jede Ninkasi braucht) erst erwerben, aus Tafeln und Lehrern, gegen Bier, Gold oder was die Währung wird; erst dann fließen EP hinein
++ Braucht: Handel und Währung (siehe Handel, Währung, Gespräch); eine Liste, welche Sets frei sind; ein Preis je Set, vielleicht nach Rang
++ Berührt: Anfangsbalance und Start-EP (siehe [Charakter.md](Charakter.md), Anfangsbalance), die Muster der Arena (sie lernen heute frei, siehe [Entwicklung.md](Entwicklung.md), Werkzeuge), den Grundsatz "klassenlos, frei verteilen" und das Skillfenster (verborgen, was nicht erworben ist)
++ Umbaurisiko: gering bis mittel
++ Vorkehrung: erledigt; `freischaltung` an Skills und der Baustein `skill_freischalten` stehen (siehe [Wesen.md](Wesen.md), Skills und Lernen), es fehlen nur Preis und Quelle
 
 Umsetzung: offen
 

@@ -33,12 +33,15 @@ export default {
   // Umgeworfen (Trunkene Faust, Meister; später die Würfe des Ringens): wie betäubt über den Baustein betaeuben, wehrlos
   // bis zum nächsten Zug, aber ohne den Tag betaeubung, so kürzt ihn Rauschkraft (Meister) nicht
   umgeworfen: { text: "zustand.umgeworfen", adjektiv: "adjektiv.umgeworfen", tags: ["kontrolle", "wehrlos"] },
-  // Festhalten (Ringen, siehe docs/Wirkungen.md, Kontrolle): kein Schritt, Angreifen, Werfen, Schießen und Wirken bleiben;
-  // Ausweichen -2, nicht wehrlos; endet nach 300 (3 Weltticks), mit dem Tod der Haltenden oder sobald sie
-  // weiter als 2 Felder entfernt steht; als Kontrolle bei Wiederholung kürzer
+  // Festhalten (Fähigkeit festhalten in daten/faehigkeiten.js, Griffe von Gegnern; siehe docs/Wirkungen.md, Kontrolle):
+  // kein Schritt, Angreifen, Werfen, Schießen und Wirken bleiben; Ausweichen -2, nicht wehrlos; endet nach 300
+  // (3 Weltticks), mit dem Tod der Haltenden oder sobald sie weiter als 2 Felder entfernt steht, wer von daneben hält,
+  // sobald sie einen Schritt weggeht; als Kontrolle bei Wiederholung kürzer; eine Quelle hält eines auf einmal; ein
+  // Schritt der Gehaltenen ist ein Versuch, sich loszureißen; die Haltende lässt los, wenn sie eine Waffe anlegt
+  // (src/systeme/festhalten.js)
   festgehalten: {
     text: "zustand.festgehalten", adjektiv: "adjektiv.festgehalten", tags: ["kontrolle"],
-    dauer: 300, bewegung: "unbeweglich", gebundenAnQuelle: true, endetUeberAbstand: 2,
+    dauer: 300, bewegung: "unbeweglich", gebundenAnQuelle: true, endetUeberAbstand: 2, einzigeJeQuelle: true, losreissbar: true, endetMitWaffe: true,
     modifikatoren: [{ ziel: "ausweichen", art: "plus", betrag: -2 }],
   },
   // Sprint (daten/faehigkeiten.js): Bewegen in der halben Zeit, der Pegel sinkt doppelt so schnell; das Set Sprint

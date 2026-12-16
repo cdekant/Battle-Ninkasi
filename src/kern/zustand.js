@@ -132,6 +132,11 @@ function juengsteUeberlagerung(entitaet, feld) {
   for (let position = zustaende.length - 1; position >= 0; position--) {
     if (zustaende[position][feld] !== undefined) return zustaende[position][feld];
   }
+  return eigeneKomponente(entitaet, feld);
+}
+
+// Die eigene Komponente ohne Überlagerung durch Zustände
+function eigeneKomponente(entitaet, feld) {
   return entitaet?.[feld];
 }
 
@@ -151,6 +156,11 @@ export function kiVon(entitaet) {
 // Wirksame Bewegungsart (siehe welt/karte.js): die des jüngsten überlagernden Zustands, sonst die eigene, Vorgabe "laufend"
 export function bewegungVon(entitaet) {
   return juengsteUeberlagerung(entitaet, "bewegung") ?? "laufend";
+}
+
+// Die eigene Bewegungsart ohne Überlagerung durch Zustände (ob ein Festgehaltenes sich losreißen kann, systeme/festhalten.js)
+export function eigeneBewegungVon(entitaet) {
+  return eigeneKomponente(entitaet, "bewegung") ?? "laufend";
 }
 
 // Komponenten ohne Zahl nur über diese Lesefunktionen (Vorkehrung für Verwandlung, siehe docs/Architektur.md,

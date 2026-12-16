@@ -1,7 +1,8 @@
 // Zustände (siehe docs/Wirkungen.md, Zustände): zeitlich begrenzte Wirkungen an einer Entität.
 // Daten (datenproben/zustaende.js):
 //   name: { text, adjektiv?, tags?, dauer?, stapel?, hoechstStapel?, verlauf?, modifikatoren?, jeTick?, beimBeginn?,
-//           beimEnde?, beimAblauf?, ausloeser?, gebundenAnQuelle?, endetUeberAbstand?, endetNachAngriff?, faehigkeiten? }
+//           beimEnde?, beimAblauf?, ausloeser?, gebundenAnQuelle?, endetUeberAbstand?, einzigeJeQuelle?, losreissbar?,
+//           endetMitWaffe?, endetNachAngriff?, faehigkeiten? }
 //   adjektiv:     Textschlüssel eines Adjektivs, das vor dem Namen der Trägerin steht (Affix: ein gereiztes Essigbakterium)
 //   dauer:        Zeiteinheiten; ohne Angabe unbegrenzt, bis der Zustand entfernt wird
 //   stapel:       was beim erneuten Anwenden desselben Zustands geschieht (Vorgabe "erneuern"):
@@ -19,7 +20,11 @@
 //   faehigkeiten: ["name"] gewährt der Trägerin, solange der Zustand wirkt (Fähigkeitsquelle "zustaende")
 //   gebundenAnQuelle: endet mit dem Tod oder Verschwinden der Quelle (aufrechterhaltener Zauber, Beschworene)
 //   endetUeberAbstand: n  endet mit dem Grund "abstand", sobald nach einer Bewegung der Trägerin oder der Quelle beide
-//                 weiter als n Felder (Schachbrett) auseinander stehen oder die Quelle keinen Platz mehr hat (Festhalten)
+//                 weiter als n Felder (Schachbrett) auseinander stehen oder die Quelle keinen Platz mehr hat (Festhalten);
+//                 stand die Quelle beim Setzen näher, gilt dieser Abstand (abstandHoechstens an der Instanz)
+//   einzigeJeQuelle: true  eine Quelle hat den Zustand höchstens an einer Trägerin; setzt sie ihn an einer neuen, endet
+//                 er an der alten mit dem Grund "losgelassen" (Festhalten: gehalten wird eines auf einmal)
+//   losreissbar, endetMitWaffe: siehe systeme/festhalten.js
 //   endetNachAngriff: true  endet mit dem Grund "verbraucht" nach dem nächsten Trefferwurf gegen die Trägerin, von wem
 //                 auch immer (systeme/kampf.js trefferwurf), z.B. getäuscht durch die Finte (Fechten)
 //   unterhalt: { mp: 2 } kostet die Trägerin je Welttick, vor jeTick; Modifikatoren auf unterhalt.<wert> mit den Tags;
@@ -31,7 +36,8 @@
 //   bewegung: Bewegungsart                  überlagert die Bewegungsart (Levitation, Phasen; welt/karte.js)
 //   Fraktion, KI und Adjektiv werden beim Beginn in die Instanz geschrieben; es gilt die jüngste Überlagerung; das
 //   Adjektiv steht so im Bezug der Meldungen (kern/ereignisse.js bezugAuf), ohne die Daten zu fragen
-// Instanz an der Entität: zustaende: [{ nummer, name, quelleId, urheberId, urheberFraktion, beginn, ende, staerke, stapel }]
+// Instanz an der Entität: zustaende: [{ nummer, name, quelleId, urheberId, urheberFraktion, beginn, ende, staerke, stapel,
+//   abstandHoechstens? }]
 //   dazu ausFaehigkeit, wenn eine aufrechte Fähigkeit ihn gesetzt hat (systeme/faehigkeiten.js)
 // Immunität: Wesen mit immunGegenZustaende: ["blutung"] (Tags) bekommen keinen Zustand mit einem dieser Tags
 // Tags mit Mechanik: "kontrolle" (abnehmende Kontrolle, kontrollDauer), "wehrlos" (sicher getroffen, systeme/kampf.js)
@@ -61,7 +67,7 @@ export const VERLAEUFE = {
   ansteigend: [[0, 0], [100, 100]],
 };
 
-function definitionVon(spiel, name) {
+export function definitionVon(spiel, name) {
   const definition = spiel.daten.zustaende?.[name];
   if (!definition) throw new Error(`Unbekannter Zustand "${name}"`);
   return definition;
@@ -222,6 +228,13 @@ export function zustandSetzen(spiel, traegerin, name, angaben = {}) {
   };
   const dauer = angaben.dauer ?? definition.dauer;
   const ende = dauer === undefined ? null : spiel.zustand.zeit + dauer;
+  const instanz = nachStapelregel(spiel, traegerin, name, definition, vollstaendig, ende);
+  if (instanz) anQuelleBinden(spiel, traegerin, definition, instanz);
+  return instanz;
+}
+
+// Neue oder aufgefrischte Instanz nach der Stapelregel, null, wenn die Anwendung nichts bewirkt
+function nachStapelregel(spiel, traegerin, name, definition, vollstaendig, ende) {
   const vorhandene = (traegerin.zustaende || []).filter((instanz) => instanz.name === name);
   const regel = definition.stapel ?? "erneuern";
   const hoechstStapel = definition.hoechstStapel ?? Infinity;
@@ -245,7 +258,27 @@ export function zustandSetzen(spiel, traegerin, name, angaben = {}) {
   return instanz;
 }
 
-// Beendet eine Instanz; grund: "abgelaufen" | "entfernt" | "quelle_tot" | "unterhalt" | "abstand" | "verbraucht"
+// Bindung an die Quelle nach dem Setzen: endetUeberAbstand gilt höchstens für den Abstand beim Setzen
+// (abstandHoechstens an der Instanz; wer von daneben festhält, lässt los, sobald er einen Schritt weggeht); mit
+// einzigeJeQuelle enden die Instanzen desselben Zustands derselben Quelle an anderen Trägerinnen (Grund "losgelassen")
+function anQuelleBinden(spiel, traegerin, definition, instanz) {
+  const quelle = spiel.zustand.entitaeten[instanz.quelleId];
+  if (!quelle) return;
+  if (definition.endetUeberAbstand !== undefined && quelle.position && traegerin.position) {
+    instanz.abstandHoechstens = Math.min(definition.endetUeberAbstand, abstand(quelle.position, traegerin.position));
+  }
+  if (!definition.einzigeJeQuelle) return;
+  for (const andereId of traegerinnenIds(spiel.zustand)) {
+    const andere = spiel.zustand.entitaeten[andereId];
+    if (!andere || andere === traegerin) continue;
+    for (const alte of [...(andere.zustaende || [])]) {
+      if (alte.name === instanz.name && alte.quelleId === quelle.id) zustandBeenden(spiel, andere, alte, "losgelassen");
+    }
+  }
+}
+
+// Beendet eine Instanz; grund: "abgelaufen" | "entfernt" | "quelle_tot" | "unterhalt" | "abstand" | "verbraucht" |
+// "losgerissen" | "losgelassen" (systeme/festhalten.js)
 export function zustandBeenden(spiel, traegerin, instanz, grund, kettentiefe = 0) {
   if (!traegerin.zustaende?.includes(instanz)) return;
   traegerin.zustaende = traegerin.zustaende.filter((andere) => andere !== instanz);
@@ -325,7 +358,7 @@ anmelden("haken", "betritt_feld", (spiel, kontext) => {
   for (const traegerinId of traegerinnenIds(spiel.zustand)) {
     const traegerin = spiel.zustand.entitaeten[traegerinId];
     for (const instanz of [...(traegerin?.zustaende || [])]) {
-      const grenze = definitionVon(spiel, instanz.name).endetUeberAbstand;
+      const grenze = instanz.abstandHoechstens ?? definitionVon(spiel, instanz.name).endetUeberAbstand;
       if (grenze === undefined || (traegerinId !== bewegtId && instanz.quelleId !== bewegtId)) continue;
       const quelle = spiel.zustand.entitaeten[instanz.quelleId];
       if (quelle?.position && traegerin.position && abstand(quelle.position, traegerin.position) <= grenze) continue;

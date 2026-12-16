@@ -22,7 +22,7 @@ export default {
   },
   faehigkeiten: {
     fest: [],
-    vorlaeufig: ["sprint"],
+    vorlaeufig: ["sprint", "festhalten"],
   },
   zustaende: {
     fest: [],

@@ -1,6 +1,6 @@
 # Battle Ninkasi - Wesen
 
-Stand: 2026-12-15
+Stand: 2026-12-16
 
 Zuständig für: `src/systeme/kampf.js`, `src/systeme/zuvorkommen.js`, `src/systeme/durchschlag.js`, `src/systeme/schild.js`, `src/systeme/reaktion.js`, `src/systeme/kampfzustand.js`, `src/systeme/fraktionen.js`, `src/systeme/wahrnehmung.js`, `src/systeme/sinne.js`, `src/systeme/bewegung.js`, `src/systeme/verschieben.js`, `src/systeme/werfen.js`, `src/systeme/fernkampf.js`, `src/systeme/flug.js`, `src/systeme/skills.js`, `src/systeme/lernen.js`, `src/systeme/eigenheiten.js`, `src/systeme/wissen.js`, `src/systeme/stoffwechsel.js`, `src/systeme/durst.js`, `src/systeme/bierbauch.js`, `src/systeme/abwehr.js`, `src/systeme/glimmer.js`, `src/ki/*`, `daten/ninkasi.js`, `daten/fraktionen.js`, `daten/schadensarten.js`, `daten/eigenschaften.js`, `daten/skills.js`, `daten/skillgruppen.js`, `daten/taktiken.js`, `daten/gattungen.js`
 
@@ -258,7 +258,7 @@ Regeln:
 + Platztausch (`platztauschMoeglich(spiel, akteur, anderesWesen)`): die gesteuerte Entität tauscht beim Schritt ohne `angreifen` den Platz mit einem Wesen, das ihr nicht feind ist, wenn beide beweglich sind und jedes das Feld des anderen betreten kann (`plaetzeTauschen`, Versetzart `tausch`, Meldung `getauscht`, Zeitkosten eines Schritts); sonst ist das Feld `besetzt`; Reise und Erkunden halten an einem solchen Wesen nicht (siehe [Bedienung.md](Bedienung.md), Maus, Reise, Laufen, Rasten und Erkunden)
 + Jedes Wesen belegt genau ein Feld, auch ein Boss; Bossphasen laufen über Auslöser mit Bedingungen (siehe [Wirkungen.md](Wirkungen.md), Auslöser)
 + Was eine Bewegungsart kann, sagen die Daten des Geländes; `phasend` betritt jedes Gelände außer `undurchdringlich`; `unbeweglich` steht, wo `laufend` steht; Sicht und Lärm hängen weiter am Gelände selbst
-+ Unbeweglich: der Schritt auf ein freies Feld wird mit `unbeweglich` abgelehnt, Angreifen durch Hineinlaufen geht; `jagen` setzt Fähigkeiten ein, greift an, was daneben oder in Reichweite steht, und wartet sonst; Stoßen, Ziehen, Tauschen und Teleportieren wirken nicht
++ Unbeweglich: der Schritt auf ein freies Feld wird mit `unbeweglich` abgelehnt, außer ein losreißbarer Zustand hält das Wesen fest (dann ist der Schritt ein Versuch, sich loszureißen, siehe [Wirkungen.md](Wirkungen.md), Kontrolle), Angreifen durch Hineinlaufen geht; `jagen` setzt Fähigkeiten ein, greift an, was daneben oder in Reichweite steht, und wartet sonst; Stoßen, Ziehen, Tauschen und Teleportieren wirken nicht
 + Stoßen geht Feld für Feld, bis ein Hindernis aufhält: festes Gelände, das das Ziel nicht betreten kann, ein Wesen, der Kartenrand; dann Aufprall mit der Menge je verbliebenem Feld als Schaden (`art` Vorgabe `stumpf`, Tag `aufprall`), ein Wesen als Hindernis bekommt denselben Schaden; die Menge läuft durch die gewöhnliche Schadensrechnung, so skaliert sie über die Daten, Modifikatoren der Urheberin und Rüstung des Ziels
 + Gelände, das das Ziel nicht betreten kann, aber nicht fest ist (Abgrund, Wasser), hält beim Stoßen nicht auf: das Ziel landet darin, die Lageprüfung folgt
 + Teleportieren: ist das Zielfeld besetzt oder nicht betretbar, aufs nächste freie (Breitensuche); gezogen wird aus einer festen Reihenfolge

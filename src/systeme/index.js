@@ -9,6 +9,7 @@ import "./kampf.js";
 import "./zuvorkommen.js";
 import "./durchschlag.js";
 import "./schild.js";
+import "./festhalten.js";
 import "./bewegung.js";
 import "./inventar.js";
 import "./ausruestung.js";

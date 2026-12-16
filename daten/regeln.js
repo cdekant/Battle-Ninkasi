@@ -175,6 +175,7 @@ export default {
     // Aufschlag auf die Kosten der ganzen Aktion; zwei Dolche ohne Skill etwa so stark wie einer (Set Zwei Waffen)
     zweiteHand: { genauigkeit: 40, schaden: 50, kosten: 50 },
     wechselAbklingzeit: 3000, // Abklingzeit des freien Waffenwechsels (src/systeme/ausruestung.js), wie der Sprint
+    losreissen: 25, // Chance in Prozent, sich mit einem Schritt aus dem Festhalten zu reißen (src/systeme/festhalten.js)
     nachwirkung: 500, // so lange nach dem letzten Angriff (eigener oder erlittener) ist ein Wesen im Kampf (src/systeme/kampfzustand.js)
   },
   // Abnehmende Kontrolle, siehe src/systeme/zustaende.js kontrollDauer: Wirkung der ersten, zweiten, dritten

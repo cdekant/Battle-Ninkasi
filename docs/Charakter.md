@@ -1,10 +1,10 @@
 # Battle Ninkasi - Charakter und Lernen
 
-Stand: 2026-12-06
+Stand: 2026-12-16
 
 Mitprüfen bei Änderungen: [Wesen.md](Wesen.md), [Bedienung.md](Bedienung.md), [Grundlagen.md](Grundlagen.md), [Entwicklung.md](Entwicklung.md), [Ausblick.md](Ausblick.md), [Spielverlauf.md](Spielverlauf.md), [Skills.md](Skills.md), [Stoffwechsel.md](Stoffwechsel.md), [Welt.md](Welt.md)
 
-Vorbilder: EVE Online als primäres Vorbild (Rang als Kostenfaktor, primäre und sekundäre Eigenschaft, Skillpunkte unabhängig vom späteren Lerntempo, Skills geben keine Fähigkeiten, sondern erlauben und verbessern, was aus Gegenständen kommt), Skyrim (klassenlos, Skills öffnen Perks, der Sprint ist angeboren), D&D und andere Tabletops (Talente und Merkmale), DCSS (Kosten anzeigen statt Formel), Caves of Qud (Eigenschaften dauerhaft und vorübergehend veränderbar), Tales of Maj'Eyal und Path of Exile (Skills wirken über Tags auch auf künftige Fähigkeiten). Die Mechanik ist umgesetzt und mit ihren vorläufigen Zahlen in [Wesen.md](Wesen.md) (Skills und Lernen) beschrieben; offen sind Skillkatalog (Entwurf in [Skills.md](Skills.md), Punkt 20 in [Systemausbau.md](Systemausbau.md)), Makel und Vorzüge (Punkt 14).
+Vorbilder: EVE Online als primäres Vorbild (Rang als Kostenfaktor, primäre und sekundäre Eigenschaft, Skillpunkte unabhängig vom späteren Lerntempo, Skills geben grundsätzlich keine Fähigkeiten, sondern erlauben und verbessern, was aus Gegenständen kommt; Skillbücher als Weg, Skills erst zu erwerben, siehe Offen), Skyrim (klassenlos, Skills öffnen Perks, der Sprint ist angeboren), D&D und andere Tabletops (Talente und Merkmale), DCSS (Kosten anzeigen statt Formel), Caves of Qud (Eigenschaften dauerhaft und vorübergehend veränderbar), Tales of Maj'Eyal und Path of Exile (Skills wirken über Tags auch auf künftige Fähigkeiten). Die Mechanik ist umgesetzt und mit ihren vorläufigen Zahlen in [Wesen.md](Wesen.md) (Skills und Lernen) beschrieben; offen sind Skillkatalog (Entwurf in [Skills.md](Skills.md), Punkt 20 in [Systemausbau.md](Systemausbau.md)), Makel und Vorzüge (Punkt 14).
 
 ## Charaktererstellung
 
@@ -135,7 +135,10 @@ Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Skills und Lernen, der Faktor 
 
 ### Fähigkeiten
 
-+ Skills geben nie Fähigkeiten (entschieden 2026-11-24): Sie sind Voraussetzung für Fähigkeiten, machen sie wirksamer und erweitern sie in Ausbaustufen; die Fähigkeit selbst kommt aus der Welt
++ Skills geben grundsätzlich keine Fähigkeiten: Sie verbessern, was Ninkasi schon kann (angeborene Handlungen wie Faustangriff, Bewegen und Sprint, Werte wie die Heimlichkeit, Fähigkeiten und Gegenstände aus der Welt), sind Voraussetzung für Fähigkeiten aus der Welt, machen sie wirksamer und erweitern sie in Ausbaustufen
++ Ausnahme Technik: ein Set darf eine Fähigkeit erschließen, die zu seinem Kern gehört und ohne das Set keinen Sinn hat (Festhalten beim Ringen, später etwa Verstecken beim Schleichen); sie ist eine körperliche Handlung, kein Wissen
++ Keine Ausnahme sind Zauber, Psi, Rezepte und Fähigkeiten von Waffen: das ist Wissen und kommt aus der Welt, sonst verlören Funde ihren Wert
++ Findbare Skills bauen die Sets des Kanons weiter aus (etwa Siegestrunk für Kampfrausch), sie kommen mit `freischaltung` aus der Welt und stehen im Entwurf unter Offen (siehe [Skills.md](Skills.md), Offen)
 + Quellen für Fähigkeiten (auch Psi und Magie): Lehrer, Schriftrollen, Keilschrifttafeln, HACCP-Aushänge, Loot, Rezepte, Altäre (Braukessel), Händler (wandernd im Dungeon oder im Hub), Nebengottheiten
 + Je Quelle festgelegt, ob sie lehrt oder nur gewährt: ein Lehrstück lehrt dauerhaft und ist meist verbraucht, ein Braubuch bleibt; angelegte Ausrüstung gewährt, solange sie angelegt ist (siehe [Grundlagen.md](Grundlagen.md), Spielkern)
 + Der Zufall prägt den Build
@@ -185,3 +188,4 @@ Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Skills und Lernen; offen: Wiss
 + Katalog der Makel und Vorzüge und ihr Punktwert
 + Eingeschränkte Neuverteilung der Eigenschaften im Lauf
 + Affixe im Detail
++ Skills erst erwerben (Vorbild EVE Online, Skillbücher): alle Sets außer den Grundsets müssten erst gefunden oder gekauft werden, zu unterschiedlichem Preis (Tafel, Lehrer, Bier, Gold), bevor EP in sie fließen; Idee, Folgen und Vorkehrung in [Ausblick.md](Ausblick.md), Skills erwerben
