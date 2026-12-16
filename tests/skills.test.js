@@ -1044,6 +1044,56 @@ test("Grundgerüst Ringen: vier Tiers erschließen das Festhalten, machen es gen
   assert.ok(gehalten / aktionen > 0.45 && gehalten / aktionen < 0.55, `Klammern in rund 50 %, gemessen ${gehalten / aktionen}`);
 });
 
+test("Grundgerüst Griffe: vier Tiers erschließen das Würgen, machen es stärker, schneller und höher und würgen ohnmächtig", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "griffe");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  assert.deepEqual(skillVon(spiel, lehrling).voraussetzungen, [{ skill: "ringen_lehrling", stufe: 3 }], "Staffel zu Ringen");
+  assert.deepEqual(skillVon(spiel, meister).voraussetzungen, [{ skill: "ringen_geselle", stufe: 3 }]);
+  const voll = (name) => schwellenVon(spiel, skillVon(spiel, name))[4];
+  ninkasi.ausgeruestet = [];
+  assert.ok(!faehigkeitenVon(spiel, ninkasi).includes("wuergen"), "ohne Griffe kein Würgen");
+  stufeSetzen(ninkasi, lehrling, schwellenVon(spiel, skillVon(spiel, lehrling))[0]);
+  assert.ok(faehigkeitenVon(spiel, ninkasi).includes("wuergen"), "Lehrling 1 erschließt die Technik");
+
+  // Würgt einen Pfahl so lange, wie er gehalten wird, und gibt den Schaden je Welttick und die Ohnmacht zurück
+  const daten = spiel.daten;
+  const wuergen = (skills, takte) => {
+    const kampf = miniSpiel(["#######", "#.....#", "#######"], { skills: daten.skills, zustaende: daten.zustaende, effekte: daten.effekte, faehigkeiten: daten.faehigkeiten });
+    const ringerin = wesen(kampf, 2, 1, "ninkasi", 100000);
+    ringerin.skills = Object.fromEntries(skills.map((name) => [name, { lernpunkte: voll(name), rest: 0 }]));
+    ringerin.modifikatoren = [{ ziel: "zustandsdauer_gesetzt", tag: "festhalten", art: "prozent", betrag: 1000, quelle: "test" }];
+    const pfahl = wesen(kampf, 3, 1, "feinde", 100000);
+    effektAnwenden(kampf, "festhalten_treffer", { quelleId: ringerin.id, urheberId: ringerin.id, zielId: pfahl.id, kettentiefe: 0 });
+    effektAnwenden(kampf, "wuergen", { quelleId: ringerin.id, urheberId: ringerin.id, zielId: pfahl.id, kettentiefe: 0 });
+    const meldungen = meldungenMitschneiden(kampf);
+    const schaeden = [];
+    for (let i = 0; i < takte; i++) {
+      const vorher = pfahl.werte.lp.aktuell;
+      weltLaufenLassen(kampf, kampf.zustand.zeit + 100);
+      schaeden.push(vorher - pfahl.werte.lp.aktuell);
+    }
+    const ohnmacht = meldungen.find((meldung) => meldung.art === "zustand_beginnt" && meldung.zustand === "ohnmaechtig");
+    return { schaeden, ohnmacht, pfahl };
+  };
+  const grund = daten.zustaende.gewuergt.hoechstStapel;
+  const ohne = wuergen([], grund + 1);
+  assert.deepEqual(ohne.schaeden, [2, 4, 6, 8, 10, 10], "ohne Griffe");
+  assert.equal(ohne.ohnmacht, undefined);
+  // Lehrling: Schaden der Griffe mal 1,5
+  assert.deepEqual(wuergen([lehrling], grund + 1).schaeden, [3, 6, 9, 12, 15, 15], "Lehrling voll: mal 1,5");
+  // Geselle: zwei Stapel je Welttick, die Obergrenze nach zwei statt vier
+  assert.deepEqual(wuergen([geselle], 4).schaeden, [2, 6, 10, 10], "Geselle voll: zwei Stapel je Welttick");
+  // Meister: Obergrenze 5 + 5
+  assert.deepEqual(wuergen([meister], 2 * grund + 1).schaeden.slice(-2), [4 * grund, 4 * grund], "Meister voll: bis 10 Stapel");
+  // göttlich: ohnmächtig beim Stapel 5, 500 Zeiteinheiten Aufschub
+  const goettlichVoll = wuergen([goettlich], grund + 1);
+  assert.ok(goettlichVoll.ohnmacht, "göttlich: Ohnmacht");
+  assert.equal(modifiziert(spiel, (ninkasi.skills = { [goettlich]: { lernpunkte: voll(goettlich), rest: 0 } }, ninkasi), "ohnmacht", 0, { tags: ["wuergen"] }), 500, "göttlich voll: 500");
+});
+
 test("Grundgerüst Lange Klingen: vier Tiers machen lange Klingen genauer, härter, schneller und lassen sie nachsetzen", (t) => {
   const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
   const ninkasi = spielerin(spiel.zustand);

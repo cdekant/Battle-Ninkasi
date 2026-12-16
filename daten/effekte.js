@@ -23,6 +23,11 @@ export default {
   wuergen_griff: {
     schritte: [{ baustein: "zustand_setzen", zustand: "gewuergt" }],
   },
+  // Ohnmacht beim Stapel 5 des Würgens (daten/zustaende.js gewuergt, beiStapel): Dauer 0 plus Modifikator ohnmacht der
+  // Würgenden mit dem Tag wuergen (Griffe, göttlich, 100 je Stufe); ohne ihn geschieht nichts
+  wuergen_ohnmacht: {
+    schritte: [{ baustein: "betaeuben", dauer: 0, dauerVon: "ohnmacht", zustand: "ohnmaechtig" }],
+  },
   wuergen_schaden: {
     schritte: [{ baustein: "schaden", art: "stumpf", menge: 2, mitStaerke: true }],
   },

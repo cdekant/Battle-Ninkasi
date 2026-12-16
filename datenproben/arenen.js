@@ -186,6 +186,7 @@ export default {
         jaegerin: { muster: "jaegerin" },
         brau_magierin: { muster: "brau_magierin" },
         rausch_seherin: { muster: "rausch_seherin" },
+        ringerin: { muster: "ringerin" },
       },
       gegner: {
         s2: { wellen: [[{ typ: "normwesen_2" }]] },

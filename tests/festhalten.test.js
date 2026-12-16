@@ -146,6 +146,41 @@ test("Würgen: hoechststapel und zweiterStapel der Quelle mit den Tags des Zusta
   assert.deepEqual(schaeden, [2, 6, 10, 14, 14], "zwei Stapel je Welttick, bis 7 statt 5");
 });
 
+test("Würgen: Ohnmacht einmal beim Stapel 5, so lange, wie ohnmacht der Quelle sagt; ohne den Modifikator nie", () => {
+  const ohnmachtenBei = (dauer) => {
+    const { spiel, ninkasi, erstes } = aufstellen({ lp: 1000 });
+    ninkasi.modifikatoren.push({ ziel: "zustandsdauer_gesetzt", tag: "festhalten", art: "prozent", betrag: 1000 });
+    if (dauer) ninkasi.modifikatoren.push({ ziel: "ohnmacht", tag: "wuergen", art: "plus", betrag: dauer });
+    assert.equal(festhalten(spiel, erstes).ok, true);
+    assert.equal(wuergen(spiel, erstes).ok, true);
+    const meldungen = meldungenMitschneiden(spiel);
+    const ohnmachten = [];
+    const anzahl = () => meldungen.filter((meldung) => meldung.art === "zustand_beginnt" && meldung.zustand === "ohnmaechtig").length;
+    for (let i = 0; i < 8; i++) {
+      const vorher = anzahl();
+      welttick(spiel, erstes);
+      if (anzahl() > vorher) ohnmachten.push(gewuergtAn(erstes).stapel);
+    }
+    return ohnmachten;
+  };
+  assert.deepEqual(ohnmachtenBei(0), [], "ohne ohnmacht der Quelle nie");
+  assert.deepEqual(ohnmachtenBei(300), [5], "einmal, beim Stapel 5");
+});
+
+test("Würgen: die Schwelle beiStapel gilt unverändert, auch wenn hoechststapel die Obergrenze hebt", () => {
+  const { spiel, ninkasi, erstes } = aufstellen({ lp: 1000 });
+  ninkasi.modifikatoren.push(
+    { ziel: "zustandsdauer_gesetzt", tag: "festhalten", art: "prozent", betrag: 1000 },
+    { ziel: "hoechststapel", tag: "wuergen", art: "plus", betrag: 5 },
+    { ziel: "ohnmacht", tag: "wuergen", art: "plus", betrag: 300 },
+  );
+  assert.equal(festhalten(spiel, erstes).ok, true);
+  assert.equal(wuergen(spiel, erstes).ok, true);
+  for (let i = 0; i < 4; i++) welttick(spiel, erstes);
+  assert.equal(gewuergtAn(erstes).stapel, 5);
+  assert.ok(hatZustand(erstes, "ohnmaechtig"), "ohnmächtig mit Stapel 5, obwohl bis 10 möglich");
+});
+
 test("Würgen: endet mit dem Festhalten, mit demselben Grund", () => {
   const { spiel, ninkasi, erstes } = aufstellen({ lp: 1000 });
   assert.equal(festhalten(spiel, erstes).ok, true);

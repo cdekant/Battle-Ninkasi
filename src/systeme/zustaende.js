@@ -2,7 +2,7 @@
 // Daten (datenproben/zustaende.js):
 //   name: { text, adjektiv?, tags?, dauer?, stapel?, hoechstStapel?, verlauf?, modifikatoren?, jeTick?, beimBeginn?,
 //           beimEnde?, beimAblauf?, ausloeser?, gebundenAnQuelle?, endetUeberAbstand?, einzigeJeQuelle?, losreissbar?,
-//           endetMitWaffe?, endetNachAngriff?, endetMit?, waechst?, faehigkeiten? }
+//           endetMitWaffe?, endetNachAngriff?, endetMit?, waechst?, beiStapel?, faehigkeiten? }
 //   adjektiv:     Textschlüssel eines Adjektivs, das vor dem Namen der Trägerin steht (Affix: ein gereiztes Essigbakterium)
 //   dauer:        Zeiteinheiten; ohne Angabe unbegrenzt, bis der Zustand entfernt wird
 //   stapel:       was beim erneuten Anwenden desselben Zustands geschieht (Vorgabe "erneuern"):
@@ -13,6 +13,9 @@
 //   hoechstStapel: mit dem Modifikator "hoechststapel" der Quelle (Plus, mit den Tags des Zustands; Griffe, Meister)
 //   waechst: true  gewinnt je Welttick nach jeTick einen Stapel (Stärke +1) bis hoechstStapel, mit der Chance
 //                 "zweiterStapel" der Quelle (Prozent, mit den Tags des Zustands) einen zweiten (Würgen)
+//   beiStapel: { stapel, effekt }  erreicht eine wachsende Instanz diese Zahl der Stapel, wirkt der Effekt einmal auf die
+//                 Trägerin (Quelle bleibt die Quelle des Zustands; Ohnmacht des Würgens, Griffe, göttlich); die Zahl
+//                 gilt unverändert, auch wenn hoechststapel die Obergrenze hebt
 //   endetMit: "zustand"  hält nur, solange die Trägerin diesen Zustand derselben Quelle trägt: ohne ihn wird er nicht
 //                 gesetzt, endet jener, endet er mit demselben Grund (gewürgt nur, solange festgehalten)
 //   verlauf:      "gleichbleibend" (Vorgabe) | "abklingend" | "ansteigend" | eigene Kurve
@@ -279,16 +282,20 @@ export function hoechstStapelVon(spiel, definition, quelleId) {
   return Math.max(1, modifiziert(spiel, quelle, "hoechststapel", definition.hoechstStapel, { tags: definition.tags || [] }));
 }
 
-// Wachsen (waechst): ein Stapel je Welttick bis zur Obergrenze, mit der Chance "zweiterStapel" der Quelle ein zweiter
-function wachsen(spiel, instanz, definition) {
+// Wachsen (waechst): ein Stapel je Welttick bis zur Obergrenze, mit der Chance "zweiterStapel" der Quelle ein zweiter;
+// dabei die Schwelle beiStapel
+function wachsen(spiel, traegerin, instanz, definition) {
   const hoechstStapel = hoechstStapelVon(spiel, definition, instanz.quelleId);
   if (instanz.stapel >= hoechstStapel) return;
   let zuwachs = 1;
   const quelle = spiel.zustand.entitaeten[instanz.quelleId];
   const chance = quelle ? modifiziert(spiel, quelle, "zweiterStapel", 0, { tags: definition.tags || [] }) : 0;
   if (chance > 0 && instanz.stapel + 1 < hoechstStapel && wurfProzent(spiel, "zweiter_stapel", chance)) zuwachs = 2;
+  const vorher = instanz.stapel;
   instanz.stapel += zuwachs;
   instanz.staerke += zuwachs;
+  const schwelle = definition.beiStapel;
+  if (schwelle && vorher < schwelle.stapel && instanz.stapel >= schwelle.stapel) zustandsEffekt(spiel, traegerin, instanz, schwelle.effekt, 0);
 }
 
 // Bindung an die Quelle nach dem Setzen: endetUeberAbstand gilt höchstens für den Abstand beim Setzen
@@ -364,7 +371,7 @@ anmelden("welttick", "zustaende", (spiel) => {
       }
       const definition = definitionVon(spiel, instanz.name);
       zustandsEffekt(spiel, traegerin, instanz, definition.jeTick, 0);
-      if (definition.waechst && zustand.entitaeten[traegerin.id] && traegerin.zustaende?.includes(instanz)) wachsen(spiel, instanz, definition);
+      if (definition.waechst && zustand.entitaeten[traegerin.id] && traegerin.zustaende?.includes(instanz)) wachsen(spiel, traegerin, instanz, definition);
     }
   }
 });

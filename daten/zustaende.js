@@ -33,6 +33,9 @@ export default {
   // Umgeworfen (Trunkene Faust, Meister; später die Würfe des Ringens): wie betäubt über den Baustein betaeuben, wehrlos
   // bis zum nächsten Zug, aber ohne den Tag betaeubung, so kürzt ihn Rauschkraft (Meister) nicht
   umgeworfen: { text: "zustand.umgeworfen", adjektiv: "adjektiv.umgeworfen", tags: ["kontrolle", "wehrlos"] },
+  // Ohnmächtig (Würgen bis Stapel 5 mit Griffe, göttlich; daten/effekte.js wuergen_ohnmacht): wie betäubt über den
+  // Baustein betaeuben, die Dauer aus dem Modifikator ohnmacht der Würgenden; der Tag betaeubung wie bei betaeubt
+  ohnmaechtig: { text: "zustand.ohnmaechtig", adjektiv: "adjektiv.ohnmaechtig", tags: ["kontrolle", "wehrlos", "betaeubung"] },
   // Festhalten (Fähigkeit festhalten in daten/faehigkeiten.js, Griffe von Gegnern; siehe docs/Wirkungen.md, Kontrolle):
   // der Tag festhalten für Modifikatoren auf zustandsdauer_gesetzt der Haltenden (Ringen, Geselle);
   // kein Schritt, Angreifen, Werfen, Schießen und Wirken bleiben; Ausweichen -2, nicht wehrlos; endet nach 300
@@ -49,10 +52,11 @@ export default {
   // (stumpf, an der Rüstung vorbei) je Stapel, danach ein Stapel mehr bis 5 (waechst); hält nur, solange die Quelle
   // die Trägerin festhält (endetMit), ohne eigene Dauer; der Tag griff für den Schaden der Griffe (Griffe, Lehrling),
   // wuergen für den Zuwachs und die Obergrenze (Griffe, Geselle und Meister); 300 Zeiteinheiten Halten geben
-  // 2 + 4 + 6 = 12 Schaden, 600 (Ringen, Geselle 5) 2 + 4 + 6 + 8 + 10 + 10 = 40
+  // 2 + 4 + 6 = 12 Schaden, 600 (Ringen, Geselle 5) 2 + 4 + 6 + 8 + 10 + 10 = 40; erreicht es Stapel 5, wird die
+  // Trägerin ohnmächtig, so lange, wie der Modifikator ohnmacht der Quelle sagt (Griffe, göttlich; ohne ihn gar nicht)
   gewuergt: {
     text: "zustand.gewuergt", adjektiv: "adjektiv.gewuergt", tags: ["griff", "wuergen", "ignoriert_ruestung"],
-    hoechstStapel: 5, waechst: true, endetMit: "festgehalten", jeTick: "wuergen_schaden",
+    hoechstStapel: 5, waechst: true, endetMit: "festgehalten", jeTick: "wuergen_schaden", beiStapel: { stapel: 5, effekt: "wuergen_ohnmacht" },
   },
   // Sprint (daten/faehigkeiten.js): Bewegen in der halben Zeit, der Pegel sinkt doppelt so schnell; das Set Sprint
   // (daten/skills.js) verstärkt das Bewegen und mildert den Abbau mit hat_zustand sprint, verlängert über den Tag sprint

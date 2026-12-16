@@ -372,6 +372,17 @@ const RAUSCHSTRAFE_SCHWELLEN = [800, 1200, 2000, 3200];
 // fest (daten/effekte.js festhalten_treffer); wer schon ein anderes hält, lässt es dafür los
 const RINGEN = { set: "ringen", primaer: "koerperlichkeit", sekundaer: "gewandtheit" };
 
+// Griffe: was Ninkasi mit einem Gehaltenen macht, hängt gestaffelt an Ringen; der Lehrling erschließt die Technik wuergen
+// (daten/faehigkeiten.js; Zustand gewuergt in daten/zustaende.js, 2 Schaden je Stapel und Welttick an der Rüstung
+// vorbei, ein Stapel mehr je Welttick bis 5). Lehrling +10 % je Stufe Schaden mit dem Tag griff (mal 1,5: Stapel
+// 2/4/6/8/10 → 3/6/9/12/15, auch der Schulterwurf), Geselle +20 % je Stufe zweiterStapel mit dem Tag wuergen (voll
+// 100 %: zwei Stapel je Welttick, Stapel 5 nach zwei statt vier), Meister +1 je Stufe hoechststapel (5 → 10, 20 Schaden
+// je Welttick, mit dem Lehrling 30), göttlich Ohnmacht: +100 je Stufe auf ohnmacht, erreicht das Würgen Stapel 5,
+// ist das Ziel 100 bis 500 Zeiteinheiten ohnmächtig und wehrlos (daten/effekte.js wuergen_ohnmacht, Baustein
+// betaeuben mit dauerVon, einmal je Würgen, abnehmende Kontrolle). Staffel zum Grundset: der Lehrling braucht Ringen
+// (Lehrling) 3, der Meister Ringen (Geselle) 3
+const GRIFFE = { set: "griffe", primaer: "gewandtheit", sekundaer: "koerperlichkeit" };
+
 // Wuchtwaffen: Gattung des Nahkampfs (Schöpfkelle, Fasshammer, Streitkolben), wirkt für jeden Angriff mit dem Tag
 // wucht. Lehrling +4 Genauigkeit je Stufe (+20, der Fasshammer trifft mit 90 statt 70), Geselle +5 % Schaden je Stufe
 // (mal 1,25, der Hammerschlag 2W6+3 im Mittel 10 → 12,5), Meister -4 % Zeit je Stufe für den Angriff (mal 0,8,
@@ -716,6 +727,18 @@ export default {
     ...RINGEN, text: "skill.ringen_goettlich", tier: 4,
     ausloeserJeStufe: [{ bei: "nach_treffer", rolle: "quelle", tag: "waffenlos", ziel: "ziel", effekt: "festhalten_treffer", chance: 10 }],
   },
+  griffe_lehrling: {
+    ...GRIFFE, text: "skill.griffe_lehrling", tier: 1, techniken: ["wuergen"],
+    voraussetzungen: [{ skill: "ringen_lehrling", stufe: 3 }],
+    jeStufe: [{ ziel: "schaden", tag: "griff", art: "prozent", betrag: 10 }],
+  },
+  griffe_geselle: { ...GRIFFE, text: "skill.griffe_geselle", tier: 2, jeStufe: [{ ziel: "zweiterStapel", tag: "wuergen", art: "plus", betrag: 20 }] },
+  griffe_meister: {
+    ...GRIFFE, text: "skill.griffe_meister", tier: 3,
+    voraussetzungen: [{ skill: "ringen_geselle", stufe: 3 }],
+    jeStufe: [{ ziel: "hoechststapel", tag: "wuergen", art: "plus", betrag: 1 }],
+  },
+  griffe_goettlich: { ...GRIFFE, text: "skill.griffe_goettlich", tier: 4, jeStufe: [{ ziel: "ohnmacht", tag: "wuergen", art: "plus", betrag: 100 }] },
   kurze_klingen_lehrling: {
     ...KURZE_KLINGEN, text: "skill.kurze_klingen_lehrling", tier: 1,
     voraussetzungen: [{ skill: "nahkampf_allgemein_lehrling", stufe: 3 }],

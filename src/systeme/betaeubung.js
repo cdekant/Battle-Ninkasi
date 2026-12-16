@@ -1,5 +1,8 @@
 // Betäubung (siehe docs/Wirkungen.md, Kontrolle): schiebt die nächste Aktion des Ziels hinaus.
-// Baustein betaeuben { dauer, zustand } auf das Ziel:
+// Baustein betaeuben { dauer, zustand, dauerVon? } auf das Ziel:
+//   dauerVon: Name eines Modifikatorziels der Quelle; die Dauer ist dann dieser Modifikator auf dauer, mit den Tags
+//   des Kontexts (Ohnmacht des Würgens: dauer 0, dauerVon "ohnmacht" mit dem Tag wuergen, Griffe, göttlich); 0 heißt
+//   keine Betäubung;
 //   die Dauer verrechnet zuerst die Modifikatoren des Ziels auf "dauer.zustand" mit den Tags des Zustands
 //   (systeme/zustaende.js zustandsdauer, z.B. Rauschkraft, Meister, mit dem Tag betaeubung), dann läuft sie durch die
 //   abnehmende Kontrolle (kontrollDauer), immun heißt: nichts geschieht;
@@ -12,6 +15,7 @@
 import { bausteinAnmelden } from "../kern/bausteine.js";
 import { akteurVerschieben } from "../kern/zeit.js";
 import { istWesen } from "../kern/zustand.js";
+import { modifiziert } from "../kern/werte.js";
 import { kontrollDauer, zustandSetzen, zustandsdauer } from "./zustaende.js";
 import { aktionAbbrechen } from "./laufendeAktionen.js";
 
@@ -29,10 +33,19 @@ export function betaeuben(spiel, ziel, dauer, zustandName, angaben = {}) {
   return wirksam;
 }
 
-bausteinAnmelden("betaeuben", { dauer: "ganzzahl", zustand: "zustand" }, (spiel, kontext, parameter) => {
+// Dauer des Bausteins: mit dauerVon über den Modifikator der Quelle
+function dauerDesBausteins(spiel, kontext, parameter) {
+  if (parameter.dauerVon === undefined) return parameter.dauer;
+  const quelle = spiel.zustand.entitaeten[kontext.quelleId];
+  return quelle ? modifiziert(spiel, quelle, parameter.dauerVon, parameter.dauer, { gegenueberId: kontext.zielId, tags: kontext.tags || [] }) : parameter.dauer;
+}
+
+bausteinAnmelden("betaeuben", { dauer: "ganzzahl", zustand: "zustand", dauerVon: "text?" }, (spiel, kontext, parameter) => {
   const ziel = spiel.zustand.entitaeten[kontext.zielId];
   if (!istWesen(ziel)) return;
-  betaeuben(spiel, ziel, parameter.dauer, parameter.zustand, {
+  const dauer = dauerDesBausteins(spiel, kontext, parameter);
+  if (dauer <= 0) return;
+  betaeuben(spiel, ziel, dauer, parameter.zustand, {
     quelleId: kontext.quelleId, urheberId: kontext.urheberId, urheberFraktion: kontext.urheberFraktion, kettentiefe: kontext.kettentiefe,
   });
 }, { brauchtZiel: true });

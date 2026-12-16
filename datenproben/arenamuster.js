@@ -64,4 +64,13 @@ export default {
     gepaeck: [{ typ: "bier", anzahl: 3 }],
     werte: { pegel: 600, pp: 30 },
   },
+  // Ringt ohne Waffe nach der Taktik ringen: hält fest und würgt (Ringen und Griffe), schlägt daneben mit der Faust
+  ringerin: {
+    text: "arenamuster.ringerin",
+    eigenschaften: eigenschaften("koerperlichkeit", "gewandtheit", "braukunde"),
+    verteilung: [{ sets: ["ringen", "griffe", "faustkampf", "nahkampf_allgemein"] }, ...DANACH],
+    ausruestung: ["lederwams"],
+    taktik: "ringen",
+    gepaeck: [{ typ: "bier", anzahl: 2 }],
+  },
 };

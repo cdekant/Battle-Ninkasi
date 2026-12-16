@@ -606,6 +606,7 @@ export default {
   "arenamuster.jaegerin": "Jägerin",
   "arenamuster.brau_magierin": "Brau-Magierin",
   "arenamuster.rausch_seherin": "Rausch-Seherin",
+  "arenamuster.ringerin": "Ringerin",
   // Hinweis der nachrückenden Gegner, nur im Probeinhalt (datenproben/ebenen.js, nachruecken.hinweis)
   "log.nachruecken_hinweis": "[Probe] {wesenart.nom.ein} rückt nach.",
   "log.nachruecken_hinweis.mehrzahl": "[Probe] {wesenart.nom.ein} rücken nach.",
