@@ -193,6 +193,8 @@ export default {
         s3: { wellen: [[{ typ: "normwesen_3" }]] },
         s4: { wellen: [[{ typ: "normwesen_4" }]] },
         drei_s2: { wellen: [[{ typ: "normwesen_2", anzahl: 3 }]] },
+        // hart genug, dass auch ein Muster mit 2500 EP stirbt: trennt Sets, die erst in Lebensgefahr wirken
+        drei_s4: { wellen: [[{ typ: "normwesen_4", anzahl: 3 }]] },
       },
     },
   },
