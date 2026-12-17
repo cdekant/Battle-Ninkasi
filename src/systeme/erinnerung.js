@@ -2,9 +2,10 @@
 // Daten an der Ebene:
 //   erinnerung:     je Feld die Kennung des zuletzt gesehenen (oder kartierten) Geländes, null für unbekannt
 //   erinnerteDinge: { feldindex: { oberflaeche?: art, gegenstaende?: [{ typ, text, anzahl }], fallen?: [{ typ, text }],
-//                   gespuerteGegenstaende?: [{ art }] } }
+//                   gespuerteGegenstaende?: [{ art }], gespuerteMagie?: Anzahl } }
 //                   nur Felder mit etwas darauf; gespürte Gegenstände schreibt das Gespür für Schätze
-//                   (systeme/schatzgespuer.js), auch auf unbekannte Felder, Sehen ersetzt sie; gespeichert wird das Aussehen, nie eine ID, damit die Anzeige über die
+//                   (systeme/schatzgespuer.js), gespürte Magie das Gespür für Magie (systeme/magiegespuer.js), auch auf
+//                   unbekannte Felder, Sehen ersetzt sie; gespeichert wird das Aussehen, nie eine ID, damit die Anzeige über die
 //                   Erinnerung nicht den heutigen Zustand nachschlagen kann; Wesen, Gas und Feuer sind flüchtig und
 //                   werden nicht erinnert
 // erkundet (einmal wirklich gesehen, bringt die EP) bleibt davon getrennt: Kartieren setzt nur die Erinnerung, Vergessen
@@ -125,12 +126,12 @@ bausteinAnmelden("vergessen", { brocken: "ganzzahl?" }, (spiel, kontext, paramet
   vergessen(spiel, erinnert.filter((index) => !behalten.has(index)));
 }, { brauchtZiel: true });
 
-// Erinnerte Dinge auf einem Feld: { oberflaeche, gegenstaende, fallen, gespuerteGegenstaende } (leere Listen und null,
-// wenn nichts)
+// Erinnerte Dinge auf einem Feld: { oberflaeche, gegenstaende, fallen, gespuerteGegenstaende, gespuerteMagie } (leere
+// Listen, null und 0, wenn nichts)
 export function erinnerteDingeAuf(ebene, index) {
   const dinge = ebene.erinnerteDinge?.[index];
   return {
     oberflaeche: dinge?.oberflaeche ?? null, gegenstaende: dinge?.gegenstaende ?? [], fallen: dinge?.fallen ?? [],
-    gespuerteGegenstaende: dinge?.gespuerteGegenstaende ?? [],
+    gespuerteGegenstaende: dinge?.gespuerteGegenstaende ?? [], gespuerteMagie: dinge?.gespuerteMagie ?? 0,
   };
 }

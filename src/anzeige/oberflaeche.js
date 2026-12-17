@@ -184,6 +184,10 @@ export class Oberflaeche {
     for (const [art, anzahl] of gespuerteArten) {
       zeilen.push(`<li>${text("ui.gespuerter_gegenstand", { art: text(`ui.schatzart.${art ?? "unbekannt"}`) })}${anzahl > 1 ? ` x ${anzahl}` : ""}</li>`);
     }
+    // gespürte Magie an Wesen und Gegenständen, ohne Art (systeme/magiegespuer.js)
+    if (beschreibung.magisch) zeilen.push(`<li>${text("ui.magisches_wesen")}${beschreibung.magisch > 1 ? ` x ${beschreibung.magisch}` : ""}</li>`);
+    const magie = beschreibung.erinnert.gespuerteMagie;
+    if (magie) zeilen.push(`<li>${text("ui.gespuerte_magie")}${magie > 1 ? ` x ${magie}` : ""}</li>`);
     // ein unbekanntes Feld mit Gespürtem: kein Gelände
     if (beschreibung.gelaende === null) return [...zeilen, `<li class="leise">${text("ui.unerkundet")}</li>`];
     for (const id of beschreibung.gegenstaende) {

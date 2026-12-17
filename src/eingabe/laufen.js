@@ -19,16 +19,17 @@ import { unterwegsPruefen } from "./reise.js";
 const NACHBARN = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
 
 // Ein Feld ist bemerkenswert, wenn dort nach Ninkasis Wissen eine Tür, eine Treppe oder ein aufhebbarer Gegenstand ist
-// (außer Sicht: erinnert oder gespürt, systeme/erinnerung.js); ein unbekanntes nur mit gespürtem Gegenstand
+// (außer Sicht: erinnert oder gespürt, auch gespürte Magie, systeme/erinnerung.js); ein unbekanntes nur mit gespürtem
+// Gegenstand oder gespürter Magie
 function bemerkenswert(spiel, x, y) {
   const zustand = spiel.zustand;
   const ebene = zustand.ebene;
   if (!aufDerKarte(ebene, x, y)) return false;
   const erinnert = erinnerteDingeAuf(ebene, feldIndex(ebene, x, y));
-  if (!feldBekannt(ebene, x, y)) return erinnert.gespuerteGegenstaende.length > 0;
+  if (!feldBekannt(ebene, x, y)) return erinnert.gespuerteGegenstaende.length > 0 || erinnert.gespuerteMagie > 0;
   const gelaende = bekanntesGelaendeAuf(spiel, x, y);
   if (gelaende?.tuer || gelaende?.treppe) return true;
-  if (!istSichtbar(zustand, x, y)) return erinnert.gegenstaende.length > 0 || erinnert.gespuerteGegenstaende.length > 0;
+  if (!istSichtbar(zustand, x, y)) return erinnert.gegenstaende.length > 0 || erinnert.gespuerteGegenstaende.length > 0 || erinnert.gespuerteMagie > 0;
   return entitaetenAuf(zustand, x, y).some((entitaet) => entitaet.aufhebbar);
 }
 

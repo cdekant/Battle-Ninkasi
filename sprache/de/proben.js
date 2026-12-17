@@ -187,6 +187,11 @@ export default {
     einzahl: { nom: "Hopfenkette", gen: "Hopfenkette", dat: "Hopfenkette", akk: "Hopfenkette" },
     mehrzahl: { nom: "Hopfenketten", gen: "Hopfenketten", dat: "Hopfenketten", akk: "Hopfenketten" },
   },
+  "gegenstand.segensamulett": {
+    geschlecht: "n",
+    einzahl: { nom: "Segensamulett", gen: "Segensamuletts", dat: "Segensamulett", akk: "Segensamulett" },
+    mehrzahl: { nom: "Segensamulette", gen: "Segensamulette", dat: "Segensamuletten", akk: "Segensamulette" },
+  },
   "gegenstand.kupferring": {
     geschlecht: "m",
     einzahl: { nom: "Kupferring", gen: "Kupferrings", dat: "Kupferring", akk: "Kupferring" },

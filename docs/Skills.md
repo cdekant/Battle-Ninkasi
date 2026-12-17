@@ -289,10 +289,13 @@ Die Kategorie hält die eigenen Sinne der Göttin: Sehen, Spüren und Hören in 
 
 ### Gespür für Magie
 
+**Im Spiel**
+
 + Eigenschaften: Sinnlichkeit, sekundär Braukunde
-+ Ninkasi spürt Gegenstände und Wesen mit magischen Wirkungen in der Nähe, entlang von allem, was offen ist, und gedämpft durch Wände (siehe Einleitung der Wahrnehmung)
-+ Das Gespür sagt, wo Magisches ist, nicht, was ein Stück ist: Fluch und Segen an Gegenständen erkennt die Kennerschaft
-+ Zwei Tiers: Lehrling spürt, Geselle erkennt die Schule der Magie (Bann, Segen, Fluch und die übrigen)
++ Ninkasi spürt Gegenstände und Wesen mit magischen Wirkungen in der Nähe, entlang von allem, was offen ist, und gedämpft durch Wände (siehe Einleitung der Wahrnehmung); was sie an Gegenständen spürt, behält die Karte wie beim Gespür für Schätze, magische Wesen zeigt die Karte nur, solange sie sie spürt; Magie hat ein eigenes Zeichen und geht auf einem Feld vor gespürten Wesen und Gegenständen
++ Das Gespür sagt, wo Magisches ist, nicht welche Magie und nicht, was ein Stück ist: Fluch und Segen an Gegenständen erkennt die Kennerschaft, ein Fluch allein macht ein Stück nicht magisch
++ Zwei Tiers, beide nur Reichweite, wie beim Gespür für Wesen: der Lehrling spürt voll in den Raum hinter einer Wand, der Geselle voll so weit wie die übrigen Gespüre, hinter der vierten Wand nichts mehr
++ Kein göttlicher Tier: wo Magie ist, ist alles, was ein Gespür sagen darf; die Schule der Magie zu erkennen, steht unter Offen, Orten über die Ebene gehört zu Magie und Psi
 
 ### Lauschen
 
@@ -341,7 +344,7 @@ Die Kategorie hält die eigenen Sinne der Göttin: Sehen, Spüren und Hören in 
 + Ein Skill gegen die Uhr der nachrückenden Gegner (siehe [Spielverlauf.md](Spielverlauf.md), Spannungen), mit doppeltem Rang; die Uhr läuft weiter, nur langsamer
 + Tiers: Lehrling Gegner rücken seltener nach, Geselle weniger zugleich, Meister sie erscheinen weiter von Ninkasi entfernt
 
-Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Wahrnehmung (Sichtweite, Sicht je Lichtstufe und im Finstern, Spüren, Heimlichkeit als Werte mit Modifikatoren), [Wesen.md](Wesen.md), Kampfwerte (lautloser Tod), [Welt.md](Welt.md), Duft (Reichweite und Haltbarkeit mit Modifikatoren), [Welt.md](Welt.md), Nachrückende Gegner (Abstand, Höchstzahl und Mindestabstand mit Modifikatoren), [Welt.md](Welt.md), Gelände (Entdecken) und [Gegenstaende.md](Gegenstaende.md), Unbekanntes (Kennerschaft, Fluchgespür) und Verschleiß (Pflege), Zahlen der Sets im Spiel in [Entwicklung.md](Entwicklung.md), Grundgerüst; [Welt.md](Welt.md), Sicht und Erinnerung (Gespür für Schätze); offen: das Gespür für Magie, Lauschen über den Lärm, verborgene Stärken und Affixe an Gegenständen (Kennerschaft, göttlich), Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
+Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Wahrnehmung (Sichtweite, Sicht je Lichtstufe und im Finstern, Spüren, Heimlichkeit als Werte mit Modifikatoren), [Wesen.md](Wesen.md), Kampfwerte (lautloser Tod), [Welt.md](Welt.md), Duft (Reichweite und Haltbarkeit mit Modifikatoren), [Welt.md](Welt.md), Nachrückende Gegner (Abstand, Höchstzahl und Mindestabstand mit Modifikatoren), [Welt.md](Welt.md), Gelände (Entdecken) und [Gegenstaende.md](Gegenstaende.md), Unbekanntes (Kennerschaft, Fluchgespür) und Verschleiß (Pflege), Zahlen der Sets im Spiel in [Entwicklung.md](Entwicklung.md), Grundgerüst; [Welt.md](Welt.md), Sicht und Erinnerung (Gespür für Schätze, Gespür für Magie, magische Wesen als eigener Sinn); offen: Lauschen über den Lärm, verborgene Stärken und Affixe an Gegenständen (Kennerschaft, göttlich), Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Kampf
 
@@ -1087,6 +1090,7 @@ Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 + Zweiter Wind: unter einem Anteil ihrer LP regeneriert Ninkasi schneller; braucht eine Bedingung auf den Anteil eines Vorrats
 + Erholung: der Kampf endet für Ninkasi früher, alle Regeneration setzt früher ein; derselbe Modifikator wie bei Meditieren (Meister), ob als eigenes Set oder nur dort, ist offen
 + Rituale: wie sie als lange Aktionen außerhalb des Kampfes ins Spiel kommen und was sie lohnend macht; danach die Tiers des Sets Ritual (siehe Magie)
++ Die Schule gespürter Magie erkennen (Bann, Segen, Fluch und die übrigen): entworfen als Geselle von Gespür für Magie und dort nicht genommen, weil es über das Wo hinaus sagt, was ein Stück ist, und so an die Kennerschaft rührt; als findbarer Skill oder als Fähigkeit aus der Welt (Hellsicht) denkbar, braucht die Tags der Schulen an Fähigkeiten und Gegenständen
 + Verwandlung als mögliche Schule der Magie (Idee in [Ausblick.md](Ausblick.md), Verwandlung)
 + Krit der Spezialisierung Dolch als findbarer Skill: statt in der Spezialisierung auch als Fund denkbar (Keystone oder Gabe eines Fundstücks); Modifikatorziel `kritchance_wehrlos` und die Bedingung `gegenueber_ahnungslos` stehen
 + Findbare Skills zu Ringen, entworfen als göttlicher Tier und dort nicht genommen: Mitschleifen (geht Ninkasi, folgt ihr der Gehaltene ein Feld, Halten als Kontrolle über die Bewegung, in Fallen und aus dem Rudel; braucht einen Befehl zum Loslassen), Schleudern (der Schulterwurf wirft weiter, der Aufprall schadet je verbliebenem Feld, gegen die Wand wird die Nähe zum Schaden; technisch ein Modifikator auf die Weite des Stoßens), große Wesen halten (braucht eine Größe der Wesen)

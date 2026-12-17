@@ -56,6 +56,12 @@ export default {
     text: "gegenstand.hopfenkette", aufhebbar: true, gewicht: 100,
     ausruestung: { platz: "hals", zeit: 50, modifikatoren: [{ ziel: "regeneration.lp", art: "prozent", betrag: 20 }] },
   },
+  // magisch (Tag magie, src/systeme/magiegespuer.js), damit das Gespür für Magie etwas zu spüren hat; nur als Typ,
+  // in keiner Ebene, sonst ändern sich die Fingerabdrücke (tests/ebenen.test.js)
+  segensamulett: {
+    text: "gegenstand.segensamulett", aufhebbar: true, gewicht: 100, tags: ["magie"],
+    ausruestung: { platz: "hals", zeit: 50, modifikatoren: [{ ziel: "widerstand", tag: "magie", art: "plus", betrag: 10 }] },
+  },
   kupferring: {
     text: "gegenstand.kupferring", aufhebbar: true, gewicht: 20, tags: ["kupfer"],
     ausruestung: { platz: "finger", zeit: 50, modifikatoren: [{ ziel: "willenskraft", art: "plus", betrag: 5 }, KUPFERSET] },

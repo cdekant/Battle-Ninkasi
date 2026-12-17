@@ -3,9 +3,10 @@
 // minikartenBild rechnet ohne DOM (testbar): { breite, hoehe, felder: [farbe | null], gedaempft: [bool], punkte }
 //   felder:    je Feld (Zeile für Zeile) die Farbe des bekannten Geländes aus daten/zeichen.js, null für Unbekanntes
 //   gedaempft: bekannt, aber gerade nicht sichtbar (wird blasser gezeichnet)
-//   punkte:    [{ x, y, farbe, art }] art: "treppe", "gegenstand", "gegner", "verbuendet", "neutral", "ninkasi"
+//   punkte:    [{ x, y, farbe, art }] art: "treppe", "gegenstand", "magie", "gegner", "verbuendet", "neutral", "ninkasi"
 // Nur was Ninkasi kennt: Gelände und Treppen nach der Erinnerung (systeme/erinnerung.js), Gegenstände in Sicht oder
-// erinnert oder gespürt (systeme/schatzgespuer.js, auch auf unbekannten Feldern), Wesen nur in Sicht.
+// erinnert oder gespürt (systeme/schatzgespuer.js, auch auf unbekannten Feldern), gespürte magische Gegenstände
+// (systeme/magiegespuer.js, ebenso) als eigener Punkt über dem Gegenstand, Wesen nur in Sicht.
 // zeichnen() malt das Bild mit feldgroesse Pixeln je Feld auf ein Canvas; derselbe Code dient der Minikarte in der
 // Seitenleiste und der Übersichtskarte (Fenster "karte").
 
@@ -17,6 +18,7 @@ import { beziehungZwischen, urheberVon } from "../systeme/fraktionen.js";
 export const PUNKTFARBEN = {
   treppe: "#f2c14e",
   gegenstand: "#c87533",
+  magie: "#4fd1c5",
   gegner: "#e5533d",
   verbuendet: "#5aa9e6",
   neutral: "#9a9a9a",
@@ -36,8 +38,9 @@ export function minikartenBild(spiel, zeichensatz) {
     for (let x = 0; x < ebene.breite; x++) {
       const index = y * ebene.breite + x;
       const name = bekannterGelaendeName(spiel, x, y);
-      // gespürte Gegenstände (systeme/schatzgespuer.js) auch auf unbekannten Feldern
+      // gespürte Gegenstände und gespürte Magie (systeme/schatzgespuer.js, systeme/magiegespuer.js) auch auf unbekannten Feldern
       const erinnert = erinnerteDingeAuf(ebene, index);
+      if (erinnert.gespuerteMagie) punkte.push({ x, y, farbe: PUNKTFARBEN.magie, art: "magie" });
       if (name === null) {
         if (erinnert.gespuerteGegenstaende.length) punkte.push({ x, y, farbe: PUNKTFARBEN.gegenstand, art: "gegenstand" });
         continue;
@@ -61,7 +64,7 @@ export function minikartenBild(spiel, zeichensatz) {
     }
   }
   // Wesen über Gegenständen und Treppen, Ninkasi zuletzt
-  const rang = { treppe: 0, gegenstand: 1, neutral: 2, verbuendet: 3, gegner: 4 };
+  const rang = { treppe: 0, gegenstand: 1, magie: 2, neutral: 3, verbuendet: 4, gegner: 5 };
   punkte.sort((erster, zweiter) => rang[erster.art] - rang[zweiter.art]);
   punkte.push({ x: gesteuerte.position.x, y: gesteuerte.position.y, farbe: PUNKTFARBEN.ninkasi, art: "ninkasi", id: gesteuerte.id });
   return { breite: ebene.breite, hoehe: ebene.hoehe, felder, gedaempft, punkte };

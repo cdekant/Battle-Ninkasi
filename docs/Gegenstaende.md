@@ -1,6 +1,6 @@
 # Battle Ninkasi - Gegenstände
 
-Stand: 2026-12-15
+Stand: 2026-12-17
 
 Zuständig für: `src/systeme/inventar.js`, `src/systeme/ausruestung.js`, `src/systeme/bestreichen.js`, `src/systeme/verschleiss.js`, `src/systeme/kennen.js`
 
@@ -57,6 +57,7 @@ Daten:
 + Eignung zum Parieren: ein Modifikator der Waffe auf `parieren` (siehe [Wesen.md](Wesen.md), Kampfwerte), meist in Prozent, so wirkt er auf die Punkte aus den Skills und ohne Skill gar nicht; Probewerte Fasshammer, Prüfzweihänder und Fackel -50 %, Dolch -25 %, Schwert, Speer und Kelle neutral; das Tempo der Waffe bestimmt die Abklingzeit der Parade
 + Art der Rüstung: der erste Tag des Stücks mit einem Faktor in `regeln.ausruestung.verlangsamungJeKg` (Zehntelprozent je kg), heute `ruestung_leicht` 10, `ruestung_schwer` 13 und `schild` 10; ein Stück mit Art ist Rüstung, ein Schild bremst also wie sie und zählt angelegt nicht zur Last
 + `schild: { blocken, gegen }`: ein Schild, nur an einem Stück mit dem Tag `schild` (Datenprüfung); `blocken` Punkte (ganze Zahl ab 0) gegen Angriffe mit einem Tag aus `gegen` (nicht leer); Probewerte Prüfschild 20 gegen `nahkampf`, `fernkampf`, `wurf` und `geschoss`, 4 kg, `ausweichabzug` 3, Deckung als Modifikator `widerstand` mit Tag `flaeche` 20, gewährt den Schildschlag (Fähigkeit, Trefferwurf 80, 1W4+2 stumpf, stößt ein Feld, Abklingzeit 500, Tag `schildschlag`)
++ Magisch: ein Stück mit dem Tag `magie` oder einer gewährten Fähigkeit mit dem Tag `magie` spürt das Gespür für Magie, am Boden und angelegt an seiner Trägerin (siehe [Welt.md](Welt.md), Sicht und Erinnerung); ein Fluch allein ist keine Magie; Probestück Segensamulett (Hals, Widerstand gegen `magie` +10, nur als Typ, in keiner Ebene)
 + `verflucht: true` am Gegenstand, `fluchBekannt` nach dem Anlegen oder dem Fluchgespür beim Aufheben (siehe Unbekanntes)
 + Angelegt ist, was in `ausgeruestet: [IDs]` am Wesen steht; der Gegenstand bleibt im Inventar
 + `licht` am Gegenstand (etwa eine Laterne): leuchtet angelegt vom Feld der Trägerin aus und am Boden, im Gepäck nicht (siehe [Welt.md](Welt.md), Licht)

@@ -20,6 +20,7 @@ import { reichweiteSicht, sichtJeStufe } from "../src/systeme/sicht.js";
 import { reichweiteDuft, haltbarkeitDuft } from "../src/systeme/duft.js";
 import { reichweiteSpueren } from "../src/systeme/sinne.js";
 import { reichweiteSchaetze, reichweiteSchatzart } from "../src/systeme/schatzgespuer.js";
+import { reichweiteMagie } from "../src/systeme/magiegespuer.js";
 import { trefferanteil, anteilInProzent, widerstandGegen, schadenNachWiderstand, kampfwert, nahkampf, ruestungGegen } from "../src/systeme/kampf.js";
 import { zustandSetzen, istWehrlos } from "../src/systeme/zustaende.js";
 import { rateBeimPegel, gewinnJeTreffer, anteilImKampf, optimalerPegel, rauschchance, filmrisschance } from "../src/systeme/stoffwechsel.js";
@@ -631,6 +632,23 @@ test("Grundgerüst Gespür für Schätze: ohne das Set spürt Ninkasi keine Gege
   stufeSetzen(ninkasi, tiers[1], schwellenVon(spiel, skillVon(spiel, tiers[1]))[4]);
   assert.equal(reichweiteSchatzart(spiel, ninkasi), 5 * geselle);
   assert.equal(reichweiteSchatzart(spiel, ninkasi), reichweiteSchaetze(spiel, ninkasi), "der volle Geselle erkennt die Art so weit, wie sie spürt");
+});
+
+test("Grundgerüst Gespür für Magie: ohne das Set spürt Ninkasi keine Magie, der Lehrling in den Raum hinter einer Wand, der Geselle so weit wie die übrigen Gespüre", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "gespuer_magie");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2]);
+  assert.equal(reichweiteMagie(spiel, ninkasi), 0, "ohne das Set spürt sie nichts");
+  const fest = spiel.daten.regeln.wahrnehmung.spuerkostenFest;
+  stufeSetzen(ninkasi, tiers[0], schwellenVon(spiel, skillVon(spiel, tiers[0]))[4]);
+  assert.ok(reichweiteMagie(spiel, ninkasi) > fest, "der volle Lehrling spürt in den Raum hinter einer Wand");
+  assert.ok(reichweiteMagie(spiel, ninkasi) <= 2 * fest, "aber nicht hinter zwei");
+  stufeSetzen(ninkasi, tiers[1], schwellenVon(spiel, skillVon(spiel, tiers[1]))[4]);
+  assert.ok(reichweiteMagie(spiel, ninkasi) > 3 * fest, "der volle Geselle spürt noch hinter drei Wände");
+  assert.ok(reichweiteMagie(spiel, ninkasi) < 4 * fest + 1, "hinter vier nichts mehr");
+  const weiteSchaetze = 5 * skillVon(spiel, "gespuer_schaetze_lehrling").jeStufe[0].betrag;
+  assert.equal(reichweiteMagie(spiel, ninkasi), weiteSchaetze, "voll so weit wie das Gespür für Schätze");
 });
 
 test("Grundgerüst Schleichen: vier Tiers, Ninkasi wird später bemerkt, ihre Spur trägt kürzer und verfliegt früher, ein Mord im Hinterhalt bleibt still", () => {

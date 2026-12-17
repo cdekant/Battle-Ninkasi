@@ -91,33 +91,39 @@ function erinnerterBezug(zustand, eintrag) {
   return bezug;
 }
 
-// Wie viele Wesen auf einem Feld, das sie nicht sieht, Ninkasi nur spürt (systeme/sinne.js): Ort ja, Art nein
-export function gespuerteWesenAuf(spiel, feld) {
+// Wie viele Wesen auf einem Feld, das sie nicht sieht, Ninkasi auf diese Art wahrnimmt (systeme/sinne.js): "gespuert"
+// oder "magisch" (systeme/magiegespuer.js); Ort ja, Art nein
+export function gespuerteWesenAuf(spiel, feld, art = "gespuert") {
   const zustand = spiel.zustand;
   const gesteuerte = gesteuerteEntitaet(zustand);
   if (!gesteuerte || istSichtbar(zustand, feld.x, feld.y)) return 0;
-  return entitaetenAuf(zustand, feld.x, feld.y).filter((entitaet) => istWesen(entitaet) && wahrnehmungsart(spiel, gesteuerte, entitaet) === "gespuert").length;
+  return entitaetenAuf(zustand, feld.x, feld.y).filter((entitaet) => istWesen(entitaet) && wahrnehmungsart(spiel, gesteuerte, entitaet) === art).length;
 }
 
 // Was Ninkasi über ein Feld weiß, oder null (außerhalb der Karte oder unbekannt und nichts gespürt):
 // { x, y, sichtbar, gelaende, schichten: [{ schicht, art, menge }], gegenstaende: [id], fallen: [id], wesen: [Beschreibung],
-//   gespuert: Anzahl, erinnert: { gegenstaende: [{ typ, text, etikett?, anzahl }], fallen: [{ typ, text }],
-//   gespuerteGegenstaende: [art oder null] } }
+//   gespuert: Anzahl, magisch: Anzahl, erinnert: { gegenstaende: [{ typ, text, etikett?, anzahl }], fallen: [{ typ, text }],
+//   gespuerteGegenstaende: [art oder null], gespuerteMagie: Anzahl } }
 // Außer Sicht kommen Gelände und Oberfläche (menge null) aus der Erinnerung, Gegenstände und Fallen stehen unter erinnert;
-// gespürte Wesen zählt gespuert, gespürte Gegenstände (systeme/schatzgespuer.js) stehen mit ihrer Art unter erinnert,
-// beides auch auf einem unbekannten Feld (dann ist gelaende null)
+// gespürte Wesen zählt gespuert, magisch gespürte magisch, gespürte Gegenstände (systeme/schatzgespuer.js) stehen mit
+// ihrer Art unter erinnert, gespürte magische (systeme/magiegespuer.js) als Anzahl, alles auch auf einem unbekannten Feld
+// (dann ist gelaende null)
 export function feldBeschreiben(spiel, feld) {
   const zustand = spiel.zustand;
   const ebene = zustand.ebene;
   if (!feld || !aufDerKarte(ebene, feld.x, feld.y)) return null;
   const gespuert = gespuerteWesenAuf(spiel, feld);
+  const magisch = gespuerteWesenAuf(spiel, feld, "magisch");
   const bekannt = feldBekannt(ebene, feld.x, feld.y);
   const dinge = erinnerteDingeAuf(ebene, feldIndex(ebene, feld.x, feld.y));
-  if (!bekannt && !gespuert && !dinge.gespuerteGegenstaende.length) return null;
+  if (!bekannt && !gespuert && !magisch && !dinge.gespuerteGegenstaende.length && !dinge.gespuerteMagie) return null;
   const sichtbar = istSichtbar(zustand, feld.x, feld.y);
   const gelaende = sichtbar ? gelaendeName(spiel, feld.x, feld.y) : bekannterGelaendeName(spiel, feld.x, feld.y);
-  const beschreibung = { x: feld.x, y: feld.y, sichtbar, gelaende, schichten: [], gegenstaende: [], fallen: [], wesen: [], gespuert, erinnert: { gegenstaende: [], fallen: [], gespuerteGegenstaende: [] } };
-  if (!sichtbar) beschreibung.erinnert.gespuerteGegenstaende = dinge.gespuerteGegenstaende.map((eintrag) => eintrag.art);
+  const beschreibung = { x: feld.x, y: feld.y, sichtbar, gelaende, schichten: [], gegenstaende: [], fallen: [], wesen: [], gespuert, magisch, erinnert: { gegenstaende: [], fallen: [], gespuerteGegenstaende: [], gespuerteMagie: 0 } };
+  if (!sichtbar) {
+    beschreibung.erinnert.gespuerteGegenstaende = dinge.gespuerteGegenstaende.map((eintrag) => eintrag.art);
+    beschreibung.erinnert.gespuerteMagie = dinge.gespuerteMagie;
+  }
   if (!bekannt) return beschreibung;
   if (!sichtbar) {
     if (dinge.oberflaeche) beschreibung.schichten.push({ schicht: "oberflaeche", art: dinge.oberflaeche, menge: null });
@@ -167,7 +173,7 @@ function grundwertVon(spiel, wesen, name) {
 // nicht 0 sind oder Modifikatoren haben; Modifikatoren mit Bedingungen an ein Gegenüber zählen hier nicht
 // (ohne Umstände); Kampfwerte nie unter 0 wie in systeme/kampf.js
 export function werteAufschluesseln(spiel, wesen) {
-  const namen = [...HOECHSTWERTE.filter((name) => wesen.werte?.[name] && hatHoechstwert(wesen, name)), "genauigkeit", ...KAMPFWERTE, "reichweiteSicht", "reichweiteSpueren", "reichweiteSchaetze", "reichweiteSchatzart"];
+  const namen = [...HOECHSTWERTE.filter((name) => wesen.werte?.[name] && hatHoechstwert(wesen, name)), "genauigkeit", ...KAMPFWERTE, "reichweiteSicht", "reichweiteSpueren", "reichweiteSchaetze", "reichweiteSchatzart", "reichweiteMagie"];
   const ergebnis = [];
   for (const name of namen) {
     const grundwert = grundwertVon(spiel, wesen, name);

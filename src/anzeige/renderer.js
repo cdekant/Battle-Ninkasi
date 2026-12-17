@@ -20,6 +20,8 @@ import { variantenTile } from "./varianten.js";
 const GESPUERT = { zeichen: "?", farbe: "#c9a0dc" };
 // Zeichen für einen Gegenstand, den Ninkasi nur spürt (systeme/schatzgespuer.js), ohne seine Art
 const GESPUERTER_GEGENSTAND = { zeichen: "*", farbe: "#e0c068" };
+// Zeichen für Magie, die Ninkasi spürt (systeme/magiegespuer.js), an einem Wesen oder einem Gegenstand
+const GESPUERTE_MAGIE = { zeichen: "¤", farbe: "#4fd1c5" };
 
 // Deckkraft der Feldschichten: Oberfläche und Feuer fest, Gas mit der Menge zunehmend bis höchstens GAS_DECKKRAFT
 const OBERFLAECHE_DECKKRAFT = 0.4, FEUER_DECKKRAFT = 0.6, GAS_DECKKRAFT = 0.6, GAS_VOLL = 100;
@@ -172,23 +174,23 @@ export class Renderer {
 
   // Wesen, die Ninkasi nur spürt (systeme/sinne.js), und Gegenstände, die sie gespürt erinnert (systeme/schatzgespuer.js),
   // auch auf unbekannten Feldern: je ein neutrales Zeichen ohne Art, über dem Licht, damit es auch im Finstern zu sehen
-  // ist; ein Wesen deckt den Gegenstand darunter
+  // ist; ein Wesen deckt den Gegenstand darunter, Magie (systeme/magiegespuer.js) an einem Wesen oder Gegenstand deckt beide
   gespuertesZeichnen(spiel, kamera, ansicht, zoom) {
     const gesteuerte = gesteuerteEntitaet(spiel.zustand);
     if (!gesteuerte?.position) return;
     const ebene = spiel.zustand.ebene;
-    for (const [indexText, dinge] of Object.entries(ebene.erinnerteDinge ?? {})) {
-      if (!dinge.gespuerteGegenstaende) continue;
-      const { x, y } = feldVonIndex(ebene, Number(indexText));
+    const zeichnenAuf = (x, y, name, eintrag) => {
       const bildX = x - kamera.x, bildY = y - kamera.y;
-      if (bildX < 0 || bildY < 0 || bildX >= ansicht.breite || bildY >= ansicht.hoehe) continue;
-      this.feldZeichnen(bildX, bildY, zoom, "gespuerter_gegenstand", GESPUERTER_GEGENSTAND, 1);
-    }
-    for (const wesen of wesenMitWahrnehmungsart(spiel, gesteuerte, "gespuert")) {
-      const bildX = wesen.position.x - kamera.x, bildY = wesen.position.y - kamera.y;
-      if (bildX < 0 || bildY < 0 || bildX >= ansicht.breite || bildY >= ansicht.hoehe) continue;
-      this.feldZeichnen(bildX, bildY, zoom, "gespuert", GESPUERT, 1);
-    }
+      if (bildX < 0 || bildY < 0 || bildX >= ansicht.breite || bildY >= ansicht.hoehe) return;
+      this.feldZeichnen(bildX, bildY, zoom, name, eintrag, 1);
+    };
+    const dingeMit = (feld) => Object.entries(ebene.erinnerteDinge ?? {})
+      .filter(([, dinge]) => dinge[feld])
+      .map(([indexText]) => feldVonIndex(ebene, Number(indexText)));
+    for (const { x, y } of dingeMit("gespuerteGegenstaende")) zeichnenAuf(x, y, "gespuerter_gegenstand", GESPUERTER_GEGENSTAND);
+    for (const wesen of wesenMitWahrnehmungsart(spiel, gesteuerte, "gespuert")) zeichnenAuf(wesen.position.x, wesen.position.y, "gespuert", GESPUERT);
+    for (const { x, y } of dingeMit("gespuerteMagie")) zeichnenAuf(x, y, "gespuerte_magie", GESPUERTE_MAGIE);
+    for (const wesen of wesenMitWahrnehmungsart(spiel, gesteuerte, "magisch")) zeichnenAuf(wesen.position.x, wesen.position.y, "gespuerte_magie", GESPUERTE_MAGIE);
   }
 
   // Farbe eines Felds in der Lichtkarte: Grau nach der Stufe, getönt nach den Farben der Quellen (gewichtet nach Beitrag)

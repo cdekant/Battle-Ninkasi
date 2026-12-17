@@ -65,6 +65,7 @@ export default {
     fackel: { zeichen: "(", farbe: "#ff9a3c" },
     lederhose: { zeichen: "[", farbe: "#a07a4a" },
     hopfenkette: { zeichen: "\"", farbe: "#8fbf4a" },
+    segensamulett: { zeichen: "\"", farbe: "#4fd1c5" },
     kupferring: { zeichen: "=", farbe: "#c87533" },
     dolch: { zeichen: ")", farbe: "#d0d0d0" },
     pruefschwert: { zeichen: ")", farbe: "#a8b8c8" },
