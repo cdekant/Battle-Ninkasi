@@ -196,6 +196,23 @@ export default {
       },
     },
   },
+  // Letzter Stand (daten/skills.js): Ninkasi mit der Grundausstattung und zwei Bier gegen drei Normwesen, die sie oft
+  // töten, ohne und mit Letzter Stand auf Stufe 1 (190 EP für die heutige Ninkasi)
+  letzter_stand: {
+    text: "arena.letzter_stand", karte: "arena_offen", taktik: "nahkampf",
+    ninkasi: { gepaeck: [{ typ: "bier", anzahl: 2 }] },
+    wellen: [[{ typ: "normwesen_3", anzahl: 3 }]],
+    varianten: {
+      ninkasi: {
+        ohne: { gepaeck: [{ typ: "bier", anzahl: 2 }] },
+        mit: { gepaeck: [{ typ: "bier", anzahl: 2 }], skills: { letzter_stand: 200 } },
+      },
+      gegner: {
+        drei_s3: { wellen: [[{ typ: "normwesen_3", anzahl: 3 }]] },
+        drei_s4: { wellen: [[{ typ: "normwesen_4", anzahl: 3 }]] },
+      },
+    },
+  },
   // Ninkasi mit der Grundausstattung gegen eine Schützin, die Abstand hält
   schuetzin: {
     text: "arena.schuetzin", karte: "arena_offen", taktik: "fernkampf", abstand: 6,

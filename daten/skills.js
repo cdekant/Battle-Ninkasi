@@ -11,6 +11,12 @@ const ZAEHIGKEIT = {
   jeStufe: [{ ziel: "lp", art: "prozent", betrag: 7 }],
 };
 
+// Letzter Stand: ein Tier, Rang 4 (src/systeme/letzterstand.js); ab Stufe 1 lässt ein tödlicher Treffer Ninkasi mit
+// 1 LP stehen und schützt sie so bis nach ihrer nächsten eigenen Aktion (daten/zustaende.js letzter_stand); danach ruht er
+// für regeln.kampf.letzterStandAbklingzeit 600000 Zeiteinheiten, -11 % je Stufe: Stufe 1 534000 (etwa drei gründliche
+// Ebenen), Stufe 5 270000 (etwa anderthalb); keine Chance, kein Würfeln
+const LETZTER_STAND = { set: "letzter_stand", primaer: "trinkfestigkeit", sekundaer: "koerperlichkeit" };
+
 // Dauerlauf: Bewegen wird schneller, -2 % Kosten fürs Bewegen je Stufe; bei "multiplizieren" mal 0,9 je vollendetem
 // Tier: Ninkasis 120 werden zu 108, 97, 87 und 79, Lehrling und Geselle holen den Rückstand auf die Norm 100 auf
 const DAUERLAUF = {
@@ -585,6 +591,11 @@ export default {
   zaehigkeit_geselle: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_geselle", tier: 2 },
   zaehigkeit_meister: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_meister", tier: 3 },
   zaehigkeit_goettlich: { ...ZAEHIGKEIT, text: "skill.zaehigkeit_goettlich", tier: 4 },
+  letzter_stand: {
+    ...LETZTER_STAND, text: "skill.letzter_stand", tier: 1, rang: 4,
+    jeStufe: [{ ziel: "abklingzeit", tag: "letzter_stand", art: "prozent", betrag: -11 }],
+    abStufe: { 1: { modifikatoren: [{ ziel: "letzterStand", art: "plus", betrag: 1 }] } },
+  },
   dauerlauf_lehrling: { ...DAUERLAUF, text: "skill.dauerlauf_lehrling", tier: 1 },
   dauerlauf_geselle: { ...DAUERLAUF, text: "skill.dauerlauf_geselle", tier: 2 },
   dauerlauf_meister: { ...DAUERLAUF, text: "skill.dauerlauf_meister", tier: 3 },

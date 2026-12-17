@@ -1,6 +1,6 @@
 # Battle Ninkasi - Skills
 
-Stand: 2026-12-16
+Stand: 2026-12-17
 
 Mitprüfen bei Änderungen: [Charakter.md](Charakter.md), [Wesen.md](Wesen.md), [Welt.md](Welt.md), [Gegenstaende.md](Gegenstaende.md), [Wirkungen.md](Wirkungen.md), [Texte.md](Texte.md), [Brauen.md](Brauen.md), [Stoffwechsel.md](Stoffwechsel.md), [Entwicklung.md](Entwicklung.md)
 
@@ -50,9 +50,13 @@ Umsetzung: teilweise, siehe [Entwicklung.md](Entwicklung.md), Grundgerüst und P
 
 ### Letzter Stand
 
-+ Ein tödlicher Treffer lässt Ninkasi mit 1 LP stehen
-+ Ein eigenes Set mit nur einem Tier, nicht Teil der Zähigkeit
-+ Offen: Eigenschaften; wie oft er greift (eine Chance, die mit der Stufe wächst, eine Abklingzeit in Spielzeit oder beides; "einmal je Ebene" ist wenig nachvollziehbar); ohne Abklingzeit darf die Chance nie sicher werden, sonst wäre Ninkasi unsterblich; was die Stufen unterscheidet
+**Im Spiel**
+
++ Eigenschaften: Trinkfestigkeit, sekundär Körperlichkeit
++ Ein tödlicher Treffer lässt Ninkasi mit 1 LP stehen; bis nach ihrer nächsten eigenen Handlung stirbt sie nicht, auch nicht an einem zweiten Gegner, an Gift oder Blutung, so bleibt ihr ein Zug zum Trinken, Fliehen oder Zuschlagen; ein erzwungenes Warten, etwa betäubt, zählt als Handlung
++ Ein eigenes Set mit nur einem Tier und hohem Rang, nicht Teil der Zähigkeit; ein göttlicher Tier brächte ihn nur näher an die Unsterblichkeit
++ Wie oft er greift, sagt allein eine Abklingzeit in Spielzeit, ohne Chance: schon die erste Stufe rettet sicher, mit etwa drei gründlich gespielten Ebenen zwischen zwei Rettungen, die Stufen kürzen sie auf etwa anderthalb; wer schnell absteigt, hat ihn auf der nächsten Ebene vielleicht noch nicht zurück
++ Ein rettender Gegenstand oder Zustand geht vor, der Letzte Stand bleibt dann bereit
 
 ### Dauerlauf
 
@@ -103,7 +107,7 @@ Umsetzung: teilweise, siehe [Entwicklung.md](Entwicklung.md), Grundgerüst und P
 + Vier Tiers, jeder wirkt gleich auf Gewicht und Abzug; die Tiers vervielfachen sich
 + Schutz gegen Krits gehört nicht zu den Rüstungsskills: gegen magische und psionische Krits hilft keine Panzerung (Idee in [Ausblick.md](Ausblick.md), Schutz gegen Krits)
 
-Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Skills und Lernen, Zahlen der Sets im Spiel in [Entwicklung.md](Entwicklung.md), Grundgerüst; offen: Ersatzwirkung aus einem Skill (Letzter Stand), das tiefe Wasser (Schwimmen), Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
+Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Skills und Lernen, Zahlen der Sets im Spiel in [Entwicklung.md](Entwicklung.md), Grundgerüst; offen: das tiefe Wasser (Schwimmen), Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Stoffwechsel und Pegel
 

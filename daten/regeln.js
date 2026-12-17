@@ -177,6 +177,10 @@ export default {
     // Aufschlag auf die Kosten der ganzen Aktion; zwei Dolche ohne Skill etwa so stark wie einer (Set Zwei Waffen)
     zweiteHand: { genauigkeit: 40, schaden: 50, kosten: 50 },
     wechselAbklingzeit: 3000, // Abklingzeit des freien Waffenwechsels (src/systeme/ausruestung.js), wie der Sprint
+    // Abklingzeit des Letzten Stands (src/systeme/letzterstand.js) vor dem Set, das sie schon ab Stufe 1 kürzt: mit Stufe 1
+    // etwa drei gründlich gespielte Ebenen (der räumende Bot braucht im Median rund 1770 Weltticks je Ebene,
+    // docs/Entwicklung.md, Messwerte)
+    letzterStandAbklingzeit: 600000,
     losreissen: 25, // Chance in Prozent, sich mit einem Schritt aus dem Festhalten zu reißen (src/systeme/festhalten.js)
     nachwirkung: 500, // so lange nach dem letzten Angriff (eigener oder erlittener) ist ein Wesen im Kampf (src/systeme/kampfzustand.js)
   },

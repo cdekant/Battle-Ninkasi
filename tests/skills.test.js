@@ -33,6 +33,7 @@ import { kennerschaftVon, fluchGespuerVon } from "../src/systeme/kennen.js";
 import { pflegeVon } from "../src/systeme/verschleiss.js";
 import { glimmerZuwachs } from "../src/systeme/glimmer.js";
 import { losreissChance } from "../src/systeme/festhalten.js";
+import { letzterStandBereit, letzterStandAbklingzeit } from "../src/systeme/letzterstand.js";
 import {
   schwellenVon, stufeVon, skillVon, epAufSkill, epBisHoechststufe, skillGesperrt, voraussetzungenVon,
   eigenschaftGrundwert, eigenschaftWirksam, epBisStufe, bezahlbareStufe, lernvorschau, ermoeglicht, skillUebersicht, lerntempoProzent,
@@ -2160,6 +2161,26 @@ test("Grundgerüst Waffenwechsel: vier Tiers machen den Wechsel billiger, den An
   voll(goettlich);
   assert.equal(modifiziert(spiel, ninkasi, "abklingzeit", abklingzeit, { tags: ["waffenwechsel"] }), abklingzeit / 2, "göttlich: Abklingzeit halbiert");
   assert.equal(modifiziert(spiel, ninkasi, "abklingzeit", abklingzeit, { tags: ["sprint"] }), abklingzeit, "der Sprint bleibt");
+});
+
+test("Grundgerüst Letzter Stand: ein Tier, ab Stufe 1 bereit, die Abklingzeit sinkt von etwa drei auf etwa anderthalb gründliche Ebenen", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "letzter_stand");
+  assert.deepEqual(tiers, ["letzter_stand"]);
+  assert.equal(skillVon(spiel, "letzter_stand").rang, 4);
+  assert.equal(letzterStandBereit(spiel, ninkasi), false, "ohne Skill nie");
+  const grund = spiel.daten.regeln.kampf.letzterStandAbklingzeit;
+  const betrag = skillVon(spiel, "letzter_stand").jeStufe.find((modifikator) => modifikator.ziel === "abklingzeit").betrag;
+  const schwellen = schwellenVon(spiel, skillVon(spiel, "letzter_stand"));
+  const ebene = 177000; // gründlich gespielte Ebene, Median des räumenden Bots (docs/Entwicklung.md, Messwerte)
+  stufeSetzen(ninkasi, "letzter_stand", schwellen[0]);
+  assert.equal(letzterStandBereit(spiel, ninkasi), true, "ab Stufe 1");
+  assert.equal(letzterStandAbklingzeit(spiel, ninkasi), (grund * (100 + betrag)) / 100);
+  assert.equal(Math.round(letzterStandAbklingzeit(spiel, ninkasi) / ebene), 3, "Stufe 1: etwa drei Ebenen");
+  stufeSetzen(ninkasi, "letzter_stand", schwellen[4]);
+  assert.equal(letzterStandAbklingzeit(spiel, ninkasi), (grund * (100 + 5 * betrag)) / 100);
+  assert.equal(Math.round((2 * letzterStandAbklingzeit(spiel, ninkasi)) / ebene), 3, "Stufe 5: etwa anderthalb Ebenen");
 });
 
 test("Grundgerüst Bestreichen: vier Tiers machen den Anstrich haltbarer, schneller aufgetragen, reich an Munition und kritisch stärker", () => {

@@ -4,7 +4,7 @@
 //   name: { text, sets: [set] }; jedes Set aus daten/skills.js steht in genau einer Gruppe
 
 export default {
-  koerper_und_bewegung: { text: "skillgruppe.koerper_und_bewegung", sets: ["zaehigkeit", "dauerlauf", "sprint", "tragen", "leichte_ruestung", "schwere_ruestung"] },
+  koerper_und_bewegung: { text: "skillgruppe.koerper_und_bewegung", sets: ["zaehigkeit", "letzter_stand", "dauerlauf", "sprint", "tragen", "leichte_ruestung", "schwere_ruestung"] },
   stoffwechsel_und_pegel: { text: "skillgruppe.stoffwechsel_und_pegel", sets: ["leber", "standfestigkeit", "lp_regeneration", "kampf_lp_regeneration", "mp_regeneration", "kampf_mp_regeneration", "rauschgeist", "abwehr", "kampftrinken", "kampfrausch", "rauschkraft", "bierbauch", "durststrecke"] },
   wahrnehmung: { text: "skillgruppe.wahrnehmung", sets: ["fernsicht", "nachtsicht", "daemmersicht", "gespuer_wesen", "fallengespuer", "schleichen", "unauffaelligkeit", "kennerschaft"] },
   kampf: { text: "skillgruppe.kampf", sets: ["ausweichen", "reaktion", "parieren", "abhaertung_hitze", "abhaertung_aetzendes", "abhaertung_strom", "abhaertung_kaelte", "faustkampf", "trunkene_faust", "ringen", "griffe", "nahkampf_allgemein", "kurze_klingen", "lange_klingen", "wuchtwaffen", "stangenwaffen", "zweihand", "zwei_waffen", "fechten", "waffenwechsel", "fernkampf_allgemein", "werfen", "spannwaffen", "schildkampf", "praezision", "bestreichen"] },

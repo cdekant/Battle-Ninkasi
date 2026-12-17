@@ -13,7 +13,7 @@ import { anmelden, holen } from "./register.js";
 import { wurfWuerfel, wurfProzent } from "./wurf.js";
 import { hakenAusloesen, melden, bezugAuf } from "./ereignisse.js";
 import { effektAnwenden, wertAendern, ursprungAus, beteiligteAus, kontextVervollstaendigen } from "./effekte.js";
-import { prozentVon, prozentWiederholt, geteiltGerundet } from "./werte.js";
+import { prozentVon, prozentWiederholt, geteiltGerundet, lebenswertName } from "./werte.js";
 
 // Menge eines Schritts:
 //   wuerfel: "1W6+2" | menge: 5 | menge: { aus: "summeSchaden", prozent?: 50 } (aus der Ablage kontext.werte)
@@ -106,6 +106,17 @@ bausteinAnmelden("wert_aendern", { wertName: "text", ...MENGE }, (spiel, kontext
   if (!ziel || !ziel.werte || !ziel.werte[parameter.wertName]) return;
   const geaendert = wertAendern(spiel, ziel, parameter.wertName, mengeBestimmen(spiel, kontext, parameter), ursprungAus(kontext));
   melden(spiel, "wert_geaendert", { ziel: bezugAuf(ziel), wertName: parameter.wertName, menge: geaendert });
+}, { brauchtZiel: true });
+
+// Hebt einen Wert des Ziels auf mindestens eine Zahl, ein höherer bleibt (Letzter Stand: auf 1 LP); Parameter:
+// mindestens, wertName (Vorgabe der Lebenswert des Ziels); ohne eigene Meldung, das meldet, wer ihn nutzt (ein "+11 LP"
+// aus -10 LP sagte nichts)
+bausteinAnmelden("wert_mindestens", { wertName: "text?", mindestens: "ganzzahl" }, (spiel, kontext, parameter) => {
+  const ziel = spiel.zustand.entitaeten[kontext.zielId];
+  const wertName = parameter.wertName ?? lebenswertName(ziel ?? {});
+  const wert = ziel?.werte?.[wertName];
+  if (!wert || wert.aktuell >= parameter.mindestens) return;
+  wertAendern(spiel, ziel, wertName, parameter.mindestens - wert.aktuell, ursprungAus(kontext));
 }, { brauchtZiel: true });
 
 // Zufallsverzweigung: mit chance Prozent wirkt effekt, sonst (freiwillig) sonst; beide mit demselben Kontext,

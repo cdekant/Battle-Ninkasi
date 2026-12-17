@@ -1,6 +1,6 @@
 # Battle Ninkasi - Systemausbau
 
-Stand: 2026-12-16
+Stand: 2026-12-17
 
 Mitprüfen bei Änderungen: alle Dokumente, deren Punkte hier umgesetzt werden
 
@@ -110,6 +110,7 @@ Status: offen, ohne festen Platz in der Reihenfolge
 + Suche mit / in langen Listen (siehe [Oberflaeche.md](Oberflaeche.md), Fenster), damit das Filtern der Getränke nach Wirkung im Inventar (siehe [Brauen.md](Brauen.md), Inventar)
 + Gefahreneinschätzung beim Untersuchen
 + Blocken in der angezeigten Chance; Vorschau von Wirkungen innerhalb eines Effekts (siehe [Ausblick.md](Ausblick.md), Vorschau durch Simulation)
++ Abklingzeiten ohne Fähigkeit sichtbar machen, etwa im Charakterfenster beim Skill: Letzter Stand (Merker `letzterStandBereitAb`), freier Waffenwechsel (`wechselBereitAb`); heute sieht man nur den Zustand Letzter Stand nach der Rettung
 + Mindestpegel als Kante an der Schnellleiste; Restzeit des Verderbens im Gepäck ("frisch", "bald sauer")
 + Farbpalette des Spiels festlegen: die Farben der Oberfläche (heute verstreute Variablen in `stil.css`, Farben von Gelände und Schichten in `daten/zeichen.js`, Minikarte, Effekte des Titels in `src/anzeige/titeleffekte.js`) als eine benannte Liste mit Bedeutung, abgestimmt auf die Pixel-Palette (`grafik/palette.js`, [Tileset.md](Tileset.md)) und die Signalfarben, dazu die Palette für Farbenblinde; dokumentiert an einer Stelle in [Anzeige.md](Anzeige.md)
 + Titelbilder als Fortschritt (siehe [Titelbildschirm.md](Titelbildschirm.md), Entscheidungen): die Chronik zählt nur in den Spielarten, die freischalten dürfen, als Liste der zählenden statt `SPIELARTEN_OHNE_ZAEHLER`, damit eine neue Spielart von selbst nichts freischaltet; ein neu freigeschaltetes Bild zuerst zeigen und im Fenster `ende` melden; die Bilder selbst entstehen mit dem Inhalt
@@ -184,7 +185,7 @@ Status: offen
 
 Status: in Arbeit; der Entwurf aller Kategorien steht in [Skills.md](Skills.md), die Umsetzung läuft Set für Set; das Dokument ist der Skillkatalog im Entwurf und gehört zu den Grundfesten des Spieldesigns
 
-+ Umgesetzte Sets im Grundgerüst (Zahlen in [Entwicklung.md](Entwicklung.md), Grundgerüst): Zähigkeit, Dauerlauf, Sprint, Tragen, Leichte Rüstung, Schwere Rüstung, Leber, Standfestigkeit, Fernsicht, Nachtsicht, Dämmersicht, Gespür für Wesen, Fallengespür, Schleichen, Unauffälligkeit, Kennerschaft, Ausweichen, Reaktion, Abhärtung (Hitze, Ätzendes, Strom, Kälte), Faustkampf, Trunkene Faust, Ringen, Griffe, Nahkampf allgemein, Kurze Klingen, Lange Klingen, Wuchtwaffen, Stangenwaffen, Zweihand, Zwei Waffen, Fernkampf allgemein, Werfen, Spannwaffen, Schildkampf, Präzision, Bestreichen, Waffenwechsel, LP-Regeneration, Kampf-LP-Regeneration, MP-Regeneration, Kampf-MP-Regeneration, Rauschgeist, Abwehr, Kampftrinken, Rauschkraft, Bierbauch, Durststrecke, Willenskraft, Magieabwehr, Fokus, Magie allgemein, Selbstbeherrschung, Psi allgemein, Kampfrausch, Abschirmen, Parieren, Fechten; in [Skills.md](Skills.md) mit **Im Spiel** markiert
++ Umgesetzte Sets im Grundgerüst (Zahlen in [Entwicklung.md](Entwicklung.md), Grundgerüst): Zähigkeit, Letzter Stand, Dauerlauf, Sprint, Tragen, Leichte Rüstung, Schwere Rüstung, Leber, Standfestigkeit, Fernsicht, Nachtsicht, Dämmersicht, Gespür für Wesen, Fallengespür, Schleichen, Unauffälligkeit, Kennerschaft, Ausweichen, Reaktion, Abhärtung (Hitze, Ätzendes, Strom, Kälte), Faustkampf, Trunkene Faust, Ringen, Griffe, Nahkampf allgemein, Kurze Klingen, Lange Klingen, Wuchtwaffen, Stangenwaffen, Zweihand, Zwei Waffen, Fernkampf allgemein, Werfen, Spannwaffen, Schildkampf, Präzision, Bestreichen, Waffenwechsel, LP-Regeneration, Kampf-LP-Regeneration, MP-Regeneration, Kampf-MP-Regeneration, Rauschgeist, Abwehr, Kampftrinken, Rauschkraft, Bierbauch, Durststrecke, Willenskraft, Magieabwehr, Fokus, Magie allgemein, Selbstbeherrschung, Psi allgemein, Kampfrausch, Abschirmen, Parieren, Fechten; in [Skills.md](Skills.md) mit **Im Spiel** markiert
 + Zielzahl des Katalogs (siehe [Skills.md](Skills.md), Umfang): mindestens rund 100 Sets mit rund 350 Skills ohne die Sets späterer Epochen, mehr sind willkommen; der Entwurf hat heute rund 120 Sets mit rund 410 Skills, ohne die sieben Sets späterer Epochen rund 113 mit rund 385, dazu die Spezialisierungen je Waffentyp
 + Reihenfolge der Umsetzung, je Schritt eine Version der Reihe 0.100:
   + Set für Set nach [Skills.md](Skills.md) als Grundgerüst in `daten/skills.js`, nicht als Probeinhalt, weil sie das Spiel stark bestimmen; je Set ein Commit und eine Fix-Version, jedes gemessen gegen die Muster
@@ -193,7 +194,6 @@ Status: in Arbeit; der Entwurf aller Kategorien steht in [Skills.md](Skills.md),
 
 + Alle Kategorien entworfen: Körper und Bewegung, Stoffwechsel und Pegel, Wahrnehmung, Kampf, Brauen, Anlagen und Fallen, Soziales, Magie, Psi; offen bleibt die Umsetzung je Kategorie, wie unten aufgeführt
 + Angeborene Grundfähigkeiten: körperliche ohne Vorrat (Faustschlag, Werfen), die Gaben der Göttin ohne Vorrat (Brauen) und höchstens eine je Vorrat; die erste ist der Sprint (im Grundgerüst), die zweite das Meditieren für die MP, die dritte das Zeitblinzeln für die PP (siehe [Charakter.md](Charakter.md), Skills)
-+ Letzter Stand (Spieldesign in [Skills.md](Skills.md), Letzter Stand): eigenes Set mit einem Tier, zurückgestellt bis zur Diskussion; braucht eine Ersatzwirkung am Haken `vor_tod` aus einem Skill (`abStufe` kennt nur Modifikatoren und Auslöser) und je nach Entscheidung eine Chance je Stufe oder eine Abklingzeit
 + Gespür für Schätze und für Magie brauchen einen Sinn, der Gegenstände wahrnimmt; die Sinne im Register `sinne` nehmen bisher nur Wesen wahr
 + Kennerschaft, göttlich (verborgene Stärken wecken, Spieldesign in [Skills.md](Skills.md), Kennerschaft): braucht verborgene Eigenschaften und Affixe an Gegenständen, die erst nach dem Erkennen wirken (siehe [Ausblick.md](Ausblick.md), Erzeugte Gegenstände); dann vierter Tier `kennerschaft_goettlich`, und der Geselle spürt beim Aufheben auch Segen und Affixe, nicht nur den Fluch
 + Lauschen braucht einen Modifikator auf die Reichweite, mit der Lärm Ninkasi erreicht, die Nennung von Art und Anzahl im Log (Lärm eines Zugs gebündelt) und die Art der Wahrnehmung `gehoert` für die Anzeige auf der Karte

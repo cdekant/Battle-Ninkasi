@@ -27,6 +27,10 @@ export default {
     text: "zustand.getaeuscht", adjektiv: "adjektiv.getaeuscht", dauer: 200, endetNachAngriff: true,
     modifikatoren: [{ ziel: "ausweichen", art: "prozent", betrag: -50 }, { ziel: "blocken", art: "prozent", betrag: -50 }, { ziel: "parieren", art: "prozent", betrag: -50 }],
   },
+  // Letzter Stand (src/systeme/letzterstand.js, Set Letzter Stand): nach der Rettung fängt er jeden weiteren Tod ab und
+  // lässt die Trägerin bei 1 LP, bis nach ihrer nächsten eigenen Aktion (endetNachZug), auch ein erzwungenes Warten
+  // zählt; ohne Dauer, ohne Tags, so kürzt und löst ihn nichts
+  letzter_stand: { text: "zustand.letzter_stand", endetNachZug: true, ersatz: [{ bei: "vor_tod", effekt: "standhalten" }] },
   // Betäubung (src/systeme/betaeubung.js), die Dauer setzt der Baustein betaeuben; wehrlos bis zum nächsten Zug;
   // der Tag betaeubung für Modifikatoren auf dauer.zustand (Rauschkraft, Meister)
   betaeubt: { text: "zustand.betaeubt", adjektiv: "adjektiv.betaeubt", tags: ["kontrolle", "wehrlos", "betaeubung"] },

@@ -11,7 +11,8 @@
 //   text:        eigener Schlüssel der Meldung, sonst log.ersatz.<haken>.<herkunft>
 // Wo sie sitzen, in dieser Reihenfolge (Kaskade wie bei den Auslösern): am Wesen selbst, an seinen Zuständen
 // (zustaende.<name>.ersatz), an angelegten Gegenständen (ausruestung.ersatz), an Gegenständen im Gepäck (ersatz am
-// Gegenstand, die Ausnahme für passive Wirkungen aus dem Gepäck), dann aus dem Register "ersatzquellen". Gefragt wird
+// Gegenstand, die Ausnahme für passive Wirkungen aus dem Gepäck), dann aus dem Register "ersatzquellen" (mit dem Namen
+// des Hakens, damit eine Quelle für andere Haken gar nicht erst rechnet; Letzter Stand, systeme/letzterstand.js). Gefragt wird
 // nur das Ziel des Ereignisses; je Ereignis wirkt höchstens eine, und keine wirkt wieder, solange sie selbst läuft.
 // Wirkung je Haken:
 //   vor_tod:     nach dem Effekt wird der Tod abgebrochen; gewirkt hat sie nur, wenn der Lebenswert danach über 0
@@ -48,7 +49,7 @@ const JE_HAKEN = {
 };
 
 // Kandidaten einer Trägerin: [{ eintrag, schluessel, gegenstandId? | zustand?, verbrauchen(kettentiefe) }] in der Reihenfolge der Kaskade
-function ersatzDer(spiel, traegerin) {
+function ersatzDer(spiel, traegerin, hakenName) {
   const ergebnis = [];
   (traegerin.ersatz || []).forEach((eintrag, nummer) => ergebnis.push({
     eintrag, schluessel: `${traegerin.id}:${nummer}`,
@@ -70,7 +71,7 @@ function ersatzDer(spiel, traegerin) {
   }));
   for (const gegenstandId of angelegt) gegenstandsEintraege(gegenstandId, entitaetMitId(spiel.zustand, gegenstandId)?.ausruestung?.ersatz || [], "g");
   for (const gegenstandId of traegerin.inventar || []) gegenstandsEintraege(gegenstandId, entitaetMitId(spiel.zustand, gegenstandId)?.ersatz || [], "i");
-  for (const [, quelle] of alle("ersatzquellen")) ergebnis.push(...quelle(spiel, traegerin));
+  for (const [, quelle] of alle("ersatzquellen")) ergebnis.push(...quelle(spiel, traegerin, hakenName));
   return ergebnis;
 }
 
@@ -100,7 +101,7 @@ function ersatzPruefen(spiel, hakenName, kontext) {
   const traegerin = entitaetMitId(spiel.zustand, kontext.zielId);
   if (!traegerin || !regel.kommtInFrage(kontext)) return;
   const kettentiefe = (kontext.kettentiefe ?? 0) + 1;
-  for (const kandidat of ersatzDer(spiel, traegerin)) {
+  for (const kandidat of ersatzDer(spiel, traegerin, hakenName)) {
     const { eintrag, schluessel } = kandidat;
     if (eintrag.bei !== hakenName || laufende(spiel).has(schluessel)) continue;
     if (!passtZumEreignis(spiel, traegerin, eintrag, kontext)) continue;

@@ -8,6 +8,14 @@ export default {
   sprint_befreien: {
     schritte: [{ baustein: "zustand_entfernen", tag: "verlangsamung" }, { baustein: "zustand_entfernen", zustand: "festgehalten" }],
   },
+  // Letzter Stand (src/systeme/letzterstand.js): auf 1 LP, dann geschützt bis nach der nächsten eigenen Aktion;
+  // standhalten hält sie in dieser Zeit bei 1 LP (daten/zustaende.js letzter_stand)
+  letzter_stand: {
+    schritte: [{ baustein: "wert_mindestens", mindestens: 1 }, { baustein: "zustand_setzen", zustand: "letzter_stand" }],
+  },
+  standhalten: {
+    schritte: [{ baustein: "wert_mindestens", mindestens: 1 }],
+  },
   // Festhalten (daten/faehigkeiten.js): Genauigkeit wie der Faustschlag, bei Treffer festgehalten
   festhalten: {
     schritte: [{ baustein: "trefferwurf", genauigkeit: 80, effekt: "festhalten_treffer" }],

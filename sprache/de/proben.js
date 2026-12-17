@@ -591,6 +591,7 @@ export default {
   "arena.keller_reihe": "Reihe aus dem Keller, Tiefe 1",
   "arena.normwesen": "Normwesen der Stärken 1 bis 5",
   "arena.normwesen_drei": "Drei Normwesen derselben Stärke",
+  "arena.letzter_stand": "Letzter Stand gegen drei Normwesen",
   "arena.keller_alle": "Alle Gegner des Kellers, Tiefe 1",
   "arena.pruefwaffen": "Prüfwaffen gegen ein Normwesen",
   "arena.pruefwaffen_drei": "Prüfwaffen gegen drei Normwesen",

@@ -2,7 +2,7 @@
 // Daten (datenproben/zustaende.js):
 //   name: { text, adjektiv?, tags?, dauer?, stapel?, hoechstStapel?, verlauf?, modifikatoren?, jeTick?, beimBeginn?,
 //           beimEnde?, beimAblauf?, ausloeser?, gebundenAnQuelle?, endetUeberAbstand?, einzigeJeQuelle?, losreissbar?,
-//           endetMitWaffe?, endetNachAngriff?, endetMit?, waechst?, beiStapel?, faehigkeiten? }
+//           endetMitWaffe?, endetNachAngriff?, endetNachZug?, endetMit?, waechst?, beiStapel?, faehigkeiten? }
 //   adjektiv:     Textschlüssel eines Adjektivs, das vor dem Namen der Trägerin steht (Affix: ein gereiztes Essigbakterium)
 //   dauer:        Zeiteinheiten; ohne Angabe unbegrenzt, bis der Zustand entfernt wird
 //   stapel:       was beim erneuten Anwenden desselben Zustands geschieht (Vorgabe "erneuern"):
@@ -35,6 +35,9 @@
 //   losreissbar, endetMitWaffe: siehe systeme/festhalten.js
 //   endetNachAngriff: true  endet mit dem Grund "verbraucht" nach dem nächsten Trefferwurf gegen die Trägerin, von wem
 //                 auch immer (systeme/kampf.js trefferwurf), z.B. getäuscht durch die Finte (Fechten)
+//   endetNachZug: true  endet mit dem Grund "verbraucht" nach der nächsten eigenen Aktion der Trägerin, die nach dem Setzen
+//                 beginnt (vor_befehl merkt sie an der Instanz als zugBegonnen, zug_ende beendet); ein erzwungenes Warten
+//                 der Handlungsunfähigen zählt als Aktion (Letzter Stand)
 //   unterhalt: { mp: 2 } kostet die Trägerin je Welttick, vor jeTick; Modifikatoren auf unterhalt.<wert> mit den Tags;
 //              reicht ein Vorrat nicht, endet der Zustand mit dem Grund "unterhalt" (aufrechterhaltene Zauber)
 //   handlungsunfaehig: true  die Trägerin muss warten (Ninkasi: jede Eingabe wird zu warten, siehe kern/spiel.js)
@@ -45,7 +48,7 @@
 //   Fraktion, KI und Adjektiv werden beim Beginn in die Instanz geschrieben; es gilt die jüngste Überlagerung; das
 //   Adjektiv steht so im Bezug der Meldungen (kern/ereignisse.js bezugAuf), ohne die Daten zu fragen
 // Instanz an der Entität: zustaende: [{ nummer, name, quelleId, urheberId, urheberFraktion, beginn, ende, staerke, stapel,
-//   abstandHoechstens? }]
+//   abstandHoechstens?, zugBegonnen? }]
 //   dazu ausFaehigkeit, wenn eine aufrechte Fähigkeit ihn gesetzt hat (systeme/faehigkeiten.js)
 // Immunität: Wesen mit immunGegenZustaende: ["blutung"] (Tags) bekommen keinen Zustand mit einem dieser Tags
 // Tags mit Mechanik: "kontrolle" (abnehmende Kontrolle, kontrollDauer), "wehrlos" (sicher getroffen, systeme/kampf.js)
@@ -410,6 +413,22 @@ anmelden("haken", "betritt_feld", (spiel, kontext) => {
       if (quelle?.position && traegerin.position && abstand(quelle.position, traegerin.position) <= grenze) continue;
       zustandBeenden(spiel, traegerin, instanz, "abstand", kontext.kettentiefe ?? 0);
     }
+  }
+});
+
+// endetNachZug: zu Beginn einer Aktion vorgemerkt, an ihrem Ende beendet; was erst während der Aktion gesetzt wird, hält
+// bis zum Ende der nächsten
+anmelden("haken", "vor_befehl", (spiel, kontext) => {
+  const akteur = spiel.zustand.entitaeten[kontext.akteurId];
+  for (const instanz of akteur?.zustaende || []) {
+    if (definitionVon(spiel, instanz.name).endetNachZug) instanz.zugBegonnen = true;
+  }
+});
+
+anmelden("haken", "zug_ende", (spiel, kontext) => {
+  const akteur = spiel.zustand.entitaeten[kontext.akteurId];
+  for (const instanz of [...(akteur?.zustaende || [])]) {
+    if (instanz.zugBegonnen && spiel.zustand.entitaeten[akteur.id]) zustandBeenden(spiel, akteur, instanz, "verbraucht");
   }
 });
 

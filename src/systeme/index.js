@@ -19,6 +19,7 @@ import "./gefahr.js";
 import "./tod.js";
 import "./ersatz.js";
 import "./bierbauch.js";
+import "./letzterstand.js";
 import "./abwehr.js";
 import "./zielauswahl.js";
 import "./zielbausteine.js";
