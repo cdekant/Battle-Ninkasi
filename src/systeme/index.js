@@ -53,5 +53,6 @@ import "./skills.js";
 import "./lernen.js";
 import "./eigenheiten.js";
 import "./wissen.js";
+import "./schatzgespuer.js";
 import "./allmacht.js";
 import "./arena.js";

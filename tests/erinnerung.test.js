@@ -93,7 +93,7 @@ test("Kartieren mit Dingen merkt auch, was darauf liegt; Wesen erinnert die Kart
   kartieren(spiel, [feldIndex(ebene, 6, 1)]);
   kartieren(spiel, [feldIndex(ebene, 7, 1), feldIndex(ebene, 8, 1)], { mitDingen: true });
   assert.deepEqual(erinnerteDingeAuf(ebene, feldIndex(ebene, 7, 1)).gegenstaende, [{ typ: "flasche", text: "x", anzahl: 3 }]);
-  assert.deepEqual(erinnerteDingeAuf(ebene, feldIndex(ebene, 8, 1)), { oberflaeche: null, gegenstaende: [], fallen: [] });
+  assert.deepEqual(erinnerteDingeAuf(ebene, feldIndex(ebene, 8, 1)), { oberflaeche: null, gegenstaende: [], fallen: [], gespuerteGegenstaende: [] });
   assert.equal(JSON.stringify(ebene.erinnerteDinge).includes("\"id\""), false, "keine IDs in der Erinnerung");
 });
 

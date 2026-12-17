@@ -178,7 +178,13 @@ export class Oberflaeche {
     const zeilen = beschreibung.wesen.flatMap((wesen) => this.wesenZeilen(spiel, wesen, ausfuehrlich));
     // gespürte Wesen nur als Hinweis, ohne Art (systeme/sinne.js)
     if (beschreibung.gespuert) zeilen.push(`<li>${text("ui.gespuert")}${beschreibung.gespuert > 1 ? ` x ${beschreibung.gespuert}` : ""}</li>`);
-    // ein unbekanntes Feld mit gespürten Wesen: kein Gelände
+    // gespürte Gegenstände mit ihrer Art, soweit gespürt (systeme/schatzgespuer.js), gleiche Arten zusammengefasst
+    const gespuerteArten = new Map();
+    for (const art of beschreibung.erinnert.gespuerteGegenstaende) gespuerteArten.set(art, (gespuerteArten.get(art) ?? 0) + 1);
+    for (const [art, anzahl] of gespuerteArten) {
+      zeilen.push(`<li>${text("ui.gespuerter_gegenstand", { art: text(`ui.schatzart.${art ?? "unbekannt"}`) })}${anzahl > 1 ? ` x ${anzahl}` : ""}</li>`);
+    }
+    // ein unbekanntes Feld mit Gespürtem: kein Gelände
     if (beschreibung.gelaende === null) return [...zeilen, `<li class="leise">${text("ui.unerkundet")}</li>`];
     for (const id of beschreibung.gegenstaende) {
       zeilen.push(`<li>${nomenForm(entitaetMitId(zustand, id), "nom", "zahl")}</li>`);

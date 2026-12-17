@@ -1,7 +1,8 @@
 // Sinne (siehe docs/Wesen.md, Wahrnehmung): wie ein Betrachter ein Ziel wahrnimmt, als Art statt ja oder nein.
 // Register "sinne": { art, reichweite(spiel, betrachter), nimmtWahr(spiel, betrachter, ziel) }; die Anmeldereihenfolge
 // ist der Vorrang, die erste Art, die wahrnimmt, gilt. Hier angemeldet: sehen (Art "gesehen", systeme/sicht.js) und
-// spueren (Art "gespuert"); Telepathie, Schätze orten und Magie orten hängen sich später als weitere Sinne ein.
+// spueren (Art "gespuert"); Telepathie und Magie orten hängen sich später als weitere Sinne ein; Gegenstände spürt
+// das Gespür für Schätze über die Erinnerung der Karte (systeme/schatzgespuer.js).
 // Spüren: Komponente spueren: { reichweite } (Modifikatorziel reichweiteSpueren, ohne Komponente 0); ohne Licht, bis
 //   zur Reichweite als Kosten über Nachbarfelder: ein offenes Feld (offenFuerSpueren) kostet 1, ein festes (Wand,
 //   geschlossene Tür) regeln.wahrnehmung.spuerkostenFest; so spürt es durch Festes, nur weniger weit.

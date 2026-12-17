@@ -101,22 +101,25 @@ export function gespuerteWesenAuf(spiel, feld) {
 
 // Was Ninkasi über ein Feld weiß, oder null (außerhalb der Karte oder unbekannt und nichts gespürt):
 // { x, y, sichtbar, gelaende, schichten: [{ schicht, art, menge }], gegenstaende: [id], fallen: [id], wesen: [Beschreibung],
-//   gespuert: Anzahl, erinnert: { gegenstaende: [{ typ, text, etikett?, anzahl }], fallen: [{ typ, text }] } }
+//   gespuert: Anzahl, erinnert: { gegenstaende: [{ typ, text, etikett?, anzahl }], fallen: [{ typ, text }],
+//   gespuerteGegenstaende: [art oder null] } }
 // Außer Sicht kommen Gelände und Oberfläche (menge null) aus der Erinnerung, Gegenstände und Fallen stehen unter erinnert;
-// gespürte Wesen zählt gespuert, auch auf einem unbekannten Feld (dann ist gelaende null)
+// gespürte Wesen zählt gespuert, gespürte Gegenstände (systeme/schatzgespuer.js) stehen mit ihrer Art unter erinnert,
+// beides auch auf einem unbekannten Feld (dann ist gelaende null)
 export function feldBeschreiben(spiel, feld) {
   const zustand = spiel.zustand;
   const ebene = zustand.ebene;
   if (!feld || !aufDerKarte(ebene, feld.x, feld.y)) return null;
   const gespuert = gespuerteWesenAuf(spiel, feld);
   const bekannt = feldBekannt(ebene, feld.x, feld.y);
-  if (!bekannt && !gespuert) return null;
+  const dinge = erinnerteDingeAuf(ebene, feldIndex(ebene, feld.x, feld.y));
+  if (!bekannt && !gespuert && !dinge.gespuerteGegenstaende.length) return null;
   const sichtbar = istSichtbar(zustand, feld.x, feld.y);
   const gelaende = sichtbar ? gelaendeName(spiel, feld.x, feld.y) : bekannterGelaendeName(spiel, feld.x, feld.y);
-  const beschreibung = { x: feld.x, y: feld.y, sichtbar, gelaende, schichten: [], gegenstaende: [], fallen: [], wesen: [], gespuert, erinnert: { gegenstaende: [], fallen: [] } };
+  const beschreibung = { x: feld.x, y: feld.y, sichtbar, gelaende, schichten: [], gegenstaende: [], fallen: [], wesen: [], gespuert, erinnert: { gegenstaende: [], fallen: [], gespuerteGegenstaende: [] } };
+  if (!sichtbar) beschreibung.erinnert.gespuerteGegenstaende = dinge.gespuerteGegenstaende.map((eintrag) => eintrag.art);
   if (!bekannt) return beschreibung;
   if (!sichtbar) {
-    const dinge = erinnerteDingeAuf(ebene, feldIndex(ebene, feld.x, feld.y));
     if (dinge.oberflaeche) beschreibung.schichten.push({ schicht: "oberflaeche", art: dinge.oberflaeche, menge: null });
     beschreibung.erinnert.gegenstaende = dinge.gegenstaende.map((eintrag) => erinnerterBezug(zustand, eintrag));
     beschreibung.erinnert.fallen = dinge.fallen.map((eintrag) => ({ typ: eintrag.typ, text: eintrag.text }));
@@ -164,7 +167,7 @@ function grundwertVon(spiel, wesen, name) {
 // nicht 0 sind oder Modifikatoren haben; Modifikatoren mit Bedingungen an ein Gegenüber zählen hier nicht
 // (ohne Umstände); Kampfwerte nie unter 0 wie in systeme/kampf.js
 export function werteAufschluesseln(spiel, wesen) {
-  const namen = [...HOECHSTWERTE.filter((name) => wesen.werte?.[name] && hatHoechstwert(wesen, name)), "genauigkeit", ...KAMPFWERTE, "reichweiteSicht", "reichweiteSpueren"];
+  const namen = [...HOECHSTWERTE.filter((name) => wesen.werte?.[name] && hatHoechstwert(wesen, name)), "genauigkeit", ...KAMPFWERTE, "reichweiteSicht", "reichweiteSpueren", "reichweiteSchaetze", "reichweiteSchatzart"];
   const ergebnis = [];
   for (const name of namen) {
     const grundwert = grundwertVon(spiel, wesen, name);

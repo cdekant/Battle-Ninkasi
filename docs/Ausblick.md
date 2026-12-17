@@ -1,6 +1,6 @@
 # Battle Ninkasi - Ausblick
 
-Stand: 2026-12-16
+Stand: 2026-12-17
 
 Mitprüfen bei Änderungen: [Dokumentation.md](Dokumentation.md), [Grundlagen.md](Grundlagen.md), [Architektur.md](Architektur.md), [Systemausbau.md](Systemausbau.md), [Wesen.md](Wesen.md), [Welt.md](Welt.md), [Charakter.md](Charakter.md), [Spielverlauf.md](Spielverlauf.md), [Brauen.md](Brauen.md), [Stoffwechsel.md](Stoffwechsel.md)
 
@@ -130,7 +130,7 @@ Umsetzung: offen
 + Braucht: Arten der Wahrnehmung neben dem Sehen: gesehen, gespürt (Ort bekannt, Art vielleicht nicht), kartiert (Gelände bekannt, nie gesehen); Unsichtbarkeit als Gegenstück; Anzeige je Art (z.B. Umriss für Gespürtes)
 + Berührt: `sieht` in `src/systeme/sicht.js` (für Ninkasi heißt Sehen heute "im Sichtfeld"), der Filter des Logs (`src/systeme/wahrnehmbar.js`), der Renderer, die Wegfindung mit `nurBekannt`, die Wissens-EP (eine Wesenart zählt erst beim Sehen, siehe [Charakter.md](Charakter.md), EP sammeln und verteilen)
 + Umbaurisiko: mittel
-+ Telepathie (Wesen durch Wände), Schätze orten und Magie orten stehen als Skills im Katalog (siehe [Skills.md](Skills.md), Wahrnehmung und Psi); offen ist hier der Sinn dazu, ein Sinn mit eigener Reichweite, der auch Gegenstände wahrnimmt; ein telepathischer Sinn nimmt nur Wesen mit Geist wahr, und Abschirmen (Meister) schwächt ihn gegen Ninkasi über einen Modifikator (siehe [Systemausbau.md](Systemausbau.md), Punkt 20)
++ Telepathie (Wesen durch Wände) und Magie orten stehen als Skills im Katalog (siehe [Skills.md](Skills.md), Wahrnehmung und Psi); das Gespür für Schätze spürt Gegenstände schon über die Erinnerung der Karte (siehe [Welt.md](Welt.md), Sicht und Erinnerung); offen ist hier der Sinn für Telepathie und Magie, mit eigener Reichweite; ein telepathischer Sinn nimmt nur Wesen mit Geist wahr, und Abschirmen (Meister) schwächt ihn gegen Ninkasi über einen Modifikator (siehe [Systemausbau.md](Systemausbau.md), Punkt 20)
 + Vorkehrung (erledigt): Sinne im Register `sinne` mit der Abfrage `wahrnehmungsart` (gesehen, gespürt, siehe [Wesen.md](Wesen.md), Wahrnehmung), neue Sinne hängen sich dort ein; Orten von Dingen geht über die Erinnerung (`kartieren`, auf Wunsch mit Schätzen, siehe [Welt.md](Welt.md), Sicht und Erinnerung); Gegner erinnert die Karte nie, sie spüren oder folgen dem Duft
 
 Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Wahrnehmung; offen: Telepathie, Orten, Unsichtbarkeit, Anzeige je Art über das neutrale Zeichen hinaus

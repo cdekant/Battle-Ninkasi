@@ -223,6 +223,13 @@ const NACHTSICHT = { set: "nachtsicht", primaer: "sinnlichkeit", sekundaer: "tri
 // durch zwei rund 3
 const GESPUER_WESEN = { set: "gespuer_wesen", primaer: "sinnlichkeit", sekundaer: "braukunde" };
 
+// Gespür für Schätze (src/systeme/schatzgespuer.js): Ninkasi spürt aufhebbare Gegenstände auf Feldern, die sie nicht
+// sieht, und erinnert sie auf der Karte, gedämpft durch Festes wie das Gespür für Wesen; ohne das Set gar nicht.
+// Lehrling +4 reichweiteSchaetze je Stufe (4 → 20: ab Stufe 2 durch eine Wand in den Raum dahinter, voll durch zwei,
+// durch drei knapp), Geselle +4 reichweiteSchatzart je Stufe, bis dahin spürt sie auch die Art (Waffe, Getränk usw.),
+// voll so weit wie das Spüren selbst
+const GESPUER_SCHAETZE = { set: "gespuer_schaetze", primaer: "sinnlichkeit", sekundaer: "klugheit" };
+
 // Fallengespür (src/systeme/fallen.js): Lehrling +12 Entdecken je Stufe (30 → 90; gegen Tarnung 40 daneben 43 → 69 %,
 // auf 3 Felder 27 → 53 % je Zug), Geselle +1 Feld Reichweite des Entdeckens je Stufe (regeln.fallen.reichweite 5 →
 // 10), Meister +1 Feld Ahnung je Stufe (0 → 5 Kosten des Spürens, ohne Licht, nie hinter eine Wand (kostet 5): eine Meldung
@@ -644,6 +651,8 @@ export default {
   nachtsicht_meister: { ...NACHTSICHT, text: "skill.nachtsicht_meister", tier: 3, jeStufe: [{ ziel: "sichtAnteil.finster", art: "plus", betrag: 2 }] },
   gespuer_wesen_lehrling: { ...GESPUER_WESEN, text: "skill.gespuer_wesen_lehrling", tier: 1, jeStufe: [{ ziel: "reichweiteSpueren", art: "plus", betrag: 1 }] },
   gespuer_wesen_geselle: { ...GESPUER_WESEN, text: "skill.gespuer_wesen_geselle", tier: 2, jeStufe: [{ ziel: "reichweiteSpueren", art: "plus", betrag: 2 }] },
+  gespuer_schaetze_lehrling: { ...GESPUER_SCHAETZE, text: "skill.gespuer_schaetze_lehrling", tier: 1, jeStufe: [{ ziel: "reichweiteSchaetze", art: "plus", betrag: 4 }] },
+  gespuer_schaetze_geselle: { ...GESPUER_SCHAETZE, text: "skill.gespuer_schaetze_geselle", tier: 2, jeStufe: [{ ziel: "reichweiteSchatzart", art: "plus", betrag: 4 }] },
   fallengespuer_lehrling: { ...FALLENGESPUER, text: "skill.fallengespuer_lehrling", tier: 1, jeStufe: [{ ziel: "entdecken", art: "plus", betrag: 12 }] },
   fallengespuer_geselle: { ...FALLENGESPUER, text: "skill.fallengespuer_geselle", tier: 2, jeStufe: [{ ziel: "reichweiteEntdecken", art: "plus", betrag: 1 }] },
   fallengespuer_meister: { ...FALLENGESPUER, text: "skill.fallengespuer_meister", tier: 3, jeStufe: [{ ziel: "reichweiteWarnung", art: "plus", betrag: 1 }] },

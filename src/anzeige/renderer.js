@@ -18,6 +18,8 @@ import { variantenTile } from "./varianten.js";
 
 // Zeichen für ein Wesen, das Ninkasi nur spürt; ein eigenes Tile kommt mit der Darstellung (docs/Systemausbau.md, Punkt 13)
 const GESPUERT = { zeichen: "?", farbe: "#c9a0dc" };
+// Zeichen für einen Gegenstand, den Ninkasi nur spürt (systeme/schatzgespuer.js), ohne seine Art
+const GESPUERTER_GEGENSTAND = { zeichen: "*", farbe: "#e0c068" };
 
 // Deckkraft der Feldschichten: Oberfläche und Feuer fest, Gas mit der Menge zunehmend bis höchstens GAS_DECKKRAFT
 const OBERFLAECHE_DECKKRAFT = 0.4, FEUER_DECKKRAFT = 0.6, GAS_DECKKRAFT = 0.6, GAS_VOLL = 100;
@@ -168,11 +170,20 @@ export class Renderer {
     }
   }
 
-  // Wesen, die Ninkasi nur spürt (systeme/sinne.js): ein neutrales Zeichen ohne ihre Art, über dem Licht, damit es auch
-  // im Finstern zu sehen ist
+  // Wesen, die Ninkasi nur spürt (systeme/sinne.js), und Gegenstände, die sie gespürt erinnert (systeme/schatzgespuer.js),
+  // auch auf unbekannten Feldern: je ein neutrales Zeichen ohne Art, über dem Licht, damit es auch im Finstern zu sehen
+  // ist; ein Wesen deckt den Gegenstand darunter
   gespuertesZeichnen(spiel, kamera, ansicht, zoom) {
     const gesteuerte = gesteuerteEntitaet(spiel.zustand);
     if (!gesteuerte?.position) return;
+    const ebene = spiel.zustand.ebene;
+    for (const [indexText, dinge] of Object.entries(ebene.erinnerteDinge ?? {})) {
+      if (!dinge.gespuerteGegenstaende) continue;
+      const { x, y } = feldVonIndex(ebene, Number(indexText));
+      const bildX = x - kamera.x, bildY = y - kamera.y;
+      if (bildX < 0 || bildY < 0 || bildX >= ansicht.breite || bildY >= ansicht.hoehe) continue;
+      this.feldZeichnen(bildX, bildY, zoom, "gespuerter_gegenstand", GESPUERTER_GEGENSTAND, 1);
+    }
     for (const wesen of wesenMitWahrnehmungsart(spiel, gesteuerte, "gespuert")) {
       const bildX = wesen.position.x - kamera.x, bildY = wesen.position.y - kamera.y;
       if (bildX < 0 || bildY < 0 || bildX >= ansicht.breite || bildY >= ansicht.hoehe) continue;

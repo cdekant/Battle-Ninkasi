@@ -7,7 +7,7 @@
 // Das Halten an Abzweigungen in Gängen (wie DCSS) kommt später, siehe docs/Systemausbau.md.
 
 import { gesteuerteEntitaet, entitaetenAuf, istWesen } from "../kern/zustand.js";
-import { feldBekannt, feldIndex, betretbar, bekanntesGelaendeAuf } from "../welt/karte.js";
+import { aufDerKarte, feldBekannt, feldIndex, betretbar, bekanntesGelaendeAuf } from "../welt/karte.js";
 import { istSichtbar } from "../systeme/sicht.js";
 import { erinnerteDingeAuf } from "../systeme/erinnerung.js";
 import { wahrgenommeneFeinde, lageErfassen } from "../systeme/gefahr.js";
@@ -18,15 +18,17 @@ import { unterwegsPruefen } from "./reise.js";
 
 const NACHBARN = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
 
-// Ein bekanntes Feld ist bemerkenswert, wenn dort nach Ninkasis Wissen eine Tür, eine Treppe oder ein aufhebbarer
-// Gegenstand ist (außer Sicht: erinnert, systeme/erinnerung.js)
+// Ein Feld ist bemerkenswert, wenn dort nach Ninkasis Wissen eine Tür, eine Treppe oder ein aufhebbarer Gegenstand ist
+// (außer Sicht: erinnert oder gespürt, systeme/erinnerung.js); ein unbekanntes nur mit gespürtem Gegenstand
 function bemerkenswert(spiel, x, y) {
   const zustand = spiel.zustand;
   const ebene = zustand.ebene;
-  if (!feldBekannt(ebene, x, y)) return false;
+  if (!aufDerKarte(ebene, x, y)) return false;
+  const erinnert = erinnerteDingeAuf(ebene, feldIndex(ebene, x, y));
+  if (!feldBekannt(ebene, x, y)) return erinnert.gespuerteGegenstaende.length > 0;
   const gelaende = bekanntesGelaendeAuf(spiel, x, y);
   if (gelaende?.tuer || gelaende?.treppe) return true;
-  if (!istSichtbar(zustand, x, y)) return erinnerteDingeAuf(ebene, feldIndex(ebene, x, y)).gegenstaende.length > 0;
+  if (!istSichtbar(zustand, x, y)) return erinnert.gegenstaende.length > 0 || erinnert.gespuerteGegenstaende.length > 0;
   return entitaetenAuf(zustand, x, y).some((entitaet) => entitaet.aufhebbar);
 }
 

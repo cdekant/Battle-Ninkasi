@@ -5,7 +5,7 @@
 //   gedaempft: bekannt, aber gerade nicht sichtbar (wird blasser gezeichnet)
 //   punkte:    [{ x, y, farbe, art }] art: "treppe", "gegenstand", "gegner", "verbuendet", "neutral", "ninkasi"
 // Nur was Ninkasi kennt: Gelände und Treppen nach der Erinnerung (systeme/erinnerung.js), Gegenstände in Sicht oder
-// erinnert, Wesen nur in Sicht.
+// erinnert oder gespürt (systeme/schatzgespuer.js, auch auf unbekannten Feldern), Wesen nur in Sicht.
 // zeichnen() malt das Bild mit feldgroesse Pixeln je Feld auf ein Canvas; derselbe Code dient der Minikarte in der
 // Seitenleiste und der Übersichtskarte (Fenster "karte").
 
@@ -36,11 +36,16 @@ export function minikartenBild(spiel, zeichensatz) {
     for (let x = 0; x < ebene.breite; x++) {
       const index = y * ebene.breite + x;
       const name = bekannterGelaendeName(spiel, x, y);
-      if (name === null) continue;
+      // gespürte Gegenstände (systeme/schatzgespuer.js) auch auf unbekannten Feldern
+      const erinnert = erinnerteDingeAuf(ebene, index);
+      if (name === null) {
+        if (erinnert.gespuerteGegenstaende.length) punkte.push({ x, y, farbe: PUNKTFARBEN.gegenstand, art: "gegenstand" });
+        continue;
+      }
       felder[index] = zeichensatz.gelaende?.[name]?.farbe ?? ERSATZFARBE;
       gedaempft[index] = !sichtbar.has(index);
       if (spiel.daten.gelaende[name]?.treppe) punkte.push({ x, y, farbe: PUNKTFARBEN.treppe, art: "treppe" });
-      if (gedaempft[index] && erinnerteDingeAuf(ebene, index).gegenstaende.length) punkte.push({ x, y, farbe: PUNKTFARBEN.gegenstand, art: "gegenstand" });
+      if (gedaempft[index] && (erinnert.gegenstaende.length || erinnert.gespuerteGegenstaende.length)) punkte.push({ x, y, farbe: PUNKTFARBEN.gegenstand, art: "gegenstand" });
     }
   }
   const gesteuerte = gesteuerteEntitaet(zustand);

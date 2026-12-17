@@ -279,9 +279,13 @@ Die Kategorie hält die eigenen Sinne der Göttin: Sehen, Spüren und Hören in 
 
 ### Gespür für Schätze
 
+**Im Spiel**
+
 + Eigenschaften: Sinnlichkeit, sekundär Klugheit
-+ Ninkasi spürt Gegenstände in der Nähe, entlang von allem, was offen ist, und gedämpft durch Wände (siehe Einleitung der Wahrnehmung)
-+ Zwei Tiers: Lehrling spürt Gegenstände, Geselle erkennt ihre Art (Waffe, Trank)
++ Ninkasi spürt Gegenstände in der Nähe, entlang von allem, was offen ist, und gedämpft durch Wände (siehe Einleitung der Wahrnehmung); was sie spürt, behält die Karte, bis sie das Feld sieht oder nichts mehr spürt
++ Ohne das Set spürt sie keine Gegenstände; sie spürt, dass dort etwas liegt, nie welches Stück
++ Zwei Tiers: Lehrling spürt Gegenstände, schon in der zweiten Stufe in den Raum hinter einer Wand; Geselle erkennt ihre Art (Waffe, Getränk, Zutat und die übrigen), voll so weit, wie sie spürt
++ Kein göttlicher Tier: wo etwas liegt und was für eine Art, ist alles, was ein Gespür sagen darf; was das Stück ist, sagt die Kennerschaft, Orten über die Ebene gehört zu Magie und Psi
 
 ### Gespür für Magie
 
@@ -337,7 +341,7 @@ Die Kategorie hält die eigenen Sinne der Göttin: Sehen, Spüren und Hören in 
 + Ein Skill gegen die Uhr der nachrückenden Gegner (siehe [Spielverlauf.md](Spielverlauf.md), Spannungen), mit doppeltem Rang; die Uhr läuft weiter, nur langsamer
 + Tiers: Lehrling Gegner rücken seltener nach, Geselle weniger zugleich, Meister sie erscheinen weiter von Ninkasi entfernt
 
-Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Wahrnehmung (Sichtweite, Sicht je Lichtstufe und im Finstern, Spüren, Heimlichkeit als Werte mit Modifikatoren), [Wesen.md](Wesen.md), Kampfwerte (lautloser Tod), [Welt.md](Welt.md), Duft (Reichweite und Haltbarkeit mit Modifikatoren), [Welt.md](Welt.md), Nachrückende Gegner (Abstand, Höchstzahl und Mindestabstand mit Modifikatoren), [Welt.md](Welt.md), Gelände (Entdecken) und [Gegenstaende.md](Gegenstaende.md), Unbekanntes (Kennerschaft, Fluchgespür) und Verschleiß (Pflege), Zahlen der Sets im Spiel in [Entwicklung.md](Entwicklung.md), Grundgerüst; offen: ein Sinn für Gegenstände (Gespür für Schätze und für Magie), Lauschen über den Lärm, verborgene Stärken und Affixe an Gegenständen (Kennerschaft, göttlich), Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
+Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Wahrnehmung (Sichtweite, Sicht je Lichtstufe und im Finstern, Spüren, Heimlichkeit als Werte mit Modifikatoren), [Wesen.md](Wesen.md), Kampfwerte (lautloser Tod), [Welt.md](Welt.md), Duft (Reichweite und Haltbarkeit mit Modifikatoren), [Welt.md](Welt.md), Nachrückende Gegner (Abstand, Höchstzahl und Mindestabstand mit Modifikatoren), [Welt.md](Welt.md), Gelände (Entdecken) und [Gegenstaende.md](Gegenstaende.md), Unbekanntes (Kennerschaft, Fluchgespür) und Verschleiß (Pflege), Zahlen der Sets im Spiel in [Entwicklung.md](Entwicklung.md), Grundgerüst; [Welt.md](Welt.md), Sicht und Erinnerung (Gespür für Schätze); offen: das Gespür für Magie, Lauschen über den Lärm, verborgene Stärken und Affixe an Gegenständen (Kennerschaft, göttlich), Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Kampf
 

@@ -72,7 +72,7 @@ test("Untersuchen: sichtbar alles, außer Sicht das Erinnerte, unbekannt nichts"
   spiel.zustand.sichtbareFelder = [feldIndex(ebene, 1, 1)];
   assert.deepEqual(feldBeschreiben(spiel, { x: 4, y: 1 }), {
     x: 4, y: 1, sichtbar: false, gelaende: "boden", schichten: [{ schicht: "oberflaeche", art: "saeure", menge: null }],
-    gegenstaende: [], fallen: [], wesen: [], gespuert: 0, erinnert: { gegenstaende: [{ typ: "flasche", text: "x", anzahl: 1 }], fallen: [] },
+    gegenstaende: [], fallen: [], wesen: [], gespuert: 0, erinnert: { gegenstaende: [{ typ: "flasche", text: "x", anzahl: 1 }], fallen: [], gespuerteGegenstaende: [] },
   });
   // unbekannt oder außerhalb der Karte: nichts
   ebene.erinnerung[feldIndex(ebene, 4, 1)] = null;
