@@ -7,10 +7,11 @@ import { miniSpiel, wesen, spielerinSetzen, rohdatenMitTesteintraegen } from "./
 import { vorbereiten } from "../src/kern/daten.js";
 import { alle, holen } from "../src/kern/register.js";
 import { feldIndex } from "../src/welt/karte.js";
-import { wahrnehmungsart, nimmtWahr, spuert, spuerweg, spuerfelder, reichweiteSpueren, wesenMitWahrnehmungsart, WAHRNEHMUNGSARTEN } from "../src/systeme/sinne.js";
+import { wahrnehmungsart, nimmtWahr, spuert, spuerweg, spuerfelder, spuerkarte, spuerwegUeberKarte, reichweiteSpueren, wesenMitWahrnehmungsart, WAHRNEHMUNGSARTEN } from "../src/systeme/sinne.js";
 import { wahrnehmen } from "../src/systeme/wahrnehmung.js";
 import { wahrgenommeneFeinde } from "../src/systeme/gefahr.js";
 import { feldBeschreiben } from "../src/systeme/untersuchen.js";
+import { gelaendeSetzen } from "../src/systeme/gelaende.js";
 
 const RAUM = [
   "###########",
@@ -104,6 +105,41 @@ test("Spüren durch Festes: ein festes Feld kostet regeln.wahrnehmung.spuerkoste
   assert.equal(spuert(spiel, bakterium, ninkasi), false, "zwei offene, die Wand, noch einer: fest + 3");
   bakterium.spueren.reichweite = fest + 3;
   assert.equal(spuert(spiel, bakterium, ninkasi), true);
+});
+
+test("Spürkarte: dieselbe Antwort wie spuerweg für jedes Feld und jede kleinere Reichweite, verworfen mit dem Gelände", () => {
+  const karte = [
+    "############",
+    "#....#.....#",
+    "#.##.+..#..#",
+    "#..#.#..#..#",
+    "#..#....##.#",
+    "############",
+  ];
+  const spiel = finster(karte);
+  const ebene = spiel.zustand.ebene;
+  const von = { x: 1, y: 1 };
+  const nameVon = (kennung) => Object.keys(spiel.daten.gelaende).find((name) => spiel.daten.gelaende[name].kennung === kennung);
+  const vergleichen = (grund) => {
+    for (const weite of [0, 1, 3, 7, 8, 12, 20]) {
+      for (let y = 0; y < karte.length; y++) {
+        for (let x = 0; x < karte[0].length; x++) {
+          assert.equal(spuerwegUeberKarte(spiel, von, { x, y }, weite), spuerweg(spiel, von, { x, y }, weite), `${grund}: (${x}, ${y}) mit ${weite}`);
+        }
+      }
+    }
+  };
+  spuerkarte(spiel, von, 20); // zuerst die große Karte, dann alle kleineren daraus
+  vergleichen("große Karte zuerst");
+  spiel.zwischenspeicher.spuerkarte = null;
+  vergleichen("kleine Karte zuerst, dann wachsend");
+  const vorher = spiel.zwischenspeicher.spuerkarte;
+  assert.equal(spuerkarte(spiel, von, 5), vorher.felder, "kleinere Reichweite: dieselbe Karte, keine neue Suche");
+  gelaendeSetzen(spiel, { x: 5, y: 2 }, nameVon("'"));
+  assert.equal(spiel.zwischenspeicher.spuerkarte, null, "eine geöffnete Tür verwirft die Karte");
+  vergleichen("nach dem Öffnen der Tür");
+  assert.ok(spuerkarte(spiel, von, 20).get(feldIndex(ebene, 6, 2)) < vorher.felder.get(feldIndex(ebene, 6, 2)), "durch die offene Tür billiger");
+  assert.notEqual(spuerkarte(spiel, { x: 2, y: 1 }, 20), spuerkarte(spiel, von, 20), "ein anderes Feld, eine neue Karte");
 });
 
 test("Spüren über Modifikatoren: reichweiteSpueren auch ohne eigene Komponente", () => {

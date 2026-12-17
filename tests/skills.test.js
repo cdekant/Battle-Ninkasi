@@ -588,7 +588,7 @@ test("Grundgerüst Nachtsicht: drei Tiers, voll die halbe Sichtweite im Finstern
   assert.ok(sichtJeStufe(spiel, ninkasi).finster < voll.finster, "der Meister bringt die letzte Strecke");
 });
 
-test("Grundgerüst Gespür für Wesen: ohne das Set spürt Ninkasi nichts, der Lehrling holt die Gegner ein und bleibt vor Wänden, der Geselle spürt durch eine", () => {
+test("Grundgerüst Gespür für Wesen: ohne das Set spürt Ninkasi nichts, der Lehrling holt die Gegner ein und spürt durch eine Wand, der Geselle hinter drei, nie hinter vier", () => {
   const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
   const ninkasi = spielerin(spiel.zustand);
   const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "gespuer_wesen");
@@ -602,10 +602,14 @@ test("Grundgerüst Gespür für Wesen: ohne das Set spürt Ninkasi nichts, der L
   stufeSetzen(ninkasi, tiers[0], schwellenVon(spiel, skillVon(spiel, tiers[0]))[4]);
   assert.equal(reichweiteSpueren(spiel, ninkasi), 5 * lehrling);
   assert.ok(reichweiteSpueren(spiel, ninkasi) > weiteGegner, "der volle Lehrling spürt weiter als die Gegner");
-  assert.ok(reichweiteSpueren(spiel, ninkasi) <= fest, "der Lehrling spürt nie durch eine Wand");
+  assert.ok(reichweiteSpueren(spiel, ninkasi) > fest, "der volle Lehrling spürt durch eine Wand");
+  assert.ok(reichweiteSpueren(spiel, ninkasi) <= 2 * fest, "aber nicht hinter zwei");
   stufeSetzen(ninkasi, tiers[1], schwellenVon(spiel, skillVon(spiel, tiers[1]))[4]);
   assert.equal(reichweiteSpueren(spiel, ninkasi), 5 * lehrling + 5 * geselle);
-  assert.ok(reichweiteSpueren(spiel, ninkasi) > 2 * fest, "der volle Geselle spürt sogar durch zwei Wände");
+  assert.ok(reichweiteSpueren(spiel, ninkasi) > 3 * fest, "der volle Geselle spürt noch hinter drei Wände");
+  assert.ok(reichweiteSpueren(spiel, ninkasi) < 4 * fest + 1, "hinter vier nichts mehr: vier Wände und das Zielfeld kosten zu viel");
+  const weiteSchaetze = 5 * skillVon(spiel, "gespuer_schaetze_lehrling").jeStufe[0].betrag;
+  assert.equal(reichweiteSpueren(spiel, ninkasi), weiteSchaetze, "voll so weit wie das Gespür für Schätze");
 });
 
 test("Grundgerüst Gespür für Schätze: ohne das Set spürt Ninkasi keine Gegenstände, der Lehrling durch Wände, der Geselle die Art so weit wie das Spüren", () => {

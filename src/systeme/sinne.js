@@ -6,6 +6,9 @@
 // Spüren: Komponente spueren: { reichweite } (Modifikatorziel reichweiteSpueren, ohne Komponente 0); ohne Licht, bis
 //   zur Reichweite als Kosten über Nachbarfelder: ein offenes Feld (offenFuerSpueren) kostet 1, ein festes (Wand,
 //   geschlossene Tür) regeln.wahrnehmung.spuerkostenFest; so spürt es durch Festes, nur weniger weit.
+// Spürkarte: für die gesteuerte Entität sucht das Spüren nicht je Ziel, sondern einmal je Feld (spuerkarte, im
+//   zwischenspeicher bis zum nächsten Schritt, zur nächsten Ebene, zu einer größeren Reichweite oder bis gelaendeSetzen
+//   sie verwirft); alle Gespüre der Ninkasi (Wesen, Schätze, Fallen) lesen daraus.
 
 import { anmelden, alle } from "../kern/register.js";
 import { modifiziert } from "../kern/werte.js";
@@ -74,11 +77,49 @@ export function spuerfelder(spiel, von, weite) {
   return spuersuche(spiel, von, Math.max(0, weite));
 }
 
+// Die Spürkarte vom Feld von: spuerfelder mit mindestens weite, im zwischenspeicher gehalten, solange das Feld, die
+// Ebene und das Gelände gleich bleiben (gelaendeSetzen verwirft sie, systeme/gelaende.js) und keine größere Reichweite
+// gefragt ist. Die Karte kann weiter reichen als gefragt: Leserinnen vergleichen die Kosten selbst mit ihrer weite.
+// Die Kosten bis weite sind in jeder größeren Karte dieselben, denn ein Weg kostet mindestens seinen Abstand, und so
+// führt keiner mit höchstens weite Kosten aus dem Umkreis weite hinaus. Nur für ein Feld zugleich gedacht, das der
+// gesteuerten Entität; Wesen mit kleinem Spüren suchen je Ziel (spuerweg).
+export function spuerkarte(spiel, von, weite) {
+  const ebene = spiel.zustand.ebene;
+  const gespeichert = spiel.zwischenspeicher.spuerkarte;
+  if (gespeichert?.ebene === ebene && gleichesFeld(gespeichert.von, von) && gespeichert.weite >= weite) return gespeichert.felder;
+  const felder = spuerfelder(spiel, von, weite);
+  spiel.zwischenspeicher.spuerkarte = { ebene, von: { x: von.x, y: von.y }, weite, felder };
+  return felder;
+}
+
+// spuerweg über die Spürkarte: dieselbe Antwort, ohne neue Suche, solange die Karte gilt; ein Ziel ist erreicht, wenn
+// ein Nachbarfeld höchstens weite - 1 kostet (das Zielfeld selbst kostet immer 1)
+export function spuerwegUeberKarte(spiel, von, nach, weite) {
+  if (gleichesFeld(von, nach)) return true;
+  if (weite <= 0 || abstand(von, nach) > weite) return false;
+  const ebene = spiel.zustand.ebene;
+  const felder = spuerkarte(spiel, von, weite);
+  for (const { dx, dy } of ACHT_RICHTUNGEN) {
+    const x = nach.x + dx, y = nach.y + dy;
+    if (!aufDerKarte(ebene, x, y)) continue;
+    const kosten = felder.get(feldIndex(ebene, x, y));
+    if (kosten !== undefined && kosten + 1 <= weite) return true;
+  }
+  return false;
+}
+
+// spuerweg für einen Betrachter: die gesteuerte Entität über ihre Spürkarte, alle anderen mit eigener Suche
+export function spuerwegVon(spiel, betrachter, nach, weite) {
+  return istGesteuert(spiel.zustand, betrachter)
+    ? spuerwegUeberKarte(spiel, betrachter.position, nach, weite)
+    : spuerweg(spiel, betrachter.position, nach, weite);
+}
+
 // Spürt der Betrachter das Ziel? Innerhalb seiner Reichweite an Kosten, ohne Licht, gedämpft durch Festes
 export function spuert(spiel, betrachter, ziel) {
   if (!betrachter.position || !ziel.position || betrachter.id === ziel.id) return false;
   const weite = reichweiteSpueren(spiel, betrachter);
-  return weite > 0 && spuerweg(spiel, betrachter.position, ziel.position, weite);
+  return weite > 0 && spuerwegVon(spiel, betrachter, ziel.position, weite);
 }
 
 anmelden("sinne", "sehen", {

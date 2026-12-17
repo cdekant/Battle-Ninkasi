@@ -15,7 +15,7 @@
 //                E / (E + tarnung), E = entdecken × 2 / (1 + Abstand)   (daneben voll, auf 3 Felder die Hälfte)
 //              entdecken ist ein Kampfwert (Vorgabe regeln.fallen.entdeckenVorgabe), Skills ändern ihn über Modifikatoren
 //   Ahnung:    eine noch unentdeckte Falle mit höchstens reichweiteWarnung (Modifikatorziel, Vorgabe 0) Kosten des
-//              Spürens entfernt (spuerweg in systeme/sinne.js: offene Felder 1, feste mehr), ohne Licht: einmal je
+//              Spürens entfernt (spuerwegVon in systeme/sinne.js: offene Felder 1, feste mehr), ohne Licht: einmal je
 //              Falle die Meldung "falle_geahnt" ohne Ort, die Falle bekommt geahnt: true (Gefahrenprüfung "falle")
 // Die Tarnung reicht von 0 bis 100 (Datenprüfung), damit das Tasten sie ganz erreichen kann.
 // Wesen mit KI meiden alle Fallen (sie kennen ihre Ebene), Ninkasi meidet auf Reisen die entdeckten.
@@ -29,7 +29,7 @@ import { entitaetenAuf, bewegungVon, gesteuerteEntitaet, entitaetEntfernen } fro
 import { fallenIds } from "../kern/raumindex.js";
 import { abstand } from "../welt/karte.js";
 import { istSichtbar } from "./sicht.js";
-import { spuerweg } from "./sinne.js";
+import { spuerwegVon } from "./sinne.js";
 import { rettungswurf, falleVerpufft } from "./reaktion.js";
 
 export function istBekannt(falle) {
@@ -127,7 +127,7 @@ anmelden("haken", "zug_ende", (spiel, kontext) => {
   const warnung = reichweiteWarnung(spiel, gesteuerte);
   if (warnung === 0) return;
   for (const falle of unbekannte) {
-    if (falle.entdeckt || falle.geahnt || !spuerweg(spiel, gesteuerte.position, falle.position, warnung)) continue;
+    if (falle.entdeckt || falle.geahnt || !spuerwegVon(spiel, gesteuerte, falle.position, warnung)) continue;
     falle.geahnt = true;
     melden(spiel, "falle_geahnt", { wer: bezugAuf(gesteuerte) });
   }

@@ -218,15 +218,15 @@ const DAEMMERSICHT = { set: "daemmersicht", primaer: "sinnlichkeit", sekundaer: 
 const NACHTSICHT = { set: "nachtsicht", primaer: "sinnlichkeit", sekundaer: "trinkfestigkeit" };
 
 // Gespür für Wesen: Ninkasi spürt Wesen ohne Licht (src/systeme/sinne.js), ein offenes Feld kostet 1, ein festes 5
-// (regeln.wahrnehmung.spuerkostenFest); ohne das Set gar nicht. Lehrling +1 Reichweite je Stufe, voll 5 (die
-// Probegegner spüren 3), nur entlang offener Felder; Geselle +2 je Stufe, voll 15: durch eine Wand rund 9 Felder tief,
-// durch zwei rund 3
+// (regeln.wahrnehmung.spuerkostenFest); ohne das Set gar nicht. Lehrling +2 Reichweite je Stufe, voll 10 (die
+// Probegegner spüren 3): offen weit, durch eine Wand 5 Felder in den Raum dahinter; Geselle +2 je Stufe, voll 20 wie
+// die übrigen Gespüre: hinter eine Wand 15 Felder, hinter zwei 10, hinter drei 5, hinter vier nichts
 const GESPUER_WESEN = { set: "gespuer_wesen", primaer: "sinnlichkeit", sekundaer: "braukunde" };
 
 // Gespür für Schätze (src/systeme/schatzgespuer.js): Ninkasi spürt aufhebbare Gegenstände auf Feldern, die sie nicht
 // sieht, und erinnert sie auf der Karte, gedämpft durch Festes wie das Gespür für Wesen; ohne das Set gar nicht.
-// Lehrling +4 reichweiteSchaetze je Stufe (4 → 20: ab Stufe 2 durch eine Wand in den Raum dahinter, voll durch zwei,
-// durch drei knapp), Geselle +4 reichweiteSchatzart je Stufe, bis dahin spürt sie auch die Art (Waffe, Getränk usw.),
+// Lehrling +4 reichweiteSchaetze je Stufe (4 → 20: ab Stufe 2 durch eine Wand in den Raum dahinter, voll 15 Felder
+// hinter eine Wand, 10 hinter zwei, 5 hinter drei), Geselle +4 reichweiteSchatzart je Stufe, bis dahin spürt sie auch die Art (Waffe, Getränk usw.),
 // voll so weit wie das Spüren selbst
 const GESPUER_SCHAETZE = { set: "gespuer_schaetze", primaer: "sinnlichkeit", sekundaer: "klugheit" };
 
@@ -649,7 +649,7 @@ export default {
   nachtsicht_lehrling: { ...NACHTSICHT, text: "skill.nachtsicht_lehrling", tier: 1, jeStufe: [{ ziel: "sichtAnteil.finster", art: "plus", betrag: 4 }] },
   nachtsicht_geselle: { ...NACHTSICHT, text: "skill.nachtsicht_geselle", tier: 2, jeStufe: [{ ziel: "sichtAnteil.finster", art: "plus", betrag: 4 }] },
   nachtsicht_meister: { ...NACHTSICHT, text: "skill.nachtsicht_meister", tier: 3, jeStufe: [{ ziel: "sichtAnteil.finster", art: "plus", betrag: 2 }] },
-  gespuer_wesen_lehrling: { ...GESPUER_WESEN, text: "skill.gespuer_wesen_lehrling", tier: 1, jeStufe: [{ ziel: "reichweiteSpueren", art: "plus", betrag: 1 }] },
+  gespuer_wesen_lehrling: { ...GESPUER_WESEN, text: "skill.gespuer_wesen_lehrling", tier: 1, jeStufe: [{ ziel: "reichweiteSpueren", art: "plus", betrag: 2 }] },
   gespuer_wesen_geselle: { ...GESPUER_WESEN, text: "skill.gespuer_wesen_geselle", tier: 2, jeStufe: [{ ziel: "reichweiteSpueren", art: "plus", betrag: 2 }] },
   gespuer_schaetze_lehrling: { ...GESPUER_SCHAETZE, text: "skill.gespuer_schaetze_lehrling", tier: 1, jeStufe: [{ ziel: "reichweiteSchaetze", art: "plus", betrag: 4 }] },
   gespuer_schaetze_geselle: { ...GESPUER_SCHAETZE, text: "skill.gespuer_schaetze_geselle", tier: 2, jeStufe: [{ ziel: "reichweiteSchatzart", art: "plus", betrag: 4 }] },

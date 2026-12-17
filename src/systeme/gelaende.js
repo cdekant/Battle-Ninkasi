@@ -30,10 +30,11 @@ export function gelaendeSetzen(spiel, feld, name) {
   const zeile = ebene.felder[feld.y];
   ebene.felder[feld.y] = zeile.slice(0, feld.x) + spiel.daten.gelaende[name].kennung + zeile.slice(feld.x + 1);
   // aus der Karte abgeleitete Vorräte verwerfen (Gasquellen, systeme/schichten.js; Abstandskarten, welt/wege.js;
-  // Lichter des Geländes, systeme/licht.js)
+  // Lichter des Geländes, systeme/licht.js; Spürkarte, systeme/sinne.js)
   spiel.zwischenspeicher.gasquellen = null;
   spiel.zwischenspeicher.abstandskarten = null;
   spiel.zwischenspeicher.gelaendelichter = null;
+  spiel.zwischenspeicher.spuerkarte = null;
   melden(spiel, "gelaende_geaendert", { feld: { x: feld.x, y: feld.y }, vorher, nachher: name });
   for (const entitaet of entitaetenAuf(zustand, feld.x, feld.y)) lageVormerken(zustand, entitaet);
   const gesteuerte = gesteuerteEntitaet(zustand);

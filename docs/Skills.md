@@ -275,7 +275,7 @@ Die Kategorie hält die eigenen Sinne der Göttin: Sehen, Spüren und Hören in 
 + Eigenschaften: Sinnlichkeit, sekundär Braukunde
 + Ninkasi spürt Wesen in der Nähe ohne Licht und durch Rauch, wie die Wesen, die schon spüren: entlang von allem, was offen ist, und gedämpft durch Wände und geschlossene Türen (siehe Einleitung der Wahrnehmung)
 + Ohne das Set spürt sie nichts; sie spürt, dass dort etwas ist, nicht was
-+ Zwei Tiers: der Lehrling spürt voll weiter als ein gewöhnlicher Gegner, aber noch nicht durch eine Wand; der Geselle wächst je Stufe doppelt so schnell und spürt voll in den Raum hinter einer Wand, durch zwei nur noch knapp
++ Zwei Tiers, beide nur Reichweite: der Lehrling spürt im Offenen weit über einen gewöhnlichen Gegner hinaus und voll in den Raum hinter einer Wand; der Geselle spürt voll so weit wie die übrigen Gespüre, durch mehrere Wände, immer weniger tief, hinter der vierten nichts mehr
 
 ### Gespür für Schätze
 

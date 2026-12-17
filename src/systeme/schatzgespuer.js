@@ -1,5 +1,5 @@
 // Gespür für Schätze (siehe docs/Welt.md, Sicht und Erinnerung; Spieldesign in docs/Skills.md, Gespür für Schätze):
-// Ninkasi spürt aufhebbare Gegenstände auf Feldern, die sie nicht sieht, wie das Spüren der Wesen (spuerfelder in
+// Ninkasi spürt aufhebbare Gegenstände auf Feldern, die sie nicht sieht, wie das Spüren der Wesen (spuerkarte in
 // systeme/sinne.js: offene Felder kosten 1, feste regeln.wahrnehmung.spuerkostenFest, ohne Licht, gedämpft durch Festes).
 //   reichweiteSchaetze:  Modifikatorziel, Vorgabe 0 (ohne Skill spürt sie keine Gegenstände); bis zu diesen Kosten spürt
 //                        sie, dass dort etwas liegt
@@ -15,7 +15,7 @@ import { modifiziert } from "../kern/werte.js";
 import { gesteuerteEntitaet, entitaetenImUmkreis } from "../kern/zustand.js";
 import { feldIndex } from "../welt/karte.js";
 import { feldVonIndex } from "../welt/schichten.js";
-import { spuerfelder } from "./sinne.js";
+import { spuerkarte } from "./sinne.js";
 import { istSichtbar } from "./sicht.js";
 
 // Arten der Gegenstände nach ihren Komponenten, in dieser Reihenfolge; die erste, die passt, gilt (ein Schleuderstein
@@ -65,18 +65,21 @@ anmelden("nachSicht", "schatzgespuer", (spiel) => {
   const weiteArt = reichweiteSchatzart(spiel, gesteuerte);
   const ebene = zustand.ebene;
   ebene.erinnerteDinge ??= {};
-  const felder = spuerfelder(spiel, gesteuerte.position, weite);
+  // die Spürkarte kann weiter reichen, als dieses Gespür spürt (sinne.js): nur Felder bis weite zählen
+  const felder = spuerkarte(spiel, gesteuerte.position, weite);
   // je Feld die gespürten Stücke, nach ID (entitaetenImUmkreis liefert getragene nicht, sie haben keine Position)
   const gespuert = new Map();
   for (const gegenstand of entitaetenImUmkreis(zustand, gesteuerte.position, weite)) {
     if (!gegenstand.aufhebbar) continue;
     const index = feldIndex(ebene, gegenstand.position.x, gegenstand.position.y);
-    if (!felder.has(index)) continue;
-    const art = felder.get(index) <= weiteArt ? schatzartVon(gegenstand) : null;
+    const kosten = felder.get(index);
+    if (kosten === undefined || kosten > weite) continue;
+    const art = kosten <= weiteArt ? schatzartVon(gegenstand) : null;
     if (!gespuert.has(index)) gespuert.set(index, []);
     gespuert.get(index).push({ art });
   }
-  for (const index of felder.keys()) {
+  for (const [index, kosten] of felder) {
+    if (kosten > weite) continue;
     const { x, y } = feldVonIndex(ebene, index);
     if (istSichtbar(zustand, x, y) || ebene.erinnerteDinge[index]?.gegenstaende) continue;
     gespuerteSetzen(ebene, index, gespuert.get(index) ?? []);
