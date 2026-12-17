@@ -587,7 +587,7 @@ test("Grundgerüst Nachtsicht: drei Tiers, voll die halbe Sichtweite im Finstern
   assert.ok(sichtJeStufe(spiel, ninkasi).finster < voll.finster, "der Meister bringt die letzte Strecke");
 });
 
-test("Grundgerüst Gespür für Wesen: ohne das Set spürt Ninkasi nichts, der Lehrling holt die Gegner ein, beide Tiers spüren doppelt so weit", () => {
+test("Grundgerüst Gespür für Wesen: ohne das Set spürt Ninkasi nichts, der Lehrling holt die Gegner ein und bleibt vor Wänden, der Geselle spürt durch eine", () => {
   const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
   const ninkasi = spielerin(spiel.zustand);
   const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "gespuer_wesen");
@@ -595,12 +595,16 @@ test("Grundgerüst Gespür für Wesen: ohne das Set spürt Ninkasi nichts, der L
   assert.equal(reichweiteSpueren(spiel, ninkasi), 0, "ohne das Set spürt sie nichts");
   const weiteGegner = Math.max(...Object.values(spiel.daten.wesen).map((wesen) => wesen.spueren?.reichweite ?? 0));
   assert.ok(weiteGegner > 0, "Gegner zum Vergleich");
-  const jeStufe = skillVon(spiel, tiers[0]).jeStufe[0].betrag;
+  const [lehrling, geselle] = tiers.map((name) => skillVon(spiel, name).jeStufe[0].betrag);
+  const fest = spiel.daten.regeln.wahrnehmung.spuerkostenFest;
+  assert.ok(weiteGegner <= fest, "die Gegner spüren nie durch eine Wand");
   stufeSetzen(ninkasi, tiers[0], schwellenVon(spiel, skillVon(spiel, tiers[0]))[4]);
-  assert.equal(reichweiteSpueren(spiel, ninkasi), 5 * jeStufe);
+  assert.equal(reichweiteSpueren(spiel, ninkasi), 5 * lehrling);
   assert.ok(reichweiteSpueren(spiel, ninkasi) > weiteGegner, "der volle Lehrling spürt weiter als die Gegner");
+  assert.ok(reichweiteSpueren(spiel, ninkasi) <= fest, "der Lehrling spürt nie durch eine Wand");
   stufeSetzen(ninkasi, tiers[1], schwellenVon(spiel, skillVon(spiel, tiers[1]))[4]);
-  assert.equal(reichweiteSpueren(spiel, ninkasi), 10 * jeStufe, "je Stufe beider Tiers gleich viel");
+  assert.equal(reichweiteSpueren(spiel, ninkasi), 5 * lehrling + 5 * geselle);
+  assert.ok(reichweiteSpueren(spiel, ninkasi) > 2 * fest, "der volle Geselle spürt sogar durch zwei Wände");
 });
 
 test("Grundgerüst Schleichen: vier Tiers, Ninkasi wird später bemerkt, ihre Spur trägt kürzer und verfliegt früher, ein Mord im Hinterhalt bleibt still", () => {

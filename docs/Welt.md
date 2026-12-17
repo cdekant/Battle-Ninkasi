@@ -1,6 +1,6 @@
 # Battle Ninkasi - Welt
 
-Stand: 2026-12-15
+Stand: 2026-12-17
 
 Zuständig für: `src/welt/ebene.js`, `src/welt/ebenenschritte.js`, `src/welt/plan.js`, `src/welt/population.js`, `src/welt/karte.js`, `src/welt/schichten.js`, `src/welt/wege.js`, `src/systeme/gelaende.js`, `src/systeme/fallen.js`, `src/systeme/schichten.js`, `src/systeme/ebenen.js`, `src/systeme/nachruecken.js`, `src/systeme/sicht.js`, `src/systeme/licht.js`, `src/systeme/duft.js`, `src/systeme/erinnerung.js`, `src/systeme/gefahr.js`, `daten/gelaende.js`, `daten/schichten.js`, `daten/ebenen.js`
 
@@ -39,7 +39,7 @@ Regeln:
 + Entdecken am Haken `zug_ende`, nur für Ninkasi, je verborgene Falle nach ID in dieser Reihenfolge: Tasten, Entdecken, zuletzt die Ahnung
 + Tasten: eine Falle auf einem Nachbarfeld mit Tarnung höchstens `tastsinn` (Modifikatorziel, Vorgabe 0, also nie) entdeckt sie sicher, ohne Licht und ohne Wurf
 + Entdecken: für jede verborgene Falle, die sie sieht und die höchstens `reichweiteEntdecken` (Modifikatorziel auf `reichweite`) entfernt ist, ein Wurf mit E / (E + Tarnung), E = Entdecken × 2 / (1 + Abstand); Entdecken ist ein Kampfwert (Vorgabe `entdeckenVorgabe`), Skills ändern ihn über Modifikatoren; Beispiel Entdecken 30 gegen Tarnung 30: daneben 50 %, auf 3 Felder 33 % je Zug
-+ Ahnung: eine danach noch unentdeckte Falle höchstens `reichweiteWarnung` (Modifikatorziel, Vorgabe 0) Schritte entfernt, entlang offener Felder wie beim Spüren (`spuerweg` in `src/systeme/sinne.js`, siehe [Wesen.md](Wesen.md), Wahrnehmung), ohne Licht und nie durch Wände, meldet einmal je Falle `falle_geahnt` und bekommt `geahnt`; die Gefahrenprüfung `falle` hält damit Reise, Laufen und Erkunden an
++ Ahnung: eine danach noch unentdeckte Falle mit höchstens `reichweiteWarnung` (Modifikatorziel, Vorgabe 0) Kosten des Spürens entfernt (`spuerweg` in `src/systeme/sinne.js`, siehe [Wesen.md](Wesen.md), Wahrnehmung), ohne Licht; mit der vollen Ahnung des Fallengespürs (5) nie hinter eine Wand; meldet einmal je Falle `falle_geahnt` und bekommt `geahnt`; die Gefahrenprüfung `falle` hält damit Reise, Laufen und Erkunden an
 + Werte im Spiel aus dem Set Fallengespür (siehe [Skills.md](Skills.md), Fallengespür, Zahlen in [Entwicklung.md](Entwicklung.md), Grundgerüst)
 + Die Anzeige zeigt Fallen erst, wenn sie bekannt sind; Wesen mit KI meiden alle Fallen, Reise und Erkunden die entdeckten (Option `meiden` der Wegfindung); liegt eine entdeckte Falle in einem Gang ohne Umweg, hält die Reise mit `kein_weg`, das Erkunden mit `gefahr_im_weg` (siehe [Bedienung.md](Bedienung.md), Maus, Reise, Laufen, Rasten und Erkunden); `naechstesFeldMit` in `src/welt/wege.js` kennt dasselbe `meiden` wie der Weg und sucht weder über gemiedene Felder noch zu ihnen
 + Hebel mit Wirkung in der Ferne brauchen Themenräume (Idee in [Ausblick.md](Ausblick.md))

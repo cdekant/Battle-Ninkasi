@@ -1,4 +1,4 @@
-// Sinne (siehe docs/Wesen.md, Wahrnehmung): Arten der Wahrnehmung, Spüren ohne Licht entlang offener Felder,
+// Sinne (siehe docs/Wesen.md, Wahrnehmung): Arten der Wahrnehmung, Spüren ohne Licht und gedämpft durch Festes,
 // Bemerken und Jagen nach Gespürtem, Gefahr und Untersuchen für Ninkasi.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -7,7 +7,7 @@ import { miniSpiel, wesen, spielerinSetzen, rohdatenMitTesteintraegen } from "./
 import { vorbereiten } from "../src/kern/daten.js";
 import { alle, holen } from "../src/kern/register.js";
 import { feldIndex } from "../src/welt/karte.js";
-import { wahrnehmungsart, nimmtWahr, spuert, reichweiteSpueren, wesenMitWahrnehmungsart, WAHRNEHMUNGSARTEN } from "../src/systeme/sinne.js";
+import { wahrnehmungsart, nimmtWahr, spuert, spuerweg, spuerfelder, reichweiteSpueren, wesenMitWahrnehmungsart, WAHRNEHMUNGSARTEN } from "../src/systeme/sinne.js";
 import { wahrnehmen } from "../src/systeme/wahrnehmung.js";
 import { wahrgenommeneFeinde } from "../src/systeme/gefahr.js";
 import { feldBeschreiben } from "../src/systeme/untersuchen.js";
@@ -59,7 +59,7 @@ test("Spüren ohne Licht: im Finstern gespürt bis zur Reichweite, im Hellen ges
   assert.equal(spuert(spiel, ohneSpueren, ninkasi), false);
 });
 
-test("Spüren entlang offener Felder: Wand und geschlossene Tür halten es auf, offene Tür und Wasser nicht", () => {
+test("Spüren entlang offener Felder: Wand und geschlossene Tür halten es unter ihren Kosten auf, offene Tür und Wasser nicht", () => {
   const ergebnis = (mitte) => {
     const spiel = finster(kammern(mitte));
     const ninkasi = spielerinSetzen(spiel, 5, 1);
@@ -77,6 +77,33 @@ test("Spüren entlang offener Felder: Wand und geschlossene Tür halten es auf, 
   assert.equal(spuert(spiel, bakterium, ninkasi), true, "zwei Schritte über das Feld unter der Wand");
   bakterium.spueren.reichweite = 1;
   assert.equal(spuert(spiel, bakterium, ninkasi), false);
+});
+
+test("Spüren durch Festes: ein festes Feld kostet regeln.wahrnehmung.spuerkostenFest, das Zielfeld selbst immer 1", () => {
+  const spiel = finster(kammern("#"));
+  const fest = spiel.daten.regeln.wahrnehmung.spuerkostenFest;
+  assert.ok(fest > 1, "festes Feld teurer als offenes");
+  const links = { x: 2, y: 1 }, wand = { x: 3, y: 1 }, rechts = { x: 4, y: 1 };
+  assert.equal(spuerweg(spiel, links, rechts, fest), false, "Wand plus ein Schritt");
+  assert.equal(spuerweg(spiel, links, rechts, fest + 1), true);
+  assert.equal(spuerweg(spiel, links, wand, 1), true, "das Feld des Ziels muss nicht offen sein");
+  const tuer = finster(kammern("+"));
+  assert.equal(spuerweg(tuer, links, rechts, fest + 1), true, "geschlossene Tür wie eine Wand");
+  assert.equal(spuerweg(tuer, links, rechts, fest), false);
+  const felder = spuerfelder(spiel, links, fest + 2);
+  const ebene = spiel.zustand.ebene;
+  assert.equal(felder.get(feldIndex(ebene, 2, 1)), 0, "Start mit 0");
+  assert.equal(felder.get(feldIndex(ebene, 1, 1)), 1);
+  assert.equal(felder.get(feldIndex(ebene, 3, 1)), fest, "die Wand selbst zu ihren Kosten");
+  assert.equal(felder.get(feldIndex(ebene, 4, 1)), fest + 1);
+  assert.equal(felder.get(feldIndex(ebene, 5, 1)), fest + 2);
+  assert.equal(felder.has(feldIndex(ebene, 6, 1)), false, "die Außenwand dahinter kostet zu viel");
+  // ein Wesen durch die Wand: das Bakterium spürt mit genug Reichweite in die Nachbarkammer
+  const ninkasi = spielerinSetzen(spiel, 5, 1);
+  const bakterium = spuerer(spiel, 1, 1, { spueren: { reichweite: fest + 2 } });
+  assert.equal(spuert(spiel, bakterium, ninkasi), false, "zwei offene, die Wand, noch einer: fest + 3");
+  bakterium.spueren.reichweite = fest + 3;
+  assert.equal(spuert(spiel, bakterium, ninkasi), true);
 });
 
 test("Spüren über Modifikatoren: reichweiteSpueren auch ohne eigene Komponente", () => {

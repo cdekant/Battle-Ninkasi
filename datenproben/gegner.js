@@ -6,7 +6,7 @@ export default {
     tueren: "nicht", // Mikroorganismen öffnen keine Türen
     ki: { modul: "jagen", letzteBekanntePosition: null },
     sicht: { reichweite: 7 },
-    spueren: { reichweite: 3 }, // spüren Beute ohne Licht entlang offener Felder (src/systeme/sinne.js), vorläufig
+    spueren: { reichweite: 3 }, // spüren Beute ohne Licht, mit 3 nie durch Wände (src/systeme/sinne.js), vorläufig
   },
 
   // Mikroorganismen mit Kultur (src/systeme/kulturen.js): neutral, langsam; wer neben ihnen steht, gewinnt die Kultur

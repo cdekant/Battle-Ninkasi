@@ -14,8 +14,8 @@
 //              ein Wurf mit der Chance
 //                E / (E + tarnung), E = entdecken × 2 / (1 + Abstand)   (daneben voll, auf 3 Felder die Hälfte)
 //              entdecken ist ein Kampfwert (Vorgabe regeln.fallen.entdeckenVorgabe), Skills ändern ihn über Modifikatoren
-//   Ahnung:    eine noch unentdeckte Falle höchstens reichweiteWarnung (Modifikatorziel, Vorgabe 0) Schritte entlang
-//              offener Felder entfernt, wie beim Spüren (systeme/sinne.js), ohne Licht, nie durch Wände: einmal je
+//   Ahnung:    eine noch unentdeckte Falle mit höchstens reichweiteWarnung (Modifikatorziel, Vorgabe 0) Kosten des
+//              Spürens entfernt (spuerweg in systeme/sinne.js: offene Felder 1, feste mehr), ohne Licht: einmal je
 //              Falle die Meldung "falle_geahnt" ohne Ort, die Falle bekommt geahnt: true (Gefahrenprüfung "falle")
 // Die Tarnung reicht von 0 bis 100 (Datenprüfung), damit das Tasten sie ganz erreichen kann.
 // Wesen mit KI meiden alle Fallen (sie kennen ihre Ebene), Ninkasi meidet auf Reisen die entdeckten.

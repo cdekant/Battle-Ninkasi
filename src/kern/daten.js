@@ -357,6 +357,9 @@ function pruefeRegeln(daten, regeln, fehler) {
     for (const feld of ["heimlichkeitVorgabe", "heimlichkeitMindestens", "spurFaktor", "laermNahkampf", "laermWurf", "laermSchuss"]) {
       if (!istZahlAbNull(wahrnehmung[feld])) fehler.push(`regeln.wahrnehmung.${feld} muss eine ganze Zahl >= 0 sein`);
     }
+    if (!Number.isInteger(wahrnehmung.spuerkostenFest) || wahrnehmung.spuerkostenFest < 1) {
+      fehler.push("regeln.wahrnehmung.spuerkostenFest muss eine ganze Zahl >= 1 sein");
+    }
     if (!istProzent(wahrnehmung.bemerkenChance)) fehler.push("regeln.wahrnehmung.bemerkenChance muss eine ganze Zahl von 0 bis 100 sein");
     if (!istObjekt(wahrnehmung.heimlichkeitNachAktion) || !Object.values(wahrnehmung.heimlichkeitNachAktion).every(istZahlAbNull)) {
       fehler.push("regeln.wahrnehmung.heimlichkeitNachAktion muss { aktion: Prozent } sein");

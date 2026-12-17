@@ -1,6 +1,6 @@
 # Battle Ninkasi - Wesen
 
-Stand: 2026-12-16
+Stand: 2026-12-17
 
 Zuständig für: `src/systeme/kampf.js`, `src/systeme/zuvorkommen.js`, `src/systeme/durchschlag.js`, `src/systeme/schild.js`, `src/systeme/reaktion.js`, `src/systeme/kampfzustand.js`, `src/systeme/fraktionen.js`, `src/systeme/wahrnehmung.js`, `src/systeme/sinne.js`, `src/systeme/bewegung.js`, `src/systeme/verschieben.js`, `src/systeme/werfen.js`, `src/systeme/fernkampf.js`, `src/systeme/flug.js`, `src/systeme/skills.js`, `src/systeme/lernen.js`, `src/systeme/eigenheiten.js`, `src/systeme/wissen.js`, `src/systeme/stoffwechsel.js`, `src/systeme/durst.js`, `src/systeme/bierbauch.js`, `src/systeme/abwehr.js`, `src/systeme/glimmer.js`, `src/ki/*`, `daten/ninkasi.js`, `daten/fraktionen.js`, `daten/schadensarten.js`, `daten/eigenschaften.js`, `daten/skills.js`, `daten/skillgruppen.js`, `daten/taktiken.js`, `daten/gattungen.js`
 
@@ -157,7 +157,7 @@ Daten:
 Schnittstellen:
 
 + `src/systeme/sicht.js`: `sieht` (Ninkasi sieht, was in ihrem Sichtfeld liegt; alle anderen sehen ein Ziel mit freier Sichtlinie innerhalb ihrer Sichtweite, auch Ninkasi, wenn genug Licht auf seinem Feld liegt, siehe [Welt.md](Welt.md), Licht), `reichweiteSicht`, `sichtImFinstern`, `sichtAufStufe`, `sichtJeStufe`, `hellGenug`, `sichtfeldAktualisieren` (PreciseShadowcasting aus rot.js), `istSichtbar`, `kandidatenInSicht`
-+ `src/systeme/sinne.js`: Register `sinne` (`{ art, reichweite(spiel, betrachter), nimmtWahr(spiel, betrachter, ziel) }`, die Anmeldereihenfolge ist der Vorrang): `sehen` (Art `gesehen`, über `sieht`), `spueren` (Art `gespuert`, über `spuert`); `wahrnehmungsart(spiel, betrachter, ziel)` (die Art des ersten Sinns, der wahrnimmt, sonst `null`; Arten in `WAHRNEHMUNGSARTEN`), `nimmtWahr`, `kandidatenWahrnehmbar` (für die gesteuerte Entität alle mit Position, sonst der Umkreis der größten Reichweite ihrer Sinne), `wesenMitWahrnehmungsart`, `reichweiteSpueren`, `offenFuerSpueren`, `spuerweg` (der Weg des Spürens über offene Felder, auch für die Ahnung von Fallen, siehe [Welt.md](Welt.md), Gelände)
++ `src/systeme/sinne.js`: Register `sinne` (`{ art, reichweite(spiel, betrachter), nimmtWahr(spiel, betrachter, ziel) }`, die Anmeldereihenfolge ist der Vorrang): `sehen` (Art `gesehen`, über `sieht`), `spueren` (Art `gespuert`, über `spuert`); `wahrnehmungsart(spiel, betrachter, ziel)` (die Art des ersten Sinns, der wahrnimmt, sonst `null`; Arten in `WAHRNEHMUNGSARTEN`), `nimmtWahr`, `kandidatenWahrnehmbar` (für die gesteuerte Entität alle mit Position, sonst der Umkreis der größten Reichweite ihrer Sinne), `wesenMitWahrnehmungsart`, `reichweiteSpueren`, `offenFuerSpueren`, `spuerweg` (ob das Spüren ein Feld innerhalb einer Weite an Kosten erreicht, auch für die Ahnung von Fallen, siehe [Welt.md](Welt.md), Gelände), `spuerfelder` (alle Felder innerhalb einer Weite mit ihren Kosten)
 + `src/systeme/wahrnehmung.js`: `wahrnehmen` (vor dem Zug eines Wesens mit KI, aus `warteschlangeAbarbeiten`), `wachzustandVon`, `istAhnungslos`, `heimlichkeitsweite`, `spurweite`, `laermMachen`, `laermFelder`; Baustein `laerm { lautstaerke }`
 + Meldungen `bemerkt`, `aufgewacht`, `laerm` (mit `geraeusch` aus `GERAEUSCHE`: `nahkampf`, `aufschlag`, `schuss`, `sonstiges`, und `gesteuerteHoert`, nicht bei eigenem Lärm; siehe [Anzeige.md](Anzeige.md), Anzeige)
 
@@ -172,8 +172,8 @@ Regeln:
 + Dichter Rauch versperrt Ninkasis Sichtfeld und die Sichtlinie aller anderen (siehe [Welt.md](Welt.md), Feldschichten)
 + Sehen braucht Licht: auf ein Feld sieht ein Wesen nur den Anteil seiner Sichtweite, den die Lichtstufe dort erlaubt, auf ein finsteres nur bis `sichtImFinstern`; Nachtsicht und Dämmersicht wirken als Modifikatoren auf `sichtAnteil.<stufe>`, Fernsicht auf `reichweiteSicht` (siehe [Welt.md](Welt.md), Licht und Sichtweite)
 + Arten der Wahrnehmung: ein Ziel ist gesehen, gespürt oder gar nicht wahrgenommen; die KI jagt, bemerkt und flieht nach allem, was sie auf irgendeine Art wahrnimmt; Ninkasis Sehen ist ihr Sichtfeld, ihr Spüren dasselbe wie bei allen anderen
-+ Spüren: ein Ziel innerhalb von `reichweiteSpueren` Schritten, ohne Licht und ohne Rücksicht auf Rauch, entlang dessen, was offen ist: jeder Schritt auf ein Nachbarfeld (auch schräg) kostet 1, offen ist ein Feld, das Gas durchlässt oder für irgendeine Bewegungsart passierbar ist (Wasser, Abgrund); Wände und geschlossene Türen halten es auf; das Feld des Ziels selbst muss nicht offen sein
-+ Durch Wände spüren nur künftige Sinne wie Telepathie (siehe [Ausblick.md](Ausblick.md), Hellsicht, Spüren, Unsichtbarkeit)
++ Spüren: ein Ziel innerhalb von `reichweiteSpueren` Kosten, ohne Licht und ohne Rücksicht auf Rauch, nie weiter als die Reichweite in Feldern: jeder Schritt auf ein Nachbarfeld (auch schräg) kostet 1, wenn das Feld offen ist (es lässt Gas durch oder ist für irgendeine Bewegungsart passierbar, wie Wasser und Abgrund), sonst `regeln.wahrnehmung.spuerkostenFest` (5: Wände und geschlossene Türen); so spürt es gedämpft durch Festes, erst ab Reichweite 6 hinter eine Wand; das Feld des Ziels selbst kostet immer 1, es muss nicht offen sein; gesucht wird nach Kosten mit einem Eimer je Kostenstand
++ Ungedämpft durch Wände spüren nur künftige Sinne wie Telepathie (siehe [Ausblick.md](Ausblick.md), Hellsicht, Spüren, Unsichtbarkeit)
 
 ## KI
 

@@ -217,16 +217,15 @@ const DAEMMERSICHT = { set: "daemmersicht", primaer: "sinnlichkeit", sekundaer: 
 // Startsicht (3) bleibt es bei 2
 const NACHTSICHT = { set: "nachtsicht", primaer: "sinnlichkeit", sekundaer: "trinkfestigkeit" };
 
-// Gespür für Wesen: Ninkasi spürt Wesen ohne Licht entlang offener Felder (src/systeme/sinne.js), nie durch Wände; ohne
-// das Set gar nicht, +1 Feld Reichweite je Stufe beider Tiers: Lehrling voll 5 (die Probegegner spüren 3), Geselle voll 10
-const GESPUER_WESEN = {
-  set: "gespuer_wesen", primaer: "sinnlichkeit", sekundaer: "braukunde",
-  jeStufe: [{ ziel: "reichweiteSpueren", art: "plus", betrag: 1 }],
-};
+// Gespür für Wesen: Ninkasi spürt Wesen ohne Licht (src/systeme/sinne.js), ein offenes Feld kostet 1, ein festes 5
+// (regeln.wahrnehmung.spuerkostenFest); ohne das Set gar nicht. Lehrling +1 Reichweite je Stufe, voll 5 (die
+// Probegegner spüren 3), nur entlang offener Felder; Geselle +2 je Stufe, voll 15: durch eine Wand rund 9 Felder tief,
+// durch zwei rund 3
+const GESPUER_WESEN = { set: "gespuer_wesen", primaer: "sinnlichkeit", sekundaer: "braukunde" };
 
 // Fallengespür (src/systeme/fallen.js): Lehrling +12 Entdecken je Stufe (30 → 90; gegen Tarnung 40 daneben 43 → 69 %,
 // auf 3 Felder 27 → 53 % je Zug), Geselle +1 Feld Reichweite des Entdeckens je Stufe (regeln.fallen.reichweite 5 →
-// 10), Meister +1 Feld Ahnung je Stufe (0 → 5 Schritte entlang offener Felder, ohne Licht, nie durch Wände: eine Meldung
+// 10), Meister +1 Feld Ahnung je Stufe (0 → 5 Kosten des Spürens, ohne Licht, nie hinter eine Wand (kostet 5): eine Meldung
 // ohne Ort, Reisen halten an), göttlich +20 Tastsinn je Stufe: Fallen auf Nachbarfeldern bis zu dieser Tarnung
 // entdeckt sie sicher, ohne Licht (plumpe mit 20 ab Stufe 1, meisterhafte mit 80 ab Stufe 4, alle bis 100 mit Stufe 5)
 const FALLENGESPUER = { set: "fallengespuer", primaer: "sinnlichkeit", sekundaer: "klugheit" };
@@ -643,8 +642,8 @@ export default {
   nachtsicht_lehrling: { ...NACHTSICHT, text: "skill.nachtsicht_lehrling", tier: 1, jeStufe: [{ ziel: "sichtAnteil.finster", art: "plus", betrag: 4 }] },
   nachtsicht_geselle: { ...NACHTSICHT, text: "skill.nachtsicht_geselle", tier: 2, jeStufe: [{ ziel: "sichtAnteil.finster", art: "plus", betrag: 4 }] },
   nachtsicht_meister: { ...NACHTSICHT, text: "skill.nachtsicht_meister", tier: 3, jeStufe: [{ ziel: "sichtAnteil.finster", art: "plus", betrag: 2 }] },
-  gespuer_wesen_lehrling: { ...GESPUER_WESEN, text: "skill.gespuer_wesen_lehrling", tier: 1 },
-  gespuer_wesen_geselle: { ...GESPUER_WESEN, text: "skill.gespuer_wesen_geselle", tier: 2 },
+  gespuer_wesen_lehrling: { ...GESPUER_WESEN, text: "skill.gespuer_wesen_lehrling", tier: 1, jeStufe: [{ ziel: "reichweiteSpueren", art: "plus", betrag: 1 }] },
+  gespuer_wesen_geselle: { ...GESPUER_WESEN, text: "skill.gespuer_wesen_geselle", tier: 2, jeStufe: [{ ziel: "reichweiteSpueren", art: "plus", betrag: 2 }] },
   fallengespuer_lehrling: { ...FALLENGESPUER, text: "skill.fallengespuer_lehrling", tier: 1, jeStufe: [{ ziel: "entdecken", art: "plus", betrag: 12 }] },
   fallengespuer_geselle: { ...FALLENGESPUER, text: "skill.fallengespuer_geselle", tier: 2, jeStufe: [{ ziel: "reichweiteEntdecken", art: "plus", betrag: 1 }] },
   fallengespuer_meister: { ...FALLENGESPUER, text: "skill.fallengespuer_meister", tier: 3, jeStufe: [{ ziel: "reichweiteWarnung", art: "plus", betrag: 1 }] },

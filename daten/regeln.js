@@ -43,6 +43,9 @@ export default {
     laermNahkampf: 6, // Lautstärke eines Nahkampfs (Kosten der Ausbreitung, freies Feld 1)
     laermWurf: 4, // Lautstärke am Aufschlag eines geworfenen Gegenstands
     laermSchuss: 2, // Lautstärke am Abschuss, ohne schuss.laerm an der Waffe
+    // Spüren (src/systeme/sinne.js): ein festes Feld (Wand, geschlossene Tür) kostet so viel wie fünf offene; durch eine
+    // Wand reicht das Spüren also erst ab Reichweite 6, die Probegegner (3) und die volle Ahnung von Fallen (5) nie
+    spuerkostenFest: 5,
   },
   // Spur als Duft, siehe src/systeme/duft.js; Vorbild Brogue, alle Zahlen vorläufig
   duft: {

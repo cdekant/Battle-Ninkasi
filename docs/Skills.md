@@ -240,7 +240,7 @@ Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Stoffwechsel (samt Schaden auf
 
 ## Wahrnehmung
 
-Die Kategorie hält die eigenen Sinne der Göttin: Sehen, Spüren und Hören in der Nähe, nie durch Wände, dazu Fallen entdecken, Unbekanntes erkennen und als Gegenstück das Schleichen und die Unauffälligkeit. Die Sinne sagen, wo etwas ist, die Kennerschaft, was es ist: Fluch, Segen und andere verborgene Eigenschaften eines Stücks erkennt sie, nicht die Gespür-Sets. Orten über Entfernung und durch Wände, Hellsicht und Telepathie sind Fähigkeiten aus der Welt und gehören zu Magie und Psi.
+Die Kategorie hält die eigenen Sinne der Göttin: Sehen, Spüren und Hören in der Nähe, dazu Fallen entdecken, Unbekanntes erkennen und als Gegenstück das Schleichen und die Unauffälligkeit. Die Sinne sagen, wo etwas ist, die Kennerschaft, was es ist: Fluch, Segen und andere verborgene Eigenschaften eines Stücks erkennt sie, nicht die Gespür-Sets. Jedes Gespür (Wesen, Fallen, Schätze, Magie) reicht auch durch Wände und geschlossene Türen, aber gedämpft: Festes kostet viel mehr von der Reichweite als ein offenes Feld, so spürt Ninkasi in den Raum nebenan, nicht über die Ebene. Orten über Entfernung und ungedämpft durch Wände, Hellsicht und Telepathie sind Fähigkeiten aus der Welt und gehören zu Magie und Psi.
 
 ### Fernsicht
 
@@ -273,20 +273,20 @@ Die Kategorie hält die eigenen Sinne der Göttin: Sehen, Spüren und Hören in 
 **Im Spiel**
 
 + Eigenschaften: Sinnlichkeit, sekundär Braukunde
-+ Ninkasi spürt Wesen in der Nähe ohne Licht und durch Rauch, entlang von allem, was offen ist, wie die Wesen, die schon spüren; nie durch Wände und geschlossene Türen, das bleibt Magie und Psi
++ Ninkasi spürt Wesen in der Nähe ohne Licht und durch Rauch, wie die Wesen, die schon spüren: entlang von allem, was offen ist, und gedämpft durch Wände und geschlossene Türen (siehe Einleitung der Wahrnehmung)
 + Ohne das Set spürt sie nichts; sie spürt, dass dort etwas ist, nicht was
-+ Zwei Tiers, jede Stufe gleich viel weiter: der Lehrling spürt voll weiter als ein gewöhnlicher Gegner, beide zusammen doppelt so weit
++ Zwei Tiers: der Lehrling spürt voll weiter als ein gewöhnlicher Gegner, aber noch nicht durch eine Wand; der Geselle wächst je Stufe doppelt so schnell und spürt voll in den Raum hinter einer Wand, durch zwei nur noch knapp
 
 ### Gespür für Schätze
 
 + Eigenschaften: Sinnlichkeit, sekundär Klugheit
-+ Ninkasi spürt Gegenstände in der Nähe, entlang von allem, was offen ist
++ Ninkasi spürt Gegenstände in der Nähe, entlang von allem, was offen ist, und gedämpft durch Wände (siehe Einleitung der Wahrnehmung)
 + Zwei Tiers: Lehrling spürt Gegenstände, Geselle erkennt ihre Art (Waffe, Trank)
 
 ### Gespür für Magie
 
 + Eigenschaften: Sinnlichkeit, sekundär Braukunde
-+ Ninkasi spürt Gegenstände und Wesen mit magischen Wirkungen in der Nähe, entlang von allem, was offen ist
++ Ninkasi spürt Gegenstände und Wesen mit magischen Wirkungen in der Nähe, entlang von allem, was offen ist, und gedämpft durch Wände (siehe Einleitung der Wahrnehmung)
 + Das Gespür sagt, wo Magisches ist, nicht, was ein Stück ist: Fluch und Segen an Gegenständen erkennt die Kennerschaft
 + Zwei Tiers: Lehrling spürt, Geselle erkennt die Schule der Magie (Bann, Segen, Fluch und die übrigen)
 
@@ -304,7 +304,7 @@ Die Kategorie hält die eigenen Sinne der Göttin: Sehen, Spüren und Hören in 
 
 + Eigenschaften: Sinnlichkeit, sekundär Klugheit
 + Fallen werden öfter und aus größerer Entfernung entdeckt
-+ Tiers: Lehrling öfter, Geselle weiter, Meister eine Ahnung, dass in der Nähe eine Falle liegt, ohne den Ort, auch im Dunkeln, aber nie durch Wände; Reisen halten dabei an; göttlich Tastsinn: Fallen auf Nachbarfeldern entdeckt sie sicher, auch ohne Licht, jede Stufe bis zu einer besser getarnten, die letzte jede
++ Tiers: Lehrling öfter, Geselle weiter, Meister eine Ahnung, dass in der Nähe eine Falle liegt, ohne den Ort, auch im Dunkeln, nicht weit genug, um durch eine Wand zu reichen; Reisen halten dabei an; göttlich Tastsinn: Fallen auf Nachbarfeldern entdeckt sie sicher, auch ohne Licht, jede Stufe bis zu einer besser getarnten, die letzte jede
 + Fallengespür wirkt, bevor Ninkasi in eine Falle tritt, die Reaktion (siehe Kampf, Reaktion), wenn sie ausgelöst ist; voll göttlich tritt sie Schritt für Schritt in keine Falle mehr, die Reaktion bleibt für Fallen, auf die sie gestoßen wird oder springt, und für Überraschungen ohne Falle
 
 ### Kennerschaft
