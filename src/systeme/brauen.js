@@ -19,7 +19,8 @@
 //                als Portionen), ungueltig
 // Ablauf: der Wurf "brauen" setzt je Achse den Punkt im Bereich der Vorschau, der Wurf "verderben" (1 bis 100)
 // entscheidet: bis zur Chance des Verderbens verdorben (dann vielleicht ein Verderber, systeme/reifen.js), bis zu ihr plus
-// regeln.brauen.schwach.chance sauer (die Säure steigt um schwach.plus), sonst gelungen; Zutaten und Gefäße sind
+// regeln.brauen.schwach.chance sauer (die Säure steigt um schwach.plus), sonst gelungen; brauen.retten verschiebt einen
+// Anteil der Chance des Verderbens in die des Sauren; Zutaten und Gefäße sind
 // verbraucht, die Portionen kommen ins Gepäck und beginnen zu reifen (systeme/reifen.js).
 // Meldungen: gebraut (ohne Zielgebiet), gebraut_getroffen (mit zielgebiet), gebraut_verdorben, je mit wer, was, anzahl;
 // danach bedingung_verfehlt, wenn der Punkt in einem Zielgebiet liegt, dessen Bedingungen der Sud verfehlt
@@ -228,12 +229,23 @@ function streuungAmKessel(spiel, wesen, kessel, mitte, nachRezept, spontan, schu
   return { unschaerfe, bereich: bereichBerechnen(spiel.daten, mitte, unschaerfe) };
 }
 
-// Chance in Prozent, dass ein Sud verdirbt: Regelwert plus Kessel plus Kultur (oder Flora), mit Modifikatoren auf
-// brauen.verderben
-export function verderbenChance(spiel, wesen, vorbereitet) {
+// Chance in Prozent, dass ein Sud verdirbt, bevor brauen.retten einen Teil davon nur sauer werden lässt: Regelwert plus
+// Kessel plus Kultur (oder Flora), mit Modifikatoren auf brauen.verderben
+function verderbenRoh(spiel, wesen, vorbereitet) {
   const kultur = kulturdatenVon(spiel.daten, vorbereitet.eingabe.kultur, vorbereitet.eingabe.flora);
   const grund = brauregeln(spiel.daten).verderben + (vorbereitet.kessel.kessel.verderben ?? 0) + (kultur?.verderben ?? 0);
   return Math.max(0, Math.min(100, modifiziert(spiel, wesen, "brauen.verderben", grund, schulumstaende(vorbereitet.eingabe.schule))));
+}
+
+// Anteil in Prozent (0 bis 100) der rohen Chance des Verderbens, der statt zu verderben nur sauer wird (Modifikatoren
+// auf brauen.retten, Grundwert 0; Hygiene, Geselle)
+function rettenAnteil(spiel, wesen, vorbereitet) {
+  return Math.max(0, Math.min(100, modifiziert(spiel, wesen, "brauen.retten", 0, schulumstaende(vorbereitet.eingabe.schule))));
+}
+
+// Chance in Prozent, dass ein Sud verdirbt: die rohe Chance ohne den geretteten Anteil (abgerundet)
+export function verderbenChance(spiel, wesen, vorbereitet) {
+  return Math.floor((verderbenRoh(spiel, wesen, vorbereitet) * (100 - rettenAnteil(spiel, wesen, vorbereitet))) / 100);
 }
 
 // Nimmt menge Stück von einem Stapel im Gepäck, ohne neue Entitäten
@@ -256,9 +268,12 @@ function punktWuerfeln(spiel, vorbereitet) {
   return punkt;
 }
 
-// Chance in Prozent, dass ein Sud nicht verdirbt, aber sauer wird (nach der Chance des Verderbens gewürfelt)
+// Chance in Prozent, dass ein Sud nicht verdirbt, aber sauer wird (nach der Chance des Verderbens gewürfelt):
+// regeln.brauen.schwach.chance plus der gerettete Teil der rohen Chance des Verderbens
 export function sauerChance(spiel, wesen, vorbereitet) {
-  return Math.max(0, Math.min(100 - verderbenChance(spiel, wesen, vorbereitet), brauregeln(spiel.daten).schwach.chance));
+  const verderben = verderbenChance(spiel, wesen, vorbereitet);
+  const gerettet = verderbenRoh(spiel, wesen, vorbereitet) - verderben;
+  return Math.max(0, Math.min(100 - verderben, brauregeln(spiel.daten).schwach.chance + gerettet));
 }
 
 // Ergebnis eines Suds: { typ, sud, text?, verdorben } für die Portionen

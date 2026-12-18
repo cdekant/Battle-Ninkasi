@@ -2395,7 +2395,7 @@ test("Grundgerüst Brauen allgemein: vier Tiers, halb so oft verdorben, andertha
   const ninkasi = spielerin(spiel.zustand);
   const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "brauen_allgemein");
   assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
-  assert.deepEqual(spiel.daten.skillgruppen.brauen.sets, ["brauen_allgemein"]);
+  assert.deepEqual(spiel.daten.skillgruppen.brauen.sets, ["brauen_allgemein", "hygiene"]);
   const [lehrling, geselle, meister, goettlich] = tiers;
   const voll = (name) => stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
   const verderben = spiel.daten.regeln.brauen.verderben, misslingen = spiel.daten.regeln.brauen.absud.misslingen;
@@ -2419,4 +2419,25 @@ test("Grundgerüst Brauen allgemein: vier Tiers, halb so oft verdorben, andertha
   assert.deepEqual(kesselUm(spiel, ninkasi), [{ x, y, kessel: { portionen: 1 }, hand: true }]);
   voll(goettlich);
   assert.equal(kesselUm(spiel, ninkasi)[0].kessel.portionen, 5);
+});
+
+test("Grundgerüst Hygiene: zwei Tiers, mit Brauen allgemein ein Viertel des Verderbens, der Geselle rettet drei Viertel ins Saure", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "hygiene");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2]);
+  const [lehrling, geselle] = tiers;
+  assert.deepEqual([skillVon(spiel, lehrling).primaer, skillVon(spiel, lehrling).sekundaer], ["klugheit", "braukunde"]);
+  const voll = (name) => stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
+  voll(lehrling);
+  assert.equal(modifiziert(spiel, ninkasi, "brauen.verderben", 100), 50, "Lehrling: halb so oft verdorben");
+  voll("brauen_allgemein_lehrling");
+  assert.equal(modifiziert(spiel, ninkasi, "brauen.verderben", 100), 25, "mit Brauen allgemein multipliziert: ein Viertel");
+  assert.equal(modifiziert(spiel, ninkasi, "brauen.retten", 0), 0, "ohne Geselle wird nichts gerettet");
+  stufeSetzen(ninkasi, geselle, schwellenVon(spiel, skillVon(spiel, geselle))[0]);
+  const jeStufe = skillVon(spiel, geselle).jeStufe[0].betrag;
+  assert.equal(modifiziert(spiel, ninkasi, "brauen.retten", 0), jeStufe, "Geselle 1");
+  voll(geselle);
+  assert.equal(modifiziert(spiel, ninkasi, "brauen.retten", 0), 5 * jeStufe, "Geselle 5");
+  assert.ok(5 * jeStufe < 100, "ein Restrisiko bleibt");
 });

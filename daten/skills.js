@@ -555,6 +555,13 @@ const BRAUEN_ALLGEMEIN_JE_TIER = [
   [{ ziel: "handkessel", art: "plus", betrag: 1 }],
 ];
 
+// Hygiene: sauber brauen (Spieldesign in docs/Skills.md, Brauen), quer zur Kategorie, zwei Tiers. Lehrling -10 % je Stufe
+// auf brauen.verderben, ein zweites Mal neben Brauen allgemein (Lehrling) und mit ihm multipliziert: mal 0,9 bis 0,5,
+// mit beiden auf Stufe 5 mal 0,25 (ein Sud verdirbt zu 2 statt 10 %, im Holzkessel zu 3 statt 15 %). Geselle +15 je Stufe
+// auf brauen.retten (src/systeme/brauen.js): 15 bis 75 % der Chance des Verderbens werden zur Chance, nur sauer zu
+// werden (Säure +schwach.plus, kein Essig, kein Verderber); höchstens 75, damit ein Restrisiko bleibt
+const HYGIENE = { set: "hygiene", primaer: "klugheit", sekundaer: "braukunde" };
+
 // Psi allgemein: Grundset der Psi (Spieldesign in docs/Skills.md, Psi), Voraussetzung für Disziplinen und die Sets quer zu
 // ihnen; ohne Krits (die trägt die Schärfe) und ohne Rückschlag und Kontrollverlust (die trägt die Selbstbeherrschung).
 // Lehrling -10 % je Stufe auf risiko.fehlschlag (mal 0,9 bis 0,5; nüchtern 30 → 15 %, bei 6 ‰ 5 → 3 %): Prozente statt
@@ -1088,6 +1095,8 @@ export default {
   brauen_allgemein_geselle: { ...BRAUEN_ALLGEMEIN, text: "skill.brauen_allgemein_geselle", tier: 2, jeStufe: BRAUEN_ALLGEMEIN_JE_TIER[1] },
   brauen_allgemein_meister: { ...BRAUEN_ALLGEMEIN, text: "skill.brauen_allgemein_meister", tier: 3, jeStufe: BRAUEN_ALLGEMEIN_JE_TIER[2] },
   brauen_allgemein_goettlich: { ...BRAUEN_ALLGEMEIN, text: "skill.brauen_allgemein_goettlich", tier: 4, jeStufe: BRAUEN_ALLGEMEIN_JE_TIER[3] },
+  hygiene_lehrling: { ...HYGIENE, text: "skill.hygiene_lehrling", tier: 1, jeStufe: [{ ziel: "brauen.verderben", art: "prozent", betrag: -10 }] },
+  hygiene_geselle: { ...HYGIENE, text: "skill.hygiene_geselle", tier: 2, jeStufe: [{ ziel: "brauen.retten", art: "plus", betrag: 15 }] },
   magie_allgemein_lehrling: { ...MAGIE_ALLGEMEIN, text: "skill.magie_allgemein_lehrling", tier: 1, jeStufe: MAGIE_ALLGEMEIN_JE_TIER[0] },
   magie_allgemein_geselle: { ...MAGIE_ALLGEMEIN, text: "skill.magie_allgemein_geselle", tier: 2, jeStufe: MAGIE_ALLGEMEIN_JE_TIER[1] },
   magie_allgemein_meister: { ...MAGIE_ALLGEMEIN, text: "skill.magie_allgemein_meister", tier: 3, jeStufe: MAGIE_ALLGEMEIN_JE_TIER[2] },

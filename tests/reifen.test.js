@@ -16,7 +16,7 @@ import sude from "../daten/sude.js";
 import effekte from "../daten/effekte.js";
 import zustaende from "../daten/zustaende.js";
 import { wirkungBerechnen } from "../src/systeme/sud.js";
-import { sudVorbereiten } from "../src/systeme/brauen.js";
+import { sudVorbereiten, verderbenChance, sauerChance } from "../src/systeme/brauen.js";
 import { dauerDerStufen } from "../src/systeme/reifen.js";
 import { braufensterOeffnen, brauTaste } from "../src/eingabe/brauen.js";
 
@@ -121,6 +121,25 @@ test("Wurf: ein schwacher Wurf macht den Sud sauer, ein verdorbener beginnt saue
   const ohne = spielBauen({ verderben: 100, verderber: { chance: 100, wesen: null } });
   brauen(ohne.spiel, ohne.ninkasi, 2);
   assert.ok(!alleEntitaeten(ohne.spiel.zustand).some((entitaet) => entitaet.typ === "keim"), "ohne Wesen kein Verderber");
+});
+
+test("Retten: brauen.retten verschiebt einen Anteil des Verderbens ins Saure, ohne Modifikator bleibt alles gleich", () => {
+  const { spiel, ninkasi } = spielBauen({ verderben: 40, schwach: { chance: 15, plus: 20 } });
+  const vorschau = () => sudVorbereiten(spiel, ninkasi, { zutaten: [{ gegenstandId: tragen(spiel, ninkasi, "malz", 2).id, menge: 2 }], kultur: "hefe", verfahren: WARM, portionen: 1 });
+  const chancen = () => { const vorbereitet = vorschau(); return [verderbenChance(spiel, ninkasi, vorbereitet), sauerChance(spiel, ninkasi, vorbereitet)]; };
+  assert.deepEqual(chancen(), [40, 15], "ohne Modifikator wie bisher");
+  ninkasi.modifikatoren = [{ ziel: "brauen.retten", art: "plus", betrag: 75 }];
+  assert.deepEqual(chancen(), [10, 45], "75 % der 40 werden sauer, die Summe bleibt 55");
+  ninkasi.modifikatoren = [{ ziel: "brauen.retten", art: "plus", betrag: 30 }];
+  assert.deepEqual(chancen(), [28, 27], "abgerundet: 40 mal 70 % sind 28");
+
+  // ganz gerettet verdirbt kein Sud, er wird sauer und ruft keinen Verderber
+  const gerettet = spielBauen({ verderben: 100 });
+  gerettet.ninkasi.modifikatoren = [{ ziel: "brauen.retten", art: "plus", betrag: 100 }];
+  brauen(gerettet.spiel, gerettet.ninkasi, 2);
+  const [saures] = getraenke(gerettet.spiel, gerettet.ninkasi);
+  assert.deepEqual([saures.typ, saures.sud.profil.saeure, saures.sud.stufe], ["sud", 20, "frisch"]);
+  assert.ok(!alleEntitaeten(gerettet.spiel.zustand).some((entitaet) => entitaet.typ === "keim"), "kein Verderber");
 });
 
 const DATEN = datenLaden(rohdaten, { texte });

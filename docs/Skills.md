@@ -731,8 +731,10 @@ Muster der Tiers: Lehrling Gelingen, Geselle Ausbeute, Meister Güte; einzelne S
 
 ### Hygiene
 
+**Im Spiel**
+
 + Eigenschaften: Klugheit, sekundär Braukunde
-+ Zwei Tiers: Lehrling seltener verdorbene Sude, Geselle ein misslungener Sud bleibt öfter nur minderwertig, statt zu verderben
++ Zwei Tiers: Lehrling seltener verdorbene Sude, Geselle ein misslungener Sud bleibt öfter nur sauer, statt zu verderben, ohne dass ein Verderber entsteht; voll ausgeskillt bleibt ein Restrisiko
 + Der Lehrling senkt das Verderben ein zweites Mal neben Brauen allgemein (Lehrling), multiplikativ, wie eine Gattung neben ihrem Grundset
 + Gilt beim Brauen; was sonst im Gepäck verdirbt, pflegt die Kennerschaft (siehe Wahrnehmung), das Reifen der Sude bleibt beim Brauen
 
@@ -1107,3 +1109,4 @@ Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 + Durchschuss als findbarer Skill: ein Schuss durchschlägt das erste Wesen und trifft auch die dahinter; außer in den göttlichen Tiers von Spannwaffen und Energiewaffen auch als Fund denkbar, etwa als Vorlage eines Keystones mit Nachteil (siehe Keystones) oder als Gabe eines Fundstücks; offen, welche der beiden Formen und ob für alle Schusswaffen oder je Gattung
 + Brauen im Rausch: betrunken braut Ninkasi am besten; ein Brauskill, der beim Brauen mit Pegel Gelingen oder Güte hebt statt einer Strafe, als Set oder als Kniff einer Schule; das Brauen kennt heute keinen Abzug durch den Pegel (siehe [Brauen.md](Brauen.md), Brauen und Pegel)
 + Mehrere Kessel zugleich (Vorbild Mass Production in EVE Online), nur als Konzept: ein späterer Tier von Brauen allgemein, wenn das Brausystem es trägt; nebeneinander stehende Kessel widersprechen dem Bleiben am Kessel nicht
++ Verbündeter Verderber als findbarer Skill: ein Verderber aus dem eigenen Kessel entsteht auf Ninkasis Seite, statt sie anzugreifen; entworfen als göttlicher Tier von Hygiene (mit einem Meister, der seltener Verderber entstehen lässt) und dort nicht genommen, weil Hygiene ein schmales Nebenset bleibt; berührt Wesenskunde, Bakterien

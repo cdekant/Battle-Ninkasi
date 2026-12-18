@@ -180,7 +180,7 @@ Umsetzung: teilweise, siehe [Gegenstaende.md](Gegenstaende.md), Bestreichen; off
 + Essig ist kein Abfall, sondern Zutat (Posca, Oxymel)
 + Für den Absud gilt das nicht, er verdirbt nicht (siehe Absud)
 
-Umsetzung: teilweise, siehe [Gegenstaende.md](Gegenstaende.md), Verschleiß, und [Sude.md](Sude.md), Befehl und Reifen und Verderben; offen: Hygiene, Skills verlängern die Stufen, Essig als Zutat für Posca und Oxymel
+Umsetzung: teilweise, siehe [Gegenstaende.md](Gegenstaende.md), Verschleiß, und [Sude.md](Sude.md), Befehl und Reifen und Verderben; offen: Skills verlängern die Stufen, Essig als Zutat für Posca und Oxymel
 
 ## Rezepte
 
