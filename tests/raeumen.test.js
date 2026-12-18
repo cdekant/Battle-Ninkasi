@@ -6,10 +6,11 @@ import { rohdaten, texteDe as texte } from "../src/inhalt.js";
 import { datenLaden } from "../src/kern/spiel.js";
 import { spielerin } from "../src/kern/zustand.js";
 import { laufRaeumen, nachspielenPruefen, lehrlingsskillsAufFuenf } from "../werkzeuge/raeumen.js";
+import { langsam } from "./hilfen.js";
 
 const daten = datenLaden(rohdaten, { texte });
 
-test("Räumen: die erste Ebene wird geräumt und erkundet, der Lauf lässt sich nachspielen", () => {
+test("Räumen: die erste Ebene wird geräumt und erkundet, der Lauf lässt sich nachspielen", langsam, () => {
   const lauf = laufRaeumen(daten, 1);
   assert.equal(lauf.ergebnis, "geraeumt");
   const [ebene] = lauf.ebenen;
@@ -20,7 +21,7 @@ test("Räumen: die erste Ebene wird geräumt und erkundet, der Lauf lässt sich 
   nachspielenPruefen(daten, lauf.spiel);
 });
 
-test("Räumen: die EP nach Herkunft gehen in Lernstand und Guthaben auf", () => {
+test("Räumen: die EP nach Herkunft gehen in Lernstand und Guthaben auf", langsam, () => {
   const lauf = laufRaeumen(daten, 2);
   const ninkasi = spielerin(lauf.spiel.zustand);
   const { start, tiefe, wissen, rezept, sieg, gesamt } = lauf.ep;

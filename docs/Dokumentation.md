@@ -1,6 +1,6 @@
 # Battle Ninkasi - Dokumentation
 
-Stand: 2026-12-02
+Stand: 2026-12-18
 
 Zuständig für: `CLAUDE.md`
 
@@ -76,7 +76,7 @@ Regeln:
 4. In der Arbeitsliste Umgesetztes streichen, neue Reste und Funde eintragen; im Ausblick Beschlossenes streichen
 5. Messwerte ersetzen statt anhängen, Probeinhalt an seiner Sammelstelle beschreiben
 6. "Stand" im Kopf jedes geänderten Dokuments setzen
-7. Vor jedem Commit laufen `node --test tests/` (darin die Prüfung der Doku) und `node werkzeuge/bot.js` fehlerfrei
+7. Vor jedem Commit laufen `node --test tests/` (darin die Prüfung der Doku) und der kurze Bot fehlerfrei, vor dem Push auch die langsamen Tests und der volle Bot (Stufen siehe [Entwicklung.md](Entwicklung.md), Tests und Balancing)
 
 ## Prüfung
 

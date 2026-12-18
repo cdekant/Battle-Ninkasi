@@ -10,7 +10,7 @@ Roguelike um Ninkasi, die sumerische Göttin des Biers, im Browser ohne Engine u
 + Code grundsätzlich einfach halten aber immer prüfen, ob Wartbarkeit, Modularität und Erweiterbarkeit gegeben ist.
 + Kommunikation im Chat auf Deutsch.
 + Namen von Funktionen, Variablen, Parametern und Datenfeldern sind ausdrücklich und menschenlesbar statt knapp: deutsch, camelCase, der Name sagt, was drinsteht (z. B. `reichweiteSicht` statt `weite`, `entitaet` statt `e`, `spielerin` statt `p`). Ausnahmen nur für Koordinaten (`x`, `y`, `dx`, `dy`), reine Schleifenzähler (`i`) und nachgebaute Fremdverfahren, die die Namen ihrer Referenz behalten (z. B. sfc32 in `src/kern/zufall.js`).
-+ Änderungen an der Spiellogik bringen Tests mit (`node:test`, ohne Abhängigkeiten) oder begründen, warum keine nötig sind; vor jedem Commit laufen Tests und Bot fehlerfrei. Details in [docs/Entwicklung.md](docs/Entwicklung.md).
++ Änderungen an der Spiellogik bringen Tests mit (`node:test`, ohne Abhängigkeiten) oder begründen, warum keine nötig sind. Details in [docs/Entwicklung.md](docs/Entwicklung.md).
 
 ## Designprinzipien
 
@@ -93,7 +93,7 @@ Die Regeln im Einzelnen stehen in [docs/Dokumentation.md](docs/Dokumentation.md)
 + Dokumente beschreiben den heutigen Stand; überholte Entscheidungen und Rückblicke gehören in die Git-Historie.
 + Jede Datei hat genau ein zuständiges Dokument; wer eine Datei ändert, führt es nach und prüft sein "Mitprüfen".
 + Widersprechen sich Doku und Code, wird das gemeldet und nicht still einseitig angepasst.
-+ Vor jedem Commit laufen `node --test tests/` (prüft auch die Doku) und `node werkzeuge/bot.js` fehlerfrei; Doppeltes und Widersprüche findet kein Test, das bleibt Handarbeit.
++ Vor jedem Commit laufen `node --test tests/` (prüft auch die Doku) und `node werkzeuge/bot.js 5 1500` fehlerfrei, vor dem Push mit `LANGSAM=1` und der volle Bot; Doppeltes und Widersprüche findet kein Test, das bleibt Handarbeit.
 
 ## Repository und Umgebung
 

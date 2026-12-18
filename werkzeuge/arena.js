@@ -3,6 +3,7 @@
 // alle Einzelkämpfe als JSON für die Auswertung mit Python.
 // Aufruf: node werkzeuge/arena.js <Arena | Kurzform> [Kämpfe=1000] [erster Startwert=1]
 //           [--taktik name] [--karte name] [--ninkasi variante] [--gegner variante] [--ep n] [--pegel n] [--json datei]
+//           [--faeden n]
 //   Arena: Name aus datenproben/arenen.js; hat sie Varianten, läuft jede Kombination (eine Zeile je Paar), --ninkasi und
 //   --gegner beschränken auf eine. Kurzform wie in DCSS: "3 essigbakterium, fernkaempfer_test" ist eine Welle,
 //   "/" trennt Wellen ("3 essigbakterium / 2 fernkaempfer_test"), Karte arena_offen, Taktik nahkampf.
@@ -10,6 +11,8 @@
 //   kein Skill aufnimmt, darunter die Stufen der Skills zu Beginn und die Warnungen der Muster (Sets, die es nicht gibt).
 //   --pegel setzt Ninkasis Pegel zu Beginn (Hundertstel ‰) für alle Muster, statt der Werte des Musters; so misst die
 //   Arena dieselben Builds nüchtern (--pegel 0) und angetrunken (z.B. --pegel 600).
+// Die Kämpfe verteilt es auf Worker-Threads, einen je echten Kern (--faeden n wählt selbst), das Ergebnis bleibt dasselbe
+// (werkzeuge/parallel.js).
 // Am Ende die Dauer seit dem Start des Prozesses, im JSON als dauerMs (Uhrzeit nur im Werkzeug, nie in der Logik).
 // Jeder Kampf folgt aus seinem Startwert und lässt sich mit demselben Aufruf wiederholen; Patt nach
 // regeln.arena.grenzeBefehle Befehlen. Lehnt die Logik einen Befehl der Taktik ab, wartet Ninkasi (gezählt).
@@ -25,6 +28,7 @@ import { arenamusterWarnungen } from "../src/kern/daten.js";
 import { stufeVon } from "../src/systeme/skills.js";
 import { aufstellungAus } from "../src/systeme/arena.js";
 import { taktikbefehl } from "../src/ki/taktik.js";
+import { istArbeiter, alsArbeiterStarten, parallelAusfuehren, VORGABE_FAEDEN } from "./parallel.js";
 
 // Kurzform "3 essigbakterium, fernkaempfer_test / 2 x" als Aufstellung, oder null, wenn kein Wesen darin vorkommt
 export function kurzformLesen(daten, text) {
@@ -152,7 +156,7 @@ function mitPegel(daten, ninkasi = {}, pegel) {
   return { ...ninkasi, werte: { ...ausMuster, ...ninkasi.werte, pegel } };
 }
 
-function hauptprogramm() {
+async function hauptprogramm() {
   const { benannt, frei } = argumenteLesen(process.argv.slice(2));
   const [ziel, anzahlText = "1000", startText = "1"] = frei;
   const daten = datenLaden(rohdaten, { texte });
@@ -161,24 +165,32 @@ function hauptprogramm() {
     return;
   }
   const anzahl = Number(anzahlText), ersterStartwert = Number(startText);
-  for (const option of ["ep", "pegel"]) {
+  for (const option of ["ep", "pegel", "faeden"]) {
     if (benannt[option] !== undefined && !(Number.isInteger(Number(benannt[option])) && Number(benannt[option]) >= 0)) throw new Error(`--${option} braucht eine ganze Zahl >= 0, nicht "${benannt[option]}"`);
   }
   const kurzform = daten.arenen[ziel] ? null : kurzformLesen(daten, ziel);
   if (!daten.arenen[ziel] && !kurzform) throw new Error(`"${ziel}" ist weder eine Arena noch eine Kurzform mit bekannten Wesen`);
   const paare = kurzform ? [{ ninkasi: null, gegner: null }] : variantenpaare(daten, ziel, { ninkasi: benannt.ninkasi, gegner: benannt.gegner });
-  const zeilen = [], alleKaempfe = [];
-  for (const paar of paare) {
+  const zuege = paare.map((paar) => {
     const aufstellung = kurzform ? { ...kurzform } : aufstellungAus(daten, ziel, paar);
     if (benannt.karte) aufstellung.karte = benannt.karte;
     if (benannt.ep !== undefined) aufstellung.ninkasi = { ...aufstellung.ninkasi, ep: Number(benannt.ep) };
     if (benannt.pegel !== undefined) aufstellung.ninkasi = mitPegel(daten, aufstellung.ninkasi, Number(benannt.pegel));
-    const taktik = benannt.taktik ?? aufstellung.taktik ?? "nahkampf";
-    const kaempfe = [];
-    for (let startwert = ersterStartwert; startwert < ersterStartwert + anzahl; startwert++) kaempfe.push(kampfAusfuehren(daten, aufstellung, startwert, taktik));
+    return { paar, aufstellung, taktik: benannt.taktik ?? aufstellung.taktik ?? "nahkampf" };
+  });
+  // alle Kämpfe aller Paare als Aufgaben für die Arbeiter, Ergebnisse an ihrem Platz
+  const aufgaben = zuege.flatMap(({ aufstellung, taktik }) => Array.from({ length: anzahl }, (_, i) => ({ aufstellung, startwert: ersterStartwert + i, taktik })));
+  const ergebnisse = new Array(aufgaben.length);
+  await parallelAusfuehren(import.meta.url, aufgaben, {
+    anzahlFaeden: benannt.faeden !== undefined ? Math.max(1, Number(benannt.faeden)) : VORGABE_FAEDEN,
+    beiErgebnis: (index, kampf) => { ergebnisse[index] = kampf; },
+  });
+  const zeilen = [], alleKaempfe = [];
+  zuege.forEach(({ paar, aufstellung, taktik }, stelle) => {
+    const kaempfe = ergebnisse.slice(stelle * anzahl, (stelle + 1) * anzahl);
     zeilen.push({ ...paar, taktik, karte: aufstellung.karte, muster: aufstellung.ninkasi?.muster ?? null, stufen: kaempfe[0]?.stufen ?? {}, auswertung: auswerten(kaempfe) });
     alleKaempfe.push(...kaempfe.map((kampf) => ({ ...paar, ...kampf })));
-  }
+  });
   console.log(`${kurzform ? `"${ziel}"` : ziel}, Karte ${zeilen[0].karte}, ${anzahl} Kämpfe ab Startwert ${ersterStartwert}${benannt.pegel !== undefined ? `, Pegel ${benannt.pegel}` : ""} (Version ${VERSION})`);
   const warnungen = [...new Set(zeilen.flatMap((zeile) => (zeile.muster ? arenamusterWarnungen(daten, zeile.muster) : [])))];
   if (warnungen.length) console.log(`Warnungen der Muster (ihr Budget fließt in die folgenden Vorzüge oder bleibt liegen):\n  ${warnungen.join("\n  ")}`);
@@ -195,4 +207,8 @@ function hauptprogramm() {
   console.log(`Dauer: ${(performance.now() / 1000).toFixed(1).replace(".", ",")} s`);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) hauptprogramm();
+// Arbeiter: lädt die Daten selbst und kämpft, was das Hauptprogramm schickt
+if (istArbeiter()) {
+  const daten = datenLaden(rohdaten, { texte });
+  alsArbeiterStarten(({ aufstellung, startwert, taktik }) => kampfAusfuehren(daten, aufstellung, startwert, taktik));
+} else if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) await hauptprogramm();

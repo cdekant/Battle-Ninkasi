@@ -17,6 +17,11 @@ import { vorgangAbschliessen } from "../src/kern/vorgang.js";
 import eigenschaftsdaten from "../daten/eigenschaften.js";
 import { lernenEinrichten } from "../src/systeme/lernen.js";
 
+// Langsame Tests (mehrere Sekunden) laufen nur mit der Umgebungsvariablen LANGSAM=1, vor einer Version (siehe
+// docs/Entwicklung.md, Tests und Balancing); als Optionen an test(name, langsam, fn), sonst zeigt node --test sie als
+// übersprungen
+export const langsam = process.env.LANGSAM === "1" ? {} : { skip: "langsam, läuft mit LANGSAM=1" };
+
 // Spiel mit einer Karte aus Zeilen ("#" Wand, "." Boden), alles erkundet und bekannt (Erinnerung wie die Karte).
 // optionen: { gelaende: zusätzliches Testgelände (z.B. Abgrund mit eigener kennung), schichten: { oberflaechen, gase },
 //            effekte: Testeffekte, zustaende: Testzustände, wesen: Testwesen (zum Beschwören), faehigkeiten, risiken,

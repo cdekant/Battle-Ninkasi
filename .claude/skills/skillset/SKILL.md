@@ -54,7 +54,7 @@ Zuständiges Dokument: docs/Entwicklung.md, Ablauf einer Version. Ein Set ist ei
 
 ## 4. Messen
 
-+ `node werkzeuge/arena.js archetypen 300` und dasselbe mit `--ep 0` (rund 250 und 135 s), Zeilen ohne `Stufen` und Warnungen vergleichen
++ `node werkzeuge/arena.js archetypen 300` und dasselbe mit `--ep 0` (rund 205 und 110 s), Zeilen ohne `Stufen` und Warnungen vergleichen
 + Ob die Messung gegen die Vorversion bitgleich bleibt, mit einer Arbeitskopie messen (`git worktree add <scratchpad>/basis HEAD`, danach `git worktree remove`), statt aus den Zahlen der Doku zu schließen; Zeilen mit Dauer und Version ausgenommen; die Arbeitskopie erst fertig anlegen, dann die Messungen parallel starten (nicht in derselben Hintergrundkette, sonst misst die Vorversion ins Leere); auf das Ende warten, indem jede Messung in ihre Ausgabedatei schreibt und die Warteschleife auf die fertigen Dateien prüft, nicht mit `pgrep -f` auf den Namen des Skripts, das findet die Shell der Warteschleife selbst und wartet ewig
 + Vor dem Vergleich prüfen, dass jede Ausgabedatei die Tabelle enthält (eine Messung kann ohne Fehlermeldung leer bleiben, `diff` meldet dann nur fehlende Zeilen); eine leere wiederholen
 + Was sich ändert (Siege, LP-Verlust, Zeit, Getränke) kurz festhalten; trennt die Arena nicht, das sagen
@@ -77,7 +77,7 @@ Zuständiges Dokument: docs/Entwicklung.md, Ablauf einer Version. Ein Set ist ei
 ## 6. Abschließen
 
 + Nummer in `src/version.js` erhöhen, erst nach den Messungen (Schritt 4), sonst steht in der Kopfzeile der Messung je nach Zeitpunkt die alte oder die neue Nummer
-+ `node --test tests/` und `node werkzeuge/bot.js` fehlerfrei
++ Während der Arbeit nur die Tests der berührten Systeme (`node --test tests/skills.test.js …`), vor dem Commit `node --test tests/` und `node werkzeuge/bot.js 5 1500` fehlerfrei, vor dem Push `LANGSAM=1 node --test tests/` und `node werkzeuge/bot.js` (Stufen in `docs/Entwicklung.md`, Tests und Balancing)
 + Scheitert der Bot, nicht vorschnell das Set verdächtigen: neue Daten verschieben die Entscheidungen des Bots und können alte Fehler sichtbar machen; meldet er "Text fehlt", den Ort wie in `docs/Entwicklung.md`, Stolpersteine, suchen
 + Bericht mit Zahlen und Messung; Commit (`Version X.Y.Z: Set <Name>`), annotierter Tag und Push erst auf Zuruf
 + Die Gedächtnisnotiz zum Skillsystem nachführen

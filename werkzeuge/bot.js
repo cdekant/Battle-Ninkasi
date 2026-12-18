@@ -1,5 +1,7 @@
 // Dummer Bot: spielt mit zufälligen Befehlen, prüft Invarianten und Wiederholbarkeit.
-// Aufruf: node werkzeuge/bot.js [läufe=20] [befehle=3000] [erster Startwert=1]
+// Aufruf: node werkzeuge/bot.js [läufe=20] [befehle=3000] [erster Startwert=1] [--faeden n]
+// Die Läufe verteilt er auf Worker-Threads, einen je echten Kern (--faeden n wählt selbst); jeder Lauf folgt aus seinem
+// Startwert, die Ausgabe ist dieselbe wie nacheinander (werkzeuge/parallel.js).
 // Für jeden Lauf: spielen, dann aus Startwert und Befehlsliste nachspielen und Zustände vergleichen.
 // Jeder fünfte Lauf (Startwert % 5 === 3) spielt in der Testkammer (Spielart "allmaechtig") mit Erzeugen und Tiefenwahl,
 // jeder fünfte (Startwert % 5 === 4) in einer Arena (Spielart "arena"), abwechselnd mit Taktik (eingabe/arenakampf.js)
@@ -62,8 +64,11 @@ import { Log } from "../src/anzeige/log.js";
 import { ARTEN } from "../src/anzeige/logzeilen.js";
 import { Oberflaeche } from "../src/anzeige/oberflaeche.js";
 import { Bedienzeile } from "../src/anzeige/bedienzeile.js";
+import { istArbeiter, alsArbeiterStarten, parallelAusfuehren, zaehlerSummieren, VORGABE_FAEDEN } from "./parallel.js";
 
-const [anzahlLaeufe = 20, hoechsteBefehlszahl = 3000, ersterStartwert = 1] = process.argv.slice(2).map(Number);
+const stelleFaeden = process.argv.indexOf("--faeden");
+const anzahlFaeden = stelleFaeden >= 0 ? Math.max(1, Number(process.argv[stelleFaeden + 1])) : VORGABE_FAEDEN;
+const [anzahlLaeufe = 20, hoechsteBefehlszahl = 3000, ersterStartwert = 1] = process.argv.slice(2).filter((_, stelle, liste) => liste[stelle] !== "--faeden" && liste[stelle - 1] !== "--faeden").map(Number);
 const grammatik = erstelleGrammatik(grammatikDe);
 const daten = datenLaden(rohdaten, { texte, nomenPruefen: grammatik.pruefen });
 const anzeigetexte = erstelleTexte(texte, grammatik);
@@ -71,6 +76,26 @@ const anzeigetexte = erstelleTexte(texte, grammatik);
 // Fenster, Log, Seitenleiste und Bedienzeile wie im Browser zeichnen (ohne DOM, ein Element ist hier nur ein Objekt
 // mit innerHTML): fehlende Texte und Fehler in der Anzeige fallen so auch im Bot auf
 const fehlendeTexte = new Set();
+// Zähler über alle Läufe eines Arbeiters; das Hauptprogramm zählt die der Arbeiter zusammen (werkzeuge/parallel.js)
+const zaehler = {
+  anzahlTode: 0, anzahlFehler: 0, anzahlGeladen: 0,
+  // Läufe, die die Chronik zählt, und wie viele davon eine Wesenart gesehen haben (Prüfung über alle Läufe am Ende)
+  laeufeGezaehlt: 0, laeufeMitSichtung: 0,
+  // Psi-Jägerinnen und Filmrisse (systeme/glimmer.js, systeme/stoffwechsel.js)
+  anzahlJaegerinnen: 0, anzahlFilmrisse: 0,
+  reisenNachHaltegrund: {},
+  // Fähigkeiten der Gegner: gewirkt, lange Aktionen begonnen und abgebrochen
+  gegnerfaehigkeiten: { gewirkt: 0, begonnen: 0, abgebrochen: 0, getrunken: 0, geworfen: 0 },
+  // Würfe und Fähigkeiten Ninkasis; Meldungen, die das Log zeigt, verbirgt oder als Geräusch hört
+  anzahlWuerfe: 0, anzahlAngelegt: 0, ninkasisFaehigkeiten: 0, anzahlLernbefehle: 0, anzahlUeberFenster: 0, anzahlGelernt: 0, anzahlSkillstufen: 0,
+  meldungenFuerNinkasi: { gezeigt: 0, verborgen: 0, gehoert: 0 },
+  anzahlBraubefehle: 0, anzahlSude: 0, anzahlSudeGetroffen: 0,
+  // Testkammer und Arena: Läufe nach Ausgang, Wellen
+  anzahlErzeugt: 0, anzahlTiefenwahl: 0, anzahlBewahrt: 0,
+  arenaAusgaenge: { sieg: 0, tod: 0, offen: 0 }, arenaWellen: 0,
+  // EP je Tiefe nach Herkunft, summiert über die Läufe
+  epJeTiefe: {},
+};
 const warnen = console.warn;
 const ohneDom = () => ({ innerHTML: "" });
 let botLog = null;
@@ -214,7 +239,6 @@ function invariantenPruefen(spiel) {
 // Skills und EP (src/systeme/skills.js, src/systeme/lernen.js): ganzzahlig, Stufe höchstens 5, und die EP
 // ändern sich nur durch Meldungen: ep_gewonnen (Tiefe, Wissen, Rezept, Sieg) und Lernbefehle
 let epBuch = null;
-const epJeTiefe = {};
 
 function lernstandPruefen(spiel) {
   const ninkasi = spielerin(spiel.zustand);
@@ -231,7 +255,7 @@ function lernstandPruefen(spiel) {
   if (unerklaert > 0) throw new Error(`${unerklaert} EP ohne Meldung`);
 }
 
-const epTopf = (spiel) => (epJeTiefe[spiel.zustand.tiefe] ??= { tiefe: 0, wissen: 0, rezept: 0, sieg: 0 });
+const epTopf = (spiel) => (zaehler.epJeTiefe[spiel.zustand.tiefe] ??= { tiefe: 0, wissen: 0, rezept: 0, sieg: 0 });
 
 // Lernmeldungen ins Buch
 function lernmeldungBuchen(spiel, meldung) {
@@ -303,7 +327,7 @@ function zufallsbefehl(botZufall, spiel) {
     // Ablehnungen mitgeprüft (ungueltig, zu_wenig_ep); ohne Skills auf einen unbekannten Namen, der abgelehnt wird
     const namen = Object.keys(spiel.daten.skills);
     if (namen.length === 0) namen.push("gibt_es_nicht");
-    anzahlLernbefehle++;
+    zaehler.anzahlLernbefehle++;
     return { art: "lernen", skill: namen[zufallsGanzzahl(botZufall, 0, namen.length - 1)], stufe: zufallsGanzzahl(botZufall, 0, 6) };
   }
   return { art: "bewegen", dx: zufallsGanzzahl(botZufall, -1, 1), dy: zufallsGanzzahl(botZufall, -1, 1) };
@@ -311,9 +335,8 @@ function zufallsbefehl(botZufall, spiel) {
 
 // Braufenster wie im Browser (eingabe/brauen.js): ein paar zufällige Tasten, dann Enter; ohne Kessel ein Befehl, der
 // abgelehnt wird
-let anzahlBraubefehle = 0, anzahlSude = 0, anzahlSudeGetroffen = 0;
 function brauenUeberFenster(botZufall, spiel) {
-  anzahlBraubefehle++;
+  zaehler.anzahlBraubefehle++;
   const offen = braufensterOeffnen(spiel);
   if (offen.grund) return { art: "brauen", zutaten: [] };
   let zustand = offen.zustand;
@@ -330,25 +353,20 @@ function brauenUeberFenster(botZufall, spiel) {
 
 // Testkammer: meist etwas erzeugen (Wesen oder Gegenstand), sonst in eine zufällige Tiefe wechseln, auch eine, die es
 // nicht gibt, so werden die Ablehnungen mitgeprüft
-let anzahlErzeugt = 0, anzahlTiefenwahl = 0, anzahlBewahrt = 0;
-// Arena: Läufe nach Ausgang, Wellen
-const arenaAusgaenge = { sieg: 0, tod: 0, offen: 0 };
-let arenaWellen = 0;
 function allmachtsbefehl(botZufall, spiel, wurf) {
   if (wurf === 100) {
-    anzahlTiefenwahl++;
+    zaehler.anzahlTiefenwahl++;
     return { art: "tiefe_waehlen", tiefe: zufallsGanzzahl(botZufall, -1, spiel.zustand.plan.tiefen.length) };
   }
   const { wesen, gegenstaende } = erzeugbareTypen(spiel.daten);
   const typen = [...wesen, ...gegenstaende];
-  anzahlErzeugt++;
+  zaehler.anzahlErzeugt++;
   return { art: "erzeugen", typ: typen[zufallsGanzzahl(botZufall, 0, typen.length - 1)] };
 }
 
 // EP wie im Browser über das Skillfenster (eingabe/charakter.js): alle Sets offen, gesperrte Skills mal sichtbar, mal
 // nicht; einen Skill wählen, dann Enter oder Umschalt+Enter; zeichnet das Fenster dabei; null, wenn das Fenster nichts
 // ausgibt (Kopfzeile, gesperrt, zu wenig EP)
-let anzahlUeberFenster = 0;
 function lernenUeberSkillfenster(botZufall, spiel) {
   const sets = [...new Set(Object.values(spiel.daten.skills).map((definition) => definition.set))];
   const skillfenster = { gesperrteSkillsZeigen: zufallsGanzzahl(botZufall, 0, 1) === 1, skillsetsOffen: Object.fromEntries(sets.map((set) => [set, true])) };
@@ -357,8 +375,8 @@ function lernenUeberSkillfenster(botZufall, spiel) {
   fensterZeichnen(spiel, "charakter", zustand, skillfenster);
   const ergebnis = charakterTaste(zustand, { code: "Enter", umschalt: zufallsGanzzahl(botZufall, 0, 1) === 1 }, spiel, skillfenster);
   if (!ergebnis.befehl) return null;
-  anzahlLernbefehle++;
-  anzahlUeberFenster++;
+  zaehler.anzahlLernbefehle++;
+  zaehler.anzahlUeberFenster++;
   return ergebnis.befehl;
 }
 
@@ -481,14 +499,6 @@ function ablaufWaehlen(botZufall, spiel) {
   return `reise:${reisen(botZufall, spiel)}`;
 }
 
-let anzahlTode = 0, anzahlFehler = 0, anzahlGeladen = 0;
-// Läufe, die die Chronik zählt, und wie viele davon eine Wesenart gesehen haben (Prüfung über alle Läufe am Ende)
-let laeufeGezaehlt = 0, laeufeMitSichtung = 0;
-// Psi-Jägerinnen und Filmrisse (systeme/glimmer.js, systeme/stoffwechsel.js)
-let anzahlJaegerinnen = 0, anzahlFilmrisse = 0;
-const reisenNachHaltegrund = {};
-// Fähigkeiten der Gegner: gewirkt, lange Aktionen begonnen und abgebrochen
-const gegnerfaehigkeiten = { gewirkt: 0, begonnen: 0, abgebrochen: 0, getrunken: 0, geworfen: 0 };
 // Untersuchen wie mit Taste X: Ninkasis Feld mit ihren Werten, dann per Tab das nächste Wesen und ein Feld daneben;
 // würfelt nicht, damit der Lauf derselbe bleibt
 function untersuchen(spiel) {
@@ -503,11 +513,8 @@ function untersuchen(spiel) {
   if (zielmodusTaste(spiel, modus, "KeyX", belegung).modus !== null) throw new Error("X schließt das Untersuchen nicht");
 }
 
-// Würfe und Fähigkeiten Ninkasis; Meldungen, die das Log zeigt, verbirgt oder als Geräusch hört
-let anzahlWuerfe = 0, anzahlAngelegt = 0, ninkasisFaehigkeiten = 0, anzahlLernbefehle = 0, anzahlGelernt = 0, anzahlSkillstufen = 0;
-const meldungenFuerNinkasi = { gezeigt: 0, verborgen: 0, gehoert: 0 };
-console.log("Startwert  Befehle  Zeit     LP   MP   PP  Pegel  Getötet  Biere  Ergebnis");
-for (let startwert = ersterStartwert; startwert < ersterStartwert + anzahlLaeufe; startwert++) {
+// Ein Lauf zu einem Startwert; gibt die Zeile der Tabelle zurück, Fehler zählt er und gibt sie als Zeile zurück
+function laufSpielen(startwert) {
   try {
     // jeder zweite Lauf mit eigener Verteilung der Eigenschaften (Startoption, gehört zum Spielstand)
     // jeder vierte über die Tasten der Charaktererstellung, dann auch mit Eigenheiten
@@ -533,28 +540,27 @@ for (let startwert = ersterStartwert; startwert < ersterStartwert + anzahlLaeufe
     let getoetet = 0, getrunkeneBiere = 0;
     hoererAnmelden(spiel, (meldung) => {
       lernmeldungBuchen(spiel, meldung);
-      if (meldung.art === "gelernt") anzahlGelernt++;
-      if (meldung.art === "skillstufe") anzahlSkillstufen++;
-      if (geraeuschGehoert(spiel, meldung)) meldungenFuerNinkasi.gehoert++;
-      else if (meldung.art !== "laerm") meldungenFuerNinkasi[meldungWahrnehmbar(spiel, meldung) ? "gezeigt" : "verborgen"]++;
+      if (meldung.art === "gelernt") zaehler.anzahlGelernt++;
+      if (meldung.art === "skillstufe") zaehler.anzahlSkillstufen++;
+      if (geraeuschGehoert(spiel, meldung)) zaehler.meldungenFuerNinkasi.gehoert++;
+      else if (meldung.art !== "laerm") zaehler.meldungenFuerNinkasi[meldungWahrnehmbar(spiel, meldung) ? "gezeigt" : "verborgen"]++;
       if (meldung.art === "tod" && meldung.opfer.id !== spiel.zustand.spielerinId) getoetet++;
       const vonNinkasi = meldung.wer?.id === spiel.zustand.spielerinId;
       if (meldung.art === "getrunken" && vonNinkasi) getrunkeneBiere++;
-      if (meldung.art === "geworfen" && vonNinkasi) anzahlWuerfe++;
-      if (meldung.art.startsWith("gebraut") && vonNinkasi) anzahlSude++;
-      if (meldung.art === "gebraut_getroffen" && vonNinkasi) anzahlSudeGetroffen++;
-            if (meldung.art.startsWith("angeruehrt") && vonNinkasi) anzahlAngeruehrt++;
-      if (meldung.art === "angelegt") anzahlAngelegt++;
-      if (meldung.art === "allmacht_bewahrt") anzahlBewahrt++;
-      if (meldung.art === "jaegerin_naht") anzahlJaegerinnen++;
-      if (meldung.art === "zustand_beginnt" && meldung.zustand === "filmriss") anzahlFilmrisse++;
-      if (meldung.art === "faehigkeit" && meldung.wer.id === spiel.zustand.spielerinId) ninkasisFaehigkeiten++;
+      if (meldung.art === "geworfen" && vonNinkasi) zaehler.anzahlWuerfe++;
+      if (meldung.art.startsWith("gebraut") && vonNinkasi) zaehler.anzahlSude++;
+      if (meldung.art === "gebraut_getroffen" && vonNinkasi) zaehler.anzahlSudeGetroffen++;
+      if (meldung.art === "angelegt") zaehler.anzahlAngelegt++;
+      if (meldung.art === "allmacht_bewahrt") zaehler.anzahlBewahrt++;
+      if (meldung.art === "jaegerin_naht") zaehler.anzahlJaegerinnen++;
+      if (meldung.art === "zustand_beginnt" && meldung.zustand === "filmriss") zaehler.anzahlFilmrisse++;
+      if (meldung.art === "faehigkeit" && meldung.wer.id === spiel.zustand.spielerinId) zaehler.ninkasisFaehigkeiten++;
       if (meldung.wer?.id === spiel.zustand.spielerinId) return;
-      if (meldung.art === "faehigkeit") gegnerfaehigkeiten.gewirkt++;
-      if (meldung.art === "aktion_beginnt") gegnerfaehigkeiten.begonnen++;
-      if (meldung.art === "aktion_abgebrochen") gegnerfaehigkeiten.abgebrochen++;
-      if (meldung.art === "getrunken") gegnerfaehigkeiten.getrunken++;
-      if (meldung.art === "geworfen") gegnerfaehigkeiten.geworfen++;
+      if (meldung.art === "faehigkeit") zaehler.gegnerfaehigkeiten.gewirkt++;
+      if (meldung.art === "aktion_beginnt") zaehler.gegnerfaehigkeiten.begonnen++;
+      if (meldung.art === "aktion_abgebrochen") zaehler.gegnerfaehigkeiten.abgebrochen++;
+      if (meldung.art === "getrunken") zaehler.gegnerfaehigkeiten.getrunken++;
+      if (meldung.art === "geworfen") zaehler.gegnerfaehigkeiten.geworfen++;
     });
     const botZufall = zufallErzeugen(startwert);
     // jede zweite Arena kämpft nach der Taktik wie der automatische Kampf im Browser, mit gelegentlichen Zufallsbefehlen
@@ -569,7 +575,7 @@ for (let startwert = ersterStartwert; startwert < ersterStartwert + anzahlLaeufe
       }
       if (zufallsGanzzahl(botZufall, 1, 100) <= 3) {
         const haltegrund = ablaufWaehlen(botZufall, spiel);
-        reisenNachHaltegrund[haltegrund] = (reisenNachHaltegrund[haltegrund] || 0) + 1;
+        zaehler.reisenNachHaltegrund[haltegrund] = (zaehler.reisenNachHaltegrund[haltegrund] || 0) + 1;
         continue;
       }
       if (startwert % 4 === 1 && !geladeneKopie && spiel.befehle.length >= hoechsteBefehlszahl / 3) {
@@ -599,20 +605,20 @@ for (let startwert = ersterStartwert; startwert < ersterStartwert + anzahlLaeufe
         if (!befehlGeben(geladeneKopie, structuredClone(befehl)).ok) throw new Error("Geladene Kopie lehnt einen Befehl ab");
       }
       if (JSON.stringify(geladeneKopie.zustand) !== JSON.stringify(spiel.zustand)) throw new Error("Geladene Kopie ergibt anderen Zustand");
-      anzahlGeladen++;
+      zaehler.anzahlGeladen++;
     }
     laufEintragen(botChronik, spiel, { ergebnis: spiel.zustand.ergebnis ?? (spiel.zustand.vorbei ? "tod" : "aufgegeben"), datum: 0, version: "bot" });
     if (JSON.stringify(chronikGueltig(JSON.parse(JSON.stringify(botChronik)))) !== JSON.stringify(botChronik)) throw new Error("Chronik übersteht JSON nicht");
     if (zaehlerstand(botChronik, "tode") !== (zaehltMit(spiel) && spiel.zustand.vorbei ? 1 : 0)) throw new Error("Chronik zählt die Tode falsch");
     // ein einzelner Lauf darf ohne Sichtung bleiben (pendelt er zwischen Hub und Treppe), alle zusammen nicht
     if (zaehltMit(spiel)) {
-      laeufeGezaehlt++;
-      if (gesehen.size) laeufeMitSichtung++;
+      zaehler.laeufeGezaehlt++;
+      if (gesehen.size) zaehler.laeufeMitSichtung++;
     }
     if (!zaehltMit(spiel) && Object.keys(botChronik.zaehler).length) throw new Error("Chronik zählt im allmächtigen Lauf oder in der Arena mit");
     if (istArena(spiel)) {
-      arenaAusgaenge[spiel.zustand.ergebnis === "sieg" ? "sieg" : spiel.zustand.vorbei ? "tod" : "offen"]++;
-      arenaWellen += spiel.zustand.arena.welle + (spiel.zustand.ergebnis === "sieg" ? 1 : 0);
+      zaehler.arenaAusgaenge[spiel.zustand.ergebnis === "sieg" ? "sieg" : spiel.zustand.vorbei ? "tod" : "offen"]++;
+      zaehler.arenaWellen += spiel.zustand.arena.welle + (spiel.zustand.ergebnis === "sieg" ? 1 : 0);
       if (spiel.zustand.ergebnis === "sieg" && feindeImSpiel(spiel)) throw new Error("Sieg in der Arena, aber noch Feinde da");
       // Endfenster mit Nochmal und die Wahl der Arena mit allen Schaltern zeichnen (fehlende Texte fallen auf)
       fensterZeichnen(spiel, "ende", endeOeffnen());
@@ -631,43 +637,67 @@ for (let startwert = ersterStartwert; startwert < ersterStartwert + anzahlLaeufe
     const zustaendeGleich = JSON.stringify(nachgespielt.zustand) === JSON.stringify(spiel.zustand);
     if (!zustaendeGleich) throw new Error("Nachspielen ergibt anderen Zustand");
     const ninkasi = spielerin(spiel.zustand);
-    if (spiel.zustand.vorbei && spiel.zustand.ergebnis !== "sieg") anzahlTode++;
-    console.log(
+    if (spiel.zustand.vorbei && spiel.zustand.ergebnis !== "sieg") zaehler.anzahlTode++;
+    return (
       `${String(startwert).padStart(9)}  ${String(spiel.befehle.length).padStart(7)}  ${String(spiel.zustand.zeit).padStart(7)}  ` +
       `${String(ninkasi.werte.lp.aktuell).padStart(3)}  ${String(ninkasi.werte.mp.aktuell).padStart(3)}  ${String(ninkasi.werte.pp.aktuell).padStart(3)}  ` +
       `${String(ninkasi.werte.pegel.aktuell).padStart(5)}  ${String(getoetet).padStart(7)}  ` +
       `${String(getrunkeneBiere).padStart(5)}  ${spiel.zustand.ergebnis === "sieg" ? "Sieg in der Arena" : spiel.zustand.vorbei ? "tot" : "lebt"}, nachgespielt ok`
     );
   } catch (fehler) {
-    anzahlFehler++;
-    console.log(`${String(startwert).padStart(9)}  FEHLER: ${fehler.stack}`);
+    zaehler.anzahlFehler++;
+    return `${String(startwert).padStart(9)}  FEHLER: ${fehler.stack}`;
   }
 }
-const haltegruende = Object.entries(reisenNachHaltegrund).map(([grund, anzahl]) => `${grund} ${anzahl}`).join(", ");
-console.log(`\nAbläufe nach Haltegrund: ${haltegruende}`);
-console.log(`Fähigkeiten der Gegner: ${gegnerfaehigkeiten.gewirkt} gewirkt, ${gegnerfaehigkeiten.begonnen} lange Aktionen begonnen, ${gegnerfaehigkeiten.abgebrochen} abgebrochen, ${gegnerfaehigkeiten.getrunken} Mal getrunken, ${gegnerfaehigkeiten.geworfen} Mal geworfen; ${anzahlAngelegt} Mal angelegt, ${anzahlWuerfe} Würfe Ninkasis, ${ninkasisFaehigkeiten} Fähigkeiten Ninkasis`);
-console.log(`Meldungen für Ninkasi: ${meldungenFuerNinkasi.gezeigt} gezeigt, ${meldungenFuerNinkasi.verborgen} verborgen, ${meldungenFuerNinkasi.gehoert} gehört`);
-console.log(`Brauen: ${anzahlBraubefehle} Braubefehle, ${anzahlSude} Sude, davon ${anzahlSudeGetroffen} im Zielgebiet`);
-console.log(`Lernen: ${anzahlLernbefehle} Lernbefehle (${anzahlUeberFenster} über das Skillfenster), ${anzahlGelernt} angenommen, ${anzahlSkillstufen} Skillstufen erreicht`);
-if (laeufeGezaehlt && !laeufeMitSichtung) {
-  console.log("Chronik hat in keinem Lauf eine Wesenart gesehen");
-  anzahlFehler++;
-}
-if (fehlendeTexte.size) {
-  console.log(`Fehlende Texte in den Fenstern: ${[...fehlendeTexte].join("; ")}`);
-  anzahlFehler++;
-}
-const sekundenText = (millisekunden) => `${(millisekunden / 1000).toFixed(1).replace(".", ",")} s`;
 
-// Grundlage der Anfangsbalance: was eine Tiefe an EP hergibt, gemittelt über die Läufe (Zahlen der Daten vorläufig)
-const budget = Object.entries(epJeTiefe).sort(([links], [rechts]) => links - rechts)
-  .map(([stelle, { tiefe, wissen, rezept, sieg }]) => `Tiefe ${stelle}: Tiefen-EP ${Math.round(tiefe / anzahlLaeufe)}, Wissen ${Math.round(wissen / anzahlLaeufe)}, Rezept ${Math.round(rezept / anzahlLaeufe)}, Sieg ${Math.round(sieg / anzahlLaeufe)}`)
-  .join("; ");
-console.log(`EP je Lauf: ${budget}`);
-console.log(`Speichern: ${anzahlGeladen} Läufe mitten im Lauf gespeichert und geladen`);
-console.log(`Glimmer: ${anzahlJaegerinnen} Psi-Jägerinnen erschienen, ${anzahlFilmrisse} Filmrisse`);
-console.log(`Testkammer: ${anzahlErzeugt} Mal erzeugt, ${anzahlTiefenwahl} Mal Tiefe gewählt, ${anzahlBewahrt} Mal vor dem Tod bewahrt`);
-console.log(`Arena: ${arenaAusgaenge.sieg} Siege, ${arenaAusgaenge.tod} Tode, ${arenaAusgaenge.offen} offen, ${arenaWellen} Wellen geschafft`);
-console.log(`${anzahlLaeufe} Läufe, ${anzahlTode} tot, ${anzahlFehler} Fehler`);
-console.log(`Dauer: ${sekundenText(performance.now())}`);
-process.exitCode = anzahlFehler ? 1 : 0;
+if (istArbeiter()) {
+  alsArbeiterStarten(laufSpielen, () => ({ ...zaehler, fehlendeTexte: [...fehlendeTexte] }));
+} else {
+  await hauptprogramm();
+}
+
+// Verteilt die Läufe auf die Arbeiter, schreibt die Zeilen in der Reihenfolge der Startwerte und am Ende die Summen
+async function hauptprogramm() {
+  console.log("Startwert  Befehle  Zeit     LP   MP   PP  Pegel  Getötet  Biere  Ergebnis");
+  const startwerte = Array.from({ length: anzahlLaeufe }, (_, i) => ersterStartwert + i);
+  const zeilen = [];
+  let naechsteZeile = 0;
+  const abschluesse = await parallelAusfuehren(import.meta.url, startwerte, {
+    anzahlFaeden,
+    argumente: process.argv.slice(2),
+    beiErgebnis: (index, zeile) => {
+      zeilen[index] = zeile;
+      while (zeilen[naechsteZeile] !== undefined) console.log(zeilen[naechsteZeile++]);
+    },
+  });
+  const { fehlendeTexte: alleFehlendenTexte = [], ...summe } = zaehlerSummieren(abschluesse);
+  Object.assign(zaehler, summe);
+  const haltegruende = Object.entries(zaehler.reisenNachHaltegrund).sort(([links], [rechts]) => links.localeCompare(rechts)).map(([grund, anzahl]) => `${grund} ${anzahl}`).join(", ");
+  console.log(`\nAbläufe nach Haltegrund: ${haltegruende}`);
+  console.log(`Fähigkeiten der Gegner: ${zaehler.gegnerfaehigkeiten.gewirkt} gewirkt, ${zaehler.gegnerfaehigkeiten.begonnen} lange Aktionen begonnen, ${zaehler.gegnerfaehigkeiten.abgebrochen} abgebrochen, ${zaehler.gegnerfaehigkeiten.getrunken} Mal getrunken, ${zaehler.gegnerfaehigkeiten.geworfen} Mal geworfen; ${zaehler.anzahlAngelegt} Mal angelegt, ${zaehler.anzahlWuerfe} Würfe Ninkasis, ${zaehler.ninkasisFaehigkeiten} Fähigkeiten Ninkasis`);
+  console.log(`Meldungen für Ninkasi: ${zaehler.meldungenFuerNinkasi.gezeigt} gezeigt, ${zaehler.meldungenFuerNinkasi.verborgen} verborgen, ${zaehler.meldungenFuerNinkasi.gehoert} gehört`);
+  console.log(`Brauen: ${zaehler.anzahlBraubefehle} Braubefehle, ${zaehler.anzahlSude} Sude, davon ${zaehler.anzahlSudeGetroffen} im Zielgebiet`);
+  console.log(`Lernen: ${zaehler.anzahlLernbefehle} Lernbefehle (${zaehler.anzahlUeberFenster} über das Skillfenster), ${zaehler.anzahlGelernt} angenommen, ${zaehler.anzahlSkillstufen} Skillstufen erreicht`);
+  if (zaehler.laeufeGezaehlt && !zaehler.laeufeMitSichtung) {
+    console.log("Chronik hat in keinem Lauf eine Wesenart gesehen");
+    zaehler.anzahlFehler++;
+  }
+  if (alleFehlendenTexte.length) {
+    console.log(`Fehlende Texte in den Fenstern: ${alleFehlendenTexte.join("; ")}`);
+    zaehler.anzahlFehler++;
+  }
+  const sekundenText = (millisekunden) => `${(millisekunden / 1000).toFixed(1).replace(".", ",")} s`;
+
+  // Grundlage der Anfangsbalance: was eine Tiefe an EP hergibt, gemittelt über die Läufe (Zahlen der Daten vorläufig)
+  const budget = Object.entries(zaehler.epJeTiefe).sort(([links], [rechts]) => links - rechts)
+    .map(([stelle, { tiefe, wissen, rezept, sieg }]) => `Tiefe ${stelle}: Tiefen-EP ${Math.round(tiefe / anzahlLaeufe)}, Wissen ${Math.round(wissen / anzahlLaeufe)}, Rezept ${Math.round(rezept / anzahlLaeufe)}, Sieg ${Math.round(sieg / anzahlLaeufe)}`)
+    .join("; ");
+  console.log(`EP je Lauf: ${budget}`);
+  console.log(`Speichern: ${zaehler.anzahlGeladen} Läufe mitten im Lauf gespeichert und geladen`);
+  console.log(`Glimmer: ${zaehler.anzahlJaegerinnen} Psi-Jägerinnen erschienen, ${zaehler.anzahlFilmrisse} Filmrisse`);
+  console.log(`Testkammer: ${zaehler.anzahlErzeugt} Mal erzeugt, ${zaehler.anzahlTiefenwahl} Mal Tiefe gewählt, ${zaehler.anzahlBewahrt} Mal vor dem Tod bewahrt`);
+  console.log(`Arena: ${zaehler.arenaAusgaenge.sieg} Siege, ${zaehler.arenaAusgaenge.tod} Tode, ${zaehler.arenaAusgaenge.offen} offen, ${zaehler.arenaWellen} Wellen geschafft`);
+  console.log(`${anzahlLaeufe} Läufe, ${zaehler.anzahlTode} tot, ${zaehler.anzahlFehler} Fehler`);
+  console.log(`Dauer: ${sekundenText(performance.now())}`);
+  process.exitCode = zaehler.anzahlFehler ? 1 : 0;
+}

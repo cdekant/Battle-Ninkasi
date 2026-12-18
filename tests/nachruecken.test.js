@@ -16,7 +16,7 @@ import { nachrueckenEinstellungen } from "../src/systeme/nachruecken.js";
 import { zeilenAusMeldung } from "../src/anzeige/logzeilen.js";
 import { erstelleTexte } from "../src/anzeige/texte.js";
 import { erstelleGrammatik } from "../src/anzeige/grammatik.js";
-import { weltLaufenLassen, meldungenMitschneiden, rohdatenMitTesteintraegen } from "./hilfen.js";
+import { weltLaufenLassen, meldungenMitschneiden, rohdatenMitTesteintraegen, langsam } from "./hilfen.js";
 
 const DATEN = datenLaden(rohdaten, { texte: texteDe });
 const WELTTICK = 100;
@@ -76,7 +76,7 @@ test("Nachrücken: die Probeebene rückt im Takt nach, außer Sicht, mit Abstand
   assert.match(zeile.text, /^\[Probe\] .+ (rückt|rücken) nach\.$/);
 });
 
-test("Nachrücken: höchstens so viele Nachgerückte leben zugleich; wer fällt, macht Platz", () => {
+test("Nachrücken: höchstens so viele Nachgerückte leben zugleich; wer fällt, macht Platz", langsam, () => {
   const spiel = neuesSpiel(DATEN, 2);
   const { hoechstens, abstand: [, groessterAbstand] } = nachrueckenEinstellungen(spiel);
   weltLaufenLassen(spiel, spiel.zustand.zeit + 60 * groessterAbstand * WELTTICK);
@@ -88,7 +88,7 @@ test("Nachrücken: höchstens so viele Nachgerückte leben zugleich; wer fällt,
   assert.ok(nachgerueckte(spiel).length <= hoechstens);
 });
 
-test("Nachrücken: Modifikatoren an Ninkasi strecken den Abstand, senken die Höchstzahl (nie unter 1) und rücken weiter weg", () => {
+test("Nachrücken: Modifikatoren an Ninkasi strecken den Abstand, senken die Höchstzahl (nie unter 1) und rücken weiter weg", langsam, () => {
   const spiel = neuesSpiel(DATEN, 2);
   const ninkasi = spielerin(spiel.zustand);
   const vorher = nachrueckenEinstellungen(spiel);
