@@ -68,5 +68,14 @@ export default {
     text: "zustand.sprint", tags: ["sprint"], dauer: 750,
     modifikatoren: [{ ziel: "kosten.bewegen", art: "prozent", betrag: -50 }, { ziel: "abbau.pegel", art: "prozent", betrag: 100 }],
   },
+  // Sammlung (Technik meditieren, src/systeme/meditation.js): ohne Dauer, die Stärke aus dem gefassten Pegel; entlädt
+  // sich beim ersten erlittenen Schaden oder bei der ersten Fähigkeit mit dem Tag magie in die Klarheit derselben Stärke
+  sammlung: { text: "zustand.sammlung", entlaedtZu: "klarheit", entlaedtBei: "magie" },
+  // Klarheit (aus der Sammlung): je Stärke +1 % Schaden und +1 % Dauer gesetzter Zustände für Effekte mit dem Tag
+  // magie (zustandsdauer_wirken, src/systeme/zustaende.js); der Tag klarheit für die Dauer (Meditation, Geselle)
+  klarheit: {
+    text: "zustand.klarheit", tags: ["klarheit"], dauer: 500,
+    modifikatoren: [{ ziel: "schaden", tag: "magie", art: "prozent", betrag: 1 }, { ziel: "zustandsdauer_wirken", tag: "magie", art: "prozent", betrag: 1 }],
+  },
   gestaerkt: { text: "zustand.gestaerkt", stapel: "einzeln", hoechstStapel: 10, jeTick: "gestaerkt_heilen" },
 };

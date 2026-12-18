@@ -1,6 +1,6 @@
 # Battle Ninkasi - Skills
 
-Stand: 2026-12-17
+Stand: 2026-12-18
 
 Mitprüfen bei Änderungen: [Charakter.md](Charakter.md), [Wesen.md](Wesen.md), [Welt.md](Welt.md), [Gegenstaende.md](Gegenstaende.md), [Wirkungen.md](Wirkungen.md), [Texte.md](Texte.md), [Brauen.md](Brauen.md), [Stoffwechsel.md](Stoffwechsel.md), [Entwicklung.md](Entwicklung.md)
 
@@ -212,12 +212,6 @@ Die Kategorie hält alle Skills, die den Stoffwechsel verändern: Abbau des Pege
 + Tiers: Lehrling Nahkampfschaden steigt mit dem Pegel, Geselle Nahkampftreffer stoßen zurück, im Rausch weiter, Meister im hohen Rausch hält Betäubung kürzer, göttlich wer gegen ein Hindernis gestoßen wird, ist betäubt
 + Ninkasi spürt im Rausch nichts, das ist der Bierbauch; ein eigenes Schmerzsystem gibt es nicht
 + Berührt Wuchtwaffen (göttlich betäubt beim Krit, die Rauschkraft beim Aufprall; beides zählt zur abnehmenden Kontrolle), Kampfrausch (hebt den Pegel, von dem sie lebt) und den Bierbauch (senkt ihn und schwächt sie so)
-
-### Fontäne
-
-+ Eigenschaften: Trinkfestigkeit, sekundär Körperlichkeit
-+ Die Bier- und Brandfontäne ist eine Fähigkeit aus der Welt: Getrunkenes im Kegel speien, kostet Pegel; das Set macht sie wirksamer
-+ Tiers: Lehrling größerer Kegel, Geselle weniger Pegel als Kosten, Meister das Gebraute wirkt mit, ein Trank wird gespien
 
 ### Bierbauch
 
@@ -940,13 +934,17 @@ Magie ist an Ritual, Schrift und Alchemie gebunden, kostet MP, Zeit und Material
 
 ### Meditation
 
-Meditieren ist die angeborene Fähigkeit des MP-Vorrats (siehe [Charakter.md](Charakter.md), Fähigkeiten). Es beginnt nur außerhalb eines Kampfes und legt eine Sammlung an, die mit der Dauer wächst, bis zu einer Obergrenze; währenddessen kommen MP schneller zurück. Die Sammlung hält, bis Ninkasi zum ersten Mal Schaden nimmt oder austeilt; halten Verbündete die Gegner beschäftigt, meditiert sie weiter, auch wenn um sie gekämpft wird. Dann entlädt sich die Sammlung, je nach Art der Meditation als kurzer Buff (Kraft für Schaden, Klarheit für MP und sichere Zauber, Schutz und weitere) oder als massiver erster Schlag. Die Grundform gibt wenig, die Arten kommen als Fähigkeiten aus der Welt (Lehrer, Schriftrollen). Am besten meditiert Ninkasi bei einem leichten Pegel: je nüchterner, desto besser, aber ganz nüchtern etwas schwächer als im Optimum, darüber immer schwächer.
+**Im Spiel**
+
+Die Brücke vom Pegel zur Magie: Nach einem Kampf hat Ninkasi Pegel aufgebaut, der auf dem Weg zum nächsten ohnehin verfliegt. Meditieren fasst ihn in eine Sammlung, die bis zum nächsten Kampf hält, so lange es auch dauert. Die Sammlung entlädt sich beim ersten Schaden, den Ninkasi nimmt, oder bei der ersten magischen Fähigkeit, die sie wirkt, und wird zu Klarheit: einige Runden lang wirken ihre Zauber stärker und länger, der erste schon. Mehr Pegel gibt eine stärkere Sammlung, bis zu einer Obergrenze; der Preis ist der Pegel selbst, mit ihm sinkt der Schutz vor dem Durst. Eine lange Abklingzeit hält das Meditieren rar, sonst wandelte Ninkasi nach jedem Kampf.
 
 + Eigenschaften: Klugheit, sekundär Sinnlichkeit
-+ Lehrling: die Sammlung wächst schneller
-+ Geselle: der Buff hält länger, der Schlag trifft härter
-+ Meister: Ninkasi gilt früher als außerhalb des Kampfes und kann so zwischen zwei Kämpfen meditieren
-+ Göttlich: die Sammlung entlädt sich auch auf Verbündete in der Nähe
++ Erschließt das Meditieren als Technik (siehe [Charakter.md](Charakter.md), Fähigkeiten): eine gewöhnliche Aktion, nur außerhalb eines Kampfes
++ Lehrling: erschließt die Technik, eine stärkere Sammlung je Pegel
++ Geselle: die Klarheit hält länger
++ Meister: Ninkasi gilt früher als außerhalb des Kampfes und wandelt so mehr Pegel, bevor er verfliegt
++ Göttlich: die Abklingzeit wird kürzer, voll ausgebaut meditiert Ninkasi zweimal so oft
++ Magie allgemein (göttlich) bezahlt fehlende MP mit dem Pegel: beide leben vom selben Pegel, wer ihn fasst, hat ihn nicht mehr zum Zaubern, gewollt
 
 ### Fokus
 
@@ -992,13 +990,13 @@ Muster: Lehrling Wirkung, Geselle geringere Kosten, Meister Fläche und Reichwei
 + Eine magische Verwirrung ist zugleich geistige Kontrolle: Willenskraft (Meister) und Magieabwehr (Geselle) kürzen sie beide (siehe Psi, Willenskraft)
 + Tiers: Lehrling Widerstand, Geselle magische Kontrolle hält kürzer, Meister Flüche halten kürzer, göttlich wer sie mit Magie trifft, nährt ihre Zauber: der abgewehrte Magieschaden füllt die MP, das Gegenstück zum göttlichen Tier der Willenskraft
 
-Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Kampfwerte (Schadensart und Tag `magie`) und Stoffwechsel (Vorrat aus Widerstand), [Wirkungen.md](Wirkungen.md), Fähigkeiten (Risikotabellen mit verschobener Kurve, MP aus dem Pegel, Unterhalt, lange Aktionen, Lehren, Haken `faehigkeit_vollendet`) und Zustände (Tags `bann` und `fluch`, Dauer bei Krit); offen: die Systeme der übrigen Sets, Meditieren und Sammlung, verzauberte Braupaddel, Schriftrollen schreiben, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
+Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Kampfwerte (Schadensart und Tag `magie`) und Stoffwechsel (Vorrat aus Widerstand), [Wirkungen.md](Wirkungen.md), Fähigkeiten (Risikotabellen mit verschobener Kurve, MP aus dem Pegel, Unterhalt, lange Aktionen, Lehren, Haken `faehigkeit_vollendet`, Meditation mit Sammlung und Klarheit) und Zustände (Tags `bann` und `fluch`, Dauer bei Krit und nach dem Mittel); offen: die Systeme der übrigen Sets, verzauberte Braupaddel, Schriftrollen schreiben, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Psi
 
 Psi wirkt sofort und rein geistig auf Einzelziele, mit hohem Risiko und hohem Ertrag; Wirksamkeit und Risiko steigen mit dem Pegel (siehe [Stoffwechsel.md](Stoffwechsel.md), Psi und Pegel). Psi-Fähigkeiten kommen aus der Welt, ohne Skill mit hohem Risiko (Risikotabelle nach den fehlenden Stufen). Aufbau wie bei der Magie: Psi allgemein, Disziplinen nach der Wirkung wie die Gattungen, dazu Sets quer zu ihnen für Risiko, Krits, Glimmer und Abwehr. Muster der Disziplinen: Lehrling Wirkung, Geselle geringere Kosten, Meister qualitativ, göttlich je Disziplin eigen; Tiers für Fläche gibt es nicht. Die Kurve der PP gehört zu Stoffwechsel und Pegel (Rauschgeist). Vorbild Caves of Qud (Glimmer als Summe geistiger Macht, ab einer Schwelle jagen Psi-Jäger die Spielerin, häufiger und stärker mit wachsendem Glimmer; Präkognition als Vision, aus der man zurückkehrt).
 
-Drei Wege zu den Vorräten des Geistes: Die Meditation ist aktiv und bei leichtem Pegel vor dem Kampf (siehe Magie), die Ekstase passiv und im Rausch während des Kampfes, das Zeitblinzeln die Rettung im Moment.
+Drei Wege zu den Vorräten des Geistes: Die Meditation ist aktiv und wandelt nach dem Kampf den Pegel für den nächsten (siehe Magie), die Ekstase passiv und im Rausch während des Kampfes, das Zeitblinzeln die Rettung im Moment.
 
 ### Psi allgemein
 
@@ -1091,13 +1089,15 @@ Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 + Rasten: Ninkasi heilt schneller, solange sie rastet; ein Set neben Kampf-LP-Regeneration, braucht eine Bedingung "rastet"
 + Zweiter Wind: unter einem Anteil ihrer LP regeneriert Ninkasi schneller; braucht eine Bedingung auf den Anteil eines Vorrats
-+ Erholung: der Kampf endet für Ninkasi früher, alle Regeneration setzt früher ein; derselbe Modifikator wie bei Meditieren (Meister), ob als eigenes Set oder nur dort, ist offen
++ Erholung: der Kampf endet für Ninkasi früher, alle Regeneration setzt früher ein; derselbe Modifikator wie bei Meditation (Meister), ob als eigenes Set oder nur dort, ist offen
++ Geteilte Klarheit als findbarer Skill: die Sammlung der Meditation entlädt sich auch auf Verbündete in der Nähe; entworfen als göttlicher Tier der Meditation und dort nicht genommen, weil es Verbündete braucht; als Fund denkbar (Gabe eines Fundstücks oder Vorlage eines Keystones)
 + Rituale: wie sie als lange Aktionen außerhalb des Kampfes ins Spiel kommen und was sie lohnend macht; danach die Tiers des Sets Ritual (siehe Magie)
 + Die Schule gespürter Magie erkennen (Bann, Segen, Fluch und die übrigen): entworfen als Geselle von Gespür für Magie und dort nicht genommen, weil es über das Wo hinaus sagt, was ein Stück ist, und so an die Kennerschaft rührt; als findbarer Skill oder als Fähigkeit aus der Welt (Hellsicht) denkbar, braucht die Tags der Schulen an Fähigkeiten und Gegenständen
 + Verwandlung als mögliche Schule der Magie (Idee in [Ausblick.md](Ausblick.md), Verwandlung)
 + Krit der Spezialisierung Dolch als findbarer Skill: statt in der Spezialisierung auch als Fund denkbar (Keystone oder Gabe eines Fundstücks); Modifikatorziel `kritchance_wehrlos` und die Bedingung `gegenueber_ahnungslos` stehen
 + Findbare Skills zu Ringen, entworfen als göttlicher Tier und dort nicht genommen: Mitschleifen (geht Ninkasi, folgt ihr der Gehaltene ein Feld, Halten als Kontrolle über die Bewegung, in Fallen und aus dem Rudel; braucht einen Befehl zum Loslassen), Schleudern (der Schulterwurf wirft weiter, der Aufprall schadet je verbliebenem Feld, gegen die Wand wird die Nähe zum Schaden; technisch ein Modifikator auf die Weite des Stoßens), große Wesen halten (braucht eine Größe der Wesen)
 + Siegestrunk als findbarer Skill oder Fähigkeit: ein Todesstoß Ninkasis hebt ihren Pegel (etwa 1 ‰), entworfen für Kampfrausch und dort nicht genommen; als Fund denkbar (Gabe eines Fundstücks oder Vorlage eines Keystones), technisch ein Auslöser bei `nach_tod` in der Rolle `quelle`
++ Fontäne als findbarer Skill oder Fähigkeit: Getrunkenes im Kegel speien, kostet Pegel, Schaden der Art Alkohol; entworfen als Set unter Stoffwechsel und Pegel (Kegel größer, weniger Pegel, der zuletzt getrunkene Trank wirkt mit, ab hohem Pegel eine Brandfontäne) und dort nicht genommen; als Fund denkbar (Gabe eines Fundstücks oder Vorlage eines Keystones), technisch eine Fähigkeit mit Zielmuster Kegel und `verbrauch.pegel`, dazu ein Modifikator auf die Länge des Musters und ein Merker des letzten Schlucks
 + Verfliegen als findbarer Skill oder Fähigkeit: beim Betreten einer Ebene verfliegt ein Teil des Glimmers, entworfen als göttlicher Tier von Abschirmen und dort nicht genommen; als Fund denkbar, technisch ein Modifikator am Haken `ebene_betreten` vor dem Wurf auf eine Jägerin
 + Klingenspiel als findbarer Skill: nach einer Parade ist der Angreifer getäuscht (siehe Fechten), die Riposte trifft ihn so gleich geschwächt; entworfen als göttlicher Tier von Fechten und dort nicht genommen; als Fund denkbar, technisch ein Auslöser bei `verfehlt` mit Grund `pariert` und dem Effekt `finte`
 + Schnelle Paraden als findbarer Skill: nach einer Parade ist die Waffe schneller wieder bereit (siehe Parieren), damit Ninkasi auch im Gedränge mehrere Angriffe kurz hintereinander pariert; als Fund denkbar (Gabe eines Fundstücks oder Vorlage eines Keystones), technisch ein Modifikator auf die Abklingzeit der Parade

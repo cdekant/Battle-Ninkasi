@@ -461,6 +461,14 @@ export function dauerDerQuelle(spiel, kontext, definition, dauer) {
   return Math.max(1, modifiziert(spiel, quelle, "zustandsdauer_gesetzt", dauer, { gegenueberId: kontext.zielId, tags: definition.tags || [] }));
 }
 
+// Dauer eines Zustands nach dem Mittel: Modifikator "zustandsdauer_wirken" der Quelle mit den Tags des Effekts (die
+// Klarheit der Meditation mit dem Tag magie), nach zustandsdauer_gesetzt und vor dem Krit; unbegrenzt bleibt unbegrenzt
+export function dauerDesMittels(spiel, kontext, dauer) {
+  const quelle = spiel.zustand.entitaeten[kontext.quelleId];
+  if (!quelle || dauer === undefined || dauer <= 0) return dauer;
+  return Math.max(1, modifiziert(spiel, quelle, "zustandsdauer_wirken", dauer, { gegenueberId: kontext.zielId, tags: kontext.tags || [] }));
+}
+
 // mitStaerke: true skaliert die Dauer mit werte.staerkeProzent der Ablage (Ausgang einer Risikotabelle, Selbstbeherrschung);
 // unbegrenzt bleibt unbegrenzt
 function dauerMitStaerke(kontext, parameter, dauer) {
@@ -471,7 +479,7 @@ function dauerMitStaerke(kontext, parameter, dauer) {
 
 bausteinAnmelden("zustand_setzen", { zustand: "zustand", dauer: "ganzzahl?", staerke: "ganzzahl?", mitStaerke: "wahrheitswert?" }, (spiel, kontext, parameter) => {
   const definition = definitionVon(spiel, parameter.zustand);
-  const dauer = dauerDerQuelle(spiel, kontext, definition, dauerMitStaerke(kontext, parameter, parameter.dauer ?? definition.dauer));
+  const dauer = dauerDesMittels(spiel, kontext, dauerDerQuelle(spiel, kontext, definition, dauerMitStaerke(kontext, parameter, parameter.dauer ?? definition.dauer)));
   zustandSetzen(spiel, spiel.zustand.entitaeten[kontext.zielId], parameter.zustand, {
     quelleId: kontext.quelleId, urheberId: kontext.urheberId, urheberFraktion: kontext.urheberFraktion,
     dauer: dauerBeiKrit(spiel, kontext, definition, dauer), staerke: parameter.staerke, kettentiefe: kontext.kettentiefe,

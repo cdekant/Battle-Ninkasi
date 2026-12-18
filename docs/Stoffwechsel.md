@@ -1,6 +1,6 @@
 # Battle Ninkasi - Stoffwechsel
 
-Stand: 2026-12-14
+Stand: 2026-12-18
 
 Mitprüfen bei Änderungen: [Grundlagen.md](Grundlagen.md), [Spielverlauf.md](Spielverlauf.md), [Wesen.md](Wesen.md), [Brauen.md](Brauen.md), [Skills.md](Skills.md), [Charakter.md](Charakter.md), [Ausblick.md](Ausblick.md), [Sude.md](Sude.md), [Wirkungen.md](Wirkungen.md)
 
@@ -79,6 +79,6 @@ Umsetzung: siehe [Wesen.md](Wesen.md), Glimmer, und [Wirkungen.md](Wirkungen.md)
 + Magie wirkt und regeneriert am besten bei leichtem Pegel, ein schmales Fenster, das saure Biere halten (siehe [Brauen.md](Brauen.md), Brauen und Pegel)
 + Psi braucht für Gewinn und Wirksamkeit einen möglichst hohen Pegel und den Nahkampf, bei dem das Risiko steigt; daraus Berserker-Builds aus Psi und Nahkampf, deren Form die Ekstase ist (siehe [Skills.md](Skills.md), Psi)
 + Mischbuilds müssen ihren Rausch planen
-+ Schriftrollen schreiben nur nüchtern; Meditieren am besten bei leichtem Pegel, nüchtern etwas schwächer, darüber immer schwächer (siehe [Skills.md](Skills.md), Magie)
++ Schriftrollen schreiben nur nüchtern; Meditieren wandelt nach dem Kampf den Pegel, der sonst auf dem Weg verfliegt, in eine Sammlung für die Magie, mehr Pegel gibt eine stärkere Sammlung (siehe [Skills.md](Skills.md), Meditation)
 
 Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Stoffwechsel; offen: Schriftrollen und Meditieren mit dem Skillkatalog ([Systemausbau.md](Systemausbau.md), Punkt 20)

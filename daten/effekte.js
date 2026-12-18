@@ -16,6 +16,11 @@ export default {
   standhalten: {
     schritte: [{ baustein: "wert_mindestens", mindestens: 1 }],
   },
+  // Meditieren (daten/faehigkeiten.js, Baustein meditieren in src/systeme/meditation.js): nimmt den Pegel bis 10 ‰ und
+  // setzt die Sammlung mit 5 Stärke je ‰, verrechnet mit sammlungsstaerke (Meditation, Lehrling)
+  meditieren: {
+    schritte: [{ baustein: "meditieren", zustand: "sammlung", jePromille: 5, hoechstens: 1000 }],
+  },
   // Festhalten (daten/faehigkeiten.js): Genauigkeit wie der Faustschlag, bei Treffer festgehalten
   festhalten: {
     schritte: [{ baustein: "trefferwurf", genauigkeit: 80, effekt: "festhalten_treffer" }],

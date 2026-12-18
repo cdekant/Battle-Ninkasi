@@ -582,6 +582,16 @@ const ABSCHIRMEN_JE_TIER = [
   [{ ziel: "glimmerBeimSieg", art: "plus", betrag: 10 }],
 ];
 
+// Meditation (src/systeme/meditation.js): der Lehrling erschließt die Technik meditieren (daten/faehigkeiten.js, nur
+// außerhalb des Kampfes, Abklingzeit 180000, etwa eine gründliche Ebene): sie fasst den Pegel bis 10 ‰ in die Sammlung,
+// 5 Stärke je ‰; die entlädt sich beim ersten erlittenen Schaden oder beim ersten Zauber mit dem Tag magie in die
+// Klarheit (daten/zustaende.js, Dauer 500): je Stärke +1 % Schaden und Dauer gesetzter Zustände für Zauber.
+// Lehrling +20 % je Stufe sammlungsstaerke (6 bis 10 Stärke je ‰; 2 ‰ geben 12 bis 20 %, 10 ‰ 60 bis 100 %), Geselle
+// +20 % je Stufe dauer.zustand mit dem Tag klarheit (600 bis 1000), Meister -10 % je Stufe nachwirkung (der Kampf endet
+// für sie nach 450 bis 250 statt 500, so bleibt mehr Pegel zum Fassen), göttlich -10 % je Stufe abklingzeit mit dem
+// Tag meditieren (162000 bis 90000, voll zweimal je Ebene)
+const MEDITATION = { set: "meditation", primaer: "klugheit", sekundaer: "sinnlichkeit" };
+
 // Fokus: Krits der Magie, das Gegenstück zur Präzision (Spieldesign in docs/Skills.md, Magie), für Zauber mit dem Tag
 // magie und Trefferwurf. Lehrling +2 Kritchance je Stufe (+10, wie Nahkampf allgemein (Meister); ein Zauber ohne eigene
 // Kritchance krittet zu 17 statt 0 %), Geselle +10 Kritfaktor je Stufe (x1,5 → x2,0), Meister +20 % je Stufe auf
@@ -1059,6 +1069,13 @@ export default {
   magie_allgemein_geselle: { ...MAGIE_ALLGEMEIN, text: "skill.magie_allgemein_geselle", tier: 2, jeStufe: MAGIE_ALLGEMEIN_JE_TIER[1] },
   magie_allgemein_meister: { ...MAGIE_ALLGEMEIN, text: "skill.magie_allgemein_meister", tier: 3, jeStufe: MAGIE_ALLGEMEIN_JE_TIER[2] },
   magie_allgemein_goettlich: { ...MAGIE_ALLGEMEIN, text: "skill.magie_allgemein_goettlich", tier: 4, jeStufe: MAGIE_ALLGEMEIN_JE_TIER[3] },
+  meditation_lehrling: {
+    ...MEDITATION, text: "skill.meditation_lehrling", tier: 1, techniken: ["meditieren"],
+    jeStufe: [{ ziel: "sammlungsstaerke", art: "prozent", betrag: 20 }],
+  },
+  meditation_geselle: { ...MEDITATION, text: "skill.meditation_geselle", tier: 2, jeStufe: [{ ziel: "dauer.zustand", tag: "klarheit", art: "prozent", betrag: 20 }] },
+  meditation_meister: { ...MEDITATION, text: "skill.meditation_meister", tier: 3, jeStufe: [{ ziel: "nachwirkung", art: "prozent", betrag: -10 }] },
+  meditation_goettlich: { ...MEDITATION, text: "skill.meditation_goettlich", tier: 4, jeStufe: [{ ziel: "abklingzeit", tag: "meditieren", art: "prozent", betrag: -10 }] },
   fokus_lehrling: { ...FOKUS, text: "skill.fokus_lehrling", tier: 1, jeStufe: [{ ziel: "kritchance", tag: "magie", art: "plus", betrag: 2 }] },
   fokus_geselle: { ...FOKUS, text: "skill.fokus_geselle", tier: 2, jeStufe: [{ ziel: "kritfaktor", tag: "magie", art: "plus", betrag: 10 }] },
   fokus_meister: { ...FOKUS, text: "skill.fokus_meister", tier: 3, jeStufe: [{ ziel: "zustandsdauer_bei_krit", tag: "magie", art: "prozent", betrag: 20 }] },

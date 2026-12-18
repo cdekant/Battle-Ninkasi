@@ -17,6 +17,7 @@ Zuständiges Dokument: docs/Entwicklung.md, Ablauf einer Version. Ein Set ist ei
 ## 2. Plan vorlegen und Freigabe abwarten
 
 + Kein Code ohne Freigabe (CLAUDE.md)
++ Wird der Entwurf im Gespräch neu gedacht (wie bei der Meditation), zuerst `docs/Skills.md` und die übrigen Design-Dokumente angleichen, dann den Plan vorlegen: der Plan baut auf dem angeglichenen Entwurf auf, nicht auf dem alten
 + Der Plan nennt: Tiers, Kennungen, Eigenschaften, Modifikatoren mit Zahlen und was sie über alle Stufen und Tiers ergeben, Kosten in EP je Tier; Prozente nach `regeln.lernen.verrechnung` rechnen: die Stufen eines Skills addieren sich (5 × +20 % ist mal 2), erst die Tiers untereinander multiplizieren (vier Tiers je -25 % sind mal 0,32)
 + Prüfen, ob es die Zustände, Schadensarten und Tags gibt, die der Entwurf nennt (z.B. fehlte für Abwehr die Infektion); fehlt eins, gehört die Lösung in den Plan
 + Prüfen, ob das Set nur Daten braucht oder ein fehlendes System (Baustein, Haken, Zustand; die offenen stehen in Punkt 20); dann gehört das System mit in den Plan, samt der Frage, ob System und Set eine Version oder zwei werden

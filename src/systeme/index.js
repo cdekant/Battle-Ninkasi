@@ -55,5 +55,6 @@ import "./eigenheiten.js";
 import "./wissen.js";
 import "./schatzgespuer.js";
 import "./magiegespuer.js";
+import "./meditation.js";
 import "./allmacht.js";
 import "./arena.js";

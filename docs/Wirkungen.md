@@ -1,14 +1,14 @@
 # Battle Ninkasi - Wirkungen
 
-Stand: 2026-12-17
+Stand: 2026-12-18
 
-Zuständig für: `src/kern/effekte.js`, `src/kern/bausteine.js`, `src/kern/ausloeser.js`, `src/kern/vorgang.js`, `src/kern/werte.js`, `src/systeme/modifikatoren.js`, `src/systeme/zustaende.js`, `src/systeme/betaeubung.js`, `src/systeme/festhalten.js`, `src/systeme/befehlsveraenderer.js`, `src/systeme/beschwoerung.js`, `src/systeme/zielauswahl.js`, `src/systeme/zielbausteine.js`, `src/systeme/faehigkeiten.js`, `src/systeme/laufendeAktionen.js`, `src/systeme/tod.js`, `src/systeme/ersatz.js`, `src/systeme/letzterstand.js`, `src/welt/geometrie.js`, `daten/effekte.js`, `daten/zustaende.js`, `daten/faehigkeiten.js`, `daten/risiken.js`
+Zuständig für: `src/kern/effekte.js`, `src/kern/bausteine.js`, `src/kern/ausloeser.js`, `src/kern/vorgang.js`, `src/kern/werte.js`, `src/systeme/modifikatoren.js`, `src/systeme/zustaende.js`, `src/systeme/betaeubung.js`, `src/systeme/festhalten.js`, `src/systeme/befehlsveraenderer.js`, `src/systeme/beschwoerung.js`, `src/systeme/zielauswahl.js`, `src/systeme/zielbausteine.js`, `src/systeme/faehigkeiten.js`, `src/systeme/laufendeAktionen.js`, `src/systeme/tod.js`, `src/systeme/ersatz.js`, `src/systeme/letzterstand.js`, `src/systeme/meditation.js`, `src/welt/geometrie.js`, `daten/effekte.js`, `daten/zustaende.js`, `daten/faehigkeiten.js`, `daten/risiken.js`
 
 Mitprüfen bei Änderungen: [Architektur.md](Architektur.md), [Wesen.md](Wesen.md), [Gegenstaende.md](Gegenstaende.md), [Grundlagen.md](Grundlagen.md), [Skills.md](Skills.md), [Stoffwechsel.md](Stoffwechsel.md)
 
 ## Zweck
 
-Wie Skills, Gegenstände, Zustände und Fähigkeiten wirken: die sechs Wirkungsarten, das Effektsystem aus Bausteinen, Modifikatoren, Auslöser, Zustände, Kontrolle, Zielauswahl, Fähigkeiten, lange Aktionen und der Tod als Zustandsprüfung. Jeder Abschnitt nennt, soweit vorhanden, Daten, Schnittstellen und Regeln.
+Wie Skills, Gegenstände, Zustände und Fähigkeiten wirken: die sechs Wirkungsarten, das Effektsystem aus Bausteinen, Modifikatoren, Auslöser, Zustände, Kontrolle, Zielauswahl, Fähigkeiten, Meditation, lange Aktionen und der Tod als Zustandsprüfung. Jeder Abschnitt nennt, soweit vorhanden, Daten, Schnittstellen und Regeln.
 
 ## Wirkungsarten
 
@@ -162,13 +162,14 @@ Letzter Stand (`src/systeme/letzterstand.js`, Spieldesign in [Skills.md](Skills.
 
 Daten:
 
-+ Zustand (`datenproben/zustaende.js`, mit Vorlagen): `{ text, adjektiv, tags, dauer, stapel, hoechstStapel, verlauf, modifikatoren, auren, jeTick, beimBeginn, beimEnde, beimAblauf, ausloeser, ersatz, gebundenAnQuelle, endetUeberAbstand, einzigeJeQuelle, losreissbar, endetMitWaffe, endetNachAngriff, endetNachZug, endetMit, waechst, beiStapel, bewegung, unterhalt, handlungsunfaehig, befehl, ki, fraktion, faehigkeiten }`
-  + `dauer` in Zeiteinheiten, ohne Angabe unbegrenzt bis zum Entfernen; beim Setzen verrechnet `zustandsdauer` die Modifikatoren der Trägerin auf `dauer.zustand` mit den Tags des Zustands, vor der abnehmenden Kontrolle, nie unter 1; eine schon bemessene Dauer (`kontrolleGeprueft`) bleibt; davor verrechnet der Baustein `zustand_setzen` den Modifikator `zustandsdauer_gesetzt` der Quelle mit den Tags des Zustands (`dauerDerQuelle`, Ringen, Geselle, mit dem Tag `festhalten`) und danach, aus einem kritischen Treffer, `zustandsdauer_bei_krit` der Quelle mit den Tags des Effekts (`dauerBeiKrit`, Fokus, Meister), unbegrenzt bleibt unbegrenzt
++ Zustand (`datenproben/zustaende.js`, mit Vorlagen): `{ text, adjektiv, tags, dauer, stapel, hoechstStapel, verlauf, modifikatoren, auren, jeTick, beimBeginn, beimEnde, beimAblauf, ausloeser, ersatz, gebundenAnQuelle, endetUeberAbstand, einzigeJeQuelle, losreissbar, endetMitWaffe, endetNachAngriff, endetNachZug, endetMit, entlaedtZu, entlaedtBei, waechst, beiStapel, bewegung, unterhalt, handlungsunfaehig, befehl, ki, fraktion, faehigkeiten }`
+  + `dauer` in Zeiteinheiten, ohne Angabe unbegrenzt bis zum Entfernen; beim Setzen verrechnet `zustandsdauer` die Modifikatoren der Trägerin auf `dauer.zustand` mit den Tags des Zustands, vor der abnehmenden Kontrolle, nie unter 1; eine schon bemessene Dauer (`kontrolleGeprueft`) bleibt; davor verrechnet der Baustein `zustand_setzen` den Modifikator `zustandsdauer_gesetzt` der Quelle mit den Tags des Zustands (`dauerDerQuelle`, Ringen, Geselle, mit dem Tag `festhalten`), danach `zustandsdauer_wirken` der Quelle mit den Tags des Effekts (`dauerDesMittels`, die Klarheit der Meditation mit dem Tag `magie`) und zuletzt, aus einem kritischen Treffer, `zustandsdauer_bei_krit` der Quelle mit den Tags des Effekts (`dauerBeiKrit`, Fokus, Meister), unbegrenzt bleibt unbegrenzt
   + `stapel`: `erneuern` (Vorgabe: eine Instanz, höhere Stärke, längere Dauer), `aufaddieren` (Stärken addiert bis `hoechstStapel` Anwendungen, Dauer erneuert), `staerkster` (nur eine mindestens gleich starke Anwendung ersetzt, sonst nichts), `einzeln` (eigene Instanzen mit eigenem Ende, höchstens `hoechstStapel`)
   + `hoechstStapel` verrechnet den Modifikator `hoechststapel` der Quelle (Plus, mit den Tags des Zustands, mindestens 1; Griffe, Meister); `waechst: true` gewinnt je Welttick nach `jeTick` einen Stapel (Stärke +1) bis zur Obergrenze, mit der Chance `zweiterStapel` der Quelle (Prozent, mit den Tags des Zustands, Wurf `zweiter_stapel`) einen zweiten (Würgen, siehe Kontrolle); `beiStapel: { stapel, effekt }` wirkt den Effekt einmal auf die Trägerin, sobald eine wachsende Instanz diese Zahl der Stapel erreicht, Quelle bleibt die Quelle des Zustands; die Zahl gilt unverändert, auch wenn `hoechststapel` die Obergrenze hebt (Ohnmacht des Würgens)
   + `endetMit: "zustand"` hält nur, solange die Trägerin diesen Zustand derselben Quelle trägt: ohne ihn wird er nicht gesetzt, endet jener, endet er mit demselben Grund (`gewuergt` mit `festgehalten`)
   + `verlauf`: `gleichbleibend` (Vorgabe), `abklingend`, `ansteigend` oder eine eigene Kurve `[[anteilProzent, staerkeProzent], ...]` über den Anteil der verstrichenen Dauer
   + `unterhalt: { mp: 2 }` kostet die Trägerin je Welttick (aufrechterhaltene Zauber); `gebundenAnQuelle: true` endet mit dem Tod oder Verschwinden der Quelle; `endetUeberAbstand: n` endet mit dem Grund `abstand`, sobald nach einer Bewegung der Trägerin oder der Quelle (Haken `betritt_feld`) beide weiter als n Felder (Schachbrett) auseinander stehen oder die Quelle keinen Platz mehr hat; stand die Quelle beim Setzen näher, gilt dieser Abstand (`abstandHoechstens` an der Instanz: wer von daneben festhält, lässt mit einem Schritt weg los); `einzigeJeQuelle: true` hält eine Quelle den Zustand an höchstens einer Trägerin, ein neuer beendet den alten mit dem Grund `losgelassen`; `losreissbar` und `endetMitWaffe` siehe Kontrolle; `endetNachAngriff: true` endet mit dem Grund `verbraucht` nach dem nächsten Trefferwurf gegen die Trägerin, von wem auch immer und ob er trifft oder nicht (`trefferwurf` in `src/systeme/kampf.js`), z.B. `getaeuscht` (Finte des Fechtens: -50 % Ausweichen, Blocken und Parieren, höchstens 200 Zeiteinheiten); `endetNachZug: true` endet mit dem Grund `verbraucht` nach der nächsten eigenen Aktion der Trägerin, die nach dem Setzen beginnt (`vor_befehl` merkt die Instanz als `zugBegonnen`, `zug_ende` beendet sie; ein erzwungenes Warten der Handlungsunfähigen zählt), z.B. `letzter_stand`
+  + `entlaedtZu: "zustand"` und `entlaedtBei: "tag"`: der Zustand entlädt sich in den anderen derselben Stärke (siehe Meditation)
   + `faehigkeiten: [name]` gewährt der Trägerin diese Fähigkeiten, solange der Zustand wirkt (siehe Fähigkeiten)
   + `adjektiv`: Textschlüssel eines Adjektivs, das vor dem Namen der Trägerin steht, solange der Zustand wirkt (Affix, siehe [Texte.md](Texte.md), Grammatik); die Instanz trägt es mit, wie Fraktion und KI
   + `kulturmerkmal`: macht den Zustand zum Merkmal der Kultur seiner Trägerin (siehe [Sude.md](Sude.md), Kulturen)
@@ -179,7 +180,7 @@ Daten:
 Schnittstellen:
 
 + Bausteine `zustand_setzen { zustand, dauer?, staerke?, mitStaerke? }` (`mitStaerke: true` skaliert die Dauer mit `werte.staerkeProzent` der Ablage, nie unter 1) und `zustand_entfernen { zustand?, tag? }` auf das Ziel; `zustandSetzen(spiel, traegerin, name, angaben)` mit `angaben.kontrolleGeprueft`, wenn die Dauer schon durch die abnehmende Kontrolle lief, `null` auch bei Immunität (vor Dauer und Kontrolle, eine abgewehrte Kontrolle zählt nicht); `istImmunGegen(traegerin, definition)`
-+ Haken `zustand_beginnt` und `zustand_endet` (mit `grund`: `abgelaufen`, `entfernt`, `quelle_tot`, `unterhalt`, `verbraucht`, `abstand`, `losgerissen`, `losgelassen`), Meldungen gleichen Namens
++ Haken `zustand_beginnt` und `zustand_endet` (mit `grund`: `abgelaufen`, `entfernt`, `quelle_tot`, `unterhalt`, `verbraucht`, `abstand`, `losgerissen`, `losgelassen`, `entladen`), Meldungen gleichen Namens
 + Zeitereignis `zustand_ende`, gebunden an die Trägerin; Modifikatorquelle `zustaende`; `modifikatorSkaliert` in `src/kern/werte.js`
 + Register `befehlsveraenderer` (`src/systeme/befehlsveraenderer.js`, aufgerufen am Haken `vor_befehl`), mitgeliefert: `ziel_verfehlen { chance }` für Verwirrung beim Befehl `faehigkeit` (das Ziel rutscht auf ein anderes Wesen daneben, ein Feld auf ein Nachbarfeld, eine Richtung um 45°, nur auf Ziele, die der Befehl zulässt) und `daneben_schlagen { chance }` für den Fehlschlag im Rausch beim Angriff: durch Hineinlaufen trifft der Schlag ein Nachbarfeld um 45° daneben, ein Wesen dort, Feind wie Verbündeter, oder ins Leere mit `insLeere` (siehe [Wesen.md](Wesen.md), Bewegung; Meldung `daneben_geschlagen`), `schiessen` und `werfen` zielen auf ein Nachbarfeld des Ziels, das der Befehl zulässt, die Bahn trifft, was auf ihr steht (Meldung `daneben_gezielt`), und `abweichen { chance, freundeAngreifen?, nurSchritte? }` für Torkeln und Verwirrung: ein Schritt geht mit der Chance, skaliert mit der Stärke, auf ein zufälliges anderes freies Nachbarfeld (im Gang also zurück), gibt es keins, wie gewollt; ein Feind dort wird angegriffen, ein Verbündeter nur mit `freundeAngreifen`, sonst zählt sein Feld nicht als frei; mit `nurSchritte` (Torkeln im Rausch) bleibt ein Angriff durch Hineinlaufen, ohne (Verwirrung) weicht auch er ab
 + `fraktionVon` und `kiVon` (`src/kern/zustand.js`) liefern die des jüngsten überlagernden Zustands, sonst die eigene
@@ -316,6 +317,26 @@ Regeln:
 + Nach dem Bezahlen und vor Risiko und Wirkung löst jede Fähigkeit den Haken `faehigkeit_gewirkt` aus (mit `faehigkeit`, den Tags, dem bezahlten `verbrauch` und den `kosten` nach Modifikatoren, bevor der Pegel Fehlendes deckt), auch wenn sie danach fehlschlägt: gewirkt ist, was bezahlt ist; daran hängt der Glimmer, nach den `kosten` (siehe [Wesen.md](Wesen.md), Glimmer)
 + Nach der Wirkung auf ihre Ziele (nicht nach einem Fehlschlag der Risikotabelle, nicht bei aufrechten Fähigkeiten) löst sie den Haken `faehigkeit_vollendet` aus, einmal je Wirken, mit `faehigkeit`, den Tags, dem bezahlten `verbrauch`, `kritisch`, wenn irgendein Trefferwurf der Wirkung kritisch war, und der `ablage` `verbrauchMp`, `verbrauchPp` usw. für die Auslöser; eine lange Aktion merkt sich den Verbrauch vom Beginn (`verbrauch` an der laufenden Aktion); daran hängt Fokus (göttlich, siehe [Skills.md](Skills.md), Fokus)
 
+## Meditation
+
+Die Brücke vom Pegel zur Magie (Spieldesign in [Skills.md](Skills.md), Meditation), in `src/systeme/meditation.js`.
+
+Daten:
+
++ Technik `meditieren` (`daten/faehigkeiten.js`, das Set Meditation erschließt sie ab dem Lehrling über `techniken`): Zeit 100, Abklingzeit 180000 (etwa eine gründliche Ebene), Voraussetzung `ausser_kampf`, Tag `meditieren` (bewusst ohne `magie`), Zweck `vorbereiten`; Effekt `meditieren` mit dem Baustein gleichen Namens
++ Zustand `sammlung` (`daten/zustaende.js`): ohne Dauer und ohne Modifikatoren, `entlaedtZu: "klarheit"`, `entlaedtBei: "magie"`; Zustand `klarheit`: Dauer 500, Tag `klarheit`, je Stärke +1 % `schaden` und `zustandsdauer_wirken` mit dem Tag `magie`
+
+Schnittstellen:
+
++ Baustein `meditieren { zustand, jePromille, hoechstens }` auf das Ziel (die Wirkende): nimmt den Pegel bis `hoechstens` (Hundertstel ‰, vorläufig 1000) und setzt den Zustand mit der Stärke `jePromille` je ‰ (vorläufig 5, abgerundet), verrechnet mit `sammlungsstaerke` der Trägerin (Meditation, Lehrling); die Quelle ist die Trägerin; Vorabprüfung `kein_pegel`, wenn keine Stärke herauskäme
++ `sammlungVon(spiel, wesen, parameter)`: `{ pegel, staerke }`, was ein Meditieren jetzt fassen würde
++ Modifikatorziel `zustandsdauer_wirken` siehe Zustände; `nachwirkung` siehe [Wesen.md](Wesen.md), Kampfzustand
+
+Regeln:
+
++ Ein Zustand mit `entlaedtZu` endet mit dem Grund `entladen` beim ersten Schaden, den die Trägerin erleidet (Haken `nach_schaden`, auch eigener), oder bei der ersten Fähigkeit, die sie mit dem Tag aus `entlaedtBei` wirkt (Haken `faehigkeit_gewirkt`, vor Risiko und Wirkung, also stärkt der Buff schon diesen Zauber, auch wenn er danach verpatzt); dann setzt er den Zustand aus `entlaedtZu` mit derselben Stärke, Quelle die Trägerin
++ Die Sammlung hält ohne Dauer, bis sie sich entlädt; ein zweites Meditieren behält nach der Stapelregel `erneuern` die stärkere
+
 ## Lange Aktionen
 
 Vorbild: die "Delays" in DCSS, mehrschrittige Aktionen mit festen Gründen zur Unterbrechung.
@@ -368,7 +389,7 @@ Regeln:
 
 ## Tests
 
-+ `tests/werte.test.js` und `tests/modifikatoren.test.js` (Verrechnung, Quellen, Bedingungen, Auren), `tests/ausloeser.test.js` (Kaskade, Ketten, Dämpfung, Filter nach Tag und Krit), `tests/zustaende.test.js` (Stapelregeln, Verlauf, Unterhalt, Überlagerung), `tests/beschwoerung.test.js`, `tests/zielauswahl.test.js`, `tests/zielbausteine.test.js` und `tests/geometrie.test.js` (Muster, Linien, Kreis, Kegel), `tests/faehigkeiten.test.js` (Verbrauch, Risiko, Ausbau, gewährte und gelehrte Fähigkeiten), `tests/laufendeAktionen.test.js`, `tests/tod.test.js`, `tests/letzterstand.test.js` (Rettung auf 1 LP, Schutz bis nach der nächsten Aktion, Abklingzeit, Vorrang rettender Gegenstände), `tests/ersatz.test.js` (Barriere, Phönix, Kaskade, Verbrauch), `tests/verhalten.test.js` (Befehlsveränderer), `tests/zeitskala.test.js` (ohne Zeit, Kontrolle, Betäubung, wehrlos)
++ `tests/werte.test.js` und `tests/modifikatoren.test.js` (Verrechnung, Quellen, Bedingungen, Auren), `tests/ausloeser.test.js` (Kaskade, Ketten, Dämpfung, Filter nach Tag und Krit), `tests/zustaende.test.js` (Stapelregeln, Verlauf, Unterhalt, Überlagerung), `tests/beschwoerung.test.js`, `tests/zielauswahl.test.js`, `tests/zielbausteine.test.js` und `tests/geometrie.test.js` (Muster, Linien, Kreis, Kegel), `tests/faehigkeiten.test.js` (Verbrauch, Risiko, Ausbau, gewährte und gelehrte Fähigkeiten), `tests/laufendeAktionen.test.js`, `tests/tod.test.js`, `tests/meditation.test.js` (Fassen des Pegels, Obergrenze, Entladung bei Schaden und Zauber, Dauer nach dem Mittel, Nachwirkung), `tests/letzterstand.test.js` (Rettung auf 1 LP, Schutz bis nach der nächsten Aktion, Abklingzeit, Vorrang rettender Gegenstände), `tests/ersatz.test.js` (Barriere, Phönix, Kaskade, Verbrauch), `tests/verhalten.test.js` (Befehlsveränderer), `tests/zeitskala.test.js` (ohne Zeit, Kontrolle, Betäubung, wehrlos)
 
 ## Verweise
 

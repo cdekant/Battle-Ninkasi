@@ -20,4 +20,12 @@ export default {
     text: "faehigkeit.wuergen", tags: ["koerper", "griff", "wuergen", "nahkampf"], zweck: ["griff"], abklingzeit: 500,
     voraussetzungen: [{ bedingung: "waffenlos" }], ziel: { art: "wesen", reichweite: 1 }, wirkung: "wuergen",
   },
+  // Meditieren (siehe docs/Wirkungen.md, Meditation): eine Technik des Sets Meditation, nur außerhalb des Kampfes; eine
+  // gewöhnliche Aktion, die den Pegel in die Sammlung fasst (daten/effekte.js meditieren, src/systeme/meditation.js);
+  // ohne Pegel lehnt sie ab; die Abklingzeit von etwa einer gründlichen Ebene hält sie rar, der Tag meditieren trägt
+  // die Kürzung durch das Set (göttlich); bewusst ohne den Tag magie, sonst entlüde sie die Sammlung gleich selbst
+  meditieren: {
+    text: "faehigkeit.meditieren", tags: ["meditieren"], zweck: ["vorbereiten"], zeit: 100, abklingzeit: 180000,
+    voraussetzungen: [{ bedingung: "ausser_kampf" }], ziel: { art: "selbst" }, wirkung: "meditieren",
+  },
 };

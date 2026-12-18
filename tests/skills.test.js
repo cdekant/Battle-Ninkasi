@@ -1489,6 +1489,33 @@ test("Grundgerüst Magie allgemein: vier Tiers, Verpatzen erst 5 ‰ später, ei
   assert.equal(bezahlungVon(spiel, ninkasi, { ...zauber, tags: ["psi"] }), null, "nur für Zauber");
 });
 
+test("Grundgerüst Meditation: vier Tiers, doppelt so starke Sammlung, doppelt so lange Klarheit, der Kampf endet in der halben Zeit, halbe Abklingzeit", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  ninkasi.ausgeruestet = [];
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "meditation");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  const voll = (name) => stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
+  const { jePromille, hoechstens } = spiel.daten.effekte.meditieren.schritte[0];
+  const abklingzeit = spiel.daten.faehigkeiten.meditieren.abklingzeit;
+  const klarheit = spiel.daten.zustaende.klarheit.dauer;
+  const nachwirkung = spiel.daten.regeln.kampf.nachwirkung;
+  assert.equal(faehigkeitenVon(spiel, ninkasi).includes("meditieren"), false, "ohne das Set keine Technik");
+  stufeSetzen(ninkasi, lehrling, schwellenVon(spiel, skillVon(spiel, lehrling))[0]);
+  assert.equal(faehigkeitenVon(spiel, ninkasi).includes("meditieren"), true, "Lehrling 1 erschließt sie");
+  const grund = (hoechstens * jePromille) / 100;
+  voll(lehrling);
+  assert.equal(modifiziert(spiel, ninkasi, "sammlungsstaerke", grund), 2 * grund, "Lehrling: doppelt so starke Sammlung");
+  voll(geselle);
+  assert.equal(modifiziert(spiel, ninkasi, "dauer.zustand", klarheit, { tags: ["klarheit"] }), 2 * klarheit, "Geselle: Klarheit doppelt so lang");
+  voll(meister);
+  assert.equal(modifiziert(spiel, ninkasi, "nachwirkung", nachwirkung), nachwirkung / 2, "Meister: der Kampf endet in der halben Zeit");
+  voll(goettlich);
+  assert.equal(modifiziert(spiel, ninkasi, "abklingzeit", abklingzeit, { tags: ["meditieren"] }), abklingzeit / 2, "göttlich: zweimal so oft");
+  assert.equal(modifiziert(spiel, ninkasi, "abklingzeit", 300, { tags: ["magie"] }), 300, "Zauber klingen nicht schneller ab");
+});
+
 test("Grundgerüst Psi allgemein: vier Tiers, halb so viele Fehlschläge, ein Viertel weniger PP, Fehlschlag zurückerstattet, göttlich zahlt mit dem Pegel", () => {
   const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
   const ninkasi = spielerin(spiel.zustand);

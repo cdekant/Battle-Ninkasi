@@ -1,6 +1,6 @@
 # Battle Ninkasi - Charakter und Lernen
 
-Stand: 2026-12-16
+Stand: 2026-12-18
 
 Mitprüfen bei Änderungen: [Wesen.md](Wesen.md), [Bedienung.md](Bedienung.md), [Grundlagen.md](Grundlagen.md), [Entwicklung.md](Entwicklung.md), [Ausblick.md](Ausblick.md), [Spielverlauf.md](Spielverlauf.md), [Skills.md](Skills.md), [Stoffwechsel.md](Stoffwechsel.md), [Welt.md](Welt.md)
 
@@ -136,14 +136,14 @@ Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Skills und Lernen, der Faktor 
 ### Fähigkeiten
 
 + Skills geben grundsätzlich keine Fähigkeiten: Sie verbessern, was Ninkasi schon kann (angeborene Handlungen wie Faustangriff, Bewegen und Sprint, Werte wie die Heimlichkeit, Fähigkeiten und Gegenstände aus der Welt), sind Voraussetzung für Fähigkeiten aus der Welt, machen sie wirksamer und erweitern sie in Ausbaustufen
-+ Ausnahme Technik: ein Set darf eine Fähigkeit erschließen, die zu seinem Kern gehört und ohne das Set keinen Sinn hat (Festhalten beim Ringen, später etwa Verstecken beim Schleichen); sie ist eine körperliche Handlung, kein Wissen
++ Ausnahme Technik: ein Set darf eine Fähigkeit erschließen, die zu seinem Kern gehört und ohne das Set keinen Sinn hat (Festhalten beim Ringen, Meditieren bei der Meditation, später etwa Verstecken beim Schleichen); sie ist eine körperliche oder geistige Übung, kein Wissen und kein Zauber
 + Keine Ausnahme sind Zauber, Psi, Rezepte und Fähigkeiten von Waffen: das ist Wissen und kommt aus der Welt, sonst verlören Funde ihren Wert
 + Findbare Skills bauen die Sets des Kanons weiter aus (etwa Siegestrunk für Kampfrausch), sie kommen mit `freischaltung` aus der Welt und stehen im Entwurf unter Offen (siehe [Skills.md](Skills.md), Offen)
 + Quellen für Fähigkeiten (auch Psi und Magie): Lehrer, Schriftrollen, Keilschrifttafeln, HACCP-Aushänge, Loot, Rezepte, Altäre (Braukessel), Händler (wandernd im Dungeon oder im Hub), Nebengottheiten
 + Je Quelle festgelegt, ob sie lehrt oder nur gewährt: ein Lehrstück lehrt dauerhaft und ist meist verbraucht, ein Braubuch bleibt; angelegte Ausrüstung gewährt, solange sie angelegt ist (siehe [Grundlagen.md](Grundlagen.md), Spielkern)
 + Der Zufall prägt den Build
 + Fundstück ohne passenden Skill: nutzbar, aber mit hohem Fehlschlagrisiko über eine Risikotabelle nach dem fehlenden Skill (Vorbild DCSS)
-+ Angeboren sind nur wenige Grundfähigkeiten, mit Vorsicht gewählt: körperliche, die jede Ninkasi kann (Faustschlag, Werfen, siehe [Skills.md](Skills.md), Kampf), die Gaben der Göttin, die Zeit und Material statt eines Vorrats kosten (Brauen, siehe [Skills.md](Skills.md), Brauen), und höchstens eine je Vorrat; die erste solche ist der Sprint, den jede Ninkasi hat, wie wirksam und sparsam sie ihn einsetzt, bestimmen ihre Skills (siehe [Grundlagen.md](Grundlagen.md), Zeit und Tempo); eine spätere Fähigkeit aus der Welt kann ihn erweitern, etwa aus einer Betäubung heraus loszusprinten; die zweite ist das Meditieren für die MP (siehe [Skills.md](Skills.md), Magie), die dritte das Zeitblinzeln für die PP (siehe [Skills.md](Skills.md), Psi)
++ Angeboren sind nur wenige Grundfähigkeiten, mit Vorsicht gewählt: körperliche, die jede Ninkasi kann (Faustschlag, Werfen, siehe [Skills.md](Skills.md), Kampf), die Gaben der Göttin, die Zeit und Material statt eines Vorrats kosten (Brauen, siehe [Skills.md](Skills.md), Brauen), und höchstens eine je Vorrat; die erste solche ist der Sprint, den jede Ninkasi hat, wie wirksam und sparsam sie ihn einsetzt, bestimmen ihre Skills (siehe [Grundlagen.md](Grundlagen.md), Zeit und Tempo); eine spätere Fähigkeit aus der Welt kann ihn erweitern, etwa aus einer Betäubung heraus loszusprinten; die zweite ist das Zeitblinzeln für die PP (siehe [Skills.md](Skills.md), Psi); die MP haben keine angeborene Fähigkeit, ihr Weg ist die Technik Meditieren (siehe [Skills.md](Skills.md), Meditation)
 
 Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Skills und Lernen; offen: Skillkatalog, siehe [Systemausbau.md](Systemausbau.md), Punkt 20
 
