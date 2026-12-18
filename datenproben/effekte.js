@@ -30,6 +30,11 @@ export default {
   saeurespritzer_treffer: {
     schritte: [{ baustein: "schaden", art: "saeure", wuerfel: "1W4+1" }, { baustein: "abnutzen", art: "saeure", menge: 1 }],
   },
+  // Prüfexplosion (datenproben/faehigkeiten.js): Stärke 3 der Normierung im Treffer (2W6+1), wer ausweicht, nimmt
+  // den halben Schaden (1W6); Entrinnen mindert oder streicht ihn
+  pruefexplosion: { schritte: [{ baustein: "trefferwurf", genauigkeit: 47, effekt: "pruefexplosion_voll", sonst: "pruefexplosion_halb" }] },
+  pruefexplosion_voll: { schritte: [{ baustein: "schaden", art: "feuer", wuerfel: "2W6+1" }] },
+  pruefexplosion_halb: { schritte: [{ baustein: "schaden", art: "feuer", wuerfel: "1W6" }] },
   // Schaumstoß des Schaummonsters: schwach, verlangsamt aber (Zustand eingeschaeumt)
   schaumstoss: {
     schritte: [{ baustein: "schaden", art: "stumpf", wuerfel: "1W3" }, { baustein: "zustand_setzen", zustand: "eingeschaeumt" }],

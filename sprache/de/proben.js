@@ -12,6 +12,11 @@ export default {
     einzahl: { nom: "Schützin-Test", gen: "Schützin-Tests", dat: "Schützin-Test", akk: "Schützin-Test" },
     mehrzahl: { nom: "Schützin-Tests", gen: "Schützin-Tests", dat: "Schützin-Tests", akk: "Schützin-Tests" },
   },
+  "wesen.bombenwerferin_test": {
+    geschlecht: "f",
+    einzahl: { nom: "Bombenwerferin-Test", gen: "Bombenwerferin-Tests", dat: "Bombenwerferin-Test", akk: "Bombenwerferin-Test" },
+    mehrzahl: { nom: "Bombenwerferin-Tests", gen: "Bombenwerferin-Tests", dat: "Bombenwerferin-Tests", akk: "Bombenwerferin-Tests" },
+  },
   "gegenstand.schleuder": {
     geschlecht: "f",
     einzahl: { nom: "Schleuder", gen: "Schleuder", dat: "Schleuder", akk: "Schleuder" },
@@ -578,6 +583,7 @@ export default {
   "faehigkeit.schaumstoss": "Schaumstoß",
   "faehigkeit.rundumschlag": "Rundumschlag",
   "faehigkeit.schildschlag": "Schildschlag",
+  "faehigkeit.pruefexplosion": "Prüfexplosion",
   "faehigkeit.schwanzstoss": "Schwanzstoß",
   "faehigkeit.schwanzgriff": "Schwanzgriff",
   "faehigkeit.schleimwurf": "Schleimwurf",
@@ -605,6 +611,7 @@ export default {
   "arena.wurfwaffen": "Wurfwaffen auf Abstand",
   "arena.fernwaffen": "Fernwaffen auf Abstand",
   "arena.schuetzin": "Gegen eine Schützin",
+  "arena.entrinnen": "Entrinnen gegen zwei Bombenwerferinnen",
   "arena.monster": "Schwanz- und Schleimmonster",
   "arena.archetypen": "Die Archetypen mit gleichem Budget gegen Normwesen",
   "arenamuster.brauserkerin": "Brauserkerin",

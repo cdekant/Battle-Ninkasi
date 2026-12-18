@@ -13,6 +13,7 @@ export default {
     schwanzmonster: { zeichen: "T", farbe: "#8a5cc0" },
     schleimmonster: { zeichen: "s", farbe: "#7cc44a" },
     schuetzin_test: { zeichen: "S", farbe: "#c8a070" },
+    bombenwerferin_test: { zeichen: "B", farbe: "#e0603a" },
     psi_jaegerin: { zeichen: "J", farbe: "#b07ad8" },
     normwesen_1: { zeichen: "1", farbe: "#9a9a9a" },
     normwesen_2: { zeichen: "2", farbe: "#9a9a9a" },

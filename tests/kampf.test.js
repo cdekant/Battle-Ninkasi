@@ -24,6 +24,11 @@ const EFFEKTE = {
   streifschuss: { schritte: [{ baustein: "schaden", art: "psi", menge: 4 }] },
   stich: { schritte: [{ baustein: "trefferwurf", genauigkeit: 100, effekt: "hieb" }] },
   durchbohren: { schritte: [{ baustein: "schaden", art: "stumpf", menge: 10 }], tags: ["ignoriert_ruestung"] },
+  // Explosion: verfehlt sicher (Genauigkeit 0) bzw. trifft sicher (Genauigkeit SEHR_VIEL, dann geblockt), sonst halber Schaden
+  explosion: { schritte: [{ baustein: "trefferwurf", genauigkeit: 0, effekt: "glut", sonst: "halbe_glut" }] },
+  explosion_sicher: { schritte: [{ baustein: "trefferwurf", genauigkeit: 1_000_000_000, effekt: "glut", sonst: "halbe_glut" }] },
+  glut: { schritte: [{ baustein: "schaden", art: "feuer", menge: 40 }] },
+  halbe_glut: { schritte: [{ baustein: "schaden", art: "feuer", menge: 20 }] },
 };
 
 const SEHR_VIEL = 1_000_000_000;
@@ -363,4 +368,25 @@ test("Meldungen nennen Trefferchance und Kritfaktor für das Kampflog", () => {
   assert.equal(typeof ohneKrit.meldung.trefferchance, "number", "Trefferchance des Bausteins trefferwurf");
   const direkt = schadenDurch("hieb");
   assert.equal(direkt.meldung.trefferchance, null, "ohne Trefferwurf keine Chance");
+});
+
+test("Entrinnen: nach einem Ausweichen gegen eine Fläche mindert entrinnenSchaden den Effekt sonst, ohne Fläche und nach dem Blocken nicht", () => {
+  const entrinnend = () => ({ modifikatoren: [{ ziel: "entrinnenSchaden", art: "prozent", betrag: -50, quelle: "test" }] });
+  assert.equal(schadenDurch("explosion", { ziel: entrinnend() }, { tags: ["flaeche"] }).verlust, 10, "die Hälfte vom halben Schaden");
+  assert.equal(schadenDurch("explosion", { ziel: entrinnend() }).verlust, 20, "ohne Tag flaeche keine Fläche");
+  assert.equal(schadenDurch("explosion", {}, { tags: ["flaeche"] }).verlust, 20, "ohne Skill der halbe Schaden");
+  const geblockt = schadenDurch("explosion_sicher", { ziel: { ...entrinnend(), kampfwerte: { blocken: SEHR_VIEL } } }, { tags: ["flaeche"] });
+  assert.equal(geblockt.meldungen.find((meldung) => meldung.art === "verfehlt").grund, "geblockt");
+  assert.equal(geblockt.verlust, 20, "nur das Ausweichen zählt");
+});
+
+test("Entrinnen: entrinnenChance lässt den Effekt sonst ganz aus (Meldung entronnen), bei 0 wird nicht gewürfelt", () => {
+  const ganz = schadenDurch("explosion", { ziel: { modifikatoren: [{ ziel: "entrinnenChance", art: "plus", betrag: 100, quelle: "test" }] } }, { tags: ["flaeche"] });
+  assert.equal(ganz.verlust, 0);
+  assert.equal(ganz.meldungen.filter((meldung) => meldung.art === "entronnen").length, 1);
+  const { spiel, quelle, ziel } = aufstellen();
+  const vorher = [...spiel.zustand.zufallszustand];
+  effektAnwenden(spiel, "explosion", { quelleId: quelle.id, zielId: ziel.id, tags: ["flaeche"] });
+  assert.deepEqual(spiel.zustand.zufallszustand, vorher, "Genauigkeit 0 und Chance 0 würfeln nicht");
+  assert.equal(ziel.werte.lp.aktuell, 80);
 });

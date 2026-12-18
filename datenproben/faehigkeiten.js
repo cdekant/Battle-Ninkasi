@@ -38,6 +38,12 @@ export default {
     text: "faehigkeit.saeurespucke", tags: ["koerper"], zweck: ["angriff"], abklingzeit: 400,
     ziel: { art: "geschoss", reichweite: 6, trifft: "wesen", ueberVerbuendete: true }, wirkung: "saeurespritzer",
   },
+  // Prüfexplosion der Bombenwerferin (Arena entrinnen, Set Entrinnen): eine Fläche für einen Augenblick, ohne
+  // Ankündigung, mit Trefferwurf je Wesen; wer ausweicht, nimmt den halben Schaden (datenproben/effekte.js)
+  pruefexplosion: {
+    text: "faehigkeit.pruefexplosion", zweck: ["angriff"], abklingzeit: 300,
+    ziel: { art: "feld", reichweite: 5, muster: { art: "kreis", radius: 1 }, trifft: "feinde" }, wirkung: "pruefexplosion",
+  },
   // Angekündigter Angriff auf das Feld, auf dem das Ziel beim Beginn stand; Schaden an der Wirkenden bricht ab.
   // Der erste Schritt läuft sofort, drei Schritte lassen dem Ziel also zwei Züge, um aus dem Kreis zu kommen
   // Angekündigter Schaumstoß des Schaummonsters, wie der Säureschwall: 2x2 Felder bis 2 weit, die Ecke am Feld des Ziels,

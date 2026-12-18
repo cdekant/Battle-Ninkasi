@@ -17,7 +17,9 @@
 //   voraussetzungen: [{ bedingung, ...parameter }] aus dem Register "modifikatorbedingungen", z.B. pegel_unter (nüchtern)
 //   ziel:            Zielart wie in zielAufloesen (systeme/zielauswahl.js); bei "aktiv" Pflicht
 //   wirkung:         benannter Effekt; mit muster im Ziel auf jede betroffene Entität, bei durchdringendem
-//                    Geschoss auf jedes Wesen der Bahn, sonst einmal auf das Ziel (oder das Feld)
+//                    Geschoss auf jedes Wesen der Bahn, sonst einmal auf das Ziel (oder das Feld); mit muster trägt sie
+//                    den Tag flaeche, mit einer Bahn den Tag geschoss, wie die Bausteine fuer_jedes_ziel und geschoss
+//                    (systeme/zielbausteine.js; Deckung und Blocken des Schilds, Entrinnen)
 //   zustand:         bei "aufrecht" der Zustand, meist mit unterhalt (MP je Welttick, siehe systeme/zustaende.js)
 //   risiko:          Name einer Risikotabelle (daten/risiken.js, datenproben/risiken.js), gewürfelt vor der Wirkung über den Pegel
 //   skill:           { name, stufe, risiko } der Skill, den die Fähigkeit verlangt; die Tabelle risiko wird über die
@@ -286,6 +288,14 @@ export function wirkungsziele(spiel, wesen, zielart, aufloesung) {
   return [aufloesung.zielId];
 }
 
+// Tags der Wirkung: die der Fähigkeit, dazu flaeche bei einem Muster und geschoss bei einer Bahn
+function tagsDerWirkung(definition, aufloesung) {
+  const tags = [...tagsVon(definition)];
+  const dazu = [definition.ziel.muster ? "flaeche" : null, aufloesung.bahn ? "geschoss" : null];
+  for (const tag of dazu) if (tag && !tags.includes(tag)) tags.push(tag);
+  return tags;
+}
+
 // Ablage für die Auslöser an faehigkeit_vollendet: der bezahlte Verbrauch je Wert (mp → verbrauchMp)
 const ablageAusVerbrauch = (verbrauch) => Object.fromEntries(Object.entries(verbrauch || {}).map(([wertName, menge]) => [`verbrauch${wertName[0].toUpperCase()}${wertName.slice(1)}`, menge]));
 
@@ -302,7 +312,7 @@ function wirkungAnwenden(spiel, wesen, name, definition, zielangabe, verbrauch) 
   else if (zielart.muster) melden(spiel, "flaeche", { quelle: bezugAuf(wesen), felder: aufloesung.felder });
   const grundkontext = {
     quelleId: wesen.id, ursprung: aufloesung.ursprung, zielfeld: aufloesung.zielpunkt,
-    ursache: "faehigkeit", kettentiefe: 0, mittel: { art: "faehigkeit", name }, tags: [...tagsVon(definition)], werte: {},
+    ursache: "faehigkeit", kettentiefe: 0, mittel: { art: "faehigkeit", name }, tags: tagsDerWirkung(definition, aufloesung), werte: {},
   };
   for (const zielId of wirkungsziele(spiel, wesen, zielart, aufloesung)) {
     if (zielId !== null && !spiel.zustand.entitaeten[zielId]) continue;

@@ -208,6 +208,16 @@ test("Muster: die Wirkung trifft jede betroffene Entität", () => {
   assert.deepEqual([feind.werte.lp.aktuell, zweiter.werte.lp.aktuell, freund.werte.lp.aktuell], [15, 15, 20]);
 });
 
+test("Tags der Wirkung: mit Muster flaeche, mit Bahn geschoss, dazu die der Fähigkeit", (t) => {
+  const { spiel, hexe, feind } = aufstellen();
+  const gesehen = [];
+  hakenFuerTest(t, "vor_schaden", (spiel, kontext) => gesehen.push([...kontext.tags].sort()));
+  befehlAusfuehren(spiel, hexe, benutzen("flaeche", { x: 4, y: 2 }));
+  befehlAusfuehren(spiel, hexe, benutzen("spucke", { id: feind.id }));
+  befehlAusfuehren(spiel, hexe, benutzen("langsam", { id: feind.id }));
+  assert.deepEqual(gesehen, [["flaeche"], ["geschoss", "magie"], []]);
+});
+
 test("Risiko: Ausgänge nach Pegel, der Verbrauch ist bezahlt, Rückschlag trifft die Wirkende", () => {
   const { spiel, hexe, feind } = aufstellen();
   const meldungen = meldungenMitschneiden(spiel);

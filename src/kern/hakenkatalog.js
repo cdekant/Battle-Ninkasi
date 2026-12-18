@@ -45,6 +45,8 @@ export const HAKENKATALOG = {
 // Ränge der Schadensrechnung am Haken vor_schaden (systeme/kampf.js); Handler ohne Rang (100) liegen zwischen Angreifer
 // und Rüstung. Hier im Kern, damit Systeme sie ohne Importkreis über systeme/kampf.js lesen (z.B. systeme/lernen.js).
 export const RANG_ANGREIFER = 50, RANG_RUESTUNG = 200, RANG_WIDERSTAND = 300;
+// Entrinnen (systeme/kampf.js) nach den Handlern ohne Rang, vor der Rüstung
+export const RANG_ENTRINNEN = 150;
 // Vorrat aus Widerstand (systeme/abwehr.js, Pegel und PP) gleich nach dem Widerstand, der ihn bemisst
 export const RANG_ABWEHR = 350;
 // Ersatzwirkungen (systeme/ersatz.js) nach dem Widerstand, damit nur echter Schaden eine Barriere verbraucht;

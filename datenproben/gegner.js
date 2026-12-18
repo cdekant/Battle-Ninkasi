@@ -131,6 +131,24 @@ export default {
     },
   },
 
+  // Bombenwerferin: Stärke 3 der Normierung im Nahkampf, wirft aus Abstand die Prüfexplosion (Set Entrinnen) und hält
+  // Abstand; in keiner Population, nur in der Arena entrinnen
+  bombenwerferin_test: {
+    vorlage: "normwesen",
+    text: "wesen.bombenwerferin_test",
+    werte: { lp: { grundwert: 30 } },
+    ep: 140,
+    angriffe: [{ name: "normschlag", genauigkeit: 47, effekt: "normschlag_3" }],
+    faehigkeiten: ["pruefexplosion"],
+    ki: {
+      modul: "jagen", letzteBekanntePosition: null,
+      handlungen: [
+        { handlung: "faehigkeit", name: "pruefexplosion", abstandAb: 2, abstandBis: 5 },
+        { handlung: "abstand_halten", abstand: 3 },
+      ],
+    },
+  },
+
   // Psi-Jägerin (src/systeme/glimmer.js): kommt ab Glimmer 30, kennt Ninkasis Ort; Stärke 3 der Normierung mit
   // Psi-Schaden; in keiner Population, später werden die Geister früherer Läufe zu Jägerinnen; vorläufig
   psi_jaegerin: {

@@ -1979,6 +1979,22 @@ test("Grundgerüst Parieren: Lehrling und Geselle parieren Nahkampftreffer, Meis
   assert.equal(kampfwert(spiel, ninkasi, "parieren"), 15, "der Fasshammer halbiert die Punkte");
 });
 
+test("Grundgerüst Entrinnen: zwei Tiers, vom halben Schaden nach dem Ausweichen bleibt ein Viertel, jedes zweite Mal keiner, nie sicher", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  ninkasi.ausgeruestet = [];
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "entrinnen");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2]);
+  const stufe = (name, n) => stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[n - 1]);
+  const umstaende = { tags: ["flaeche", "feuer"] };
+  const werte = () => [modifiziert(spiel, ninkasi, "entrinnenSchaden", 100, umstaende), modifiziert(spiel, ninkasi, "entrinnenChance", 0, umstaende)];
+  assert.deepEqual(werte(), [100, 0]);
+  for (const name of tiers) stufe(name, 1);
+  assert.deepEqual(werte(), [90, 10], "Stufe 1 erledigt die Mechanik nicht");
+  for (const name of tiers) stufe(name, 5);
+  assert.deepEqual(werte(), [50, 50], "halber Schaden halbiert, jedes zweite Mal ganz entronnen");
+});
+
 test("Grundgerüst Reaktion: Lehrling entgeht Fallen, Geselle mindert ihren Schaden, Meister reagiert auf Überraschungen, göttlich verpuffen Fallen", () => {
   const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
   const ninkasi = spielerin(spiel.zustand);

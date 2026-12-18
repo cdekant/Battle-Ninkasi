@@ -417,6 +417,13 @@ const WUCHTWAFFEN = { set: "wuchtwaffen", primaer: "koerperlichkeit", sekundaer:
 // göttlich Zuvorkommen: tritt ein Feind in die Reichweite der Stangenwaffe, sticht sie mit 20 % je Stufe (voll sicher)
 // sofort zu, ohne Zeit (src/systeme/zuvorkommen.js); mit Reichweite 2 meist schon zwei Felder vor ihr. Staffel zum
 // Grundset: der Lehrling braucht Nahkampf allgemein (Lehrling) 3, der Meister Nahkampf allgemein (Geselle) 3
+// Entrinnen (src/systeme/kampf.js, Entrinnen): nur nach einem Ausweichen gegen einen Trefferwurf mit dem Tag flaeche und
+// einem Effekt sonst (Explosion, Feuerball, Schwall für einen Augenblick; liegende Flächen haben keinen Trefferwurf).
+// Lehrling -10 % je Stufe entrinnenSchaden auf den Schaden aus sonst (Stufe 1 mal 0,9, Stufe 5 mal 0,5: vom halben
+// Schaden einer Explosion bleibt ein Viertel); Geselle +10 je Stufe entrinnenChance, sonst entfällt ganz (10 bis 50 %,
+// nie sicher keinen Schaden)
+const ENTRINNEN = { set: "entrinnen", primaer: "gewandtheit", sekundaer: "sinnlichkeit" };
+
 // Reaktion (src/systeme/reaktion.js): Rettungswurf mit dem Kampfwert reaktion gegen den Halbwert
 // regeln.kampf.halbwertReaktion 50. Lehrling +10 Reaktion je Stufe: einer ausgelösten Falle entgeht Ninkasi mit 17 %
 // (Stufe 1) bis 50 % (Stufe 5); Geselle +20 Widerstand je Stufe gegen Schaden mit dem Tag falle (100: halber Schaden);
@@ -673,6 +680,8 @@ export default {
   ausweichen_geselle: { ...AUSWEICHEN, text: "skill.ausweichen_geselle", tier: 2 },
   ausweichen_meister: { ...AUSWEICHEN, text: "skill.ausweichen_meister", tier: 3 },
   ausweichen_goettlich: { ...AUSWEICHEN, text: "skill.ausweichen_goettlich", tier: 4 },
+  entrinnen_lehrling: { ...ENTRINNEN, text: "skill.entrinnen_lehrling", tier: 1, jeStufe: [{ ziel: "entrinnenSchaden", art: "prozent", betrag: -10 }] },
+  entrinnen_geselle: { ...ENTRINNEN, text: "skill.entrinnen_geselle", tier: 2, jeStufe: [{ ziel: "entrinnenChance", art: "plus", betrag: 10 }] },
   reaktion_lehrling: { ...REAKTION, text: "skill.reaktion_lehrling", tier: 1, jeStufe: [{ ziel: "reaktion", art: "plus", betrag: 10 }] },
   reaktion_geselle: { ...REAKTION, text: "skill.reaktion_geselle", tier: 2, jeStufe: [{ ziel: "widerstand", tag: "falle", art: "plus", betrag: 20 }] },
   reaktion_meister: { ...REAKTION, text: "skill.reaktion_meister", tier: 3, jeStufe: [{ ziel: "reaktionUeberraschung", art: "plus", betrag: 20 }] },

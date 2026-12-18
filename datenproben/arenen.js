@@ -215,6 +215,20 @@ export default {
       },
     },
   },
+  // Entrinnen gegen zwei Bombenwerferinnen (Prüfexplosion mit halbem Schaden nach dem Ausweichen); Ninkasi mit dem
+  // Dolch und vollem Ausweichen (Lehrling 5), ohne Entrinnen, mit dem Lehrling 5 und mit beiden Tiers 5
+  entrinnen: {
+    text: "arena.entrinnen", karte: "arena_offen", taktik: "nahkampf",
+    ninkasi: { skills: { ausweichen_lehrling: 2000 } },
+    wellen: [[{ typ: "bombenwerferin_test", anzahl: 2 }]],
+    varianten: {
+      ninkasi: {
+        ohne: { skills: { ausweichen_lehrling: 2000 } },
+        lehrling: { skills: { ausweichen_lehrling: 2000, entrinnen_lehrling: 2000 } },
+        beide: { skills: { ausweichen_lehrling: 2000, entrinnen_lehrling: 2000, entrinnen_geselle: 4000 } },
+      },
+    },
+  },
   // Ninkasi mit der Grundausstattung gegen eine Schützin, die Abstand hält
   schuetzin: {
     text: "arena.schuetzin", karte: "arena_offen", taktik: "fernkampf", abstand: 6,

@@ -42,6 +42,11 @@
 // Modifikatoren der Angreiferin auf die Abwehr des Ziels, mit den Tags des Angriffs und dem Ziel als Gegenüber:
 //   ausweichen_des_ziels auf das Ausweichen des Ziels (nicht auf die Grundverteidigung), ruestung_des_ziels auf seine
 //   Rüstung bei jedem Treffer, ruestung_bei_krit danach nur bei einem Krit; z.B. Präzision und Faustkampf (daten/skills.js)
+// Entrinnen: ist das Ziel einem Trefferwurf mit dem Tag flaeche ausgewichen (nicht geblockt, pariert oder reagiert),
+//   entfällt dessen Effekt sonst mit der Chance aus Modifikatoren auf entrinnenChance (Prozent, Basis 0, Quelle als
+//   Gegenüber, Tags des Angriffs; Wurf "entrinnen", bei 0 keiner; Meldung entronnen); sonst wirkt er mit dem Tag
+//   entrinnen, und Schaden mit diesem Tag mindert entrinnenSchaden des Ziels (am Haken vor_schaden mit RANG_ENTRINNEN,
+//   vor Rüstung und Widerstand); z.B. das Set Entrinnen (daten/skills.js)
 // Lautloser Tod (lautloserTod): eine Angriffsaktion, die nur Ahnungslose angreift und alle tötet, bleibt mit Chance ohne
 //   Lärm; die Angriffsaktion gibt dann letzteAktion "lautlos" zurück (kern/spiel.js, Heimlichkeit ohne Kampfaufschlag)
 // Regelwerte in daten/regeln.js (kampf).
@@ -71,7 +76,7 @@ export const VERTEIDIGUNGEN = ["ausweichen", "willenskraft"];
 export const MARKER = ["verfehlt_nie", "unblockbar", "ignoriert_ruestung"];
 
 // Ränge der Schadensrechnung am Haken vor_schaden stehen in kern/hakenkatalog.js
-import { RANG_ANGREIFER, RANG_RUESTUNG, RANG_WIDERSTAND } from "../kern/hakenkatalog.js";
+import { RANG_ANGREIFER, RANG_RUESTUNG, RANG_WIDERSTAND, RANG_ENTRINNEN } from "../kern/hakenkatalog.js";
 export { RANG_ANGREIFER, RANG_RUESTUNG, RANG_WIDERSTAND };
 
 // Feindlich nach der Beziehung (systeme/fraktionen.js), mit Zorn
@@ -424,8 +429,24 @@ export function trefferwurfMitFolgen(spiel, kontextVorher, parameter) {
   // trefferwurfDaten: was geflogen ist, damit ein Schild es zurückwerfen kann (systeme/schild.js)
   const trefferwurfDaten = { genauigkeit: parameter.genauigkeit, effekt: parameter.effekt, dazu: parameter.dazu ?? null, kritchance: parameter.kritchance ?? 0 };
   hakenAusloesen(spiel, "verfehlt", { ...beteiligteAus(kontext), kritisch: false, grund: ergebnis, trefferwurfDaten });
-  if (parameter.sonst) effektAnwenden(spiel, parameter.sonst, { ...kontext, kritisch: false });
+  if (parameter.sonst) sonstAnwenden(spiel, kontext, parameter.sonst, ergebnis, tags);
   return ergebnis;
+}
+
+// Effekt sonst eines verfehlten Trefferwurfs, nach einem Ausweichen gegen eine Fläche mit Entrinnen (siehe oben)
+function sonstAnwenden(spiel, kontext, sonst, ergebnis, tags) {
+  const ziel = spiel.zustand.entitaeten[kontext.zielId];
+  if (ergebnis !== "ausgewichen" || !ziel || !tags.includes("flaeche")) {
+    effektAnwenden(spiel, sonst, { ...kontext, kritisch: false });
+    return;
+  }
+  const chance = Math.max(0, modifiziert(spiel, ziel, "entrinnenChance", 0, { gegenueberId: kontext.quelleId, tags }));
+  if (chance > 0 && wurfProzent(spiel, "entrinnen", chance)) {
+    const quelle = spiel.zustand.entitaeten[kontext.quelleId];
+    melden(spiel, "entronnen", { quelle: quelle ? bezugAuf(quelle) : null, ziel: bezugAuf(ziel) });
+    return;
+  }
+  effektAnwenden(spiel, sonst, { ...kontext, kritisch: false, tags: [...kontext.tags, "entrinnen"] });
 }
 
 // Schadensrechnung am Haken vor_schaden; kontext: { quelleId, zielId, tags, kritisch, schadensart, menge }
@@ -456,6 +477,13 @@ export function ruestungGegen(spiel, ziel, art, umstaende = {}) {
   }
   return Math.max(0, modifiziert(spiel, ziel, ziele, basis, umstaende));
 }
+
+// Entrinnen: Schaden aus dem Effekt sonst nach einem Ausweichen gegen eine Fläche (siehe oben), vor Rüstung und Widerstand
+anmelden("haken", "vor_schaden", (spiel, kontext) => {
+  const ziel = spiel.zustand.entitaeten[kontext.zielId];
+  if (!ziel || kontext.menge <= 0 || !kontext.tags.includes("entrinnen")) return;
+  kontext.menge = Math.max(0, modifiziert(spiel, ziel, "entrinnenSchaden", kontext.menge, umstaendeDesSchadens(kontext, kontext.quelleId)));
+}, { rang: RANG_ENTRINNEN });
 
 // Fester Abzug, ein Treffer mit Schaden behält mindestens mindestschadenNachRuestung; vorher mindern die Modifikatoren
 // der Angreiferin die Rüstung, ruestung_des_ziels bei jedem Treffer, danach ruestung_bei_krit nur bei einem Krit
