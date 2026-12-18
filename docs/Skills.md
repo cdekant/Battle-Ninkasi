@@ -719,18 +719,21 @@ Muster der Tiers: Lehrling Gelingen, Geselle Ausbeute, Meister Güte; einzelne S
 
 ### Brauen allgemein
 
+**Im Spiel**
+
 + Eigenschaften: Braukunde, sekundär Klugheit
-+ Lehrling: der Sud gelingt öfter
-+ Geselle: mehr Ausbeute
-+ Meister: höhere Güte
-+ Göttlich: offen
-+ Grundset mit vier Tiers; offen: Meister und göttlich sollen unabhängig von der Schule wirken und anders als das Muster der Schulen, die höhere Güte ist heute dasselbe wie deren Meister (ein Kandidat ist der zweite Kessel, siehe Offen)
++ Lehrling: der Sud gelingt öfter, er verdirbt seltener, und der Absud misslingt seltener
++ Geselle: mehr Ausbeute als Stärke je Portion: dasselbe Profil wirkt stärker, der Absud wird mächtiger; Stil und Rezept bleiben, wie sie sind, voll ausgeskillt über das physikalisch Mögliche hinaus (siehe [Brauen.md](Brauen.md), Grundsätze)
++ Meister: Sude halten länger, jede Stufe des Reifens und Verderbens dauert länger
++ Göttlich: Brauen aus der Hand, Ninkasi braut kleine Sude ohne Kessel, je Stufe eine Portion mehr; ein echter Kessel in der Nähe geht vor, im Kampf bleibt Brauen verboten; die einzige Ausnahme vom Brauen am Kessel (siehe [Brauen.md](Brauen.md), Kessel)
++ Grundset mit vier Tiers; Meister und göttlich wirken unabhängig von der Schule und anders als das Muster der Schulen (Güte); mehrere Kessel zugleich bleiben ein Konzept (siehe Offen)
 + Voraussetzung für alle anderen Sets der Kategorie
 
 ### Hygiene
 
 + Eigenschaften: Klugheit, sekundär Braukunde
 + Zwei Tiers: Lehrling seltener verdorbene Sude, Geselle ein misslungener Sud bleibt öfter nur minderwertig, statt zu verderben
++ Der Lehrling senkt das Verderben ein zweites Mal neben Brauen allgemein (Lehrling), multiplikativ, wie eine Gattung neben ihrem Grundset
 + Gilt beim Brauen; was sonst im Gepäck verdirbt, pflegt die Kennerschaft (siehe Wahrnehmung), das Reifen der Sude bleibt beim Brauen
 
 ### Rohstoffe
@@ -970,7 +973,7 @@ Muster: Lehrling Wirkung, Geselle geringere Kosten, Meister Fläche und Reichwei
 ### Wege
 
 + Formel: Zauber aus Schriftrollen, Keilschrifttafeln und HACCP-Aushängen; Klugheit, sekundär Braukunde; Geselle Schriftrollen schreiben gelingt (nur nüchtern), Meister eine gelesene Rolle bleibt mit einer Chance erhalten
-+ Alchemie: Braukunde, sekundär Klugheit; Gebrautes wirkt stärker und länger, getrunken, geworfen und in Fallen gleich (siehe Anlagen und Fallen); sie stellt nichts her, das tut allein das Brauen; Tiers: Lehrling stärker, Geselle länger (auch die festen Wirkungen der Kräuter im Sud, sonst ohne Weg zu längerer Dauer, siehe [Brauen.md](Brauen.md), Zutaten), Meister größere Fläche des Gebrauten; dazu verschiebt sie die Chance der Absicht im Absud und senkt sein Misslingen (siehe [Brauen.md](Brauen.md), Absud)
++ Alchemie: Braukunde, sekundär Klugheit; Gebrautes wirkt stärker und länger, getrunken, geworfen und in Fallen gleich (siehe Anlagen und Fallen); sie stellt nichts her, das tut allein das Brauen; Tiers: Lehrling stärker, Geselle länger (auch die festen Wirkungen der Kräuter im Sud, sonst ohne Weg zu längerer Dauer, siehe [Brauen.md](Brauen.md), Zutaten), Meister größere Fläche des Gebrauten; dazu verschiebt sie die Chance der Absicht im Absud und senkt sein Misslingen (siehe [Brauen.md](Brauen.md), Absud); Brauen allgemein stärkt die Portion schon beim Brauen (Geselle) und senkt das Misslingen (Lehrling), die Alchemie wirkt multiplikativ dazu, abzugrenzen bei ihrer Umsetzung
 + Göttliche Gabe: Gaben von Altären und Nebengottheiten wirken stärker; Braukunde, sekundär Sinnlichkeit; hängt an der Gunst (Idee in [Ausblick.md](Ausblick.md), Gunst der Nebengottheiten); Tiers: Lehrling stärkere Gaben, Geselle die Gunst wächst schneller, Meister der Zorn der Gottheit fällt milder aus
 + Braupaddel: die Zauberstäbe der Welt sind verzauberte Braupaddel, in der Hand eine Wuchtwaffe, als Stab ein Zauber mit eigenen Ladungen; Klugheit, sekundär Gewandtheit; Lehrling Wirkung, Geselle sparsamer mit Ladungen, Meister laden sich schneller wieder auf; schlägt Ninkasi mit dem Paddel, wirken Wuchtwaffen und die Spezialisierung Braupaddel (siehe Kampf, Nahkampf mit Waffen), zaubert sie damit, dieser Weg
 

@@ -1,6 +1,6 @@
 # Battle Ninkasi - Brauen
 
-Stand: 2026-12-10
+Stand: 2026-12-18
 
 Mitprüfen bei Änderungen: [Grundlagen.md](Grundlagen.md), [Skills.md](Skills.md), [Spielverlauf.md](Spielverlauf.md), [Ausblick.md](Ausblick.md), [Texte.md](Texte.md), [Gegenstaende.md](Gegenstaende.md), [Sude.md](Sude.md), [Bedienung.md](Bedienung.md), [Stoffwechsel.md](Stoffwechsel.md)
 
@@ -19,7 +19,8 @@ Das Brausystem ist der Kern des Spiels: Es bestimmt Zutaten, Gegenstände, Beute
 + Brauen ist ein Rätsel, keine Pflichtarbeit: das Erkunden eines neuen Suds darf Mühe machen, das Wiederholen eines bekannten nicht
 + Ein Sud kostet so viel Zeit wie eine gewöhnliche Aktion; Ninkasi steht nicht wartend am Kessel, eine Gärung über viele Züge gibt es nicht, und so auch keinen Sud, der durch Weggehen oder einen Treffer verdirbt
 + Gebraut wird nur außerhalb des Kampfes; im Kampf wird nicht gebraut
-+ Gebraut wird nur am Kessel (siehe Kessel)
++ Gebraut wird nur am Kessel (siehe Kessel); einzige Ausnahme ist der göttliche Tier von Brauen allgemein, mit dem Ninkasi kleine Sude ohne Kessel braut (siehe [Skills.md](Skills.md), Brauen allgemein)
++ Skills dürfen das Brauen über das physikalisch Mögliche heben: eine Ausbeute oder Stärke über 100 % ist kein Fehler, sondern das Können einer Göttin, voll ausgeskillt 150 % und mehr
 + Gemischt wird nur beim Brauen: Lachen auf dem Boden mischen sich nicht, auf einem Feld liegt höchstens eine Flüssigkeit (siehe [Ausblick.md](Ausblick.md), Flüssigkeiten und Gase)
 + Durchschaubar: die Vorschau zeigt, wohin ein Sud geht, nicht wie gerechnet wird
 + Geschichte und Brauwirklichkeit sind Vorbild, nicht Vorschrift: das Spiel ist trashig, und längst nicht jedes alte Rezept und jede alte Praktik ist überliefert; Zutaten und Verfahren dürfen frei erfunden oder versetzt werden, wenn es dem Spiel dient
@@ -172,7 +173,7 @@ Umsetzung: teilweise, siehe [Gegenstaende.md](Gegenstaende.md), Bestreichen; off
 ## Gelingen und Verderben
 
 + Misslingt das Rätsel, trifft der Sud kein Zielgebiet und wird ein schwaches freies Bier
-+ Ein Wurf entscheidet, ob der Sud verdirbt; Hygiene, Kessel und Kultur verschieben ihn, spontane Gärung ist riskanter; ein schwacher Wurf schiebt den Sud Richtung Säure, ein verdorbener wird Essig
++ Ein Wurf entscheidet, ob der Sud verdirbt; Brauen allgemein, Hygiene, Kessel und Kultur verschieben ihn, spontane Gärung ist riskanter; ein schwacher Wurf schiebt den Sud Richtung Säure, ein verdorbener wird Essig
 + Aus einem verdorbenen Sud kann mit einer Chance ein Gegner hervorgehen, ein Verderber aus dem eigenen Kessel
 + Im Gepäck verdirbt Gebrautes in Stufen: frisch, bei starken Suden vorher reif (die Güte steigt), dann schal, sauer und Essig; jede Stufe wirkt schwächer als die vorige
 + Alkohol, Gewürze, Säure, Güte und Skills verlängern jede Stufe; ein Stapel kippt als Ganzes in die nächste
@@ -195,7 +196,7 @@ Umsetzung: teilweise, siehe [Sude.md](Sude.md), Nebel und Rezepte (eigene Zielge
 
 ## Kessel
 
-+ Kessel sind Orte und Gegenstände: im Hub steht immer einer, auf den Ebenen häufig feste Kessel (etwa in Brauräumen), aber nicht garantiert; ein mobiler Kessel ist früh verlässlich zu finden, aber schwer, das ist eine Abwägung zwischen Last und Freiheit
++ Kessel sind Orte und Gegenstände: im Hub steht immer einer, auf den Ebenen häufig feste Kessel (etwa in Brauräumen), aber nicht garantiert; ein mobiler Kessel ist früh verlässlich zu finden, aber schwer, das ist eine Abwägung zwischen Last und Freiheit; erst der göttliche Tier von Brauen allgemein löst sie für kleine Sude auf, größere brauchen weiter einen Kessel
 + Tiers nach Material: Holz mit heißen Steinen (Steinbier), Ton (sumerische Tradition, kalt gemaischt und im offenen Gefäß vergoren, ohne Feuer), Kupfer, Bronze, Eisen, Edelstahl; darüber offen
 + Ein mobiler Kessel braut nur, wenn er am Boden steht, nicht im Gepäck: Abstellen und Einpacken kosten je einen Zug, das Gewicht trägt Ninkasi dazwischen
 + Ein besserer Kessel fasst mehr Zutaten und gibt mehr Portionen, verdirbt seltener und erreicht so fernere Zielgebiete

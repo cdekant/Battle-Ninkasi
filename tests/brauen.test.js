@@ -17,7 +17,7 @@ import effekte from "../daten/effekte.js";
 import zustaende from "../daten/zustaende.js";
 import { profilBerechnen, gaerungBerechnen, zielgebietFinden, profilRunden, wirkungBerechnen } from "../src/systeme/sud.js";
 import { spinnennetzSvg } from "../src/anzeige/spinnennetz.js";
-import { sudVorbereiten, kesselBei, zutatenIm } from "../src/systeme/brauen.js";
+import { sudVorbereiten, kesselBei, kesselUm, zutatenIm } from "../src/systeme/brauen.js";
 import { fensterKlick } from "../src/eingabe/fenster.js";
 import { braufensterOeffnen, brauTaste, brauenMitTaste, kesselInRichtung } from "../src/eingabe/brauen.js";
 import { klickDeuten } from "../src/eingabe/maus.js";
@@ -236,6 +236,25 @@ test("Kessel als Gegenstand: braut am Boden, nicht im Gepäck, mit eigenen Stüc
   assert.deepEqual(klickDeuten(ohneGelaende.spiel, { x: 2, y: 1 }), { aktion: "brauen", feld: { x: 2, y: 1 } }, "ein Klick auf den Kessel daneben öffnet das Fenster");
   befehlGeben(ohneGelaende.spiel, { art: "bewegen", dx: 1, dy: 0 });
   assert.equal(kesselBei(ohneGelaende.spiel, ohneGelaende.ninkasi), null, "zu weit weg");
+});
+
+test("Aus der Hand (Brauen allgemein, göttlich): ohne echten Kessel ein Kessel auf dem eigenen Feld, nur über die Taste", () => {
+  const { spiel, ninkasi } = spielBauen({ karte: ["######", "#....#", "#....#", "######"] });
+  const malz = tragen(spiel, ninkasi, "malz", 6);
+  tragen(spiel, ninkasi, "flasche", 3);
+  assert.equal(kesselBei(spiel, ninkasi), null, "ohne Modifikator kein Kessel");
+  assert.equal(brauen(spiel, [{ gegenstandId: malz.id, menge: 2 }]).grund, "kein_kessel");
+  ninkasi.modifikatoren = [{ ziel: "handkessel", art: "plus", betrag: 2 }];
+  assert.deepEqual(kesselBei(spiel, ninkasi), { x: 2, y: 1, kessel: { portionen: 2 }, hand: true });
+  assert.deepEqual(brauenMitTaste(spiel), { feld: { x: 2, y: 1 } }, "die Taste braut aus der Hand");
+  assert.equal(braufensterOeffnen(spiel).zustand.portionen, 2, "so viele Portionen wie der Modifikator");
+  assert.equal(klickDeuten(spiel, { x: 2, y: 1 })?.aktion, undefined, "ein Klick aufs eigene Feld braut nicht");
+  assert.equal(brauen(spiel, [{ gegenstandId: malz.id, menge: 2 }], { portionen: 3 }).grund, "zu_viele_portionen");
+  assert.equal(brauen(spiel, [{ gegenstandId: malz.id, menge: 4 }], { portionen: 2 }).ok, true);
+
+  const topf = tragen(spiel, ninkasi, "topf");
+  befehlGeben(spiel, { art: "fallenlassen", gegenstandId: topf.id });
+  assert.deepEqual(kesselUm(spiel, ninkasi).map((kessel) => kessel.gegenstandId), [topf.id], "ein echter Kessel geht vor");
 });
 
 test("Braufenster: öffnet nur am Kessel, Portionen nach Flaschen und Kessel, Buchstaben füllen, Ziffern wechseln, Enter gibt den Befehl", () => {

@@ -240,6 +240,7 @@ fensterinhaltAnmelden("rezeptbuch", ({ spiel, texte }, zustand) => {
 // Name des Kessels: das Gelände oder der Gegenstand am Boden; ohne Kessel das Wort "Kessel"
 function kesselName(spiel, texte, kessel) {
   if (kessel?.gelaende) return texte.text(kessel.gelaende.text);
+  if (kessel?.hand) return texte.text("ui.kessel_hand");
   const gegenstand = kessel?.gegenstandId !== undefined ? entitaetMitId(spiel.zustand, kessel.gegenstandId) : null;
   return gegenstand ? texte.nomenForm({ ...gegenstand, anzahl: 1 }, "nom", "ohne") : texte.text("ui.kessel");
 }

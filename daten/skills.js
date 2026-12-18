@@ -536,6 +536,25 @@ const MAGIE_ALLGEMEIN_JE_TIER = [
   [{ ziel: "mpAusPegel", tag: "magie", art: "plus", betrag: 20 }],
 ];
 
+// Brauen allgemein: Grundset der Kategorie Brauen (Spieldesign in docs/Skills.md, Brauen), Voraussetzung für alle anderen
+// Sets der Kategorie; Meister und göttlich wirken unabhängig von der Schule und anders als deren Muster (Güte). Lehrling
+// -10 % je Stufe auf brauen.verderben und brauen.misslingen (mal 0,9 bis 0,5: ein Sud verdirbt zu 9 bis 5 statt 10 %, im
+// Holzkessel zu 13 bis 7 statt 15 %, ein Absud misslingt zu 9 bis 5 statt 10 % vor Kräutern und Grad; Hygiene senkt das
+// Verderben später multiplikativ dazu). Geselle +10 % je Stufe auf brauen.wirkung (beim Brauen in sud.wirkung
+// festgeschrieben, src/systeme/brauen.js) und brauen.maechtigkeit des Absuds (src/systeme/absud.js): dasselbe Profil
+// wirkt 110 bis 150 %, über das physikalisch Mögliche hinaus (docs/Brauen.md, Grundsätze); Stil und Rezept bleiben,
+// ein mächtigerer Absud steigt im Grad und misslingt dadurch eher. Meister +10 % je Stufe auf brauen.haltbarkeit
+// (src/systeme/reifen.js): jede Stufe des Reifens und Verderbens dauert 1,1- bis 1,5-mal so lang. Göttlich +1 je Stufe
+// auf handkessel (src/systeme/brauen.js kesselUm): ohne echten Kessel braut Ninkasi aus der Hand, 1 bis 5 Portionen,
+// ohne Verderben und Streuung des Kessels
+const BRAUEN_ALLGEMEIN = { set: "brauen_allgemein", primaer: "braukunde", sekundaer: "klugheit" };
+const BRAUEN_ALLGEMEIN_JE_TIER = [
+  [{ ziel: "brauen.verderben", art: "prozent", betrag: -10 }, { ziel: "brauen.misslingen", art: "prozent", betrag: -10 }],
+  [{ ziel: "brauen.wirkung", art: "prozent", betrag: 10 }, { ziel: "brauen.maechtigkeit", art: "prozent", betrag: 10 }],
+  [{ ziel: "brauen.haltbarkeit", art: "prozent", betrag: 10 }],
+  [{ ziel: "handkessel", art: "plus", betrag: 1 }],
+];
+
 // Psi allgemein: Grundset der Psi (Spieldesign in docs/Skills.md, Psi), Voraussetzung für Disziplinen und die Sets quer zu
 // ihnen; ohne Krits (die trägt die Schärfe) und ohne Rückschlag und Kontrollverlust (die trägt die Selbstbeherrschung).
 // Lehrling -10 % je Stufe auf risiko.fehlschlag (mal 0,9 bis 0,5; nüchtern 30 → 15 %, bei 6 ‰ 5 → 3 %): Prozente statt
@@ -1065,6 +1084,10 @@ export default {
     voraussetzungen: [{ skill: "psi_allgemein_geselle", stufe: 3 }],
   },
   abschirmen_goettlich: { ...ABSCHIRMEN, text: "skill.abschirmen_goettlich", tier: 4, jeStufe: ABSCHIRMEN_JE_TIER[3] },
+  brauen_allgemein_lehrling: { ...BRAUEN_ALLGEMEIN, text: "skill.brauen_allgemein_lehrling", tier: 1, jeStufe: BRAUEN_ALLGEMEIN_JE_TIER[0] },
+  brauen_allgemein_geselle: { ...BRAUEN_ALLGEMEIN, text: "skill.brauen_allgemein_geselle", tier: 2, jeStufe: BRAUEN_ALLGEMEIN_JE_TIER[1] },
+  brauen_allgemein_meister: { ...BRAUEN_ALLGEMEIN, text: "skill.brauen_allgemein_meister", tier: 3, jeStufe: BRAUEN_ALLGEMEIN_JE_TIER[2] },
+  brauen_allgemein_goettlich: { ...BRAUEN_ALLGEMEIN, text: "skill.brauen_allgemein_goettlich", tier: 4, jeStufe: BRAUEN_ALLGEMEIN_JE_TIER[3] },
   magie_allgemein_lehrling: { ...MAGIE_ALLGEMEIN, text: "skill.magie_allgemein_lehrling", tier: 1, jeStufe: MAGIE_ALLGEMEIN_JE_TIER[0] },
   magie_allgemein_geselle: { ...MAGIE_ALLGEMEIN, text: "skill.magie_allgemein_geselle", tier: 2, jeStufe: MAGIE_ALLGEMEIN_JE_TIER[1] },
   magie_allgemein_meister: { ...MAGIE_ALLGEMEIN, text: "skill.magie_allgemein_meister", tier: 3, jeStufe: MAGIE_ALLGEMEIN_JE_TIER[2] },

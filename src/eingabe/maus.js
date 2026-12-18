@@ -10,6 +10,12 @@ import { feindlich, angriffsgrund } from "../systeme/kampf.js";
 import { istSichtbar } from "../systeme/sicht.js";
 import { kesselBei } from "../systeme/brauen.js";
 
+// Ein Kessel aus der Welt, nicht der aus der Hand (Brauen allgemein, göttlich): an dem braut die Maus nicht
+const echterKesselBei = (spiel, wesen, feld) => {
+  const kessel = kesselBei(spiel, wesen, feld);
+  return Boolean(kessel) && !kessel.hand;
+};
+
 export function feldAnPixel(pixelX, pixelY, kamera, zoom) {
   return { x: kamera.x + Math.floor(pixelX / zoom), y: kamera.y + Math.floor(pixelY / zoom) };
 }
@@ -41,7 +47,8 @@ export const KLICKREGELN = [
   },
   {
     name: "brauen",
-    passt: (spiel, feld, gesteuerte) => abstand(feld, gesteuerte.position) <= 1 && Boolean(kesselBei(spiel, gesteuerte, feld)),
+    // nur an einem echten Kessel; aus der Hand (Brauen allgemein, göttlich) braut Ninkasi über die Taste
+    passt: (spiel, feld, gesteuerte) => abstand(feld, gesteuerte.position) <= 1 && echterKesselBei(spiel, gesteuerte, feld),
     aktion: (spiel, feld) => ({ aktion: "brauen", feld }),
   },
   {

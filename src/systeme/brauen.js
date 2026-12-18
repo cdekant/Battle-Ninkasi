@@ -69,9 +69,11 @@ import {
 // Felder um die Brauerin in fester Reihenfolge, das eigene zuerst
 const NACHBARN = [[0, 0], [-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
 
-// Alle Kessel { x, y, kessel, gelaende? | gegenstandId? } neben oder unter dem Wesen, je Feld einer, das eigene Feld
-// zuerst, dann zeilenweise von links oben. Auf einem Feld zählt zuerst das Gelände, dann ein Kessel am Boden; einer im
-// Gepäck hat keine Position und zählt nicht.
+// Alle Kessel { x, y, kessel, gelaende? | gegenstandId? | hand? } neben oder unter dem Wesen, je Feld einer, das eigene
+// Feld zuerst, dann zeilenweise von links oben. Auf einem Feld zählt zuerst das Gelände, dann ein Kessel am Boden; einer
+// im Gepäck hat keine Position und zählt nicht. Ohne echten Kessel braut ein Wesen mit dem Modifikator handkessel über 0
+// (Brauen allgemein, göttlich) aus der Hand: ein Kessel auf seinem Feld mit so vielen Portionen, ohne Verderben und
+// Streuung, mit hand: true.
 export function kesselUm(spiel, wesen) {
   if (!wesen?.position) return [];
   const gefunden = [];
@@ -84,6 +86,10 @@ export function kesselUm(spiel, wesen) {
     }
     const amBoden = entitaetenAuf(spiel.zustand, x, y).find((entitaet) => entitaet.kessel);
     if (amBoden) gefunden.push({ x, y, kessel: amBoden.kessel, gegenstandId: amBoden.id });
+  }
+  if (!gefunden.length) {
+    const portionen = modifiziert(spiel, wesen, "handkessel", 0);
+    if (portionen > 0) gefunden.push({ x: wesen.position.x, y: wesen.position.y, kessel: { portionen }, hand: true });
   }
   return gefunden;
 }

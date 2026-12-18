@@ -28,6 +28,8 @@ import { bierbauchAnteil, pegelJeSchaden } from "../src/systeme/bierbauch.js";
 import { anteilAusWiderstand } from "../src/systeme/abwehr.js";
 import { anstrichTreffer, anstrichStaerke } from "../src/systeme/bestreichen.js";
 import { durststrafeProzent } from "../src/systeme/durst.js";
+import { kesselUm, wirkungDerBrauerin } from "../src/systeme/brauen.js";
+import { wirkungsnamenVon } from "../src/systeme/sud.js";
 import { nachrueckenEinstellungen } from "../src/systeme/nachruecken.js";
 import { entdeckenVon, reichweiteEntdecken, reichweiteWarnung, tastsinnVon } from "../src/systeme/fallen.js";
 import { reaktionGegen } from "../src/systeme/reaktion.js";
@@ -2386,4 +2388,35 @@ test("Grundgerüst Schildkampf: der Schild wird leichter, blockt öfter, deckt g
   assert.equal(modifiziert(spiel, ninkasi, "widerstand", 0, flaeche), 0);
   assert.equal(modifiziert(spiel, ninkasi, "schaden", 100, nahkampf), 100, "der Meister stärkt nur den Schildschlag");
   assert.deepEqual([lehrling, geselle, meister, goettlich].map((name) => skillVon(spiel, name).primaer), Array(4).fill("koerperlichkeit"));
+});
+
+test("Grundgerüst Brauen allgemein: vier Tiers, halb so oft verdorben, anderthalbfache Wirkung, anderthalbfache Haltbarkeit, göttlich aus der Hand", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "brauen_allgemein");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  assert.deepEqual(spiel.daten.skillgruppen.brauen.sets, ["brauen_allgemein"]);
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  const voll = (name) => stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
+  const verderben = spiel.daten.regeln.brauen.verderben, misslingen = spiel.daten.regeln.brauen.absud.misslingen;
+  assert.equal(modifiziert(spiel, ninkasi, "brauen.verderben", verderben), verderben);
+  voll(lehrling);
+  assert.equal(modifiziert(spiel, ninkasi, "brauen.verderben", verderben), verderben / 2, "Lehrling: der Sud verdirbt halb so oft");
+  assert.equal(modifiziert(spiel, ninkasi, "brauen.misslingen", misslingen), misslingen / 2, "und der Absud misslingt halb so oft");
+  const namen = wirkungsnamenVon(spiel.daten);
+  assert.deepEqual(wirkungDerBrauerin(spiel, ninkasi, {}), {}, "ohne Geselle wirkt der Sud wie gebraut");
+  voll(geselle);
+  assert.deepEqual(wirkungDerBrauerin(spiel, ninkasi, {}), Object.fromEntries(namen.map((name) => [name, 150])), "Geselle: jede Wirkung 150 %");
+  assert.deepEqual(wirkungDerBrauerin(spiel, ninkasi, { schule: "irgendeine" }), Object.fromEntries(namen.map((name) => [name, 150])), "unabhängig von der Schule");
+  assert.equal(modifiziert(spiel, ninkasi, "brauen.maechtigkeit", 100), 150, "der Absud anderthalbmal so mächtig");
+  voll(meister);
+  assert.equal(modifiziert(spiel, ninkasi, "brauen.haltbarkeit", 1000), 1500, "Meister: jede Stufe des Reifens anderthalbmal so lang");
+
+  // göttlich: ohne echten Kessel braut Ninkasi aus der Hand, Stufe 1 eine Portion, Stufe 5 fünf
+  assert.deepEqual(kesselUm(spiel, ninkasi), [], "zu Beginn kein Kessel in der Nähe");
+  stufeSetzen(ninkasi, goettlich, schwellenVon(spiel, skillVon(spiel, goettlich))[0]);
+  const { x, y } = ninkasi.position;
+  assert.deepEqual(kesselUm(spiel, ninkasi), [{ x, y, kessel: { portionen: 1 }, hand: true }]);
+  voll(goettlich);
+  assert.equal(kesselUm(spiel, ninkasi)[0].kessel.portionen, 5);
 });
