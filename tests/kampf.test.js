@@ -104,6 +104,17 @@ test("ruestung_des_ziels: die Angreiferin mindert die Rüstung des Ziels bei jed
   assert.equal(schadenDurch("durchbohren", { angreifer: faust, ziel: panzer }, { tags: ["waffenlos"] }).verlust, 10, "ignoriert_ruestung bleibt");
 });
 
+test("widerstand_bei_krit: die Angreiferin mindert den positiven Widerstand des Ziels nur bei einem Krit", () => {
+  const zaeh = { widerstaende: { stumpf: 100 } };
+  const brecher = { modifikatoren: [{ ziel: "widerstand_bei_krit", tag: "psi", art: "prozent", betrag: -50, quelle: "test" }] };
+  assert.equal(schadenDurch("hieb", { angreifer: brecher, ziel: zaeh }, { tags: ["psi"] }).verlust, 5, "ohne Krit voller Widerstand, 10 x 100/200");
+  assert.equal(schadenDurch("hieb", { angreifer: brecher, ziel: zaeh }, { tags: ["psi"], kritisch: true }).verlust, 10, "Krit 15, Widerstand 50: 15 x 100/150");
+  assert.equal(schadenDurch("hieb", { angreifer: brecher, ziel: zaeh }, { tags: ["magie"], kritisch: true }).verlust, 8, "nur mit dem Tag des Modifikators, 15 x 100/200");
+  const verwundbar = { widerstaende: { stumpf: -50 } };
+  assert.equal(schadenDurch("hieb", { angreifer: brecher, ziel: verwundbar }, { tags: ["psi"], kritisch: true }).verlust, 20, "Verwundbarkeit bleibt, 15 x 200/150");
+  assert.equal(schadenDurch("hieb", { angreifer: brecher, ziel: { immun: ["stumpf"] } }, { tags: ["psi"], kritisch: true }).verlust, 0, "Immunität bleibt");
+});
+
 test("Gegen Willenskraft: der Baustein trefferwurf wirkt sonst den Ersatz", () => {
   const getroffen = schadenDurch("gedankenstoss", { ziel: { kampfwerte: { ausweichen: SEHR_VIEL } } });
   assert.equal(getroffen.verlust, 8, "Ausweichen zählt gegen Psi nicht");

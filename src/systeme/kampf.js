@@ -41,7 +41,8 @@
 //   dabei den Tag riposte, auf eine Riposte folgt keine weitere. Z.B. das Set Parieren (daten/skills.js)
 // Modifikatoren der Angreiferin auf die Abwehr des Ziels, mit den Tags des Angriffs und dem Ziel als Gegenüber:
 //   ausweichen_des_ziels auf das Ausweichen des Ziels (nicht auf die Grundverteidigung), ruestung_des_ziels auf seine
-//   Rüstung bei jedem Treffer, ruestung_bei_krit danach nur bei einem Krit; z.B. Präzision und Faustkampf (daten/skills.js)
+//   Rüstung bei jedem Treffer, ruestung_bei_krit danach nur bei einem Krit, widerstand_bei_krit bei einem Krit auf seinen
+//   positiven Widerstand (Verwundbarkeit und Immunität bleiben); z.B. Präzision, Faustkampf und Schärfe (daten/skills.js)
 // Entrinnen: ist das Ziel einem Trefferwurf mit dem Tag flaeche ausgewichen (nicht geblockt, pariert oder reagiert),
 //   entfällt dessen Effekt sonst mit der Chance aus Modifikatoren auf entrinnenChance (Prozent, Basis 0, Quelle als
 //   Gegenüber, Tags des Angriffs; Wurf "entrinnen", bei 0 keiner; Meldung entronnen); sonst wirkt er mit dem Tag
@@ -528,7 +529,11 @@ anmelden("haken", "vor_schaden", (spiel, kontext) => {
     kontext.menge = 0;
     return;
   }
-  const widerstand = widerstandGegen(spiel, ziel, kontext.schadensart, umstaende);
+  let widerstand = widerstandGegen(spiel, ziel, kontext.schadensart, umstaende);
+  const quelle = spiel.zustand.entitaeten[kontext.quelleId];
+  if (widerstand > 0 && kontext.kritisch && quelle) {
+    widerstand = Math.max(0, modifiziert(spiel, quelle, "widerstand_bei_krit", widerstand, umstaendeDesSchadens(kontext, kontext.zielId)));
+  }
   if (widerstand === 0) return;
   const nachher = schadenNachWiderstand(kontext.menge, widerstand, kampfregeln(spiel).halbwertWiderstand);
   kontext.widerstanden = kontext.menge - nachher;

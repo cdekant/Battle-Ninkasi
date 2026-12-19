@@ -1449,6 +1449,82 @@ test("Grundgerüst Fokus: vier Tiers, Krits der Magie häufiger und härter, Zus
   assert.ok(Array.from({ length: 50 }, zaubern).every((mp) => mp === 80), "ohne Krit keine Erstattung");
 });
 
+test("Grundgerüst Schärfe: vier Tiers an Psi allgemein, Krits der Psi häufiger und härter, Gedankenbrecher, göttlich erstattet die PP", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "schaerfe");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  assert.deepEqual(skillVon(spiel, lehrling).voraussetzungen, [{ skill: "psi_allgemein_lehrling", stufe: 3 }], "gestaffelt an Psi allgemein");
+  assert.deepEqual(skillVon(spiel, meister).voraussetzungen, [{ skill: "psi_allgemein_geselle", stufe: 3 }]);
+  const schwellen = (name) => schwellenVon(spiel, skillVon(spiel, name));
+  const voll = (name) => stufeSetzen(ninkasi, name, schwellen(name)[4]);
+  const werte = (tags) => ({
+    kritchance: modifiziert(spiel, ninkasi, "kritchance", 0, { tags }),
+    kritfaktor: modifiziert(spiel, ninkasi, "kritfaktor", spiel.daten.regeln.kampf.kritfaktor, { tags }),
+    widerstand: modifiziert(spiel, ninkasi, "widerstand_bei_krit", 100, { tags }),
+  });
+  const magie = werte(["magie"]);
+  voll(lehrling);
+  assert.equal(werte(["psi"]).kritchance, 10, "Lehrling: +10 Kritchance für Psi");
+  voll(geselle);
+  assert.equal(werte(["psi"]).kritfaktor, 200, "Geselle: Kritfaktor x1,5 → x2,0");
+  voll(meister);
+  assert.equal(werte(["psi"]).widerstand, 50, "Meister: ein Krit übergeht den halben Psi-Widerstand");
+  assert.deepEqual(werte(["magie"]), magie, "Zauber bleiben dem Fokus");
+
+  // Gedankenbrecher und Erstattung an einer Psi-Fähigkeit, die immer trifft und auf Wunsch immer krittet
+  const KRIT = 1000000000;
+  const kampf = miniSpiel(["#######", "#.....#", "#######"], {
+    skills: spiel.daten.skills,
+    effekte: { ...spiel.daten.effekte, stich: { schritte: [{ baustein: "trefferwurf", genauigkeit: 1000, gegen: "willenskraft", kritchance: KRIT, effekt: "stich_treffer" }] }, stich_treffer: { schritte: [{ baustein: "schaden", art: "psi", menge: 20 }] } },
+    faehigkeiten: { stich: { text: "f.stich", tags: ["psi"], verbrauch: { pp: 20 }, ziel: { art: "wesen", reichweite: 5 }, wirkung: "stich" } },
+    regeln: { kampf: { kritfaktor: 100 } },
+  });
+  const seherin = wesen(kampf, 1, 1, "ninkasi", 100, { werte: werteAusDaten({ lp: { grundwert: 100 }, pp: { grundwert: 100 } }), faehigkeiten: ["stich"], inventar: [] });
+  const pfahl = wesen(kampf, 3, 1, "feinde", 1000000000, { widerstaende: { psi: 100 } });
+  const stechen = () => {
+    seherin.werte.pp.aktuell = 100;
+    const vorher = pfahl.werte.lp.aktuell;
+    befehlAusfuehren(kampf, seherin, { art: "faehigkeit", faehigkeit: "stich", ziel: { id: pfahl.id } });
+    vorgangAbschliessen(kampf);
+    return { schaden: vorher - pfahl.werte.lp.aktuell, pp: seherin.werte.pp.aktuell };
+  };
+  assert.equal(stechen().schaden, 10, "Widerstand 100 halbiert");
+  seherin.skills = { [meister]: { lernpunkte: schwellen(meister)[4], rest: 0 } };
+  assert.equal(stechen().schaden, 13, "Gedankenbrecher: beim Krit zählt nur Widerstand 50, 20 x 100/150");
+  kampf.daten.effekte.stich.schritte[0].kritchance = 0;
+  assert.equal(stechen().schaden, 10, "ohne Krit der volle Widerstand");
+  pfahl.widerstaende = { psi: -50 };
+  kampf.daten.effekte.stich.schritte[0].kritchance = KRIT;
+  assert.equal(stechen().schaden, 27, "eine Verwundbarkeit bleibt, 20 x 200/150");
+
+  // göttlich: eine kritische Psi-Fähigkeit gibt mit 10 % je Stufe die bezahlten PP zurück, einmal je Wirken
+  pfahl.widerstaende = {};
+  seherin.skills = {};
+  assert.equal(stechen().pp, 80, "ohne göttlich keine Erstattung");
+  seherin.skills = { [goettlich]: { lernpunkte: schwellen(goettlich)[4], rest: 0 } };
+  const ergebnisse = Array.from({ length: 1000 }, () => stechen().pp);
+  assert.ok(ergebnisse.every((pp) => pp === 80 || pp === 100), "ganz oder gar nicht");
+  const erstattet = ergebnisse.filter((pp) => pp === 100).length;
+  assert.ok(erstattet > 440 && erstattet < 560, `Stufe 5: jeder zweite Krit, gemessen ${erstattet} von 1000`);
+  kampf.daten.effekte.stich.schritte[0].kritchance = 0;
+  assert.ok(Array.from({ length: 50 }, () => stechen().pp).every((pp) => pp === 80), "ohne Krit keine Erstattung");
+});
+
+test("Probeinhalt Gedankenstich: würfelt gegen die Willenskraft des Ziels", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const wurf = spiel.daten.effekte[spiel.daten.faehigkeiten.gedankenstich.wirkung].schritte[0];
+  assert.equal(wurf.baustein, "trefferwurf");
+  assert.equal(wurf.gegen, "willenskraft");
+  const quelle = spielerin(spiel.zustand);
+  const chance = (willenskraft) => {
+    const ziel = { id: 999999, kampfwerte: { willenskraft } };
+    return anteilInProzent(...Object.values(trefferanteil(spiel, { quelle, ziel, genauigkeit: wurf.genauigkeit, gegen: "willenskraft", tags: ["psi"] })));
+  };
+  assert.ok(chance(0) > chance(40) && chance(40) > 0, `mehr Willenskraft, seltener getroffen: ${chance(0)} gegen ${chance(40)} %`);
+});
+
 test("Grundgerüst Magie allgemein: vier Tiers, Verpatzen erst 5 ‰ später, ein Viertel weniger MP, halbe Abklingzeit, göttlich zahlt mit dem Pegel", () => {
   const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
   const ninkasi = spielerin(spiel.zustand);

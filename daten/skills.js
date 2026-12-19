@@ -593,6 +593,15 @@ const SELBSTBEHERRSCHUNG_JE_TIER = [
   [{ ziel: "risikoumlenkung.rueckschlag", tag: "psi", art: "plus", betrag: 20 }],
 ];
 
+// Schärfe: Krits der Psi, das Gegenstück zu Fokus und Präzision (Spieldesign in docs/Skills.md, Psi), quer zu den
+// Disziplinen, hängt gestaffelt an Psi allgemein; für Psi-Fähigkeiten mit Trefferwurf (der Gedankenstich würfelt gegen
+// die Willenskraft). Lehrling +2 Kritchance je Stufe (+10; eine Fähigkeit ohne eigene Kritchance krittet zu 17 statt 0 %),
+// Geselle +10 Kritfaktor je Stufe (x1,5 → x2,0), Meister Gedankenbrecher -10 % je Stufe auf widerstand_bei_krit
+// (src/systeme/kampf.js): ein Krit übergeht 10 bis 50 % des Psi-Widerstands des Ziels; göttlich bei
+// faehigkeit_vollendet mit Krit mit 10 % je Stufe (voll 50 %) die bezahlten PP zurück, höchstens einmal je Wirken
+const SCHAERFE = { set: "schaerfe", primaer: "sinnlichkeit", sekundaer: "klugheit" };
+const SCHAERFE_ERSTATTUNG = [{ bei: "faehigkeit_vollendet", rolle: "quelle", tag: "psi", nurKritisch: true, ziel: "selbst", effekt: "schaerfe_erstatten", chance: 10 }];
+
 // Abschirmen: die Heimlichkeit gegen den Geist (Spieldesign in docs/Skills.md, Psi), quer zu den Disziplinen, hängt
 // gestaffelt an Psi allgemein; wirkt auf Glimmer und Psi-Jägerinnen (src/systeme/glimmer.js). Lehrling -10 % je Stufe auf
 // den Zuwachs des Glimmers (mal 0,9 bis 0,5), Geselle +20 % je Stufe auf die Zeit bis zum Eintreffen nach dem Betreten
@@ -1081,6 +1090,16 @@ export default {
     voraussetzungen: [{ skill: "psi_allgemein_geselle", stufe: 3 }],
   },
   selbstbeherrschung_goettlich: { ...SELBSTBEHERRSCHUNG, text: "skill.selbstbeherrschung_goettlich", tier: 4, jeStufe: SELBSTBEHERRSCHUNG_JE_TIER[3] },
+  schaerfe_lehrling: {
+    ...SCHAERFE, text: "skill.schaerfe_lehrling", tier: 1, jeStufe: [{ ziel: "kritchance", tag: "psi", art: "plus", betrag: 2 }],
+    voraussetzungen: [{ skill: "psi_allgemein_lehrling", stufe: 3 }],
+  },
+  schaerfe_geselle: { ...SCHAERFE, text: "skill.schaerfe_geselle", tier: 2, jeStufe: [{ ziel: "kritfaktor", tag: "psi", art: "plus", betrag: 10 }] },
+  schaerfe_meister: {
+    ...SCHAERFE, text: "skill.schaerfe_meister", tier: 3, jeStufe: [{ ziel: "widerstand_bei_krit", tag: "psi", art: "prozent", betrag: -10 }],
+    voraussetzungen: [{ skill: "psi_allgemein_geselle", stufe: 3 }],
+  },
+  schaerfe_goettlich: { ...SCHAERFE, text: "skill.schaerfe_goettlich", tier: 4, ausloeserJeStufe: SCHAERFE_ERSTATTUNG },
   abschirmen_lehrling: {
     ...ABSCHIRMEN, text: "skill.abschirmen_lehrling", tier: 1, jeStufe: ABSCHIRMEN_JE_TIER[0],
     voraussetzungen: [{ skill: "psi_allgemein_lehrling", stufe: 3 }],

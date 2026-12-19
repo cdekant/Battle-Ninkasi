@@ -1,6 +1,6 @@
 # Battle Ninkasi - Skills
 
-Stand: 2026-12-18
+Stand: 2026-12-19
 
 Mitprüfen bei Änderungen: [Charakter.md](Charakter.md), [Wesen.md](Wesen.md), [Welt.md](Welt.md), [Gegenstaende.md](Gegenstaende.md), [Wirkungen.md](Wirkungen.md), [Texte.md](Texte.md), [Brauen.md](Brauen.md), [Stoffwechsel.md](Stoffwechsel.md), [Entwicklung.md](Entwicklung.md)
 
@@ -999,7 +999,7 @@ Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Kampfwerte (Schadensart und Ta
 
 ## Psi
 
-Psi wirkt sofort und rein geistig auf Einzelziele, mit hohem Risiko und hohem Ertrag; Wirksamkeit und Risiko steigen mit dem Pegel (siehe [Stoffwechsel.md](Stoffwechsel.md), Psi und Pegel). Psi-Fähigkeiten kommen aus der Welt, ohne Skill mit hohem Risiko (Risikotabelle nach den fehlenden Stufen). Aufbau wie bei der Magie: Psi allgemein, Disziplinen nach der Wirkung wie die Gattungen, dazu Sets quer zu ihnen für Risiko, Krits, Glimmer und Abwehr. Muster der Disziplinen: Lehrling Wirkung, Geselle geringere Kosten, Meister qualitativ, göttlich je Disziplin eigen; Tiers für Fläche gibt es nicht. Die Kurve der PP gehört zu Stoffwechsel und Pegel (Rauschgeist). Vorbild Caves of Qud (Glimmer als Summe geistiger Macht, ab einer Schwelle jagen Psi-Jäger die Spielerin, häufiger und stärker mit wachsendem Glimmer; Präkognition als Vision, aus der man zurückkehrt).
+Psi wirkt rein geistig und vornehmlich auf Einzelziele, meist sofort, aber auch über Zeit (siehe Disziplinen, Qual), mit hohem Risiko und hohem Ertrag; Wirksamkeit und Risiko steigen mit dem Pegel (siehe [Stoffwechsel.md](Stoffwechsel.md), Psi und Pegel). Psi-Fähigkeiten kommen aus der Welt, ohne Skill mit hohem Risiko (Risikotabelle nach den fehlenden Stufen). Aufbau wie bei der Magie: Psi allgemein, Disziplinen nach der Wirkung wie die Gattungen, dazu Sets quer zu ihnen für Risiko, Krits, Glimmer und Abwehr. Muster der Disziplinen: Lehrling Wirkung, Geselle geringere Kosten, Meister qualitativ, göttlich je Disziplin eigen; Tiers für Fläche gibt es nicht. Die Kurve der PP gehört zu Stoffwechsel und Pegel (Rauschgeist). Vorbild Caves of Qud (Glimmer als Summe geistiger Macht, ab einer Schwelle jagen Psi-Jäger die Spielerin, häufiger und stärker mit wachsendem Glimmer; Präkognition als Vision, aus der man zurückkehrt).
 
 Drei Wege zu den Vorräten des Geistes: Die Meditation ist aktiv und wandelt nach dem Kampf den Pegel für den nächsten (siehe Magie), die Ekstase passiv und im Rausch während des Kampfes, das Zeitblinzeln die Rettung im Moment.
 
@@ -1033,6 +1033,7 @@ Die angeborene Fähigkeit des PP-Vorrats (siehe [Charakter.md](Charakter.md), F�
 + Kontrolle: Sinnlichkeit, sekundär Klugheit; ein Wesen kämpft für Ninkasi, Zwietracht; göttlich springt die Kontrolle beim Tod des Ziels über; Voraussetzung, falls die Besessenheit kommt (Idee in [Ausblick.md](Ausblick.md), Steuerung anderer Wesen)
 + Ortswechsel: Sinnlichkeit, sekundär Gewandtheit; Blinzeln, Teleport; Meister nimmt ein Ziel mit, göttlich Platztausch mit einem Gegner
 + Psychokinese: Sinnlichkeit, sekundär Trinkfestigkeit; Stoßen, Geschosse ablenken, Pyrokinese (Getrunkenes oder Alkohol am Boden mit dem Geist entzünden); göttlich ein Kraftfeld
++ Qual (Entwurf): Sinnlichkeit, sekundär Trinkfestigkeit; Psi-Schaden über Zeit, die Fähigkeiten setzen einen Nachhall, der am Geist des Ziels nagt; Lehrling stärkerer Nachhall, Geselle geringere Kosten, Meister und göttlich offen; Qual wirkt nach, der Gedankenstich der Telepathie sofort
 + Vorahnung: Sinnlichkeit, sekundär Klugheit; verbessert das Zeitblinzeln: Lehrling geringere Kosten, Geselle mehrere Züge zurück, Meister kürzere Abklingzeit, göttlich Vision, Ninkasi spielt einige Züge voraus und entscheidet danach, ob sie gelten, stirbt sie in der Vision, ist sie zurück am Anfang
 
 ### Selbstbeherrschung
@@ -1049,9 +1050,15 @@ Die angeborene Fähigkeit des PP-Vorrats (siehe [Charakter.md](Charakter.md), F�
 
 ### Schärfe
 
+**Im Spiel** (Zahlen in [Entwicklung.md](Entwicklung.md), Grundgerüst)
+
 + Eigenschaften: Sinnlichkeit, sekundär Klugheit
-+ Kritchance und Kritfaktor der Psi, das Gegenstück zu Präzision und Fokus; Meister und göttlich nutzen dieselben Mechaniken wie Fokus mit dem Tag `psi`, sie greifen erst, wenn Psi-Fähigkeiten einen Trefferwurf haben
-+ Tiers: Lehrling Kritchance, Geselle Kritfaktor, Meister ein Krit verlängert die Zustände der Fähigkeit, göttlich ein Krit erstattet die PP
++ Krits der Psi, das Gegenstück zu Präzision und Fokus, für Psi-Fähigkeiten mit Trefferwurf gegen die Willenskraft des Ziels; hängt gestaffelt an Psi allgemein (siehe vorne, Form)
++ Jeder Tier wirkt auf Psi allgemein, unabhängig von der Disziplin und davon, ob eine Fähigkeit Zustände setzt
++ Lehrling: Psi krittet öfter
++ Geselle: ein Krit der Psi trifft härter
++ Meister, Gedankenbrecher: ein Krit übergeht einen Teil des Widerstands des Ziels gegen Psi, eine Verwundbarkeit bleibt; Rüstung zählt gegen Psi ohnehin nicht
++ Göttlich: ein Krit erstattet mit einer Chance die bezahlten PP, wie der Fokus die MP
 
 ### Abschirmen
 
@@ -1076,7 +1083,7 @@ Die angeborene Fähigkeit des PP-Vorrats (siehe [Charakter.md](Charakter.md), F�
 + Wirkt gegen jeden Psi-Schaden und jede geistige Kontrolle, auch gegen Rückschlag und Kontrollverlust der eigenen Psi; Selbstbeherrschung wirkt dort zusätzlich, gegen eine magische Verwirrung Magieabwehr (siehe Magie, Magieabwehr)
 + Tiers: Lehrling Verteidigung, Geselle Widerstand gegen Psi, Meister geistige Kontrolle hält kürzer, göttlich wer in ihren Geist greift, nährt ihn: der abgewehrte Psi-Schaden füllt die PP, das Gegenstück zum göttlichen Tier der Abwehr
 
-Umsetzung: teilweise, siehe [Wirkungen.md](Wirkungen.md), Fähigkeiten (Risikotabelle `psi` mit Fehlschlag, Rückschlag und Kontrollverlust, Stärke, Umlenkung und Erstattung der Ausgänge, PP aus dem Pegel, Glimmer als vorbereiteter Wert, Kontrolle über die Fraktion, Springen) und Zustände (Tag `geist` für geistige Kontrolle), [Wesen.md](Wesen.md), Kampfwerte (`willenskraft`, Schadensart `psi`) und Stoffwechsel (Vorrat aus Widerstand); Glimmer und Psi-Jägerinnen in [Wesen.md](Wesen.md), Glimmer; offen: die Systeme der übrigen Sets, Ekstase, Zeitblinzeln, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
+Umsetzung: teilweise, siehe [Wirkungen.md](Wirkungen.md), Fähigkeiten (Risikotabelle `psi` mit Fehlschlag, Rückschlag und Kontrollverlust, Stärke, Umlenkung und Erstattung der Ausgänge, PP aus dem Pegel, Glimmer als vorbereiteter Wert, Kontrolle über die Fraktion, Springen) und Zustände (Tag `geist` für geistige Kontrolle), [Wesen.md](Wesen.md), Kampfwerte (`willenskraft` als Verteidigung des Trefferwurfs, Schadensart `psi`, `widerstand_bei_krit`) und Stoffwechsel (Vorrat aus Widerstand); Glimmer und Psi-Jägerinnen in [Wesen.md](Wesen.md), Glimmer; offen: die Systeme der übrigen Sets, Ekstase, Zeitblinzeln, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Keystones
 
@@ -1109,4 +1116,5 @@ Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 + Durchschuss als findbarer Skill: ein Schuss durchschlägt das erste Wesen und trifft auch die dahinter; außer in den göttlichen Tiers von Spannwaffen und Energiewaffen auch als Fund denkbar, etwa als Vorlage eines Keystones mit Nachteil (siehe Keystones) oder als Gabe eines Fundstücks; offen, welche der beiden Formen und ob für alle Schusswaffen oder je Gattung
 + Brauen im Rausch: betrunken braut Ninkasi am besten; ein Brauskill, der beim Brauen mit Pegel Gelingen oder Güte hebt statt einer Strafe, als Set oder als Kniff einer Schule; das Brauen kennt heute keinen Abzug durch den Pegel (siehe [Brauen.md](Brauen.md), Brauen und Pegel)
 + Mehrere Kessel zugleich (Vorbild Mass Production in EVE Online), nur als Konzept: ein späterer Tier von Brauen allgemein, wenn das Brausystem es trägt; nebeneinander stehende Kessel widersprechen dem Bleiben am Kessel nicht
++ Nachwirkende Schärfe als findbarer Skill: ein Krit der Psi verlängert die Zustände der Fähigkeit wie der Fokus (Meister) die der Zauber; entworfen als Meister von Schärfe und dort nicht genommen, weil er erst mit Psi-Zuständen wirkt und Schärfe nur Psi allgemein verbessern soll; als Fund oder als Meister der Qual denkbar
 + Verbündeter Verderber als findbarer Skill: ein Verderber aus dem eigenen Kessel entsteht auf Ninkasis Seite, statt sie anzugreifen; entworfen als göttlicher Tier von Hygiene (mit einem Meister, der seltener Verderber entstehen lässt) und dort nicht genommen, weil Hygiene ein schmales Nebenset bleibt; berührt Wesenskunde, Bakterien
