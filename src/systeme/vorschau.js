@@ -16,7 +16,7 @@ import { istAhnungslos } from "./wahrnehmung.js";
 import { istWehrlos } from "./zustaende.js";
 import { istSichtbar } from "./sicht.js";
 import { zielAufloesen } from "./zielauswahl.js";
-import { faehigkeitFuer, faehigkeitPruefen, wirkungsziele } from "./faehigkeiten.js";
+import { faehigkeitFuer, faehigkeitPruefen, wirkungsziele, zielartVon } from "./faehigkeiten.js";
 import { wurfbahn, streufelder, wurfflug, wurfReichweite, anvisiertesFeld } from "./werfen.js";
 import { fernwaffeVon, schussbahn, schusswerte, naechsteMunition, schussflug, schussZielart, durchschussVon } from "./fernkampf.js";
 import { genauigkeitAufEntfernung, weiterflugFelder, erreichbareWesen } from "./flug.js";
@@ -150,8 +150,9 @@ function faehigkeitVorschau(spiel, akteur, auswahl, zielangabe) {
   const befehl = { art: "faehigkeit", faehigkeit: auswahl.faehigkeit, ziel: zielangabe };
   const grund = faehigkeitPruefen(spiel, akteur, auswahl.faehigkeit, zielangabe);
   if (!definition?.ziel) return { grund, aufloesung: null, betroffene: [], befehl };
-  const aufloesung = zielAufloesen(spiel, akteur, definition.ziel, zielangabe);
-  const zielIds = aufloesung.ok ? wirkungsziele(spiel, akteur, definition.ziel, aufloesung).filter((id) => id !== null) : [];
+  const zielart = zielartVon(spiel, akteur, definition);
+  const aufloesung = zielAufloesen(spiel, akteur, zielart, zielangabe);
+  const zielIds = aufloesung.ok ? wirkungsziele(spiel, akteur, zielart, aufloesung).filter((id) => id !== null) : [];
   return { grund, aufloesung, betroffene: betroffeneMitChance(spiel, akteur, zielIds, definition.wirkung, definition.tags || []), befehl };
 }
 

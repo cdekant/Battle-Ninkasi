@@ -1,6 +1,6 @@
 # Battle Ninkasi - Wirkungen
 
-Stand: 2026-12-18
+Stand: 2026-12-19
 
 Zuständig für: `src/kern/effekte.js`, `src/kern/bausteine.js`, `src/kern/ausloeser.js`, `src/kern/vorgang.js`, `src/kern/werte.js`, `src/systeme/modifikatoren.js`, `src/systeme/zustaende.js`, `src/systeme/betaeubung.js`, `src/systeme/festhalten.js`, `src/systeme/befehlsveraenderer.js`, `src/systeme/beschwoerung.js`, `src/systeme/zielauswahl.js`, `src/systeme/zielbausteine.js`, `src/systeme/faehigkeiten.js`, `src/systeme/laufendeAktionen.js`, `src/systeme/tod.js`, `src/systeme/ersatz.js`, `src/systeme/letzterstand.js`, `src/systeme/meditation.js`, `src/welt/geometrie.js`, `daten/effekte.js`, `daten/zustaende.js`, `daten/faehigkeiten.js`, `daten/risiken.js`
 
@@ -298,7 +298,7 @@ Schnittstellen:
 
 + `faehigkeitFuer(spiel, wesen, name)` liefert die nach `ausbau` geltende Definition und wird überall benutzt, wo die Wirkende bekannt ist (Prüfen, Wirken, lange Aktion, Vorschau, KI, Anzeige)
 + Gründe der Ablehnung: `ungueltig`, `nicht_gelernt`, `abklingend`, `schon_ohne_zeit`, `voraussetzung`, `zu_wenig_<wert>`, `material_fehlt`, die der Zielauswahl und die der Vorabprüfung der Wirkung (`wirkungVorab` mit dem aufgelösten Ziel, z.B. `kein_freies_feld`); so verliert niemand einen Zug an eine Wirkung ohne Folge, auch die KI nicht
-+ Modifikatoren mit den Tags der Fähigkeit: `verbrauch.<wert>` und `verbrauch.alle` auf den Verbrauch, `kosten.faehigkeit` und `kosten.alle` auf die Zeit (`kosten.*` bleibt der Zeit vorbehalten), `abklingzeit`, `mpAusPegel` und `ppAusPegel` (Prozent der MP- bzw. PP-Kosten, die der Pegel decken darf), `risiko.<ausgang>`, `risikoverschiebung.<ausgang>`, `risikostaerke.<ausgang>`, `risikoumlenkung.<ausgang>` und `risikoerstattung.<ausgang>` auf das Risiko
++ Modifikatoren mit den Tags der Fähigkeit: `reichweite` und `radius` auf die Zielart (`zielartVon` gibt eine Kopie von `ziel` mit beiden nach Modifikatoren, `radius` gilt dem Radius des Musters, also dem Kreis; Prüfen, Wirken, KI, Zielmodus, Vorschau und Ankündigungen fragen dort, nie `ziel` direkt), `verbrauch.<wert>` und `verbrauch.alle` auf den Verbrauch, `kosten.faehigkeit` und `kosten.alle` auf die Zeit (`kosten.*` bleibt der Zeit vorbehalten), `abklingzeit`, `mpAusPegel` und `ppAusPegel` (Prozent der MP- bzw. PP-Kosten, die der Pegel decken darf), `risiko.<ausgang>`, `risikoverschiebung.<ausgang>`, `risikostaerke.<ausgang>`, `risikoumlenkung.<ausgang>` und `risikoerstattung.<ausgang>` auf das Risiko
 + Meldungen: `faehigkeit`, `risiko` (mit `wegen`), `risiko_erstattet` (mit `ausgang` und `erstattet`), `geschoss` bzw. `flaeche`, `verpufft`, `faehigkeit_gelernt`, `faehigkeit_schon_bekannt`, bei langen Aktionen `aktion_beginnt` (mit `faehigkeit`, `ankuendigung` und den Zielfeldern `felder`)
 + Lange Aktion der Art `faehigkeit` im Register `laufendeaktionen`; wann Gegner Fähigkeiten einsetzen, steht an ihrer KI (siehe [Wesen.md](Wesen.md), KI)
 

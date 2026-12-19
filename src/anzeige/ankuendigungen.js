@@ -4,7 +4,7 @@
 
 import { alleEntitaeten, istGesteuert } from "../kern/zustand.js";
 import { istSichtbar } from "../systeme/sicht.js";
-import { faehigkeitFuer } from "../systeme/faehigkeiten.js";
+import { faehigkeitFuer, zielartVon } from "../systeme/faehigkeiten.js";
 import { zielAufloesen } from "../systeme/zielauswahl.js";
 
 // Felder [{ x, y }] ohne Doppelte, in der Reihenfolge der Wesen nach Entitäts-ID
@@ -18,7 +18,7 @@ export function angekuendigteFelder(spiel) {
     if (!istSichtbar(zustand, wesen.position.x, wesen.position.y)) continue;
     const definition = faehigkeitFuer(spiel, wesen, aktion.faehigkeit);
     if (!definition?.ankuendigung || !definition.ziel) continue;
-    const aufloesung = zielAufloesen(spiel, wesen, definition.ziel, aktion.ziel ?? undefined);
+    const aufloesung = zielAufloesen(spiel, wesen, zielartVon(spiel, wesen, definition), aktion.ziel ?? undefined);
     if (!aufloesung.ok) continue;
     for (const feld of aufloesung.felder) {
       const schluessel = `${feld.x},${feld.y}`;

@@ -14,7 +14,7 @@ import { modifiziert, modifikatorHinzufuegen, bedingungenErfuellt, werteAusDaten
 import { spielerin } from "../src/kern/zustand.js";
 import { hakenAusloesen } from "../src/kern/ereignisse.js";
 import { vorbereiten } from "../src/kern/daten.js";
-import { faehigkeitVon, faehigkeitFuer, risikochance, verbrauchVon, bezahlungVon, faehigkeitenVon, herkunftDer } from "../src/systeme/faehigkeiten.js";
+import { faehigkeitVon, faehigkeitFuer, risikochance, verbrauchVon, bezahlungVon, faehigkeitenVon, herkunftDer, zielartVon } from "../src/systeme/faehigkeiten.js";
 import { gefuehltesGewicht, verlangsamungDes, ausweichabzugDes, schildBlocken } from "../src/systeme/ausruestung.js";
 import { reichweiteSicht, sichtJeStufe } from "../src/systeme/sicht.js";
 import { reichweiteDuft, haltbarkeitDuft } from "../src/systeme/duft.js";
@@ -1447,6 +1447,44 @@ test("Grundgerüst Fokus: vier Tiers, Krits der Magie häufiger und härter, Zus
   assert.ok(erstattet > 440 && erstattet < 560, `Stufe 5: jeder zweite Krit, gemessen ${erstattet} von 1000`);
   kampf.daten.effekte.blitzschlag.schritte[0].kritchance = 0;
   assert.ok(Array.from({ length: 50 }, zaubern).every((mp) => mp === 80), "ohne Krit keine Erstattung");
+});
+
+test("Grundgerüst Zerstörung: vier Tiers an Magie allgemein, billiger, stärker, länger, göttlich weiter und größer", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "zerstoerung");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  assert.deepEqual(skillVon(spiel, lehrling).voraussetzungen, [{ skill: "magie_allgemein_lehrling", stufe: 3 }], "gestaffelt an Magie allgemein");
+  assert.deepEqual(skillVon(spiel, meister).voraussetzungen, [{ skill: "magie_allgemein_geselle", stufe: 3 }]);
+  const schwellen = (name) => schwellenVon(spiel, skillVon(spiel, name));
+  const voll = (name) => stufeSetzen(ninkasi, name, schwellen(name)[4]);
+  const zauber = spiel.daten.faehigkeiten.testfaehigkeit;
+  assert.ok(zauber.tags.includes("zerstoerung"), "der Probezauber gehört zur Zerstörung");
+  const zerstoerung = { tags: ["magie", "zerstoerung"] };
+  const schaden = (umstaende) => modifiziert(spiel, ninkasi, "schaden", 1000, umstaende);
+  const dauer = (umstaende) => modifiziert(spiel, ninkasi, "zustandsdauer_wirken", 1000, umstaende);
+  const vorher = { mp: verbrauchVon(spiel, ninkasi, zauber).mp, schaden: schaden(zerstoerung), dauer: dauer(zerstoerung), magie: schaden({ tags: ["magie"] }) };
+
+  voll(lehrling);
+  assert.equal(verbrauchVon(spiel, ninkasi, zauber).mp, Math.round(vorher.mp * 0.75), "Lehrling: ein Viertel weniger MP");
+  voll("magie_allgemein_geselle");
+  assert.equal(verbrauchVon(spiel, ninkasi, zauber).mp, Math.round(vorher.mp * 0.75 * 0.75), "mit Magie allgemein (Geselle) multipliziert");
+  voll(geselle);
+  assert.equal(schaden(zerstoerung), Math.round(vorher.schaden * 1.25), "Geselle: Schaden mal 1,25");
+  assert.equal(schaden({ tags: ["magie"] }), vorher.magie, "andere Zauber bleiben");
+  voll(meister);
+  assert.equal(dauer(zerstoerung), vorher.dauer * 2, "Meister: Zustände des Zaubers doppelt so lang");
+
+  // göttlich: Reichweite +1 je Stufe, Radius +1 ab Stufe 3 und 5
+  const ziel = () => zielartVon(spiel, ninkasi, zauber);
+  const grund = { reichweite: zauber.ziel.reichweite, radius: zauber.ziel.muster.radius };
+  const nachStufe = (stufe) => { stufeSetzen(ninkasi, goettlich, schwellen(goettlich)[stufe - 1]); return { reichweite: ziel().reichweite, radius: ziel().muster.radius }; };
+  assert.deepEqual(nachStufe(1), { reichweite: grund.reichweite + 1, radius: grund.radius }, "Stufe 1: nur weiter");
+  assert.deepEqual(nachStufe(3), { reichweite: grund.reichweite + 3, radius: grund.radius + 1 });
+  assert.deepEqual(nachStufe(5), { reichweite: grund.reichweite + 5, radius: grund.radius + 2 }, "Stufe 5: Radius 1 → 3");
+  const stich = spiel.daten.faehigkeiten.gedankenstich;
+  assert.equal(zielartVon(spiel, ninkasi, stich).reichweite, stich.ziel.reichweite, "andere Fähigkeiten reichen nicht weiter");
 });
 
 test("Grundgerüst Schärfe: vier Tiers an Psi allgemein, Krits der Psi häufiger und härter, Gedankenbrecher, göttlich erstattet die PP", () => {

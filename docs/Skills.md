@@ -931,7 +931,7 @@ Magie ist an Ritual, Schrift und Alchemie gebunden, kostet MP, Zeit und Material
 + Eigenschaften: Klugheit, sekundär Braukunde
 + Grundset mit vier Tiers, unabhängig von Schule und Weg und ohne Krits, die trägt der Fokus
 + Lehrling: Zauber verpatzen erst bei höherem Pegel; die Standfestigkeit senkt dasselbe Verpatzen, statt die Schwelle zu verschieben, beide wirken zusammen
-+ Geselle: geringere Kosten an MP; der Geselle der Schulen senkt sie zusätzlich
++ Geselle: geringere Kosten an MP; der Lehrling der Schulen senkt sie zusätzlich
 + Meister: Zauber klingen schneller ab
 + Göttlich: fehlen MP, bezahlt Ninkasi den Rest mit ihrem Pegel; Bier wird zu Magie, und nüchterner zaubert sie danach sicherer
 + Voraussetzung für Schulen, Wege und Ritual
@@ -964,13 +964,23 @@ Die Brücke vom Pegel zur Magie: Nach einem Kampf hat Ninkasi Pegel aufgebaut, d
 
 ### Schulen
 
-Muster: Lehrling Wirkung, Geselle geringere Kosten, Meister Fläche und Reichweite, göttlich je Schule eigen.
+Muster: Lehrling geringere Kosten, Geselle Wirkung, Meister Dauer der gesetzten Zustände, göttlich je Schule eigen; jede Schule hängt gestaffelt an Magie allgemein (siehe vorne, Form).
 
-+ Zerstörung: Feuer, Säure und Lauge, Strom, reine Magie, Flächen; Klugheit, sekundär Braukunde; göttlich springt die Wirkung auf ein Ziel daneben über
++ Zerstörung: siehe unten
 + Bann: Verwirrung, Schlaf, Verlangsamen, die Kontrolle der Magie; Klugheit, sekundär Sinnlichkeit; göttlich springt ein Bann bei seinem Ende auf einen Nachbarn über; Kontrolle wirkt bei Wiederholung weiter schwächer (siehe [Grundlagen.md](Grundlagen.md), Zeit und Tempo)
 + Segen und Fluch: Stärkung Ninkasis und ihrer Verbündeten, Schwächung der Gegner; Braukunde, sekundär Sinnlichkeit; göttlich wirkt ein Segen auf alle Verbündeten in Sicht
 + Beschwörung: Beschworene werden stärker und bleiben länger, wie viele zugleich, regelt die Führung; Braukunde, sekundär Klugheit; göttlich bringen Beschworene beim Tod einen Nachhall hervor
 + Hellsicht: Orten von Gegenständen und Magie, Kartieren; Klugheit, sekundär Sinnlichkeit; göttlich sieht Ninkasi durch die Augen einer Beschworenen; Telepathie gehört zu Psi
+
+#### Zerstörung
+
+**Im Spiel**
+
++ Eigenschaften: Klugheit, sekundär Braukunde
++ Feuer, Säure und Lauge, Strom, reine Magie, Flächen
++ Lehrling geringere Kosten, Geselle Wirkung, Meister Dauer der gesetzten Zustände nach dem Muster
++ Göttlich: größere Reichweite und, ab höheren Stufen, größere Fläche der Zauber; Flächen sind das Kennzeichen der Schule
++ Magie allgemein (Geselle) senkt die Kosten ebenfalls, beide wirken zusammen; die Alchemie (Meister) vergrößert die Fläche des Gebrauten auf demselben Weg
 
 ### Wege
 
@@ -1117,4 +1127,5 @@ Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 + Brauen im Rausch: betrunken braut Ninkasi am besten; ein Brauskill, der beim Brauen mit Pegel Gelingen oder Güte hebt statt einer Strafe, als Set oder als Kniff einer Schule; das Brauen kennt heute keinen Abzug durch den Pegel (siehe [Brauen.md](Brauen.md), Brauen und Pegel)
 + Mehrere Kessel zugleich (Vorbild Mass Production in EVE Online), nur als Konzept: ein späterer Tier von Brauen allgemein, wenn das Brausystem es trägt; nebeneinander stehende Kessel widersprechen dem Bleiben am Kessel nicht
 + Nachwirkende Schärfe als findbarer Skill: ein Krit der Psi verlängert die Zustände der Fähigkeit wie der Fokus (Meister) die der Zauber; entworfen als Meister von Schärfe und dort nicht genommen, weil er erst mit Psi-Zuständen wirkt und Schärfe nur Psi allgemein verbessern soll; als Fund oder als Meister der Qual denkbar
++ Überspringende Zerstörung als findbarer Skill: die Wirkung eines Zaubers der Zerstörung springt auf ein Ziel daneben über; entworfen als göttlicher Tier von Zerstörung und dort nicht genommen, weil der göttliche Tier Reichweite und Fläche wurde; als Fund denkbar, technisch der Baustein `springen` (siehe [Wirkungen.md](Wirkungen.md))
 + Verbündeter Verderber als findbarer Skill: ein Verderber aus dem eigenen Kessel entsteht auf Ninkasis Seite, statt sie anzugreifen; entworfen als göttlicher Tier von Hygiene (mit einem Meister, der seltener Verderber entstehen lässt) und dort nicht genommen, weil Hygiene ein schmales Nebenset bleibt; berührt Wesenskunde, Bakterien

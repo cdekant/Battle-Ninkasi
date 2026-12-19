@@ -22,6 +22,7 @@ Zuständiges Dokument: docs/Entwicklung.md, Ablauf einer Version. Ein Set ist ei
 + Der Plan nennt: Tiers, Kennungen, Eigenschaften, Modifikatoren mit Zahlen und was sie über alle Stufen und Tiers ergeben, Kosten in EP je Tier; Prozente nach `regeln.lernen.verrechnung` rechnen: die Stufen eines Skills addieren sich (5 × +20 % ist mal 2), erst die Tiers untereinander multiplizieren (vier Tiers je -25 % sind mal 0,32)
 + Prüfen, ob es die Zustände, Schadensarten und Tags gibt, die der Entwurf nennt (z.B. fehlte für Abwehr die Infektion); fehlt eins, gehört die Lösung in den Plan
 + Prüfen, ob das Set nur Daten braucht oder ein fehlendes System (Baustein, Haken, Zustand; die offenen stehen in Punkt 20); dann gehört das System mit in den Plan, samt der Frage, ob System und Set eine Version oder zwei werden
++ Wird ein Datenfeld erstmals über Modifikatoren veränderbar (wie `ziel.reichweite` bei Zerstörung), vorher alle Leser suchen (`grep -rn "definition\.<feld>" src werkzeuge`), auch KI, Zielmodus, Vorschau und Anzeige: sie fragen danach eine gemeinsame Funktion (wie `zielartVon`), sonst zeigt die Oberfläche anderes, als die Logik prüft
 + Vor einem neuen Modifikatorziel im zuständigen System nachsehen, ob es das Ziel schon gibt (`grep -rn "modifiziert(spiel" src/systeme/<system>.js`): beim Gesellen von Brauen allgemein ersparte `brauen.wirkung` neuen Code
 + Schon im Plan `datenproben/arenamuster.js` nach der Kennung des Sets durchsuchen, statt "kein Muster lernt es" anzusagen: ein Muster kann ein Set nennen, bevor es existiert (die Brau-Magierin nannte `brauen_allgemein`), die Arena warnt dann nur; der Plan sagt, welches Muster es lernt und was es dafür abgibt
 + Hängt ein Tier an einem Haken, im Code prüfen, wann er läuft (`faehigkeit_gewirkt` etwa vor der Wirkung, ein Krit steht da noch nicht fest) und was der Effekt eines Auslösers davon bekommt: nur Trägerin, Quelle und Ziel, dazu die `ablage` des Hakens als `werte`, weder `mittel` noch die Ablage des Ereignisses
@@ -74,6 +75,7 @@ Zuständiges Dokument: docs/Entwicklung.md, Ablauf einer Version. Ein Set ist ei
 
 ## 5. Doku nachführen
 
++ Steht das Set in `docs/Skills.md` nur als Punkt unter einer Unterkategorie (Schulen, Wege, Disziplinen), bekommt es eine eigene Überschrift darunter, der Punkt verweist mit "siehe unten" (wie die Gattungen im Kampf)
 + `docs/Skills.md`: unter der Überschrift des Sets als erste Zeile **Im Spiel** (Überschrift selbst unverändert, sonst brechen die Verweise "Skills.md, <Set>"); weicht die Umsetzung vom Entwurf ab (Tiers, Verhältnisse), den Eintrag angleichen; die Zeile "Umsetzung" der Kategorie nennt keine Sets, nur fehlende Systeme, also nachführen, wenn ein System dazukommt
 + `docs/Systemausbau.md`, Punkt 20: das Set in die Zeile "Umgesetzte Sets" eintragen und aus der Reihenfolge der Umsetzung streichen, seine Probewerte streichen, erledigte Bausteine streichen
 + `docs/Entwicklung.md`: Grundgerüst (das Set mit seinen Zahlen) und Messwerte (die Messung ersetzt die vorige der Arena `archetypen`)

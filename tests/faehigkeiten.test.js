@@ -7,7 +7,7 @@ import { holen } from "../src/kern/register.js";
 import { werteAusDaten, modifikatorHinzufuegen } from "../src/kern/werte.js";
 import { effektAnwenden } from "../src/kern/effekte.js";
 import { zustandSetzen } from "../src/systeme/zustaende.js";
-import { zeitBisBereit, risikoWuerfeln, risikochance, faehigkeitenVon, herkunftDer } from "../src/systeme/faehigkeiten.js";
+import { zeitBisBereit, risikoWuerfeln, risikochance, faehigkeitenVon, herkunftDer, zielartVon } from "../src/systeme/faehigkeiten.js";
 import { rohdatenMitTesteintraegen, spielerinSetzen, allesSichtbar } from "./hilfen.js";
 import { befehlGeben } from "../src/kern/spiel.js";
 import { akteurEinreihen } from "../src/kern/zeit.js";
@@ -79,6 +79,35 @@ test("Fähigkeit: Verbrauch nach Modifikatoren, Wirkung am Ziel, Zeit mit den Ta
   assert.deepEqual(feind.letzterVerlust.mittel, { art: "faehigkeit", name: "spucke" });
   assert.ok(meldungen.some((meldung) => meldung.art === "geschoss"));
   assert.equal(meldungen.find((meldung) => meldung.art === "faehigkeit").faehigkeit, "spucke");
+});
+
+test("Fähigkeit: Reichweite und Radius der Zielart nach Modifikatoren mit den Tags der Fähigkeit", () => {
+  const { spiel, hexe, feind } = aufstellen();
+  const daneben = wesen(spiel, 6, 2, "bakterien", 20);
+  const daten = (name) => spiel.daten.faehigkeiten[name];
+  assert.deepEqual(zielartVon(spiel, hexe, daten("flaeche")), daten("flaeche").ziel, "ohne Modifikatoren wie in den Daten");
+  assert.equal(zielartVon(spiel, hexe, daten("schild")), undefined, "ohne ziel keine Zielart");
+
+  // Reichweite: nur für Fähigkeiten mit dem Tag des Modifikators, wirksam beim Prüfen
+  positionSetzen(spiel.zustand, daneben, { x: 8, y: 2 });
+  assert.equal(pruefen(spiel, hexe, benutzen("spucke", { id: daneben.id })), "zu_weit");
+  modifikatorHinzufuegen(hexe, { ziel: "reichweite", tag: "magie", art: "plus", betrag: 2, quelle: "test" });
+  assert.equal(zielartVon(spiel, hexe, daten("spucke")).reichweite, 7);
+  assert.equal(zielartVon(spiel, hexe, daten("langsam")).reichweite, 5, "ohne den Tag unverändert");
+  assert.equal(pruefen(spiel, hexe, benutzen("spucke", { id: daneben.id })), null);
+  assert.equal(daten("spucke").ziel.reichweite, 5, "die Daten bleiben unberührt");
+
+  // Radius: die Fläche um (4,2) erreicht (6,2) erst mit Radius 2
+  positionSetzen(spiel.zustand, daneben, { x: 6, y: 2 });
+  befehlAusfuehren(spiel, hexe, benutzen("flaeche", { x: 4, y: 2 }));
+  vorgangAbschliessen(spiel);
+  assert.deepEqual([feind.werte.lp.aktuell, daneben.werte.lp.aktuell], [15, 20], "Radius 1");
+  modifikatorHinzufuegen(hexe, { ziel: "radius", art: "plus", betrag: 1, quelle: "test" });
+  assert.equal(zielartVon(spiel, hexe, daten("flaeche")).muster.radius, 2);
+  assert.equal(daten("flaeche").ziel.muster.radius, 1, "das Muster der Daten bleibt unberührt");
+  befehlAusfuehren(spiel, hexe, benutzen("flaeche", { x: 4, y: 2 }));
+  vorgangAbschliessen(spiel);
+  assert.deepEqual([feind.werte.lp.aktuell, daneben.werte.lp.aktuell], [10, 15], "Radius 2 trifft auch den Nachbarn");
 });
 
 test("Fähigkeit: Gründe der Ablehnung", () => {

@@ -636,6 +636,16 @@ const MEDITATION = { set: "meditation", primaer: "klugheit", sekundaer: "sinnlic
 const FOKUS = { set: "fokus", primaer: "klugheit", sekundaer: "sinnlichkeit" };
 const FOKUS_ERSTATTUNG = [{ bei: "faehigkeit_vollendet", rolle: "quelle", tag: "magie", nurKritisch: true, ziel: "selbst", effekt: "fokus_erstatten", chance: 10 }];
 
+// Zerstörung: Schule der Magie (Spieldesign in docs/Skills.md, Magie, Schulen), wirkt für Fähigkeiten mit dem Tag
+// zerstoerung; hängt gestaffelt an Magie allgemein. Lehrling -5 % je Stufe auf verbrauch.mp (mal 0,75, mit Magie
+// allgemein (Geselle) mal 0,56: der Probezauber kostet 6 statt 10 MP), Geselle +5 % Schaden je Stufe (mal 1,25, wie der
+// Geselle der Gattungen), Meister +20 % je Stufe auf zustandsdauer_wirken (src/systeme/zustaende.js): Zustände des
+// Zaubers halten bis doppelt so lang, vor den Kürzungen des Ziels; göttlich +1 je Stufe auf die Reichweite und ab Stufe 3
+// und 5 je +1 auf den Radius des Musters (zielartVon, src/systeme/faehigkeiten.js): der Probezauber reicht 7 bis 11
+// statt 6 Felder weit, seine Fläche wächst von Radius 1 auf 2 und 3
+const ZERSTOERUNG = { set: "zerstoerung", primaer: "klugheit", sekundaer: "braukunde" };
+const ZERSTOERUNG_RADIUS = { modifikatoren: [{ ziel: "radius", tag: "zerstoerung", art: "plus", betrag: 1 }] };
+
 // Magieabwehr: gegen Magie (Spieldesign in docs/Skills.md, Magie). Gegen Magie gibt es keine eigene Verteidigung, darum
 // gibt schon der Lehrling +20 Widerstand gegen magie je Stufe (100 Punkte, bei regeln.kampf.halbwertWiderstand 100 der
 // halbe Schaden), Geselle -10 % je Stufe auf die Dauer von Zuständen mit dem Tag bann (magische Kontrolle), Meister
@@ -1131,6 +1141,22 @@ export default {
   fokus_geselle: { ...FOKUS, text: "skill.fokus_geselle", tier: 2, jeStufe: [{ ziel: "kritfaktor", tag: "magie", art: "plus", betrag: 10 }] },
   fokus_meister: { ...FOKUS, text: "skill.fokus_meister", tier: 3, jeStufe: [{ ziel: "zustandsdauer_bei_krit", tag: "magie", art: "prozent", betrag: 20 }] },
   fokus_goettlich: { ...FOKUS, text: "skill.fokus_goettlich", tier: 4, ausloeserJeStufe: FOKUS_ERSTATTUNG },
+  zerstoerung_lehrling: {
+    ...ZERSTOERUNG, text: "skill.zerstoerung_lehrling", tier: 1,
+    voraussetzungen: [{ skill: "magie_allgemein_lehrling", stufe: 3 }],
+    jeStufe: [{ ziel: "verbrauch.mp", tag: "zerstoerung", art: "prozent", betrag: -5 }],
+  },
+  zerstoerung_geselle: { ...ZERSTOERUNG, text: "skill.zerstoerung_geselle", tier: 2, jeStufe: [{ ziel: "schaden", tag: "zerstoerung", art: "prozent", betrag: 5 }] },
+  zerstoerung_meister: {
+    ...ZERSTOERUNG, text: "skill.zerstoerung_meister", tier: 3,
+    voraussetzungen: [{ skill: "magie_allgemein_geselle", stufe: 3 }],
+    jeStufe: [{ ziel: "zustandsdauer_wirken", tag: "zerstoerung", art: "prozent", betrag: 20 }],
+  },
+  zerstoerung_goettlich: {
+    ...ZERSTOERUNG, text: "skill.zerstoerung_goettlich", tier: 4,
+    jeStufe: [{ ziel: "reichweite", tag: "zerstoerung", art: "plus", betrag: 1 }],
+    abStufe: { 3: ZERSTOERUNG_RADIUS, 5: ZERSTOERUNG_RADIUS },
+  },
   magieabwehr_lehrling: { ...MAGIEABWEHR, text: "skill.magieabwehr_lehrling", tier: 1, jeStufe: MAGIEABWEHR_JE_TIER[0] },
   magieabwehr_geselle: { ...MAGIEABWEHR, text: "skill.magieabwehr_geselle", tier: 2, jeStufe: MAGIEABWEHR_JE_TIER[1] },
   magieabwehr_meister: { ...MAGIEABWEHR, text: "skill.magieabwehr_meister", tier: 3, jeStufe: MAGIEABWEHR_JE_TIER[2] },

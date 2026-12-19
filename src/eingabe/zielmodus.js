@@ -17,7 +17,7 @@ import { gesteuerteEntitaet, entitaetMitId, entitaetenAuf, istWesen } from "../k
 import { aufDerKarte } from "../welt/karte.js";
 import { istSichtbar } from "../systeme/sicht.js";
 import { beziehungZwischen, urheberVon } from "../systeme/fraktionen.js";
-import { faehigkeitFuer, faehigkeitPruefen } from "../systeme/faehigkeiten.js";
+import { faehigkeitFuer, faehigkeitPruefen, zielartVon } from "../systeme/faehigkeiten.js";
 import { zielvorschau } from "../systeme/vorschau.js";
 import { wurfReichweite } from "../systeme/werfen.js";
 import { fernwaffeVon, schussZielart } from "../systeme/fernkampf.js";
@@ -104,7 +104,7 @@ export function zielmodusBeginnen(spiel, auswahl, { platz, letztesZielId } = {})
     if (!definition?.ziel || definition.ziel.art === "selbst" || definition.art === "aufrecht") return { befehl };
     const grund = faehigkeitPruefen(spiel, gesteuerte, auswahl.faehigkeit, undefined);
     if (grund && !GRUENDE_DES_ZIELS.includes(grund)) return { grund };
-    zielart = definition.ziel;
+    zielart = zielartVon(spiel, gesteuerte, definition);
   }
   const cursor = startcursor(spiel, auswahl, letztesZielId);
   return { modus: { auswahl: structuredClone(auswahl), zielart, cursor, ...(platz !== undefined && { platz }) } };

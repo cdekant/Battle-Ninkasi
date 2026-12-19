@@ -11,6 +11,6 @@ export default {
   brauen: { text: "skillgruppe.brauen", sets: ["brauen_allgemein", "hygiene"] },
   anlagen_und_fallen: { text: "skillgruppe.anlagen_und_fallen", sets: [] },
   soziales: { text: "skillgruppe.soziales", sets: [] },
-  magie: { text: "skillgruppe.magie", sets: ["magie_allgemein", "meditation", "fokus", "magieabwehr"] },
+  magie: { text: "skillgruppe.magie", sets: ["magie_allgemein", "meditation", "fokus", "zerstoerung", "magieabwehr"] },
   psi: { text: "skillgruppe.psi", sets: ["psi_allgemein", "selbstbeherrschung", "schaerfe", "abschirmen", "willenskraft"] },
 };

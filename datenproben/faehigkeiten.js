@@ -4,9 +4,10 @@
 // fernkaempfer_test (daten/gegner.js). zweck: wozu die KI sie mit der Handlung nutzen wählt (src/ki/nutzen.js).
 // Alle Zahlen vorläufig.
 export default {
-  // Vorläufig für Ninkasi: Fläche auf ein Feld in Sicht, Trefferwurf je Wesen, sie selbst bleibt verschont
+  // Vorläufig für Ninkasi: Fläche auf ein Feld in Sicht, Trefferwurf je Wesen, sie selbst bleibt verschont; ein Zauber
+  // der Zerstörung (Schaden der Art magie auf einer Fläche), damit das Set wirkt
   testfaehigkeit: {
-    text: "faehigkeit.testfaehigkeit", zweck: ["angriff"], tags: ["magie"], verbrauch: { mp: 10 }, abklingzeit: 300, risiko: "magie",
+    text: "faehigkeit.testfaehigkeit", zweck: ["angriff"], tags: ["magie", "zerstoerung"], verbrauch: { mp: 10 }, abklingzeit: 300, risiko: "magie",
     ziel: { art: "feld", reichweite: 6, muster: { art: "kreis", radius: 1 }, trifft: "wesen", ohneUrheber: true }, wirkung: "testfaehigkeit",
   },
   // Vorläufig für Ninkasi: eine Psi-Fähigkeit nach der Norm (10 PP), damit der Glimmer steigt (src/systeme/glimmer.js)

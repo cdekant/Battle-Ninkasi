@@ -10,7 +10,7 @@
 
 import { fraktionVon } from "../kern/zustand.js";
 import { abstand } from "../welt/karte.js";
-import { faehigkeitFuer, faehigkeitPruefen } from "../systeme/faehigkeiten.js";
+import { faehigkeitFuer, faehigkeitPruefen, zielartVon } from "../systeme/faehigkeiten.js";
 import { zielAufloesen, trifftZu } from "../systeme/zielauswahl.js";
 
 const sichtVon = (wesen) => ({ id: wesen.id, fraktion: fraktionVon(wesen) ?? null });
@@ -46,11 +46,13 @@ function trifftVerbuendete(spiel, wesen, zielart, zielangabe) {
 // Befehl für die Fähigkeit name gegen das Ziel oder null; beute: die Beute des Wesens (Vorgabe das Ziel)
 export function faehigkeitsbefehl(spiel, wesen, name, ziel, beute = ziel) {
   const definition = faehigkeitFuer(spiel, wesen, name);
-  if (!definition || !zielPasst(spiel, wesen, definition.ziel, ziel, beute)) return null;
-  const zielangabe = zielangabeFuer(wesen, definition.ziel, ziel);
+  if (!definition) return null;
+  const zielart = zielartVon(spiel, wesen, definition);
+  if (!zielPasst(spiel, wesen, zielart, ziel, beute)) return null;
+  const zielangabe = zielangabeFuer(wesen, zielart, ziel);
   if (zielangabe === null) return null;
   if (faehigkeitPruefen(spiel, wesen, name, zielangabe)) return null;
-  if (trifftVerbuendete(spiel, wesen, definition.ziel, zielangabe)) return null;
+  if (trifftVerbuendete(spiel, wesen, zielart, zielangabe)) return null;
   const befehl = { art: "faehigkeit", faehigkeit: name };
   if (zielangabe !== undefined) befehl.ziel = zielangabe;
   return befehl;

@@ -16,6 +16,7 @@
 //                    kern/spiel.js befehlAusfuehren); nicht mit dauer
 //   voraussetzungen: [{ bedingung, ...parameter }] aus dem Register "modifikatorbedingungen", z.B. pegel_unter (nüchtern)
 //   ziel:            Zielart wie in zielAufloesen (systeme/zielauswahl.js); bei "aktiv" Pflicht
+//                    Modifikatoren auf reichweite und radius (des Musters) mit den Tags, siehe zielartVon
 //   wirkung:         benannter Effekt; mit muster im Ziel auf jede betroffene Entität, bei durchdringendem
 //                    Geschoss auf jedes Wesen der Bahn, sonst einmal auf das Ziel (oder das Feld); mit muster trägt sie
 //                    den Tag flaeche, mit einer Bahn den Tag geschoss, wie die Bausteine fuer_jedes_ziel und geschoss
@@ -122,6 +123,19 @@ export function herkunftDer(spiel, wesen, name) {
 const tagsVon = (definition) => definition.tags || [];
 const umstaendeVon = (definition) => ({ tags: tagsVon(definition) });
 
+// Zielart einer Fähigkeit für die Wirkende: eine Kopie von definition.ziel, deren reichweite und den radius ihres
+// Musters Modifikatoren mit den Tags der Fähigkeit ändern (Zerstörung, göttlich); ohne passende Modifikatoren gleich
+// den Daten, ohne ziel undefined. Jeder Leser der Zielart (Prüfen, Wirken, KI, Zielmodus, Vorschau, Ankündigungen) fragt hier.
+export function zielartVon(spiel, wesen, definition) {
+  const zielart = definition.ziel;
+  if (!zielart) return zielart;
+  const umstaende = umstaendeVon(definition);
+  const ergebnis = { ...zielart };
+  if (zielart.reichweite !== undefined) ergebnis.reichweite = Math.max(0, modifiziert(spiel, wesen, "reichweite", zielart.reichweite, umstaende));
+  if (zielart.muster?.radius !== undefined) ergebnis.muster = { ...zielart.muster, radius: Math.max(0, modifiziert(spiel, wesen, "radius", zielart.muster.radius, umstaende)) };
+  return ergebnis;
+}
+
 // Verbrauch nach Modifikatoren, z.B. { mp: 9 }
 export function verbrauchVon(spiel, wesen, definition) {
   const ergebnis = {};
@@ -215,7 +229,7 @@ export function faehigkeitPruefen(spiel, wesen, name, zielangabe) {
   }
   if (!materialAuswaehlen(spiel, wesen, definition)) return "material_fehlt";
   if (definition.ziel) {
-    const aufloesung = zielAufloesen(spiel, wesen, definition.ziel, zielangabe);
+    const aufloesung = zielAufloesen(spiel, wesen, zielartVon(spiel, wesen, definition), zielangabe);
     if (!aufloesung.ok) return aufloesung.grund;
     if (definition.wirkung) {
       const kontext = { quelleId: wesen.id, zielId: aufloesung.zielId ?? null, ursprung: aufloesung.ursprung, zielfeld: aufloesung.zielpunkt };
@@ -302,7 +316,7 @@ const ablageAusVerbrauch = (verbrauch) => Object.fromEntries(Object.entries(verb
 // Wirkung auf die Ziele, danach der Haken faehigkeit_vollendet mit kritisch, wenn ein Trefferwurf der Wirkung kritisch
 // war (systeme/kampf.js vermerkt das in der gemeinsamen Ablage), z.B. für Fokus (göttlich)
 function wirkungAnwenden(spiel, wesen, name, definition, zielangabe, verbrauch) {
-  const zielart = definition.ziel;
+  const zielart = zielartVon(spiel, wesen, definition);
   const aufloesung = zielAufloesen(spiel, wesen, zielart, zielangabe);
   if (!aufloesung.ok) {
     melden(spiel, "verpufft", { wer: bezugAuf(wesen), faehigkeit: name, grund: aufloesung.grund });
@@ -337,7 +351,7 @@ function zeitergebnis(spiel, wesen, definition) {
 function umlenkzielVon(spiel, wesen, ausgang, definition, zielangabe) {
   const chance = modifiziert(spiel, wesen, `risikoumlenkung.${ausgang.name}`, 0, umstaendeVon(definition));
   if (chance <= 0 || !definition.ziel || definition.ziel.muster) return null;
-  const aufloesung = zielAufloesen(spiel, wesen, definition.ziel, zielangabe);
+  const aufloesung = zielAufloesen(spiel, wesen, zielartVon(spiel, wesen, definition), zielangabe);
   const ziel = aufloesung.ok && aufloesung.zielId ? spiel.zustand.entitaeten[aufloesung.zielId] : null;
   if (!ziel || ziel.id === wesen.id) return null;
   return wurfProzent(spiel, "risikoumlenkung", Math.min(100, chance)) ? ziel : null;
@@ -426,7 +440,7 @@ function faehigkeitAusfuehren(spiel, wesen, name, zielangabe) {
   hakenAusloesen(spiel, "faehigkeit_gewirkt", { quelleId: wesen.id, urheberId: wesen.id, zielId: wesen.id, ursache: "faehigkeit", kettentiefe: 0, mittel: { art: "faehigkeit", name }, tags: [...tagsVon(definition)], faehigkeit: name, verbrauch, kosten });
   if (definition.dauer) {
     const ziel = zielangabe === undefined ? null : structuredClone(zielangabe);
-    const aufloesung = definition.ziel ? zielAufloesen(spiel, wesen, definition.ziel, zielangabe) : null;
+    const aufloesung = definition.ziel ? zielAufloesen(spiel, wesen, zielartVon(spiel, wesen, definition), zielangabe) : null;
     const meldungszusatz = { faehigkeit: name, ankuendigung: definition.ankuendigung ?? null, felder: aufloesung?.ok ? aufloesung.felder : [] };
     const aktion = { art: "faehigkeit", schritteGesamt: definition.dauer.schritte, faehigkeit: name, ziel, verbrauch: { ...verbrauch } };
     if (definition.unterbrechbar) aktion.unterbrechbar = definition.unterbrechbar === true ? ["schaden"] : [...definition.unterbrechbar];
