@@ -132,6 +132,21 @@ export default {
   psi_rueckschlag: {
     schritte: [{ baustein: "schaden", art: "psi", wuerfel: "1W6", mitStaerke: true }],
   },
+  // Zauber der Schule Bann (datenproben/faehigkeiten.js) und die Tontafeln, die sie lehren
+  bann_traegheit: { schritte: [{ baustein: "trefferwurf", genauigkeit: 70, effekt: "bann_traegheit_treffer" }] },
+  bann_traegheit_treffer: { schritte: [{ baustein: "zustand_setzen", zustand: "traegheit" }] },
+  bann_volltrunkenheit: { schritte: [{ baustein: "trefferwurf", genauigkeit: 70, effekt: "bann_volltrunkenheit_treffer" }] },
+  bann_volltrunkenheit_treffer: { schritte: [{ baustein: "zustand_setzen", zustand: "volltrunken" }] },
+  bann_jaehzorn: { schritte: [{ baustein: "trefferwurf", genauigkeit: 70, effekt: "bann_jaehzorn_treffer" }] },
+  bann_jaehzorn_treffer: { schritte: [{ baustein: "zustand_setzen", zustand: "jaehzorn" }] },
+  bann_schlaf: { schritte: [{ baustein: "trefferwurf", genauigkeit: 70, effekt: "bann_schlaf_treffer" }] },
+  bann_schlaf_treffer: { schritte: [{ baustein: "zustand_setzen", zustand: "schlaf" }] },
+  bann_loesung: { schritte: [{ baustein: "zustand_entfernen", tag: "kontrolle" }, { baustein: "zustand_entfernen", tag: "verlangsamung" }] },
+  lehre_bann_traegheit: { schritte: [{ baustein: "faehigkeit_lehren", faehigkeit: "bann_traegheit" }] },
+  lehre_bann_volltrunkenheit: { schritte: [{ baustein: "faehigkeit_lehren", faehigkeit: "bann_volltrunkenheit" }] },
+  lehre_bann_jaehzorn: { schritte: [{ baustein: "faehigkeit_lehren", faehigkeit: "bann_jaehzorn" }] },
+  lehre_bann_schlaf: { schritte: [{ baustein: "faehigkeit_lehren", faehigkeit: "bann_schlaf" }] },
+  lehre_bann_loesung: { schritte: [{ baustein: "faehigkeit_lehren", faehigkeit: "bann_loesung" }] },
   // Kontrollverlust einer Psi-Fähigkeit: Rückschlag und für eine Weile verwirrt; vorläufig
   psi_kontrollverlust: {
     schritte: [{ baustein: "schaden", art: "psi", wuerfel: "1W6", mitStaerke: true }, { baustein: "zustand_setzen", zustand: "verwirrt", dauer: 300, mitStaerke: true }],

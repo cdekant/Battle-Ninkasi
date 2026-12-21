@@ -48,7 +48,7 @@ export default {
     text: "arenamuster.brau_magierin",
     eigenschaften: eigenschaften("klugheit", "braukunde", "koerperlichkeit"),
     verteilung: [{ sets: ["magie_allgemein", "bann", "zerstoerung", "fokus", "alchemie", "werfen", "mp_regeneration", "fernsicht", "meditation", "brauen_allgemein"] }, ...DANACH],
-    faehigkeiten: ["testfaehigkeit"],
+    faehigkeiten: ["testfaehigkeit", "bann_traegheit"],
     taktik: "fernkampf",
     gepaeck: [{ typ: "brandflasche", anzahl: 2 }, { typ: "feuergift", anzahl: 2, grad: 3 }, { typ: "bier", anzahl: 2 }],
     werte: { pegel: 200 },

@@ -41,4 +41,10 @@ export default {
   // Tontafeln, die eine Brauschule lehren (Baustein brauschule_lernen, src/systeme/brauschulen.js), und vergehen
   tontafel_sumerische_tradition: { text: "gegenstand.tontafel", aufhebbar: true, gewicht: 300, lesbar: { effekt: "brauschule_sumerische_tradition" } },
   tontafel_reinheitsgebot: { text: "gegenstand.tontafel", aufhebbar: true, gewicht: 300, lesbar: { effekt: "brauschule_reinheitsgebot" } },
+  // Tontafeln, die einen Zauber der Schule Bann lehren (Baustein faehigkeit_lehren)
+  tontafel_bann_traegheit: { text: "gegenstand.tontafel", aufhebbar: true, gewicht: 300, lesbar: { effekt: "lehre_bann_traegheit" } },
+  tontafel_bann_volltrunkenheit: { text: "gegenstand.tontafel", aufhebbar: true, gewicht: 300, lesbar: { effekt: "lehre_bann_volltrunkenheit" } },
+  tontafel_bann_jaehzorn: { text: "gegenstand.tontafel", aufhebbar: true, gewicht: 300, lesbar: { effekt: "lehre_bann_jaehzorn" } },
+  tontafel_bann_schlaf: { text: "gegenstand.tontafel", aufhebbar: true, gewicht: 300, lesbar: { effekt: "lehre_bann_schlaf" } },
+  tontafel_bann_loesung: { text: "gegenstand.tontafel", aufhebbar: true, gewicht: 300, lesbar: { effekt: "lehre_bann_loesung" } },
 };

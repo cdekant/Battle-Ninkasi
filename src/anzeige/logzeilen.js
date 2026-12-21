@@ -196,6 +196,8 @@ export function zeilenAusMeldung(kontext, meldung) {
       const schluessel = hatSchluessel(eigenerSchluessel) ? eigenerSchluessel : `log.zustand_${vorgang}`;
       return geschehen(text(schluessel, { ...meldung, zustand: kontext.zustandsname(meldung.zustand) }));
     }
+    case "zustand_springt":
+      return geschehen(text("log.zustand_springt", { ...meldung, zustand: kontext.zustandsname(meldung.zustand) }));
     // Ersatzwirkungen (systeme/ersatz.js): eigener Text, sonst nach Haken und Herkunft (gegenstand, zustand, selbst)
     case "ersatz_gewirkt": {
       const herkunft = meldung.was ? "gegenstand" : meldung.zustand ? "zustand" : "selbst";

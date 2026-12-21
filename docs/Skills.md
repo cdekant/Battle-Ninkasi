@@ -967,7 +967,7 @@ Die Brücke vom Pegel zur Magie: Nach einem Kampf hat Ninkasi Pegel aufgebaut, d
 Muster: Lehrling geringere Kosten, Geselle Wirkung, Meister Dauer der gesetzten Zustände, göttlich je Schule eigen; jede Schule hängt gestaffelt an Magie allgemein (siehe vorne, Form).
 
 + Zerstörung: siehe unten
-+ Bann: Verwirrung, Schlaf, Verlangsamen, die Kontrolle der Magie; Klugheit, sekundär Sinnlichkeit; göttlich springt ein Bann bei seinem Ende auf einen Nachbarn über; Kontrolle wirkt bei Wiederholung weiter schwächer (siehe [Grundlagen.md](Grundlagen.md), Zeit und Tempo)
++ Bann: siehe unten
 + Segen und Fluch: Stärkung Ninkasis und ihrer Verbündeten, Schwächung der Gegner; Braukunde, sekundär Sinnlichkeit; göttlich wirkt ein Segen auf alle Verbündeten in Sicht
 + Beschwörung: Beschworene werden stärker und bleiben länger, wie viele zugleich, regelt die Führung; Braukunde, sekundär Klugheit; göttlich bringen Beschworene beim Tod einen Nachhall hervor
 + Hellsicht: Orten von Gegenständen und Magie, Kartieren; Klugheit, sekundär Sinnlichkeit; göttlich sieht Ninkasi durch die Augen einer Beschworenen; Telepathie gehört zu Psi
@@ -981,6 +981,21 @@ Muster: Lehrling geringere Kosten, Geselle Wirkung, Meister Dauer der gesetzten 
 + Lehrling geringere Kosten, Geselle Wirkung, Meister Dauer der gesetzten Zustände nach dem Muster
 + Göttlich: größere Reichweite und, ab höheren Stufen, größere Fläche der Zauber; Flächen sind das Kennzeichen der Schule
 + Magie allgemein (Geselle) senkt die Kosten ebenfalls, beide wirken zusammen; die Alchemie (Meister) vergrößert die Fläche des Gebrauten auf demselben Weg
+
+#### Bann
+
+**Im Spiel** (Zahlen in [Entwicklung.md](Entwicklung.md), Grundgerüst)
+
++ Eigenschaften: Klugheit, sekundär Sinnlichkeit
++ Die Kontrolle der Magie: ein Bann legt sich von außen auf Körper und Trieb (Trägheit, Volltrunkenheit, Jähzorn, Schlaf); Psi greift in den Geist, Furcht, Zuneigung und Beherrschung gehören dort zu den Disziplinen Furcht und Kontrolle
++ Die Zauber kommen aus der Welt, das Set macht sie wirksamer; ohne den Lehrling misslingen sie oft
++ Wer bannt, kann auch lösen: Kontrolle an Ninkasi oder einem anderen Wesen aufheben gehört zum Bann, stärken zu Segen und Fluch
++ Lehrling geringere Kosten nach dem Muster
++ Geselle: der Bann wirkt kräftiger, Trägheit bremst mehr, Volltrunkene fehlen öfter, Jähzornige schlagen härter zu, Schlafende schlafen nach einem Angriff manchmal weiter
++ Meister Dauer nach dem Muster; die Magieabwehr eines Ziels hebt das teils wieder auf, gewollt
++ Göttlich: läuft ein Bann ab oder stirbt sein Ziel, springt er auf einen Feind in der Nähe über, anfangs nur manchmal, voll gelernt immer; jeder Bann springt nur einmal
++ Kontrolle wirkt bei Wiederholung weiter schwächer (siehe [Grundlagen.md](Grundlagen.md), Zeit und Tempo); Fokus (Meister) und Meditation verlängern ebenfalls, alle multiplizieren sich
++ Jähzorn trifft auch Ninkasi: wirkt ein Gegner ihn auf sie, greift sie eine Weile an, wer am nächsten steht
 
 ### Wege
 
@@ -1019,7 +1034,7 @@ Muster: Lehrling geringere Kosten, Geselle Wirkung, Meister Dauer der gesetzten 
 + Eine magische Verwirrung ist zugleich geistige Kontrolle: Willenskraft (Meister) und Magieabwehr (Geselle) kürzen sie beide (siehe Psi, Willenskraft)
 + Tiers: Lehrling Widerstand, Geselle magische Kontrolle hält kürzer, Meister Flüche halten kürzer, göttlich wer sie mit Magie trifft, nährt ihre Zauber: der abgewehrte Magieschaden füllt die MP, das Gegenstück zum göttlichen Tier der Willenskraft
 
-Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Kampfwerte (Schadensart und Tag `magie`) und Stoffwechsel (Vorrat aus Widerstand), [Wirkungen.md](Wirkungen.md), Fähigkeiten (Risikotabellen mit verschobener Kurve, MP aus dem Pegel, Unterhalt, lange Aktionen, Lehren, Haken `faehigkeit_vollendet`, Meditation mit Sammlung und Klarheit) und Zustände (Tags `bann` und `fluch`, Dauer bei Krit und nach dem Mittel); offen: die Systeme der übrigen Sets, verzauberte Braupaddel, Schriftrollen schreiben, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
+Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Kampfwerte (Schadensart und Tag `magie`) und Stoffwechsel (Vorrat aus Widerstand), [Wirkungen.md](Wirkungen.md), Fähigkeiten (Risikotabellen mit verschobener Kurve, MP aus dem Pegel, Unterhalt, lange Aktionen, Lehren, Haken `faehigkeit_vollendet`, Meditation mit Sammlung und Klarheit) und Zustände (Tags `bann` und `fluch`, Dauer bei Krit und nach dem Mittel, Kraft und Überspringen); offen: die Systeme der übrigen Sets, verzauberte Braupaddel, Schriftrollen schreiben, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Psi
 
@@ -1053,8 +1068,8 @@ Die angeborene Fähigkeit des PP-Vorrats (siehe [Charakter.md](Charakter.md), F�
 ### Disziplinen
 
 + Telepathie: Sinnlichkeit, sekundär Klugheit; Wesen durch Wände spüren, Gedanken lesen (Absichten, Tempo), Gedankenstich als Psi-Schaden; göttlich sieht Ninkasi durch die Sinne eines Ziels
-+ Furcht: Sinnlichkeit, sekundär Körperlichkeit; Furcht, Panik, Wahn; göttlich steckt Panik die Nachbarn an
-+ Kontrolle: Sinnlichkeit, sekundär Klugheit; ein Wesen kämpft für Ninkasi, Zwietracht; göttlich springt die Kontrolle beim Tod des Ziels über; Voraussetzung, falls die Besessenheit kommt (Idee in [Ausblick.md](Ausblick.md), Steuerung anderer Wesen)
++ Furcht: Sinnlichkeit, sekundär Körperlichkeit; Furcht, Terror, Panik, Wahn; göttlich steckt Panik die Nachbarn an
++ Kontrolle: Sinnlichkeit, sekundär Klugheit; ein Wesen kämpft für Ninkasi, Liebe (es greift sie nicht an), Zwietracht; göttlich springt die Kontrolle beim Tod des Ziels über; Voraussetzung, falls die Besessenheit kommt (Idee in [Ausblick.md](Ausblick.md), Steuerung anderer Wesen)
 + Ortswechsel: Sinnlichkeit, sekundär Gewandtheit; Blinzeln, Teleport; Meister nimmt ein Ziel mit, göttlich Platztausch mit einem Gegner
 + Psychokinese: Sinnlichkeit, sekundär Trinkfestigkeit; Stoßen, Geschosse ablenken, Pyrokinese (Getrunkenes oder Alkohol am Boden mit dem Geist entzünden); göttlich ein Kraftfeld
 + Qual (Entwurf): Sinnlichkeit, sekundär Trinkfestigkeit; Psi-Schaden über Zeit, die Fähigkeiten setzen einen Nachhall, der am Geist des Ziels nagt; Lehrling stärkerer Nachhall, Geselle geringere Kosten, Meister und göttlich offen; Qual wirkt nach, der Gedankenstich der Telepathie sofort

@@ -13,6 +13,18 @@ export default {
   // Vorläufig: Kontrollverlust der Psi (datenproben/risiken.js), Schritte weichen ab und treffen auch Verbündete; als
   // geistige Kontrolle (Tag geist) kürzt ihn Willenskraft (Meister)
   verwirrt: { text: "zustand.verwirrt", adjektiv: "adjektiv.verwirrt", tags: ["kontrolle", "geist"], dauer: 300, befehl: { veraenderer: "abweichen", chance: 50, freundeAngreifen: true } },
+  // Zustände der Schule Bann (daten/skills.js): magische Kontrolle, die Magieabwehr (Geselle) kürzt; die Kraft des Banns
+  // (Geselle) skaliert ihre Modifikatoren und Chancen, beim Schlaf die Chance, nach einem Angriff weiterzuschlafen
+  traegheit: { text: "zustand.traegheit", adjektiv: "adjektiv.traege", tags: ["kontrolle", "bann", "verlangsamung"], dauer: 400, modifikatoren: [{ ziel: "kosten.alle", art: "prozent", betrag: 100 }] },
+  // wie Ninkasis Vollrausch ab 32 ‰ (daten/ninkasi.js, rausch), ohne Filmriss; andere Wesen haben keinen Pegel
+  volltrunken: {
+    text: "zustand.volltrunken", adjektiv: "adjektiv.volltrunken", tags: ["kontrolle", "bann"], dauer: 400,
+    befehl: [{ veraenderer: "abweichen", chance: 30, nurSchritte: true }, { veraenderer: "daneben_schlagen", chance: 30 }],
+    modifikatoren: [{ ziel: "genauigkeit", art: "plus", betrag: -20 }],
+  },
+  // greift das nächste Wesen an, wer es auch sei; trifft er Ninkasi, führt die KI sie für die Dauer
+  jaehzorn: { text: "zustand.jaehzorn", adjektiv: "adjektiv.jaehzornig", tags: ["kontrolle", "bann"], dauer: 300, ki: { modul: "jagen", trifft: "wesen" }, modifikatoren: [{ ziel: "schaden", art: "prozent", betrag: 20 }] },
+  schlaf: { text: "zustand.schlaf", adjektiv: "adjektiv.schlafend", tags: ["kontrolle", "bann", "wehrlos"], dauer: 400, handlungsunfaehig: true, endetNachAngriff: true },
   // Absud (datenproben/absudrichtungen.js): Dauer und Stärke setzt der Absud; Beträge je Stärke 1; brennend und veraetzt
   // tragen ihre Schadensart als Tag, als Folgeschaden kürzt sie die Abhärtung (src/systeme/zustaende.js, zustandsdauer)
   feuerschutz: { text: "zustand.feuerschutz", modifikatoren: [{ ziel: "widerstand", tag: "feuer", art: "plus", betrag: 10 }, { ziel: "schaden", tag: "feuer", art: "prozent", betrag: 10 }] },

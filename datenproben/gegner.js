@@ -149,6 +149,24 @@ export default {
     },
   },
 
+  // Bannweberin (Set Bann): Stärke 2 der Normierung, bannt aus Abstand mit dem Jähzorn, Ninkasi greift dann das nächste
+  // Wesen an, wer es auch sei; ihre MP reichen für drei Zauber, ohne Skills misslingt ihr jeder vierte; vorläufig
+  bannweberin: {
+    vorlage: "normwesen",
+    text: "wesen.bannweberin",
+    werte: { lp: { grundwert: 22 }, mp: { grundwert: 30 } },
+    ep: 70,
+    angriffe: [{ name: "normschlag", genauigkeit: 47, effekt: "normschlag_2" }],
+    faehigkeiten: ["bann_jaehzorn"],
+    ki: {
+      modul: "jagen", letzteBekanntePosition: null,
+      handlungen: [
+        { handlung: "faehigkeit", name: "bann_jaehzorn", abstandAb: 2 },
+        { handlung: "abstand_halten", abstand: 4 },
+      ],
+    },
+  },
+
   // Psi-Jägerin (src/systeme/glimmer.js): kommt ab Glimmer 30, kennt Ninkasis Ort; Stärke 3 der Normierung mit
   // Psi-Schaden; in keiner Population, später werden die Geister früherer Läufe zu Jägerinnen; vorläufig
   psi_jaegerin: {

@@ -35,20 +35,25 @@
 //   losreissbar, endetMitWaffe: siehe systeme/festhalten.js
 //   endetNachAngriff: true  endet mit dem Grund "verbraucht" nach dem nächsten Trefferwurf gegen die Trägerin, von wem
 //                 auch immer (systeme/kampf.js trefferwurf), z.B. getäuscht durch die Finte (Fechten)
+//                 trägt die Instanz eine kraft über 100, hält er mit dem Überschuss als Chance in Prozent weiter (Wurf
+//                 weiterhalten; Bann (Geselle) am Schlaf)
 //   endetNachZug: true  endet mit dem Grund "verbraucht" nach der nächsten eigenen Aktion der Trägerin, die nach dem Setzen
 //                 beginnt (vor_befehl merkt sie an der Instanz als zugBegonnen, zug_ende beendet); ein erzwungenes Warten
 //                 der Handlungsunfähigen zählt als Aktion (Letzter Stand)
 //   unterhalt: { mp: 2 } kostet die Trägerin je Welttick, vor jeTick; Modifikatoren auf unterhalt.<wert> mit den Tags;
 //              reicht ein Vorrat nicht, endet der Zustand mit dem Grund "unterhalt" (aufrechterhaltene Zauber)
 //   handlungsunfaehig: true  die Trägerin muss warten (Ninkasi: jede Eingabe wird zu warten, siehe kern/spiel.js)
-//   befehl: { veraenderer, ...parameter }  verändert jeden Befehl der Trägerin (Register "befehlsveraenderer")
+//   befehl: { veraenderer, ...parameter } oder eine Liste davon  verändert jeden Befehl der Trägerin, der Reihe nach
+//                 (Register "befehlsveraenderer")
 //   ki: { modul, ...parameter }            überlagert die KI, bei Ninkasi übernimmt sie die KI für die Dauer
 //   fraktion: "urheber" | "eigene" | Name  überlagert die Fraktion ("eigene": mit allen verfeindet)
 //   bewegung: Bewegungsart                  überlagert die Bewegungsart (Levitation, Phasen; welt/karte.js)
 //   Fraktion, KI und Adjektiv werden beim Beginn in die Instanz geschrieben; es gilt die jüngste Überlagerung; das
 //   Adjektiv steht so im Bezug der Meldungen (kern/ereignisse.js bezugAuf), ohne die Daten zu fragen
 // Instanz an der Entität: zustaende: [{ nummer, name, quelleId, urheberId, urheberFraktion, beginn, ende, staerke, stapel,
-//   abstandHoechstens?, zugBegonnen? }]
+//   abstandHoechstens?, zugBegonnen?, kraft?, gesprungen? }]
+//   kraft: Prozent, mit denen die Quelle ihn wirkt (Modifikator "zustandskraft"), nur wenn nicht 100; skaliert die Stärke
+//   gesprungen: true, wenn er von einer anderen Trägerin übergesprungen ist (systeme/zustandssprung.js)
 //   dazu ausFaehigkeit, wenn eine aufrechte Fähigkeit ihn gesetzt hat (systeme/faehigkeiten.js)
 // Immunität: Wesen mit immunGegenZustaende: ["blutung"] (Tags) bekommen keinen Zustand mit einem dieser Tags
 // Tags mit Mechanik: "kontrolle" (abnehmende Kontrolle, kontrollDauer), "wehrlos" (sicher getroffen, systeme/kampf.js)
@@ -116,13 +121,14 @@ export function hatZustand(entitaet, name) {
   return (entitaet.zustaende || []).some((instanz) => instanz.name === name);
 }
 
-// Stärke in Prozent nach dem Verlauf (100 = Stärke 1 zu Beginn eines gleichbleibenden Zustands)
+// Stärke in Prozent nach dem Verlauf und der Kraft (100 = Stärke 1 zu Beginn eines gleichbleibenden Zustands)
 export function staerkeProzent(spiel, instanz) {
   const definition = definitionVon(spiel, instanz.name);
   const kurve = Array.isArray(definition.verlauf) ? definition.verlauf : VERLAEUFE[definition.verlauf ?? "gleichbleibend"];
   const dauer = instanz.ende === null ? 0 : instanz.ende - instanz.beginn;
   const anteilProzent = dauer > 0 ? Math.floor(((spiel.zustand.zeit - instanz.beginn) * 100) / dauer) : 0;
-  return instanz.staerke * wertAufKurve(kurve, anteilProzent);
+  const prozent = instanz.staerke * wertAufKurve(kurve, anteilProzent);
+  return instanz.kraft === undefined ? prozent : prozentVon(prozent, instanz.kraft);
 }
 
 const modifikatorQuelle = (instanz) => `zustand:${instanz.nummer}`;
@@ -175,6 +181,8 @@ function neueInstanz(spiel, traegerin, name, angaben, ende) {
     quelleId: angaben.quelleId, urheberId: angaben.urheberId, urheberFraktion: angaben.urheberFraktion,
     beginn: zustand.zeit, ende, staerke: angaben.staerke, stapel: 1,
   };
+  if (angaben.kraft !== 100) instanz.kraft = angaben.kraft;
+  if (angaben.gesprungen) instanz.gesprungen = true;
   const definition = definitionVon(spiel, name);
   if (definition.fraktion !== undefined) {
     const nachArt = { urheber: angaben.urheberFraktion, eigene: `eigene:${instanz.nummer}` };
@@ -203,6 +211,13 @@ function dauerErneuern(spiel, instanz, angaben, ende) {
   instanz.ende = ende;
 }
 
+// Eine Auffrischung behält die höhere Kraft
+function kraftErneuern(instanz, kraft) {
+  const hoehere = Math.max(instanz.kraft ?? 100, kraft);
+  if (hoehere !== 100) instanz.kraft = hoehere;
+  else delete instanz.kraft;
+}
+
 // Dauer eines Zustands an der Trägerin: Modifikatoren auf "dauer.zustand" mit den Tags des Zustands (Abhärtung kürzt so
 // Folgeschaden mit dem Tag seiner Schadensart, z.B. brennend mit "feuer"); unbegrenzt bleibt unbegrenzt, eine Dauer
 // über 0 wird nie kürzer als 1
@@ -217,8 +232,8 @@ export function istImmunGegen(traegerin, definition) {
   return Boolean(immun?.length) && (definition.tags || []).some((tag) => immun.includes(tag));
 }
 
-// Setzt einen Zustand nach seiner Stapelregel; angaben: { quelleId, urheberId, urheberFraktion, dauer?, staerke?, kettentiefe?,
-// kontrolleGeprueft? }. Ein Zustand mit dem Tag "kontrolle" und einer Dauer wirkt nach kontrollDauer kürzer oder gar
+// Setzt einen Zustand nach seiner Stapelregel; angaben: { quelleId, urheberId, urheberFraktion, dauer?, staerke?, kraft?, gesprungen?,
+// kettentiefe?, kontrolleGeprueft? }. Ein Zustand mit dem Tag "kontrolle" und einer Dauer wirkt nach kontrollDauer kürzer oder gar
 // nicht, außer die Dauer ist schon so bemessen (kontrolleGeprueft, Betäubung). Vorher verrechnet zustandsdauer die
 // Modifikatoren der Trägerin auf die Dauer.
 // Gibt die betroffene Instanz zurück oder null, wenn die Anwendung nichts geändert hat (auch bei Immunität).
@@ -237,7 +252,7 @@ export function zustandSetzen(spiel, traegerin, name, angaben = {}) {
   const vollstaendig = {
     quelleId: angaben.quelleId ?? null, urheberId: angaben.urheberId ?? angaben.quelleId ?? null,
     urheberFraktion: angaben.urheberFraktion ?? fraktionVon(spiel.zustand.entitaeten[angaben.urheberId ?? angaben.quelleId]) ?? null,
-    staerke: angaben.staerke ?? 1, kettentiefe: angaben.kettentiefe ?? 0,
+    staerke: angaben.staerke ?? 1, kraft: angaben.kraft ?? 100, gesprungen: Boolean(angaben.gesprungen), kettentiefe: angaben.kettentiefe ?? 0,
   };
   const dauer = angaben.dauer ?? definition.dauer;
   const ende = dauer === undefined ? null : spiel.zustand.zeit + dauer;
@@ -257,15 +272,18 @@ function nachStapelregel(spiel, traegerin, name, definition, vollstaendig, ende)
   if (regel === "staerkster") {
     if (vollstaendig.staerke < instanz.staerke) return null;
     instanz.staerke = vollstaendig.staerke;
+    kraftErneuern(instanz, vollstaendig.kraft);
     dauerErneuern(spiel, instanz, vollstaendig, ende);
   } else if (regel === "aufaddieren") {
     if (instanz.stapel < hoechstStapel) {
       instanz.stapel++;
       instanz.staerke += vollstaendig.staerke;
     }
+    kraftErneuern(instanz, vollstaendig.kraft);
     dauerErneuern(spiel, instanz, vollstaendig, ende);
   } else {
     instanz.staerke = Math.max(instanz.staerke, vollstaendig.staerke);
+    kraftErneuern(instanz, vollstaendig.kraft);
     dauerErneuern(spiel, instanz, vollstaendig, ende);
   }
   return instanz;
@@ -328,7 +346,7 @@ export function zustandBeenden(spiel, traegerin, instanz, grund, kettentiefe = 0
   zustaendeGeaendert(spiel.zustand, traegerin);
   if (traegerin.zustaende.length === 0) delete traegerin.zustaende;
   melden(spiel, "zustand_endet", { wer: bezugAuf(traegerin), zustand: instanz.name, grund });
-  hakenAusloesen(spiel, "zustand_endet", hakenKontext(traegerin, instanz, kettentiefe, { grund }));
+  hakenAusloesen(spiel, "zustand_endet", hakenKontext(traegerin, instanz, kettentiefe, { grund, instanz }));
   const definition = definitionVon(spiel, instanz.name);
   zustandsEffekt(spiel, traegerin, instanz, definition.beimEnde, kettentiefe);
   if (grund === "abgelaufen" && spiel.zustand.entitaeten[traegerin.id]) zustandsEffekt(spiel, traegerin, instanz, definition.beimAblauf, kettentiefe);
@@ -393,10 +411,14 @@ export function quelleEntfaellt(spiel, quelleId, kettentiefe = 0) {
 
 anmelden("haken", "nach_tod", (spiel, kontext) => quelleEntfaellt(spiel, kontext.zielId, kontext.kettentiefe ?? 0));
 
-// Nach einem Trefferwurf gegen die Trägerin enden ihre Zustände mit endetNachAngriff (systeme/kampf.js trefferwurf)
+// Nach einem Trefferwurf gegen die Trägerin enden ihre Zustände mit endetNachAngriff (systeme/kampf.js trefferwurf); die
+// Kraft über 100 ist die Chance, dass einer weiterhält
 export function zustaendeNachAngriffBeenden(spiel, traegerin) {
   for (const instanz of [...(traegerin.zustaende || [])]) {
-    if (definitionVon(spiel, instanz.name).endetNachAngriff) zustandBeenden(spiel, traegerin, instanz, "verbraucht");
+    if (!definitionVon(spiel, instanz.name).endetNachAngriff) continue;
+    const weiterhalten = (instanz.kraft ?? 100) - 100;
+    if (weiterhalten > 0 && wurfProzent(spiel, "weiterhalten", Math.min(100, weiterhalten))) continue;
+    zustandBeenden(spiel, traegerin, instanz, "verbraucht");
   }
 }
 
@@ -432,14 +454,16 @@ anmelden("haken", "zug_ende", (spiel, kontext) => {
   }
 });
 
-// Befehl verändern: jeder Zustand mit befehl wendet seinen Veränderer an, in der Reihenfolge der Zustände
+// Befehlsveränderungen eines Zustands als Liste (befehl: einer oder mehrere)
+export const befehlsveraenderungen = (definition) => (definition.befehl === undefined ? [] : [definition.befehl].flat());
+
+// Befehl verändern: jeder Zustand mit befehl wendet seine Veränderer an, in der Reihenfolge der Zustände
 anmelden("haken", "vor_befehl", (spiel, kontext) => {
   const akteur = spiel.zustand.entitaeten[kontext.akteurId];
   for (const instanz of [...(akteur?.zustaende || [])]) {
-    const veraenderung = definitionVon(spiel, instanz.name).befehl;
-    if (!veraenderung) continue;
-    const { veraenderer, ...parameter } = veraenderung;
-    kontext.befehl = holen("befehlsveraenderer", veraenderer)(spiel, akteur, kontext.befehl, parameter, staerkeProzent(spiel, instanz));
+    for (const { veraenderer, ...parameter } of befehlsveraenderungen(definitionVon(spiel, instanz.name))) {
+      kontext.befehl = holen("befehlsveraenderer", veraenderer)(spiel, akteur, kontext.befehl, parameter, staerkeProzent(spiel, instanz));
+    }
   }
 });
 
@@ -469,6 +493,13 @@ export function dauerDesMittels(spiel, kontext, dauer) {
   return Math.max(1, modifiziert(spiel, quelle, "zustandsdauer_wirken", dauer, { gegenueberId: kontext.zielId, tags: kontext.tags || [] }));
 }
 
+// Kraft eines Zustands in Prozent, wie die Quelle ihn wirkt: Modifikator "zustandskraft" mit den Tags des Effekts (Bann,
+// Geselle), nie unter 0; ohne Quelle 100
+export function kraftDerQuelle(spiel, kontext) {
+  const quelle = spiel.zustand.entitaeten[kontext.quelleId];
+  return quelle ? Math.max(0, modifiziert(spiel, quelle, "zustandskraft", 100, { gegenueberId: kontext.zielId, tags: kontext.tags || [] })) : 100;
+}
+
 // mitStaerke: true skaliert die Dauer mit werte.staerkeProzent der Ablage (Ausgang einer Risikotabelle, Selbstbeherrschung);
 // unbegrenzt bleibt unbegrenzt
 function dauerMitStaerke(kontext, parameter, dauer) {
@@ -482,7 +513,7 @@ bausteinAnmelden("zustand_setzen", { zustand: "zustand", dauer: "ganzzahl?", sta
   const dauer = dauerDesMittels(spiel, kontext, dauerDerQuelle(spiel, kontext, definition, dauerMitStaerke(kontext, parameter, parameter.dauer ?? definition.dauer)));
   zustandSetzen(spiel, spiel.zustand.entitaeten[kontext.zielId], parameter.zustand, {
     quelleId: kontext.quelleId, urheberId: kontext.urheberId, urheberFraktion: kontext.urheberFraktion,
-    dauer: dauerBeiKrit(spiel, kontext, definition, dauer), staerke: parameter.staerke, kettentiefe: kontext.kettentiefe,
+    dauer: dauerBeiKrit(spiel, kontext, definition, dauer), staerke: parameter.staerke, kraft: kraftDerQuelle(spiel, kontext), kettentiefe: kontext.kettentiefe,
   });
 }, { brauchtZiel: true });
 

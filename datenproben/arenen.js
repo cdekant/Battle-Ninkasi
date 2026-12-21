@@ -30,6 +30,13 @@ const ALCHEMISTIN = {
 };
 const ALCHEMIE_GESELLE = { ...ALCHEMISTIN.skills, alchemie_lehrling: 2000, alchemie_geselle: 4000 };
 
+// Bannt mit der Trägheit aus der Ferne und zaubert dann, weit genug sehend und mit den Voraussetzungen des Banns
+const BANNENDE = {
+  grundausstattung: false, faehigkeiten: ["bann_traegheit"],
+  skills: { fernsicht_lehrling: 2000, fernsicht_geselle: 4000, magie_allgemein_lehrling: 2000, magie_allgemein_geselle: 4000 },
+};
+const BANN_GESELLE = { ...BANNENDE.skills, bann_lehrling: 2000, bann_geselle: 4000 };
+
 export default {
   essigbakterien: {
     text: "arena.essigbakterien", karte: "arena_offen", taktik: "nahkampf",
@@ -252,6 +259,24 @@ export default {
       gegner: {
         drei_s3: { wellen: [[{ typ: "normwesen_3", anzahl: 3 }]] },
         drei_s4: { wellen: [[{ typ: "normwesen_4", anzahl: 3 }]] },
+      },
+    },
+  },
+  // Bann (daten/skills.js): Ninkasi bannt mit der Trägheit und zaubert, ohne das Set, mit Lehrling und Geselle 5 und mit
+  // allen vier Tiers 5, gegen ein starkes und gegen drei Normwesen aus 8 Feldern Abstand
+  bann: {
+    text: "arena.bann", karte: "arena_offen", taktik: "fernkampf", abstand: 8,
+    ninkasi: BANNENDE,
+    wellen: [[{ typ: "normwesen_4" }]],
+    varianten: {
+      ninkasi: {
+        ohne: BANNENDE,
+        geselle: { ...BANNENDE, skills: BANN_GESELLE },
+        alle: { ...BANNENDE, skills: { ...BANN_GESELLE, bann_meister: 8000, bann_goettlich: 16000 } },
+      },
+      gegner: {
+        s5: { wellen: [[{ typ: "normwesen_5" }]] },
+        drei_s3: { wellen: [[{ typ: "normwesen_3", anzahl: 3 }]] },
       },
     },
   },

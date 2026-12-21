@@ -19,5 +19,7 @@ export default {
     { typ: "schleimmonster", gewicht: 2, tiefe: [1, 1] },
     { typ: "schleimmonster", gewicht: 4, tiefe: [2, 2] },
     { typ: "schleimmonster", gewicht: 6, tiefe: [3, 3] },
+    // Bannweberin (Set Bann): macht Ninkasi jähzornig, selten und erst in Tiefe 3
+    { typ: "bannweberin", gewicht: 3, tiefe: [3, 3] },
   ],
 };

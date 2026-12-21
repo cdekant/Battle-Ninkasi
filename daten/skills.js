@@ -646,6 +646,15 @@ const FOKUS_ERSTATTUNG = [{ bei: "faehigkeit_vollendet", rolle: "quelle", tag: "
 const ZERSTOERUNG = { set: "zerstoerung", primaer: "klugheit", sekundaer: "braukunde" };
 const ZERSTOERUNG_RADIUS = { modifikatoren: [{ ziel: "radius", tag: "zerstoerung", art: "plus", betrag: 1 }] };
 
+// Bann: Schule der magischen Kontrolle (Spieldesign in docs/Skills.md, Magie, Schulen), wirkt auf Fähigkeiten mit dem Tag
+// bann; hängt gestaffelt an Magie allgemein. Lehrling -5 % je Stufe auf verbrauch.mp (10 → 8, mit Magie allgemein (Geselle)
+// 6 MP), Geselle +10 % je Stufe auf zustandskraft (src/systeme/zustaende.js): was der Zustand bewirkt, mal 1,1 bis 1,5,
+// etwa Trägheit +110 bis +150 statt +100 % Zeit; mehr als der Geselle der Gattungen, weil sonst nichts die Kraft hebt.
+// Meister +20 % je Stufe auf zustandsdauer_wirken (400 → 800), vor den Kürzungen des Ziels, die Magieabwehr (Geselle)
+// hebt das gerade auf; göttlich +20 je Stufe auf zustandssprung (src/systeme/zustandssprung.js): läuft ein Bann ab oder
+// stirbt sein Ziel, springt er zu 20 bis 100 % einmal auf einen Feind in der Nähe
+const BANN = { set: "bann", primaer: "klugheit", sekundaer: "sinnlichkeit" };
+
 // Alchemie: Weg der Magie über das Gebraute (Spieldesign in docs/Skills.md, Magie, Wege), hängt gestaffelt an Magie
 // allgemein; stellt nichts her und wirkt an der, die das Gebraute benutzt, darum auch bei Funden. Lehrling +10 % je Stufe
 // auf trinken.wirkung (Sude mal 1,1 bis 1,5, im Kampf mit Kampftrinken (göttlich) bis 2,25) und auf absudstaerke
@@ -1185,6 +1194,18 @@ export default {
     abStufe: { 3: { modifikatoren: [{ ziel: "radius", tag: "gebrautes", art: "plus", betrag: 1 }] } },
   },
   alchemie_goettlich: { ...ALCHEMIE, text: "skill.alchemie_goettlich", tier: 4, jeStufe: [{ ziel: "absudverschonung", art: "plus", betrag: 20 }] },
+  bann_lehrling: {
+    ...BANN, text: "skill.bann_lehrling", tier: 1,
+    voraussetzungen: [{ skill: "magie_allgemein_lehrling", stufe: 3 }],
+    jeStufe: [{ ziel: "verbrauch.mp", tag: "bann", art: "prozent", betrag: -5 }],
+  },
+  bann_geselle: { ...BANN, text: "skill.bann_geselle", tier: 2, jeStufe: [{ ziel: "zustandskraft", tag: "bann", art: "prozent", betrag: 10 }] },
+  bann_meister: {
+    ...BANN, text: "skill.bann_meister", tier: 3,
+    voraussetzungen: [{ skill: "magie_allgemein_geselle", stufe: 3 }],
+    jeStufe: [{ ziel: "zustandsdauer_wirken", tag: "bann", art: "prozent", betrag: 20 }],
+  },
+  bann_goettlich: { ...BANN, text: "skill.bann_goettlich", tier: 4, jeStufe: [{ ziel: "zustandssprung", tag: "bann", art: "plus", betrag: 20 }] },
   magieabwehr_lehrling: { ...MAGIEABWEHR, text: "skill.magieabwehr_lehrling", tier: 1, jeStufe: MAGIEABWEHR_JE_TIER[0] },
   magieabwehr_geselle: { ...MAGIEABWEHR, text: "skill.magieabwehr_geselle", tier: 2, jeStufe: MAGIEABWEHR_JE_TIER[1] },
   magieabwehr_meister: { ...MAGIEABWEHR, text: "skill.magieabwehr_meister", tier: 3, jeStufe: MAGIEABWEHR_JE_TIER[2] },

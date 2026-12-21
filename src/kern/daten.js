@@ -1352,9 +1352,11 @@ function pruefeZustand(daten, sprache, name, zustand, fehler) {
   }
   if (zustand.ki !== undefined) pruefeKi(daten, zustand.ki, `${ort}.ki`, fehler);
   if (zustand.befehl !== undefined) {
-    const veraenderer = zustand.befehl?.veraenderer;
-    if (!hat("befehlsveraenderer", veraenderer)) fehler.push(`${ort}.befehl: Befehlsveränderer "${veraenderer}" ist nicht angemeldet`);
-    else pruefeParameter(daten, holen("befehlsveraenderer", veraenderer).parameter || {}, zustand.befehl, `${ort}.befehl`, fehler);
+    for (const veraenderung of [zustand.befehl].flat()) {
+      const veraenderer = veraenderung?.veraenderer;
+      if (!hat("befehlsveraenderer", veraenderer)) fehler.push(`${ort}.befehl: Befehlsveränderer "${veraenderer}" ist nicht angemeldet`);
+      else pruefeParameter(daten, holen("befehlsveraenderer", veraenderer).parameter || {}, veraenderung, `${ort}.befehl`, fehler);
+    }
   }
   if (typeof zustand.verlauf === "string") {
     if (!(zustand.verlauf in VERLAEUFE)) fehler.push(`${ort}: verlauf muss eines von ${Object.keys(VERLAEUFE).join(", ")} oder eine Kurve sein`);

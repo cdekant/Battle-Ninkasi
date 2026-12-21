@@ -3,7 +3,24 @@
 // sich der Zielmodus im Browser ausprobieren lässt, und gedankenstich; den Sprint hat sie angeboren (daten/faehigkeiten.js). Saeurespucke und Saeureschwall gehören dem Testgegner
 // fernkaempfer_test (daten/gegner.js). zweck: wozu die KI sie mit der Handlung nutzen wählt (src/ki/nutzen.js).
 // Alle Zahlen vorläufig.
+
+// Zauber der Schule Bann (daten/skills.js), gelehrt von Tontafeln (datenproben/zutaten.js); ohne Bann (Lehrling) 1
+// misslingen sie zu 25 % (datenproben/risiken.js, ohne_skill)
+const BANNZAUBER = {
+  zweck: ["kontrolle"], tags: ["magie", "bann"], verbrauch: { mp: 10 }, abklingzeit: 1000, risiko: "magie",
+  skill: { name: "bann_lehrling", stufe: 1, risiko: "ohne_skill" }, ziel: { art: "wesen", reichweite: 6 },
+};
+
 export default {
+  bann_traegheit: { ...BANNZAUBER, text: "faehigkeit.bann_traegheit", wirkung: "bann_traegheit" },
+  bann_volltrunkenheit: { ...BANNZAUBER, text: "faehigkeit.bann_volltrunkenheit", wirkung: "bann_volltrunkenheit" },
+  bann_jaehzorn: { ...BANNZAUBER, text: "faehigkeit.bann_jaehzorn", wirkung: "bann_jaehzorn" },
+  bann_schlaf: { ...BANNZAUBER, text: "faehigkeit.bann_schlaf", wirkung: "bann_schlaf" },
+  // hebt Kontrolle an Ninkasi oder einem anderen Wesen auf, auch an einem Feind; ohne zweck, die KI löst nichts
+  bann_loesung: {
+    ...BANNZAUBER, text: "faehigkeit.bann_loesung", wirkung: "bann_loesung",
+    zweck: undefined, tags: ["magie", "bann", "nuetzlich"], abklingzeit: 300, zielvorgabe: "selbst",
+  },
   // Vorläufig für Ninkasi: Fläche auf ein Feld in Sicht, Trefferwurf je Wesen, sie selbst bleibt verschont; ein Zauber
   // der Zerstörung (Schaden der Art magie auf einer Fläche), damit das Set wirkt
   testfaehigkeit: {
