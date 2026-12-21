@@ -36,4 +36,28 @@ export default {
     licht: { grundhelligkeit: 0 },
     wandObjekte: [{ gelaende: "wandfackel", anzahl: 10 }], // auf Wänden am Rand der Räume
   },
+  // Tiefe 4 bis 6: kleine Kammern an langen, engen Gängen, finster bis auf wenige Fackeln, stärkere Gegner je Tiefe
+  katakomben: {
+    breite: 80,
+    hoehe: 36,
+    gelaende: { wand: "katakombenwand", boden: "katakombenboden" },
+    digger: { dugPercentage: 0.25, roomWidth: [3, 6], roomHeight: [3, 4], corridorLength: [4, 10] },
+    licht: { grundhelligkeit: 0 },
+    wandObjekte: [{ gelaende: "wandfackel", anzahl: 5 }],
+    population: { tabelle: "katakomben", anzahl: [18, 22] },
+    nachruecken: keller.nachruecken,
+    gegenstaendeNurInRaeumen: true, // in den engen Gängen liegt nichts
+    gegenstaende: [
+      { typ: "bier", anzahl: 8 }, { typ: "bierfass", anzahl: 1 }, { typ: "brandflasche", anzahl: 3 },
+      { typ: "fackel", anzahl: 2 }, { typ: "laterne", anzahl: 1 }, { typ: "fasshammer", anzahl: 1 },
+      { typ: "schuppenhemd", anzahl: 1 }, { typ: "armbrust", anzahl: 1 }, { typ: "bolzen", anzahl: 2, stapel: 10 },
+      { typ: "schleuderstein", anzahl: 2, stapel: 5 }, { typ: "pfeil", anzahl: 2, stapel: 10 },
+      { typ: "gerstenmalz", anzahl: 3, stapel: 4 }, { typ: "bierbrot", anzahl: 1, stapel: 2 }, { typ: "datteln", anzahl: 1, stapel: 3 },
+      { typ: "honig", anzahl: 1, stapel: 2 }, { typ: "wacholder", anzahl: 1, stapel: 2 }, { typ: "roestmalz", anzahl: 1, stapel: 2 },
+      { typ: "bilsenkraut", anzahl: 1, stapel: 2 }, { typ: "kamille", anzahl: 1, stapel: 2 },
+    ],
+    fallen: [{ typ: "saeureduese", anzahl: 5 }, { typ: "klappergeschirr", anzahl: 5 }],
+    tuerChance: 20, // meist offene Durchgänge, Türen selten
+    gelaendeObjekte: [{ gelaende: "tonkessel", anzahl: 1 }],
+  },
 };

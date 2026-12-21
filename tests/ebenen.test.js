@@ -74,8 +74,8 @@ test("Neue Tiefen werden erzeugt, je Startwert wiederholbar; die tiefste hat kei
   assert.equal(treppeUnter(erste), "auf");
   assert.ok(erste.zustand.ebene.felder.join("").includes(">"));
   assert.ok(gegnerIds(erste).every((id) => erste.zustand.warteschlange.some((eintrag) => eintrag.akteurId === id)), "alle eingereiht");
-  ebeneWechseln(erste, 3);
-  assert.ok(!erste.zustand.ebene.felder.join("").includes(">"), "unter Tiefe 3 gibt es nichts");
+  ebeneWechseln(erste, DATEN.abfolge.length - 1);
+  assert.ok(!erste.zustand.ebene.felder.join("").includes(">"), "unter der tiefsten Tiefe gibt es nichts");
 });
 
 test("Treppe: nur auf einer Treppe, nur für Ninkasi, nicht über die Abfolge hinaus; Nachspielen über Ebenen hinweg", () => {
@@ -198,9 +198,10 @@ test("Datenprüfung: Abfolge, Starttiefe, feste Karte, Population und Tabellen",
 // neu mit 0.100.70 für das Profil tritt an Ninkasi (Trunkene Faust; ohne das Profil blieben die Werte gleich); neu mit
 // 0.100.77 für die Gewichte 6 und 8 der Fernkämpfer in Tiefe 2 und 3 (mit 5 blieben die Werte gleich); neu mit 0.100.83
 // für den Schulterwurf in den Fähigkeiten der Probe-Ninkasi (ohne ihn blieben die Werte gleich); neu mit 0.100.98 für die
-// Tontafeln des Banns und die Bannweberin im Keller (ohne sie blieben die Werte gleich).
+// Tontafeln des Banns und die Bannweberin im Keller (ohne sie blieben die Werte gleich); neu mit 0.100.100 für die
+// Katakomben unter dem Keller, Tiefe 3 hat nun eine Treppe hinab (ohne sie in der Abfolge blieben die Werte gleich).
 test("Erzeugung in Schritten: dieselben Ebenen wie vorher", () => {
-  const erwartet = { 1: "21b1bb91ae5c670b", 2: "b11bb2486c0ae9f6", 3: "fccd63fc57ae35d6", 42: "0eea7137d1eb2698", 4711: "b3ed4b62f633addd" };
+  const erwartet = { 1: "250d4d5f49ae43e9", 2: "1f341ff48883f3c8", 3: "e9ecb90a892ac64f", 42: "763f4901b39dda38", 4711: "e4bcb87f2783e9df" };
   // gerechnet in werkzeuge/fingerabdruck.js (ohne Erinnerung der Karte und Duft); mit --ohne prüft das Werkzeug, dass ein
   // neues Feld die Ebenen nur durch sein Dasein ändert
   assert.deepEqual(fingerabdruecke(DATEN), erwartet);
@@ -283,4 +284,35 @@ test("Erreichbarkeit: Inseln verwerfen den Versuch, der nächste würfelt neu; o
   } finally {
     abmelden("ebenenschritte", "testkarte_insel");
   }
+});
+
+test("Gegenstände nur in Räumen: mit gegenstaendeNurInRaeumen liegt keiner in einem Gang, ohne die Angabe schon", () => {
+  const raeume = [];
+  anmelden("ebenenschritte", "testraeume", { braucht: ["karte", "raeume"], liefert: [], ausfuehren(spiel, bau) { raeume.splice(0, raeume.length, ...bau.raeume); } });
+  try {
+    const imGang = (nurInRaeumen) => {
+      const roh = rohdatenMitTesteintraegen();
+      roh.ebenen.keller.gegenstaendeNurInRaeumen = nurInRaeumen;
+      roh.ebenen.keller.schritte = roh.regeln.ebenen.schritteErzeugt.flatMap((name) => (name === "karte_digger" ? [name, "testraeume"] : [name]));
+      const daten = datenLaden(roh, {});
+      let gaenge = 0, gesamt = 0;
+      for (const startwert of [1, 2, 3]) {
+        const spiel = neuesSpiel(daten, startwert);
+        for (const { position } of alleEntitaeten(spiel.zustand).filter((entitaet) => daten.gegenstaende[entitaet.typ] && entitaet.position)) {
+          gesamt++;
+          if (!raeume.some((raum) => position.x >= raum.getLeft() && position.x <= raum.getRight() && position.y >= raum.getTop() && position.y <= raum.getBottom())) gaenge++;
+        }
+      }
+      const bestellt = 3 * roh.ebenen.keller.gegenstaende.reduce((summe, { anzahl }) => summe + anzahl, 0);
+      assert.equal(gesamt, bestellt, "nichts fällt weg");
+      return gaenge;
+    };
+    assert.equal(imGang(true), 0);
+    assert.ok(imGang(false) > 0);
+  } finally {
+    abmelden("ebenenschritte", "testraeume");
+  }
+  const falsch = rohdatenMitTesteintraegen();
+  falsch.ebenen.keller.gegenstaendeNurInRaeumen = "ja";
+  assert.throws(() => datenLaden(falsch, {}), /gegenstaendeNurInRaeumen/);
 });

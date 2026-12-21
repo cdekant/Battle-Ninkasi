@@ -22,6 +22,21 @@ export default {
     einzahl: { nom: "Bannweberin", gen: "Bannweberin", dat: "Bannweberin", akk: "Bannweberin" },
     mehrzahl: { nom: "Bannweberinnen", gen: "Bannweberinnen", dat: "Bannweberinnen", akk: "Bannweberinnen" },
   },
+  "wesen.gruftratte": {
+    geschlecht: "f",
+    einzahl: { nom: "Gruftratte", gen: "Gruftratte", dat: "Gruftratte", akk: "Gruftratte" },
+    mehrzahl: { nom: "Gruftratten", gen: "Gruftratten", dat: "Gruftratten", akk: "Gruftratten" },
+  },
+  "wesen.grabwaechter": {
+    geschlecht: "m",
+    einzahl: { nom: "Grabwächter", gen: "Grabwächters", dat: "Grabwächter", akk: "Grabwächter" },
+    mehrzahl: { nom: "Grabwächter", gen: "Grabwächter", dat: "Grabwächtern", akk: "Grabwächter" },
+  },
+  "wesen.knochenkoloss": {
+    geschlecht: "m",
+    einzahl: { nom: "Knochenkoloss", gen: "Knochenkolosses", dat: "Knochenkoloss", akk: "Knochenkoloss" },
+    mehrzahl: { nom: "Knochenkolosse", gen: "Knochenkolosse", dat: "Knochenkolossen", akk: "Knochenkolosse" },
+  },
   "gegenstand.schleuder": {
     geschlecht: "f",
     einzahl: { nom: "Schleuder", gen: "Schleuder", dat: "Schleuder", akk: "Schleuder" },
@@ -602,6 +617,8 @@ export default {
   "zustand.verwirrt": "Verwirrt",
   "gelaende.gaerbottich": "Gärbottich",
   "gelaende.wandfackel": "Wandfackel",
+  "gelaende.katakombenwand": "Katakombenwand",
+  "gelaende.katakombenboden": "Katakombenboden",
   "faehigkeit.saeurespucke": "Säurespucke",
   "faehigkeit.saeurespucke.beschreibung": "Ein Spritzer Säure, der über Verbündete hinwegfliegt, verletzt und die Ausrüstung angreift.",
   "faehigkeit.gedankenstich": "Gedankenstich",

@@ -1853,6 +1853,7 @@ function pruefeEbene(daten, name, ebene, fehler) {
   if (ebene.licht !== undefined && !(istObjekt(ebene.licht) && istProzent(ebene.licht.grundhelligkeit))) fehler.push(`${ort}: licht muss { grundhelligkeit 0 bis 100 } sein`);
   for (const objekt of ebene.wandObjekte || []) pruefeParameter(daten, { gelaende: "gelaende", anzahl: "ganzzahl" }, objekt, `${ort}.wandObjekte`, fehler);
   if (ebene.tuerChance !== undefined && !istProzent(ebene.tuerChance)) fehler.push(`${ort}: tuerChance muss eine ganze Zahl von 0 bis 100 sein`);
+  if (ebene.gegenstaendeNurInRaeumen !== undefined && typeof ebene.gegenstaendeNurInRaeumen !== "boolean") fehler.push(`${ort}: gegenstaendeNurInRaeumen muss true oder false sein`);
   for (const gegenstand of ebene.gegenstaende || []) {
     if (!daten.gegenstaende[gegenstand.typ]) fehler.push(`${ort}: Gegenstand "${gegenstand.typ}" gibt es nicht`);
     // stapel: so viele Stück liegen je Platz als ein Stapel (welt/ebenenschritte.js)

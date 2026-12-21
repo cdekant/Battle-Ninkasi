@@ -144,3 +144,22 @@ test("Probegegner Schleimmonster: St채rke 3, umschlingt und bet채ubt mit 25 % f�
   assert.equal(zufall.chance, 25);
   assert.deepEqual(daten.effekte[zufall.effekt].schritte, [{ baustein: "betaeuben", dauer: 50, zustand: "betaeubt" }]);
 });
+
+test("Probeebenen Katakomben: finster, kleiner als der Keller gekammert, die Gegner werden je Tiefe im Mittel st채rker", () => {
+  const daten = datenLaden(rohdaten, { texte: texteDe });
+  const { katakomben, keller } = daten.ebenen;
+  const tiefen = daten.abfolge.flatMap((name, tiefe) => (name === "katakomben" ? [tiefe] : []));
+  assert.ok(tiefen.length >= 2 && Math.min(...tiefen) > daten.abfolge.lastIndexOf("keller"), "unter dem Keller");
+  assert.equal(katakomben.licht.grundhelligkeit, 0);
+  assert.equal(katakomben.gegenstaendeNurInRaeumen, true);
+  for (const mass of ["roomWidth", "roomHeight"]) assert.ok(katakomben.digger[mass][1] < keller.digger[mass][1], mass);
+  // EP stehen f체r die St채rke der Normierung (regeln.normierung.staerken)
+  const mittlereEp = (tabelle, tiefe) => {
+    const eintraege = daten.populationen[tabelle].filter(({ tiefe: [von, bis] }) => von <= tiefe && tiefe <= bis);
+    assert.ok(eintraege.length, `Tiefe ${tiefe} hat Gegner`);
+    const summe = (wert) => eintraege.reduce((gesamt, eintrag) => gesamt + wert(eintrag), 0);
+    return summe(({ typ, gewicht }) => gewicht * daten.wesen[typ].ep) / summe(({ gewicht }) => gewicht);
+  };
+  const folge = [mittlereEp("keller", Math.min(...tiefen) - 1), ...tiefen.map((tiefe) => mittlereEp("katakomben", tiefe))];
+  for (let i = 1; i < folge.length; i++) assert.ok(folge[i] > folge[i - 1], `mittlere EP ${folge.join(", ")}`);
+});

@@ -75,7 +75,7 @@ export default {
       },
     },
   },
-  // Hub, darunter drei Kellertiefen; der Lauf beginnt im ersten Keller
-  abfolge: ["hub", "keller", "keller_dunkel", "keller"],
+  // Hub, darunter drei Kellertiefen und drei Tiefen Katakomben; der Lauf beginnt im ersten Keller
+  abfolge: ["hub", "keller", "keller_dunkel", "keller", "katakomben", "katakomben", "katakomben"],
   starttiefe: 1,
 };

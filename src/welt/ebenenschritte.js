@@ -23,7 +23,8 @@
 //     wenn es noch kein Wegpunkt innerhalb von regeln.ki.wegpunktSicht sieht (Sicht durch das Gelände, rot.js)
 //   freie_felder: Bodenfelder (gelaende.boden) außerhalb des ersten Raums und seines Rands, ohne Zugänge, in fester
 //     Reihenfolge; ohne Räume (feste Karte) alle Bodenfelder
-//   population, gegenstaende, fallen: auf freien Feldern (welt/population.js), mit dem gemeinsamen Zufall "inhalt"
+//   population, gegenstaende, fallen: auf freien Feldern (welt/population.js), mit dem gemeinsamen Zufall "inhalt";
+//     mit gegenstaendeNurInRaeumen liegen die Gegenstände nur auf freien Feldern in Räumen, nie in Gängen
 
 import RNG from "../../lib/rot/rng.js";
 import Digger from "../../lib/rot/map/digger.js";
@@ -265,13 +266,22 @@ anmelden("ebenenschritte", "population", {
   },
 });
 
+const imRaum = ({ x, y }) => (raum) => x >= raum.getLeft() && x <= raum.getRight() && y >= raum.getTop() && y <= raum.getBottom();
+
+// Freies Feld in einem Raum ziehen (das Feld wird belegt), null, wenn in den Räumen keins mehr frei ist
+function freiesRaumfeldZiehen(bau, zufall) {
+  const feld = freiesFeldZiehen({ freieFelder: bau.freieFelder.filter((frei) => bau.raeume.some(imRaum(frei))) }, zufall);
+  if (feld) bau.freieFelder.splice(bau.freieFelder.indexOf(feld), 1);
+  return feld;
+}
+
 // Einträge [{ typ, anzahl, stapel? }] einer Liste der Ebene als Entitäten aus einem Teil der Daten auf freie Felder;
-// mit stapel liegen je Feld so viele Stück als ein Stapel (etwa Pfeile)
-function aufFreieFelderSetzen(spiel, bau, eintraege, datenteil) {
+// mit stapel liegen je Feld so viele Stück als ein Stapel (etwa Pfeile); mit nurInRaeumen nie in einem Gang
+function aufFreieFelderSetzen(spiel, bau, eintraege, datenteil, { nurInRaeumen = false } = {}) {
   const zufall = bau.zufall("inhalt");
   for (const eintrag of eintraege || []) {
     for (let i = 0; i < eintrag.anzahl; i++) {
-      const feld = freiesFeldZiehen(bau, zufall);
+      const feld = nurInRaeumen ? freiesRaumfeldZiehen(bau, zufall) : freiesFeldZiehen(bau, zufall);
       if (!feld) continue;
       const entitaet = ausDatenErzeugen(spiel, datenteil, eintrag.typ, feld);
       if (eintrag.stapel > 1) entitaet.anzahl = eintrag.stapel;
@@ -281,7 +291,9 @@ function aufFreieFelderSetzen(spiel, bau, eintraege, datenteil) {
 
 anmelden("ebenenschritte", "gegenstaende", {
   braucht: ["ebene", "freie_felder"], liefert: [],
-  ausfuehren(spiel, bau) { aufFreieFelderSetzen(spiel, bau, bau.ebenendaten.gegenstaende, "gegenstaende"); },
+  ausfuehren(spiel, bau) {
+    aufFreieFelderSetzen(spiel, bau, bau.ebenendaten.gegenstaende, "gegenstaende", { nurInRaeumen: bau.ebenendaten.gegenstaendeNurInRaeumen });
+  },
 });
 
 anmelden("ebenenschritte", "fallen", {

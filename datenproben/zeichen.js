@@ -3,6 +3,8 @@ export default {
   gelaende: {
     gaerbottich: { zeichen: "O", farbe: "#c87533", hintergrund: "#2a221b" },
     wandfackel: { zeichen: "*", farbe: "#ffb347", hintergrund: "#2a221b" },
+    katakombenwand: { zeichen: "#", farbe: "#8f9a94", hintergrund: "#1f2726" },
+    katakombenboden: { zeichen: ".", farbe: "#55625f", hintergrund: "#0d1112" },
     tonkessel: { zeichen: "u", farbe: "#b8734a", hintergrund: "#2a221b" },
   },
   wesen: {
@@ -15,6 +17,9 @@ export default {
     schuetzin_test: { zeichen: "S", farbe: "#c8a070" },
     bombenwerferin_test: { zeichen: "B", farbe: "#e0603a" },
     bannweberin: { zeichen: "W", farbe: "#8aa0d8" },
+    gruftratte: { zeichen: "r", farbe: "#a89a88" },
+    grabwaechter: { zeichen: "G", farbe: "#c8c0a0" },
+    knochenkoloss: { zeichen: "K", farbe: "#f0ead6" },
     psi_jaegerin: { zeichen: "J", farbe: "#b07ad8" },
     normwesen_1: { zeichen: "1", farbe: "#9a9a9a" },
     normwesen_2: { zeichen: "2", farbe: "#9a9a9a" },

@@ -22,4 +22,19 @@ export default {
     // Bannweberin (Set Bann): macht Ninkasi jähzornig, selten und erst in Tiefe 3
     { typ: "bannweberin", gewicht: 3, tiefe: [3, 3] },
   ],
+  // Tiefe 4 bis 6: Stärke 2 und 3 werden nach unten seltener, 4 und 5 häufiger; der Knochenkoloss (5) erst ab Tiefe 5
+  katakomben: [
+    { typ: "gruftratte", gewicht: 10, tiefe: [4, 4], rudel: [2, 4] },
+    { typ: "gruftratte", gewicht: 7, tiefe: [5, 5], rudel: [2, 4] },
+    { typ: "gruftratte", gewicht: 4, tiefe: [6, 6], rudel: [3, 5] },
+    { typ: "bannweberin", gewicht: 3, tiefe: [4, 6] },
+    { typ: "schwanzmonster", gewicht: 6, tiefe: [4, 6] },
+    { typ: "schleimmonster", gewicht: 8, tiefe: [4, 4] },
+    { typ: "schleimmonster", gewicht: 6, tiefe: [5, 6], rudel: [1, 2] },
+    { typ: "grabwaechter", gewicht: 4, tiefe: [4, 4] },
+    { typ: "grabwaechter", gewicht: 8, tiefe: [5, 5] },
+    { typ: "grabwaechter", gewicht: 10, tiefe: [6, 6], rudel: [1, 2] },
+    { typ: "knochenkoloss", gewicht: 2, tiefe: [5, 5] },
+    { typ: "knochenkoloss", gewicht: 5, tiefe: [6, 6] },
+  ],
 };
