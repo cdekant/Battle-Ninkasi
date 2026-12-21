@@ -19,7 +19,7 @@ export const ART_JE_ZIEL = {
   schaden: "schaden", ruestung_des_ziels: "schaden",
   kritfaktor: "kritschaden", ruestung_bei_krit: "kritschaden", widerstand_bei_krit: "kritschaden",
   zustandskraft: "zustand", zustandsdauer_wirken: "zustand", zustandsdauer_bei_krit: "kritzustand",
-  zustandsdauer_gesetzt: "zustandstags", zweiterStapel: "zustandstags", hoechststapel: "zustandstags", zustandssprung: "zustandstags",
+  zustandsdauer_gesetzt: "zustandstags", zweiterStapel: "zustandstags", hoechststapel: "zustandstags", zustandssprung: "zustandstags", ansteckung: "zustandstags",
   "dauer.zustand": "eigenerZustand", ohnmacht: "ohnmacht", sammlungsstaerke: "sammlungsstaerke",
 };
 
@@ -56,6 +56,8 @@ function zustandErfassen(spiel, name, lauf) {
   const imZustand = { ...lauf, tags, kritisch: false };
   effektErfassen(spiel, definition.jeTick, imZustand);
   effektErfassen(spiel, definition.beiStapel?.effekt, imZustand);
+  // was ein Auslöser des Zustands bewirkt (Schreckensglanz); der gibt keine Tags mit, es gelten die des Effekts
+  for (const ausloeser of definition.ausloeser || []) effektErfassen(spiel, ausloeser.effekt, { ...lauf, tags: [], kritisch: false, aufSich: (ausloeser.ziel ?? "selbst") === "selbst" });
   if (definition.entlaedtZu && !lauf.besucht.has(`zustand ${name}`)) {
     lauf.besucht.add(`zustand ${name}`);
     zustandErfassen(spiel, definition.entlaedtZu, lauf);

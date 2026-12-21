@@ -37,6 +37,14 @@ const BANNENDE = {
 };
 const BANN_GESELLE = { ...BANNENDE.skills, bann_lehrling: 2000, bann_geselle: 4000 };
 
+// Seherin im leichten Rausch: vertreibt oder schützt sich mit Furcht und sticht mit dem Gedanken
+const FUERCHTENDE = {
+  grundausstattung: false, ohneFaehigkeiten: ["testfaehigkeit"], faehigkeiten: ["furcht_schrecken"], werte: { pegel: 600, pp: 30 },
+  skills: { fernsicht_lehrling: 2000, fernsicht_geselle: 4000, psi_allgemein_lehrling: 2000, psi_allgemein_geselle: 4000 },
+};
+const FURCHT_GESELLE = { ...FUERCHTENDE.skills, furcht_lehrling: 2000, furcht_geselle: 4000 };
+const FURCHT_ALLE = { ...FURCHT_GESELLE, furcht_meister: 8000, furcht_goettlich: 16000 };
+
 export default {
   essigbakterien: {
     text: "arena.essigbakterien", karte: "arena_offen", taktik: "nahkampf",
@@ -273,6 +281,27 @@ export default {
         ohne: BANNENDE,
         geselle: { ...BANNENDE, skills: BANN_GESELLE },
         alle: { ...BANNENDE, skills: { ...BANN_GESELLE, bann_meister: 8000, bann_goettlich: 16000 } },
+      },
+      gegner: {
+        s5: { wellen: [[{ typ: "normwesen_5" }]] },
+        drei_s3: { wellen: [[{ typ: "normwesen_3", anzahl: 3 }]] },
+      },
+    },
+  },
+  // Furcht (daten/skills.js): der Gedankenstich allein, dazu der Schrecken ohne das Set, mit Lehrling und Geselle 5 und mit
+  // allen vier Tiers 5, mit allen Tiers auch Grauen und Schreckensglanz, aus 8 Feldern Abstand
+  furcht: {
+    text: "arena.furcht", karte: "arena_offen", taktik: "fernkampf", abstand: 8,
+    ninkasi: FUERCHTENDE,
+    wellen: [[{ typ: "normwesen_5" }]],
+    varianten: {
+      ninkasi: {
+        nur_stich: { ...FUERCHTENDE, faehigkeiten: [] },
+        ohne: FUERCHTENDE,
+        geselle: { ...FUERCHTENDE, skills: FURCHT_GESELLE },
+        alle: { ...FUERCHTENDE, skills: FURCHT_ALLE },
+        grauen: { ...FUERCHTENDE, faehigkeiten: ["furcht_grauen"], skills: FURCHT_ALLE },
+        glanz: { ...FUERCHTENDE, faehigkeiten: ["furcht_schreckensglanz"], skills: FURCHT_ALLE },
       },
       gegner: {
         s5: { wellen: [[{ typ: "normwesen_5" }]] },

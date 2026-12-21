@@ -28,6 +28,8 @@ export default {
     { typ: "gruftratte", gewicht: 7, tiefe: [5, 5], rudel: [2, 4] },
     { typ: "gruftratte", gewicht: 4, tiefe: [6, 6], rudel: [3, 5] },
     { typ: "bannweberin", gewicht: 3, tiefe: [4, 6] },
+    // Klagegeist (Set Furcht): schlägt Ninkasi in die Flucht
+    { typ: "klagegeist", gewicht: 3, tiefe: [4, 6] },
     { typ: "schwanzmonster", gewicht: 6, tiefe: [4, 6] },
     { typ: "schleimmonster", gewicht: 8, tiefe: [4, 4] },
     { typ: "schleimmonster", gewicht: 6, tiefe: [5, 6], rudel: [1, 2] },

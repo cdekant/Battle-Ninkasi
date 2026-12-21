@@ -11,7 +11,20 @@ const BANNZAUBER = {
   skill: { name: "bann_lehrling", stufe: 1, risiko: "ohne_skill" }, ziel: { art: "wesen", reichweite: 6 },
 };
 
+// Fähigkeiten der Disziplin Furcht (daten/skills.js), gelehrt von Tontafeln (datenproben/zutaten.js); ohne Furcht
+// (Lehrling) 1 misslingen sie zu 25 %, dazu die Risiken der Psi
+const FURCHT = {
+  zweck: ["vertreiben"], tags: ["psi", "furcht"], verbrauch: { pp: 10 }, abklingzeit: 1000, risiko: "psi",
+  skill: { name: "furcht_lehrling", stufe: 1, risiko: "ohne_skill" }, ziel: { art: "wesen", reichweite: 6 },
+};
+
 export default {
+  furcht_schrecken: { ...FURCHT, text: "faehigkeit.furcht_schrecken", beschreibung: "faehigkeit.furcht_schrecken.beschreibung", wirkung: "furcht_schrecken" },
+  furcht_grauen: { ...FURCHT, text: "faehigkeit.furcht_grauen", beschreibung: "faehigkeit.furcht_grauen.beschreibung", wirkung: "furcht_grauen" },
+  furcht_schreckensglanz: {
+    ...FURCHT, text: "faehigkeit.furcht_schreckensglanz", beschreibung: "faehigkeit.furcht_schreckensglanz.beschreibung", wirkung: "furcht_schreckensglanz",
+    zweck: ["schuetzen"], ziel: { art: "selbst" },
+  },
   bann_traegheit: { ...BANNZAUBER, text: "faehigkeit.bann_traegheit", beschreibung: "faehigkeit.bann_traegheit.beschreibung", wirkung: "bann_traegheit" },
   bann_volltrunkenheit: { ...BANNZAUBER, text: "faehigkeit.bann_volltrunkenheit", beschreibung: "faehigkeit.bann_volltrunkenheit.beschreibung", wirkung: "bann_volltrunkenheit" },
   bann_jaehzorn: { ...BANNZAUBER, text: "faehigkeit.bann_jaehzorn", beschreibung: "faehigkeit.bann_jaehzorn.beschreibung", wirkung: "bann_jaehzorn" },

@@ -655,6 +655,14 @@ const ZERSTOERUNG_RADIUS = { modifikatoren: [{ ziel: "radius", tag: "zerstoerung
 // stirbt sein Ziel, springt er zu 20 bis 100 % einmal auf einen Feind in der Nähe
 const BANN = { set: "bann", primaer: "klugheit", sekundaer: "sinnlichkeit" };
 
+// Furcht: Disziplin der Psi (Spieldesign in docs/Skills.md, Psi, Disziplinen), hängt gestaffelt an Psi allgemein; wirkt
+// auf Fähigkeiten mit dem Tag furcht. Lehrling +10 % je Stufe auf zustandsdauer_wirken (400 → 440 bis 600), Geselle -5 %
+// je Stufe auf die PP-Kosten (mal 0,95 bis 0,75, mit Psi allgemein bis 0,56), Meister Terror +20 % je Stufe auf
+// zustandskraft: Schrecken übersteht einen Angriff zu 20 bis 100 % (endetNachAngriff), Grauen schwächt 1,2- bis 2-fach;
+// göttlich Panik +20 je Stufe auf ansteckung (src/systeme/ansteckung.js): jeder Feind neben dem Ziel erschrickt zu 20 bis
+// 100 % sofort mit
+const FURCHT = { set: "furcht", primaer: "sinnlichkeit", sekundaer: "koerperlichkeit" };
+
 // Alchemie: Weg der Magie über das Gebraute (Spieldesign in docs/Skills.md, Magie, Wege), hängt gestaffelt an Magie
 // allgemein; stellt nichts her und wirkt an der, die das Gebraute benutzt, darum auch bei Funden. Lehrling +10 % je Stufe
 // auf trinken.wirkung (Sude mal 1,1 bis 1,5, im Kampf mit Kampftrinken (göttlich) bis 2,25) und auf absudstaerke
@@ -1141,6 +1149,16 @@ export default {
     voraussetzungen: [{ skill: "psi_allgemein_geselle", stufe: 3 }],
   },
   abschirmen_goettlich: { ...ABSCHIRMEN, text: "skill.abschirmen_goettlich", tier: 4, jeStufe: ABSCHIRMEN_JE_TIER[3] },
+  furcht_lehrling: {
+    ...FURCHT, text: "skill.furcht_lehrling", tier: 1, jeStufe: [{ ziel: "zustandsdauer_wirken", tag: "furcht", art: "prozent", betrag: 10 }],
+    voraussetzungen: [{ skill: "psi_allgemein_lehrling", stufe: 3 }],
+  },
+  furcht_geselle: { ...FURCHT, text: "skill.furcht_geselle", tier: 2, jeStufe: [{ ziel: "verbrauch.pp", tag: "furcht", art: "prozent", betrag: -5 }] },
+  furcht_meister: {
+    ...FURCHT, text: "skill.furcht_meister", tier: 3, jeStufe: [{ ziel: "zustandskraft", tag: "furcht", art: "prozent", betrag: 20 }],
+    voraussetzungen: [{ skill: "psi_allgemein_geselle", stufe: 3 }],
+  },
+  furcht_goettlich: { ...FURCHT, text: "skill.furcht_goettlich", tier: 4, jeStufe: [{ ziel: "ansteckung", tag: "furcht", art: "plus", betrag: 20 }] },
   brauen_allgemein_lehrling: { ...BRAUEN_ALLGEMEIN, text: "skill.brauen_allgemein_lehrling", tier: 1, jeStufe: BRAUEN_ALLGEMEIN_JE_TIER[0] },
   brauen_allgemein_geselle: { ...BRAUEN_ALLGEMEIN, text: "skill.brauen_allgemein_geselle", tier: 2, jeStufe: BRAUEN_ALLGEMEIN_JE_TIER[1] },
   brauen_allgemein_meister: { ...BRAUEN_ALLGEMEIN, text: "skill.brauen_allgemein_meister", tier: 3, jeStufe: BRAUEN_ALLGEMEIN_JE_TIER[2] },

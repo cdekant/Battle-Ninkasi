@@ -26,7 +26,7 @@ export default {
     // durst: ein alkoholhaltiges Getränk, das den Durst löscht (src/systeme/durst.js); griff: Festhalten und, was ein
     // festgehaltenes Ziel braucht (Würgen), für die Taktik ringen (daten/taktiken.js); vorbereiten: was vor dem Kampf
     // stärkt (Meditieren), für die Taktik fernkampf
-    zwecke: ["heilen", "angriff", "durst", "griff", "vorbereiten", "kontrolle"],
+    zwecke: ["heilen", "angriff", "durst", "griff", "vorbereiten", "kontrolle", "vertreiben", "schuetzen"],
     kurven: {
       heilenNachLp: [[0, 1000], [20, 1000], [80, 0]], // LP in Prozent: dringend bis 20 %, ab 80 % gar nicht
     },

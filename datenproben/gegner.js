@@ -167,6 +167,21 @@ export default {
     },
   },
 
+  // Klagegeist (Set Furcht): Stärke 2 der Normierung, jagt Ninkasi aus Abstand Schrecken ein, sie flieht dann vor ihm, bis
+  // jemand sie angreift; seine PP reichen für drei Versuche, ohne Skill und Pegel misslingt gut die Hälfte; vorläufig
+  klagegeist: {
+    vorlage: "normwesen",
+    text: "wesen.klagegeist",
+    werte: { lp: { grundwert: 22 }, pp: { grundwert: 30 } },
+    ep: 70,
+    angriffe: [{ name: "normschlag", genauigkeit: 47, effekt: "normschlag_2" }],
+    faehigkeiten: ["furcht_schrecken"],
+    ki: {
+      modul: "jagen", letzteBekanntePosition: null,
+      handlungen: [{ handlung: "faehigkeit", name: "furcht_schrecken", abstandAb: 2 }],
+    },
+  },
+
   // Gegner der Katakomben: schlichte Schläger nach der Normierung, ohne eigene Mechanik; vorläufig
   // Gruftratte: Stärke 2, in Rudeln, öffnet keine Türen
   gruftratte: { vorlage: "normwesen", text: "wesen.gruftratte", tueren: "nicht", werte: { lp: { grundwert: 22 } }, ep: 70, angriffe: [{ name: "biss", genauigkeit: 47, effekt: "normschlag_2" }] },

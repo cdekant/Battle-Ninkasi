@@ -41,6 +41,10 @@ export default {
   // Tontafeln, die eine Brauschule lehren (Baustein brauschule_lernen, src/systeme/brauschulen.js), und vergehen
   tontafel_sumerische_tradition: { text: "gegenstand.tontafel", aufhebbar: true, gewicht: 300, lesbar: { effekt: "brauschule_sumerische_tradition" } },
   tontafel_reinheitsgebot: { text: "gegenstand.tontafel", aufhebbar: true, gewicht: 300, lesbar: { effekt: "brauschule_reinheitsgebot" } },
+  // Tontafeln, die eine Fähigkeit der Disziplin Furcht lehren
+  tontafel_furcht_schrecken: { text: "gegenstand.tontafel", aufhebbar: true, gewicht: 300, lesbar: { effekt: "lehre_furcht_schrecken" } },
+  tontafel_furcht_grauen: { text: "gegenstand.tontafel", aufhebbar: true, gewicht: 300, lesbar: { effekt: "lehre_furcht_grauen" } },
+  tontafel_furcht_schreckensglanz: { text: "gegenstand.tontafel", aufhebbar: true, gewicht: 300, lesbar: { effekt: "lehre_furcht_schreckensglanz" } },
   // Tontafeln, die einen Zauber der Schule Bann lehren (Baustein faehigkeit_lehren)
   tontafel_bann_traegheit: { text: "gegenstand.tontafel", aufhebbar: true, gewicht: 300, lesbar: { effekt: "lehre_bann_traegheit" } },
   tontafel_bann_volltrunkenheit: { text: "gegenstand.tontafel", aufhebbar: true, gewicht: 300, lesbar: { effekt: "lehre_bann_volltrunkenheit" } },

@@ -22,6 +22,7 @@ const keller = {
     { typ: "tontafel_sumerische_tradition", anzahl: 1 }, { typ: "tontafel_reinheitsgebot", anzahl: 1 }, { typ: "tontafel_saeureschutz", anzahl: 1 },
     { typ: "tontafel_bann_traegheit", anzahl: 1 }, { typ: "tontafel_bann_volltrunkenheit", anzahl: 1 }, { typ: "tontafel_bann_jaehzorn", anzahl: 1 },
     { typ: "tontafel_bann_schlaf", anzahl: 1 }, { typ: "tontafel_bann_loesung", anzahl: 1 },
+    { typ: "tontafel_furcht_schrecken", anzahl: 1 }, { typ: "tontafel_furcht_grauen", anzahl: 1 }, { typ: "tontafel_furcht_schreckensglanz", anzahl: 1 },
   ],
   fallen: [{ typ: "saeureduese", anzahl: 4 }, { typ: "klappergeschirr", anzahl: 4 }],
   tuerChance: 50, // Prozent der Raumzugänge mit Tür

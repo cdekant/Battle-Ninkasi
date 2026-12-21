@@ -1,6 +1,6 @@
 # Battle Ninkasi - Skills
 
-Stand: 2026-12-21
+Stand: 2026-12-22
 
 Mitprüfen bei Änderungen: [Charakter.md](Charakter.md), [Wesen.md](Wesen.md), [Welt.md](Welt.md), [Gegenstaende.md](Gegenstaende.md), [Wirkungen.md](Wirkungen.md), [Texte.md](Texte.md), [Brauen.md](Brauen.md), [Stoffwechsel.md](Stoffwechsel.md), [Entwicklung.md](Entwicklung.md)
 
@@ -1068,12 +1068,27 @@ Die angeborene Fähigkeit des PP-Vorrats (siehe [Charakter.md](Charakter.md), F�
 ### Disziplinen
 
 + Telepathie: Sinnlichkeit, sekundär Klugheit; Wesen durch Wände spüren, Gedanken lesen (Absichten, Tempo), Gedankenstich als Psi-Schaden; göttlich sieht Ninkasi durch die Sinne eines Ziels
-+ Furcht: Sinnlichkeit, sekundär Körperlichkeit; Furcht, Terror, Panik, Wahn; göttlich steckt Panik die Nachbarn an
++ Furcht: siehe unten
 + Kontrolle: Sinnlichkeit, sekundär Klugheit; ein Wesen kämpft für Ninkasi, Liebe (es greift sie nicht an), Zwietracht; göttlich springt die Kontrolle beim Tod des Ziels über; Voraussetzung, falls die Besessenheit kommt (Idee in [Ausblick.md](Ausblick.md), Steuerung anderer Wesen)
 + Ortswechsel: Sinnlichkeit, sekundär Gewandtheit; Blinzeln, Teleport; Meister nimmt ein Ziel mit, göttlich Platztausch mit einem Gegner
 + Psychokinese: Sinnlichkeit, sekundär Trinkfestigkeit; Stoßen, Geschosse ablenken, Pyrokinese (Getrunkenes oder Alkohol am Boden mit dem Geist entzünden); göttlich ein Kraftfeld
 + Qual (Entwurf): Sinnlichkeit, sekundär Trinkfestigkeit; Psi-Schaden über Zeit, die Fähigkeiten setzen einen Nachhall, der am Geist des Ziels nagt; Lehrling stärkerer Nachhall, Geselle geringere Kosten, Meister und göttlich offen; Qual wirkt nach, der Gedankenstich der Telepathie sofort
 + Vorahnung: Sinnlichkeit, sekundär Klugheit; verbessert das Zeitblinzeln: Lehrling geringere Kosten, Geselle mehrere Züge zurück, Meister kürzere Abklingzeit, göttlich Vision, Ninkasi spielt einige Züge voraus und entscheidet danach, ob sie gelten, stirbt sie in der Vision, ist sie zurück am Anfang
+
+#### Furcht
+
+**Im Spiel** (Zahlen in [Entwicklung.md](Entwicklung.md), Grundgerüst)
+
++ Eigenschaften: Sinnlichkeit, sekundär Körperlichkeit
++ Hängt gestaffelt an Psi allgemein (siehe vorne, Form)
++ Furcht vertreibt und schwächt, sie lenkt nicht: wen das Ziel angreift oder wem es dient, bestimmt die Disziplin Kontrolle; den Körper lähmt der Bann
++ Die Fähigkeiten kommen aus der Welt: Schrecken vertreibt (das Ziel flieht, bis es angegriffen wird), Grauen schwächt (es bleibt, trifft aber schlechter und schlägt schwächer zu), Schreckensglanz schützt (wer Ninkasi trifft, erschrickt oft; Vorbild Ḫumbaba, siehe [Fundus.md](Fundus.md)); das Set macht sie wirksamer, ohne den Lehrling misslingen sie oft
++ Wer vor Schrecken flieht und in die Enge gerät, wartet nur; darum bringt ein Angriff ihn zur Besinnung, sonst wäre er leichte Beute
++ Lehrling: die Furcht hält länger
++ Geselle: geringere Kosten an PP
++ Meister, Terror: der Schrecken übersteht einen Angriff, anfangs nur manchmal, voll gelernt immer; Grauen schwächt bis doppelt so stark
++ Göttlich, Panik: wer direkt neben dem Ziel steht, erschrickt sofort mit, anfangs nur manchmal, voll gelernt immer; Angesteckte stecken niemanden an; anders als der Bann, der erst am Ende überspringt
++ Kontrolle wirkt bei Wiederholung schwächer (siehe [Grundlagen.md](Grundlagen.md), Zeit und Tempo), auch die Furcht; Willenskraft (Meister) kürzt sie, auch an Ninkasi, wenn ein Gegner sie in die Flucht schlägt
 
 ### Selbstbeherrschung
 
@@ -1122,7 +1137,7 @@ Die angeborene Fähigkeit des PP-Vorrats (siehe [Charakter.md](Charakter.md), F�
 + Wirkt gegen jeden Psi-Schaden und jede geistige Kontrolle, auch gegen Rückschlag und Kontrollverlust der eigenen Psi; Selbstbeherrschung wirkt dort zusätzlich, gegen eine magische Verwirrung Magieabwehr (siehe Magie, Magieabwehr)
 + Tiers: Lehrling Verteidigung, Geselle Widerstand gegen Psi, Meister geistige Kontrolle hält kürzer, göttlich wer in ihren Geist greift, nährt ihn: der abgewehrte Psi-Schaden füllt die PP, das Gegenstück zum göttlichen Tier der Abwehr
 
-Umsetzung: teilweise, siehe [Wirkungen.md](Wirkungen.md), Fähigkeiten (Risikotabelle `psi` mit Fehlschlag, Rückschlag und Kontrollverlust, Stärke, Umlenkung und Erstattung der Ausgänge, PP aus dem Pegel, Glimmer als vorbereiteter Wert, Kontrolle über die Fraktion, Springen) und Zustände (Tag `geist` für geistige Kontrolle), [Wesen.md](Wesen.md), Kampfwerte (`willenskraft` als Verteidigung des Trefferwurfs, Schadensart `psi`, `widerstand_bei_krit`) und Stoffwechsel (Vorrat aus Widerstand); Glimmer und Psi-Jägerinnen in [Wesen.md](Wesen.md), Glimmer; offen: die Systeme der übrigen Sets, Ekstase, Zeitblinzeln, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
+Umsetzung: teilweise, siehe [Wirkungen.md](Wirkungen.md), Fähigkeiten (Risikotabelle `psi` mit Fehlschlag, Rückschlag und Kontrollverlust, Stärke, Umlenkung und Erstattung der Ausgänge, PP aus dem Pegel, Glimmer als vorbereiteter Wert, Kontrolle über die Fraktion, Springen) und Zustände (Tag `geist` für geistige Kontrolle, Ansteckung), [Wesen.md](Wesen.md), Kampfwerte (`willenskraft` als Verteidigung des Trefferwurfs, Schadensart `psi`, `widerstand_bei_krit`) und Stoffwechsel (Vorrat aus Widerstand); Glimmer und Psi-Jägerinnen in [Wesen.md](Wesen.md), Glimmer; offen: die Systeme der übrigen Sets, Ekstase, Zeitblinzeln, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Keystones
 
@@ -1158,3 +1173,4 @@ Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 + Nachwirkende Schärfe als findbarer Skill: ein Krit der Psi verlängert die Zustände der Fähigkeit wie der Fokus (Meister) die der Zauber; entworfen als Meister von Schärfe und dort nicht genommen, weil er erst mit Psi-Zuständen wirkt und Schärfe nur Psi allgemein verbessern soll; als Fund oder als Meister der Qual denkbar
 + Überspringende Zerstörung als findbarer Skill: die Wirkung eines Zaubers der Zerstörung springt auf ein Ziel daneben über; entworfen als göttlicher Tier von Zerstörung und dort nicht genommen, weil der göttliche Tier Reichweite und Fläche wurde; als Fund denkbar, technisch der Baustein `springen` (siehe [Wirkungen.md](Wirkungen.md))
 + Verbündeter Verderber als findbarer Skill: ein Verderber aus dem eigenen Kessel entsteht auf Ninkasis Seite, statt sie anzugreifen; entworfen als göttlicher Tier von Hygiene (mit einem Meister, der seltener Verderber entstehen lässt) und dort nicht genommen, weil Hygiene ein schmales Nebenset bleibt; berührt Wesenskunde, Bakterien
++ Weitere Fähigkeiten der Furcht aus der Welt: Wahn (das Ziel flieht vor jedem, auch vor den eigenen Leuten, und zerstreut die Gruppe; braucht eine Flucht ohne feste Bedrohung), Scheu (es wagt sich nicht näher als zwei Felder heran, kämpft aus der Ferne aber weiter; braucht ein Verhalten der KI), Todesangst (Schrecken, der stärker wirkt, je weniger LP das Ziel noch hat; braucht eine Dauer nach den LP), Verzagen (das Ziel verliert Willenskraft, weitere Psi trifft es leichter; lohnt erst gegen Gegner mit Willenskraft)

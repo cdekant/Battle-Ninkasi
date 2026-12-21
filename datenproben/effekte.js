@@ -142,6 +142,17 @@ export default {
   bann_schlaf: { schritte: [{ baustein: "trefferwurf", genauigkeit: 70, effekt: "bann_schlaf_treffer" }] },
   bann_schlaf_treffer: { schritte: [{ baustein: "zustand_setzen", zustand: "schlaf" }] },
   bann_loesung: { schritte: [{ baustein: "zustand_entfernen", tag: "kontrolle" }, { baustein: "zustand_entfernen", tag: "verlangsamung" }] },
+  // Disziplin Furcht; die Abwehr des Schreckensglanzes kommt aus einem Auslöser, der keine Tags mitgibt, darum trägt sie
+  // der Effekt selbst, sonst wirkten Dauer und Kraft des Sets nicht
+  furcht_schrecken: { schritte: [{ baustein: "trefferwurf", genauigkeit: 70, gegen: "willenskraft", effekt: "furcht_schrecken_treffer" }] },
+  furcht_schrecken_treffer: { schritte: [{ baustein: "zustand_setzen", zustand: "schrecken" }] },
+  furcht_grauen: { schritte: [{ baustein: "trefferwurf", genauigkeit: 70, gegen: "willenskraft", effekt: "furcht_grauen_treffer" }] },
+  furcht_grauen_treffer: { schritte: [{ baustein: "zustand_setzen", zustand: "grauen" }] },
+  furcht_schreckensglanz: { schritte: [{ baustein: "zustand_setzen", zustand: "schreckensglanz" }] },
+  furcht_schreckensglanz_abwehr: { tags: ["psi", "furcht"], schritte: [{ baustein: "zustand_setzen", zustand: "schrecken" }] },
+  lehre_furcht_schrecken: { schritte: [{ baustein: "faehigkeit_lehren", faehigkeit: "furcht_schrecken" }] },
+  lehre_furcht_grauen: { schritte: [{ baustein: "faehigkeit_lehren", faehigkeit: "furcht_grauen" }] },
+  lehre_furcht_schreckensglanz: { schritte: [{ baustein: "faehigkeit_lehren", faehigkeit: "furcht_schreckensglanz" }] },
   lehre_bann_traegheit: { schritte: [{ baustein: "faehigkeit_lehren", faehigkeit: "bann_traegheit" }] },
   lehre_bann_volltrunkenheit: { schritte: [{ baustein: "faehigkeit_lehren", faehigkeit: "bann_volltrunkenheit" }] },
   lehre_bann_jaehzorn: { schritte: [{ baustein: "faehigkeit_lehren", faehigkeit: "bann_jaehzorn" }] },

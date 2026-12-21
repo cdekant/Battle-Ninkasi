@@ -58,7 +58,7 @@ export default {
     eigenschaften: eigenschaften("sinnlichkeit", "trinkfestigkeit", "koerperlichkeit"),
     verteilung: [{ sets: ["psi_allgemein", "kontrolle", "furcht", "selbstbeherrschung", "schaerfe", "rauschgeist", "kampfrausch", "abschirmen"] }, OHNE_GEGEN_PSI, ...DANACH],
     // ohne den Probezauber, den die Taktik fernkampf sonst dem Gedankenstich vorzieht
-    faehigkeiten: ["gedankenstich"],
+    faehigkeiten: ["gedankenstich", "furcht_schrecken"],
     ohneFaehigkeiten: ["testfaehigkeit"],
     taktik: "fernkampf",
     gepaeck: [{ typ: "bier", anzahl: 3 }],

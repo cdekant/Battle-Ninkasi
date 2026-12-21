@@ -53,7 +53,8 @@
 // Instanz an der Entität: zustaende: [{ nummer, name, quelleId, urheberId, urheberFraktion, beginn, ende, staerke, stapel,
 //   abstandHoechstens?, zugBegonnen?, kraft?, gesprungen? }]
 //   kraft: Prozent, mit denen die Quelle ihn wirkt (Modifikator "zustandskraft"), nur wenn nicht 100; skaliert die Stärke
-//   gesprungen: true, wenn er von einer anderen Trägerin übergesprungen ist (systeme/zustandssprung.js)
+//   gesprungen: true, wenn er von einer anderen Trägerin übergesprungen ist (systeme/zustandssprung.js) oder von ihr
+//   ansteckte (systeme/ansteckung.js); so einer springt nicht weiter und steckt nicht an
 //   dazu ausFaehigkeit, wenn eine aufrechte Fähigkeit ihn gesetzt hat (systeme/faehigkeiten.js)
 // Immunität: Wesen mit immunGegenZustaende: ["blutung"] (Tags) bekommen keinen Zustand mit einem dieser Tags
 // Tags mit Mechanik: "kontrolle" (abnehmende Kontrolle, kontrollDauer), "wehrlos" (sicher getroffen, systeme/kampf.js)

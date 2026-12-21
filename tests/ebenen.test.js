@@ -199,9 +199,11 @@ test("Datenprüfung: Abfolge, Starttiefe, feste Karte, Population und Tabellen",
 // 0.100.77 für die Gewichte 6 und 8 der Fernkämpfer in Tiefe 2 und 3 (mit 5 blieben die Werte gleich); neu mit 0.100.83
 // für den Schulterwurf in den Fähigkeiten der Probe-Ninkasi (ohne ihn blieben die Werte gleich); neu mit 0.100.98 für die
 // Tontafeln des Banns und die Bannweberin im Keller (ohne sie blieben die Werte gleich); neu mit 0.100.100 für die
-// Katakomben unter dem Keller, Tiefe 3 hat nun eine Treppe hinab (ohne sie in der Abfolge blieben die Werte gleich).
+// Katakomben unter dem Keller, Tiefe 3 hat nun eine Treppe hinab (ohne sie in der Abfolge blieben die Werte gleich);
+// neu mit 0.100.102 für die Tontafeln der Furcht und den Klagegeist (mit den alten Ebenen und Populationen blieben die
+// Werte gleich).
 test("Erzeugung in Schritten: dieselben Ebenen wie vorher", () => {
-  const erwartet = { 1: "250d4d5f49ae43e9", 2: "1f341ff48883f3c8", 3: "e9ecb90a892ac64f", 42: "763f4901b39dda38", 4711: "e4bcb87f2783e9df" };
+  const erwartet = { 1: "977c76e3f87bdafa", 2: "aa289766ed91b717", 3: "0d6b124fdea1b29f", 42: "e88656ce051ac5b4", 4711: "a6f27b760677bcba" };
   // gerechnet in werkzeuge/fingerabdruck.js (ohne Erinnerung der Karte und Duft); mit --ohne prüft das Werkzeug, dass ein
   // neues Feld die Ebenen nur durch sein Dasein ändert
   assert.deepEqual(fingerabdruecke(DATEN), erwartet);

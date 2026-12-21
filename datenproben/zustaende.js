@@ -25,6 +25,19 @@ export default {
   // greift das nächste Wesen an, wer es auch sei; trifft er Ninkasi, führt die KI sie für die Dauer
   jaehzorn: { text: "zustand.jaehzorn", adjektiv: "adjektiv.jaehzornig", tags: ["kontrolle", "bann"], dauer: 300, ki: { modul: "jagen", trifft: "wesen" }, modifikatoren: [{ ziel: "schaden", art: "prozent", betrag: 20 }] },
   schlaf: { text: "zustand.schlaf", adjektiv: "adjektiv.schlafend", tags: ["kontrolle", "bann", "wehrlos"], dauer: 400, handlungsunfaehig: true, endetNachAngriff: true },
+  // Zustände der Furcht (daten/skills.js): geistige Kontrolle, die Willenskraft (Meister) kürzt. Schrecken treibt in die
+  // Flucht, bis die Trägerin angegriffen wird; die Kraft (Meister) ist die Chance, dass er weiterhält. Grauen schwächt,
+  // seine Beträge skalieren mit der Kraft
+  schrecken: { text: "zustand.schrecken", adjektiv: "adjektiv.verschreckt", tags: ["kontrolle", "geist", "furcht"], dauer: 400, ki: { modul: "fliehen" }, endetNachAngriff: true },
+  grauen: {
+    text: "zustand.grauen", adjektiv: "adjektiv.grauenerfuellt", tags: ["kontrolle", "geist", "furcht"], dauer: 400,
+    modifikatoren: [{ ziel: "genauigkeit", art: "plus", betrag: -20 }, { ziel: "schaden", art: "prozent", betrag: -20 }],
+  },
+  // schützt die Trägerin: wer sie trifft, erschrickt oft; ohne den Tag furcht, sonst steckte er selbst an
+  schreckensglanz: {
+    text: "zustand.schreckensglanz", dauer: 600,
+    ausloeser: [{ bei: "nach_treffer", rolle: "ziel", ziel: "quelle", effekt: "furcht_schreckensglanz_abwehr", chance: 50 }],
+  },
   // Absud (datenproben/absudrichtungen.js): Dauer und Stärke setzt der Absud; Beträge je Stärke 1; brennend und veraetzt
   // tragen ihre Schadensart als Tag, als Folgeschaden kürzt sie die Abhärtung (src/systeme/zustaende.js, zustandsdauer)
   feuerschutz: { text: "zustand.feuerschutz", modifikatoren: [{ ziel: "widerstand", tag: "feuer", art: "plus", betrag: 10 }, { ziel: "schaden", tag: "feuer", art: "prozent", betrag: 10 }] },

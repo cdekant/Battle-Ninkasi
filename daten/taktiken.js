@@ -20,7 +20,8 @@ export default {
   },
   // trinkt unter 40 % LP; nutzt außerhalb des Kampfes, was vorbereitet (Meditieren, nur mit Pegel und außer Kampf); aus
   // Abstand schießt sie mit der Fernwaffe und lädt nach, wenn sie leer ist, sonst bannt sie aus 4 Feldern (näher
-  // kostet der Zauber mehr Zeit, als er bringt) und nutzt, was dem Angriff dient (Fähigkeiten, dann Würfe); steht der Feind daneben, Nahkampf (auch statt nachzuladen)
+  // kostet der Zauber mehr Zeit, als er bringt) und nutzt, was dem Angriff dient (Fähigkeiten, dann Würfe); steht der Feind daneben, Nahkampf (auch statt nachzuladen);
+  // davor schützt sie sich, wenn ein Feind nahe ist, und vertreibt ihn aus jedem Abstand (Furcht)
   fernkampf: {
     text: "taktik.fernkampf",
     handlungen: [
@@ -29,6 +30,8 @@ export default {
       { handlung: "schiessen", abstandAb: 2 },
       { handlung: "nachladen", abstandAb: 2 },
       { handlung: "nutzen", zweck: "kontrolle", abstandAb: 4 },
+      { handlung: "nutzen", zweck: "schuetzen", abstandBis: 2 },
+      { handlung: "nutzen", zweck: "vertreiben" },
       { handlung: "nutzen", zweck: "angriff", abstandAb: 2 },
     ],
   },
