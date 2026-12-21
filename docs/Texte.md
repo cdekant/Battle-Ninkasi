@@ -1,6 +1,6 @@
 # Battle Ninkasi - Texte und Textkorpus
 
-Stand: 2026-12-15
+Stand: 2026-12-21
 
 Zuständig für: `sprache/*`, `src/anzeige/texte.js`, `src/anzeige/grammatik.js`, `src/anzeige/korpus.js`, `src/anzeige/quellenangabe.js`, `src/anzeige/glossar.js`, `daten/glossar.js`, `daten/bierstile.js`
 
@@ -19,6 +19,7 @@ Grobskizze, auszuarbeiten.
 + Sprachwahl: Einstellung `sprache` (siehe [Bedienung.md](Bedienung.md), Einstellungen); `src/main.js` baut die Texte einmal beim Laden und setzt `lang` an `<html>`, ein Wechsel lädt die Seite neu; Log-Zeilen bleiben in der Sprache, in der sie entstanden sind
 + Tastennamen (`taste.<code>`) folgen der Tastatur der Sprache: deutsch die deutsche (KeyY heißt z, BracketRight +), englisch die US-Tastatur (y, `]`); Hilfetexte nennen Tasten, deren Aufschrift von der Tastatur abhängt, nicht mit ihrem Zeichen
 + Schadensarten stehen als einfache Wörter unter `schaden.<art>` (z.B. `schaden.saeure`: "Säure"); das Log setzt sie als `{art}` ein
++ Schulen der Fähigkeiten stehen unter `schule.<tag>` (z.B. `schule.bann`: "Bann"); ein Tag ohne diesen Text gilt nicht als Schule und fehlt im Fähigkeitenfenster; `tag.<tag>` benennt denselben Tag an Skillwirkungen
 + Etiketten unbekannter Gegenstände (`datenproben/etiketten.js`, siehe Unbekanntes in [Gegenstaende.md](Gegenstaende.md)) sind Hauptwörter unter `etikett.<name>`; ein unbekannter Gegenstand nennt sein Etikett statt seines Namens (Bezug mit `etikett`)
 + Ein Satz, dessen Verb der Zahl folgt, hat eine zweite Fassung `<schluessel>.mehrzahl` ("Hier liegen 3 Biere"); `textNachZahl(schluessel, anzahl, werte)` wählt sie, wenn die Anzahl größer als 1 ist und es sie gibt
 + Prüfung: die Datenprüfung meldet Textschlüssel aus den Daten, die in der deutschen Sprachdatei fehlen, unvollständige Hauptwörter und Verweise auf Adjektive, die keine sind; `tests/sprachen.test.js` prüft beide Sprachen nach ihrer Grammatik, dieselben Platzhalter je Schlüssel, dieselben Schlüssel im Grundgerüst, dass kein Schlüssel in einer Sprachdatei doppelt steht (im Objekt gewönne still der letzte) und dass jede Wirkung eines Skills, die das Charakterfenster nennt, in beiden Sprachen einen Text hat (`ui.wert.<ziel>` und `tag.<tag>` aus `jeStufe`, `ui.ausloeser.<effekt>` aus `ausloeserJeStufe`; dort weicht die Anzeige sonst still auf die Kennung aus); fehlende Schlüssel aus dem Code erscheinen als `[schluessel]` und als Warnung in der Konsole

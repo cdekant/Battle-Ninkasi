@@ -4,20 +4,20 @@ export default {
   // Sprint, angeboren (siehe docs/Grundlagen.md, Zeit und Tempo): ohne Zeit, setzt den Zustand sprint
   // (daten/zustaende.js); der Tag sprint trägt die Abklingzeit des Sets Sprint (daten/skills.js)
   sprint: {
-    text: "faehigkeit.sprint", tags: ["koerper", "sprint"], ohneZeit: true, abklingzeit: 3000, ziel: { art: "selbst" }, wirkung: "sprint",
+    text: "faehigkeit.sprint", beschreibung: "faehigkeit.sprint.beschreibung", tags: ["koerper", "sprint"], ohneZeit: true, abklingzeit: 3000, ziel: { art: "selbst" }, wirkung: "sprint",
   },
   // Festhalten (siehe docs/Wirkungen.md, Kontrolle): eine Technik des Sets Ringen (docs/Charakter.md, Fähigkeiten),
   // nur mit freien Händen (waffenlos); ein Wesen daneben, Trefferwurf, dann der Zustand festgehalten
   // (daten/zustaende.js); Losreißen und Loslassen in src/systeme/festhalten.js
   festhalten: {
-    text: "faehigkeit.festhalten", tags: ["koerper", "griff", "festhalten", "nahkampf"], zweck: ["griff"], abklingzeit: 500,
+    text: "faehigkeit.festhalten", beschreibung: "faehigkeit.festhalten.beschreibung", tags: ["koerper", "griff", "festhalten", "nahkampf"], zweck: ["griff"], abklingzeit: 500,
     voraussetzungen: [{ bedingung: "waffenlos" }], ziel: { art: "wesen", reichweite: 1 }, wirkung: "festhalten",
   },
   // Würgen (siehe docs/Wirkungen.md, Kontrolle): eine Technik des Sets Griffe, nur waffenlos und nur gegen ein Ziel, das
   // die Wirkende selbst festhält (Vorabprüfung nicht_festgehalten); ohne Trefferwurf, das Ziel wird gewürgt
   // (daten/zustaende.js), solange der Griff hält, und die Wirkende hat die Hände dabei frei für die Faust
   wuergen: {
-    text: "faehigkeit.wuergen", tags: ["koerper", "griff", "wuergen", "nahkampf"], zweck: ["griff"], abklingzeit: 500,
+    text: "faehigkeit.wuergen", beschreibung: "faehigkeit.wuergen.beschreibung", tags: ["koerper", "griff", "wuergen", "nahkampf"], zweck: ["griff"], abklingzeit: 500,
     voraussetzungen: [{ bedingung: "waffenlos" }], ziel: { art: "wesen", reichweite: 1 }, wirkung: "wuergen",
   },
   // Meditieren (siehe docs/Wirkungen.md, Meditation): eine Technik des Sets Meditation, nur außerhalb des Kampfes; eine
@@ -25,7 +25,7 @@ export default {
   // ohne Pegel lehnt sie ab; die Abklingzeit von etwa einer gründlichen Ebene hält sie rar, der Tag meditieren trägt
   // die Kürzung durch das Set (göttlich); bewusst ohne den Tag magie, sonst entlüde sie die Sammlung gleich selbst
   meditieren: {
-    text: "faehigkeit.meditieren", tags: ["meditieren"], zweck: ["vorbereiten"], zeit: 100, abklingzeit: 180000,
+    text: "faehigkeit.meditieren", beschreibung: "faehigkeit.meditieren.beschreibung", tags: ["meditieren"], zweck: ["vorbereiten"], zeit: 100, abklingzeit: 180000,
     voraussetzungen: [{ bedingung: "ausser_kampf" }], ziel: { art: "selbst" }, wirkung: "meditieren",
   },
 };

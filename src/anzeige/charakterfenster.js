@@ -7,9 +7,7 @@ import { spielerin } from "../kern/zustand.js";
 import { lernvorschau, ermoeglicht, skillVon, eigenschaftGrundwert, eigenschaftWirksam, HOECHSTE_STUFE } from "../systeme/skills.js";
 import { fensterzeilen, zielstufe } from "../eingabe/charakter.js";
 import { namenDerEigenschaften, namenDerEigenheiten, restpunkte, erstellungHilfewerte } from "../eingabe/erstellung.js";
-import { fensterinhaltAnmelden, zielAttribut } from "./fenster.js";
-
-const stufenpunkte = (stufe) => `<span class="stufe">${"●".repeat(stufe)}${"○".repeat(HOECHSTE_STUFE - stufe)}</span>`;
+import { fensterinhaltAnmelden, stufenpunkte, zielAttribut } from "./fenster.js";
 
 function textOder(texte, schluessel, ersatz) {
   return texte.hatSchluessel(schluessel) ? texte.text(schluessel) : ersatz;

@@ -940,6 +940,7 @@ function pruefeZielart(daten, zielart, ort, fehler) {
 function pruefeFaehigkeit(daten, sprache, name, faehigkeit, fehler) {
   const ort = `faehigkeiten.${name}`;
   pruefeText(sprache.texte, faehigkeit.text, ort, fehler);
+  if (faehigkeit.beschreibung !== undefined) pruefeText(sprache.texte, faehigkeit.beschreibung, `${ort}.beschreibung`, fehler);
   const art = faehigkeit.art ?? "aktiv";
   if (!FAEHIGKEITSARTEN.includes(art)) fehler.push(`${ort}: art muss eines von ${FAEHIGKEITSARTEN.join(", ")} sein`);
   if (faehigkeit.tags !== undefined && !istTextliste(faehigkeit.tags)) fehler.push(`${ort}: tags muss eine Liste von Texten sein`);

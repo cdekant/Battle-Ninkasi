@@ -1,7 +1,8 @@
 // Fähigkeiten (siehe docs/Wirkungen.md, Fähigkeiten): Magie, Psi, Fernkampf und körpereigene Aktionen als Daten.
 // Daten (datenproben/faehigkeiten.js):
-//   name: { text, art?, tags?, verbrauch?, material?, zeit?, abklingzeit?, voraussetzungen?, ziel?, wirkung?, zustand?, risiko?,
+//   name: { text, beschreibung?, art?, tags?, verbrauch?, material?, zeit?, abklingzeit?, voraussetzungen?, ziel?, wirkung?, zustand?, risiko?,
 //           skill?, anforderung?, ausbau? }
+//   beschreibung:    Textschlüssel, was sie tut, in Worten ohne Zahlen (Fähigkeitenfenster); im Spielinhalt hat sie jede
 //   art:             "aktiv" (Vorgabe) wirkt einmal; "aufrecht" setzt den Zustand an der Wirkenden, erneutes Benutzen beendet ihn
 //   verbrauch:       { mp: 10, pp: 5, pegel: 20 } Vorräte; Modifikatoren auf verbrauch.<wert> und verbrauch.alle mit den Tags;
 //                    fehlen MP oder PP, deckt der Pegel bis zu mpAusPegel bzw. ppAusPegel Prozent ihrer Kosten, zu
@@ -179,8 +180,13 @@ export function zeitBisBereit(spiel, wesen, name) {
   return bereitAb === undefined ? 0 : Math.max(0, bereitAb - spiel.zustand.zeit);
 }
 
+// Abklingzeit nach Modifikatoren, 0 ohne
+export function abklingzeitVon(spiel, wesen, definition) {
+  return Math.max(0, modifiziert(spiel, wesen, "abklingzeit", definition.abklingzeit ?? 0, umstaendeVon(definition)));
+}
+
 function abklingenLassen(spiel, wesen, name, definition) {
-  const abklingzeit = Math.max(0, modifiziert(spiel, wesen, "abklingzeit", definition.abklingzeit ?? 0, umstaendeVon(definition)));
+  const abklingzeit = abklingzeitVon(spiel, wesen, definition);
   if (abklingzeit === 0) return;
   if (!wesen.abklingendBis) wesen.abklingendBis = {};
   wesen.abklingendBis[name] = spiel.zustand.zeit + abklingzeit;

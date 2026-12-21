@@ -30,7 +30,9 @@ import { stueckeJePortionIm, wirkungDerTrinkerin } from "../systeme/brauen.js";
 import { getraenkFuer } from "../systeme/absud.js";
 import { bestreichbarAls } from "../systeme/bestreichen.js";
 import { wirkungBerechnen, kulturBezug, kulturdatenVon } from "../systeme/sud.js";
-import { bezahlungVon, faehigkeitFuer, faehigkeitenVon, herkunftDer, verbrauchVon, zeitBisBereit } from "../systeme/faehigkeiten.js";
+import { abklingzeitVon, bezahlungVon, faehigkeitFuer, faehigkeitenVon, herkunftDer, verbrauchVon, zeitBisBereit, zielartVon } from "../systeme/faehigkeiten.js";
+import { verbesserndeSkills } from "../systeme/verbesserung.js";
+import { HOECHSTE_STUFE } from "../systeme/skills.js";
 import { BUCHSTABEN, INVENTARTASTEN, REITER, gewaehlterGegenstand, gegenstaendeImReiter, kulturenImReiter } from "../eingabe/inventar.js";
 import { hilfeGruppen } from "../eingabe/hilfe.js";
 import { stellenVon } from "../eingabe/schnellleiste.js";
@@ -54,6 +56,9 @@ export const tasteAttribut = (taste) => ` data-taste="${attributwert(taste)}"`;
 export const buchstabeAttribut = (stelle) => (BUCHSTABEN[stelle] ? tasteAttribut({ code: `Key${BUCHSTABEN[stelle].toUpperCase()}`, zeichen: BUCHSTABEN[stelle] }) : "");
 // data-ziel für ein Mausziel ohne eigene Taste, z.B. { stelle } oder { reiter }
 export const zielAttribut = (ziel) => ` data-ziel="${attributwert(ziel)}"`;
+
+// Stufe eines Skills als Punkte, z.B. ●●○○○
+export const stufenpunkte = (stufe) => `<span class="stufe">${"●".repeat(stufe)}${"○".repeat(HOECHSTE_STUFE - stufe)}</span>`;
 
 // Knopf der Fußzeile mit seiner Taste
 function knopfHtml(texte, { taste, text }) {
@@ -342,6 +347,31 @@ function herkunftText(spiel, texte, wesen, name) {
   return `<li>${texte.text("ui.gewaehrt_von")}: ${quellen.join(", ")}</li>`;
 }
 
+// Die Schule: die Tags mit einem Text schule.<tag>, z.B. "Magie, Zerstörung"; Tags, die nur Modifikatoren steuern
+// (sprint, nuetzlich), haben keinen und fehlen hier
+function schuleText(texte, definition) {
+  const schulen = (definition.tags || []).filter((tag) => texte.hatSchluessel(`schule.${tag}`)).map((tag) => texte.text(`schule.${tag}`));
+  return schulen.length ? `<li>${texte.text("ui.schule")}: ${schulen.join(", ")}</li>` : "";
+}
+
+// Reichweite und Fläche nach Modifikatoren (zielartVon); aufrechte Fähigkeiten ohne Ziel wirken auf die Wirkende selbst
+function reichweiteText(spiel, texte, wesen, definition) {
+  const { text, textNachZahl } = texte;
+  const zielart = zielartVon(spiel, wesen, definition) ?? { art: "selbst" };
+  const { reichweite, muster } = zielart;
+  const weite = zielart.art === "selbst" ? (muster ? "" : text("ui.reichweite_selbst"))
+    : reichweite === undefined ? text("ui.reichweite_sicht") : textNachZahl("ui.reichweite_felder", reichweite, { anzahl: reichweite });
+  const flaeche = muster && texte.hatSchluessel(`ui.muster.${muster.art}`) ? text(`ui.muster.${muster.art}`, muster) : "";
+  return (weite ? `<li>${text("ui.reichweite")}: ${weite}</li>` : "") + (flaeche ? `<li>${text("ui.flaeche")}: ${flaeche}</li>` : "");
+}
+
+// "Verbessert durch": die Skills, die an der Fähigkeit ansetzen, mit ihrer Stufe; noch nicht gelernte leise
+function verbessertDurchHtml(spiel, texte, wesen, definition) {
+  const zeilen = verbesserndeSkills(spiel, wesen, definition)
+    .map(({ name, stufe }) => `<li${stufe > 0 ? "" : ' class="leise"'}>${texte.text(spiel.daten.skills[name].text)} ${stufenpunkte(stufe)}</li>`);
+  return zeilen.length ? `<h3>${texte.text("ui.verbessert_durch")}</h3><ul>${zeilen.join("")}</ul>` : "";
+}
+
 fensterinhaltAnmelden("faehigkeiten", ({ spiel, texte, leisten }, zustand) => {
   const { text } = texte;
   const gesteuerte = gesteuerteEntitaet(spiel.zustand);
@@ -358,14 +388,17 @@ fensterinhaltAnmelden("faehigkeiten", ({ spiel, texte, leisten }, zustand) => {
   if (gewaehlt) {
     const definition = faehigkeitFuer(spiel, gesteuerte, gewaehlt);
     const verbrauch = verbrauchText(spiel, texte, gesteuerte, definition);
-    details = `<h2>${text(definition.text)}</h2><ul>
+    const abklingzeit = abklingzeitVon(spiel, gesteuerte, definition);
+    details = `<h2>${text(definition.text)}</h2>${definition.beschreibung ? `<p>${text(definition.beschreibung)}</p>` : ""}<ul>
+      ${schuleText(texte, definition)}
+      ${reichweiteText(spiel, texte, gesteuerte, definition)}
       ${herkunftText(spiel, texte, gesteuerte, gewaehlt)}
       <li>${text("ui.verbrauch")}: ${verbrauch || text("ui.nichts")}</li>
       ${definition.ohneZeit ? `<li>${text("ui.ohne_zeit")}</li>` : ""}
-      ${definition.abklingzeit ? `<li>${text("ui.abklingzeit", { zeit: definition.abklingzeit })}</li>` : ""}
+      ${abklingzeit ? `<li>${text("ui.abklingzeit", { zeit: abklingzeit })}</li>` : ""}
       ${zeitBisBereit(spiel, gesteuerte, gewaehlt) > 0 ? `<li class="schlimm">${text("ui.abklingend", { zeit: zeitBisBereit(spiel, gesteuerte, gewaehlt) })}</li>` : ""}
       <li class="leise">${platzText(texte, leisten, `faehigkeit:${gewaehlt}`)}</li>
-    </ul>`;
+    </ul>${verbessertDurchHtml(spiel, texte, gesteuerte, definition)}`;
   }
   const knoepfe = gewaehlt ? [{ taste: { code: "Enter" }, text: text("ui.knopf.wirken") }, { taste: { code: "Delete" }, text: text("ui.knopf.herunter") }] : [];
   return {
