@@ -612,6 +612,7 @@ export default {
   "arena.fernwaffen": "Fernwaffen auf Abstand",
   "arena.schuetzin": "Gegen eine Schützin",
   "arena.entrinnen": "Entrinnen gegen zwei Bombenwerferinnen",
+  "arena.alchemie": "Feuergift gegen drei Normwesen",
   "arena.monster": "Schwanz- und Schleimmonster",
   "arena.archetypen": "Die Archetypen mit gleichem Budget gegen Normwesen",
   "arenamuster.brauserkerin": "Brauserkerin",

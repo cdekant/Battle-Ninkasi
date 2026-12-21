@@ -12,6 +12,7 @@ import { anmelden, holen } from "../kern/register.js";
 import { entitaetenAuf, fraktionVon, istWesen, istGesteuert } from "../kern/zustand.js";
 import { aufDerKarte } from "../welt/karte.js";
 import { kreis, kegel, flugbahn, sichtlinieFrei, felderOrdnen, gleichesFeld, inReichweite, KEGEL_OEFFNUNGEN } from "../welt/geometrie.js";
+import { modifiziert } from "../kern/werte.js";
 import { beziehungZwischen } from "./fraktionen.js";
 import { istSichtbar } from "./sicht.js";
 
@@ -53,6 +54,15 @@ export function musterFelder(spiel, muster, auswahl) {
   const { art, ...parameter } = muster;
   const felder = holen("zielmuster", art)(spiel, auswahl, parameter);
   return felderOrdnen(spiel.zustand.ebene, auswahl.ursprung, felder);
+}
+
+// Muster eines Bausteins für die Quelle des Kontexts: der radius mit ihren Modifikatoren auf "radius" und den Tags des
+// Kontexts (Alchemie, Meister, mit dem Tag gebrautes), nie unter 0; ohne Radius oder Quelle unverändert. Jeder Baustein
+// mit Muster fragt hier; die Zielart einer Fähigkeit verrechnet zielartVon (systeme/faehigkeiten.js).
+export function musterDesMittels(spiel, kontext, muster) {
+  const quelle = spiel.zustand.entitaeten[kontext.quelleId];
+  if (!quelle || muster?.radius === undefined) return muster;
+  return { ...muster, radius: Math.max(0, modifiziert(spiel, quelle, "radius", muster.radius, { tags: kontext.tags || [] })) };
 }
 
 // Quadrat mit der Kantenlänge kante, eine Ecke am Zielpunkt, nach der Seite, die von der Wirkenden (quelleId) weg zeigt;

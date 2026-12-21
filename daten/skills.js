@@ -646,6 +646,18 @@ const FOKUS_ERSTATTUNG = [{ bei: "faehigkeit_vollendet", rolle: "quelle", tag: "
 const ZERSTOERUNG = { set: "zerstoerung", primaer: "klugheit", sekundaer: "braukunde" };
 const ZERSTOERUNG_RADIUS = { modifikatoren: [{ ziel: "radius", tag: "zerstoerung", art: "plus", betrag: 1 }] };
 
+// Alchemie: Weg der Magie über das Gebraute (Spieldesign in docs/Skills.md, Magie, Wege), hängt gestaffelt an Magie
+// allgemein; stellt nichts her und wirkt an der, die das Gebraute benutzt, darum auch bei Funden. Lehrling +10 % je Stufe
+// auf trinken.wirkung (Sude mal 1,1 bis 1,5, im Kampf mit Kampftrinken (göttlich) bis 2,25) und auf absudstaerke
+// (src/systeme/absud.js, ganze Stärken: Grad 1 erst ab Stufe 5 auf 2, Grad 3 auf 3 bis 5, Grad 5 auf 6 bis 8). Geselle
+// +10 % je Stufe auf zustandsdauer_wirken mit dem Tag absud (3300 bis 4500 statt 3000) und auf brauen.zusatzdauer (die
+// festen Wirkungen der Kräuter, beim Brauen festgeschrieben). Meister +5 je Stufe auf brauen.absicht (75 bis 95 statt
+// 70 %, das ist die Obergrenze) und ab Stufe 3 +1 Radius mit dem Tag gebrautes (musterDesMittels,
+// src/systeme/zielauswahl.js), nur eins, weil ein Fläschchen rund 5 Felder weit fliegt und bis 2 streut. Göttlich +20 je
+// Stufe auf absudverschonung: geworfenes Gift verschont zu 20 bis 100 % Ninkasi und Verbündete, ein Elixier Feinde.
+// Das Misslingen des Absuds senkt allein Brauen allgemein (Lehrling)
+const ALCHEMIE = { set: "alchemie", primaer: "braukunde", sekundaer: "klugheit" };
+
 // Magieabwehr: gegen Magie (Spieldesign in docs/Skills.md, Magie). Gegen Magie gibt es keine eigene Verteidigung, darum
 // gibt schon der Lehrling +20 Widerstand gegen magie je Stufe (100 Punkte, bei regeln.kampf.halbwertWiderstand 100 der
 // halbe Schaden), Geselle -10 % je Stufe auf die Dauer von Zuständen mit dem Tag bann (magische Kontrolle), Meister
@@ -1157,6 +1169,22 @@ export default {
     jeStufe: [{ ziel: "reichweite", tag: "zerstoerung", art: "plus", betrag: 1 }],
     abStufe: { 3: ZERSTOERUNG_RADIUS, 5: ZERSTOERUNG_RADIUS },
   },
+  alchemie_lehrling: {
+    ...ALCHEMIE, text: "skill.alchemie_lehrling", tier: 1,
+    voraussetzungen: [{ skill: "magie_allgemein_lehrling", stufe: 3 }],
+    jeStufe: [{ ziel: "trinken.wirkung", art: "prozent", betrag: 10 }, { ziel: "absudstaerke", art: "prozent", betrag: 10 }],
+  },
+  alchemie_geselle: {
+    ...ALCHEMIE, text: "skill.alchemie_geselle", tier: 2,
+    jeStufe: [{ ziel: "zustandsdauer_wirken", tag: "absud", art: "prozent", betrag: 10 }, { ziel: "brauen.zusatzdauer", art: "prozent", betrag: 10 }],
+  },
+  alchemie_meister: {
+    ...ALCHEMIE, text: "skill.alchemie_meister", tier: 3,
+    voraussetzungen: [{ skill: "magie_allgemein_geselle", stufe: 3 }],
+    jeStufe: [{ ziel: "brauen.absicht", art: "plus", betrag: 5 }],
+    abStufe: { 3: { modifikatoren: [{ ziel: "radius", tag: "gebrautes", art: "plus", betrag: 1 }] } },
+  },
+  alchemie_goettlich: { ...ALCHEMIE, text: "skill.alchemie_goettlich", tier: 4, jeStufe: [{ ziel: "absudverschonung", art: "plus", betrag: 20 }] },
   magieabwehr_lehrling: { ...MAGIEABWEHR, text: "skill.magieabwehr_lehrling", tier: 1, jeStufe: MAGIEABWEHR_JE_TIER[0] },
   magieabwehr_geselle: { ...MAGIEABWEHR, text: "skill.magieabwehr_geselle", tier: 2, jeStufe: MAGIEABWEHR_JE_TIER[1] },
   magieabwehr_meister: { ...MAGIEABWEHR, text: "skill.magieabwehr_meister", tier: 3, jeStufe: MAGIEABWEHR_JE_TIER[2] },

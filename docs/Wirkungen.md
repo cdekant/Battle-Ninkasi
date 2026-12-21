@@ -1,6 +1,6 @@
 # Battle Ninkasi - Wirkungen
 
-Stand: 2026-12-19
+Stand: 2026-12-21
 
 Zuständig für: `src/kern/effekte.js`, `src/kern/bausteine.js`, `src/kern/ausloeser.js`, `src/kern/vorgang.js`, `src/kern/werte.js`, `src/systeme/modifikatoren.js`, `src/systeme/zustaende.js`, `src/systeme/betaeubung.js`, `src/systeme/festhalten.js`, `src/systeme/befehlsveraenderer.js`, `src/systeme/beschwoerung.js`, `src/systeme/zielauswahl.js`, `src/systeme/zielbausteine.js`, `src/systeme/faehigkeiten.js`, `src/systeme/laufendeAktionen.js`, `src/systeme/tod.js`, `src/systeme/ersatz.js`, `src/systeme/letzterstand.js`, `src/systeme/meditation.js`, `src/welt/geometrie.js`, `daten/effekte.js`, `daten/zustaende.js`, `daten/faehigkeiten.js`, `daten/risiken.js`
 
@@ -251,6 +251,7 @@ Schnittstellen:
 + `zielAufloesen(spiel, akteur, zielart, zielangabe)` gibt Ursprung, Zielpunkt, Ziel, Bahn, Felder und Betroffene zurück oder den Grund der Ablehnung (`ungueltig`, `kein_ziel`, `nicht_sichtbar`, `zu_weit`, `keine_sichtlinie`); zugleich Vorschau für Zielmodus, Tooltip und KI
 + Bausteine mit Zielauswahl (`src/systeme/zielbausteine.js`), der innere Effekt teilt die Ablage:
   + `fuer_jedes_ziel`: `{ muster, effekt, trifft, ohneUrheber }` auf jede getroffene Entität im Muster
+  + Radius nach der Quelle: Bausteine mit `muster` (hier und die der Feldschichten, siehe [Welt.md](Welt.md)) fragen `musterDesMittels(spiel, kontext, muster)` (`src/systeme/zielauswahl.js`), das den `radius` mit den Modifikatoren der Quelle auf `radius` und den Tags des Kontexts verrechnet; der Tag `gebrautes` steht an den Effekten, mit denen Absud, Brühe und Brandflasche zerspringen (Alchemie, Meister)
   + `auf_feld`: `{ muster, effekt }` auf jedes Feld, auch leere (Ziel null); Grundlage für Feldschichten
   + `geschoss`: `{ reichweite, effekt, durchdringend, ueberZielHinaus, ueberVerbuendete }` vom Ursprung zum Zielfeld, der Effekt wirkt am ersten Wesen oder am Aufschlag, dort liegen dann Ursprung und Zielfeld (z.B. Explosion mit `fuer_jedes_ziel`); durchdringend auf jedes Wesen der Bahn
   + Tags: `fuer_jedes_ziel` und `auf_feld` geben dem inneren Effekt den Tag `flaeche` (Deckung eines Schilds als Widerstand mit diesem Tag, siehe [Gegenstaende.md](Gegenstaende.md), Ausrüstung), `geschoss` den Tag `geschoss` (das Blocken eines Schilds); ebenso die Wirkung einer Fähigkeit mit Muster bzw. Bahn im Ziel (siehe Fähigkeiten); `flaeche` braucht auch Entrinnen (siehe [Wesen.md](Wesen.md), Kampfwerte)

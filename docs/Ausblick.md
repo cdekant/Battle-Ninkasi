@@ -1,6 +1,6 @@
 # Battle Ninkasi - Ausblick
 
-Stand: 2026-12-17
+Stand: 2026-12-21
 
 Mitprüfen bei Änderungen: [Dokumentation.md](Dokumentation.md), [Grundlagen.md](Grundlagen.md), [Architektur.md](Architektur.md), [Systemausbau.md](Systemausbau.md), [Wesen.md](Wesen.md), [Welt.md](Welt.md), [Charakter.md](Charakter.md), [Spielverlauf.md](Spielverlauf.md), [Brauen.md](Brauen.md), [Stoffwechsel.md](Stoffwechsel.md)
 
@@ -43,6 +43,7 @@ Abgrenzung: [Systemausbau.md](Systemausbau.md) ist die Arbeitsliste beschlossene
 | Schutz gegen Krits | ungeklärt | gering | nein |
 | Erzeugte Gegenstände | hoch | gering bis mittel | ja (Werte am Stück lesen) |
 | Skills erwerben | ungeklärt | gering bis mittel | erledigt (`freischaltung`) |
+| Giftfest | ungeklärt | gering | nein |
 | Palette und Signalfarben | ungeklärt | gering, wächst mit jedem echten Tile | ja (vor den ersten echten Tiles entscheiden) |
 
 Umsetzung: keine
@@ -429,6 +430,17 @@ Umsetzung: offen
 + Vorkehrung: erledigt; `freischaltung` an Skills und der Baustein `skill_freischalten` stehen (siehe [Wesen.md](Wesen.md), Skills und Lernen), es fehlen nur Preis und Quelle
 
 Umsetzung: offen
+
+## Giftfest
+
++ Wichtigkeit: ungeklärt; ein möglicher findbarer Skill, als göttlicher Tier der Alchemie entworfen und dort nicht genommen (siehe [Skills.md](Skills.md), Alchemie)
++ Idee: ein Gift aus einem Absud, das Ninkasi trifft, wirkt mit einer Chance als sein Elixier, getrunken, geworfen oder als Anstrich einer Gegnerin; als Gabe eines Fundstücks oder Vorlage eines Keystones
++ Braucht: `freischaltung` (steht) und einen Modifikator an der Getroffenen, der im Baustein `absud_wirken` den Pol umkehrt (`gegenpol` steht, siehe [Sude.md](Sude.md), Absud)
++ Berührt: die Abwehr gegen Gift (siehe [Stoffwechsel.md](Stoffwechsel.md)) und das Umschlagen des Absuds, das seinen Schrecken verlöre
++ Umbaurisiko: gering
++ Vorkehrung: keine
+
+Umsetzung: keine
 
 ## Palette und Signalfarben
 

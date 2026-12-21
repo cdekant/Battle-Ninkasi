@@ -6,6 +6,7 @@ import { rohdaten, texteDe as texte } from "../src/inhalt.js";
 import { miniSpiel, wesen, spielerinSetzen, weltLaufenLassen, meldungenMitschneiden } from "./hilfen.js";
 import { datenLaden, neuesSpiel } from "../src/kern/spiel.js";
 import { effektAnwenden } from "../src/kern/effekte.js";
+import { modifikatorHinzufuegen } from "../src/kern/werte.js";
 import { vorgangAbschliessen } from "../src/kern/vorgang.js";
 import { holen } from "../src/kern/register.js";
 import { gelaendeName, feldIndex } from "../src/welt/karte.js";
@@ -51,6 +52,7 @@ const EFFEKTE = {
   verpuffung: { schritte: [{ baustein: "fuer_jedes_ziel", muster: { art: "kreis", radius: 1 }, trifft: "wesen", effekt: "brennen" }] },
   schleim_giessen: { schritte: [{ baustein: "oberflaeche_setzen", art: "schleim", menge: 2 }] },
   anzuenden: { schritte: [{ baustein: "entzuenden" }] },
+  brandflasche: { tags: ["gebrautes"], schritte: [{ baustein: "oberflaeche_setzen", art: "brand", menge: 4, muster: { art: "kreis", radius: 1 } }, { baustein: "entzuenden", muster: { art: "kreis", radius: 1 } }] },
 };
 
 const RAUM = ["#########", "#.......#", "#.......#", "#.......#", "#########"];
@@ -304,4 +306,17 @@ test("Datenprüfung: Schichten, Stufen, Gelände mit Quelle und Brennbarkeit, Re
     [(daten) => { daten.effekte.test = { schritte: [{ baustein: "oberflaeche_setzen", art: "lava", menge: 1 }] }; }, 'Oberfläche "lava"'],
   ];
   for (const [aendern, teilDerMeldung] of erwartet) assert.ok(pruefen(aendern).some((meldung) => meldung.includes(teilDerMeldung)), teilDerMeldung);
+});
+
+test("Muster der Schichten: der Radius folgt den Modifikatoren der Quelle mit den Tags des Effekts (Alchemie an der Brandflasche)", () => {
+  const brennende = (tag) => {
+    const { spiel } = spielBauen();
+    const werferin = wesen(spiel, 1, 1);
+    if (tag) modifikatorHinzufuegen(werferin, { ziel: "radius", tag, art: "plus", betrag: 1, quelle: "probe" });
+    effektAnwenden(spiel, "brandflasche", { quelleId: werferin.id, ursprung: { x: 5, y: 2 }, zielfeld: { x: 5, y: 2 } });
+    return [4, 3].map((x) => Boolean(schichtAuf(spiel, "feuer", x, 2)));
+  };
+  assert.deepEqual(brennende(null), [true, false], "Radius 1");
+  assert.deepEqual(brennende("gebrautes"), [true, true], "Radius 2, Lache und Feuer");
+  assert.deepEqual(brennende("zerstoerung"), [true, false], "ein fremder Tag wirkt nicht");
 });

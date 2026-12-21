@@ -131,10 +131,12 @@ export default {
     schritte: [{ baustein: "sud_wirken" }],
   },
   // ein Absud (src/systeme/absud.js): getrunken auf die Trinkende, geworfen auf alle Wesen um den Aufschlag
+  // Tag gebrautes: was zerspringt, bekommt die größere Fläche der Alchemie (musterDesMittels, src/systeme/zielauswahl.js)
   absud_trinken: {
     schritte: [{ baustein: "absud_wirken" }],
   },
   absud_zerspringt: {
+    tags: ["gebrautes"],
     schritte: [{ baustein: "fuer_jedes_ziel", muster: { art: "kreis", radius: 1 }, effekt: "absud_trinken" }],
   },
   // die trübe Brühe eines misslungenen Absuds (daten/sude.js): eine milde Krankheit
@@ -142,6 +144,7 @@ export default {
     schritte: [{ baustein: "zustand_setzen", zustand: "unwohl" }],
   },
   bruehe_zerspringt: {
+    tags: ["gebrautes"],
     schritte: [{ baustein: "fuer_jedes_ziel", muster: { art: "kreis", radius: 1 }, effekt: "bruehe_trinken" }],
   },
   // je Welttick des Zustands gestaerkt (daten/zustaende.js)

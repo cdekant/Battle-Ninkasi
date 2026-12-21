@@ -122,6 +122,7 @@ export default {
     schritte: [{ baustein: "schaden", art: "gift", wuerfel: "1W6" }],
   },
   brandflasche_zerspringt: {
+    tags: ["gebrautes"], // die Alchemie vergrößert auch ihre Fläche (daten/skills.js)
     schritte: [
       { baustein: "oberflaeche_setzen", art: "brand", menge: 4, muster: { art: "kreis", radius: 1 } },
       { baustein: "entzuenden", muster: { art: "kreis", radius: 1 } },

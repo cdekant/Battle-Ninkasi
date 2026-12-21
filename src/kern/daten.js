@@ -1946,11 +1946,12 @@ function pruefeArenaNinkasi(daten, ninkasi, ort, fehler) {
   for (const typ of istTextliste(ninkasi.ausruestung) ? ninkasi.ausruestung : []) {
     if (!daten.gegenstaende[typ]?.ausruestung) fehler.push(`${ort}.ausruestung: "${typ}" ist kein Gegenstand zum Anlegen`);
   }
-  if (ninkasi.gepaeck !== undefined && !Array.isArray(ninkasi.gepaeck)) fehler.push(`${ort}: gepaeck muss eine Liste [{ typ, anzahl? }] sein`);
+  if (ninkasi.gepaeck !== undefined && !Array.isArray(ninkasi.gepaeck)) fehler.push(`${ort}: gepaeck muss eine Liste [{ typ, anzahl?, grad? }] sein`);
   (Array.isArray(ninkasi.gepaeck) ? ninkasi.gepaeck : []).forEach((eintrag, nummer) => {
     const gegenstand = daten.gegenstaende[eintrag?.typ];
     if (!gegenstand || gegenstand.abstrakt) fehler.push(`${ort}.gepaeck[${nummer}]: Gegenstand "${eintrag?.typ}" gibt es nicht`);
     if (eintrag?.anzahl !== undefined && !(istGanzzahl(eintrag.anzahl) && eintrag.anzahl > 0)) fehler.push(`${ort}.gepaeck[${nummer}]: anzahl muss eine ganze Zahl > 0 sein`);
+    if (eintrag?.grad !== undefined && !(gegenstand?.absud && istGanzzahl(eintrag.grad) && eintrag.grad > 0)) fehler.push(`${ort}.gepaeck[${nummer}]: grad gilt nur für einen Absud und muss eine ganze Zahl > 0 sein`);
   });
   const werte = daten.wesen.ninkasi?.werte ?? {};
   for (const [name, wert] of Object.entries(ninkasi.werte ?? {})) {

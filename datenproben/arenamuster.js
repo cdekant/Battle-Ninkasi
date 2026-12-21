@@ -50,7 +50,7 @@ export default {
     verteilung: [{ sets: ["magie_allgemein", "bann", "zerstoerung", "fokus", "alchemie", "werfen", "mp_regeneration", "fernsicht", "meditation", "brauen_allgemein"] }, ...DANACH],
     faehigkeiten: ["testfaehigkeit"],
     taktik: "fernkampf",
-    gepaeck: [{ typ: "brandflasche", anzahl: 4 }, { typ: "bier", anzahl: 2 }],
+    gepaeck: [{ typ: "brandflasche", anzahl: 2 }, { typ: "feuergift", anzahl: 2, grad: 3 }, { typ: "bier", anzahl: 2 }],
     werte: { pegel: 200 },
   },
   rausch_seherin: {

@@ -19,7 +19,7 @@ import { melden, bezugAuf } from "../kern/ereignisse.js";
 import { wurfAuswahl } from "../kern/wurf.js";
 import { lebenswertName } from "../kern/werte.js";
 import { flugbahn, linie } from "../welt/geometrie.js";
-import { musterFelder, entitaetenAufFeldern, verbuendeteUeberspringen, TRIFFT_ARTEN } from "./zielauswahl.js";
+import { musterFelder, musterDesMittels, entitaetenAufFeldern, verbuendeteUeberspringen, TRIFFT_ARTEN } from "./zielauswahl.js";
 
 const feldKopie = (feld) => ({ x: feld.x, y: feld.y });
 const mitTag = (kontext, tag) => ({ ...kontext, tags: kontext.tags?.includes(tag) ? kontext.tags : [...(kontext.tags || []), tag] });
@@ -31,7 +31,7 @@ function quellbezug(spiel, kontext) {
 
 function felderDesMusters(spiel, kontext, muster) {
   if (!kontext.ursprung) return [];
-  return musterFelder(spiel, muster, { ursprung: kontext.ursprung, zielpunkt: kontext.zielfeld ?? kontext.ursprung, quelleId: kontext.quelleId });
+  return musterFelder(spiel, musterDesMittels(spiel, kontext, muster), { ursprung: kontext.ursprung, zielpunkt: kontext.zielfeld ?? kontext.ursprung, quelleId: kontext.quelleId });
 }
 
 function trefferoptionen(kontext, parameter, trifftVorgabe) {

@@ -1487,6 +1487,38 @@ test("Grundgerüst Zerstörung: vier Tiers an Magie allgemein, billiger, stärke
   assert.equal(zielartVon(spiel, ninkasi, stich).reichweite, stich.ziel.reichweite, "andere Fähigkeiten reichen nicht weiter");
 });
 
+test("Grundgerüst Alchemie: vier Tiers an Magie allgemein, Gebrautes stärker und länger, Absicht und Fläche, göttlich verschont", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "alchemie");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  assert.deepEqual(skillVon(spiel, lehrling).voraussetzungen, [{ skill: "magie_allgemein_lehrling", stufe: 3 }], "gestaffelt an Magie allgemein");
+  assert.deepEqual(skillVon(spiel, meister).voraussetzungen, [{ skill: "magie_allgemein_geselle", stufe: 3 }]);
+  const aufStufe = (name, stufe) => stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[stufe - 1]);
+  const wert = (ziel, basis, tags = []) => modifiziert(spiel, ninkasi, ziel, basis, { tags });
+  const { absicht } = spiel.daten.regeln.brauen.absud;
+  const radius = spiel.daten.effekte.absud_zerspringt.schritte[0].muster.radius;
+  const alle = () => ({ sud: wert("trinken.wirkung", 100), staerke: wert("absudstaerke", 100), dauer: wert("zustandsdauer_wirken", 1000, ["absud"]), zusatz: wert("brauen.zusatzdauer", 100), absicht: wert("brauen.absicht", absicht.grund), radius: wert("radius", radius, ["gebrautes"]), verschonung: wert("absudverschonung", 0) });
+  const vorher = alle();
+
+  aufStufe(lehrling, 5);
+  assert.deepEqual(alle(), { ...vorher, sud: 150, staerke: 150 }, "Lehrling: nur stärker");
+  aufStufe(geselle, 5);
+  assert.deepEqual(alle(), { ...vorher, sud: 150, staerke: 150, dauer: 1500, zusatz: 150 }, "Geselle: dazu länger");
+  assert.equal(wert("zustandsdauer_wirken", 1000, ["magie"]), 1000, "Zauber bleiben");
+  aufStufe(meister, 1);
+  assert.deepEqual([alle().absicht, alle().radius], [absicht.grund + 5, radius], "Meister 1: nur die Absicht");
+  aufStufe(meister, 3);
+  assert.equal(alle().radius, radius + 1, "ab Stufe 3 die Fläche");
+  aufStufe(meister, 5);
+  assert.deepEqual([alle().absicht, alle().radius], [absicht.hoechstens, radius + 1], "Stufe 5: die Obergrenze der Absicht, kein zweites Feld");
+  aufStufe(goettlich, 1);
+  assert.equal(alle().verschonung, 20);
+  aufStufe(goettlich, 5);
+  assert.equal(alle().verschonung, 100, "voll verschont die Wolke immer");
+});
+
 test("Grundgerüst Schärfe: vier Tiers an Psi allgemein, Krits der Psi häufiger und härter, Gedankenbrecher, göttlich erstattet die PP", () => {
   const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
   const ninkasi = spielerin(spiel.zustand);

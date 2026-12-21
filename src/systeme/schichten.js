@@ -35,7 +35,7 @@ import { entitaetenAuf, bewegungVon, istWesen, gesteuerteEntitaet } from "../ker
 import { aufDerKarte, feldIndex, gelaendeAuf, passierbar } from "../welt/karte.js";
 import { ACHT_RICHTUNGEN } from "../welt/geometrie.js";
 import { schichtenVon, schichtAuf, belegteFelder, feldVonIndex, gasdurchlaessig } from "../welt/schichten.js";
-import { musterFelder } from "./zielauswahl.js";
+import { musterFelder, musterDesMittels } from "./zielauswahl.js";
 import { gelaendeSetzen } from "./gelaende.js";
 import { sichtfeldAktualisieren } from "./sicht.js";
 import { lichtWirkt } from "./licht.js";
@@ -166,7 +166,7 @@ function felderDesEffekts(spiel, kontext, muster) {
   const zielfeld = kontext.zielfeld ?? kontext.ursprung;
   if (!zielfeld) return [];
   if (!muster) return [zielfeld];
-  return musterFelder(spiel, muster, { ursprung: kontext.ursprung ?? zielfeld, zielpunkt: zielfeld, quelleId: kontext.quelleId });
+  return musterFelder(spiel, musterDesMittels(spiel, kontext, muster), { ursprung: kontext.ursprung ?? zielfeld, zielpunkt: zielfeld, quelleId: kontext.quelleId });
 }
 
 bausteinAnmelden("oberflaeche_setzen", { art: "oberflaeche", menge: "ganzzahl", muster: "muster?" }, (spiel, kontext, parameter) => {

@@ -22,6 +22,14 @@ const RUESTUNGEN = {
   schild: { ausruestung: ["pruefschwert", "pruefschild"] },
 };
 
+// Wirft Feuergifte und schlägt danach mit der Faust: weit genug sehend, um zu werfen, und mit den Voraussetzungen der
+// Alchemie, die ohne Zauber nicht wirken
+const ALCHEMISTIN = {
+  grundausstattung: false, gepaeck: [{ typ: "feuergift", anzahl: 4, grad: 3 }], ohneFaehigkeiten: ["testfaehigkeit", "gedankenstich"],
+  skills: { fernsicht_lehrling: 2000, fernsicht_geselle: 4000, magie_allgemein_lehrling: 2000, magie_allgemein_geselle: 4000 },
+};
+const ALCHEMIE_GESELLE = { ...ALCHEMISTIN.skills, alchemie_lehrling: 2000, alchemie_geselle: 4000 };
+
 export default {
   essigbakterien: {
     text: "arena.essigbakterien", karte: "arena_offen", taktik: "nahkampf",
@@ -226,6 +234,24 @@ export default {
         ohne: { skills: { ausweichen_lehrling: 2000 } },
         lehrling: { skills: { ausweichen_lehrling: 2000, entrinnen_lehrling: 2000 } },
         beide: { skills: { ausweichen_lehrling: 2000, entrinnen_lehrling: 2000, entrinnen_geselle: 4000 } },
+      },
+    },
+  },
+  // Alchemie (daten/skills.js): Ninkasi wirft vier Feuergifte Grad 3 auf drei Normwesen, ohne das Set, mit Lehrling und
+  // Geselle 5 und mit allen vier Tiers 5; ohne Zauber und Grundausstattung, damit nur das Gebraute und die Faust wirken
+  alchemie: {
+    text: "arena.alchemie", karte: "arena_offen", taktik: "fernkampf",
+    ninkasi: ALCHEMISTIN,
+    wellen: [[{ typ: "normwesen_3", anzahl: 3 }]],
+    varianten: {
+      ninkasi: {
+        ohne: ALCHEMISTIN,
+        geselle: { ...ALCHEMISTIN, skills: ALCHEMIE_GESELLE },
+        alle: { ...ALCHEMISTIN, skills: { ...ALCHEMIE_GESELLE, alchemie_meister: 8000, alchemie_goettlich: 16000 } },
+      },
+      gegner: {
+        drei_s3: { wellen: [[{ typ: "normwesen_3", anzahl: 3 }]] },
+        drei_s4: { wellen: [[{ typ: "normwesen_4", anzahl: 3 }]] },
       },
     },
   },

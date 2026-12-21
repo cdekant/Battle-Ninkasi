@@ -1,6 +1,6 @@
 # Battle Ninkasi - Sude
 
-Stand: 2026-12-18
+Stand: 2026-12-21
 
 Zuständig für: `src/systeme/sud.js`, `src/systeme/brauen.js`, `src/systeme/kulturen.js`, `src/systeme/absud.js`, `src/systeme/rezepte.js`, `src/systeme/reifen.js`, `src/systeme/flora.js`, `src/systeme/brauschulen.js`, `daten/sude.js`
 
@@ -113,7 +113,7 @@ Daten:
 + Namen der Wirkung: die Werte und Zustände aus `wirkungen`, dann `wirkungOhneAroma` (Grundgerüst `lp`, `gestaerkt`, `mp`, `pp`); Ziele der Modifikatoren beim Brauen `brauen.wirkung` (alle Namen) und `brauen.wirkung.<name>`, beim Trinken `trinken.wirkung` und `trinken.wirkung.<name>`
 + `modifikatoren` an Kultur und Zutat: nur auf `brauen.wirkung` und `brauen.wirkung.<name>`, ohne `tag` und `wenn`; an der Zutat nur `plus` und `prozent`, weil sie verdünnt werden
 + Am Sud `sud.wirkung: { <name>: prozent }`, nur Namen, die nicht 100 sind
-+ Zusatz an der Zutat: `zusatz: { zustand, gehalt }`, ein Zustand der Daten mit fester `dauer` und der Gehalt je Stück auf eine Portion; `regeln.brauen.zusatz: { stufen, hoechstens }`, `stufen` sind aufsteigende Schwellen des Gehalts für Gehaltsstufe 1, 2, 3 usw., `hoechstens` die Zahl der Zustände, die ein Sud trägt, ohne dass sie sich aufheben; Ziele der Modifikatoren beim Brauen `brauen.zusaetze` (auf `hoechstens`, die Schule Gruit +1) und `brauen.zusatzdauer` (Prozent der Dauer, für einen Skill der Spezialisierung, siehe [Systemausbau.md](Systemausbau.md), Punkt 20)
++ Zusatz an der Zutat: `zusatz: { zustand, gehalt }`, ein Zustand der Daten mit fester `dauer` und der Gehalt je Stück auf eine Portion; `regeln.brauen.zusatz: { stufen, hoechstens }`, `stufen` sind aufsteigende Schwellen des Gehalts für Gehaltsstufe 1, 2, 3 usw., `hoechstens` die Zahl der Zustände, die ein Sud trägt, ohne dass sie sich aufheben; Ziele der Modifikatoren beim Brauen `brauen.zusaetze` (auf `hoechstens`, die Schule Gruit +1) und `brauen.zusatzdauer` (Prozent der Dauer, Alchemie, Geselle)
 + Am Sud `sud.zusaetze: { <zustand>: { gehalt, dauer } }`, `dauer` in Zeiteinheiten
 
 Schnittstellen:
@@ -258,6 +258,7 @@ Regeln:
 + Kein Wurf auf Verderben, kein Reifen, kein Verderber; Zutaten und je Portion ein Gefäß sind verbraucht wie beim Sud; die Portionen tragen `absud` und das Adjektiv ihres Grades aus `adjektive`
 + Gelingt ein Absud nach einem gefundenen Rezept, tragen die Portionen `absud.rezept`, und das erste Gelingen gibt einmal seine `ep`; schlägt er um oder misslingt er, wirkt kein Kniff am Getränk und das Rezept gilt nicht als gelungen
 + Wirkung: der Zustand der höchsten Abstufung des Pols, deren `ab` der Grad erreicht, mit dem Grad als Stärke des Zustands und `dauer` als Dauer; geworfen auf jedes Wesen im Kreis um den Aufschlag, auch auf die Werferin; kein Pegel
++ Alchemie der Quelle (Trinkerin, Werferin, Angreiferin mit Anstrich), auch bei gefundenen Absuden: `absudstaerke` auf die Stärke (kaufmännisch gerundet, mindestens 1, die Abstufung bleibt die des Grads), `zustandsdauer_wirken` mit dem Tag `absud`, den `absud_wirken` dem Kontext gibt, `absudverschonung` (Prozent, Basis 0, Wurf `absudverschonung` je Wesen, ohne Chance und ab 100 keiner): als geworfene Fläche (Ursache `wurf`, Tag `flaeche`) verschont ein Gift Verbündete der Urheberin und sie selbst, ein Elixier ihre Feinde, Meldung `absud_verschont` mit `wer`; ein verschontes Wesen bekommt auch den Effekt des Kniffs nicht
 + Wissen: eine Zutat mit `schwierigkeit` ist unbekannt, bis Ninkasi mit ihr braut, als Absud oder Sud am Kessel; zu Beginn das Vorwissen, in der Spielart "allmaechtig" alle; die Chronik zählt `kraut.<typ>`
 + Vermutung: für ein unbekanntes Kraut ein fester Wurf von 1 bis 100 je Lauf und Kraut (Zufall `vermutung:<typ>` aus dem Startwert, nicht der Spielzufall); ist er höchstens 100 x (`vermutung.grund` + Kräuterkunde) / (`vermutung.grund` + Kräuterkunde + Schwierigkeit), zeigt die Vorschau die wahren Beiträge, sonst liegen die Punkte auf je einer anderen Richtung (ebenso fest gewürfelt), die Neigung ist umgekehrt und das Misslingen 0; die Vorschau rechnet mit der Vermutung, der Befehl mit der Wahrheit
 + Ninkasi erkennt die gebraute Sorte vor dem Abfüllen; gefundene Absude sind unbekannt mit einem Etikett der Gruppe `absude`, bis sie die Sorte braut, trinkt oder wirft (siehe [Gegenstaende.md](Gegenstaende.md), Unbekanntes)

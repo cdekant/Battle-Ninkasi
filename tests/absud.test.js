@@ -10,7 +10,7 @@ import { rohdaten } from "../src/inhalt.js";
 import { vorbereiten } from "../src/kern/daten.js";
 import { akteurEinreihen } from "../src/kern/zeit.js";
 import { entitaetMitId } from "../src/kern/zustand.js";
-import { werteAusDaten } from "../src/kern/werte.js";
+import { werteAusDaten, modifikatorHinzufuegen } from "../src/kern/werte.js";
 import regeln from "../daten/regeln.js";
 import sude from "../daten/sude.js";
 import effekte from "../daten/effekte.js";
@@ -167,6 +167,59 @@ test("Werfen: der Absud zerspringt und wirkt auf jedes Wesen um den Aufschlag; d
   for (const getroffen of [a, b]) assert.equal(getroffen.zustaende?.find((zustand) => zustand.name === "brand")?.staerke, 3);
   assert.ok(!(fern.zustaende ?? []).some((zustand) => zustand.name === "brand"));
   assert.ok(!istUnbekannt(spiel.zustand, "feuergift"));
+});
+
+// Zustände namens name an einem Wesen
+const zustandAn = (entitaet, name) => entitaet.zustaende?.find((zustand) => zustand.name === name);
+const mitModifikator = (ninkasi, ...modifikatoren) => { for (const modifikator of modifikatoren) modifikatorHinzufuegen(ninkasi, { quelle: "probe", ...modifikator }); };
+
+test("Alchemie: Stärke und Dauer nach der, die den Absud benutzt, getrunken wie geworfen; die Abstufung bleibt die des Grads", () => {
+  const { spiel, ninkasi } = spielBauen();
+  allesSichtbar(spiel);
+  mitModifikator(ninkasi, { ziel: "absudstaerke", art: "prozent", betrag: 50 }, { ziel: "zustandsdauer_wirken", tag: "absud", art: "prozent", betrag: 50 });
+  const elixier = tragen(spiel, ninkasi, "feuerelixier"), gift = tragen(spiel, ninkasi, "feuergift");
+  elixier.absud.grad = 2;
+  gift.absud.grad = 3;
+  assert.equal(befehlGeben(spiel, { art: "trinken", gegenstandId: elixier.id }).ok, true);
+  const schutz = zustandAn(ninkasi, "schutz");
+  assert.equal(schutz.staerke, 3, "Grad 2 mal 1,5; die Abstufung fest ab Grad 3 gilt nicht");
+  assert.equal(schutz.ende - schutz.beginn, regeln.brauen.absud.dauer * 1.5);
+  const a = wesen(spiel, 5, 1, "feinde", 20);
+  assert.equal(befehlGeben(spiel, { art: "werfen", gegenstandId: gift.id, ziel: { id: a.id } }).ok, true);
+  assert.equal(zustandAn(a, "brand").staerke, 5, "Grad 3 mal 1,5, kaufmännisch");
+});
+
+test("Alchemie: der Tag gebrautes vergrößert die Fläche des Zerspringenden, ohne Modifikator bleibt sie", () => {
+  for (const [betrag, getroffen] of [[0, false], [1, true]]) {
+    const { spiel, ninkasi } = spielBauen();
+    allesSichtbar(spiel);
+    if (betrag) mitModifikator(ninkasi, { ziel: "radius", tag: "gebrautes", art: "plus", betrag });
+    const gift = tragen(spiel, ninkasi, "feuergift");
+    const a = wesen(spiel, 6, 1, "feinde", 20), zweiDaneben = wesen(spiel, 4, 1, "feinde", 20);
+    assert.equal(befehlGeben(spiel, { art: "werfen", gegenstandId: gift.id, ziel: { x: 4, y: 1 } }).ok, true);
+    assert.ok(zustandAn(zweiDaneben, "brand"));
+    assert.equal(Boolean(zustandAn(a, "brand")), getroffen, `Radius 1 + ${betrag}, zwei Felder vom Aufschlag`);
+  }
+});
+
+test("Alchemie: die gezielte Wolke verschont bei Gift die eigene Seite, bei Elixier die Feinde, nur geworfen", () => {
+  const wurf = (typ, chance) => {
+    const { spiel, ninkasi, meldungen } = spielBauen();
+    allesSichtbar(spiel);
+    if (chance) mitModifikator(ninkasi, { ziel: "absudverschonung", art: "plus", betrag: chance });
+    const feind = wesen(spiel, 3, 1, "feinde", 20);
+    const absud = tragen(spiel, ninkasi, typ);
+    assert.equal(befehlGeben(spiel, { art: "werfen", gegenstandId: absud.id, ziel: { id: feind.id } }).ok, true);
+    const name = typ === "feuergift" ? "brand" : "schutz";
+    return { ninkasi: Boolean(zustandAn(ninkasi, name)), feind: Boolean(zustandAn(feind, name)), verschont: meldungen.filter((meldung) => meldung.art === "absud_verschont").length };
+  };
+  assert.deepEqual(wurf("feuergift", 0), { ninkasi: true, feind: true, verschont: 0 }, "ohne Skill trifft es alle");
+  assert.deepEqual(wurf("feuergift", 100), { ninkasi: false, feind: true, verschont: 1 });
+  assert.deepEqual(wurf("feuerelixier", 100), { ninkasi: true, feind: false, verschont: 1 });
+  const { spiel, ninkasi } = spielBauen();
+  mitModifikator(ninkasi, { ziel: "absudverschonung", art: "plus", betrag: 100 });
+  befehlGeben(spiel, { art: "trinken", gegenstandId: tragen(spiel, ninkasi, "feuergift").id });
+  assert.ok(zustandAn(ninkasi, "brand"), "getrunkenes Gift verschont nicht");
 });
 
 test("Kräuter: Vermutung nach Kräuterkunde und Schwierigkeit, fest je Lauf; Brauen macht das Kraut bekannt", () => {

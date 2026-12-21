@@ -3,7 +3,7 @@
 // den Startoptionen (optionen.arena), so folgt jeder Kampf wie jeder Lauf aus Startwert, Optionen und Befehlen.
 //   Aufstellung: { name?, varianten?, karte, taktik?, abstand?, wachzustand?, start?: { x, y },
 //     ninkasi?: { muster?, ep?, grundausstattung?, eigenschaften?, skills?: { name: ep }, faehigkeiten?: [name],
-//       ohneFaehigkeiten?: [name], ausruestung?: [typ], gepaeck?: [{ typ, anzahl? }], werte? }; grundausstattung: false
+//       ohneFaehigkeiten?: [name], ausruestung?: [typ], gepaeck?: [{ typ, anzahl?, grad? (nur Absude) }], werte? }; grundausstattung: false
 //       nimmt Ninkasi vorher die Ausstattung aus den Daten (Vorgabe: sie behält sie); ohneFaehigkeiten nimmt ihr
 //       Fähigkeiten aus ihrer eigenen Liste, z.B. die testfaehigkeit des Probeinhalts, die eine Taktik sonst vorzieht; muster nennt ein Muster aus datenproben/arenamuster.js, das
 //       Eigenschaften, Ausrüstung, Gepäck, Fähigkeiten und Werte vorgibt (die Felder der Aufstellung ergänzen bzw.
@@ -129,8 +129,12 @@ function ninkasiEinrichten(spiel, ninkasi, teil) {
   if (teil.ep) liegen += epVerteilen(spiel, ninkasi, teil.ep, teil.verteilung ?? []);
   for (const name of teil.faehigkeiten ?? []) if (ninkasi.faehigkeiten && !ninkasi.faehigkeiten.includes(name)) ninkasi.faehigkeiten.push(name);
   if (ninkasi.faehigkeiten && teil.ohneFaehigkeiten) ninkasi.faehigkeiten = ninkasi.faehigkeiten.filter((name) => !teil.ohneFaehigkeiten.includes(name));
-  for (const { typ, anzahl = 1 } of teil.gepaeck ?? []) {
-    for (let i = 0; i < anzahl; i++) insInventar(spiel, ninkasi, ausDatenErzeugen(spiel, "gegenstaende", typ, null));
+  for (const { typ, anzahl = 1, grad } of teil.gepaeck ?? []) {
+    for (let i = 0; i < anzahl; i++) {
+      const gegenstand = ausDatenErzeugen(spiel, "gegenstaende", typ, null);
+      if (grad !== undefined) gegenstand.absud.grad = grad;
+      insInventar(spiel, ninkasi, gegenstand);
+    }
   }
   const anlegen = holen("befehle", "anlegen");
   for (const typ of teil.ausruestung ?? []) {

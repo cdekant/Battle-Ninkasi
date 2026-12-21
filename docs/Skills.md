@@ -1,6 +1,6 @@
 # Battle Ninkasi - Skills
 
-Stand: 2026-12-19
+Stand: 2026-12-21
 
 Mitprüfen bei Änderungen: [Charakter.md](Charakter.md), [Wesen.md](Wesen.md), [Welt.md](Welt.md), [Gegenstaende.md](Gegenstaende.md), [Wirkungen.md](Wirkungen.md), [Texte.md](Texte.md), [Brauen.md](Brauen.md), [Stoffwechsel.md](Stoffwechsel.md), [Entwicklung.md](Entwicklung.md)
 
@@ -985,9 +985,23 @@ Muster: Lehrling geringere Kosten, Geselle Wirkung, Meister Dauer der gesetzten 
 ### Wege
 
 + Formel: Zauber aus Schriftrollen, Keilschrifttafeln und HACCP-Aushängen; Klugheit, sekundär Braukunde; Geselle Schriftrollen schreiben gelingt (nur nüchtern), Meister eine gelesene Rolle bleibt mit einer Chance erhalten
-+ Alchemie: Braukunde, sekundär Klugheit; Gebrautes wirkt stärker und länger, getrunken, geworfen und in Fallen gleich (siehe Anlagen und Fallen); sie stellt nichts her, das tut allein das Brauen; Tiers: Lehrling stärker, Geselle länger (auch die festen Wirkungen der Kräuter im Sud, sonst ohne Weg zu längerer Dauer, siehe [Brauen.md](Brauen.md), Zutaten), Meister größere Fläche des Gebrauten; dazu verschiebt sie die Chance der Absicht im Absud und senkt sein Misslingen (siehe [Brauen.md](Brauen.md), Absud); Brauen allgemein stärkt die Portion schon beim Brauen (Geselle) und senkt das Misslingen (Lehrling), die Alchemie wirkt multiplikativ dazu, abzugrenzen bei ihrer Umsetzung
++ Alchemie: siehe unten
 + Göttliche Gabe: Gaben von Altären und Nebengottheiten wirken stärker; Braukunde, sekundär Sinnlichkeit; hängt an der Gunst (Idee in [Ausblick.md](Ausblick.md), Gunst der Nebengottheiten); Tiers: Lehrling stärkere Gaben, Geselle die Gunst wächst schneller, Meister der Zorn der Gottheit fällt milder aus
 + Braupaddel: die Zauberstäbe der Welt sind verzauberte Braupaddel, in der Hand eine Wuchtwaffe, als Stab ein Zauber mit eigenen Ladungen; Klugheit, sekundär Gewandtheit; Lehrling Wirkung, Geselle sparsamer mit Ladungen, Meister laden sich schneller wieder auf; schlägt Ninkasi mit dem Paddel, wirken Wuchtwaffen und die Spezialisierung Braupaddel (siehe Kampf, Nahkampf mit Waffen), zaubert sie damit, dieser Weg
+
+#### Alchemie
+
+**Im Spiel**
+
++ Eigenschaften: Braukunde, sekundär Klugheit
++ Hängt gestaffelt an Magie allgemein (siehe vorne, Form)
++ Sie stellt nichts her, das tut allein das Brauen; sie steigert das Gebraute im Gebrauch, darum auch gefundene Tränke, getrunken, geworfen und auf der Waffe gleich, in Fallen, sobald sie sich laden lassen (siehe Anlagen und Fallen)
++ Lehrling: Sude und Absude wirken stärker; ein schwacher Absud gewinnt erst auf der höchsten Stufe, ein mächtiger von Anfang an
++ Geselle: Absude wirken länger, ebenso die festen Wirkungen der Kräuter in ihren Suden (siehe [Brauen.md](Brauen.md), Zutaten); die Süße eines Suds nicht, ihre Dauer ist die Heilmenge
++ Meister: die Absicht im Absud gelingt öfter (siehe [Brauen.md](Brauen.md), Absud), ab der mittleren Stufe zerspringt Gebrautes auf größerer Fläche, auch die Brandflasche
++ Göttlich, gezielte Wolke: geworfenes Gift verschont Ninkasi und ihre Verbündeten, ein geworfenes Elixier stärkt keine Feinde, anfangs nur manchmal, voll gelernt immer; die größere Fläche des Meisters wird damit erst sicher; Feuer am Boden verschont niemanden
++ Brauen allgemein stärkt die Portion schon beim Brauen (Geselle), die Alchemie multipliziert sie im Gebrauch; das Misslingen des Absuds senkt allein Brauen allgemein (Lehrling)
++ Kampftrinken (göttlich) stärkt Sude im Kampf ebenso, beide multiplizieren sich
 
 ### Ritual
 

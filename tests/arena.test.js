@@ -59,6 +59,8 @@ test("Arena: Aufstellung mit Start, Eigenschaften, Skills, Gepäck, Ausrüstung 
   assert.deepEqual(ninkasi.ausgeruestet, [gepaeck[3].id]);
   const ohne = spielerin(arena({ karte: "arena_offen", ninkasi: { grundausstattung: false, gepaeck: [{ typ: "bier" }] }, wellen: [[{ typ: "essigbakterium" }]] }).zustand);
   assert.deepEqual([ohne.inventar.length, ohne.ausgeruestet], [1, []], "ohne Grundausstattung nur das Gepäck der Aufstellung");
+  const mitGift = spielerin(arena({ karte: "arena_offen", ninkasi: { grundausstattung: false, gepaeck: [{ typ: "feuergift", anzahl: 2, grad: 3 }, { typ: "feuergift" }] }, wellen: [[{ typ: "essigbakterium" }]] }).zustand);
+  assert.equal(mitGift.inventar.length, 2, "grad setzt den Grad eines Absuds, verschiedene Grade stapeln nicht");
   const gegner = feinde(spiel);
   assert.equal(gegner.length, 2);
   assert.ok(gegner.every((wesen) => (wesen.ki.wachzustand ?? "jagt") === "jagt"));
