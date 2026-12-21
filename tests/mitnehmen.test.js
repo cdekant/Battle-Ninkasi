@@ -7,7 +7,7 @@ import "../src/kern/spiel.js"; // meldet Bausteine, Systeme und Verhaltensmodule
 import { rohdaten, texteDe as texte } from "../src/inhalt.js";
 import { meldungenMitschneiden, wesen as wesenErzeugen } from "./hilfen.js";
 import { datenLaden, neuesSpiel } from "../src/kern/spiel.js";
-import { spielerin, alleEntitaeten, istWesen, entitaetErzeugen, entitaetenAuf } from "../src/kern/zustand.js";
+import { spielerin, alleEntitaeten, istWesen, entitaetErzeugen, entitaetenAuf, ausDatenErzeugen } from "../src/kern/zustand.js";
 import { anmelden, abmelden } from "../src/kern/register.js";
 import { positionSetzen, indexPruefen } from "../src/kern/raumindex.js";
 import { warteschlangeGueltig } from "../src/kern/zeit.js";
@@ -136,4 +136,30 @@ test("weitere Einträge im Register mitnehmen bestimmen mit, wer mitkommt", () =
   } finally {
     abmelden("mitnehmen", "testfreund", eintrag);
   }
+});
+
+test("Ankunft nie in einer geschlossenen Tür: weder Verfolger noch Ninkasi, wenn ihre Treppe besetzt ist", () => {
+  const roh = structuredClone(rohdaten);
+  // rund um die Treppe nur Türen, dahinter ist Platz
+  roh.ebenen.hub = { karte: ["#########", "#..+>+..#", "#########"] };
+  const spiel = neuesSpiel(datenLaden(roh, { texte }), 3);
+  const zustand = spiel.zustand;
+  const jaeger = ausDatenErzeugen(spiel, "wesen", "grabwaechter", { x: 0, y: 0 });
+  positionSetzen(zustand, jaeger, freieFelderUm(spiel, jaeger, 1)[0]);
+  jaeger.ki.wachzustand = "jagt";
+  const treppe = { x: 4, y: 1 };
+  ebeneWechseln(spiel, 0);
+  assert.deepEqual(spielerin(zustand).position, treppe);
+  assert.ok(passierbar(spiel, jaeger.position.x, jaeger.position.y), "der Verfolger steht nicht in der Tür");
+  assert.equal(abstand(jaeger.position, treppe), 2, "sondern dahinter");
+
+  // er bleibt im Hub zurück und steht bei der Rückkehr auf der Treppe
+  jaeger.ki.wachzustand = "schlaeft";
+  ebeneWechseln(spiel, 1);
+  zustand.abgelegteEbenen[0].entitaeten[jaeger.id].position = { ...treppe };
+  ebeneWechseln(spiel, 0);
+  const { x, y } = spielerin(zustand).position;
+  assert.ok(passierbar(spiel, x, y), "Ninkasi steht nicht in der Tür");
+  assert.equal(abstand({ x, y }, treppe), 2);
+  assert.deepEqual(indexPruefen(zustand), []);
 });

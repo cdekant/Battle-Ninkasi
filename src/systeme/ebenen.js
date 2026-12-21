@@ -19,7 +19,7 @@ import { melden, bezugAuf, hakenAusloesen } from "../kern/ereignisse.js";
 import { spielerin, entitaetenAuf, entitaetenMitPosition, istWesen, kiVon, bewegungVon, fraktionVon } from "../kern/zustand.js";
 import { indexVerwerfen } from "../kern/raumindex.js";
 import { akteurEinreihen, eintraegeHerausnehmen, eintraegeEinfuegen } from "../kern/zeit.js";
-import { gelaendeAuf, betretbar, abstand, oeffnetTueren } from "../welt/karte.js";
+import { gelaendeAuf, betretbarFuer, abstand, oeffnetTueren } from "../welt/karte.js";
 import { naechstesFeldMit } from "../welt/wege.js";
 import { ebeneErzeugen } from "../welt/ebene.js";
 import { ebenennameFuer } from "../welt/plan.js";
@@ -132,6 +132,9 @@ function zuruecklassen(spiel, wesen, alteTiefe, altePosition) {
   abgelegt.warteschlange.push(...eintraegeHerausnehmen(zustand, gehoertDazu));
 }
 
+// Ob ein Wesen auf dem Feld ankommen kann: frei und ohne eine Tür zu öffnen, denn bei der Ankunft öffnet niemand eine
+const ankunftMoeglich = (spiel, wesen, x, y) => betretbarFuer(spiel, x, y, bewegungVon(wesen), false) && !entitaetenAuf(spiel.zustand, x, y).some(istWesen);
+
 // Stellt die mitgenommenen Wesen (außer Ninkasi) neben sie, in der Reihenfolge ihrer ID; ohne freies Feld bleiben sie
 // zurück; gibt die IDs der Angekommenen zurück
 function verfolgerAufstellen(spiel, ninkasi, alteTiefe, altePositionen) {
@@ -139,7 +142,7 @@ function verfolgerAufstellen(spiel, ninkasi, alteTiefe, altePositionen) {
   const angekommen = [];
   for (const [id, altePosition] of altePositionen) {
     const wesen = zustand.entitaeten[id];
-    const frei = naechstesFeldMit(spiel, ninkasi.position, (x, y) => betretbar(spiel, wesen, { x, y }) && !entitaetenAuf(zustand, x, y).some(istWesen), { bewegung: bewegungVon(wesen), oeffnetTueren: oeffnetTueren(wesen) });
+    const frei = naechstesFeldMit(spiel, ninkasi.position, (x, y) => ankunftMoeglich(spiel, wesen, x, y), { bewegung: bewegungVon(wesen), oeffnetTueren: oeffnetTueren(wesen) });
     if (!frei) {
       zuruecklassen(spiel, wesen, alteTiefe, altePosition);
       continue;
@@ -177,7 +180,7 @@ export function ebeneWechseln(spiel, zieltiefe) {
   indexVerwerfen(zustand);
   const besetzt = entitaetenAuf(zustand, ankunft.x, ankunft.y).some((entitaet) => istWesen(entitaet) && entitaet.id !== ninkasi.id);
   if (besetzt) {
-    const frei = naechstesFeldMit(spiel, ankunft, (x, y) => betretbar(spiel, ninkasi, { x, y }) && !entitaetenAuf(zustand, x, y).some(istWesen));
+    const frei = naechstesFeldMit(spiel, ankunft, (x, y) => ankunftMoeglich(spiel, ninkasi, x, y));
     if (frei) ninkasi.position = frei;
     indexVerwerfen(zustand);
   }
