@@ -33,6 +33,12 @@ export default {
     text: "zustand.grauen", adjektiv: "adjektiv.grauenerfuellt", tags: ["kontrolle", "geist", "furcht"], dauer: 400,
     modifikatoren: [{ ziel: "genauigkeit", art: "plus", betrag: -20 }, { ziel: "schaden", art: "prozent", betrag: -20 }],
   },
+  // Zustände der Kontrolle (daten/skills.js): geistige Kontrolle, die Willenskraft (Meister) kürzt. Beherrschte kämpfen für
+  // die Urheberin, Zerstrittene gegen alle, beide härter, der Betrag skaliert mit der Kraft (Meister); Verliebte greifen
+  // die Urheberin nicht an, bis jemand sie angreift, die Kraft ist die Chance, dass die Liebe weiterhält
+  beherrschung: { text: "zustand.beherrschung", adjektiv: "adjektiv.beherrscht", tags: ["kontrolle", "geist", "gedankenkontrolle"], dauer: 400, fraktion: "urheber", modifikatoren: [{ ziel: "schaden", art: "prozent", betrag: 40 }] },
+  zwietracht: { text: "zustand.zwietracht", adjektiv: "adjektiv.zerstritten", tags: ["kontrolle", "geist", "gedankenkontrolle"], dauer: 400, fraktion: "eigene", modifikatoren: [{ ziel: "schaden", art: "prozent", betrag: 40 }] },
+  liebe: { text: "zustand.liebe", adjektiv: "adjektiv.verliebt", tags: ["kontrolle", "geist", "gedankenkontrolle"], dauer: 800, friede: true, endetNachAngriff: true },
   // schützt die Trägerin: wer sie trifft, erschrickt oft; ohne den Tag furcht, sonst steckte er selbst an
   schreckensglanz: {
     text: "zustand.schreckensglanz", dauer: 600,

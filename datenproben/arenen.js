@@ -43,6 +43,8 @@ const FUERCHTENDE = {
   skills: { fernsicht_lehrling: 2000, fernsicht_geselle: 4000, psi_allgemein_lehrling: 2000, psi_allgemein_geselle: 4000 },
 };
 const FURCHT_GESELLE = { ...FUERCHTENDE.skills, furcht_lehrling: 2000, furcht_geselle: 4000 };
+const KONTROLLE_GESELLE = { ...FUERCHTENDE.skills, kontrolle_lehrling: 2000, kontrolle_geselle: 4000 };
+const KONTROLLE_ALLE = { ...KONTROLLE_GESELLE, kontrolle_meister: 8000, kontrolle_goettlich: 16000 };
 const FURCHT_ALLE = { ...FURCHT_GESELLE, furcht_meister: 8000, furcht_goettlich: 16000 };
 
 export default {
@@ -306,6 +308,30 @@ export default {
       gegner: {
         s5: { wellen: [[{ typ: "normwesen_5" }]] },
         drei_s3: { wellen: [[{ typ: "normwesen_3", anzahl: 3 }]] },
+      },
+    },
+  },
+  // Kontrolle (daten/skills.js): der Gedankenstich allein, dazu die Beherrschung ohne das Set, mit Lehrling und Geselle 5
+  // und mit allen vier Tiers 5, mit allen Tiers auch Zwietracht und Liebe, aus 8 Feldern Abstand; mit --karte arena_gang
+  // kommen die Gegner einzeln, und die erste Beherrschte steht als Schild im Gang
+  kontrolle: {
+    text: "arena.kontrolle", karte: "arena_offen", taktik: "fernkampf", abstand: 8,
+    ninkasi: { ...FUERCHTENDE, faehigkeiten: ["kontrolle_beherrschung"] },
+    wellen: [[{ typ: "normwesen_3", anzahl: 3 }]],
+    varianten: {
+      ninkasi: {
+        nur_stich: { faehigkeiten: [] },
+        ohne: {},
+        geselle: { skills: KONTROLLE_GESELLE },
+        alle: { skills: KONTROLLE_ALLE },
+        zwietracht: { faehigkeiten: ["kontrolle_zwietracht"], skills: KONTROLLE_ALLE },
+        liebe: { faehigkeiten: ["kontrolle_liebe"], skills: KONTROLLE_ALLE },
+      },
+      gegner: {
+        s5: { wellen: [[{ typ: "normwesen_5" }]] },
+        drei_s3: { wellen: [[{ typ: "normwesen_3", anzahl: 3 }]] },
+        drei_s4: { wellen: [[{ typ: "normwesen_4", anzahl: 3 }]] },
+        fuenf_s3: { wellen: [[{ typ: "normwesen_3", anzahl: 5 }]] },
       },
     },
   },

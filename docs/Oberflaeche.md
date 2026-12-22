@@ -142,7 +142,7 @@ Umsetzung: siehe [Anzeige.md](Anzeige.md), Oberfläche
 + Minikarte (Variante A, in B oben in der linken Spalte): bekannte Felder, Ninkasi, Treppen, bekannte Wesen; Klick reist dorthin; die große Übersichtskarte (Taste m) zeichnet derselbe Renderer
 + Ninkasi: LP, MP, PP als Balken, Pegel logarithmisch mit Schwellen, Zustände mit Stärke und Restdauer, laufende Aktion, Heimlichkeit, Helligkeit des eigenen Feldes (Licht, nur wo es wirkt); ihre eigenen Kosten für Bewegen und Angriff, Restdauern und Abklingzeiten auf eine Zeiteinheit genau (siehe [Grundlagen.md](Grundlagen.md), Zeit und Tempo)
 + Zielen und Untersuchen: nur sichtbar, solange der Zielmodus offen ist
-+ In Sicht: Wesen nach Abstand mit Wachzustand und Zuständen, "wirkt etwas" bei laufender Aktion; darüber Gefährten (Beschworene, Verbündete) mit LP; Zustände, die Ninkasi einem Wesen zugefügt hat, mit Restdauer auf eine Zeiteinheit genau
++ In Sicht: Wesen nach Abstand mit Wachzustand und Zuständen, "wirkt etwas" bei laufender Aktion; darüber Gefährten (Beschworene, Verbündete, Beherrschte) mit LP, bei Beherrschten auch Zustände und Restdauer; Zustände, die Ninkasi einem Wesen zugefügt hat, mit Restdauer auf eine Zeiteinheit genau
 + Tempo anderer Wesen ohne Zahlen, in Worten in ihrer Beschreibung beim Untersuchen ("unglaublich flink, aber zerbrechlich"); kleine Kennzeichen in Sicht als Idee in [Ausblick.md](Ausblick.md), Kennzeichen in Sicht
 + Seitenleiste und Karte heben sich beim Darüberfahren und beim Untersuchen gegenseitig hervor (Brogue)
 + Ausrüstung als schmale Zeile bei Ninkasi: die Bilder der angelegten Stücke, die Hände zuerst, ohne leere Plätze, der Name beim Darüberfahren; das volle Schema steht im Inventar

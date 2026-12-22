@@ -135,6 +135,17 @@ function juengsteUeberlagerung(entitaet, feld) {
   return eigeneKomponente(entitaet, feld);
 }
 
+// Der jüngste Zustand, der die Fraktion überlagert (Beherrschung, Zwietracht), oder null
+export function fraktionsueberlagerung(entitaet) {
+  return entitaet?.zustaende?.findLast((instanz) => instanz.fraktion !== undefined) ?? null;
+}
+
+// Ob ein Wesen gerade für eine andere kämpft: ein Zustand von ihr gibt ihm ihre Fraktion (fraktion: "urheber")
+export function istBeherrschtVon(entitaet, urheberId) {
+  const instanz = fraktionsueberlagerung(entitaet);
+  return Boolean(instanz) && instanz.urheberId === urheberId && instanz.fraktion === instanz.urheberFraktion;
+}
+
 // Die eigene Komponente ohne Überlagerung durch Zustände
 function eigeneKomponente(entitaet, feld) {
   return entitaet?.[feld];

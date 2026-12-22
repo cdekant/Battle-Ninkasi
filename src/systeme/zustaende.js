@@ -48,7 +48,8 @@
 //   ki: { modul, ...parameter }            überlagert die KI, bei Ninkasi übernimmt sie die KI für die Dauer
 //   fraktion: "urheber" | "eigene" | Name  überlagert die Fraktion ("eigene": mit allen verfeindet)
 //   bewegung: Bewegungsart                  überlagert die Bewegungsart (Levitation, Phasen; welt/karte.js)
-//   Fraktion, KI und Adjektiv werden beim Beginn in die Instanz geschrieben; es gilt die jüngste Überlagerung; das
+//   friede: true  zwischen der Trägerin und der Urheberin herrscht Friede, solange er wirkt (Liebe, systeme/fraktionen.js)
+//   Fraktion, Friede, KI und Adjektiv werden beim Beginn in die Instanz geschrieben; es gilt die jüngste Überlagerung; das
 //   Adjektiv steht so im Bezug der Meldungen (kern/ereignisse.js bezugAuf), ohne die Daten zu fragen
 // Instanz an der Entität: zustaende: [{ nummer, name, quelleId, urheberId, urheberFraktion, beginn, ende, staerke, stapel,
 //   abstandHoechstens?, zugBegonnen?, kraft?, spruenge? }]
@@ -190,6 +191,7 @@ function neueInstanz(spiel, traegerin, name, angaben, ende) {
     const nachArt = { urheber: angaben.urheberFraktion, eigene: `eigene:${instanz.nummer}` };
     instanz.fraktion = definition.fraktion in nachArt ? nachArt[definition.fraktion] : definition.fraktion;
   }
+  if (definition.friede) instanz.friede = true;
   if (definition.bewegung !== undefined) instanz.bewegung = definition.bewegung;
   if (definition.adjektiv !== undefined) instanz.adjektiv = definition.adjektiv;
   if (definition.ki) instanz.ki = { ...structuredClone(definition.ki), letzteBekanntePosition: null, bedrohungId: angaben.urheberId };

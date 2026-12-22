@@ -22,7 +22,7 @@ import { fernwaffeVon, munitionsvorrat } from "../systeme/fernkampf.js";
 import { lastText } from "./fenster.js";
 import { symbolHtml } from "./symbole.js";
 import { belegungDerPlaetze } from "../systeme/ausruestung.js";
-import { feldBeschreiben, zustaendeVon, laufendeAktionVon, werteAufschluesseln, wesenBeschreiben, kostenVon } from "../systeme/untersuchen.js";
+import { feldBeschreiben, zustaendeVon, laufendeAktionVon, werteAufschluesseln, wesenBeschreiben, kostenVon, kontrolleUeber } from "../systeme/untersuchen.js";
 import { heimlichkeitsweite } from "../systeme/wahrnehmung.js";
 import { lichtWirkt, lichtstufeAuf } from "../systeme/licht.js";
 
@@ -297,9 +297,10 @@ export class Oberflaeche {
     return { gefaehrten: sichtbar.filter(verbuendet), andere: sichtbar.filter((wesen) => !verbuendet(wesen)) };
   }
 
+  // mitZusatz: ob unter dem Wesen Zustände und Restdauer stehen; bei Gefährten nur unter Beherrschten
   wesenlisteHtml(spiel, liste, mitZusatz, hervorgehobenId) {
     const { nomenForm } = this.texte;
-    return liste.map((wesen) => `<li data-wesen="${wesen.id}"${wesen.id === hervorgehobenId ? ' class="hervorgehoben"' : ""}>${balken(nomenForm(wesen, "nom", "ohne"), wesen.werte.lp.aktuell, hoechstwert(spiel, wesen, "lp"), "lp klein")}${mitZusatz ? this.gegnerZusatz(spiel, wesen) : ""}</li>`).join("");
+    return liste.map((wesen) => `<li data-wesen="${wesen.id}"${wesen.id === hervorgehobenId ? ' class="hervorgehoben"' : ""}>${balken(nomenForm(wesen, "nom", "ohne"), wesen.werte.lp.aktuell, hoechstwert(spiel, wesen, "lp"), "lp klein")}${mitZusatz(wesen) ? this.gegnerZusatz(spiel, wesen) : ""}</li>`).join("");
   }
 
   // Kopf der Seitenleiste: Ort und Zeit, dahinter eine andere Spielart als "normal" (z.B. Testkammer)
@@ -317,8 +318,8 @@ export class Oberflaeche {
     const gesteuerte = gesteuerteEntitaet(zustand);
     const werte = gesteuerte.werte;
     const { gefaehrten, andere } = this.wesenInSicht(spiel);
-    const gefaehrtenHtml = gefaehrten.length ? `<h2>${text("ui.gefaehrten")}</h2><ul class="gefaehrten">${this.wesenlisteHtml(spiel, gefaehrten, false, hervorgehobenId)}</ul>` : "";
-    const andereHtml = andere.length ? this.wesenlisteHtml(spiel, andere, true, hervorgehobenId) : `<li class="leise">${text("ui.niemand")}</li>`;
+    const gefaehrtenHtml = gefaehrten.length ? `<h2>${text("ui.gefaehrten")}</h2><ul class="gefaehrten">${this.wesenlisteHtml(spiel, gefaehrten, (wesen) => kontrolleUeber(spiel, wesen) !== null, hervorgehobenId)}</ul>` : "";
+    const andereHtml = andere.length ? this.wesenlisteHtml(spiel, andere, () => true, hervorgehobenId) : `<li class="leise">${text("ui.niemand")}</li>`;
 
     this.element.innerHTML = `
       <section class="ninkasi">

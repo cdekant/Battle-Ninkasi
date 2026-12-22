@@ -8,6 +8,7 @@
 // Werte und ihren eigenen Kosten für Bewegen und Angriff.
 
 import { gesteuerteEntitaet, entitaetenAuf, istWesen, sichtVon, spuerenVon } from "../kern/zustand.js";
+import { beziehungZwischen, urheberVon } from "./fraktionen.js";
 import { aufDerKarte, feldBekannt, feldIndex, gelaendeName, bekannterGelaendeName } from "../welt/karte.js";
 import { wahrnehmungsart } from "./sinne.js";
 import { schichtAuf } from "../welt/schichten.js";
@@ -40,6 +41,17 @@ export function zustaendeVon(spiel, wesen) {
       restzeit: begrenzt && bekannt ? Math.max(1, instanz.ende - jetzt) : null,
     };
   });
+}
+
+// Kontrolle der gesteuerten Entität über ein Wesen (Beherrschung, Zwietracht, Liebe) für das Zeichen auf der Karte:
+// { runden, beziehung } mit der Restdauer in angefangenen Runden (eine Aktion zu warten) und der Beziehung, solange sie
+// wirkt; null ohne sie oder bei unbegrenzter Dauer
+export function kontrolleUeber(spiel, wesen) {
+  const gesteuerte = gesteuerteEntitaet(spiel.zustand);
+  const instanz = wesen.zustaende?.findLast((kandidat) => kandidat.fraktion !== undefined || kandidat.friede);
+  if (!gesteuerte || !instanz || instanz.urheberId !== gesteuerte.id || wesen.id === gesteuerte.id || instanz.ende === null) return null;
+  const runde = spiel.daten.aktionen?.warten ?? 100;
+  return { runden: Math.max(1, Math.ceil((instanz.ende - spiel.zustand.zeit) / runde)), beziehung: beziehungZwischen(spiel, urheberVon(gesteuerte), wesen) };
 }
 
 // Eigene Kosten in Zeiteinheiten mit allen Modifikatoren: { bewegen, angriff }, angriff null ohne Angriffsprofil

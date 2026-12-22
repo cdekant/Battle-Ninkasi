@@ -16,7 +16,7 @@
 //   Topf gehört, bringt höchstens, was noch darin ist.
 
 import { anmelden } from "../kern/register.js";
-import { spielerin } from "../kern/zustand.js";
+import { spielerin, istBeherrschtVon } from "../kern/zustand.js";
 import { wertAufKurve } from "../kern/kurven.js";
 import { melden, bezugAuf } from "../kern/ereignisse.js";
 import { eigenschaftenPruefen, epAufSkill, epBisStufe, stufeVon, skillGesperrt, eigenschaftGrundwert, HOECHSTE_STUFE } from "./skills.js";
@@ -134,10 +134,11 @@ function epDesOpfers(spiel, opfer) {
   return gebracht;
 }
 
-// Sieg: die EP des Wesens werden frei, wenn der Tod Ninkasi zugerechnet wird
+// Sieg: die EP des Wesens werden frei, wenn der Tod Ninkasi zugerechnet wird oder einem Wesen, das sie gerade beherrscht
 anmelden("haken", "nach_tod", (spiel, kontext) => {
   const ninkasi = lernende(spiel);
   const opfer = spiel.zustand.entitaeten[kontext.zielId];
-  if (!ninkasi || !opfer || opfer === ninkasi || kontext.urheberId !== ninkasi.id || !(opfer.ep > 0)) return;
+  if (!ninkasi || !opfer || opfer === ninkasi || !(opfer.ep > 0)) return;
+  if (kontext.urheberId !== ninkasi.id && !istBeherrschtVon(spiel.zustand.entitaeten[kontext.urheberId], ninkasi.id)) return;
   epGeben(spiel, "sieg", epDesOpfers(spiel, opfer), bezugAuf(opfer));
 });

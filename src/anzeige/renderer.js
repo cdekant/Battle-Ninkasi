@@ -12,6 +12,7 @@ import { schichtenVon, feldVonIndex } from "../welt/schichten.js";
 import { aussehenVon, gesteuerteEntitaet } from "../kern/zustand.js";
 import { lichtWirkt, lichtAufFeld, stufeVonHelligkeit } from "../systeme/licht.js";
 import { wesenMitWahrnehmungsart } from "../systeme/sinne.js";
+import { kontrolleUeber } from "../systeme/untersuchen.js";
 import { poseBildnummer, schichtTiles } from "./posen.js";
 import { ausgeruestete } from "../systeme/ausruestung.js";
 import { variantenTile } from "./varianten.js";
@@ -22,6 +23,10 @@ const GESPUERT = { zeichen: "?", farbe: "#c9a0dc" };
 const GESPUERTER_GEGENSTAND = { zeichen: "*", farbe: "#e0c068" };
 // Zeichen für Magie, die Ninkasi spürt (systeme/magiegespuer.js), an einem Wesen oder einem Gegenstand
 const GESPUERTE_MAGIE = { zeichen: "¤", farbe: "#4fd1c5" };
+
+// Zeichen an Wesen unter Ninkasis Kontrolle, oben rechts im Feld: die Restdauer in Runden, die Farbe nach der Beziehung
+// (Beherrschte kämpfen für sie, Verliebte greifen sie nicht an, Zerstrittene bleiben Feinde)
+const KONTROLLFARBEN = { verbuendet: "#5aa9e6", neutral: "#e68ab8", feind: "#e0903c" };
 
 // Deckkraft der Feldschichten: Oberfläche und Feuer fest, Gas mit der Menge zunehmend bis höchstens GAS_DECKKRAFT
 const OBERFLAECHE_DECKKRAFT = 0.4, FEUER_DECKKRAFT = 0.6, GAS_DECKKRAFT = 0.6, GAS_VOLL = 100;
@@ -154,6 +159,7 @@ export class Renderer {
     this.schichtZeichnen(spiel, kamera, ansicht, zoom, sichtbareFelder, "gas");
     if (lichtWirkt(spiel)) this.lichtZeichnen(spiel, kamera, ansicht, zoom, sichtbareFelder);
     this.gespuertesZeichnen(spiel, kamera, ansicht, zoom);
+    this.kontrolleZeichnen(spiel, kamera, ansicht, zoom, sichtbareEntitaeten.filter(istWesen));
     this.markierungenZeichnen(kamera, ansicht, zoom, markierungen);
   }
 
@@ -169,6 +175,27 @@ export class Renderer {
     for (const schicht of schichtTiles(this.schichten, aussehen, mitPose ? nummer : 1, stuecke)) {
       const bild = this.tilebild(schicht, zoom);
       if (bild) this.pinsel.drawImage(bild, bildX * zoom, bildY * zoom, zoom, zoom);
+    }
+  }
+
+  // Restdauer der Kontrolle an sichtbaren Wesen, über dem Licht, damit sie auch im Finstern zu lesen ist
+  kontrolleZeichnen(spiel, kamera, ansicht, zoom, wesenInSicht) {
+    const pinsel = this.pinsel;
+    const hoehe = Math.max(8, Math.floor(zoom * 0.4));
+    for (const wesen of wesenInSicht) {
+      const kontrolle = kontrolleUeber(spiel, wesen);
+      const bildX = wesen.position.x - kamera.x, bildY = wesen.position.y - kamera.y;
+      if (!kontrolle || bildX < 0 || bildY < 0 || bildX >= ansicht.breite || bildY >= ansicht.hoehe) continue;
+      const text = String(kontrolle.runden);
+      const breite = Math.ceil(hoehe * 0.6 * text.length) + 2;
+      const rechts = (bildX + 1) * zoom, oben = bildY * zoom;
+      pinsel.save();
+      pinsel.fillStyle = KONTROLLFARBEN[kontrolle.beziehung];
+      pinsel.fillRect(rechts - breite, oben, breite, hoehe);
+      pinsel.font = `bold ${hoehe}px ${SCHRIFT}`;
+      pinsel.fillStyle = "#101014";
+      pinsel.fillText(text, rechts - breite / 2, oben + hoehe / 2 + 1);
+      pinsel.restore();
     }
   }
 

@@ -18,6 +18,12 @@ const FURCHT = {
   skill: { name: "furcht_lehrling", stufe: 1, risiko: "ohne_skill" }, ziel: { art: "wesen", reichweite: 6 },
 };
 
+// Fähigkeiten der Disziplin Kontrolle (daten/skills.js), sonst wie die der Furcht
+const KONTROLLE = {
+  zweck: ["kontrolle"], tags: ["psi", "gedankenkontrolle"], verbrauch: { pp: 10 }, abklingzeit: 1000, risiko: "psi",
+  skill: { name: "kontrolle_lehrling", stufe: 1, risiko: "ohne_skill" }, ziel: { art: "wesen", reichweite: 6 },
+};
+
 export default {
   furcht_schrecken: { ...FURCHT, text: "faehigkeit.furcht_schrecken", beschreibung: "faehigkeit.furcht_schrecken.beschreibung", wirkung: "furcht_schrecken" },
   furcht_grauen: { ...FURCHT, text: "faehigkeit.furcht_grauen", beschreibung: "faehigkeit.furcht_grauen.beschreibung", wirkung: "furcht_grauen" },
@@ -25,6 +31,9 @@ export default {
     ...FURCHT, text: "faehigkeit.furcht_schreckensglanz", beschreibung: "faehigkeit.furcht_schreckensglanz.beschreibung", wirkung: "furcht_schreckensglanz",
     zweck: ["schuetzen"], ziel: { art: "selbst" },
   },
+  kontrolle_beherrschung: { ...KONTROLLE, text: "faehigkeit.kontrolle_beherrschung", beschreibung: "faehigkeit.kontrolle_beherrschung.beschreibung", wirkung: "kontrolle_beherrschung" },
+  kontrolle_zwietracht: { ...KONTROLLE, text: "faehigkeit.kontrolle_zwietracht", beschreibung: "faehigkeit.kontrolle_zwietracht.beschreibung", wirkung: "kontrolle_zwietracht" },
+  kontrolle_liebe: { ...KONTROLLE, text: "faehigkeit.kontrolle_liebe", beschreibung: "faehigkeit.kontrolle_liebe.beschreibung", wirkung: "kontrolle_liebe" },
   bann_traegheit: { ...BANNZAUBER, text: "faehigkeit.bann_traegheit", beschreibung: "faehigkeit.bann_traegheit.beschreibung", wirkung: "bann_traegheit" },
   bann_volltrunkenheit: { ...BANNZAUBER, text: "faehigkeit.bann_volltrunkenheit", beschreibung: "faehigkeit.bann_volltrunkenheit.beschreibung", wirkung: "bann_volltrunkenheit" },
   bann_jaehzorn: { ...BANNZAUBER, text: "faehigkeit.bann_jaehzorn", beschreibung: "faehigkeit.bann_jaehzorn.beschreibung", wirkung: "bann_jaehzorn" },

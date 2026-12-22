@@ -20,6 +20,7 @@ export const ART_JE_ZIEL = {
   kritfaktor: "kritschaden", ruestung_bei_krit: "kritschaden", widerstand_bei_krit: "kritschaden",
   zustandskraft: "zustand", zustandsdauer_wirken: "zustand", zustandsdauer_bei_krit: "kritzustand",
   zustandsdauer_gesetzt: "zustandstags", zweiterStapel: "zustandstags", hoechststapel: "zustandstags", zustandssprung: "zustandstags", ansteckung: "zustandstags",
+  vermaechtnis: "zustandstags",
   "dauer.zustand": "eigenerZustand", ohnmacht: "ohnmacht", sammlungsstaerke: "sammlungsstaerke",
 };
 

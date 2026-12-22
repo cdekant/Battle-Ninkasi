@@ -58,5 +58,6 @@ import "./magiegespuer.js";
 import "./meditation.js";
 import "./zustandssprung.js";
 import "./ansteckung.js";
+import "./vermaechtnis.js";
 import "./allmacht.js";
 import "./arena.js";

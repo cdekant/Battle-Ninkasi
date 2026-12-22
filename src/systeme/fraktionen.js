@@ -7,14 +7,17 @@
 //   Grundwert der Beziehung aus der Tabelle + Ruf, die Schwellen ordnen das Ansehen wieder einer Beziehung zu; bei Ruf 0
 //   gilt die Tabelle. Er ändert sich über den Baustein ruf_aendern und durch Tötungen einer Täterin dieser Fraktion.
 // Zorn: Wer ein neutrales Wesen angreift, macht es und alle Wesen seiner Fraktion, die die Angreiferin sehen,
-//   ihr gegenüber feindlich; jedes merkt sich das einzeln in zornAuf: [IDs]. Zorn geht vor allem anderen.
+//   ihr gegenüber feindlich; jedes merkt sich das einzeln in zornAuf: [IDs]. Zorn geht vor Tabelle, Ruf und
+//   Beistand; er ruht, solange ein Zustand die Fraktion einer der beiden überlagert (Beherrschung).
+// Friede: ein Zustand mit friede (Liebe) macht seine Trägerin und seine Urheberin einander neutral, vor Zorn und Tabelle;
+//   zu allen anderen bleibt sie, wie sie ist. Ein Angriff im Frieden macht nicht zornig.
 // Beistand: Wer ein Wesen angreift, mit dessen Fraktion die Fraktion einer neutralen Zuschauerin verfeindet ist, dem
 //   steht sie bei, wenn sie die Angreiferin sieht: beistandFuer: { angreiferinId: [Gegner-IDs] }, verbündet statt
 //   neutral, solange ein Gegner noch da ist und eine der beiden im Kampf ist (systeme/kampfzustand.js).
 // Urheber in Abfragen: { id, fraktion }, damit eine schon entfernte Urheberin ihre Fraktion behält.
 
 import { anmelden } from "../kern/register.js";
-import { fraktionVon, entitaetenMitPosition, istWesen } from "../kern/zustand.js";
+import { fraktionVon, fraktionsueberlagerung, entitaetenMitPosition, istWesen } from "../kern/zustand.js";
 import { melden, bezugAuf } from "../kern/ereignisse.js";
 import { bausteinAnmelden, mengeBestimmen } from "../kern/bausteine.js";
 import { sieht } from "./sicht.js";
@@ -78,9 +81,14 @@ function beistandGilt(spiel, helferin, angreiferinId) {
   return imKampf(spiel, helferin) || imKampf(spiel, entitaeten[angreiferinId]);
 }
 
-// Beziehung ohne Beistand: Zorn, dann Tabelle und Ruf
+const traegtFrieden = (wesen, urheberId) => Boolean(wesen?.zustaende?.some((instanz) => instanz.friede && instanz.urheberId === urheberId));
+const friedeZwischen = (erstes, zweites) => Boolean(erstes && zweites) && (traegtFrieden(erstes, zweites.id) || traegtFrieden(zweites, erstes.id));
+
+// Beziehung ohne Beistand: Friede, Zorn, dann Tabelle und Ruf
 function grundbeziehungZwischen(spiel, urheber, entitaet, urheberEntitaet) {
-  if (entitaet.zornAuf?.includes(urheber.id) || urheberEntitaet?.zornAuf?.includes(entitaet.id)) return "feind";
+  if (friedeZwischen(entitaet, urheberEntitaet)) return "neutral";
+  const zornig = entitaet.zornAuf?.includes(urheber.id) || urheberEntitaet?.zornAuf?.includes(entitaet.id);
+  if (zornig && !fraktionsueberlagerung(entitaet) && !fraktionsueberlagerung(urheberEntitaet)) return "feind";
   return beziehung(spiel, urheber.fraktion, fraktionVon(entitaet));
 }
 
@@ -157,7 +165,7 @@ function zornPruefen(spiel, kontext) {
   const entitaeten = spiel.zustand.entitaeten;
   const angreiferin = entitaeten[kontext.urheberId], ziel = entitaeten[kontext.zielId];
   // nur Wesen ziehen Zorn auf sich, keine Fallen oder Fässer
-  if (!angreiferin || !ziel || angreiferin.id === ziel.id || !istWesen(angreiferin)) return;
+  if (!angreiferin || !ziel || angreiferin.id === ziel.id || !istWesen(angreiferin) || friedeZwischen(angreiferin, ziel)) return;
   if (grundbeziehungZwischen(spiel, urheberVon(angreiferin), ziel, angreiferin) !== "neutral") return;
   const fraktion = fraktionVon(ziel);
   zornMerken(ziel, angreiferin.id);

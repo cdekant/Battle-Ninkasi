@@ -663,6 +663,15 @@ const BANN = { set: "bann", primaer: "klugheit", sekundaer: "sinnlichkeit" };
 // 100 % sofort mit
 const FURCHT = { set: "furcht", primaer: "sinnlichkeit", sekundaer: "koerperlichkeit" };
 
+// Kontrolle: Disziplin der Psi (Spieldesign in docs/Skills.md, Psi, Disziplinen), hängt gestaffelt an Psi allgemein; wirkt
+// auf Fähigkeiten mit dem Tag gedankenkontrolle (kontrolle trägt jeder Zustand mit abnehmender Wirkung, auch Bann und
+// Furcht). Lehrling +10 % je Stufe auf zustandsdauer_wirken (400 → 440 bis 600, Liebe 800 → 880 bis 1200), Geselle -5 %
+// je Stufe auf die PP-Kosten (mal 0,95 bis 0,75, mit Psi allgemein bis 0,56), Meister Hingabe +20 % je Stufe auf
+// zustandskraft: Beherrschte und Zerstrittene +48 bis +80 statt +40 % Schaden, Liebe übersteht einen Angriff zu 20 bis
+// 100 % (endetNachAngriff); göttlich +20 je Stufe auf vermaechtnis (src/systeme/vermaechtnis.js): wer die Kontrollierte
+// tötet, verfällt ihr zu 20 bis 100 % selbst, jedes weitere Mal halb so oft
+const KONTROLLE = { set: "kontrolle", primaer: "sinnlichkeit", sekundaer: "klugheit" };
+
 // Alchemie: Weg der Magie über das Gebraute (Spieldesign in docs/Skills.md, Magie, Wege), hängt gestaffelt an Magie
 // allgemein; stellt nichts her und wirkt an der, die das Gebraute benutzt, darum auch bei Funden. Lehrling +10 % je Stufe
 // auf trinken.wirkung (Sude mal 1,1 bis 1,5, im Kampf mit Kampftrinken (göttlich) bis 2,25) und auf absudstaerke
@@ -1159,6 +1168,16 @@ export default {
     voraussetzungen: [{ skill: "psi_allgemein_geselle", stufe: 3 }],
   },
   furcht_goettlich: { ...FURCHT, text: "skill.furcht_goettlich", tier: 4, jeStufe: [{ ziel: "ansteckung", tag: "furcht", art: "plus", betrag: 20 }] },
+  kontrolle_lehrling: {
+    ...KONTROLLE, text: "skill.kontrolle_lehrling", tier: 1, jeStufe: [{ ziel: "zustandsdauer_wirken", tag: "gedankenkontrolle", art: "prozent", betrag: 10 }],
+    voraussetzungen: [{ skill: "psi_allgemein_lehrling", stufe: 3 }],
+  },
+  kontrolle_geselle: { ...KONTROLLE, text: "skill.kontrolle_geselle", tier: 2, jeStufe: [{ ziel: "verbrauch.pp", tag: "gedankenkontrolle", art: "prozent", betrag: -5 }] },
+  kontrolle_meister: {
+    ...KONTROLLE, text: "skill.kontrolle_meister", tier: 3, jeStufe: [{ ziel: "zustandskraft", tag: "gedankenkontrolle", art: "prozent", betrag: 20 }],
+    voraussetzungen: [{ skill: "psi_allgemein_geselle", stufe: 3 }],
+  },
+  kontrolle_goettlich: { ...KONTROLLE, text: "skill.kontrolle_goettlich", tier: 4, jeStufe: [{ ziel: "vermaechtnis", tag: "gedankenkontrolle", art: "plus", betrag: 20 }] },
   brauen_allgemein_lehrling: { ...BRAUEN_ALLGEMEIN, text: "skill.brauen_allgemein_lehrling", tier: 1, jeStufe: BRAUEN_ALLGEMEIN_JE_TIER[0] },
   brauen_allgemein_geselle: { ...BRAUEN_ALLGEMEIN, text: "skill.brauen_allgemein_geselle", tier: 2, jeStufe: BRAUEN_ALLGEMEIN_JE_TIER[1] },
   brauen_allgemein_meister: { ...BRAUEN_ALLGEMEIN, text: "skill.brauen_allgemein_meister", tier: 3, jeStufe: BRAUEN_ALLGEMEIN_JE_TIER[2] },

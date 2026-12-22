@@ -17,7 +17,7 @@
 //     zustand.arena.epLiegen; die Wellen stehen fest: erst die festen, dann aus der Population mit dem Zufall "arena" (alle: jeder
 //     Eintrag der Tiefe einmal, wellen: so viele gezogene Rudel wie in welt/population.js); die erste Welle steht
 //     abstand Felder rechts von Ninkasi (Vorgabe regeln.arena.abstand) und jagt (wachzustand, Vorgabe regeln.arena)
-//   Zustandsprüfung "arena": lebt kein Feind Ninkasis mehr, kommt die nächste Welle, Ninkasi gegenüber (gespiegelt an
+//   Zustandsprüfung "arena": lebt kein Feind Ninkasis mehr (Beherrschte und Verliebte zählen weiter), kommt die nächste Welle, Ninkasi gegenüber (gespiegelt an
 //     der Mitte der Karte), ohne Rast; nach der letzten endet der Lauf mit zustand.ergebnis "sieg" (Meldung
 //     "arena_sieg"); Meldung "arena_welle { welle, von }" bei jeder Welle; der Tod endet ihn wie sonst
 // Wiederholbar: die Wellen stehen im Zustand (zustand.arena), Affixe werfen den Spiel-Zufall (Wurf "arena_affix").
@@ -38,7 +38,7 @@ import { insInventar } from "./inventar.js";
 import { epAufSkill } from "./skills.js";
 import { epVerteilen } from "./lernen.js";
 import { zustandSetzen } from "./zustaende.js";
-import { beziehungZwischen, urheberVon } from "./fraktionen.js";
+import { beziehung, beziehungZwischen, urheberVon } from "./fraktionen.js";
 
 export function istArena(spiel) {
   return spiel.optionen?.spielart === "arena";
@@ -189,11 +189,13 @@ function welleSetzen(spiel, punkt, einreihen) {
   melden(spiel, "arena_welle", { welle: welle + 1, von: wellen.length });
 }
 
-// Feinde Ninkasis, die noch auf der Karte stehen
+// Feinde Ninkasis, die noch auf der Karte stehen, auch wer nur unter ihrer Kontrolle gerade keiner ist: nach seiner eigenen
+// Fraktion bleibt er Gegner, sonst gewänne, wer den letzten beherrscht
 export function feindeInDerArena(spiel) {
   const ninkasi = spielerin(spiel.zustand);
   const sicht = urheberVon(ninkasi);
-  return alleEntitaeten(spiel.zustand).filter((entitaet) => istWesen(entitaet) && entitaet.position && entitaet.id !== ninkasi.id && beziehungZwischen(spiel, sicht, entitaet) === "feind");
+  return alleEntitaeten(spiel.zustand).filter((entitaet) => istWesen(entitaet) && entitaet.position && entitaet.id !== ninkasi.id 
+    && (beziehungZwischen(spiel, sicht, entitaet) === "feind" || beziehung(spiel, sicht.fraktion, entitaet.fraktion) === "feind"));
 }
 
 anmelden("zustandspruefungen", "arena", (spiel) => {

@@ -1092,6 +1092,8 @@ Die angeborene Fähigkeit des PP-Vorrats (siehe [Charakter.md](Charakter.md), F�
 
 #### Kontrolle
 
+**Im Spiel** (Zahlen in [Entwicklung.md](Entwicklung.md), Grundgerüst), ohne die Gefolgschaft
+
 + Eigenschaften: Sinnlichkeit, sekundär Klugheit
 + Hängt gestaffelt an Psi allgemein (siehe vorne, Form)
 + Kontrolle lenkt: sie bestimmt, wem ein Wesen dient und wen es angreift; Furcht vertreibt und schwächt, der Bann legt sich auf Körper und Trieb
@@ -1154,7 +1156,7 @@ Die angeborene Fähigkeit des PP-Vorrats (siehe [Charakter.md](Charakter.md), F�
 + Wirkt gegen jeden Psi-Schaden und jede geistige Kontrolle, auch gegen Rückschlag und Kontrollverlust der eigenen Psi; Selbstbeherrschung wirkt dort zusätzlich, gegen eine magische Verwirrung Magieabwehr (siehe Magie, Magieabwehr)
 + Tiers: Lehrling Verteidigung, Geselle Widerstand gegen Psi, Meister geistige Kontrolle hält kürzer, göttlich wer in ihren Geist greift, nährt ihn: der abgewehrte Psi-Schaden füllt die PP, das Gegenstück zum göttlichen Tier der Abwehr
 
-Umsetzung: teilweise, siehe [Wirkungen.md](Wirkungen.md), Fähigkeiten (Risikotabelle `psi` mit Fehlschlag, Rückschlag und Kontrollverlust, Stärke, Umlenkung und Erstattung der Ausgänge, PP aus dem Pegel, Glimmer als vorbereiteter Wert, Kontrolle über die Fraktion, Springen) und Zustände (Tag `geist` für geistige Kontrolle, Ansteckung), [Wesen.md](Wesen.md), Kampfwerte (`willenskraft` als Verteidigung des Trefferwurfs, Schadensart `psi`, `widerstand_bei_krit`) und Stoffwechsel (Vorrat aus Widerstand); Glimmer und Psi-Jägerinnen in [Wesen.md](Wesen.md), Glimmer; offen: die Systeme der übrigen Sets, Ekstase, Zeitblinzeln, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
+Umsetzung: teilweise, siehe [Wirkungen.md](Wirkungen.md), Fähigkeiten (Risikotabelle `psi` mit Fehlschlag, Rückschlag und Kontrollverlust, Stärke, Umlenkung und Erstattung der Ausgänge, PP aus dem Pegel, Glimmer als vorbereiteter Wert, Kontrolle über die Fraktion, Springen) und Zustände (Tag `geist` für geistige Kontrolle, Ansteckung, Vermächtnis, Friede), [Wesen.md](Wesen.md), Kampfwerte (`willenskraft` als Verteidigung des Trefferwurfs, Schadensart `psi`, `widerstand_bei_krit`) und Stoffwechsel (Vorrat aus Widerstand); Glimmer und Psi-Jägerinnen in [Wesen.md](Wesen.md), Glimmer; offen: die Systeme der übrigen Sets, Ekstase, Zeitblinzeln, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Keystones
 
