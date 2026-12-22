@@ -158,3 +158,23 @@ test("Aura in einem Zustand skaliert mit dem Verlauf und endet mit ihm", () => {
   assert.equal(modifiziert(spiel, gegner, "trefferchance", 50), 50);
   assert.equal(modifiziert(spiel, ninkasi, "trefferchance", 50), 50, "die Trägerin selbst nie");
 });
+
+test("ohneQuelle gilt auch für die Abfragen darunter, nur an derselben Entität und nur während der Abfrage", () => {
+  const spiel = miniSpiel(KARTE);
+  const eine = wesen(spiel, 1, 1, "ninkasi", 100), andere = wesen(spiel, 2, 1, "ninkasi", 100);
+  const quelle = (name, basis, fremdes) => (abfrageSpiel, entitaet) => (entitaet !== eine && entitaet !== andere ? [] : [{
+    ziel: name, art: "plus", quelle: name,
+    betrag: basis + modifiziert(abfrageSpiel, entitaet, fremdes, 0, { ohneQuelle: name }),
+  }]);
+  anmelden("modifikatorquellen", "test_a", quelle("test_a", 1, "test_b"));
+  anmelden("modifikatorquellen", "test_b", quelle("test_b", 10, "test_a"));
+  try {
+    assert.equal(modifiziert(spiel, eine, "test_a", 0), 11, "a fragt b, b lässt a schon aus");
+    assert.equal(modifiziert(spiel, eine, "test_b", 0), 11);
+    assert.equal(modifiziert(spiel, andere, "test_a", 0), 11);
+    assert.equal(modifiziert(spiel, eine, "test_a", 0), 11, "nach der Abfrage gilt wieder jede Quelle");
+  } finally {
+    abmelden("modifikatorquellen", "test_a");
+    abmelden("modifikatorquellen", "test_b");
+  }
+});

@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { rohdaten, texteDe } from "../src/inhalt.js";
 import { datenLaden, neuesSpiel, befehlGeben, zeitkosten } from "../src/kern/spiel.js";
 import { spielerin } from "../src/kern/zustand.js";
-import { modifikatorHinzufuegen } from "../src/kern/werte.js";
+import { modifikatorHinzufuegen, modifiziert } from "../src/kern/werte.js";
 import { holen } from "../src/kern/register.js";
 import { durststufe } from "../src/systeme/durst.js";
 import { rateBeimPegel, gewinnJeTreffer } from "../src/systeme/stoffwechsel.js";
@@ -143,4 +143,18 @@ test("Durst: Modifikatoren auf strafen.durst skalieren die Modifikatoren der Stu
   ninkasi.werte.durst.aktuell = stufen.at(-1).ab;
   const aufschlag = stufen.at(-1).modifikatoren.find((modifikator) => modifikator.ziel === "kosten.alle").betrag;
   assert.equal(zeitkosten(spiel, ninkasi, "bewegen"), Math.round((kostenVorher * (100 + aufschlag / 2)) / 100), "halber Aufschlag");
+});
+
+test("Durst mit zwei Waffen: Strafen des Dursts und Abzug der zweiten Hand fragen sich nicht im Kreis ab", () => {
+  const { spiel, ninkasi } = ninkasiImSpiel();
+  const genauigkeit = () => modifiziert(spiel, ninkasi, "genauigkeit", 100, { tags: ["zweite_hand"] });
+  const kosten = () => modifiziert(spiel, ninkasi, "kosten.nahkampf", 100, { tags: ["zwei_waffen"] });
+  const kostenAller = () => modifiziert(spiel, ninkasi, "kosten.alle", 100);
+  ninkasi.ausgeruestet = [];
+  for (let i = 0; i < 2; i++) ninkasi.ausgeruestet.push(tragen(spiel, ninkasi, "dolch").id);
+  const nuechtern = [genauigkeit(), kosten()];
+  assert.ok(nuechtern[0] < 100 && nuechtern[1] > 100, "die zweite Hand kostet Genauigkeit und Zeit");
+  ninkasi.werte.durst.aktuell = stufen[0].ab;
+  assert.deepEqual([genauigkeit(), kosten()], nuechtern, "der Abzug der zweiten Hand bleibt");
+  assert.ok(kostenAller() > 100, "die Strafe des Dursts gilt daneben");
 });
