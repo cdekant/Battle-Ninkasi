@@ -60,6 +60,7 @@ Zuständiges Dokument: docs/Entwicklung.md, Ablauf einer Version. Ein Set ist ei
 + Ein Test in `tests/skills.test.js` mit den echten Daten, der die Absicht des Sets prüft (z.B. "vier Tiers vervielfachen die LP"), Erwartungen aus den Daten abgeleitet
 + Ninkasi startet mit Ausrüstung (der Dolch in der Hand): berühren deren Modifikatoren den geprüften Wert, legt der Absichtstest sie zuerst ab (`ninkasi.ausgeruestet = []`), sonst verfälschen sie die Erwartung
 + Mit neuem System: Tests der Mechanik in der Testdatei des Systems, nicht nur die Absicht des Sets
++ `weltLaufenLassen(spiel, zeit)` in `tests/hilfen.js` läuft bis zu einer absoluten Zeit, nicht für eine Dauer: in Schleifen und beim zweiten Aufruf `spiel.zustand.zeit + dauer` übergeben
 
 ## 4. Messen
 
