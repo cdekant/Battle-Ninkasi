@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { streuwert, variantenTile, variantenPruefen } from "../src/anzeige/varianten.js";
 import varianten from "../grafik/varianten.js";
 import tileset from "../grafik/tileset.js";
+import { pflichtgroessen } from "../src/anzeige/tilebilder.js";
 import { rohdaten } from "../src/inhalt.js";
 
 const probe = { boden: [{ tile: "boden", gewicht: 86 }, { tile: "moos", gewicht: 7 }, { tile: "riss", gewicht: 7 }] };
@@ -49,7 +50,8 @@ test("variantenPruefen: Gelände, Tiles und Gewichte", () => {
 
 test("grafik/varianten.js passt zu Tileset und Gelände, jedes Tile in jedem Satz", () => {
   assert.deepEqual(variantenPruefen(varianten, tileset, rohdaten), []);
-  for (const [satzGroesse, satz] of Object.entries(tileset.saetze)) {
+  for (const satzGroesse of pflichtgroessen(tileset)) {
+    const satz = tileset.saetze[satzGroesse];
     for (const liste of Object.values(varianten)) for (const { tile } of liste) assert.ok(satz[tile], `${tile} fehlt im Satz ${satzGroesse}`);
   }
 });

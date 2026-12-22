@@ -51,9 +51,15 @@ test("tileAusBild: nur quadratische Bilder in den Größen der Sätze", () => {
   }
 });
 
+test("tileAusBild: der Detailsatz 128 ist erlaubt", () => {
+  const pixel = Array(128).fill("a".repeat(128));
+  assert.deepEqual(tileAusBild(bildAusTile(pixel, probePalette), probePalette), { zeilen: pixel, fehler: [] });
+});
+
 test("tileKommentar: Platzhalter für neue Tiles, vorhandener bleibt, kleine Sätze tragen die Marke genau einmal", () => {
   assert.equal(tileKommentar(null, "braukessel", 64), "braukessel 64 px: von Hand gezeichnet, Beschreibung nachtragen");
   assert.equal(tileKommentar("Bier: Glaskrug", "bier", 64), "Bier: Glaskrug");
+  assert.equal(tileKommentar("Bier: Glaskrug", "bier", 128), "Bier: Glaskrug", "der Detailsatz ist keine Nacharbeit");
   assert.equal(tileKommentar("bier 16 px: abgeleitet", "bier", 16), `bier 16 px: abgeleitet, ${MARKE_NACHARBEIT}`);
   assert.equal(tileKommentar(`augen getrennt, ${MARKE_NACHARBEIT}`, "essigbakterium", 32), `augen getrennt, ${MARKE_NACHARBEIT}`);
 });

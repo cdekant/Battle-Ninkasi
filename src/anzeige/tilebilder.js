@@ -1,9 +1,22 @@
 // Tilebilder: baut aus den Pixeldaten in grafik/ die Bilder für den Renderer.
 // Reine Funktionen (passendeSaetze, pixelZuRgba, tilesetPruefen) laufen auch in Node und werden getestet;
 // erst tilebilderErstellen braucht den Browser (Canvas).
-// Ein Satz ist eine Kantenlänge in Pixeln (64, 48, 32, 16); scharf bleibt ein Satz nur in ganzzahligen Vielfachen.
+// Ein Satz ist eine Kantenlänge in Pixeln (64, 48, 32, 16, wahlweise 128); scharf bleibt ein Satz nur in ganzzahligen Vielfachen.
 
 import { quellenangabeFehler } from "./quellenangabe.js";
+
+// Satz, in dem jedes Tile stehen muss und aus dem die kleineren abgeleitet werden; größere Sätze (128) sind Detailsätze
+// und dürfen lückenhaft sein, fehlt dort ein Tile, gilt das der Vorlage
+export const VORLAGENSATZ = 64;
+
+export function tilesDerVorlage(tileset) {
+  return tileset.saetze[VORLAGENSATZ] ?? {};
+}
+
+// Kantenlängen der Sätze, die vollständig sein müssen: die Vorlage und die kleineren, die größte zuerst
+export function pflichtgroessen(tileset) {
+  return Object.keys(tileset.saetze).map(Number).filter((satzGroesse) => satzGroesse <= VORLAGENSATZ).sort((erste, zweite) => zweite - erste);
+}
 
 // Quellenangabe eines Tiles (grafik/quellenangabe.js): die eigene des Tiles, sonst die seines Satzes, sonst die
 // Vorgabe; null, wenn es das Tile nicht gibt oder nichts gilt
@@ -60,6 +73,7 @@ export function tilesetPruefen(tileset, { texte = null } = {}) {
       const ort = `tiles/${satzGroesse}/${name}`;
       if (tile.quellenangabe) angabenPruefen(ort, tile.quellenangabe);
       else if (!tileQuellenangabe(tileset, satzGroesse, name)) fehler.push(`${ort}: ohne Quellenangabe`);
+      if (satzGroesse > VORLAGENSATZ && !tilesDerVorlage(tileset)[name]) fehler.push(`${ort}: fehlt im Satz ${VORLAGENSATZ}`);
       if (tile.groesse !== satzGroesse) fehler.push(`${ort}: groesse ${tile.groesse} passt nicht zum Satz ${satzGroesse}`);
       if (tile.pixel.length !== tile.groesse) fehler.push(`${ort}: ${tile.pixel.length} statt ${tile.groesse} Zeilen`);
       tile.pixel.forEach((zeile, y) => {

@@ -2,6 +2,8 @@
 // Reine Anzeige: der Streuwert folgt fest aus Tiefe und Lage des Felds, nicht aus dem Zufall des Spiels; nach dem Laden
 // und beim Wiederkehren auf eine Ebene zeigt jedes Feld dasselbe. Ohne DOM, getestet.
 
+import { tilesDerVorlage } from "./tilebilder.js";
+
 // Ganze Zahl von 0 bis 2^32-1, gleichmäßig gestreut über Tiefe und Lage (Mischung nach Art von murmur3)
 export function streuwert(tiefe, x, y) {
   let wert = Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(tiefe ?? 0, 83492791);
@@ -26,12 +28,12 @@ export function variantenTile(varianten, gelaende, tiefe, x, y) {
 // Prüft die Varianten gegen Tileset und Gelände; gibt eine Liste von Fehlermeldungen zurück
 export function variantenPruefen(varianten, tileset, daten) {
   const fehler = [];
-  const tilesDesGroesstenSatzes = tileset.saetze[Math.max(...Object.keys(tileset.saetze).map(Number))];
+  const vorlagen = tilesDerVorlage(tileset);
   for (const [gelaende, liste] of Object.entries(varianten)) {
     if (!daten.gelaende[gelaende]) fehler.push(`varianten.${gelaende}: kein Gelände`);
     if (!Array.isArray(liste) || !liste.length) { fehler.push(`varianten.${gelaende}: leer`); continue; }
     for (const { tile, gewicht } of liste) {
-      if (!tilesDesGroesstenSatzes[tile]) fehler.push(`varianten.${gelaende}: "${tile}" ist kein Tile`);
+      if (!vorlagen[tile]) fehler.push(`varianten.${gelaende}: "${tile}" ist kein Tile`);
       if (!Number.isInteger(gewicht) || gewicht <= 0) fehler.push(`varianten.${gelaende}: Gewicht von "${tile}" ist keine ganze Zahl über 0`);
     }
   }

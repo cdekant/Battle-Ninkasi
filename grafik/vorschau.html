@@ -72,9 +72,9 @@
 
 <main>
   <header>
-    <span class="etikett">Battle Ninkasi · Tileset · Sätze 64, 48, 32, 16</span>
+    <span class="etikett">Battle Ninkasi · Tileset · Sätze 64, 48, 32, 16, Detailsatz 128</span>
     <h1>Tilewerkstatt</h1>
-    <p>Palette und Tiles in 64, 48, 32 und 16 px, gelesen aus denselben Datendateien wie das Spiel. Entwurf zum Abstimmen: Kommentare direkt an Farben, Tiles oder Szene hängen.</p>
+    <p>Palette und Tiles in 64, 48, 32 und 16 px, einzelne auch in 128 px, gelesen aus denselben Datendateien wie das Spiel. Entwurf zum Abstimmen: Kommentare direkt an Farben, Tiles oder Szene hängen.</p>
     <p id="fehler" hidden></p>
   </header>
 
@@ -86,7 +86,7 @@
 
   <section aria-labelledby="titel-tiles">
     <h2 id="titel-tiles">Tiles</h2>
-    <p>Jedes Tile in den Sätzen 64, 48, 32 und 16 px, jeweils in Originalgröße und auf 128 px vergrößert, dazu der Satz 64 als 3x3-Kachelung, um Nahtstellen zu prüfen. Unter dem Namen die Quellenangabe, getrennt mit "/", wenn sie zwischen den Sätzen abweicht, und die Signalfarben des Satzes 64 mit ihrem Anteil; rot, wenn sie zusammen mindestens 5 % der Fläche decken.</p>
+    <p>Jedes Tile in den Sätzen 64, 48, 32 und 16 px, wo vorhanden auch 128 px, jeweils in Originalgröße und auf 128 px vergrößert, dazu der Satz 64 als 3x3-Kachelung, um Nahtstellen zu prüfen. Unter dem Namen die Quellenangabe, getrennt mit "/", wenn sie zwischen den Sätzen abweicht, und die Signalfarben des Satzes 64 mit ihrem Anteil; rot, wenn sie zusammen mindestens 5 % der Fläche decken.</p>
     <div class="tiles" id="tiles"></div>
   </section>
 
@@ -95,13 +95,13 @@
     <p>Ein kleiner Raum mit Ninkasi, einem Essigbakterium und einem Bier.</p>
     <div class="werkzeugleiste" id="zoomwahl" role="group" aria-label="Zoomstufe"></div>
     <div class="buehne"><canvas id="szene"></canvas></div>
-    <p class="hinweis">Wie im Spiel: Jede Zoomstufe zeigt ihren eigenen Satz, 128 px den Satz 64 doppelt. Die Sätze 48, 32 und 16 sind aus 64 abgeleitet und von Hand nachgearbeitet.</p>
+    <p class="hinweis">Wie im Spiel: Jede Zoomstufe zeigt ihren eigenen Satz, 128 px den Detailsatz 128, wo ein Tile dort fehlt, den Satz 64 doppelt. Die Sätze 48, 32 und 16 sind aus 64 abgeleitet und von Hand nachgearbeitet.</p>
   </section>
 </main>
 
 <script type="module">
   import tileset from "./tileset.js";
-  import { tileQuellenangabe } from "../src/anzeige/tilebilder.js";
+  import { passendeSaetze, tileQuellenangabe, VORLAGENSATZ } from "../src/anzeige/tilebilder.js";
 
   // Quellenangabe roh, ohne Texte der Sprache: "generiert · Claude (anteil)", "von · dpd"; je Satz, wenn sie abweicht
   const angabeRoh = (angabe) => angabe
@@ -199,32 +199,33 @@
   );
   const satzGroessen = [...bilderNachSatz.keys()].sort((erste, zweite) => zweite - erste);
   const tileListe = document.getElementById("tiles");
-  for (const name of Object.keys(bilderNachSatz.get(satzGroessen[0]))) {
+  for (const name of Object.keys(bilderNachSatz.get(VORLAGENSATZ))) {
     const karte = document.createElement("figure");
     karte.className = "tile";
     karte.style.margin = "0";
     const angaben = [...new Set(satzGroessen.filter((satzGroesse) => tileset.saetze[satzGroesse][name])
       .map((satzGroesse) => angabeRoh(tileQuellenangabe(tileset, satzGroesse, name))))];
-    const anteile = signalAnteile(tileset.saetze[satzGroessen[0]][name]);
+    const anteile = signalAnteile(tileset.saetze[VORLAGENSATZ][name]);
     const summe = anteile.reduce((bisher, { prozent }) => bisher + prozent, 0);
     const signalZeile = anteile.length
       ? `<span class="signale${summe >= SIGNAL_GROSSFLAECHIG_PROZENT ? " grossflaechig" : ""}">Signalfarben: ${anteile.map(({ zeichen, prozent }) => `${zeichen} ${prozentText(prozent)}`).join(", ")}</span>`
       : "";
     karte.innerHTML = `<figcaption class="name">${name}</figcaption><span class="etikett">${angaben.join(" / ")}</span>${signalZeile}<div class="ansichten"></div>`;
     const ansichten = karte.querySelector(".ansichten");
-    // jeder Satz in Originalgröße, dazu auf 128 px vergrößert zum Vergleich; der größte Satz zusätzlich als 3x3-Kachelung
+    // jeder Satz in Originalgröße, dazu auf 128 px vergrößert zum Vergleich; die Vorlage (64) zusätzlich als 3x3-Kachelung
     for (const satzGroesse of satzGroessen) {
       const bild = bilderNachSatz.get(satzGroesse)[name];
-      if (bild) ansichten.append(skaliert(bild, satzGroesse), skaliert(bild, 128));
+      if (bild) ansichten.append(skaliert(bild, satzGroesse));
+      if (bild && satzGroesse !== 128) ansichten.append(skaliert(bild, 128));
     }
-    ansichten.append(skaliert(bilderNachSatz.get(satzGroessen[0])[name], satzGroessen[0], 3));
+    ansichten.append(skaliert(bilderNachSatz.get(VORLAGENSATZ)[name], VORLAGENSATZ, 3));
     tileListe.append(karte);
   }
 
-  // wie im Spiel: größter Satz, dessen ganzzahliges Vielfaches der Zoom ist; sonst der größte Satz, verkleinert
-  function bilderFuerZoom(zoom) {
-    const passend = satzGroessen.find((satzGroesse) => satzGroesse <= zoom && zoom % satzGroesse === 0);
-    return bilderNachSatz.get(passend ?? satzGroessen[0]);
+  // wie im Spiel je Tile: der größte scharf passende Satz, der es hat
+  function bildFuerZoom(name, zoom) {
+    const satzGroesse = passendeSaetze(satzGroessen, zoom).find((groesse) => bilderNachSatz.get(groesse)[name]);
+    return satzGroesse ? bilderNachSatz.get(satzGroesse)[name] : null;
   }
 
   // Testszene
@@ -255,12 +256,11 @@
     szene.height = karte.length * zoom;
     const kontext = szene.getContext("2d");
     kontext.imageSmoothingEnabled = false;
-    const bilder = bilderFuerZoom(zoom);
     karte.forEach((zeile, reihe) => {
       [...zeile].forEach((zeichen, spalte) => {
         const tileName = zeichen === "#" ? "wand" : "boden";
-        kontext.drawImage(bilder[tileName], spalte * zoom, reihe * zoom, zoom, zoom);
-        const figurTile = bilder[figurTiles[zeichen]];
+        kontext.drawImage(bildFuerZoom(tileName, zoom), spalte * zoom, reihe * zoom, zoom, zoom);
+        const figurTile = bildFuerZoom(figurTiles[zeichen], zoom);
         if (figurTile) {
           kontext.drawImage(figurTile, spalte * zoom, reihe * zoom, zoom, zoom);
           return;

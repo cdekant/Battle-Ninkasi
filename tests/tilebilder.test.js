@@ -1,8 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { passendeSaetze, pixelZuRgba, tilesetPruefen, tileQuellenangabe } from "../src/anzeige/tilebilder.js";
+import { passendeSaetze, pflichtgroessen, tilebilderErstellen, pixelZuRgba, tilesetPruefen, tileQuellenangabe } from "../src/anzeige/tilebilder.js";
 import tileset from "../grafik/tileset.js";
 import posen from "../grafik/posen.js";
+import { posenPruefen } from "../src/anzeige/posen.js";
+import { variantenPruefen } from "../src/anzeige/varianten.js";
 import schichten from "../grafik/schichten.js";
 import varianten from "../grafik/varianten.js";
 import { rohdaten, texte as texteJeSprache } from "../src/inhalt.js";
@@ -24,6 +26,33 @@ test("passendeSaetze: nur ganzzahlige Vielfache, der größte Satz zuerst", () =
   assert.deepEqual(passendeSaetze([16, 32, 64], 64), [64, 32, 16]);
   assert.deepEqual(passendeSaetze([16, 32, 64], 48), [16]);
   assert.deepEqual(passendeSaetze([16, 48], 96), [48, 16]);
+});
+
+test("Detailsatz 128: darf Lücken haben, die Vorlage 64 nicht; je Tile gilt das größte passende Bild", () => {
+  const tile = (groesse) => ({ groesse, pixel: Array(groesse).fill("a".repeat(groesse)) });
+  const probe = {
+    palette, quellenangabe: { vorgabe: { art: "chd" } },
+    saetze: { 32: { held: tile(32), boden: tile(32) }, 64: { held: tile(64), boden: tile(64) }, 128: { held: tile(128) } },
+  };
+  assert.deepEqual(tilesetPruefen(probe), []);
+  assert.deepEqual(pflichtgroessen(probe), [64, 32]);
+  assert.deepEqual(posenPruefen({ boden: { bilder: { 1: "boden" }, folgen: { vorgabe: [1] } } }, probe, []), []);
+  assert.deepEqual(variantenPruefen({ boden: [{ tile: "boden", gewicht: 1 }] }, probe, { gelaende: { boden: {} } }), []);
+  const ohneVorlage = { ...probe, saetze: { ...probe.saetze, 128: { neu: tile(128) } } };
+  assert.deepEqual(tilesetPruefen(ohneVorlage), ["tiles/128/neu: fehlt im Satz 64"]);
+
+  // tilebilderErstellen braucht nur ein Canvas, das seine Größe behält
+  const vorher = { document: globalThis.document, ImageData: globalThis.ImageData };
+  globalThis.document = { createElement: () => ({ getContext: () => ({ putImageData() {} }) }) };
+  globalThis.ImageData = class {};
+  try {
+    const bilder = tilebilderErstellen(probe);
+    assert.equal(bilder.bild("held", 128).width, 128);
+    assert.equal(bilder.bild("boden", 128).width, 64, "fehlt im Detailsatz, also die Vorlage");
+    assert.equal(bilder.bild("held", 64).width, 64);
+  } finally {
+    Object.assign(globalThis, vorher);
+  }
 });
 
 test("pixelZuRgba: Farben aus der Palette, durchsichtige Pixel bleiben leer", () => {

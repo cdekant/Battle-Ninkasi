@@ -1,6 +1,6 @@
 # Battle Ninkasi - Tileset
 
-Stand: 2026-12-16
+Stand: 2026-12-22
 
 Zuständig für: `grafik/palette.js`, `grafik/quellenangabe.js`, `grafik/tileset.js`, `grafik/posen.js`, `grafik/schichten.js`, `grafik/varianten.js`, `src/anzeige/posen.js`, `src/anzeige/varianten.js`, `grafik/vorschau.html`, `grafik/tiles/*`, `src/anzeige/tilebilder.js`, `daten/zeichen.js`, `werkzeuge/tiles-ableiten.js`, `werkzeuge/palette-exportieren.js`, `werkzeuge/png.js`, `werkzeuge/png-einlesen.js`, `werkzeuge/png-ausgeben.js`
 
@@ -80,7 +80,7 @@ Verbindliche Regeln für jedes Tile, damit das Tileset wie aus einem Guss wirkt;
 + Zum Zeichnen von Hand dient Pixelorama (MIT-Lizenz), lokal entpackt in `werkzeuge/pixelorama/` und wie sein Archiv `werkzeuge/Pixelorama-*.tar.gz` nicht im Repo (`.gitignore`, ausgenommen in `tests/doku.test.js`); Start mit `./werkzeuge/pixelorama/Pixelorama.x86_64`; neu einrichten oder aktualisieren: `Pixelorama-Linux-64bit.tar.gz` von https://github.com/Orama-Interactive/Pixelorama/releases mit `tar -xzf <Archiv> -C werkzeuge/pixelorama --strip-components=1` entpacken
 + `node werkzeuge/palette-exportieren.js [Zieldatei]` schreibt die Palette als GIMP-Palette, ohne Zieldatei nach `werkzeuge/pixelorama/battle-ninkasi.gpl` (nicht im Repo, nach jeder Änderung der Palette neu erzeugen); Farben in der Reihenfolge der Palette, benannt "Zeichen Rampe Stufe"; Durchsichtig ist keine Farbe der Datei, im Malprogramm wird radiert; bricht ab, wenn zwei Zeichen denselben Hexwert tragen, weil sich aus einem Bild dann das Zeichen nicht bestimmen ließe; in Pixelorama über das Palettenfeld importieren und als Palette wählen
 + `node werkzeuge/png-ausgeben.js [--satz 64] [--ueberschreiben] [tilename ...]` gibt Tiles als PNG (RGBA, 8 Bit) nach `privat/grafik/<Größe>/<tilename>.png` aus (siehe [Entwicklung.md](Entwicklung.md), Privates Material), ohne `--satz` den Satz 64, ohne Namen alle Tiles des Satzes; ein vorhandenes PNG bleibt ohne `--ueberschreiben` unberührt, weil es schon bemalt sein kann; jedes Zeichen in seiner Palettenfarbe, Durchsichtig mit Deckkraft 0
-+ `node werkzeuge/png-einlesen.js <bild.png> <tilename> [--ueberschreiben] [--von <kürzel>]` schreibt aus einem PNG die Datendatei `grafik/tiles/<Größe>/<tilename>.js`; die Kantenlänge des quadratischen Bildes bestimmt den Satz (64, 48, 32 oder 16); Deckkraft 0 wird Durchsichtig, Deckkraft 255 das Zeichen mit genau diesem RGB-Wert; Teildeckung (Kantenglättung) und Farben außerhalb der Palette brechen ab, die Meldung nennt die ersten zehn Pixel mit der nächsten Palettenfarbe; ohne `--ueberschreiben` bleibt eine vorhandene Datei unberührt; das Tile bekommt die Quellenangabe `{ art: "chd" }`, mit `--von <kürzel>` die einer anderen Person `{ art: "von", wer }` (siehe [Texte.md](Texte.md), Quellenangabe), auch beim Überschreiben eines Tiles von Claude; der Kopfkommentar einer vorhandenen Datei bleibt, ein neues Tile bekommt einen Platzhalter zum Nachtragen, die Sätze 48, 32 und 16 tragen darin "nicht überschreiben"; danach `node werkzeuge/tiles-ableiten.js <tilename>`, das fehlende Sätze ableitet und `grafik/tileset.js` schreibt (vorhandene kleine Sätze erst mit `--ueberschreiben` neu)
++ `node werkzeuge/png-einlesen.js <bild.png> <tilename> [--ueberschreiben] [--von <kürzel>]` schreibt aus einem PNG die Datendatei `grafik/tiles/<Größe>/<tilename>.js`; die Kantenlänge des quadratischen Bildes bestimmt den Satz (128, 64, 48, 32 oder 16); Deckkraft 0 wird Durchsichtig, Deckkraft 255 das Zeichen mit genau diesem RGB-Wert; Teildeckung (Kantenglättung) und Farben außerhalb der Palette brechen ab, die Meldung nennt die ersten zehn Pixel mit der nächsten Palettenfarbe; ohne `--ueberschreiben` bleibt eine vorhandene Datei unberührt; das Tile bekommt die Quellenangabe `{ art: "chd" }`, mit `--von <kürzel>` die einer anderen Person `{ art: "von", wer }` (siehe [Texte.md](Texte.md), Quellenangabe), auch beim Überschreiben eines Tiles von Claude; der Kopfkommentar einer vorhandenen Datei bleibt, ein neues Tile bekommt einen Platzhalter zum Nachtragen, die Sätze 48, 32 und 16 tragen darin "nicht überschreiben"; danach `node werkzeuge/tiles-ableiten.js <tilename>`, das fehlende Sätze ableitet und `grafik/tileset.js` schreibt (vorhandene kleine Sätze erst mit `--ueberschreiben` neu)
 + `werkzeuge/png.js` liest und schreibt PNG ohne Abhängigkeiten (nur `node:zlib`): lesen in 8 Bit je Kanal aller Farbarten mit allen Zeilenfiltern und tRNS, ohne Interlace; schreiben immer RGBA ohne Zeilenfilter; ein Bild ist `{ breite, hoehe, rgba }`
 + `werkzeuge/tiles-ableiten.js` leitet aus dem Satz 64 die Sätze 48, 32 und 16 ab und schreibt `grafik/tileset.js` neu; Aufruf `node werkzeuge/tiles-ableiten.js [--ueberschreiben] [tilename ...]`
 + Verfahren je Zielpixel über die Fläche der Vorlage (auch beim krummen Faktor 64 zu 48):
@@ -114,6 +114,27 @@ Verbindliche Regeln für jedes Tile, damit das Tileset wie aus einem Guss wirkt;
 + Vorteile: Änderungen sind im Git-Diff lesbar, Claude kann jedes Pixel gezielt ändern, Palettenwechsel färbt alle Tiles zugleich um
 + PNG gibt es nur als Arbeitsform beim Malen von Hand, außerhalb des Repos (siehe Werkzeuge)
 
+## Detailsatz
+
+Einzelne Tiles dürfen zusätzlich in 128 px gezeichnet sein, mit Einzelheiten, für die 64 px zu klein sind; gezeigt werden sie nur auf der Zoomstufe 128.
+
+Daten:
+
++ `grafik/tiles/128/<tilename>.js`, gleicher Name wie in 64 px, eigene Quellenangabe wie jedes Tile; heute noch leer
+
+Schnittstellen (`src/anzeige/tilebilder.js`):
+
++ `VORLAGENSATZ` (64), `tilesDerVorlage(tileset)`: der Satz, gegen den Posen, Schichten und Varianten geprüft werden
++ `pflichtgroessen(tileset)`: die Sätze, die vollständig sein müssen (64 und kleiner), gelesen von Tests und Lückenprüfung
+
+Regeln:
+
++ Freiwillig je Tile: fehlt eines, zeigt die Zoomstufe 128 das Tile aus 64 px verdoppelt; auch einzelne Bilder einer Pose, Schichten und Varianten dürfen fehlen
++ 64 px bleibt Pflicht und Vorlage: ein Tile nur in 128 px ist ein Fehler (`tilesetPruefen`); die kleinen Sätze entstehen allein aus 64 px, das Ableiten liest und schreibt den Detailsatz nie
++ Dieselbe Form, Lage und Farbwelt wie in 64 px, alle Maße der Fibel verdoppelt (Fußlinie etwa 8 px, Ninkasi etwa 100 px hoch), der Umriss 2 px breit, damit feine und verdoppelte Tiles nebeneinander passen; neu sind nur die Einzelheiten
++ Zu einer Figur gehören alle Bilder ihrer Pose und ihre Schichten, sonst wechselt sie beim Handeln zwischen fein und grob oder trägt grobe Rüstung
++ Ablauf: `png-ausgeben.js` gibt das Tile in 64 px aus, im Malprogramm ohne Glättung auf 128 px verdoppeln, Einzelheiten zeichnen, mit `png-einlesen.js` einlesen und `tiles-ableiten.js <tilename>` aufrufen, das `grafik/tileset.js` neu schreibt
+
 ## Wände von vorn
 
 + Vorerst ein einziges Wand-Tile: helle Quader mit Mauerkrone, deutlich heller als der dunkle Boden
@@ -132,7 +153,7 @@ Daten:
 Schnittstellen (`src/anzeige/posen.js`, ohne DOM):
 
 + `poseBildnummer(pose, entitaet)`: Folge nach `entitaet.letzteAktion`, sonst `vorgabe`, Stelle `zuege` modulo Länge; null ohne Folge
-+ `posenPruefen(posen, tileset, aktionsarten)`: jedes Bild ein Tile im größten Satz, jede Folge eine bekannte Aktionsart, nicht leer, nur vorhandene Bilder, `vorgabe` vorhanden; `aktionsartenDerPosen(daten)` liefert die erlaubten Aktionsarten; `src/main.js` prüft beim Start, Fehler erscheinen wie Datenfehler
++ `posenPruefen(posen, tileset, aktionsarten)`: jedes Bild ein Tile im Satz 64, jede Folge eine bekannte Aktionsart, nicht leer, nur vorhandene Bilder, `vorgabe` vorhanden; `aktionsartenDerPosen(daten)` liefert die erlaubten Aktionsarten; `src/main.js` prüft beim Start, Fehler erscheinen wie Datenfehler
 + `aussehenDesTiles(posen, tile, schichten?)`: das Aussehen, zu dessen Pose ein Tile gehört, oder das Stück, dessen Schicht es ist (Mitwirkende nennen die Bilder einmal unter ihm)
 
 Regeln:
@@ -154,7 +175,7 @@ Daten:
 Schnittstellen (`src/anzeige/posen.js`):
 
 + `schichtTiles(schichten, traegerAussehen, bildnummer, stuecke)`: Tiles in Zeichenfolge; `stuecke` sind die angelegten Stücke als `{ aussehen, platz }`, ohne Pose gilt Bild 1; Stücke ohne Schicht oder auf Plätzen außerhalb der Reihenfolge fallen weg
-+ `schichtenPruefen(schichten, tileset, posen, daten)`: jedes Tile im größten Satz, jedes Stück ein Gegenstand zum Anlegen mit Platz in der Reihenfolge, jedes Bild der Pose belegt und kein anderes, jeder Platz der Reihenfolge einer aus `regeln.ausruestung.plaetze`; `src/main.js` prüft beim Start mit den Posen
++ `schichtenPruefen(schichten, tileset, posen, daten)`: jedes Tile im Satz 64, jedes Stück ein Gegenstand zum Anlegen mit Platz in der Reihenfolge, jedes Bild der Pose belegt und kein anderes, jeder Platz der Reihenfolge einer aus `regeln.ausruestung.plaetze`; `src/main.js` prüft beim Start mit den Posen
 
 Regeln:
 
@@ -174,7 +195,7 @@ Schnittstellen (`src/anzeige/varianten.js`, ohne DOM):
 
 + `streuwert(tiefe, x, y)`: ganze Zahl von 0 bis 2^32-1, gemischt nach Art von murmur3 mit `Math.imul`
 + `variantenTile(varianten, gelaende, tiefe, x, y)`: Tile nach Gewicht aus dem Streuwert, ohne Varianten das Gelände
-+ `variantenPruefen(varianten, tileset, daten)`: jedes Gelände vorhanden, Liste nicht leer, jedes Tile im größten Satz, jedes Gewicht eine ganze Zahl über 0; `src/main.js` prüft beim Start mit Posen und Schichten
++ `variantenPruefen(varianten, tileset, daten)`: jedes Gelände vorhanden, Liste nicht leer, jedes Tile im Satz 64, jedes Gewicht eine ganze Zahl über 0; `src/main.js` prüft beim Start mit Posen und Schichten
 
 Regeln:
 
@@ -191,7 +212,7 @@ Entwurf, zurückgestellt; gehört zu Punkt 13 in [Systemausbau.md](Systemausbau.
 
 ## Vorschau und Abstimmung
 
-+ Die Vorschauseite `grafik/vorschau.html` zeigt Palette, alle Tiles in allen Sätzen in Originalgröße und vergrößert, den Satz 64 als 3x3-Kachelung (Nahtstellen) und eine Testszene mit Zoomwahl, gelesen aus denselben Datendateien wie das Spiel; lokal unter `http://localhost:8000/grafik/vorschau.html`, nur über den Webserver (beim Öffnen als Datei blockiert der Browser die Module, Palette und Tiles bleiben leer)
++ Die Vorschauseite `grafik/vorschau.html` zeigt Palette, alle Tiles in allen Sätzen (auch dem Detailsatz) in Originalgröße und vergrößert, den Satz 64 als 3x3-Kachelung (Nahtstellen) und eine Testszene mit Zoomwahl, gelesen aus denselben Datendateien wie das Spiel; lokal unter `http://localhost:8000/grafik/vorschau.html`, nur über den Webserver (beim Öffnen als Datei blockiert der Browser die Module, Palette und Tiles bleiben leer)
 + Signalfarben sind in der Palette rot umrandet; jedes Tile nennt unter der Quellenangabe die Signalfarben seines Satzes 64 mit Anteil an der Fläche, rot ab zusammen 5 %, damit großflächige Signalfarben (gegen die Fibel, beim Ableiten färben sie die kleinen Sätze) vor dem Ableiten auffallen
 + Zum Abstimmen veröffentlicht Claude die Vorschauseite als Artifact auf claude.ai (Tilewerkstatt: https://claude.ai/artifact/97GFDzcvppAWoM23EPijm5, privat); die Datendateien gehen mit denselben relativen Pfaden mit, deshalb liegt die Seite in `grafik/`
 + Dort lassen sich Kommentare an einzelne Stellen hängen, Claude liest sie und überarbeitet die Pixeldaten im Repo

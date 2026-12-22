@@ -2,6 +2,7 @@
 // Aufruf: node werkzeuge/tiles-ableiten.js [--ueberschreiben] [tilename ...]
 //   ohne --ueberschreiben bleiben vorhandene abgeleitete Dateien unberührt (Handnacharbeit geht nicht verloren)
 //   ohne Tilenamen werden alle Tiles des Satzes 64 bearbeitet
+//   der Detailsatz 128 ist von Hand gezeichnet: nie Quelle, nie Ziel, er kommt nur in grafik/tileset.js
 // Verfahren je Zielpixel (Fläche der Vorlage über dem Zielpixel, auch bei krummen Faktoren wie 64 zu 48):
 //   1. Umriss der Vorlage (Schwarz am Rand zur Durchsichtigkeit) zählt als durchsichtig
 //   2. deckt die Fläche zu wenig, bleibt das Pixel durchsichtig

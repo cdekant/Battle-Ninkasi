@@ -3,6 +3,8 @@
 // Reine Anzeige ohne eigenen Zustand: das Bild folgt aus dem Zugzähler zuege und der letzten Aktion letzteAktion, die die
 // Logik ohnehin führt (src/kern/spiel.js); so zeigt ein geladener Stand dasselbe Bild. Ohne DOM, getestet.
 
+import { tilesDerVorlage } from "./tilebilder.js";
+
 // Nummer des Bilds in der Folge, die zur letzten Aktion passt (sonst "vorgabe"), weitergeschaltet je Zug; null ohne Folge
 export function poseBildnummer(pose, entitaet) {
   const folge = pose?.folgen?.[entitaet.letzteAktion] ?? pose?.folgen?.vorgabe;
@@ -44,10 +46,10 @@ export function aktionsartenDerPosen(daten) {
 // Prüft die Posen gegen Tileset und Aktionsarten; gibt eine Liste von Fehlermeldungen zurück (leer, wenn alles stimmt)
 export function posenPruefen(posen, tileset, aktionsarten) {
   const fehler = [];
-  const tilesDesGroesstenSatzes = tileset.saetze[Math.max(...Object.keys(tileset.saetze).map(Number))];
+  const vorlagen = tilesDerVorlage(tileset);
   for (const [aussehen, pose] of Object.entries(posen)) {
     for (const [nummer, tile] of Object.entries(pose.bilder ?? {})) {
-      if (!tilesDesGroesstenSatzes[tile]) fehler.push(`posen.${aussehen}: Bild ${nummer} "${tile}" ist kein Tile`);
+      if (!vorlagen[tile]) fehler.push(`posen.${aussehen}: Bild ${nummer} "${tile}" ist kein Tile`);
     }
     if (!pose.folgen?.vorgabe) fehler.push(`posen.${aussehen}: ohne Folge "vorgabe"`);
     for (const [aktion, folge] of Object.entries(pose.folgen ?? {})) {
@@ -64,7 +66,7 @@ export function posenPruefen(posen, tileset, aktionsarten) {
 // Platz der Regeln
 export function schichtenPruefen(schichten, tileset, posen, daten) {
   const fehler = [];
-  const tilesDesGroesstenSatzes = tileset.saetze[Math.max(...Object.keys(tileset.saetze).map(Number))];
+  const vorlagen = tilesDerVorlage(tileset);
   const reihenfolge = schichten.reihenfolge ?? [];
   for (const platz of reihenfolge) if (!daten.regeln.ausruestung.plaetze.includes(platz)) fehler.push(`schichten.reihenfolge: "${platz}" ist kein Platz`);
   for (const [stueck, jeTraeger] of Object.entries(schichten.stuecke ?? {})) {
@@ -76,7 +78,7 @@ export function schichtenPruefen(schichten, tileset, posen, daten) {
       for (const nummer of nummern) if (!bilder[nummer]) fehler.push(`schichten.${stueck}.${traeger}: Bild ${nummer} fehlt`);
       for (const [nummer, tile] of Object.entries(bilder)) {
         if (!nummern.includes(nummer)) fehler.push(`schichten.${stueck}.${traeger}: Bild ${nummer} gibt es nicht`);
-        if (!tilesDesGroesstenSatzes[tile]) fehler.push(`schichten.${stueck}.${traeger}: Bild ${nummer} "${tile}" ist kein Tile`);
+        if (!vorlagen[tile]) fehler.push(`schichten.${stueck}.${traeger}: Bild ${nummer} "${tile}" ist kein Tile`);
       }
     }
   }

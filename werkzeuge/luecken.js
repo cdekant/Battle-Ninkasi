@@ -11,6 +11,7 @@
 
 import "../src/kern/spiel.js"; // meldet Bausteine, Systeme und KI-Module an, die die Datenprüfung kennen muss
 import { vorbereiten } from "../src/kern/daten.js";
+import { pflichtgroessen } from "../src/anzeige/tilebilder.js";
 import { quellenangabeAusKopf, quellenangabeFehler } from "../src/anzeige/quellenangabe.js";
 
 // Bereiche in daten/zeichen.js, die der Renderer als Tile zeichnen kann (Name des Tiles = Name des Eintrags)
@@ -84,9 +85,9 @@ export function lueckenFinden(quellen) {
   return luecken;
 }
 
-// Tiles fehlen je Satz; ein Eintrag ohne jedes Tile wird einmal gemeldet, nicht viermal
+// Tiles fehlen je Satz (Detailsätze über der Vorlage dürfen Lücken haben); ein Eintrag ohne jedes Tile wird einmal gemeldet, nicht viermal
 function tileLuecken(rohdaten, tileset, melden, stufeAm) {
-  const satzGroessen = Object.keys(tileset.saetze).map(Number).sort((a, b) => b - a);
+  const satzGroessen = pflichtgroessen(tileset);
   for (const bereich of TILEBEREICHE) {
     for (const [name, eintrag] of Object.entries(rohdaten.zeichen[bereich] ?? {})) {
       if (bereich === "schichten" && !eintrag.zeichen) continue; // Überlagerung ohne eigenes Bild

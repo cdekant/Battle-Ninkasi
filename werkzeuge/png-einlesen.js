@@ -1,6 +1,6 @@
 // Liest ein gemaltes PNG als Tile ein und schreibt die Datendatei nach grafik/tiles/<Größe>/<tilename>.js.
 // Aufruf: node werkzeuge/png-einlesen.js <bild.png> <tilename> [--ueberschreiben] [--von <kürzel>]
-//   die Kantenlänge des Bildes bestimmt den Satz (64, 48, 32 oder 16 px), das Bild muss quadratisch sein
+//   die Kantenlänge des Bildes bestimmt den Satz (128, 64, 48, 32 oder 16 px), das Bild muss quadratisch sein
 //   ohne --ueberschreiben bleibt eine vorhandene Datei unberührt
 // Je Pixel: Deckkraft 0 wird durchsichtig, Deckkraft 255 das Zeichen der Palettenfarbe mit genau diesem RGB-Wert.
 // Teildeckung und Farben außerhalb der Palette sind Fehler (mit der nächsten Palettenfarbe als Hinweis), nichts wird geraten.
@@ -12,10 +12,11 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import palette from "../grafik/palette.js";
+import { VORLAGENSATZ } from "../src/anzeige/tilebilder.js";
 import { pngLesen } from "./png.js";
 import { hexZuRgb, farbabstand, tileDateiText } from "./tiles-ableiten.js";
 
-export const SATZGROESSEN = [64, 48, 32, 16];
+export const SATZGROESSEN = [128, 64, 48, 32, 16];
 export const QUELLENANGABE_EIGEN = { art: "chd" };
 
 // Quellenangabe des eingelesenen Tiles: eigene oder mit Kürzel die einer anderen Person (src/anzeige/quellenangabe.js)
@@ -88,7 +89,7 @@ export function tileAusBild(bild, palettenDaten) {
 // Kopfkommentar ohne "// ": der vorhandene bleibt, sonst ein Platzhalter; kleine Sätze tragen die Marke der Nacharbeit
 export function tileKommentar(vorhandenerKommentar, tilename, groesse) {
   let kommentar = vorhandenerKommentar ?? `${tilename} ${groesse} px: von Hand gezeichnet, Beschreibung nachtragen`;
-  if (groesse !== 64 && !kommentar.includes(MARKE_NACHARBEIT)) kommentar += `, ${MARKE_NACHARBEIT}`;
+  if (groesse < VORLAGENSATZ && !kommentar.includes(MARKE_NACHARBEIT)) kommentar += `, ${MARKE_NACHARBEIT}`;
   return kommentar;
 }
 
@@ -138,8 +139,11 @@ function hauptprogramm() {
   writeFileSync(zielDatei, tileDateiText(kommentar, groesse, zeilen, quellenangabeEingelesen(kuerzel)));
   console.log(`geschrieben: ${ort}`);
   if (!vorhanden) console.log(`  Kopfkommentar in ${ort} nachtragen`);
+  if (groesse > VORLAGENSATZ && !existsSync(fileURLToPath(new URL(`../grafik/tiles/${VORLAGENSATZ}/${tilename}.js`, import.meta.url)))) {
+    console.log(`  WARNUNG: ${tilename} fehlt im Satz ${VORLAGENSATZ}; ohne dieses Tile meldet das Spiel beim Start einen Fehler`);
+  }
   console.log(`weiter: node werkzeuge/tiles-ableiten.js ${tilename}   (leitet fehlende Sätze ab, schreibt grafik/tileset.js)`);
-  if (vorhanden && groesse === 64) {
+  if (vorhanden && groesse === VORLAGENSATZ) {
     console.log(`  vorhandene kleine Sätze bleiben dabei stehen; neu ableiten mit --ueberschreiben ${tilename} (Handnacharbeit geht verloren)`);
   }
 }

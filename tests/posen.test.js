@@ -4,6 +4,7 @@ import { poseBildnummer, posenPruefen, aktionsartenDerPosen, aussehenDesTiles, s
 import posen from "../grafik/posen.js";
 import schichten from "../grafik/schichten.js";
 import tileset from "../grafik/tileset.js";
+import { pflichtgroessen } from "../src/anzeige/tilebilder.js";
 import { rohdaten } from "../src/inhalt.js";
 
 const probe = {
@@ -40,7 +41,8 @@ test("posenPruefen: fehlende Tiles, unbekannte Aktionen und Lücken in den Folge
 
 test("grafik/posen.js passt zu Tileset und Aktionsarten, jedes Bild in jedem Satz", () => {
   assert.deepEqual(posenPruefen(posen, tileset, aktionsartenDerPosen(rohdaten)), []);
-  for (const [satzGroesse, satz] of Object.entries(tileset.saetze)) {
+  for (const satzGroesse of pflichtgroessen(tileset)) {
+    const satz = tileset.saetze[satzGroesse];
     for (const pose of Object.values(posen)) {
       for (const tile of Object.values(pose.bilder)) assert.ok(satz[tile], `${tile} fehlt im Satz ${satzGroesse}`);
     }
@@ -101,7 +103,8 @@ test("schichtenPruefen: Tiles, Gegenstände, Plätze und Bilder der Pose", () =>
 
 test("grafik/schichten.js passt zu Tileset, Posen und Inhalt, jedes Tile in jedem Satz", () => {
   assert.deepEqual(schichtenPruefen(schichten, tileset, posen, rohdaten), []);
-  for (const [satzGroesse, satz] of Object.entries(tileset.saetze)) {
+  for (const satzGroesse of pflichtgroessen(tileset)) {
+    const satz = tileset.saetze[satzGroesse];
     for (const jeTraeger of Object.values(schichten.stuecke)) {
       for (const bilder of Object.values(jeTraeger)) for (const tile of Object.values(bilder)) assert.ok(satz[tile], `${tile} fehlt im Satz ${satzGroesse}`);
     }
