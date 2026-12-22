@@ -688,6 +688,7 @@ export default {
   "reise.falle": "A trap! Ninkasi stops.",
   "reise.versperrt": "Someone is in the way.",
   "reise.schon_voll": "She is already rested.",
+  "reise.nuechtern": "Sober, her MP do not return. That takes a drink.",
   "reise.gefahr": "Nobody in their right mind rests here.",
   "reise.voll": "Rested.",
   "reise.zu_lang": "Enough rest, nothing is happening any more.",

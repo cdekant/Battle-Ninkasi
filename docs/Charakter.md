@@ -1,6 +1,6 @@
 # Battle Ninkasi - Charakter und Lernen
 
-Stand: 2026-12-19
+Stand: 2026-12-22
 
 Mitprüfen bei Änderungen: [Wesen.md](Wesen.md), [Bedienung.md](Bedienung.md), [Grundlagen.md](Grundlagen.md), [Entwicklung.md](Entwicklung.md), [Ausblick.md](Ausblick.md), [Spielverlauf.md](Spielverlauf.md), [Skills.md](Skills.md), [Stoffwechsel.md](Stoffwechsel.md), [Welt.md](Welt.md)
 
@@ -23,7 +23,7 @@ Umsetzung: teilweise, siehe [Bedienung.md](Bedienung.md), Fenster; siehe [Wesen.
 ## Startwerte
 
 + LP und MP beginnen voll, mit runden Grundwerten, damit Boni in Prozent vom Grundwert glatte ganze Zahlen ergeben
-+ Ninkasi startet nüchtern: LP regenerieren langsam, MP etwas unter ihrem Optimum bei leichtem Pegel, PP schwinden (Verläufe in [Grundlagen.md](Grundlagen.md))
++ Ninkasi startet nüchtern: LP regenerieren langsam, MP gar nicht, PP schwinden (Verläufe in [Grundlagen.md](Grundlagen.md))
 + Grundausstattung in jedem Lauf gleich (Vorbild Brogue): ein Dolch und ein paar Wurfwaffen, keine Rüstung; sie ist der Bezug der Machtkurve (siehe [Spielverlauf.md](Spielverlauf.md), Offen)
 + PP beginnen leer, Start- und Höchstwert noch offen
 + Der Pegel ist nach oben offen

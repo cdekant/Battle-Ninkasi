@@ -715,6 +715,7 @@ export default {
   "reise.falle": "Eine Falle! Ninkasi bleibt stehen.",
   "reise.versperrt": "Da steht jemand im Weg.",
   "reise.schon_voll": "Ausgeruht ist sie schon.",
+  "reise.nuechtern": "Nüchtern kommen keine MP zurück. Dafür braucht sie einen Schluck.",
   "reise.gefahr": "Hier rastet niemand, der bei Trost ist.",
   "reise.voll": "Ausgeruht.",
   "reise.zu_lang": "Genug gerastet, es tut sich nichts mehr.",

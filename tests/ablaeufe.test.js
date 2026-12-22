@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { miniSpiel, wesen, spielerinSetzen } from "./hilfen.js";
 import { befehlGeben } from "../src/kern/spiel.js";
-import { akteurEinreihen } from "../src/kern/zeit.js";
+import { akteurEinreihen, einreihen, WELTTICK } from "../src/kern/zeit.js";
 import { entitaetErzeugen } from "../src/kern/zustand.js";
 import { feldIndex, passierbar } from "../src/welt/karte.js";
 import { naechstesFeldMit, amRandDesErkundeten } from "../src/welt/wege.js";
@@ -129,6 +129,19 @@ test("Rasten: wartet bis voll, hält nach höchstens so vielen Schritten, beginn
   befehlGeben(spiel, naechsterRastschritt(spiel, ablauf, vorgaben).befehl);
   ninkasi.werte.lp.aktuell = 100;
   assert.equal(naechsterRastschritt(spiel, ablauf, vorgaben).halt, "voll");
+});
+
+test("Rasten: nüchtern wartet es nur auf Vorräte, die ohne Pegel zurückkommen", () => {
+  const { spiel, ninkasi } = ninkasiIn(HOEHLE, 1, 1);
+  ninkasi.werte = { lp: { aktuell: 9, grundwert: 10 }, mp: { aktuell: 3, grundwert: 10 }, pegel: { aktuell: 0 } };
+  ninkasi.stoffwechsel = { abbauHundertstel: 200, regeneration: { lp: [[0, 100]], mp: [[0, 0], [400, 100]] } };
+  einreihen(spiel.zustand, { zeit: WELTTICK, art: "weltuhr" });
+  const { halt } = bisZumHalt(spiel, rastenBeginnen(spiel, vorgaben).ablauf, naechsterRastschritt);
+  assert.equal(halt, "nuechtern", "die LP sind voll, auf die MP wartet niemand");
+  assert.deepEqual([ninkasi.werte.lp.aktuell, ninkasi.werte.mp.aktuell], [10, 3]);
+  assert.equal(rastenBeginnen(spiel, vorgaben).grund, "nuechtern");
+  ninkasi.werte.pegel.aktuell = 400;
+  assert.ok(rastenBeginnen(spiel, vorgaben).ablauf, "mit Pegel füllen sich die MP");
 });
 
 test("Rasten hält, wenn ein Feind auftaucht", () => {

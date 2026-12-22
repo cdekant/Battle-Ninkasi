@@ -203,8 +203,8 @@ export default {
   // Gegner der Katakomben: schlichte Schläger nach der Normierung, ohne eigene Mechanik; vorläufig
   // Gruftratte: Stärke 2, in Rudeln, öffnet keine Türen
   gruftratte: { vorlage: "normwesen", text: "wesen.gruftratte", tueren: "nicht", werte: { lp: { grundwert: 22 } }, ep: 70, angriffe: [{ name: "biss", genauigkeit: 47, effekt: "normschlag_2" }] },
-  // Grabwächter: Stärke 4, meist allein
-  grabwaechter: { vorlage: "normwesen", text: "wesen.grabwaechter", werte: { lp: { grundwert: 45 } }, ep: 280, angriffe: [{ name: "normschlag", genauigkeit: 47, effekt: "normschlag_4" }] },
+  // Grabwächter: Stärke 4, meist allein, mit mittlerer Rüstung: ohne Waffe kaum zu schlagen, der Fluch der Blöße lohnt
+  grabwaechter: { vorlage: "normwesen", text: "wesen.grabwaechter", werte: { lp: { grundwert: 45 } }, kampfwerte: { ruestung: 4 }, ep: 280, angriffe: [{ name: "normschlag", genauigkeit: 47, effekt: "normschlag_4" }] },
   // Knochenkoloss: Stärke 5, ein Duell, immer allein; langsamer als Ninkasi (Bewegen 150 gegen 120), sie kann ihm ausweichen
   knochenkoloss: { vorlage: "normwesen", text: "wesen.knochenkoloss", werte: { lp: { grundwert: 60 } }, ep: 560, kosten: { bewegen: 150 }, angriffe: [{ name: "normschlag", genauigkeit: 47, effekt: "normschlag_5" }] },
 

@@ -40,7 +40,9 @@ export default {
       ],
       regeneration: {
         lp: [[0, 13], [600, 34], [1200, 13], [3200, 0]], // voll nüchtern in 770 Ticks, im Optimum bei 6 ‰ in 295, bei 12 ‰ in 770
-        mp: [[0, 50], [300, 67], [800, 25], [1200, 0]], // voll nüchtern in 200 Ticks, im Optimum bei 3 ‰ (angeheitert) in 150, bei 8 ‰ in 400
+        // nüchtern nichts, der Anstieg steil: 50 schon ab angeheitert (2 ‰), voll im Optimum bei 4 ‰ (beschwipst) in 150 Ticks,
+        // bei 8 ‰ in 250, bei 12 ‰ in 400, bei 16 ‰ in 1000, ab 32 ‰ nichts mehr
+        mp: [[0, 0], [200, 50], [400, 67], [800, 40], [1200, 25], [1600, 10], [3200, 0]],
         pp: [[0, -30], [600, -10], [1600, 0]], // außerhalb des Kampfes nur Schwund, bei hohem Pegel kaum
       },
       imKampf: { lp: 0, mp: 0, pp: 0 }, // im Kampf ruhen alle drei; Regeneration im Kampf später über Skills (imKampf.lp)
