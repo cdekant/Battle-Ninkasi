@@ -8,6 +8,8 @@
 //   art "knopf":         aktion für src/main.js (z.B. Vollbild); kein gespeicherter Wert
 // Der Reiter "tasten" hat keine Einträge hier, er zeigt die Belegung (eingabe/belegunganpassen.js).
 
+import vorgaben from "./einstellungen.js";
+
 export const REITER = ["anzeige", "klang", "spiel", "tasten", "barrierefreiheit"];
 
 // Sprachen mit Texten (sprache/<code>/, geladen in src/inhalt.js)
@@ -16,7 +18,7 @@ export const SPRACHEN = ["de", "en"];
 export const EINSTELLUNGEN = {
   layout: { reiter: "anzeige", art: "auswahl", werte: ["a", "b", "kompakt"] },
   oberflaecheGroesse: { reiter: "anzeige", art: "zahl", min: 12, max: 22, schritt: 1, einheit: "einheit.px" },
-  zoom: { reiter: "anzeige", art: "auswahl", werte: [16, 32, 48, 64] },
+  zoom: { reiter: "anzeige", art: "auswahl", werte: vorgaben.zoomstufen },
   logZeilen: { reiter: "anzeige", art: "zahl", min: 3, max: 14, schritt: 1 },
   minikarte: { reiter: "anzeige", art: "schalter" },
   vollbild: { reiter: "anzeige", art: "knopf", aktion: "vollbild" },

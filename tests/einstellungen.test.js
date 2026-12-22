@@ -21,10 +21,19 @@ import { fensterOeffnen } from "../src/eingabe/fenster.js";
 import "../src/anzeige/einstellungsanzeige.js";
 import { erstelleTexte } from "../src/anzeige/texte.js";
 import { erstelleGrammatik } from "../src/anzeige/grammatik.js";
+import tileset from "../grafik/tileset.js";
+import { passendeSaetze } from "../src/anzeige/tilebilder.js";
 
 const grammatik = erstelleGrammatik(grammatikDe);
 const texte = erstelleTexte(texteDe, grammatik);
 const daten = datenLaden(rohdaten, { texte: texteDe, nomenPruefen: grammatik.pruefen });
+
+test("Zoom: der Katalog bietet genau die Zoomstufen an, jede hat einen scharf passenden Satz", () => {
+  assert.deepEqual(EINSTELLUNGEN.zoom.werte, vorgaben.zoomstufen);
+  const satzGroessen = Object.keys(tileset.saetze).map(Number);
+  for (const zoomstufe of vorgaben.zoomstufen) assert.ok(passendeSaetze(satzGroessen, zoomstufe).length > 0, `Zoom ${zoomstufe}`);
+  assert.equal(passendeSaetze(satzGroessen, 128)[0], 64);
+});
 
 test("Katalog: jede Einstellung hat Reiter, Texte und eine passende Vorgabe", () => {
   for (const [id, eintrag] of Object.entries(EINSTELLUNGEN)) {

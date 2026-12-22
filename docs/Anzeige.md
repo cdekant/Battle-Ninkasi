@@ -15,7 +15,7 @@ Technik der Anzeige: Renderer und Tiles auf der Karte, Markierungen, Wahrnehmbar
 Daten:
 
 + Tiles als Pixeldaten in `grafik/` (Sätze 64, 48, 32 und 16 px), Zeichen als Ersatz in `daten/zeichen.js` (dort auch die Farben von Gelände und Schichten); siehe [Tileset.md](Tileset.md)
-+ Einstellungen `zoom` (Vorgabe 16) und `zoomstufen` (16, 32, 48, 64), siehe [Bedienung.md](Bedienung.md), Einstellungen
++ Einstellungen `zoom` (Vorgabe 16) und `zoomstufen` (16, 32, 48, 64, 128; der Einstellungskatalog liest dieselbe Liste), siehe [Bedienung.md](Bedienung.md), Einstellungen
 + Die Levelgröße ist ein Datenwert, Levels dürfen unterschiedlich groß sein; Ziel: größer als Brogue (79x29)
 
 Schnittstellen:
@@ -30,7 +30,7 @@ Regeln:
 + Karte auf Canvas, Oberfläche und Effekte als HTML/CSS darüber; Texte der Oberfläche mit eigenen Schriftgrößen, unabhängig vom Tile-Raster
 + Bezugsgröße 1920x1080, bevorzugt im Vollbild; Vollbild erst nach einer Nutzeraktion (Browser-Regel)
 + Das Canvas hat die Auflösung des Geräts (`devicePixelRatio`), gezeichnet wird in CSS-Pixeln; bei 200 % (4K) wird so jedes Tile-Pixel doppelt; Ziel ist ganzzahlige Skalierung (1080p 1:1, 4K doppelt, dazwischen 1:1 mit Rand), offen ist ein Verhältnis wie 125 % unter Windows, bei dem ein Tile-Pixel kein ganzzahliges Vielfaches eines Bildschirmpixels ist
-+ Zoom ist eine Einstellung mit frei festlegbaren Stufen; scharf bleibt Pixelart nur in ganzzahligen Vielfachen ihrer Auflösung (16 als 16, 32, 48, 64 px; 32 als 32, 64, 96 px)
++ Zoom ist eine Einstellung mit frei festlegbaren Stufen; scharf bleibt Pixelart nur in ganzzahligen Vielfachen ihrer Auflösung (16 als 16, 32, 48, 64 px; 32 als 32, 64, 96 px); 128 ist eine Nahansicht und zeigt den Satz 64 verdoppelt
 + Der Renderer zeichnet ein Tile, wenn ein Satz scharf zur Zoomstufe passt (Zoom ist ganzzahliges Vielfaches, größter Satz zuerst; fehlt dort das Tile, der nächste), sonst das Zeichen
 + Das Zeichen ist die Absicherung, falls ein Tile fehlt; wann ein Tile Pflicht ist, steht in [Tileset.md](Tileset.md), Ablauf
 + Licht (nur, wo es wirkt, siehe [Welt.md](Welt.md), Licht): nach Gas und vor den Markierungen legt der Renderer eine Lichtkarte über die Karte, ein Pixel je sichtbarem Feld (mit einem Rand von einem Feld), geglättet auf Kartengröße skaliert und mit "multiply" verrechnet; Grau nach der Stufe des Felds, gleichmäßig von 0,3 (finster) bis 1 (taghell, unverändert), zur Hälfte getönt nach den Farben der Quellen, gewichtet nach ihrem Beitrag; erinnerte Felder bleiben wie sie sind (schon gedämpft); leuchtende Pixel und Flackern folgen mit der Darstellung (siehe [Systemausbau.md](Systemausbau.md), Punkt 13)

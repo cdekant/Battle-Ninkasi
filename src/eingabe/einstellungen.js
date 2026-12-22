@@ -8,7 +8,7 @@ export default {
   logZeilen: 8,               // sichtbare Logzeilen in Variante A (kompakt fest 3, B so hoch wie die Spalte)
   minikarte: true,
   zoom: 16,
-  zoomstufen: [16, 32, 48, 64],
+  zoomstufen: [16, 32, 48, 64, 128],
   klang: true,                // Klänge an oder aus (nur Anzeige, docs/Anzeige.md, Klang)
   lautstaerkeGesamt: 80,      // Prozent, über allen Kanälen
   lautstaerkeEffekte: 100,    // Prozent, Kanal "effekte" (Klänge zu Aktionen und Fallen)
