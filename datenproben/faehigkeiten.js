@@ -11,6 +11,14 @@ const BANNZAUBER = {
   skill: { name: "bann_lehrling", stufe: 1, risiko: "ohne_skill" }, ziel: { art: "wesen", reichweite: 6 },
 };
 
+// Zauber der Schule Segen und Fluch (daten/skills.js), sonst wie die des Banns: ein Segen wirkt auf Ninkasi, ein Fluch auf
+// ein Wesen, beide mit Segen und Fluch (göttlich) auf weitere
+const SEGEN = {
+  zweck: ["segnen"], tags: ["magie", "segen"], verbrauch: { mp: 10 }, abklingzeit: 1000, risiko: "magie",
+  skill: { name: "segen_und_fluch_lehrling", stufe: 1, risiko: "ohne_skill" }, ziel: { art: "selbst" },
+};
+const FLUCH = { ...SEGEN, zweck: ["verfluchen"], tags: ["magie", "fluch"], ziel: { art: "wesen", reichweite: 6 } };
+
 // Fähigkeiten der Disziplin Furcht (daten/skills.js), gelehrt von Tontafeln (datenproben/zutaten.js); ohne Furcht
 // (Lehrling) 1 misslingen sie zu 25 %, dazu die Risiken der Psi
 const FURCHT = {
@@ -43,6 +51,11 @@ export default {
     ...BANNZAUBER, text: "faehigkeit.bann_loesung", beschreibung: "faehigkeit.bann_loesung.beschreibung", wirkung: "bann_loesung",
     zweck: undefined, tags: ["magie", "bann", "nuetzlich"], abklingzeit: 300, zielvorgabe: "selbst",
   },
+  segen_kraft: { ...SEGEN, text: "faehigkeit.segen_kraft", beschreibung: "faehigkeit.segen_kraft.beschreibung", wirkung: "segen_kraft" },
+  segen_schild: { ...SEGEN, text: "faehigkeit.segen_schild", beschreibung: "faehigkeit.segen_schild.beschreibung", wirkung: "segen_schild" },
+  segen_erneuerung: { ...SEGEN, text: "faehigkeit.segen_erneuerung", beschreibung: "faehigkeit.segen_erneuerung.beschreibung", wirkung: "segen_erneuerung" },
+  fluch_schwaeche: { ...FLUCH, text: "faehigkeit.fluch_schwaeche", beschreibung: "faehigkeit.fluch_schwaeche.beschreibung", wirkung: "fluch_schwaeche" },
+  fluch_bloesse: { ...FLUCH, text: "faehigkeit.fluch_bloesse", beschreibung: "faehigkeit.fluch_bloesse.beschreibung", wirkung: "fluch_bloesse" },
   // Vorläufig für Ninkasi: Fläche auf ein Feld in Sicht, Trefferwurf je Wesen, sie selbst bleibt verschont; ein Zauber
   // der Zerstörung (Schaden der Art magie auf einer Fläche), damit das Set wirkt
   testfaehigkeit: {

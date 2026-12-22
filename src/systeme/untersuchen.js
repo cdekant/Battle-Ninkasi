@@ -25,7 +25,7 @@ import { nahkampfchanceVorschau } from "./vorschau.js";
 // Höchstwerte, die die Aufschlüsselung zeigt, sofern das Wesen sie hat
 const HOECHSTWERTE = ["lp", "mp", "pp"];
 
-// Zustände eines Wesens: [{ nummer, name, staerke, restzeit }], restzeit in Zeiteinheiten, mindestens 1; null bei
+// Zustände eines Wesens: [{ nummer, name, staerke, restzeit, puffer }], puffer der Rest eines Schilds (sonst null), restzeit in Zeiteinheiten, mindestens 1; null bei
 // unbegrenzter Dauer und bei Zuständen anderer Wesen, die die gesteuerte Entität nicht zugefügt hat (die Oberfläche zeigt
 // nur die eigenen genau, siehe docs/Grundlagen.md, Zeit und Tempo)
 export function zustaendeVon(spiel, wesen) {
@@ -39,6 +39,7 @@ export function zustaendeVon(spiel, wesen) {
       name: instanz.name,
       staerke: instanz.staerke,
       restzeit: begrenzt && bekannt ? Math.max(1, instanz.ende - jetzt) : null,
+      puffer: bekannt ? instanz.puffer ?? null : null,
     };
   });
 }

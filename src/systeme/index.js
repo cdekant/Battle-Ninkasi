@@ -57,6 +57,7 @@ import "./schatzgespuer.js";
 import "./magiegespuer.js";
 import "./meditation.js";
 import "./zustandssprung.js";
+import "./puffer.js";
 import "./ansteckung.js";
 import "./vermaechtnis.js";
 import "./allmacht.js";

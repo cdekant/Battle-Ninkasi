@@ -37,6 +37,19 @@ const BANNENDE = {
 };
 const BANN_GESELLE = { ...BANNENDE.skills, bann_lehrling: 2000, bann_geselle: 4000 };
 
+// Segnet sich und verflucht, kämpft dann mit dem Prüfschwert; mit den Voraussetzungen von Segen und Fluch
+const SEGNENDE = {
+  grundausstattung: false, ausruestung: ["pruefschwert"], ohneFaehigkeiten: ["testfaehigkeit", "gedankenstich"],
+  skills: { magie_allgemein_lehrling: 2000, magie_allgemein_geselle: 4000 },
+};
+const SEGEN_GESELLE = { ...SEGNENDE.skills, segen_und_fluch_lehrling: 2000, segen_und_fluch_geselle: 4000 };
+const SEGEN_ALLE = { ...SEGEN_GESELLE, segen_und_fluch_meister: 8000, segen_und_fluch_goettlich: 16000 };
+const SEGEN_VARIANTEN = Object.fromEntries(["segen_kraft", "segen_schild", "segen_erneuerung", "fluch_schwaeche", "fluch_bloesse"].flatMap((zauber) => [
+  [`${zauber}_ohne`, { faehigkeiten: [zauber] }],
+  [`${zauber}_geselle`, { faehigkeiten: [zauber], skills: SEGEN_GESELLE }],
+  [`${zauber}_alle`, { faehigkeiten: [zauber], skills: SEGEN_ALLE }],
+]));
+
 // Seherin im leichten Rausch: vertreibt oder schützt sich mit Furcht und sticht mit dem Gedanken
 const FUERCHTENDE = {
   grundausstattung: false, ohneFaehigkeiten: ["testfaehigkeit"], faehigkeiten: ["furcht_schrecken"], werte: { pegel: 600, pp: 30 },
@@ -287,6 +300,21 @@ export default {
       gegner: {
         s5: { wellen: [[{ typ: "normwesen_5" }]] },
         drei_s3: { wellen: [[{ typ: "normwesen_3", anzahl: 3 }]] },
+      },
+    },
+  },
+  // Segen und Fluch (daten/skills.js): das Schwert allein und mit je einem Zauber, ohne das Set, mit Lehrling und Geselle 5
+  // und mit allen vier Tiers 5; gegen ein Normwesen, drei und zwei gepanzerte (für den Fluch der Blöße)
+  segen_und_fluch: {
+    text: "arena.segen_und_fluch", karte: "arena_offen", taktik: "segnen", abstand: 6,
+    ninkasi: SEGNENDE,
+    wellen: [[{ typ: "normwesen_4", anzahl: 3 }]],
+    varianten: {
+      ninkasi: { ohne_zauber: {}, ...SEGEN_VARIANTEN },
+      gegner: {
+        s5: { wellen: [[{ typ: "normwesen_5" }]] },
+        drei_s4: { wellen: [[{ typ: "normwesen_4", anzahl: 3 }]] },
+        gepanzert: { wellen: [[{ typ: "normwesen_4_gepanzert", anzahl: 2 }]] },
       },
     },
   },

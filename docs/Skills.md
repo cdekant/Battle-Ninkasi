@@ -968,7 +968,7 @@ Muster: Lehrling geringere Kosten, Geselle Wirkung, Meister Dauer der gesetzten 
 
 + Zerstörung: siehe unten
 + Bann: siehe unten
-+ Segen und Fluch: Stärkung Ninkasis und ihrer Verbündeten, Schwächung der Gegner; Braukunde, sekundär Sinnlichkeit; göttlich wirkt ein Segen auf alle Verbündeten in Sicht
++ Segen und Fluch: siehe unten
 + Beschwörung: Beschworene werden stärker und bleiben länger, wie viele zugleich, regelt die Führung; Braukunde, sekundär Klugheit; göttlich bringen Beschworene beim Tod einen Nachhall hervor
 + Hellsicht: Orten von Gegenständen und Magie, Kartieren; Klugheit, sekundär Sinnlichkeit; göttlich sieht Ninkasi durch die Augen einer Beschworenen; Telepathie gehört zu Psi
 
@@ -996,6 +996,17 @@ Muster: Lehrling geringere Kosten, Geselle Wirkung, Meister Dauer der gesetzten 
 + Göttlich: läuft ein Bann ab oder stirbt sein Ziel, springt er auf einen Feind in der Nähe über, anfangs nur manchmal, voll gelernt immer; jeder weitere Sprung gelingt halb so oft wie der vorige, ein frisch gewirkter Bann zählt neu
 + Kontrolle wirkt bei Wiederholung weiter schwächer (siehe [Grundlagen.md](Grundlagen.md), Zeit und Tempo); Fokus (Meister) und Meditation verlängern ebenfalls, alle multiplizieren sich
 + Jähzorn trifft auch Ninkasi: wirkt ein Gegner ihn auf sie, greift sie eine Weile an, wer am nächsten steht
+
+#### Segen und Fluch
+
+**Im Spiel**
+
++ Eigenschaften: Braukunde, sekundär Sinnlichkeit
++ Hängt gestaffelt an Magie allgemein (siehe vorne, Form)
++ Ein Segen stärkt oder schützt Ninkasi und ihre Verbündeten eine Weile, ein Fluch schwächt einen Gegner; beides ändert nur Werte und ist keine Kontrolle, wirkt bei Wiederholung also nicht schwächer
++ Die Zauber kommen aus der Welt, das Set macht sie wirksamer: Segen der Kraft (mehr Schaden), Schild (fängt eine Menge Schaden ab, dann zerbricht er), Erneuerung (Heilung über Zeit), Fluch der Schwäche (weniger Schaden), Fluch der Blöße (weniger Rüstung)
++ Lehrling geringere Kosten, Geselle Kraft, Meister Dauer nach dem Muster; die Magieabwehr (Meister) eines Ziels kürzt Flüche
++ Göttlich: je Stufe ein Ziel mehr, ein Segen trifft Ninkasi und die nächsten Verbündeten in Sicht, ein Fluch das Ziel und die nächsten Feinde in Sicht, jeder mit eigenem Trefferwurf; anders als der Bann, der am Ende überspringt, und die Furcht, die nur Nachbarn ansteckt
 
 ### Wege
 
@@ -1175,6 +1186,9 @@ Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 + Rasten: Ninkasi heilt schneller, solange sie rastet; ein Set neben Kampf-LP-Regeneration, braucht eine Bedingung "rastet"
 + Zweiter Wind: unter einem Anteil ihrer LP regeneriert Ninkasi schneller; braucht eine Bedingung auf den Anteil eines Vorrats
 + Erholung: der Kampf endet für Ninkasi früher, alle Regeneration setzt früher ein; derselbe Modifikator wie bei Meditation (Meister), ob als eigenes Set oder nur dort, ist offen
++ Raub als findbarer Skill: was ein Fluch dem Ziel nimmt, bekommt Ninkasi als passenden Segen; entworfen als göttlicher Tier von Segen und Fluch und dort nicht genommen, weil der göttliche Tier mehr Ziele wurde
++ Wandernder Segen als eigenes Set um einen Zauber: wird die Gesegnete getroffen, heilt er sie und springt zur nächsten Verbündeten, ohne Verbündete bleibt er; Kandidaten für die Tiers: mehr Heilung, Heilung über Zeit, solange er nicht ausgelöst ist, mehr Sprünge
++ Heilzauber: eine schnelle, kleine und teure Heilung gegen eine langsame, große und billige, die jeder erlittene Schaden verzögert; offen, zu welchem Set sie gehören und wie Bier und Rasten daneben ihren Wert behalten
 + Geteilte Klarheit als findbarer Skill: die Sammlung der Meditation entlädt sich auch auf Verbündete in der Nähe; entworfen als göttlicher Tier der Meditation und dort nicht genommen, weil es Verbündete braucht; als Fund denkbar (Gabe eines Fundstücks oder Vorlage eines Keystones)
 + Rituale: wie sie als lange Aktionen außerhalb des Kampfes ins Spiel kommen und was sie lohnend macht; danach die Tiers des Sets Ritual (siehe Magie)
 + Die Schule gespürter Magie erkennen (Bann, Segen, Fluch und die übrigen): entworfen als Geselle von Gespür für Magie und dort nicht genommen, weil es über das Wo hinaus sagt, was ein Stück ist, und so an die Kennerschaft rührt; als findbarer Skill oder als Fähigkeit aus der Welt (Hellsicht) denkbar, braucht die Tags der Schulen an Fähigkeiten und Gegenständen

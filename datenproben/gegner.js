@@ -167,6 +167,24 @@ export default {
     },
   },
 
+  // Fluchpriesterin (Set Segen und Fluch): Stärke 2 der Normierung, verflucht Ninkasi aus Abstand mit Schwäche und Blöße,
+  // gegen die die Magieabwehr (Meister) hilft; ihre MP reichen für drei Zauber, ohne Skills misslingt ihr jeder vierte; vorläufig
+  fluchpriesterin: {
+    vorlage: "normwesen",
+    text: "wesen.fluchpriesterin",
+    werte: { lp: { grundwert: 22 }, mp: { grundwert: 30 } },
+    ep: 70,
+    angriffe: [{ name: "normschlag", genauigkeit: 47, effekt: "normschlag_2" }],
+    faehigkeiten: ["fluch_schwaeche", "fluch_bloesse"],
+    ki: {
+      modul: "jagen", letzteBekanntePosition: null,
+      handlungen: [
+        { handlung: "nutzen", zweck: "verfluchen", abstandAb: 2 },
+        { handlung: "abstand_halten", abstand: 4 },
+      ],
+    },
+  },
+
   // Klagegeist (Set Furcht): Stärke 2 der Normierung, jagt Ninkasi aus Abstand Schrecken ein, sie flieht dann vor ihm, bis
   // jemand sie angreift; seine PP reichen für drei Versuche, ohne Skill und Pegel misslingt gut die Hälfte; vorläufig
   klagegeist: {
@@ -216,4 +234,6 @@ export default {
   normwesen_3: { vorlage: "normwesen", text: "wesen.normwesen_3", werte: { lp: { grundwert: 30 } }, ep: 140, angriffe: [{ name: "normschlag", genauigkeit: 47, effekt: "normschlag_3" }] },
   normwesen_4: { vorlage: "normwesen", text: "wesen.normwesen_4", werte: { lp: { grundwert: 45 } }, ep: 280, angriffe: [{ name: "normschlag", genauigkeit: 47, effekt: "normschlag_4" }] },
   normwesen_5: { vorlage: "normwesen", text: "wesen.normwesen_5", werte: { lp: { grundwert: 60 } }, ep: 560, angriffe: [{ name: "normschlag", genauigkeit: 47, effekt: "normschlag_5" }] },
+  // Stärke 4 mit Rüstung, für die Arena segen_und_fluch: ein Normwesen allein gibt dem Fluch der Blöße nichts zu mindern
+  normwesen_4_gepanzert: { vorlage: "normwesen_4", text: "wesen.normwesen_4_gepanzert", kampfwerte: { ruestung: 8 } },
 };

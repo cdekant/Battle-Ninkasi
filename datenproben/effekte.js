@@ -142,6 +142,20 @@ export default {
   bann_schlaf: { schritte: [{ baustein: "trefferwurf", genauigkeit: 70, effekt: "bann_schlaf_treffer" }] },
   bann_schlaf_treffer: { schritte: [{ baustein: "zustand_setzen", zustand: "schlaf" }] },
   bann_loesung: { schritte: [{ baustein: "zustand_entfernen", tag: "kontrolle" }, { baustein: "zustand_entfernen", tag: "verlangsamung" }] },
+  // Zauber der Schule Segen und Fluch (datenproben/faehigkeiten.js) und die Tontafeln, die sie lehren
+  segen_kraft: { schritte: [{ baustein: "zustand_setzen", zustand: "kraftsegen" }] },
+  segen_schild: { schritte: [{ baustein: "zustand_setzen", zustand: "schildsegen" }] },
+  segen_erneuerung: { schritte: [{ baustein: "zustand_setzen", zustand: "erneuerung" }] },
+  segen_erneuerung_heilen: { schritte: [{ baustein: "heilen", wertName: "lp", menge: 3, mitStaerke: true }] },
+  fluch_schwaeche: { schritte: [{ baustein: "trefferwurf", genauigkeit: 70, effekt: "fluch_schwaeche_treffer" }] },
+  fluch_schwaeche_treffer: { schritte: [{ baustein: "zustand_setzen", zustand: "schwaeche" }] },
+  fluch_bloesse: { schritte: [{ baustein: "trefferwurf", genauigkeit: 70, effekt: "fluch_bloesse_treffer" }] },
+  fluch_bloesse_treffer: { schritte: [{ baustein: "zustand_setzen", zustand: "bloesse" }] },
+  lehre_segen_kraft: { schritte: [{ baustein: "faehigkeit_lehren", faehigkeit: "segen_kraft" }] },
+  lehre_segen_schild: { schritte: [{ baustein: "faehigkeit_lehren", faehigkeit: "segen_schild" }] },
+  lehre_segen_erneuerung: { schritte: [{ baustein: "faehigkeit_lehren", faehigkeit: "segen_erneuerung" }] },
+  lehre_fluch_schwaeche: { schritte: [{ baustein: "faehigkeit_lehren", faehigkeit: "fluch_schwaeche" }] },
+  lehre_fluch_bloesse: { schritte: [{ baustein: "faehigkeit_lehren", faehigkeit: "fluch_bloesse" }] },
   // Disziplin Furcht; die Abwehr des Schreckensglanzes kommt aus einem Auslöser, der keine Tags mitgibt, darum trägt sie
   // der Effekt selbst, sonst wirkten Dauer und Kraft des Sets nicht
   furcht_schrecken: { schritte: [{ baustein: "trefferwurf", genauigkeit: 70, gegen: "willenskraft", effekt: "furcht_schrecken_treffer" }] },

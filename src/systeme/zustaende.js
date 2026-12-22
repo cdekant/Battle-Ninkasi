@@ -37,6 +37,8 @@
 //                 auch immer (systeme/kampf.js trefferwurf), z.B. getäuscht durch die Finte (Fechten)
 //                 trägt die Instanz eine kraft über 100, hält er mit dem Überschuss als Chance in Prozent weiter (Wurf
 //                 weiterhalten; Bann (Geselle) am Schlaf)
+//   fasst: n     Puffer: fängt so viele Schadenspunkte ab, bis er leer ist, dann endet er mit dem Grund "verbraucht"
+//                 (systeme/puffer.js); Stärke und Kraft skalieren n, was er noch fasst, steht als puffer an der Instanz
 //   endetNachZug: true  endet mit dem Grund "verbraucht" nach der nächsten eigenen Aktion der Trägerin, die nach dem Setzen
 //                 beginnt (vor_befehl merkt sie an der Instanz als zugBegonnen, zug_ende beendet); ein erzwungenes Warten
 //                 der Handlungsunfähigen zählt als Aktion (Letzter Stand)
@@ -52,7 +54,7 @@
 //   Fraktion, Friede, KI und Adjektiv werden beim Beginn in die Instanz geschrieben; es gilt die jüngste Überlagerung; das
 //   Adjektiv steht so im Bezug der Meldungen (kern/ereignisse.js bezugAuf), ohne die Daten zu fragen
 // Instanz an der Entität: zustaende: [{ nummer, name, quelleId, urheberId, urheberFraktion, beginn, ende, staerke, stapel,
-//   abstandHoechstens?, zugBegonnen?, kraft?, spruenge? }]
+//   abstandHoechstens?, zugBegonnen?, kraft?, spruenge?, puffer? }]
 //   kraft: Prozent, mit denen die Quelle ihn wirkt (Modifikator "zustandskraft"), nur wenn nicht 100; skaliert die Stärke
 //   spruenge: wie oft er schon von einer Trägerin zur nächsten übergesprungen ist (systeme/zustandssprung.js), jeder weitere
 //   Sprung gelingt halb so oft; 1 auch nach einer Ansteckung (systeme/ansteckung.js), so einer steckt nicht weiter an;
@@ -134,6 +136,9 @@ export function staerkeProzent(spiel, instanz) {
   return instanz.kraft === undefined ? prozent : prozentVon(prozent, instanz.kraft);
 }
 
+// Was ein Zustand mit fasst beim Wirken fasst, nach Stärke und Kraft
+const pufferVoll = (definition, { staerke, kraft }) => prozentVon(definition.fasst * staerke, kraft);
+
 const modifikatorQuelle = (instanz) => `zustand:${instanz.nummer}`;
 
 // Modifikatorquelle: alle Zustände der Trägerin in ihrer Reihenfolge, skaliert mit der Stärke zur aktuellen Zeit
@@ -187,6 +192,7 @@ function neueInstanz(spiel, traegerin, name, angaben, ende) {
   if (angaben.kraft !== 100) instanz.kraft = angaben.kraft;
   if (angaben.spruenge) instanz.spruenge = angaben.spruenge;
   const definition = definitionVon(spiel, name);
+  if (definition.fasst !== undefined) instanz.puffer = pufferVoll(definition, angaben);
   if (definition.fraktion !== undefined) {
     const nachArt = { urheber: angaben.urheberFraktion, eigene: `eigene:${instanz.nummer}` };
     instanz.fraktion = definition.fraktion in nachArt ? nachArt[definition.fraktion] : definition.fraktion;
@@ -263,6 +269,8 @@ export function zustandSetzen(spiel, traegerin, name, angaben = {}) {
   const dauer = angaben.dauer ?? definition.dauer;
   const ende = dauer === undefined ? null : spiel.zustand.zeit + dauer;
   const instanz = nachStapelregel(spiel, traegerin, name, definition, vollstaendig, ende);
+  // eine Auffrischung füllt den Puffer wieder auf, addiert aber nicht
+  if (instanz && definition.fasst !== undefined) instanz.puffer = Math.max(instanz.puffer, pufferVoll(definition, vollstaendig));
   if (instanz) anQuelleBinden(spiel, traegerin, definition, instanz);
   return instanz;
 }

@@ -24,6 +24,8 @@ const keller = {
     { typ: "tontafel_bann_schlaf", anzahl: 1 }, { typ: "tontafel_bann_loesung", anzahl: 1 },
     { typ: "tontafel_furcht_schrecken", anzahl: 1 }, { typ: "tontafel_furcht_grauen", anzahl: 1 }, { typ: "tontafel_furcht_schreckensglanz", anzahl: 1 },
     { typ: "tontafel_kontrolle_beherrschung", anzahl: 1 }, { typ: "tontafel_kontrolle_zwietracht", anzahl: 1 }, { typ: "tontafel_kontrolle_liebe", anzahl: 1 },
+    { typ: "tontafel_segen_kraft", anzahl: 1 }, { typ: "tontafel_segen_schild", anzahl: 1 }, { typ: "tontafel_segen_erneuerung", anzahl: 1 },
+    { typ: "tontafel_fluch_schwaeche", anzahl: 1 }, { typ: "tontafel_fluch_bloesse", anzahl: 1 },
   ],
   fallen: [{ typ: "saeureduese", anzahl: 4 }, { typ: "klappergeschirr", anzahl: 4 }],
   tuerChance: 50, // Prozent der Raumzugänge mit Tür

@@ -48,6 +48,12 @@ export default {
   tontafel_furcht_schrecken: { text: "gegenstand.tontafel", aufhebbar: true, gewicht: 300, lesbar: { effekt: "lehre_furcht_schrecken" } },
   tontafel_furcht_grauen: { text: "gegenstand.tontafel", aufhebbar: true, gewicht: 300, lesbar: { effekt: "lehre_furcht_grauen" } },
   tontafel_furcht_schreckensglanz: { text: "gegenstand.tontafel", aufhebbar: true, gewicht: 300, lesbar: { effekt: "lehre_furcht_schreckensglanz" } },
+  // Tontafeln der Schule Segen und Fluch
+  tontafel_segen_kraft: { text: "gegenstand.tontafel", aufhebbar: true, gewicht: 300, lesbar: { effekt: "lehre_segen_kraft" } },
+  tontafel_segen_schild: { text: "gegenstand.tontafel", aufhebbar: true, gewicht: 300, lesbar: { effekt: "lehre_segen_schild" } },
+  tontafel_segen_erneuerung: { text: "gegenstand.tontafel", aufhebbar: true, gewicht: 300, lesbar: { effekt: "lehre_segen_erneuerung" } },
+  tontafel_fluch_schwaeche: { text: "gegenstand.tontafel", aufhebbar: true, gewicht: 300, lesbar: { effekt: "lehre_fluch_schwaeche" } },
+  tontafel_fluch_bloesse: { text: "gegenstand.tontafel", aufhebbar: true, gewicht: 300, lesbar: { effekt: "lehre_fluch_bloesse" } },
   // Tontafeln, die einen Zauber der Schule Bann lehren (Baustein faehigkeit_lehren)
   tontafel_bann_traegheit: { text: "gegenstand.tontafel", aufhebbar: true, gewicht: 300, lesbar: { effekt: "lehre_bann_traegheit" } },
   tontafel_bann_volltrunkenheit: { text: "gegenstand.tontafel", aufhebbar: true, gewicht: 300, lesbar: { effekt: "lehre_bann_volltrunkenheit" } },

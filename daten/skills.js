@@ -655,6 +655,15 @@ const ZERSTOERUNG_RADIUS = { modifikatoren: [{ ziel: "radius", tag: "zerstoerung
 // stirbt sein Ziel, springt er zu 20 bis 100 % auf einen Feind in der Nähe, jeder weitere Sprung halb so oft
 const BANN = { set: "bann", primaer: "klugheit", sekundaer: "sinnlichkeit" };
 
+// Segen und Fluch: Schule der Stärkung und Schwächung (Spieldesign in docs/Skills.md, Magie, Schulen), wirkt auf
+// Fähigkeiten mit dem Tag segen oder fluch, keine trägt beide; hängt gestaffelt an Magie allgemein. Tiers wie beim Bann:
+// Lehrling -5 % je Stufe auf verbrauch.mp (10 → 8, mit Magie allgemein (Geselle) 6 MP), Geselle +10 % je Stufe auf
+// zustandskraft (Segen der Kraft +44 bis +60 statt +40 % Schaden, der Schild fasst 17 bis 23 statt 15 LP), Meister +20 %
+// je Stufe auf zustandsdauer_wirken (1000 → 2000); Flüche kürzt die Magieabwehr (Meister) des Ziels. Göttlich +1 je
+// Stufe auf zusatzziele (zusatzzieleVon, src/systeme/zielauswahl.js): der Zauber trifft 2 bis 6 statt eines Ziels
+const SEGEN_UND_FLUCH = { set: "segen_und_fluch", primaer: "braukunde", sekundaer: "sinnlichkeit" };
+const jeSegenUndFluch = (modifikator) => ["segen", "fluch"].map((tag) => ({ ...modifikator, tag }));
+
 // Furcht: Disziplin der Psi (Spieldesign in docs/Skills.md, Psi, Disziplinen), hängt gestaffelt an Psi allgemein; wirkt
 // auf Fähigkeiten mit dem Tag furcht. Lehrling +10 % je Stufe auf zustandsdauer_wirken (400 → 440 bis 600), Geselle -5 %
 // je Stufe auf die PP-Kosten (mal 0,95 bis 0,75, mit Psi allgemein bis 0,56), Meister Terror +20 % je Stufe auf
@@ -1243,6 +1252,18 @@ export default {
     jeStufe: [{ ziel: "zustandsdauer_wirken", tag: "bann", art: "prozent", betrag: 20 }],
   },
   bann_goettlich: { ...BANN, text: "skill.bann_goettlich", tier: 4, jeStufe: [{ ziel: "zustandssprung", tag: "bann", art: "plus", betrag: 20 }] },
+  segen_und_fluch_lehrling: {
+    ...SEGEN_UND_FLUCH, text: "skill.segen_und_fluch_lehrling", tier: 1,
+    voraussetzungen: [{ skill: "magie_allgemein_lehrling", stufe: 3 }],
+    jeStufe: jeSegenUndFluch({ ziel: "verbrauch.mp", art: "prozent", betrag: -5 }),
+  },
+  segen_und_fluch_geselle: { ...SEGEN_UND_FLUCH, text: "skill.segen_und_fluch_geselle", tier: 2, jeStufe: jeSegenUndFluch({ ziel: "zustandskraft", art: "prozent", betrag: 10 }) },
+  segen_und_fluch_meister: {
+    ...SEGEN_UND_FLUCH, text: "skill.segen_und_fluch_meister", tier: 3,
+    voraussetzungen: [{ skill: "magie_allgemein_geselle", stufe: 3 }],
+    jeStufe: jeSegenUndFluch({ ziel: "zustandsdauer_wirken", art: "prozent", betrag: 20 }),
+  },
+  segen_und_fluch_goettlich: { ...SEGEN_UND_FLUCH, text: "skill.segen_und_fluch_goettlich", tier: 4, jeStufe: jeSegenUndFluch({ ziel: "zusatzziele", art: "plus", betrag: 1 }) },
   magieabwehr_lehrling: { ...MAGIEABWEHR, text: "skill.magieabwehr_lehrling", tier: 1, jeStufe: MAGIEABWEHR_JE_TIER[0] },
   magieabwehr_geselle: { ...MAGIEABWEHR, text: "skill.magieabwehr_geselle", tier: 2, jeStufe: MAGIEABWEHR_JE_TIER[1] },
   magieabwehr_meister: { ...MAGIEABWEHR, text: "skill.magieabwehr_meister", tier: 3, jeStufe: MAGIEABWEHR_JE_TIER[2] },

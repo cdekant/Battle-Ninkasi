@@ -201,9 +201,11 @@ test("Datenprüfung: Abfolge, Starttiefe, feste Karte, Population und Tabellen",
 // Tontafeln des Banns und die Bannweberin im Keller (ohne sie blieben die Werte gleich); neu mit 0.100.100 für die
 // Katakomben unter dem Keller, Tiefe 3 hat nun eine Treppe hinab (ohne sie in der Abfolge blieben die Werte gleich);
 // neu mit 0.100.102 für die Tontafeln der Furcht und den Klagegeist (mit den alten Ebenen und Populationen blieben die
-// Werte gleich); neu mit 0.100.106 für die Tontafeln der Kontrolle (mit den alten Ebenen blieben die Werte gleich).
+// Werte gleich); neu mit 0.100.106 für die Tontafeln der Kontrolle (mit den alten Ebenen blieben die Werte gleich);
+// neu mit 0.100.107 für die Tontafeln von Segen und Fluch und die Fluchpriesterin (mit den alten Ebenen und Populationen
+// blieben die Werte gleich).
 test("Erzeugung in Schritten: dieselben Ebenen wie vorher", () => {
-  const erwartet = { 1: "20749ed1ec08a16b", 2: "a3ec82bc56808fea", 3: "3cdd58439d4587e0", 42: "3b104c1c7749d058", 4711: "50cd3e5618fc381b" };
+  const erwartet = { 1: "5feada2e65ff142e", 2: "9d5f08f7b8733d9d", 3: "4f07dfe95b50cd80", 42: "9e7277d4f1c80575", 4711: "c987f54996bbe4f6" };
   // gerechnet in werkzeuge/fingerabdruck.js (ohne Erinnerung der Karte und Duft); mit --ohne prüft das Werkzeug, dass ein
   // neues Feld die Ebenen nur durch sein Dasein ändert
   assert.deepEqual(fingerabdruecke(DATEN), erwartet);

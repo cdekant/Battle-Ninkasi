@@ -35,4 +35,14 @@ export default {
       { handlung: "nutzen", zweck: "angriff", abstandAb: 2 },
     ],
   },
+  // trinkt unter 40 % LP; kommt der Feind nahe, segnet sie sich und verflucht ihn, dann Nahkampf; ohne Segen und Flüche
+  // kämpft sie wie nahkampf
+  segnen: {
+    text: "taktik.segnen",
+    handlungen: [
+      { handlung: "nutzen", zweck: "heilen", bewertung: [{ eingabe: "eigeneLpProzent", kurve: [[0, 1000], [39, 1000], [40, 0]] }] },
+      { handlung: "nutzen", zweck: "segnen", abstandBis: 3 },
+      { handlung: "nutzen", zweck: "verfluchen" },
+    ],
+  },
 };

@@ -1344,6 +1344,7 @@ function pruefeZustand(daten, sprache, name, zustand, fehler) {
   if (zustand.adjektiv !== undefined) pruefeAdjektiv(sprache.texte, zustand.adjektiv, `${ort}.adjektiv`, fehler);
   if (zustand.dauer !== undefined && !(istGanzzahl(zustand.dauer) && zustand.dauer > 0)) fehler.push(`${ort}: dauer muss eine ganze Zahl > 0 sein`);
   if (zustand.hoechstStapel !== undefined && !(istGanzzahl(zustand.hoechstStapel) && zustand.hoechstStapel > 0)) fehler.push(`${ort}: hoechstStapel muss eine ganze Zahl > 0 sein`);
+  if (zustand.fasst !== undefined && !(istGanzzahl(zustand.fasst) && zustand.fasst > 0)) fehler.push(`${ort}: fasst muss eine ganze Zahl > 0 sein`);
   const felder = { stapel: STAPELREGELN, jeTick: "effekt?", beimBeginn: "effekt?", beimEnde: "effekt?", beimAblauf: "effekt?", gebundenAnQuelle: "wahrheitswert?", endetUeberAbstand: "ganzzahl?", einzigeJeQuelle: "wahrheitswert?", losreissbar: "wahrheitswert?", endetMitWaffe: "wahrheitswert?", endetNachAngriff: "wahrheitswert?", endetNachZug: "wahrheitswert?", endetMit: "zustand?", entlaedtZu: "zustand?", entlaedtBei: "text?", waechst: "wahrheitswert?", handlungsunfaehig: "wahrheitswert?", fraktion: "text?", friede: "wahrheitswert?", bewegung: BEWEGUNGSARTEN };
   pruefeParameter(daten, felder, zustand, ort, fehler);
   if (zustand.beiStapel !== undefined) {

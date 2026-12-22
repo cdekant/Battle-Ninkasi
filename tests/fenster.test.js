@@ -9,6 +9,7 @@ import belegung from "../src/eingabe/belegung.js";
 import { miniSpiel, lernendeSpielerin, gegenstandTragen } from "./hilfen.js";
 import { datenLaden, neuesSpiel, befehlGeben } from "../src/kern/spiel.js";
 import { spielerin, positionSetzen } from "../src/kern/zustand.js";
+import { modifikatorHinzufuegen } from "../src/kern/werte.js";
 import { gelaendeAuf } from "../src/welt/karte.js";
 import { braufensterOeffnen } from "../src/eingabe/brauen.js";
 import "../src/anzeige/braufenster.js";
@@ -204,6 +205,10 @@ test("Anzeige: jedes Fenster entsteht mit dem Spielinhalt ohne fehlende Texte", 
   const amKessel = zeigen("inventar", { gewaehlt: kupferkessel.id });
   for (const zeile of [/Kessel: 6 Portionen zu je 5 Stück/, /Verderben -10/, /Streuung 80 %/, /Zum Brauen auf den Boden stellen/]) assert.match(amKessel, zeile);
   assert.match(zeigen("faehigkeiten", {}), /Fähigkeiten/);
+  ninkasi.faehigkeiten.push("segen_kraft", "fluch_schwaeche");
+  assert.match(zeigen("faehigkeiten", { gewaehlt: "segen_kraft" }), /Ninkasi selbst<.*Segen und Fluch \(göttlich\)/s);
+  modifikatorHinzufuegen(ninkasi, { ziel: "zusatzziele", art: "plus", betrag: 2, quelle: "test" });
+  assert.match(zeigen("faehigkeiten", { gewaehlt: "fluch_schwaeche" }), /6 Felder \(und 2 weitere Ziele\)/);
   assert.match(zeigen("hilfe", {}), /Charakter und Skills/);
   const erstellung = zeigen("erstellung", erstellungOeffnen(daten, null));
   assert.match(erstellung, /Noch zu verteilen/);

@@ -49,6 +49,8 @@ export const RANG_ANGREIFER = 50, RANG_RUESTUNG = 200, RANG_WIDERSTAND = 300;
 export const RANG_ENTRINNEN = 150;
 // Vorrat aus Widerstand (systeme/abwehr.js, Pegel und PP) gleich nach dem Widerstand, der ihn bemisst
 export const RANG_ABWEHR = 350;
+// Puffer an Zuständen (systeme/puffer.js) nach dem Widerstand und vor den Ersatzwirkungen, die ganze Treffer kosten
+export const RANG_PUFFER = 380;
 // Ersatzwirkungen (systeme/ersatz.js) nach dem Widerstand, damit nur echter Schaden eine Barriere verbraucht;
 // am Haken vor_tod vor der Allmacht
 export const RANG_ERSATZ = 400;

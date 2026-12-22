@@ -25,6 +25,13 @@ export default {
   // greift das nächste Wesen an, wer es auch sei; trifft er Ninkasi, führt die KI sie für die Dauer
   jaehzorn: { text: "zustand.jaehzorn", adjektiv: "adjektiv.jaehzornig", tags: ["kontrolle", "bann"], dauer: 300, ki: { modul: "jagen", trifft: "wesen" }, modifikatoren: [{ ziel: "schaden", art: "prozent", betrag: 20 }] },
   schlaf: { text: "zustand.schlaf", adjektiv: "adjektiv.schlafend", tags: ["kontrolle", "bann", "wehrlos"], dauer: 400, handlungsunfaehig: true, endetNachAngriff: true },
+  // Zustände der Schule Segen und Fluch (daten/skills.js), keine Kontrolle; Flüche kürzt die Magieabwehr (Meister). Die
+  // Kraft (Geselle) skaliert Beträge, Heilung und was der Schild fasst (src/systeme/puffer.js)
+  kraftsegen: { text: "zustand.kraftsegen", tags: ["segen"], dauer: 1000, modifikatoren: [{ ziel: "schaden", art: "prozent", betrag: 40 }] },
+  schildsegen: { text: "zustand.schildsegen", tags: ["segen"], dauer: 1000, fasst: 15 },
+  erneuerung: { text: "zustand.erneuerung", tags: ["segen"], dauer: 1000, jeTick: "segen_erneuerung_heilen" },
+  schwaeche: { text: "zustand.schwaeche", adjektiv: "adjektiv.geschwaecht", tags: ["fluch"], dauer: 1000, modifikatoren: [{ ziel: "schaden", art: "prozent", betrag: -40 }] },
+  bloesse: { text: "zustand.bloesse", adjektiv: "adjektiv.entbloesst", tags: ["fluch"], dauer: 1000, modifikatoren: [{ ziel: "ruestung", art: "prozent", betrag: -50 }] },
   // Zustände der Furcht (daten/skills.js): geistige Kontrolle, die Willenskraft (Meister) kürzt. Schrecken treibt in die
   // Flucht, bis die Trägerin angegriffen wird; die Kraft (Meister) ist die Chance, dass er weiterhält. Grauen schwächt,
   // seine Beträge skalieren mit der Kraft

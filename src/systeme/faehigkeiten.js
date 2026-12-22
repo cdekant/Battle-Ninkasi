@@ -72,7 +72,7 @@ import { entitaetMitId, entitaetEntfernen, fraktionVon, grundkostenVon } from ".
 import { traegerinnenIds } from "../kern/raumindex.js";
 import { wurfGanzzahl, wurfProzent } from "../kern/wurf.js";
 import { wertAufKurve } from "../kern/kurven.js";
-import { zielAufloesen, entitaetenAufFeldern } from "./zielauswahl.js";
+import { zielAufloesen, entitaetenAufFeldern, zusatzzieleVon } from "./zielauswahl.js";
 import { zustandSetzen, zustandBeenden } from "./zustaende.js";
 import { aktionBeginnen } from "./laufendeAktionen.js";
 import { anzahlVon, einenAbnehmen } from "./inventar.js";
@@ -125,7 +125,8 @@ const tagsVon = (definition) => definition.tags || [];
 const umstaendeVon = (definition) => ({ tags: tagsVon(definition) });
 
 // Zielart einer Fähigkeit für die Wirkende: eine Kopie von definition.ziel, deren reichweite und den radius ihres
-// Musters Modifikatoren mit den Tags der Fähigkeit ändern (Zerstörung, göttlich); ohne passende Modifikatoren gleich
+// Musters Modifikatoren mit den Tags der Fähigkeit ändern (Zerstörung, göttlich), dazu zusatzziele, wenn sie ein einzelnes
+// Wesen oder die Wirkende trifft und Modifikatoren weitere Ziele geben (Basis 0; Segen und Fluch, göttlich); ohne passende Modifikatoren gleich
 // den Daten, ohne ziel undefined. Jeder Leser der Zielart (Prüfen, Wirken, KI, Zielmodus, Vorschau, Ankündigungen) fragt hier.
 export function zielartVon(spiel, wesen, definition) {
   const zielart = definition.ziel;
@@ -134,6 +135,10 @@ export function zielartVon(spiel, wesen, definition) {
   const ergebnis = { ...zielart };
   if (zielart.reichweite !== undefined) ergebnis.reichweite = Math.max(0, modifiziert(spiel, wesen, "reichweite", zielart.reichweite, umstaende));
   if (zielart.muster?.radius !== undefined) ergebnis.muster = { ...zielart.muster, radius: Math.max(0, modifiziert(spiel, wesen, "radius", zielart.muster.radius, umstaende)) };
+  if (["selbst", "wesen"].includes(zielart.art) && !zielart.muster) {
+    const zusatzziele = modifiziert(spiel, wesen, "zusatzziele", 0, umstaende);
+    if (zusatzziele > 0) ergebnis.zusatzziele = zusatzziele;
+  }
   return ergebnis;
 }
 
@@ -298,14 +303,15 @@ function risikenDer(spiel, wesen, definition) {
   return liste;
 }
 
-// Worauf die Wirkung angewandt wird: je betroffene Entität (Muster, durchdringendes Geschoss) oder einmal
+// Worauf die Wirkung angewandt wird: je betroffene Entität (Muster, durchdringendes Geschoss) oder auf das Ziel und die
+// Zusatzziele; auch die Vorschau fragt hier
 export function wirkungsziele(spiel, wesen, zielart, aufloesung) {
   if (zielart.muster) {
     const optionen = { trifft: zielart.trifft ?? "alle", urheberId: wesen.id, urheberFraktion: fraktionVon(wesen), ohneUrheber: Boolean(zielart.ohneUrheber) };
     return entitaetenAufFeldern(spiel, aufloesung.felder, optionen).map((entitaet) => entitaet.id);
   }
   if (aufloesung.bahn && zielart.durchdringend) return [...aufloesung.bahn.getroffene];
-  return [aufloesung.zielId];
+  return [aufloesung.zielId, ...zusatzzieleVon(spiel, wesen, zielart, aufloesung)];
 }
 
 // Tags der Wirkung: die der Fähigkeit, dazu flaeche bei einem Muster und geschoss bei einer Bahn

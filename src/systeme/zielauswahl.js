@@ -11,10 +11,10 @@
 import { anmelden, holen } from "../kern/register.js";
 import { entitaetenAuf, fraktionVon, istWesen, istGesteuert } from "../kern/zustand.js";
 import { aufDerKarte } from "../welt/karte.js";
-import { kreis, kegel, flugbahn, sichtlinieFrei, felderOrdnen, gleichesFeld, inReichweite, KEGEL_OEFFNUNGEN } from "../welt/geometrie.js";
+import { kreis, kegel, flugbahn, sichtlinieFrei, felderOrdnen, gleichesFeld, inReichweite, abstandQuadrat, KEGEL_OEFFNUNGEN } from "../welt/geometrie.js";
 import { modifiziert } from "../kern/werte.js";
 import { beziehungZwischen } from "./fraktionen.js";
-import { istSichtbar } from "./sicht.js";
+import { istSichtbar, kandidatenInSicht, sieht } from "./sicht.js";
 
 function musterAnmelden(name, parameterBeschreibung, funktion) {
   funktion.parameter = parameterBeschreibung;
@@ -206,4 +206,22 @@ export function zielAufloesen(spiel, akteur, zielart, zielangabe) {
     betroffene = betroffene.filter((entitaet) => istSichtbar(zustand, entitaet.position.x, entitaet.position.y));
   }
   return { ok: true, ursprung, zielpunkt, zielId, bahn, felder, betroffene: betroffene.map((entitaet) => entitaet.id) };
+}
+
+// Weitere Ziele einer Zielart ohne Muster auf die Wirkende selbst oder ein Wesen (zielart.zusatzziele, aus dem Modifikator
+// zusatzziele über zielartVon; Segen und Fluch, göttlich): die nächsten Wesen um das erste Ziel, die die Wirkende sieht,
+// in ihrer Reichweite und mit Sichtlinie; auf sich selbst oder Verbündete gewirkt Verbündete, sonst Feinde.
+// Reihenfolge nach Abstand, dann Entitäts-ID; gibt IDs zurück
+export function zusatzzieleVon(spiel, wirkende, zielart, aufloesung) {
+  if (!zielart.zusatzziele || !aufloesung.zielId) return [];
+  const trifft = zielart.art === "selbst" || zielart.trifft === "verbuendete" ? "verbuendete" : "feinde";
+  const urheber = { id: wirkende.id, fraktion: fraktionVon(wirkende) ?? null };
+  const abstandZumZiel = (wesen) => abstandQuadrat(aufloesung.zielpunkt, wesen.position);
+  return kandidatenInSicht(spiel, wirkende)
+    .filter((wesen) => wesen.id !== aufloesung.zielId && wesen.id !== wirkende.id && istWesen(wesen) && trifftZu(spiel, trifft, urheber, wesen))
+    .filter((wesen) => zielart.reichweite === undefined || inReichweite(wirkende.position, wesen.position, zielart.reichweite))
+    .filter((wesen) => sieht(spiel, wirkende, wesen) && sichtlinieFrei(spiel, wirkende.position, wesen.position))
+    .sort((a, b) => abstandZumZiel(a) - abstandZumZiel(b) || a.id - b.id)
+    .slice(0, zielart.zusatzziele)
+    .map((wesen) => wesen.id);
 }

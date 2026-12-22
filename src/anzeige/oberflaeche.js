@@ -100,14 +100,15 @@ export class Oberflaeche {
       <ul class="ziel offen"><li class="gewaehlt">${was}</li>${grund}${betroffene.join("")}${niemand}<li class="hinweis">${text("ui.zielen_hinweis")}</li></ul>`;
   }
 
-  // Name eines Zustands mit Stärke (ab 2) und Restdauer
+  // Name eines Zustands mit Stärke (ab 2), Rest seines Puffers und Restdauer
   zustandText(spiel, eintrag) {
     const { text, hatSchluessel } = this.texte;
     const schluessel = spiel.daten.zustaende?.[eintrag.name]?.text;
     const name = schluessel && hatSchluessel(schluessel) ? text(schluessel) : eintrag.name;
     const staerke = eintrag.staerke > 1 ? ` ${eintrag.staerke}` : "";
     const dauer = eintrag.restzeit === null ? "" : ` <span class="leise">(${text("ui.abklingend", { zeit: eintrag.restzeit })})</span>`;
-    return `${name}${staerke}${dauer}`;
+    const puffer = eintrag.puffer == null ? "" : ` ${text("ui.puffer", { menge: eintrag.puffer })}`;
+    return `${name}${staerke}${puffer}${dauer}`;
   }
 
   // Laufende Aktion: "Testritual: Schritt 2 von 5", unterbrochen markiert

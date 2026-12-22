@@ -55,6 +55,7 @@ test("Seite: Ninkasi, Verbündete, Gegner, ohne Wesen neutral", () => {
 test("Logzeilen: Kampf mit Seite, Ton und Zahlen, Geschehen mit Art", () => {
   const { spiel, ninkasi, feind, freundin, kontext } = aufstellen();
   const schaden = (quelle, zusatz) => zeilenAusMeldung(kontext, { art: "schaden", quelle: bezugAuf(quelle), ziel: bezugAuf(quelle === feind ? ninkasi : feind), menge: 9, schadensart: "stumpf", kritisch: false, ruestungAbzug: 0, widerstanden: 0, immun: false, trefferchance: 78, kritfaktor: null, ...zusatz })[0];
+  assert.deepEqual(schaden(feind, { aufPuffer: 6 }).zahlen.at(-1), { text: "−6", klasse: "abzug", titel: "−6 Schild" }, "der Schild steht im Abzug");
   const krit = schaden(ninkasi, { kritisch: true, kritfaktor: 150, ruestungAbzug: 2 });
   assert.deepEqual([krit.spalte, krit.art, krit.seite, krit.ton], ["kampf", "krit", "ninkasi", "krit"]);
   assert.deepEqual(krit.zahlen.map((zahl) => zahl.text), ["78", "9", "x1,5", "−2"]);
