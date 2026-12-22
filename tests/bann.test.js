@@ -13,6 +13,7 @@ import { modifiziert, modifikatorHinzufuegen } from "../src/kern/werte.js";
 import { spielerin, kiVon } from "../src/kern/zustand.js";
 import { holen } from "../src/kern/register.js";
 import { zustandSetzen, zustandBeenden, hatZustand, staerkeProzent, istWehrlos, istHandlungsunfaehig } from "../src/systeme/zustaende.js";
+import { sprungchance } from "../src/systeme/zustandssprung.js";
 import { trefferwurf } from "../src/systeme/kampf.js";
 import { verbrauchVon, fehlendeStufen, risikochance } from "../src/systeme/faehigkeiten.js";
 import { schwellenVon, skillVon } from "../src/systeme/skills.js";
@@ -71,18 +72,48 @@ test("Schlaf: wehrlos, ein Angriff weckt; Kraft über 100 ist die Chance weiterz
   assert.equal(hatZustand(tief, "schlafend"), true, "100 % schlafen sicher weiter");
 });
 
-test("Überspringen: beim Ablauf auf den nächsten Feind, mit voller Dauer und Kraft, nur einmal", () => {
+test("Überspringen: beim Ablauf auf den nächsten Feind, mit voller Dauer und Kraft, nur auf einen", () => {
   const { spiel, ninkasi, gegner: [erster, naher, ferner] } = aufbau([[4, 1], [5, 1], [6, 1]], [SPRUNG, KRAFT]);
   const meldungen = meldungenMitschneiden(spiel);
   bannen(spiel, ninkasi, erster);
+  assert.equal("spruenge" in getragen(erster), false, "gewirkt, nicht gesprungen");
   weltLaufenLassen(spiel, 401);
   assert.equal(hatZustand(erster, "traege"), false);
   const neu = getragen(naher);
-  assert.deepEqual([neu.ende - neu.beginn, neu.kraft, neu.gesprungen], [400, 150, true]);
+  assert.deepEqual([neu.ende - neu.beginn, neu.kraft, neu.spruenge], [400, 150, 1]);
   assert.equal(hatZustand(ferner, "traege"), false, "nur einer");
-  weltLaufenLassen(spiel, 900);
-  assert.equal([erster, naher, ferner].some((ziel) => hatZustand(ziel, "traege")), false, "ein gesprungener springt nicht weiter");
   assert.equal(meldungen.filter((meldung) => meldung.art === "zustand_springt").length, 1);
+});
+
+test("Überspringen: jeder weitere Sprung gelingt halb so oft, bis die Kette endet", () => {
+  const { spiel, ninkasi } = aufbau([], [SPRUNG]);
+  const chancen = (quelle) => [0, 1, 2, 3, 6, 7, 40].map((spruenge) => sprungchance(spiel, quelle, ZUSTAENDE.traege, spruenge));
+  assert.deepEqual(chancen(ninkasi), [100, 50, 25, 12, 1, 0, 0]);
+  modifikatorHinzufuegen(ninkasi, { ...SPRUNG, quelle: "test" });
+  assert.deepEqual(chancen(ninkasi).slice(0, 2), [100, 50], "über 100 % hebt auch den zweiten nicht");
+});
+
+test("Überspringen: der zweite Sprung zählt weiter und gelingt rund jedes zweite Mal", () => {
+  const { spiel, ninkasi, gegner: [erster, naher] } = aufbau([[4, 1], [5, 1]], [SPRUNG]);
+  let gesprungen = 0;
+  for (let i = 0; i < 200; i++) { // schlafend trägt den Tag kontrolle nicht, wird also nie immun
+    zustandSetzen(spiel, erster, "schlafend", { quelleId: ninkasi.id, spruenge: 1 });
+    weltLaufenLassen(spiel, spiel.zustand.zeit + 401);
+    const neu = getragen(naher, "schlafend");
+    if (!neu) continue;
+    gesprungen++;
+    assert.equal(neu.spruenge, 2);
+    zustandBeenden(spiel, naher, neu, "entfernt");
+  }
+  assert.ok(gesprungen > 70 && gesprungen < 130, `${gesprungen} von 200`);
+});
+
+test("Überspringen: ein frisch gewirkter Bann auf einem gesprungenen zählt neu", () => {
+  const { spiel, ninkasi, gegner: [ziel] } = aufbau([[4, 1]], [SPRUNG]);
+  zustandSetzen(spiel, ziel, "schlafend", { quelleId: ninkasi.id, spruenge: 3 });
+  assert.equal(getragen(ziel, "schlafend").spruenge, 3);
+  zustandSetzen(spiel, ziel, "schlafend", { quelleId: ninkasi.id });
+  assert.equal("spruenge" in getragen(ziel, "schlafend"), false);
 });
 
 test("Überspringen: auch beim Tod der Trägerin", () => {

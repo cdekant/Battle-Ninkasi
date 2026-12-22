@@ -55,7 +55,7 @@ test("Ansteckung: jeder Feind daneben, sofort, mit Dauer und Kraft des ersten, a
   erschrecken(spiel, ninkasi, erster);
   for (const angesteckt of [daneben, schraeg]) {
     const instanz = getragen(angesteckt);
-    assert.deepEqual([instanz.ende - instanz.beginn, instanz.kraft, instanz.gesprungen], [400, 200, true]);
+    assert.deepEqual([instanz.ende - instanz.beginn, instanz.kraft, instanz.spruenge], [400, 200, 1]);
   }
   assert.equal(hatZustand(ferner, "schrecken"), false, "steckt nicht weiter an");
   assert.equal(hatZustand(ninkasi, "schrecken"), false);

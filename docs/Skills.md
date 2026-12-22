@@ -993,7 +993,7 @@ Muster: Lehrling geringere Kosten, Geselle Wirkung, Meister Dauer der gesetzten 
 + Lehrling geringere Kosten nach dem Muster
 + Geselle: der Bann wirkt kräftiger, Trägheit bremst mehr, Volltrunkene fehlen öfter, Jähzornige schlagen härter zu, Schlafende schlafen nach einem Angriff manchmal weiter
 + Meister Dauer nach dem Muster; die Magieabwehr eines Ziels hebt das teils wieder auf, gewollt
-+ Göttlich: läuft ein Bann ab oder stirbt sein Ziel, springt er auf einen Feind in der Nähe über, anfangs nur manchmal, voll gelernt immer; jeder Bann springt nur einmal
++ Göttlich: läuft ein Bann ab oder stirbt sein Ziel, springt er auf einen Feind in der Nähe über, anfangs nur manchmal, voll gelernt immer; jeder weitere Sprung gelingt halb so oft wie der vorige, ein frisch gewirkter Bann zählt neu
 + Kontrolle wirkt bei Wiederholung weiter schwächer (siehe [Grundlagen.md](Grundlagen.md), Zeit und Tempo); Fokus (Meister) und Meditation verlängern ebenfalls, alle multiplizieren sich
 + Jähzorn trifft auch Ninkasi: wirkt ein Gegner ihn auf sie, greift sie eine Weile an, wer am nächsten steht
 
@@ -1069,7 +1069,7 @@ Die angeborene Fähigkeit des PP-Vorrats (siehe [Charakter.md](Charakter.md), F�
 
 + Telepathie: Sinnlichkeit, sekundär Klugheit; Wesen durch Wände spüren, Gedanken lesen (Absichten, Tempo), Gedankenstich als Psi-Schaden; göttlich sieht Ninkasi durch die Sinne eines Ziels
 + Furcht: siehe unten
-+ Kontrolle: Sinnlichkeit, sekundär Klugheit; ein Wesen kämpft für Ninkasi, Liebe (es greift sie nicht an), Zwietracht; göttlich springt die Kontrolle beim Tod des Ziels über; Voraussetzung, falls die Besessenheit kommt (Idee in [Ausblick.md](Ausblick.md), Steuerung anderer Wesen)
++ Kontrolle: siehe unten
 + Ortswechsel: Sinnlichkeit, sekundär Gewandtheit; Blinzeln, Teleport; Meister nimmt ein Ziel mit, göttlich Platztausch mit einem Gegner
 + Psychokinese: Sinnlichkeit, sekundär Trinkfestigkeit; Stoßen, Geschosse ablenken, Pyrokinese (Getrunkenes oder Alkohol am Boden mit dem Geist entzünden); göttlich ein Kraftfeld
 + Qual (Entwurf): Sinnlichkeit, sekundär Trinkfestigkeit; Psi-Schaden über Zeit, die Fähigkeiten setzen einen Nachhall, der am Geist des Ziels nagt; Lehrling stärkerer Nachhall, Geselle geringere Kosten, Meister und göttlich offen; Qual wirkt nach, der Gedankenstich der Telepathie sofort
@@ -1089,6 +1089,22 @@ Die angeborene Fähigkeit des PP-Vorrats (siehe [Charakter.md](Charakter.md), F�
 + Meister, Terror: der Schrecken übersteht einen Angriff, anfangs nur manchmal, voll gelernt immer; Grauen schwächt bis doppelt so stark
 + Göttlich, Panik: wer direkt neben dem Ziel steht, erschrickt sofort mit, anfangs nur manchmal, voll gelernt immer; Angesteckte stecken niemanden an; anders als der Bann, der erst am Ende überspringt
 + Kontrolle wirkt bei Wiederholung schwächer (siehe [Grundlagen.md](Grundlagen.md), Zeit und Tempo), auch die Furcht; Willenskraft (Meister) kürzt sie, auch an Ninkasi, wenn ein Gegner sie in die Flucht schlägt
+
+#### Kontrolle
+
++ Eigenschaften: Sinnlichkeit, sekundär Klugheit
++ Hängt gestaffelt an Psi allgemein (siehe vorne, Form)
++ Kontrolle lenkt: sie bestimmt, wem ein Wesen dient und wen es angreift; Furcht vertreibt und schwächt, der Bann legt sich auf Körper und Trieb
++ Zwei Arten, als eigene Fähigkeiten mit eigenen Namen getrennt, damit die Spielerin sie nie verwechselt: Beherrschung leiht, Gefolgschaft bindet
++ Kurz und im Kampf, die Fähigkeiten kommen aus der Welt: Beherrschung (das Ziel kämpft für Ninkasi, im Gang wird der erste Gegner zum Schild gegen die übrigen), Zwietracht (es ist mit allen verfeindet), Liebe (es greift Ninkasi nicht an, bis es angegriffen wird); danach ist das Ziel wieder ihr Feind, oft direkt neben ihr
++ Lang und nur außerhalb des Kampfes: Gefolgschaft bindet einen Teil der PP, solange sie besteht, und hält, bis Ninkasi sie löst oder das Wesen stirbt; anfangs ein Wesen, mehr regelt die Führung (siehe Soziales, Führung); kommt erst mit den Begleitern
++ Lehrling: die Kontrolle hält länger
++ Geselle: geringere Kosten an PP
++ Meister, Hingabe (Vorschlag): Beherrschte und Zerstrittene kämpfen härter, Liebe übersteht manchmal einen Angriff; Alternative Nachwehen: endet die Kontrolle, ist das Wesen kurz benommen, statt Ninkasi sofort anzugreifen
++ Göttlich, Vermächtnis: wer eine Kontrollierte tötet, verfällt selbst derselben Kontrolle, anfangs nur manchmal, voll gelernt das erste Mal immer, jedes weitere Mal halb so oft; tötet Ninkasi sie selbst, geschieht nichts; bei der Liebe selten, weil kaum jemand die Verliebte angreift, gewollt
++ Drei Wege der Ausbreitung: der Bann springt am Ende auf den Nächsten, Furcht steckt am Anfang die Nachbarn an, Kontrolle trifft die Täterin
++ Kontrolle wirkt bei Wiederholung schwächer (siehe [Grundlagen.md](Grundlagen.md), Zeit und Tempo); Willenskraft (Meister) kürzt sie
++ Voraussetzung, falls die Besessenheit kommt (Idee in [Ausblick.md](Ausblick.md), Steuerung anderer Wesen)
 
 ### Selbstbeherrschung
 

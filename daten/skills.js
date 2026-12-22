@@ -652,7 +652,7 @@ const ZERSTOERUNG_RADIUS = { modifikatoren: [{ ziel: "radius", tag: "zerstoerung
 // etwa Trägheit +110 bis +150 statt +100 % Zeit; mehr als der Geselle der Gattungen, weil sonst nichts die Kraft hebt.
 // Meister +20 % je Stufe auf zustandsdauer_wirken (400 → 800), vor den Kürzungen des Ziels, die Magieabwehr (Geselle)
 // hebt das gerade auf; göttlich +20 je Stufe auf zustandssprung (src/systeme/zustandssprung.js): läuft ein Bann ab oder
-// stirbt sein Ziel, springt er zu 20 bis 100 % einmal auf einen Feind in der Nähe
+// stirbt sein Ziel, springt er zu 20 bis 100 % auf einen Feind in der Nähe, jeder weitere Sprung halb so oft
 const BANN = { set: "bann", primaer: "klugheit", sekundaer: "sinnlichkeit" };
 
 // Furcht: Disziplin der Psi (Spieldesign in docs/Skills.md, Psi, Disziplinen), hängt gestaffelt an Psi allgemein; wirkt

@@ -51,10 +51,11 @@
 //   Fraktion, KI und Adjektiv werden beim Beginn in die Instanz geschrieben; es gilt die jüngste Überlagerung; das
 //   Adjektiv steht so im Bezug der Meldungen (kern/ereignisse.js bezugAuf), ohne die Daten zu fragen
 // Instanz an der Entität: zustaende: [{ nummer, name, quelleId, urheberId, urheberFraktion, beginn, ende, staerke, stapel,
-//   abstandHoechstens?, zugBegonnen?, kraft?, gesprungen? }]
+//   abstandHoechstens?, zugBegonnen?, kraft?, spruenge? }]
 //   kraft: Prozent, mit denen die Quelle ihn wirkt (Modifikator "zustandskraft"), nur wenn nicht 100; skaliert die Stärke
-//   gesprungen: true, wenn er von einer anderen Trägerin übergesprungen ist (systeme/zustandssprung.js) oder von ihr
-//   ansteckte (systeme/ansteckung.js); so einer springt nicht weiter und steckt nicht an
+//   spruenge: wie oft er schon von einer Trägerin zur nächsten übergesprungen ist (systeme/zustandssprung.js), jeder weitere
+//   Sprung gelingt halb so oft; 1 auch nach einer Ansteckung (systeme/ansteckung.js), so einer steckt nicht weiter an;
+//   fehlt bei 0, ein frisch gewirkter zählt beim Auffrischen neu
 //   dazu ausFaehigkeit, wenn eine aufrechte Fähigkeit ihn gesetzt hat (systeme/faehigkeiten.js)
 // Immunität: Wesen mit immunGegenZustaende: ["blutung"] (Tags) bekommen keinen Zustand mit einem dieser Tags
 // Tags mit Mechanik: "kontrolle" (abnehmende Kontrolle, kontrollDauer), "wehrlos" (sicher getroffen, systeme/kampf.js)
@@ -183,7 +184,7 @@ function neueInstanz(spiel, traegerin, name, angaben, ende) {
     beginn: zustand.zeit, ende, staerke: angaben.staerke, stapel: 1,
   };
   if (angaben.kraft !== 100) instanz.kraft = angaben.kraft;
-  if (angaben.gesprungen) instanz.gesprungen = true;
+  if (angaben.spruenge) instanz.spruenge = angaben.spruenge;
   const definition = definitionVon(spiel, name);
   if (definition.fraktion !== undefined) {
     const nachArt = { urheber: angaben.urheberFraktion, eigene: `eigene:${instanz.nummer}` };
@@ -202,11 +203,13 @@ function neueInstanz(spiel, traegerin, name, angaben, ende) {
   return instanz;
 }
 
-// Erneuert Dauer und Urheberin einer vorhandenen Instanz; der Verlauf beginnt neu, wenn das Ende später liegt
+// Erneuert Dauer, Urheberin und Sprungzähler einer vorhandenen Instanz; der Verlauf beginnt neu, wenn das Ende später liegt
 function dauerErneuern(spiel, instanz, angaben, ende) {
   instanz.quelleId = angaben.quelleId;
   instanz.urheberId = angaben.urheberId;
   instanz.urheberFraktion = angaben.urheberFraktion;
+  if (angaben.spruenge) instanz.spruenge = angaben.spruenge;
+  else delete instanz.spruenge;
   if (instanz.ende === null || ende === null || ende <= instanz.ende) return;
   instanz.beginn = spiel.zustand.zeit;
   instanz.ende = ende;
@@ -233,7 +236,7 @@ export function istImmunGegen(traegerin, definition) {
   return Boolean(immun?.length) && (definition.tags || []).some((tag) => immun.includes(tag));
 }
 
-// Setzt einen Zustand nach seiner Stapelregel; angaben: { quelleId, urheberId, urheberFraktion, dauer?, staerke?, kraft?, gesprungen?,
+// Setzt einen Zustand nach seiner Stapelregel; angaben: { quelleId, urheberId, urheberFraktion, dauer?, staerke?, kraft?, spruenge?,
 // kettentiefe?, kontrolleGeprueft? }. Ein Zustand mit dem Tag "kontrolle" und einer Dauer wirkt nach kontrollDauer kürzer oder gar
 // nicht, außer die Dauer ist schon so bemessen (kontrolleGeprueft, Betäubung). Vorher verrechnet zustandsdauer die
 // Modifikatoren der Trägerin auf die Dauer.
@@ -253,7 +256,7 @@ export function zustandSetzen(spiel, traegerin, name, angaben = {}) {
   const vollstaendig = {
     quelleId: angaben.quelleId ?? null, urheberId: angaben.urheberId ?? angaben.quelleId ?? null,
     urheberFraktion: angaben.urheberFraktion ?? fraktionVon(spiel.zustand.entitaeten[angaben.urheberId ?? angaben.quelleId]) ?? null,
-    staerke: angaben.staerke ?? 1, kraft: angaben.kraft ?? 100, gesprungen: Boolean(angaben.gesprungen), kettentiefe: angaben.kettentiefe ?? 0,
+    staerke: angaben.staerke ?? 1, kraft: angaben.kraft ?? 100, spruenge: angaben.spruenge ?? 0, kettentiefe: angaben.kettentiefe ?? 0,
   };
   const dauer = angaben.dauer ?? definition.dauer;
   const ende = dauer === undefined ? null : spiel.zustand.zeit + dauer;

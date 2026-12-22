@@ -2,7 +2,7 @@
 // einer Trägerin, bekommt ihn jeder Feind der Quelle auf den Feldern daneben mit der Chance "ansteckung" der Quelle
 // (Prozent, Basis 0, mit den Tags des Zustands), je Wesen ein Wurf, ohne Trefferwurf.
 //   Dauer, Stärke und Kraft sind die des ersten; am Angesteckten gelten dessen Kürzungen und die abnehmende Kontrolle. Die
-//   Instanz trägt dort gesprungen: true, steckt also nicht weiter an. Unbegrenzte Zustände stecken nicht an, auch keine
+//   Instanz trägt dort spruenge: 1, steckt also nicht weiter an. Unbegrenzte Zustände stecken nicht an, auch keine
 //   ohne lebende Quelle; eine Auffrischung ist kein Beginn.
 // Meldung zustand_steckt_an { von, wer, zustand }; der Zustand meldet sich am Angesteckten wie jeder andere.
 
@@ -24,7 +24,7 @@ anmelden("haken", "zustand_beginnt", (spiel, kontext) => {
   const quelle = spiel.zustand.entitaeten[kontext.quelleId];
   const traegerin = spiel.zustand.entitaeten[kontext.zielId];
   const instanz = traegerin?.zustaende?.find((kandidat) => kandidat.nummer === kontext.nummer);
-  if (!quelle || !lebt(quelle) || !instanz || !traegerin.position || instanz.gesprungen || instanz.ende === null) return;
+  if (!quelle || !lebt(quelle) || !instanz || !traegerin.position || instanz.spruenge || instanz.ende === null) return;
   const definition = definitionVon(spiel, instanz.name);
   const chance = ansteckungschance(spiel, quelle, definition);
   if (chance <= 0) return;
@@ -36,7 +36,7 @@ anmelden("haken", "zustand_beginnt", (spiel, kontext) => {
     melden(spiel, "zustand_steckt_an", { von: bezugAuf(traegerin), wer: bezugAuf(wesen), zustand: instanz.name });
     zustandSetzen(spiel, wesen, instanz.name, {
       quelleId: instanz.quelleId, urheberId: instanz.urheberId, urheberFraktion: instanz.urheberFraktion,
-      dauer: instanz.ende - instanz.beginn, staerke: instanz.staerke, kraft: instanz.kraft, gesprungen: true, kettentiefe: (kontext.kettentiefe ?? 0) + 1,
+      dauer: instanz.ende - instanz.beginn, staerke: instanz.staerke, kraft: instanz.kraft, spruenge: 1, kettentiefe: (kontext.kettentiefe ?? 0) + 1,
     });
   }
 });
