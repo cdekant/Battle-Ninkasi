@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import "../src/kern/spiel.js"; // meldet Systeme, Bedingungen und Quellen an
 import { miniSpiel, wesen, weltLaufenLassen } from "./hilfen.js";
-import { modifiziert, hoechstwert, werteAusDaten, modifikatorenAufgeschluesselt, bedingungenErfuellt } from "../src/kern/werte.js";
+import { modifiziert, hoechstwert, werteAusDaten, modifikatorenAufgeschluesselt, bedingungenErfuellt, modifikatorHinzufuegen, modifikatorenEntfernen } from "../src/kern/werte.js";
 import { anmelden, abmelden } from "../src/kern/register.js";
 import { zustandSetzen } from "../src/systeme/zustaende.js";
 import { nahkampf } from "../src/systeme/kampf.js";
@@ -44,6 +44,21 @@ test("wert_unter_prozent misst am Grundwert, so kann ein Modifikator auf denselb
   assert.equal(hoechstwert(spiel, verzweifelte, "lp"), 150);
   verzweifelte.werte.lp.aktuell = 30;
   assert.equal(hoechstwert(spiel, verzweifelte, "lp"), 100);
+});
+
+test("wert_unter_anteil misst am Höchstwert mit allen Modifikatoren", () => {
+  const spiel = miniSpiel(KARTE);
+  const zaehe = wesen(spiel, 1, 1, "ninkasi", 100);
+  const unterViertel = (lp) => {
+    zaehe.werte.lp.aktuell = lp;
+    return bedingungenErfuellt(spiel, zaehe, [{ bedingung: "wert_unter_anteil", wert: "lp", prozent: 25 }]);
+  };
+  assert.deepEqual([unterViertel(24), unterViertel(25)], [true, false]);
+  modifikatorHinzufuegen(zaehe, { ziel: "lp", art: "plus", betrag: 100, quelle: "ring" });
+  assert.deepEqual([unterViertel(49), unterViertel(50)], [true, false], "ein Gegenstand hebt die Schwelle mit");
+  modifikatorenEntfernen(zaehe, "ring");
+  assert.equal(unterViertel(49), false, "abgelegt sinkt sie wieder");
+  assert.equal(bedingungenErfuellt(spiel, zaehe, [{ bedingung: "wert_unter_anteil", wert: "gibtEsNicht", prozent: 25 }]), false);
 });
 
 test("anzahl_unter: zählt Wesen des eigenen oder genannten Typs, mit linie nur die eigene Abstammungslinie", () => {

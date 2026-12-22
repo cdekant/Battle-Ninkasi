@@ -10,7 +10,7 @@ import { datenLaden, neuesSpiel, befehlGeben, befehlAusfuehren, spielstand, nach
 import { akteurEinreihen } from "../src/kern/zeit.js";
 import { effektAnwenden } from "../src/kern/effekte.js";
 import { vorgangAbschliessen } from "../src/kern/vorgang.js";
-import { modifiziert, modifikatorHinzufuegen, bedingungenErfuellt, werteAusDaten } from "../src/kern/werte.js";
+import { modifiziert, modifikatorHinzufuegen, bedingungenErfuellt, werteAusDaten, hoechstwert } from "../src/kern/werte.js";
 import { spielerin } from "../src/kern/zustand.js";
 import { hakenAusloesen } from "../src/kern/ereignisse.js";
 import { vorbereiten } from "../src/kern/daten.js";
@@ -335,6 +335,9 @@ test("Datenprüfung: Skills, Kreise, Tiers je Set, Eigenschaften und Anforderung
   enthaelt(fehlerMit((daten) => {
     daten.skills.testskill_grund.abStufe = { 2: { modifikatoren: [{ ziel: "eigenschaft.klugheit", art: "plus", betrag: 1, wenn: [{ bedingung: "eigenschaft_ab", eigenschaft: "klugheit", wert: 12 }] }] } };
   }), "keine Bedingung auf Eigenschaften");
+  enthaelt(fehlerMit((daten) => {
+    daten.skills.testskill_grund.jeStufe = [{ ziel: "lp", art: "plus", betrag: 1, wenn: [{ bedingung: "wert_unter_anteil", wert: "lp", prozent: 25 }] }];
+  }), "keine Bedingung wert_unter_anteil auf lp");
   enthaelt(fehlerMit((daten) => { daten.wesen.ninkasi.eigenschaften = { ...daten.wesen.ninkasi.eigenschaften, braukunde: 14 }; }), "die Summe ist 81");
   enthaelt(fehlerMit((daten) => { daten.gegenstaende.testkeule.ausruestung.anforderung = { anmut: 3 }; }), "Eigenschaft \"anmut\"");
   enthaelt(fehlerMit((daten) => { daten.gegenstaende.testkeule.ausruestung.abzugJePunkt = [{ ziel: "eigenschaft.klugheit", art: "plus", betrag: -1 }]; }), "keine Eigenschaft treffen");
@@ -2009,8 +2012,8 @@ test("Grundgerüst Standfestigkeit: je Tier eine Strafe des Rauschs milder, die 
   assert.ok(vorher.berauscht.genauigkeit < 0);
 });
 
-// LP und MP regenerieren nach demselben Muster: vier Tiers vervielfachen die Rate, ein zweites Set setzt fort und lässt
-// sie im Kampf fließen
+// LP und MP regenerieren nach demselben Muster: vier Tiers vervielfachen die Rate, ein zweites Set setzt fort und hebt
+// sie im Kampf über die Rate der Ruhe, bei den LP göttlich erst in Not (Zweiter Wind)
 for (const wertName of ["lp", "mp"]) {
   const set = `${wertName}_regeneration`;
   const kampfSet = `kampf_${wertName}_regeneration`;
@@ -2034,7 +2037,7 @@ for (const wertName of ["lp", "mp"]) {
     assert.ok(nachher >= vorher * 3 && nachher <= vorher * 3.5, "rund das Dreifache");
   });
 
-  test(`Grundgerüst ${kampfSet}: setzt ${set} fort, göttlich regeneriert im Kampf wie in der Ruhe`, () => {
+  test(`Grundgerüst ${kampfSet}: setzt ${set} fort, im Kampf mehr als in der Ruhe`, () => {
     const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
     const ninkasi = spielerin(spiel.zustand);
     const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === kampfSet);
@@ -2049,11 +2052,24 @@ for (const wertName of ["lp", "mp"]) {
     assert.equal(stufeVerlangt(`${kampfSet}_goettlich`, `${kampfSet}_meister`), leiter[3][2]);
     assert.equal(skillGesperrt(spiel, ninkasi, `${kampfSet}_meister`), "skill_voraussetzung");
     ninkasi.kampfZuletzt = spiel.zustand.zeit;
-    assert.equal(anteilImKampf(spiel, ninkasi, wertName), 0, "ohne Skill ruht der Vorrat im Kampf");
+    assert.equal(anteilImKampf(spiel, ninkasi, wertName), 100, "ohne Skill fließt der Vorrat im Kampf wie in der Ruhe");
     stufeSetzen(ninkasi, `${kampfSet}_meister`, schwellenVon(spiel, skillVon(spiel, `${kampfSet}_meister`))[4]);
-    assert.equal(anteilImKampf(spiel, ninkasi, wertName), 50);
+    assert.equal(anteilImKampf(spiel, ninkasi, wertName), 150);
     stufeSetzen(ninkasi, `${kampfSet}_goettlich`, schwellenVon(spiel, skillVon(spiel, `${kampfSet}_goettlich`))[4]);
-    assert.equal(anteilImKampf(spiel, ninkasi, wertName), 100, "göttlich: im Kampf wie in der Ruhe");
+    if (wertName === "mp") {
+      assert.equal(anteilImKampf(spiel, ninkasi, "mp"), 200, "göttlich: im Kampf doppelt so schnell");
+      return;
+    }
+    assert.equal(anteilImKampf(spiel, ninkasi, "lp"), 150, "gesund bringt der Zweite Wind nichts");
+    stufeSetzen(ninkasi, "zaehigkeit_lehrling", schwellenVon(spiel, skillVon(spiel, "zaehigkeit_lehrling"))[4]);
+    const viertel = hoechstwert(spiel, ninkasi, "lp") / 4;
+    assert.ok(viertel > ninkasi.werte.lp.grundwert / 4, "die Zähigkeit hebt die Schwelle mit");
+    ninkasi.werte.lp.aktuell = Math.ceil(viertel);
+    assert.equal(anteilImKampf(spiel, ninkasi, "lp"), 150);
+    ninkasi.werte.lp.aktuell = Math.ceil(viertel) - 1;
+    assert.equal(anteilImKampf(spiel, ninkasi, "lp"), 400, "unter einem Viertel der höchsten LP");
+    ninkasi.kampfZuletzt = null;
+    assert.equal(anteilImKampf(spiel, ninkasi, "lp"), 100, "nur im Kampf");
   });
 }
 

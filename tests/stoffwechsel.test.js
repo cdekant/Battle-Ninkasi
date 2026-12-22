@@ -120,7 +120,7 @@ test("Schwund der LP tötet nach dem Vorgang, Ursache ist der Schwund", () => {
   assert.equal(meldungen.at(-1).ursache, "schwund.lp");
 });
 
-test("Im Kampf ruhen die Raten nach imKampf, ein Modifikator hebt den Anteil, danach wirkt wieder die volle Rate", () => {
+test("Im Kampf gilt der Anteil aus imKampf, ein Modifikator hebt ihn auch über 100, danach wirkt wieder die volle Rate", () => {
   const { spiel, trinkerin } = spielMitTrinkerin({ regeneration: { lp: [[0, 100]], mp: [[0, 100]], pp: [[0, -100]] }, imKampf: { lp: 0, pp: 0 } });
   spiel.daten.regeln.kampf = { ...spiel.daten.regeln.kampf, nachwirkung: 500 };
   trinkerin.kampfZuletzt = spiel.zustand.zeit;
@@ -128,9 +128,12 @@ test("Im Kampf ruhen die Raten nach imKampf, ein Modifikator hebt den Anteil, da
   assert.deepEqual([trinkerin.werte.lp.aktuell, trinkerin.werte.mp.aktuell, trinkerin.werte.pp.aktuell], [50, 51, 50], "ohne Eintrag gilt die volle Rate");
   modifikatorHinzufuegen(trinkerin, { ziel: "imKampf.lp", art: "plus", betrag: 25, quelle: "rauschheilung" });
   assert.equal(wirksameRate(spiel, trinkerin, "lp"), 25);
-  modifikatorHinzufuegen(trinkerin, { ziel: "imKampf.lp", art: "plus", betrag: 200, quelle: "zuviel" });
-  assert.equal(wirksameRate(spiel, trinkerin, "lp"), 100, "höchstens die volle Rate");
+  modifikatorHinzufuegen(trinkerin, { ziel: "imKampf.lp", art: "plus", betrag: 200, quelle: "zweiter_wind" });
+  assert.equal(wirksameRate(spiel, trinkerin, "lp"), 225, "mehr als die volle Rate");
+  modifikatorHinzufuegen(trinkerin, { ziel: "imKampf.lp", art: "plus", betrag: -500, quelle: "gelaehmt" });
+  assert.equal(wirksameRate(spiel, trinkerin, "lp"), 0, "nie unter 0");
   spiel.zustand.zeit += 500;
+  assert.equal(wirksameRate(spiel, trinkerin, "lp"), 100, "außerhalb des Kampfes zählt der Anteil nicht");
   assert.equal(wirksameRate(spiel, trinkerin, "pp"), -100, "nach der Nachwirkung gilt die Kurve");
 });
 

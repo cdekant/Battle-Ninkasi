@@ -1161,6 +1161,7 @@ export default {
   "ui.skill_wirkung": "Wirkung",
   "ui.skill_je_stufe": "{wert} je Stufe",
   "ui.skill_jetzt": "(jetzt {wert})",
+  "ui.bedingung.wert_unter_anteil": "unter {prozent} % der {wert}",
   "ui.skill_chance": "Chance auf {wirkung}",
   "ui.ausloeser.nachsetzen": "Nachsetzen (zweiter Angriff)",
   "ui.ausloeser.kombination": "Kombination (zweiter Schlag nach einem Treffer)",

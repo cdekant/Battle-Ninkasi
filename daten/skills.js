@@ -78,11 +78,11 @@ const LP_REGENERATION = {
 };
 
 // Kampf-LP-Regeneration: setzt LP-Regeneration fort, beginnt bei Meister und verlangt die Stufen der Tiers darunter aus
-// der LP-Regeneration (wie regeln.lernen.tierVoraussetzungen); je Stufe 10 Prozentpunkte mehr Anteil der Rate im Kampf,
-// wo die LP sonst ruhen (imKampf.lp 0): Meister bis 50 %, göttlich bis 100 %, dann heilen die Wunden im Kampf wie in der Ruhe
+// der LP-Regeneration (wie regeln.lernen.tierVoraussetzungen). Meister: je Stufe 10 Prozentpunkte mehr Anteil der Rate im
+// Kampf, bis 150 %. Göttlich, Zweiter Wind: unter 25 % der höchsten LP (mit Zähigkeit und Gegenständen) je Stufe 50 mehr,
+// zusammen bis 400 %
 const KAMPF_LP_REGENERATION = {
   set: "kampf_lp_regeneration", primaer: "trinkfestigkeit", sekundaer: "koerperlichkeit",
-  jeStufe: [{ ziel: "imKampf.lp", art: "plus", betrag: 10 }],
 };
 
 // MP-Regeneration: wie LP-Regeneration für die MP, +7 % je Stufe, über alle vier Tiers rund mal 3,3: Ninkasi ist
@@ -94,7 +94,7 @@ const MP_REGENERATION = {
 };
 
 // Kampf-MP-Regeneration: setzt MP-Regeneration fort wie Kampf-LP-Regeneration die LP-Regeneration; je Stufe 10
-// Prozentpunkte mehr Anteil der Rate im Kampf, wo die MP sonst ruhen (imKampf.mp 0): Meister bis 50 %, göttlich bis 100 %
+// Prozentpunkte mehr Anteil der Rate im Kampf: Meister bis 150 %, göttlich bis 200 %
 const KAMPF_MP_REGENERATION = {
   set: "kampf_mp_regeneration", primaer: "trinkfestigkeit", sekundaer: "klugheit",
   jeStufe: [{ ziel: "imKampf.mp", art: "plus", betrag: 10 }],
@@ -1010,10 +1010,12 @@ export default {
   lp_regeneration_goettlich: { ...LP_REGENERATION, text: "skill.lp_regeneration_goettlich", tier: 4 },
   kampf_lp_regeneration_meister: {
     ...KAMPF_LP_REGENERATION, text: "skill.kampf_lp_regeneration_meister", tier: 3,
+    jeStufe: [{ ziel: "imKampf.lp", art: "plus", betrag: 10 }],
     voraussetzungen: [{ skill: "lp_regeneration_lehrling", stufe: 4 }, { skill: "lp_regeneration_geselle", stufe: 3 }],
   },
   kampf_lp_regeneration_goettlich: {
     ...KAMPF_LP_REGENERATION, text: "skill.kampf_lp_regeneration_goettlich", tier: 4,
+    jeStufe: [{ ziel: "imKampf.lp", art: "plus", betrag: 50, wenn: [{ bedingung: "wert_unter_anteil", wert: "lp", prozent: 25 }] }],
     voraussetzungen: [{ skill: "lp_regeneration_lehrling", stufe: 5 }, { skill: "lp_regeneration_geselle", stufe: 4 }],
   },
   mp_regeneration_lehrling: { ...MP_REGENERATION, text: "skill.mp_regeneration_lehrling", tier: 1 },

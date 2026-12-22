@@ -45,7 +45,7 @@ export default {
         mp: [[0, 0], [200, 50], [400, 67], [800, 40], [1200, 25], [1600, 10], [3200, 0]],
         pp: [[0, -30], [600, -10], [1600, 0]], // außerhalb des Kampfes nur Schwund, bei hohem Pegel kaum
       },
-      imKampf: { lp: 0, mp: 0, pp: 0 }, // im Kampf ruhen alle drei; Regeneration im Kampf später über Skills (imKampf.lp)
+      imKampf: { pp: 0 }, // LP und MP fließen im Kampf wie in der Ruhe, Skills heben sie dort darüber (imKampf.lp); PP schwinden dort nicht
       // Kampfespegel: PP je Treffer nach der Norm (Schlag von 100), ausgeteilt wie erlitten, mal Dauer des Schlags durch die
       // Norm (ein Dolchstich die Hälfte); unter 2 ‰ nichts, bei 6 ‰ 2 PP, ab 16 ‰ 4 PP je Normschlag; so reicht ein
       // gewöhnlicher Kampf (etwa 3 Normschläge ausgeteilt, also 6 Dolchstiche, 1 bis 2 erlitten) bei 6 ‰ für eine

@@ -1142,6 +1142,7 @@ export default {
   "ui.skill_wirkung": "Effect",
   "ui.skill_je_stufe": "{wert} per level",
   "ui.skill_jetzt": "(now {wert})",
+  "ui.bedingung.wert_unter_anteil": "below {prozent}% of {wert}",
   "ui.skill_chance": "Chance of {wirkung}",
   "ui.ausloeser.nachsetzen": "follow-up (second attack)",
   "ui.ausloeser.kombination": "combination (second punch after a hit)",

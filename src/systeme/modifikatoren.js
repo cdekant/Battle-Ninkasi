@@ -2,10 +2,13 @@
 //
 // Bedingungen (Register "modifikatorbedingungen"): (spiel, entitaet, parameter, umstaende) => true, wenn der Modifikator gilt.
 // Jede Bedingung beschreibt ihre Parameter in "parameter" für die Datenprüfung. Bedingungen lesen nur Rohwerte
-// (aktuell, grundwert) und rufen modifiziert nicht auf, sonst greift der Schutz in kern/werte.js.
+// (aktuell, grundwert) und rufen modifiziert nicht auf, sonst greift der Schutz in kern/werte.js; Ausnahmen sind
+// wert_unter_anteil und die Bedingungen auf Eigenschaften, deren Kreise die Datenprüfung verbietet.
 //   pegel_ab { wert }               Pegel mindestens wert (100 = 1 ‰)
 //   pegel_unter { wert }            Pegel unter wert, z.B. "nüchtern"
 //   wert_unter_prozent { wert, prozent }  aktueller Wert unter prozent des Grundwerts (ohne Modifikatoren)
+//   wert_unter_anteil { wert, prozent }   aktueller Wert unter prozent des Höchstwerts mit Skills, Gegenständen und
+//                                   Zuständen, wie ihn die Leiste zeigt; nicht an einem Modifikator auf denselben Wert
 //   gegenueber_tag { tag }          das Gegenüber der Abfrage (umstaende.gegenueberId) trägt den Tag
 //   gegenueber_ahnungslos {}        das Gegenüber ist ahnungslos (Hinterhalt, systeme/wahrnehmung.js)
 //   gegenueber_zustand { zustand }  das Gegenüber trägt den Zustand, z.B. Fechten (göttlich) gegen getäuschte Ziele
@@ -33,7 +36,7 @@
 
 import { anmelden } from "../kern/register.js";
 import { fraktionVon, istWesen } from "../kern/zustand.js";
-import { modifikatorSkaliert, hatWert } from "../kern/werte.js";
+import { modifikatorSkaliert, hatWert, hatHoechstwert, hoechstwert } from "../kern/werte.js";
 import { traegerinnenIds } from "../kern/raumindex.js";
 import { inReichweite, sichtlinieFrei } from "../welt/geometrie.js";
 import { trifftZu } from "./zielauswahl.js";
@@ -56,6 +59,11 @@ bedingungAnmelden("wert_unter_prozent", { wert: "text", prozent: "ganzzahl" }, (
   const wert = entitaet.werte?.[parameter.wert];
   if (!wert || wert.grundwert === undefined) return false;
   return wert.aktuell * 100 < wert.grundwert * parameter.prozent;
+});
+
+bedingungAnmelden("wert_unter_anteil", { wert: "text", prozent: "ganzzahl" }, (spiel, entitaet, parameter) => {
+  if (!hatWert(entitaet, parameter.wert) || !hatHoechstwert(entitaet, parameter.wert)) return false;
+  return entitaet.werte[parameter.wert].aktuell * 100 < hoechstwert(spiel, entitaet, parameter.wert) * parameter.prozent;
 });
 
 bedingungAnmelden("gegenueber_tag", { tag: "text" }, (spiel, entitaet, parameter, umstaende) => {

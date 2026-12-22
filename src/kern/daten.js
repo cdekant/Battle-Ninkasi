@@ -908,6 +908,10 @@ function pruefeModifikatoren(daten, liste, ort, fehler) {
     if (liestEigenschaft && typeof modifikator.ziel === "string" && modifikator.ziel.startsWith("eigenschaft.")) {
       fehler.push(`${stelle}: ein Modifikator auf ${modifikator.ziel} darf keine Bedingung auf Eigenschaften haben`);
     }
+    // ebenso wert_unter_anteil: es misst am Höchstwert, den ein Modifikator auf denselben Wert verändert
+    if (modifikator.wenn.some((bedingung) => bedingung?.bedingung === "wert_unter_anteil" && bedingung.wert === modifikator.ziel)) {
+      fehler.push(`${stelle}: ein Modifikator auf ${modifikator.ziel} darf keine Bedingung wert_unter_anteil auf ${modifikator.ziel} haben (wert_unter_prozent misst am Grundwert)`);
+    }
   });
 }
 

@@ -18,6 +18,12 @@ const skillName = (spiel, texte, name) => {
   return definition ? texte.text(definition.text) : name;
 };
 
+// Bedingungen eines Modifikators, soweit sie einen Text haben (ui.bedingung.<name>), z.B. " (unter 25 % der Höchst-LP)"
+function bedingungenText(texte, wenn = []) {
+  return wenn.filter(({ bedingung }) => texte.hatSchluessel(`ui.bedingung.${bedingung}`))
+    .map(({ bedingung, ...parameter }) => ` (${texte.text(`ui.bedingung.${bedingung}`, { ...parameter, wert: textOder(texte, `ui.wert.${parameter.wert}`, parameter.wert) })})`).join("");
+}
+
 // Ein Modifikator je Stufe als Text: "Höchst-LP: +5 % je Stufe (jetzt +10 %)"
 function jeStufeText(texte, modifikator, stufe) {
   const einheit = modifikator.art === "prozent" ? " %" : "";
@@ -25,7 +31,7 @@ function jeStufeText(texte, modifikator, stufe) {
   const ziel = textOder(texte, `ui.wert.${modifikator.ziel}`, modifikator.ziel);
   const tag = modifikator.tag ? ` (${textOder(texte, `tag.${modifikator.tag}`, modifikator.tag)})` : "";
   const jetzt = stufe > 0 ? ` <span class="leise">${texte.text("ui.skill_jetzt", { wert: `${zeichen(modifikator.betrag * stufe)}${einheit}` })}</span>` : "";
-  return `${ziel}${tag}: ${texte.text("ui.skill_je_stufe", { wert: `${zeichen(modifikator.betrag)}${einheit}` })}${jetzt}`;
+  return `${ziel}${tag}${bedingungenText(texte, modifikator.wenn)}: ${texte.text("ui.skill_je_stufe", { wert: `${zeichen(modifikator.betrag)}${einheit}` })}${jetzt}`;
 }
 
 // Auslöser mit Chance je Stufe, einmal je Effekt (Nachsetzen hängt an Treffer und Fehlschlag mit derselben Chance)

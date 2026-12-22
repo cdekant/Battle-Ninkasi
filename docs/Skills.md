@@ -144,9 +144,10 @@ Die Kategorie hält alle Skills, die den Stoffwechsel verändern: Abbau des Pege
 **Im Spiel**
 
 + Eigenschaften: Trinkfestigkeit, sekundär Körperlichkeit
-+ Die LP regenerieren auch im Kampf, wo sie sonst ruhen; ein Anteil der Rate außerhalb, so wächst Kampf-LP-Regeneration mit LP-Regeneration und Pegel
++ Die LP regenerieren im Kampf schneller als in der Ruhe; ein Anteil der gewöhnlichen Rate, so wächst Kampf-LP-Regeneration mit LP-Regeneration und Pegel
 + Setzt LP-Regeneration fort: nur die Tiers Meister und göttlich, die Stufen der Tiers darunter verlangt sie aus LP-Regeneration
-+ Tiers: Meister die Hälfte der Rate im Kampf, göttlich die ganze, dann heilen die Wunden im Kampf wie in der Ruhe
++ Tiers: Meister bis zur anderthalbfachen Rate im Kampf; göttlich Zweiter Wind: unter einem Viertel ihrer höchsten LP regeneriert Ninkasi im Kampf ein Vielfaches, das wendet knappe Kämpfe und bringt gewöhnlichen nichts
++ Die Schwelle misst an den höchsten LP mit Skills, Gegenständen und Zuständen, so hat auch eine zähe Ninkasi etwas davon
 
 ### MP-Regeneration
 
@@ -161,9 +162,9 @@ Die Kategorie hält alle Skills, die den Stoffwechsel verändern: Abbau des Pege
 **Im Spiel**
 
 + Eigenschaften: Trinkfestigkeit, sekundär Klugheit
-+ Die MP regenerieren auch im Kampf, wo sie sonst ruhen; ein Anteil der Rate außerhalb
++ Die MP regenerieren im Kampf schneller als in der Ruhe; ein Anteil der gewöhnlichen Rate
 + Setzt MP-Regeneration fort wie Kampf-LP-Regeneration die LP-Regeneration
-+ Tiers: Meister die Hälfte der Rate im Kampf, göttlich die ganze
++ Tiers: Meister bis zur anderthalbfachen Rate im Kampf, göttlich bis zur doppelten
 
 ### Rauschgeist
 
@@ -1184,7 +1185,6 @@ Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 ## Offen
 
 + Rasten: Ninkasi heilt schneller, solange sie rastet; ein Set neben Kampf-LP-Regeneration, braucht eine Bedingung "rastet"
-+ Zweiter Wind: unter einem Anteil ihrer LP regeneriert Ninkasi schneller; braucht eine Bedingung auf den Anteil eines Vorrats
 + Erholung: der Kampf endet für Ninkasi früher, alle Regeneration setzt früher ein; derselbe Modifikator wie bei Meditation (Meister), ob als eigenes Set oder nur dort, ist offen
 + Raub als findbarer Skill: was ein Fluch dem Ziel nimmt, bekommt Ninkasi als passenden Segen; entworfen als göttlicher Tier von Segen und Fluch und dort nicht genommen, weil der göttliche Tier mehr Ziele wurde
 + Wandernder Segen als eigenes Set um einen Zauber: wird die Gesegnete getroffen, heilt er sie und springt zur nächsten Verbündeten, ohne Verbündete bleibt er; Kandidaten für die Tiers: mehr Heilung, Heilung über Zeit, solange er nicht ausgelöst ist, mehr Sprünge
