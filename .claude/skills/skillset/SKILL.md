@@ -60,6 +60,7 @@ Zuständiges Dokument: docs/Entwicklung.md, Ablauf einer Version. Ein Set ist ei
 + Ein Test in `tests/skills.test.js` mit den echten Daten, der die Absicht des Sets prüft (z.B. "vier Tiers vervielfachen die LP"), Erwartungen aus den Daten abgeleitet
 + Ninkasi startet mit Ausrüstung (der Dolch in der Hand): berühren deren Modifikatoren den geprüften Wert, legt der Absichtstest sie zuerst ab (`ninkasi.ausgeruestet = []`), sonst verfälschen sie die Erwartung
 + Mit neuem System: Tests der Mechanik in der Testdatei des Systems, nicht nur die Absicht des Sets
++ EP nur in einem gewöhnlichen Lauf testen (`echtesSpiel()` ohne `spielart`): Arena und Testkammer vergeben keine, der Test sähe dort immer 0
 + `weltLaufenLassen(spiel, zeit)` in `tests/hilfen.js` läuft bis zu einer absoluten Zeit, nicht für eine Dauer: in Schleifen und beim zweiten Aufruf `spiel.zustand.zeit + dauer` übergeben
 
 ## 4. Messen
@@ -78,6 +79,7 @@ Zuständiges Dokument: docs/Entwicklung.md, Ablauf einer Version. Ein Set ist ei
 + Eine neue Prüfarena zuerst klein laufen lassen (etwa 20 Kämpfe) und nachsehen, ob sie misst, was sie soll: Würfe bzw. Fähigkeiten über 0, die Stufen zu Beginn wie gedacht (`skills` braucht auch die Voraussetzungen, in dieser Reihenfolge), Sicht und Abstand weit genug; bei der Alchemie warf Ninkasi zuerst nie und lernte das Set nicht, alle Zeilen waren gleich
 + Erreicht ein Muster mit dem Budget der Arena (2500 EP) die oberen Tiers nicht (Rang 4 und 8), sagt das schon der Plan und macht die Tests zur einzigen Prüfung von Meister und göttlich
 + Lernt ein Muster das Set, prüfen, ob die Lage der Arena seine Tiers auch erreicht (Pegel, Abklingzeit, Vorräte, Taktik; die Brau-Magierin zaubert nüchtern, das spätere Verpatzen von Magie allgemein greift nie); wenn nicht, das im Bericht sagen statt aus gleichen Zahlen auf ein schwaches Set zu schließen
++ Gleicht ein Muster trotz neuem Set und neuer Fähigkeit exakt der Vorversion, prüfen, ob seine Taktik die Fähigkeit überhaupt einsetzt (die Rausch-Seherin sah ihre Gegner erst unter 4 Feldern, die Taktik `fernkampf` nutzt Kontrolle erst ab 4); wenn nicht, auf einer Kopie mit angepasster Taktik gegenmessen und beides berichten
 + Verdrängt das Set in der Verteilung eines Musters ein anderes (Rauschkraft nahm der Brauserkerin die Wuchtwaffen), dieselbe Verteilung zusätzlich ohne das Set messen, etwa mit einer Kopie des Musters, die es nicht nennt und vor den übrigen Vorzügen `{ ohne: [set] }` trägt (sonst lernt sie es über die Vorzüge nach Eigenschaften doch); sonst misst die Arena den Tausch statt des Sets
 + Nannte ein Muster das Set schon vor der Umsetzung, misst die Vorversion bereits seine Verteilung ohne das Set; eine Kopie des Musters mit `{ ohne }` ist dann nicht nöti, außer die Version ändert auch Probeinhalt, den das Muster nutzt (bei Schärfe den Gedankenstich): dann drei Messungen, Vorversion, neue Version mit einer Kopie der Arbeitskopie, in der das Muster das Set nicht nennt und `{ ohne }` trägt, und neue Version; die mittlere trennt den Probeinhalt vom Set
 
