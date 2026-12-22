@@ -13,7 +13,8 @@
 //   Planschritt "arena": der Plan hat nur die Tiefe 0 mit der Karte der Aufstellung, ohne Treppen
 //   Laufbeginn: Ninkasi steht auf start (Vorgabe: das erste begehbare Feld der mittleren Zeile von links), bekommt
 //     Eigenschaften, die EP der skills in ihrer Reihenfolge (Voraussetzungen gelten), dann die ep des Musters, die
-//     gelehrten Fähigkeiten, Gepäck, angelegte Ausrüstung und Anfangswerte; EP, die kein Skill aufnimmt, stehen in
+//     gelehrten Fähigkeiten, Gepäck, angelegte Ausrüstung und Anfangswerte; Vorräte, die vorher voll waren (LP, MP),
+//     sind es danach auch mit höherem Höchstwert (Zähigkeit, Ausrüstung), sofern werte sie nicht nennt; EP, die kein Skill aufnimmt, stehen in
 //     zustand.arena.epLiegen; die Wellen stehen fest: erst die festen, dann aus der Population mit dem Zufall "arena" (alle: jeder
 //     Eintrag der Tiefe einmal, wellen: so viele gezogene Rudel wie in welt/population.js); die erste Welle steht
 //     abstand Felder rechts von Ninkasi (Vorgabe regeln.arena.abstand) und jagt (wachzustand, Vorgabe regeln.arena)
@@ -28,7 +29,7 @@ import { akteurEinreihen } from "../kern/zeit.js";
 import { melden } from "../kern/ereignisse.js";
 import { zufallErzeugen, startwertAbleiten } from "../kern/zufall.js";
 import { wurfProzent } from "../kern/wurf.js";
-import { wertBegrenztAendern } from "../kern/werte.js";
+import { wertBegrenztAendern, hatHoechstwert, hoechstwert } from "../kern/werte.js";
 import { arenaFehler, arenaTabelle } from "../kern/daten.js";
 import { betretbarFuer, passierbar } from "../welt/karte.js";
 import { wesenAufFeld } from "../welt/geometrie.js";
@@ -115,6 +116,7 @@ export function ninkasiMitMuster(daten, teil = {}) {
 
 // Gibt die EP zurück, die kein Skill aufgenommen hat
 function ninkasiEinrichten(spiel, ninkasi, teil) {
+  const volleVorraete = Object.keys(ninkasi.werte).filter((name) => hatHoechstwert(ninkasi, name) && ninkasi.werte[name].aktuell >= hoechstwert(spiel, ninkasi, name));
   // ohne Grundausstattung: alles aus der Ausstattung der Daten wieder fort, angelegt oder im Gepäck
   if (teil.grundausstattung === false) {
     ninkasi.ausgeruestet = [];
@@ -143,6 +145,7 @@ function ninkasiEinrichten(spiel, ninkasi, teil) {
     if (grund) throw new Error(`Arena: "${typ}" lässt sich nicht anlegen (${grund})`);
     anlegen.ausfuehren(spiel, ninkasi, { gegenstandId: gegenstand.id });
   }
+  for (const name of volleVorraete) wertBegrenztAendern(spiel, ninkasi, name, hoechstwert(spiel, ninkasi, name) - ninkasi.werte[name].aktuell);
   for (const [name, wert] of Object.entries(teil.werte ?? {})) wertBegrenztAendern(spiel, ninkasi, name, wert - ninkasi.werte[name].aktuell);
   return liegen;
 }

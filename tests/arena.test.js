@@ -8,6 +8,7 @@ import { datenLaden, neuesSpiel, befehlGeben, spielstand, nachspielen } from "..
 import { vorbereiten } from "../src/kern/daten.js";
 import { spielerin, alleEntitaeten, istWesen } from "../src/kern/zustand.js";
 import { todVormerken } from "../src/kern/raumindex.js";
+import { hoechstwert } from "../src/kern/werte.js";
 import { vorgangAbschliessen } from "../src/kern/vorgang.js";
 import { meldungenMitschneiden, rohdatenMitTesteintraegen } from "./hilfen.js";
 import { istArena, aufstellungAus, feindeInDerArena } from "../src/systeme/arena.js";
@@ -323,4 +324,19 @@ test("Werkzeug: Kurzform, Wilson-Intervall, Quantile, Varianten und ein Kampf au
   const mitBudget = kampfAusfuehren(daten, { ...archetyp, ninkasi: { ...archetyp.ninkasi, ep: 700 } }, 5);
   assert.ok(mitBudget.epLiegen >= 0 && mitBudget.epLiegen <= 700 && typeof mitBudget.stufen === "object");
   assert.equal(auswerten([mitBudget]).epLiegen, mitBudget.epLiegen);
+});
+
+test("Arena: gehobene Höchst-LP beginnen voll, ein genannter Wert geht vor, leere Vorräte bleiben leer", () => {
+  const daten = datenLaden(rohdaten, { texte: texteDe });
+  const ninkasiMit = (teil) => {
+    const spiel = neuesSpiel(daten, 1, { spielart: "arena", arena: { karte: "arena_offen", ninkasi: teil, wellen: [[{ typ: "normwesen_1" }]] } });
+    return { spiel, ninkasi: spielerin(spiel.zustand) };
+  };
+  const { ninkasi: ungelernt } = ninkasiMit({});
+  const skills = { zaehigkeit_lehrling: 2000 };
+  const { spiel, ninkasi } = ninkasiMit({ skills });
+  assert.ok(hoechstwert(spiel, ninkasi, "lp") > ungelernt.werte.lp.aktuell, "Zähigkeit hebt den Höchstwert");
+  assert.equal(ninkasi.werte.lp.aktuell, hoechstwert(spiel, ninkasi, "lp"));
+  assert.equal(ninkasi.werte.pp.aktuell, ungelernt.werte.pp.aktuell);
+  assert.equal(ninkasiMit({ skills, werte: { lp: 40 } }).ninkasi.werte.lp.aktuell, 40);
 });
