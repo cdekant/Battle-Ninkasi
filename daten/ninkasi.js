@@ -39,21 +39,22 @@ export default {
         { name: "im_rausch", ab: 1200 }, { name: "sturzbetrunken", ab: 2000 }, { name: "vollrausch", ab: 3200 },
       ],
       regeneration: {
-        lp: [[0, 13], [600, 34], [1200, 13], [3200, 0]], // voll nüchtern in 770 Ticks, im Optimum bei 6 ‰ in 295, bei 12 ‰ in 770
+        // voll nüchtern in 770 Ticks, bei 4 ‰ in 500, im Optimum von 8 bis 16 ‰ in 286, bei 32 ‰ in 667, ab 64 ‰ in 1250
+        lp: [[0, 13], [400, 20], [800, 35], [1600, 35], [3200, 15], [6400, 8]],
         // nüchtern nichts, der Anstieg steil: 50 schon ab angeheitert (2 ‰), voll im Optimum bei 4 ‰ (beschwipst) in 150 Ticks,
         // bei 8 ‰ in 250, bei 12 ‰ in 400, bei 16 ‰ in 1000, ab 32 ‰ nichts mehr
         mp: [[0, 0], [200, 50], [400, 67], [800, 40], [1200, 25], [1600, 10], [3200, 0]],
-        pp: [[0, -30], [600, -10], [1600, 0]], // außerhalb des Kampfes nur Schwund, bei hohem Pegel kaum
+        pp: [[0, -30], [600, -10], [1200, 0], [1600, 10], [3200, 20]], // unter 12 ‰ Schwund, darüber kommen sie zurück; bei 16 ‰ voll in 1000 Ticks
       },
-      imKampf: { pp: 0 }, // LP und MP fließen im Kampf wie in der Ruhe, Skills heben sie dort darüber (imKampf.lp); PP schwinden dort nicht
+      schwundImKampf: { pp: 0 }, // jede Regeneration fließt im Kampf wie in der Ruhe, Skills heben sie dort darüber (imKampf.lp); PP schwinden dort nicht
       // Kampfespegel: PP je Treffer nach der Norm (Schlag von 100), ausgeteilt wie erlitten, mal Dauer des Schlags durch die
-      // Norm (ein Dolchstich die Hälfte); unter 2 ‰ nichts, bei 6 ‰ 2 PP, ab 16 ‰ 4 PP je Normschlag; so reicht ein
+      // Norm (ein Dolchstich die Hälfte); nüchtern 1 PP, bei 6 ‰ 2 PP, ab 16 ‰ 4 PP je Normschlag; so reicht ein
       // gewöhnlicher Kampf (etwa 3 Normschläge ausgeteilt, also 6 Dolchstiche, 1 bis 2 erlitten) bei 6 ‰ für eine
       // Psi-Fähigkeit (10 PP)
       // Pegel je Treffer: von sich aus nichts, erst Kampfrausch gibt dazu (daten/skills.js), und das erst ab angeheitert
       // (2 ‰), außer der göttliche Tier verschiebt die Kurve; nach den PP, so zählen die PP den Pegel vor dem Treffer
       kampfgewinn: {
-        pp: { jeTreffer: 200, kurve: [[200, 0], [600, 100], [1600, 200]] },
+        pp: { jeTreffer: 200, kurve: [[0, 50], [600, 100], [1600, 200]] },
         pegel: { jeTreffer: 0, kurve: [[199, 0], [200, 100]] },
       },
       // Strafen des Rauschs: ab berauscht (8 ‰) sinkt die Genauigkeit, im Rausch (ab 12 ‰) torkelt sie (nur Schritte) und

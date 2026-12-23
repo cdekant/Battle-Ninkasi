@@ -1,6 +1,6 @@
 # Battle Ninkasi - Grundlagen
 
-Stand: 2026-12-22
+Stand: 2026-12-23
 
 Mitprüfen bei Änderungen: [Charakter.md](Charakter.md), [Architektur.md](Architektur.md), [Wesen.md](Wesen.md), [Wirkungen.md](Wirkungen.md), [Welt.md](Welt.md), [Gegenstaende.md](Gegenstaende.md), [Tileset.md](Tileset.md), [Entwicklung.md](Entwicklung.md), [Ausblick.md](Ausblick.md), [Spielverlauf.md](Spielverlauf.md), [Fundus.md](Fundus.md), [Brauen.md](Brauen.md), [Stoffwechsel.md](Stoffwechsel.md), [Anzeige.md](Anzeige.md)
 
@@ -28,7 +28,7 @@ Umsetzung: teilweise, siehe [Welt.md](Welt.md), Ebenen und [Architektur.md](Arch
 + Magie und Psi sind getrennte Systeme mit eigenem Vorrat
 + Magie: gebunden an Ritual, Schrift und Alchemie, kostet neben MP auch Zeit und Material; langsamer, wirkt über die Zeit, etwas mehr in Richtung Crowd Control
 + Psi: rein geistig, meist sofort, auch über Zeit, hohes Risiko, hoher Ertrag; wirkt vornehmlich auf Einzelziele (Gedanken, Furcht, Kontrolle, Teleport, Vorahnung); Wirksamkeit und Risiko steigen mit dem Pegel; jede Ninkasi kann durch Zeitblinzeln einen Zug zurückgehen, der Zufall fällt dabei nicht neu aus (siehe [Skills.md](Skills.md), Psi)
-+ Der Pegel ist die Achse des Spielkerns: jeder Vorrat regeneriert mit eigenem Verlauf über ihm, LP und MP jederzeit, im Kampf wie in der Ruhe, die PP als Kampfespegel nur im Kampf; die Stufen des Rauschs bringen Strafen, Psi Risiko und Glimmer, bleibt Ninkasi zu lange nüchtern, dürstet sie; Magie lebt von leichtem Pegel, Psi von hohem, Mischbuilds müssen ihren Rausch planen; im Einzelnen in [Stoffwechsel.md](Stoffwechsel.md)
++ Der Pegel ist die Achse des Spielkerns: jeder Vorrat regeneriert mit eigenem Verlauf über ihm, im Kampf wie in der Ruhe, die PP als Kampfespegel dazu mit jedem Treffer; die Stufen des Rauschs bringen Strafen, Psi Risiko und Glimmer, bleibt Ninkasi zu lange nüchtern, dürstet sie; Magie lebt von leichtem Pegel, Psi von hohem, Mischbuilds müssen ihren Rausch planen; im Einzelnen in [Stoffwechsel.md](Stoffwechsel.md)
 + Waffen und Rüstung verlieren nur unter Umständen an Haltbarkeit, durch besondere Wirkungen wie Säure: einfache Treffer nutzen Rüstung nie ab, gewöhnlicher Gebrauch Waffen nur in seltensten Fällen, denn Pflege als Pflichtarbeit soll es nicht geben (anders als in Brogue); Säure trifft sie nur mäßig, Leder ist gegen sie unempfindlich, und Säureschutz ist leicht zu bekommen (siehe [Brauen.md](Brauen.md), Absud); ein Stück kann mehrere Verzauberungen und Anstriche zugleich tragen; gegen den Verschleiß gibt es wirksame Gegenmaßnahmen, die weder schwer noch teuer sind (Pflege über Kennerschaft, siehe [Skills.md](Skills.md), Wahrnehmung, und Reparatur über das Handwerk, siehe [Skills.md](Skills.md), Anlagen und Fallen)
 + Gegenstände wirken nur angelegt, das Gepäck ist Vorrat: Waffen, Rüstung, Schmuck und Zauberstäbe geben ihre Werte und Fähigkeiten erst in der Hand oder am Körper, ein Wechsel kostet Zeit; aus dem Gepäck wird nur getrunken, gelesen, geworfen und verbraucht; Ausnahmen sind passive Wirkungen wie ein Bier, das einmal vor dem Tod bewahrt
 + Rüstung gehört immer zu einer von zwei Familien, leicht oder schwer; das Gewicht ist davon unabhängig ein eigener Wert des Stücks

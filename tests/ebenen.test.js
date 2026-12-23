@@ -205,9 +205,10 @@ test("Datenprüfung: Abfolge, Starttiefe, feste Karte, Population und Tabellen",
 // neu mit 0.100.107 für die Tontafeln von Segen und Fluch und die Fluchpriesterin (mit den alten Ebenen und Populationen
 // blieben die Werte gleich); neu mit 0.100.108 für die MP-Kurve ohne Regeneration bei Pegel 0 (mit der alten Kurve blieben
 // die Werte gleich); neu mit 0.100.109 für LP und MP, die im Kampf fließen (mit imKampf 0 für beide blieben die Werte
-// gleich).
+// gleich); neu mit 0.100.113 für Ninkasis Kurven der LP und PP und schwundImKampf (mit dem alten Stoffwechsel blieben die
+// Werte gleich).
 test("Erzeugung in Schritten: dieselben Ebenen wie vorher", () => {
-  const erwartet = { 1: "a8d1aae2922bbc8c", 2: "99a9d15309bf18fc", 3: "5d602eae84ab3f33", 42: "ce676fea241345c2", 4711: "641e507f8d910504" };
+  const erwartet = { 1: "912fd3d3ee89e81e", 2: "d050c62b9c79b99e", 3: "d1914d09cf958f3e", 42: "97ae970d60e5fa48", 4711: "e269a8fb244d4a98" };
   // gerechnet in werkzeuge/fingerabdruck.js (ohne Erinnerung der Karte und Duft); mit --ohne prüft das Werkzeug, dass ein
   // neues Feld die Ebenen nur durch sein Dasein ändert
   assert.deepEqual(fingerabdruecke(DATEN), erwartet);

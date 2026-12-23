@@ -1003,7 +1003,7 @@ export default {
   "ui.wert.kosten.trinken": "Time to drink",
   "ui.wert.kosten.werfen": "Time to throw",
   "ui.wert.kritfaktor": "Critical hit strength",
-  "ui.wert.kurvenverschiebung.kampfgewinn.pp": "Level needed for PP in combat",
+  "ui.wert.kurvenverschiebung.kampfgewinn.pp": "Level needed for more PP in combat",
   "ui.wert.kurvenverschiebung.kampfgewinn.pegel": "Level needed for Battle Frenzy",
   "ui.wert.lautloserTod": "Silent death",
   "ui.wert.nachruecken.abstand": "Time between pursuers",

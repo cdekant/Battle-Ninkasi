@@ -11,7 +11,9 @@ import { hakenAusloesen } from "../src/kern/ereignisse.js";
 import "../src/systeme/tod.js";
 import "../src/systeme/kampfzustand.js";
 import { rateBeimPegel, optimalerPegel, wirksameRate, gewinnJeTreffer, rauschstufe, rauschchance } from "../src/systeme/stoffwechsel.js";
-import { rohdaten } from "../src/inhalt.js";
+import { rohdaten, texteDe as texte } from "../src/inhalt.js";
+import { datenLaden, neuesSpiel } from "../src/kern/spiel.js";
+import { spielerin } from "../src/kern/zustand.js";
 import { nahkampf } from "../src/systeme/kampf.js";
 import { wertAufKurve, stelleDesHoechstwerts } from "../src/kern/kurven.js";
 
@@ -19,7 +21,7 @@ const welttick = (spiel, anzahl = 1) => {
   for (let i = 0; i < anzahl; i++) holen("welttick", "stoffwechsel")(spiel);
 };
 
-function spielMitTrinkerin({ pegel = 0, lp = 50, mp = 50, pp = 50, regeneration = {}, abbauHundertstel = 0, stufen = [], rausch, imKampf, kampfgewinn } = {}) {
+function spielMitTrinkerin({ pegel = 0, lp = 50, mp = 50, pp = 50, regeneration = {}, abbauHundertstel = 0, stufen = [], rausch, imKampf, schwundImKampf, kampfgewinn } = {}) {
   const spiel = { ...miniSpiel(["###", "#.#", "###"]), hoerer: [] };
   const trinkerin = entitaetErzeugen(spiel.zustand, {
     fraktion: "feinde",
@@ -30,7 +32,7 @@ function spielMitTrinkerin({ pegel = 0, lp = 50, mp = 50, pp = 50, regeneration 
       pp: { grundwert: 100, anfangswert: pp },
       pegel: { anfangswert: pegel },
     }),
-    stoffwechsel: { abbauHundertstel, stufen, rausch, regeneration, imKampf, kampfgewinn },
+    stoffwechsel: { abbauHundertstel, stufen, rausch, regeneration, imKampf, schwundImKampf, kampfgewinn },
   });
   const meldungen = [];
   hoererAnmelden(spiel, (meldung) => meldungen.push(meldung));
@@ -121,7 +123,7 @@ test("Schwund der LP tötet nach dem Vorgang, Ursache ist der Schwund", () => {
 });
 
 test("Im Kampf gilt der Anteil aus imKampf, ein Modifikator hebt ihn auch über 100, danach wirkt wieder die volle Rate", () => {
-  const { spiel, trinkerin } = spielMitTrinkerin({ regeneration: { lp: [[0, 100]], mp: [[0, 100]], pp: [[0, -100]] }, imKampf: { lp: 0, pp: 0 } });
+  const { spiel, trinkerin } = spielMitTrinkerin({ regeneration: { lp: [[0, 100]], mp: [[0, 100]], pp: [[0, -100]] }, imKampf: { lp: 0 }, schwundImKampf: { pp: 0 } });
   spiel.daten.regeln.kampf = { ...spiel.daten.regeln.kampf, nachwirkung: 500 };
   trinkerin.kampfZuletzt = spiel.zustand.zeit;
   welttick(spiel);
@@ -135,6 +137,28 @@ test("Im Kampf gilt der Anteil aus imKampf, ein Modifikator hebt ihn auch über 
   spiel.zustand.zeit += 500;
   assert.equal(wirksameRate(spiel, trinkerin, "lp"), 100, "außerhalb des Kampfes zählt der Anteil nicht");
   assert.equal(wirksameRate(spiel, trinkerin, "pp"), -100, "nach der Nachwirkung gilt die Kurve");
+});
+
+test("Ninkasis PP: nur der Schwund ruht im Kampf, bei hohem Pegel kommen sie im Kampf wie in der Ruhe zurück", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const raten = (pegel) => {
+    ninkasi.werte.pegel.aktuell = pegel;
+    delete ninkasi.kampfZuletzt;
+    const inRuhe = wirksameRate(spiel, ninkasi, "pp");
+    ninkasi.kampfZuletzt = spiel.zustand.zeit;
+    return [inRuhe, wirksameRate(spiel, ninkasi, "pp")];
+  };
+  const [ruheNuechtern, kampfNuechtern] = raten(0), [ruheRausch, kampfRausch] = raten(1600);
+  assert.ok(ruheNuechtern < 0);
+  assert.equal(kampfNuechtern, 0, "im Kampf kein Schwund");
+  assert.ok(ruheRausch > 0, "im Rausch kommen sie zurück");
+  assert.equal(kampfRausch, ruheRausch);
+  ninkasi.werte.pegel.aktuell = 0;
+  const nuechtern = gewinnJeTreffer(spiel, ninkasi, "pp");
+  assert.ok(nuechtern > 0, "jeder Treffer bringt PP, auch nüchtern");
+  ninkasi.werte.pegel.aktuell = 600;
+  assert.ok(gewinnJeTreffer(spiel, ninkasi, "pp") > nuechtern, "mit Pegel mehr");
 });
 
 function zweiImKampf({ pegel }) {

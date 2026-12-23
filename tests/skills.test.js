@@ -1899,7 +1899,7 @@ test("Grundgerüst Kampfrausch: kein Abbau im Kampf, Treffer heben den Pegel ab 
   assert.equal(ninkasi.werte.durst.aktuell, 0, "der Treffer löscht den Durst");
 });
 
-test("Grundgerüst Rauschgeist: vier Tiers vierteln den Schwund, bringen nüchtern PP, mehr im Rausch und dreifach bei Krits", () => {
+test("Grundgerüst Rauschgeist: vier Tiers vierteln den Schwund, heben den Gewinn bei jedem Pegel, nüchtern noch mehr und dreifach bei Krits", () => {
   const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
   const ninkasi = spielerin(spiel.zustand);
   const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "rauschgeist");
@@ -1912,8 +1912,7 @@ test("Grundgerüst Rauschgeist: vier Tiers vierteln den Schwund, bringen nüchte
   };
   ninkasi.werte.pegel.aktuell = 0;
   const schwundNuechtern = -rateBeimPegel(spiel, ninkasi, "pp");
-  assert.equal(beiPegel(0), 0, "ohne Skill nüchtern kein Gewinn");
-  const imRausch = beiPegel(600), knappDarunter = beiPegel(599);
+  const nuechtern = beiPegel(0), imRausch = beiPegel(600);
   const nachVerschiebung = beiPegel(-summe(meister));
   assert.equal(beiPegel(600, true), imRausch, "ohne göttlich zählt ein Krit wie ein Treffer");
 
@@ -1924,12 +1923,12 @@ test("Grundgerüst Rauschgeist: vier Tiers vierteln den Schwund, bringen nüchte
 
   stufeSetzen(ninkasi, geselle, schwellenVon(spiel, skillVon(spiel, geselle))[4]);
   assert.equal(beiPegel(600), Math.round((imRausch * (100 + summe(geselle))) / 100));
-  assert.equal(beiPegel(600), imRausch * 1.5, "Geselle: anderthalbfach im Rausch");
-  assert.equal(beiPegel(599), knappDarunter, "darunter ohne Bonus");
+  assert.equal(beiPegel(600), imRausch * 1.5, "Geselle: anderthalbfach");
+  assert.equal(beiPegel(0), nuechtern * 1.5, "auch nüchtern");
 
   stufeSetzen(ninkasi, meister, schwellenVon(spiel, skillVon(spiel, meister))[4]);
-  assert.equal(beiPegel(0), nachVerschiebung);
-  assert.ok(beiPegel(0) > 0, "Meister: nüchtern Gewinn");
+  assert.equal(beiPegel(0), nachVerschiebung * 1.5, "Meister: nüchtern so viel wie sonst bei höherem Pegel");
+  assert.ok(nachVerschiebung > nuechtern);
 
   stufeSetzen(ninkasi, goettlich, schwellenVon(spiel, skillVon(spiel, goettlich))[4]);
   assert.equal(beiPegel(0, true), (beiPegel(0) * (100 + summe(goettlich))) / 100);

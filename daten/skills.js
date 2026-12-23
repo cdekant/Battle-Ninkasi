@@ -70,7 +70,7 @@ const LEBER = {
 };
 
 // LP-Regeneration: die LP regenerieren schneller, +7 % je Stufe wie bei Zähigkeit; bei "multiplizieren" mal 1,35 je
-// vollendetem Tier, über alle vier rund mal 3,3: Ninkasi ist im Optimum der Kurve in rund 89 statt 295 Weltticks voll,
+// vollendetem Tier, über alle vier rund mal 3,3: Ninkasi ist im Optimum der Kurve in rund 86 statt 286 Weltticks voll,
 // nüchtern in 233 statt 770; mit voller Zähigkeit braucht sie so lange wie zu Beginn. Das Optimum bleibt, wo es ist
 const LP_REGENERATION = {
   set: "lp_regeneration", primaer: "koerperlichkeit", sekundaer: "trinkfestigkeit",
@@ -102,9 +102,9 @@ const KAMPF_MP_REGENERATION = {
 
 // Rauschgeist: die PP schwinden außerhalb des Kampfes weniger und kommen im Kampf leichter (daten/ninkasi.js,
 // stoffwechsel.regeneration.pp und kampfgewinn.pp, src/systeme/stoffwechsel.js). Lehrling: Schwund -15 % je Stufe, mal
-// 0,25 (nüchtern 30 → 7,5 Hundertstel je Welttick). Geselle: Gewinn je Treffer +10 % je Stufe ab 6 ‰, mal 1,5 im Rausch.
-// Meister: die Kurve des Gewinns -80 Pegel je Stufe, 4 ‰ nach links: nüchtern 1 PP je Treffer statt 0, bei 2 ‰ 2 PP wie
-// sonst erst bei 6 ‰. Göttlich: ein Krit, ausgeteilt wie erlitten, +40 % je Stufe, bringt das Dreifache des Gewinns.
+// 0,25 (nüchtern 30 → 7,5 Hundertstel je Welttick). Geselle: Gewinn je Treffer +10 % je Stufe, mal 1,5 bei jedem Pegel.
+// Meister: die Kurve des Gewinns -80 Pegel je Stufe, 4 ‰ nach links: nüchtern 1,7 PP je Treffer statt 1, bei 2 ‰ 2 PP wie
+// sonst erst bei 6 ‰, den Höchstwert schon ab 12 ‰. Göttlich: ein Krit, ausgeteilt wie erlitten, +40 % je Stufe, bringt das Dreifache des Gewinns.
 const RAUSCHGEIST = { set: "rauschgeist", primaer: "sinnlichkeit", sekundaer: "trinkfestigkeit" };
 
 // Kampfrausch: der Kampf selbst hebt den Pegel (stoffwechsel.kampfgewinn.pegel in daten/ninkasi.js, Grundwert 0, Kurve
@@ -1036,7 +1036,7 @@ export default {
   },
   rauschgeist_geselle: {
     ...RAUSCHGEIST, text: "skill.rauschgeist_geselle", tier: 2,
-    jeStufe: [{ ziel: "kampfgewinn.pp", art: "prozent", betrag: 10, wenn: [{ bedingung: "pegel_ab", wert: 600 }] }],
+    jeStufe: [{ ziel: "kampfgewinn.pp", art: "prozent", betrag: 10 }],
   },
   rauschgeist_meister: {
     ...RAUSCHGEIST, text: "skill.rauschgeist_meister", tier: 3,

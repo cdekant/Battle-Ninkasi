@@ -1030,7 +1030,7 @@ export default {
   "ui.wert.kosten.trinken": "Zeit fürs Trinken",
   "ui.wert.kosten.werfen": "Zeit fürs Werfen",
   "ui.wert.kritfaktor": "Stärke kritischer Treffer",
-  "ui.wert.kurvenverschiebung.kampfgewinn.pp": "Nötiger Pegel für PP im Kampf",
+  "ui.wert.kurvenverschiebung.kampfgewinn.pp": "Nötiger Pegel für mehr PP im Kampf",
   "ui.wert.kurvenverschiebung.kampfgewinn.pegel": "Nötiger Pegel für Kampfrausch",
   "ui.wert.lautloserTod": "Lautloser Tod",
   "ui.wert.nachruecken.abstand": "Zeit zwischen Nachrückenden",

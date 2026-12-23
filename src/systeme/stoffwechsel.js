@@ -1,5 +1,5 @@
 // Stoffwechsel: je Welttick Regeneration oder Schwund nach Kurven über dem Pegel, danach Abbau des Pegels;
-// im Kampf gilt der Anteil der Raten aus imKampf (bei den PP 0), dafür bringt jeder Treffer Gewinn nach kampfgewinn (Kampfespegel).
+// im Kampf gilt der Anteil der Raten aus imKampf und schwundImKampf, dazu bringt jeder Treffer Gewinn nach kampfgewinn (Kampfespegel).
 // Der Wert "pegel" zählt in Hundertstel Promille (100 = 1 ‰) und ist nach oben offen.
 // Komponente in den Daten:
 //   stoffwechsel: {
@@ -7,7 +7,8 @@
 //     stufen: [{ name: "angeheitert", ab: 200 }, ...],  // Stufen des Rauschs aufsteigend; darunter "nuechtern";
 //                                         // Über- und Unterschreiten wird gemeldet, Texte rausch.<name>
 //     regeneration: { lp: [[0, 30], [150, 80]], ... },  // je Wert eine Kurve: [pegel, Hundertstel je Welttick]
-//     imKampf: { pp: 0 },                 // Prozent der Rate im Kampf (systeme/kampfzustand.js), fehlt ein Wert: 100
+//     imKampf: { lp: 50 },                // Prozent der Regeneration im Kampf (systeme/kampfzustand.js), fehlt ein Wert: 100
+//     schwundImKampf: { pp: 0 },          // Prozent des Schwunds im Kampf, fehlt ein Wert: 100
 //     kampfgewinn: { pp: { jeTreffer: 200, kurve: [[50, 0], [150, 100]] } },  // Hundertstel je Treffer nach der Norm,
 //     rausch: {                           // Strafen des Rauschs über dem Pegel
 //       befehle: [{ veraenderer, chance: kurve, ...parameter }],  // Befehlsveränderer (systeme/befehlsveraenderer.js)
@@ -23,7 +24,8 @@
 //   "schwund.<wert>"            Plus oder Prozent auf den Betrag einer negativen Rate
 //   "kurvenverschiebung.<wert>" Plus verschiebt die Kurve nach rechts (z.B. Optimum der LP nach oben)
 //   "abbau.pegel"               Plus oder Prozent auf den Abbau des Pegels
-//   "imKampf.<wert>"            Plus in Prozentpunkten auf den Anteil der Rate im Kampf (auch über 100, z.B. Kampf-LP-Regeneration)
+//   "imKampf.<wert>"            Plus in Prozentpunkten auf den Anteil der Regeneration im Kampf (auch über 100, z.B. Kampf-LP-Regeneration)
+//   "schwundImKampf.<wert>"     Plus in Prozentpunkten auf den Anteil des Schwunds im Kampf
 //   "kampfgewinn.<wert>"        Plus oder Prozent auf den Gewinn je Treffer, mit Tag "ausgeteilt" oder "erlitten" nur
 //                               auf eine Seite (Kampfrausch); danach gilt die Kurve
 //   "kurvenverschiebung.kampfgewinn.<wert>"  Plus verschiebt die Kurve des Gewinns, negativ zu niedrigerem Pegel (Rauschgeist)
@@ -55,16 +57,18 @@ export function rateBeimPegel(spiel, entitaet, wertName) {
   return 0;
 }
 
-// Anteil der Rate im Kampf in Prozent, nie negativ, mit Modifikatoren auch über 100; außerhalb des Kampfes immer 100
-export function anteilImKampf(spiel, entitaet, wertName) {
+// Anteil der Rate im Kampf in Prozent, nie negativ, mit Modifikatoren auch über 100; außerhalb des Kampfes immer 100;
+// art: "imKampf" für die Regeneration, "schwundImKampf" für den Schwund
+export function anteilImKampf(spiel, entitaet, wertName, art = "imKampf") {
   if (!imKampf(spiel, entitaet)) return 100;
-  const anteil = modifiziert(spiel, entitaet, `imKampf.${wertName}`, entitaet.stoffwechsel.imKampf?.[wertName] ?? 100);
+  const anteil = modifiziert(spiel, entitaet, `${art}.${wertName}`, entitaet.stoffwechsel[art]?.[wertName] ?? 100);
   return Math.max(0, anteil);
 }
 
 // Rate, die im nächsten Welttick wirkt: Rate beim Pegel mal Anteil im Kampf
 export function wirksameRate(spiel, entitaet, wertName) {
-  return prozentVon(rateBeimPegel(spiel, entitaet, wertName), anteilImKampf(spiel, entitaet, wertName)) + 0;
+  const rate = rateBeimPegel(spiel, entitaet, wertName);
+  return prozentVon(rate, anteilImKampf(spiel, entitaet, wertName, rate < 0 ? "schwundImKampf" : "imKampf")) + 0;
 }
 
 // Gewinn eines Werts je Treffer in Hundertsteln beim aktuellen Pegel, mit Modifikatoren, nie negativ; die Kurve gilt nach
@@ -119,7 +123,7 @@ function filmrissWuerfeln(spiel, entitaet) {
   effektAnwenden(spiel, filmriss.effekt, { quelleId: entitaet.id, zielId: entitaet.id, ursprung: position, zielfeld: position, ursache: "zustand", kettentiefe: 0, mittel: { art: "filmriss" } });
 }
 
-// Pegel mit der schnellsten Regeneration eines Werts, z.B. für die Anzeige des LP-Optimums
+// Pegel mit der schnellsten Regeneration eines Werts, bei einer Hochebene ihr Beginn, z.B. für die Anzeige des LP-Optimums
 export function optimalerPegel(spiel, entitaet, wertName) {
   const kurve = entitaet.stoffwechsel?.regeneration?.[wertName];
   if (!kurve) return undefined;
