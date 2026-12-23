@@ -69,7 +69,7 @@ Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Stoffwechsel; offen: Fehlschl�
 
 ## Psi und Pegel
 
-+ Wirksamkeit und Risiko der Psi steigen mit dem Pegel: nüchtern Fehlschläge, im Rausch der Rückschlag (Psi-Schaden an Ninkasi), sturzbetrunken dazu der Kontrollverlust (für eine Weile verwirrt, auch gegen Verbündete)
++ Wirksamkeit und Risiko der Psi steigen mit dem Pegel, an denselben Stufen wie die Strafen des Rauschs: ihr Schaden wächst, und ihre Zustände halten länger, doch auch der Rückschlag trifft härter; nüchtern drohen Fehlschläge, im Rausch der Rückschlag (Psi-Schaden an Ninkasi), sturzbetrunken dazu der Kontrollverlust (für eine Weile verwirrt, auch gegen Verbündete)
 + Glimmer: jede Psi-Fähigkeit hebt ihn, umso mehr, je höher der Pegel; er bleibt für den ganzen Lauf, die Gefahr steigt also mit der Zeit; über Schwellen des Glimmers erscheinen Psi-Jägerinnen, gewürfelt beim Betreten einer Ebene (sie trifft zu einer zufälligen Zeit ein) und bei jeder Psi-Fähigkeit (dann meist mitten im Kampf); sie wissen, wo Ninkasi ist, wenn Abschirmen sie nicht blendet; ihr Auftreten senkt den Glimmer wieder ein Stück, ohne dass er von selbst schwindet; Abschirmen lässt ihn langsamer wachsen, hält die Jägerinnen fern und lässt ihn mit jedem Sieg über eine sinken (siehe [Skills.md](Skills.md), Psi); sie geben EP wie andere Gegner; wer die Mechaniken kennt, besiegt sie irgendwann verlässlich; später werden die Geister früherer Läufe zu den Jägerinnen (siehe [Ausblick.md](Ausblick.md), Geister früherer Läufe)
 
 Umsetzung: siehe [Wesen.md](Wesen.md), Glimmer, und [Wirkungen.md](Wirkungen.md), Fähigkeiten

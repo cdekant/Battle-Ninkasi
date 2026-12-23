@@ -2,8 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { miniSpiel } from "./hilfen.js";
 import { entitaetErzeugen } from "../src/kern/zustand.js";
-import { werteAusDaten, modifikatorHinzufuegen } from "../src/kern/werte.js";
-import { wertAendern } from "../src/kern/effekte.js";
+import { werteAusDaten, modifikatorHinzufuegen, modifiziert } from "../src/kern/werte.js";
+import { wertAendern, effektAnwenden } from "../src/kern/effekte.js";
 import { holen } from "../src/kern/register.js";
 import { hoererAnmelden } from "../src/kern/ereignisse.js";
 import { vorgangAbschliessen } from "../src/kern/vorgang.js";
@@ -252,4 +252,38 @@ test("Ninkasis Regeneration erfüllt die Norm in Weltticks bis zur vollen Leiste
   assert.equal(wertAufKurve(ninkasi.stoffwechsel.regeneration.mp, 0), 0, "nüchtern kommen keine MP zurück");
   assert.equal(ticksBisVoll("mp", stelleDesHoechstwerts(ninkasi.stoffwechsel.regeneration.mp)), norm.mp.optimum);
   assert.ok(stelleDesHoechstwerts(ninkasi.stoffwechsel.regeneration.mp) < stelleDesHoechstwerts(ninkasi.stoffwechsel.regeneration.lp), "das Optimum der MP liegt bei leichterem Pegel als das der LP");
+});
+
+test("Rausch und Psi: an jeder Schwelle der Strafen wachsen Schaden und Dauer der Psi, sonst nichts", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const beiPegel = (pegel, ziel, tags) => {
+    ninkasi.werte.pegel.aktuell = pegel;
+    return modifiziert(spiel, ninkasi, ziel, 1000, { tags });
+  };
+  const schwellen = ninkasi.stoffwechsel.rausch.modifikatoren.filter(({ ziel }) => ziel === "genauigkeit").map(({ wenn }) => wenn[0].wert);
+  for (const ziel of ["schaden", "zustandsdauer_wirken"]) {
+    const ohneRausch = beiPegel(0, ziel, ["psi"]);
+    assert.equal(beiPegel(schwellen[0] - 1, ziel, ["psi"]), ohneRausch, "unter der ersten Schwelle kein Bonus");
+    let vorher = ohneRausch;
+    for (const schwelle of schwellen) {
+      const wert = beiPegel(schwelle, ziel, ["psi"]);
+      assert.ok(wert > vorher, `${ziel} wächst bei ${schwelle}`);
+      vorher = wert;
+    }
+    for (const tags of [["nahkampf"], ["magie"]]) assert.equal(beiPegel(schwellen.at(-1), ziel, tags), beiPegel(0, ziel, tags), `${ziel} ${tags}: unberührt`);
+  }
+});
+
+test("Rausch und Psi: auch der Rückschlag trifft Ninkasi härter", () => {
+  const rueckschlag = (pegel) => {
+    const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1), ninkasi = spielerin(spiel.zustand);
+    Object.assign(ninkasi.stoffwechsel, { regeneration: {} });
+    ninkasi.werte.pegel.aktuell = pegel;
+    const mengen = [];
+    hoererAnmelden(spiel, (meldung) => { if (meldung.art === "schaden") mengen.push(meldung.menge); });
+    for (let i = 0; i < 10; i++) effektAnwenden(spiel, "psi_rueckschlag", { quelleId: ninkasi.id, urheberId: ninkasi.id, zielId: ninkasi.id, ursprung: ninkasi.position, zielfeld: ninkasi.position, ursache: "faehigkeit", kettentiefe: 0, tags: ["psi"] });
+    return mengen.reduce((summe, menge) => summe + menge, 0);
+  };
+  assert.ok(rueckschlag(3200) > rueckschlag(0));
 });

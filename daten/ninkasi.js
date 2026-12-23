@@ -64,7 +64,16 @@ export default {
           { veraenderer: "abweichen", nurSchritte: true, chance: [[1199, 0], [1200, 5], [2000, 15], [3200, 30]] },
           { veraenderer: "daneben_schlagen", chance: [[1199, 0], [1200, 5], [2000, 15], [3200, 30]] },
         ],
-        modifikatoren: [800, 1200, 2000, 3200].map((wert) => ({ ziel: "genauigkeit", art: "plus", betrag: -5, wenn: [{ bedingung: "pegel_ab", wert }] })),
+        // Lohn des Rauschs: an denselben Schwellen wächst die Wirkung der Psi, Schaden (auch der Rückschlag) und Dauer ihrer
+        // Zustände, zusammen +10, +25, +50 und +75 %
+        modifikatoren: [[800, 10], [1200, 15], [2000, 25], [3200, 25]].flatMap(([wert, psiProzent]) => {
+          const wenn = [{ bedingung: "pegel_ab", wert }];
+          return [
+            { ziel: "genauigkeit", art: "plus", betrag: -5, wenn },
+            { ziel: "schaden", tag: "psi", art: "prozent", betrag: psiProzent, wenn },
+            { ziel: "zustandsdauer_wirken", tag: "psi", art: "prozent", betrag: psiProzent, wenn },
+          ];
+        }),
       },
       // Filmriss im Vollrausch: alle 100 Weltticks außerhalb des Kampfes 3 % ab 32 ‰, 10 % bei 48 ‰, 25 % ab 64 ‰
       filmriss: { alleTicks: 100, chance: [[3199, 0], [3200, 3], [4800, 10], [6400, 25]], effekt: "filmriss" },

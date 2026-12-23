@@ -206,9 +206,10 @@ test("Datenprüfung: Abfolge, Starttiefe, feste Karte, Population und Tabellen",
 // blieben die Werte gleich); neu mit 0.100.108 für die MP-Kurve ohne Regeneration bei Pegel 0 (mit der alten Kurve blieben
 // die Werte gleich); neu mit 0.100.109 für LP und MP, die im Kampf fließen (mit imKampf 0 für beide blieben die Werte
 // gleich); neu mit 0.100.113 für Ninkasis Kurven der LP und PP und schwundImKampf (mit dem alten Stoffwechsel blieben die
-// Werte gleich).
+// Werte gleich); neu mit 0.100.114 für den Lohn des Rauschs, stärkere Psi in rausch.modifikatoren (mit den alten blieben
+// die Werte gleich).
 test("Erzeugung in Schritten: dieselben Ebenen wie vorher", () => {
-  const erwartet = { 1: "912fd3d3ee89e81e", 2: "d050c62b9c79b99e", 3: "d1914d09cf958f3e", 42: "97ae970d60e5fa48", 4711: "e269a8fb244d4a98" };
+  const erwartet = { 1: "aa59c941634d4f03", 2: "597c7db1c3031d7d", 3: "891e923174a5e6ac", 42: "d29ee2634962dfef", 4711: "1caa1821494d2891" };
   // gerechnet in werkzeuge/fingerabdruck.js (ohne Erinnerung der Karte und Duft); mit --ohne prüft das Werkzeug, dass ein
   // neues Feld die Ebenen nur durch sein Dasein ändert
   assert.deepEqual(fingerabdruecke(DATEN), erwartet);
