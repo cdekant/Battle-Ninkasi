@@ -100,6 +100,13 @@ const KAMPF_MP_REGENERATION = {
   jeStufe: [{ ziel: "imKampf.mp", art: "plus", betrag: 10 }],
 };
 
+// PP-Regeneration: der Rausch hält die PP schon bei niedrigerem Pegel (daten/ninkasi.js, stoffwechsel.regeneration.pp,
+// src/systeme/stoffwechsel.js). Lehrling und Meister: die Kurve je -80 Pegel je Stufe, zusammen 8 ‰ nach links: die PP
+// kommen ab 8 bzw. 4 statt 12 ‰ zurück, nüchtern schwinden 17 bzw. 7 statt 30 Hundertstel je Welttick. Geselle: +10 % je
+// Stufe auf die Rate, mal 1,5. Göttlich: im Kampf je Stufe 80 Prozentpunkte mehr Anteil der Rate, bis 500 %: mit allen
+// Tiers bei 12 ‰ knapp 1 PP je Welttick, in einem Kampf also etwa eine Psi-Fähigkeit (10 PP)
+const PP_REGENERATION = { set: "pp_regeneration", primaer: "sinnlichkeit", sekundaer: "trinkfestigkeit" };
+
 // Rauschgeist: die PP schwinden außerhalb des Kampfes weniger und kommen im Kampf leichter (daten/ninkasi.js,
 // stoffwechsel.regeneration.pp und kampfgewinn.pp, src/systeme/stoffwechsel.js). Lehrling: Schwund -15 % je Stufe, mal
 // 0,25 (nüchtern 30 → 7,5 Hundertstel je Welttick). Geselle: Gewinn je Treffer +10 % je Stufe, mal 1,5 bei jedem Pegel.
@@ -1029,6 +1036,22 @@ export default {
   kampf_mp_regeneration_goettlich: {
     ...KAMPF_MP_REGENERATION, text: "skill.kampf_mp_regeneration_goettlich", tier: 4,
     voraussetzungen: [{ skill: "mp_regeneration_lehrling", stufe: 5 }, { skill: "mp_regeneration_geselle", stufe: 4 }],
+  },
+  pp_regeneration_lehrling: {
+    ...PP_REGENERATION, text: "skill.pp_regeneration_lehrling", tier: 1,
+    jeStufe: [{ ziel: "kurvenverschiebung.pp", art: "plus", betrag: -80 }],
+  },
+  pp_regeneration_geselle: {
+    ...PP_REGENERATION, text: "skill.pp_regeneration_geselle", tier: 2,
+    jeStufe: [{ ziel: "regeneration.pp", art: "prozent", betrag: 10 }],
+  },
+  pp_regeneration_meister: {
+    ...PP_REGENERATION, text: "skill.pp_regeneration_meister", tier: 3,
+    jeStufe: [{ ziel: "kurvenverschiebung.pp", art: "plus", betrag: -80 }],
+  },
+  pp_regeneration_goettlich: {
+    ...PP_REGENERATION, text: "skill.pp_regeneration_goettlich", tier: 4,
+    jeStufe: [{ ziel: "imKampf.pp", art: "plus", betrag: 80 }],
   },
   rauschgeist_lehrling: {
     ...RAUSCHGEIST, text: "skill.rauschgeist_lehrling", tier: 1,

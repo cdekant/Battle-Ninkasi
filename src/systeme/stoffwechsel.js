@@ -22,7 +22,7 @@
 // Negative Kurvenwerte sind Schwund. Modifikatoren (siehe kern/werte.js):
 //   "regeneration.<wert>"       Plus oder Prozent auf eine positive Rate
 //   "schwund.<wert>"            Plus oder Prozent auf den Betrag einer negativen Rate
-//   "kurvenverschiebung.<wert>" Plus verschiebt die Kurve nach rechts (z.B. Optimum der LP nach oben)
+//   "kurvenverschiebung.<wert>" Plus verschiebt die Kurve nach rechts (z.B. Optimum der LP nach oben), negativ nach links (PP-Regeneration)
 //   "abbau.pegel"               Plus oder Prozent auf den Abbau des Pegels
 //   "imKampf.<wert>"            Plus in Prozentpunkten auf den Anteil der Regeneration im Kampf (auch über 100, z.B. Kampf-LP-Regeneration)
 //   "schwundImKampf.<wert>"     Plus in Prozentpunkten auf den Anteil des Schwunds im Kampf

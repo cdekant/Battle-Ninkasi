@@ -1,6 +1,6 @@
 # Battle Ninkasi - Skills
 
-Stand: 2026-12-23
+Stand: 2026-12-24
 
 Mitprüfen bei Änderungen: [Charakter.md](Charakter.md), [Wesen.md](Wesen.md), [Welt.md](Welt.md), [Gegenstaende.md](Gegenstaende.md), [Wirkungen.md](Wirkungen.md), [Texte.md](Texte.md), [Brauen.md](Brauen.md), [Stoffwechsel.md](Stoffwechsel.md), [Entwicklung.md](Entwicklung.md)
 
@@ -32,7 +32,7 @@ Die Archetypen aus [Spielverlauf.md](Spielverlauf.md), Was zwei Läufe untersche
 + Meuchelmörderin: Nahkampf allgemein, Kurze Klingen, Spezialisierung Dolch, Schleichen, Präzision, Bestreichen, Leichte Rüstung, Ausweichen, Werfen
 + Jägerin: Fernkampf allgemein, Spannwaffen, Spezialisierung Bogen, Fernsicht, Dauerlauf, Leichte Rüstung; das Tier mit Wesenskunde allgemein, Tiere und Führung, sobald es Begleiter gibt
 + Brau-Magierin: Magie allgemein, Bann, Zerstörung, Fokus, Alchemie, Werfen, MP-Regeneration, Meditation, Brauen allgemein
-+ Rausch-Seherin: Psi allgemein, Kontrolle, Furcht, Selbstbeherrschung, Schärfe, Rauschgeist, Kampfrausch, Abschirmen
++ Rausch-Seherin: Psi allgemein, Kontrolle, Furcht, Selbstbeherrschung, Schärfe, Rauschgeist, PP-Regeneration, Kampfrausch, Abschirmen
 + Allen gemeinsam sind die günstigen Sets des Körpers und der Wahrnehmung (Zähigkeit, Dauerlauf, Fernsicht, Kennerschaft, Fallengespür)
 
 Umsetzung: teilweise, siehe [Entwicklung.md](Entwicklung.md), Grundgerüst und Probeinhalt (die Archetypen als Muster der Arena; ihre Sets entstehen nach [Systemausbau.md](Systemausbau.md), Punkt 20)
@@ -166,6 +166,17 @@ Die Kategorie hält alle Skills, die den Stoffwechsel verändern: Abbau des Pege
 + Setzt MP-Regeneration fort wie Kampf-LP-Regeneration die LP-Regeneration
 + Tiers: Meister bis zur anderthalbfachen Rate im Kampf, göttlich bis zur doppelten
 
+### PP-Regeneration
+
+**Im Spiel**
+
++ Eigenschaften: Sinnlichkeit, sekundär Trinkfestigkeit
++ Der Rausch hält die PP schon bei niedrigerem Pegel: darunter schwinden sie langsamer, darüber kommen sie zurück; für Psi-Builds, die nicht dauernd im tiefen Rausch leben wollen
++ Anders als bei LP und MP verschiebt das Set den Verlauf, statt nur die Rate zu heben: bei wenig Pegel gibt es keine Rate, die sich heben ließe
++ Tiers: Lehrling die PP kommen bei niedrigerem Pegel zurück, Geselle sie kommen schneller, Meister bei noch niedrigerem Pegel, göttlich im Kampf ein Vielfaches der Rate
++ Ein eigenes Set für den Kampf wie bei LP und MP gibt es nicht: dort füllen Treffer die PP (Rauschgeist), der göttliche Tier kommt dazu
++ Neben Rauschgeist: beide mindern den Schwund, PP-Regeneration über die Lage des Verlaufs, Rauschgeist (Lehrling) über seine Höhe; zusammen schwindet fast nichts mehr
+
 ### Rauschgeist
 
 **Im Spiel**
@@ -173,6 +184,7 @@ Die Kategorie hält alle Skills, die den Stoffwechsel verändern: Abbau des Pege
 + Eigenschaften: Sinnlichkeit, sekundär Trinkfestigkeit
 + PP schwinden außerhalb des Kampfes weniger, im Kampf bringt jeder Treffer mehr; ein höherer Tier verschiebt den Gewinn, so bringt schon wenig Pegel so viel wie sonst ein hoher
 + Lehrling und Meister helfen vor allem bei wenig Pegel, der Geselle bei jedem
++ Neben PP-Regeneration, die den Schwund ebenfalls mindert (siehe dort); der Gewinn aus Treffern gehört allein hierher
 + Tiers: Lehrling weniger Schwund, Geselle mehr Gewinn je Treffer, Meister der volle Gewinn schon bei niedrigerem Pegel, göttlich Krits bringen ein Vielfaches, ausgeteilt wie erlitten
 
 ### Abwehr
@@ -1050,7 +1062,7 @@ Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Kampfwerte (Schadensart und Ta
 
 ## Psi
 
-Psi wirkt rein geistig und vornehmlich auf Einzelziele, meist sofort, aber auch über Zeit (siehe Disziplinen, Qual), mit hohem Risiko und hohem Ertrag; Wirksamkeit und Risiko steigen mit dem Pegel (siehe [Stoffwechsel.md](Stoffwechsel.md), Psi und Pegel). Psi-Fähigkeiten kommen aus der Welt, ohne Skill mit hohem Risiko (Risikotabelle nach den fehlenden Stufen). Aufbau wie bei der Magie: Psi allgemein, Disziplinen nach der Wirkung wie die Gattungen, dazu Sets quer zu ihnen für Risiko, Krits, Glimmer und Abwehr. Muster der Disziplinen: Lehrling Wirkung, Geselle geringere Kosten, Meister qualitativ, göttlich je Disziplin eigen; Tiers für Fläche gibt es nicht. Die Kurve der PP gehört zu Stoffwechsel und Pegel (Rauschgeist). Vorbild Caves of Qud (Glimmer als Summe geistiger Macht, ab einer Schwelle jagen Psi-Jäger die Spielerin, häufiger und stärker mit wachsendem Glimmer; Präkognition als Vision, aus der man zurückkehrt).
+Psi wirkt rein geistig und vornehmlich auf Einzelziele, meist sofort, aber auch über Zeit (siehe Disziplinen, Qual), mit hohem Risiko und hohem Ertrag; Wirksamkeit und Risiko steigen mit dem Pegel (siehe [Stoffwechsel.md](Stoffwechsel.md), Psi und Pegel). Psi-Fähigkeiten kommen aus der Welt, ohne Skill mit hohem Risiko (Risikotabelle nach den fehlenden Stufen). Aufbau wie bei der Magie: Psi allgemein, Disziplinen nach der Wirkung wie die Gattungen, dazu Sets quer zu ihnen für Risiko, Krits, Glimmer und Abwehr. Muster der Disziplinen: Lehrling Wirkung, Geselle geringere Kosten, Meister qualitativ, göttlich je Disziplin eigen; Tiers für Fläche gibt es nicht. Die Kurve der PP gehört zu Stoffwechsel und Pegel (PP-Regeneration, Rauschgeist). Vorbild Caves of Qud (Glimmer als Summe geistiger Macht, ab einer Schwelle jagen Psi-Jäger die Spielerin, häufiger und stärker mit wachsendem Glimmer; Präkognition als Vision, aus der man zurückkehrt).
 
 Drei Wege zu den Vorräten des Geistes: Die Meditation ist aktiv und wandelt nach dem Kampf den Pegel für den nächsten (siehe Magie), die Ekstase passiv und im Rausch während des Kampfes, das Zeitblinzeln die Rettung im Moment.
 

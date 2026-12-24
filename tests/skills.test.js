@@ -1899,6 +1899,50 @@ test("Grundgerüst Kampfrausch: kein Abbau im Kampf, Treffer heben den Pegel ab 
   assert.equal(ninkasi.werte.durst.aktuell, 0, "der Treffer löscht den Durst");
 });
 
+test("Grundgerüst PP-Regeneration: PP kommen bei immer niedrigerem Pegel zurück, schneller und im Kampf ein Vielfaches", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "pp_regeneration");
+  assert.equal(tiers.length, 4);
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  const summe = (name) => skillVon(spiel, name).jeStufe[0].betrag * 5;
+  const lernen = (name) => stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
+  const beiPegel = (pegel) => {
+    ninkasi.werte.pegel.aktuell = pegel;
+    return rateBeimPegel(spiel, ninkasi, "pp");
+  };
+  const pegelstufen = [0, 200, 400, 600, 800, 1200, 1600, 2000];
+  const schwelle = ninkasi.stoffwechsel.regeneration.pp.find(([, rate]) => rate === 0)[0];
+  const vorher = pegelstufen.map(beiPegel);
+  const verschoben = (verschiebung) => pegelstufen.map((pegel) => beiPegel(pegel - verschiebung));
+  const nachLehrling = verschoben(summe(lehrling)), nachMeister = verschoben(summe(lehrling) + summe(meister));
+
+  lernen(lehrling);
+  assert.deepEqual(pegelstufen.map(beiPegel), nachLehrling, "Lehrling: jeder Pegel wirkt wie ein höherer");
+  assert.ok(nachLehrling.every((rate, i) => rate > vorher[i]), "bei jedem dieser Pegel ein Gewinn, auch nüchtern");
+  assert.ok(beiPegel(schwelle - 1) > 0, "unter der alten Schwelle kommen PP zurück");
+  assert.equal(beiPegel(schwelle + summe(lehrling)), 0, "die neue Schwelle");
+
+  lernen(geselle);
+  const anteil = 100 + summe(geselle);
+  assert.equal(anteil, 150, "Geselle: anderthalbfach");
+  assert.equal(beiPegel(schwelle), Math.round((nachLehrling[pegelstufen.indexOf(schwelle)] * anteil) / 100));
+  assert.equal(beiPegel(0), nachLehrling[0], "der Schwund bleibt gleich");
+
+  lernen(meister);
+  assert.ok(beiPegel(400) >= 0, "Meister: beschwipst schwinden sie nicht mehr");
+  assert.equal(beiPegel(0), nachMeister[0]);
+  assert.equal(beiPegel(schwelle), Math.round((nachMeister[pegelstufen.indexOf(schwelle)] * anteil) / 100));
+
+  assert.equal(modifiziert(spiel, ninkasi, "imKampf.pp", 100), 100, "ohne göttlich im Kampf wie in der Ruhe");
+  lernen(goettlich);
+  assert.equal(modifiziert(spiel, ninkasi, "imKampf.pp", 100), 100 + summe(goettlich));
+  assert.equal(100 + summe(goettlich), 500, "göttlich: im Kampf fünffach");
+  assert.equal(anteilImKampf(spiel, ninkasi, "pp"), 100, "in der Ruhe unverändert");
+  ninkasi.kampfZuletzt = spiel.zustand.zeit;
+  assert.equal(anteilImKampf(spiel, ninkasi, "pp"), 100 + summe(goettlich), "im Kampf");
+});
+
 test("Grundgerüst Rauschgeist: vier Tiers vierteln den Schwund, heben den Gewinn bei jedem Pegel, nüchtern noch mehr und dreifach bei Krits", () => {
   const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
   const ninkasi = spielerin(spiel.zustand);
