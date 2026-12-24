@@ -1096,7 +1096,7 @@ Die angeborene Fähigkeit des PP-Vorrats (siehe [Charakter.md](Charakter.md), F�
 + Kontrolle: siehe unten
 + Ortswechsel: Sinnlichkeit, sekundär Gewandtheit; Blinzeln, Teleport; Meister nimmt ein Ziel mit, göttlich Platztausch mit einem Gegner
 + Psychokinese: Sinnlichkeit, sekundär Trinkfestigkeit; Stoßen, Geschosse ablenken, Pyrokinese (Getrunkenes oder Alkohol am Boden mit dem Geist entzünden); göttlich ein Kraftfeld
-+ Qual (Entwurf): Sinnlichkeit, sekundär Trinkfestigkeit; Psi-Schaden über Zeit, die Fähigkeiten setzen einen Nachhall, der am Geist des Ziels nagt; Lehrling stärkerer Nachhall, Geselle geringere Kosten, Meister und göttlich offen; Qual wirkt nach, der Gedankenstich der Telepathie sofort
++ Qual: siehe unten
 + Vorahnung: Sinnlichkeit, sekundär Klugheit; verbessert das Zeitblinzeln: Lehrling geringere Kosten, Geselle mehrere Züge zurück, Meister kürzere Abklingzeit, göttlich Vision, Ninkasi spielt einige Züge voraus und entscheidet danach, ob sie gelten, stirbt sie in der Vision, ist sie zurück am Anfang
 
 #### Furcht
@@ -1132,6 +1132,21 @@ Die angeborene Fähigkeit des PP-Vorrats (siehe [Charakter.md](Charakter.md), F�
 + Drei Wege der Ausbreitung: der Bann springt am Ende auf den Nächsten, Furcht steckt am Anfang die Nachbarn an, Kontrolle trifft die Täterin
 + Kontrolle wirkt bei Wiederholung schwächer (siehe [Grundlagen.md](Grundlagen.md), Zeit und Tempo); Willenskraft (Meister) kürzt sie
 + Voraussetzung, falls die Besessenheit kommt (Idee in [Ausblick.md](Ausblick.md), Steuerung anderer Wesen)
+
+#### Qual
+
+**Im Spiel** (Zahlen in [Entwicklung.md](Entwicklung.md), Grundgerüst)
+
++ Eigenschaften: Sinnlichkeit, sekundär Trinkfestigkeit
++ Hängt gestaffelt an Psi allgemein (siehe vorne, Form)
++ Qual schadet über Zeit: sie nagt am Geist des Ziels, während Ninkasi schon anderes tut; der Gedankenstich der Telepathie wirkt sofort, Furcht und Kontrolle schaden nicht
++ Die Fähigkeiten kommen aus der Welt: Pein setzt sich im Geist fest, schmerzt eine Weile und schwillt dabei an; ohne den Lehrling misslingt sie oft
++ Lohnt vor allem gegen einzelne, zähe Gegner, gegen Gruppen kaum
++ Lehrling: die Qual hält länger, statt je Augenblick stärker zu schmerzen, denn so kleine Zahlen verschluckten die ersten Stufen
++ Geselle: geringere Kosten an PP
++ Meister, Anschwellen: die Qual schwillt höher und schneller an
++ Göttlich, Zehren: Ninkasi nährt sich an der Qual, ihr Schaden bringt manchmal PP zurück, bis zum schweren Rausch weniger, als er gekostet hat
++ Im Rausch wächst die Qual doppelt, sie schmerzt stärker und hält länger; vorerst gewollt (siehe [Stoffwechsel.md](Stoffwechsel.md), Psi und Pegel)
 
 ### Selbstbeherrschung
 
@@ -1215,7 +1230,9 @@ Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 + Durchschuss als findbarer Skill: ein Schuss durchschlägt das erste Wesen und trifft auch die dahinter; außer in den göttlichen Tiers von Spannwaffen und Energiewaffen auch als Fund denkbar, etwa als Vorlage eines Keystones mit Nachteil (siehe Keystones) oder als Gabe eines Fundstücks; offen, welche der beiden Formen und ob für alle Schusswaffen oder je Gattung
 + Brauen im Rausch: betrunken braut Ninkasi am besten; ein Brauskill, der beim Brauen mit Pegel Gelingen oder Güte hebt statt einer Strafe, als Set oder als Kniff einer Schule; das Brauen kennt heute keinen Abzug durch den Pegel (siehe [Brauen.md](Brauen.md), Brauen und Pegel)
 + Mehrere Kessel zugleich (Vorbild Mass Production in EVE Online), nur als Konzept: ein späterer Tier von Brauen allgemein, wenn das Brausystem es trägt; nebeneinander stehende Kessel widersprechen dem Bleiben am Kessel nicht
-+ Nachwirkende Schärfe als findbarer Skill: ein Krit der Psi verlängert die Zustände der Fähigkeit wie der Fokus (Meister) die der Zauber; entworfen als Meister von Schärfe und dort nicht genommen, weil er erst mit Psi-Zuständen wirkt und Schärfe nur Psi allgemein verbessern soll; als Fund oder als Meister der Qual denkbar
++ Nachwirkende Schärfe als findbarer Skill: ein Krit der Psi verlängert die Zustände der Fähigkeit wie der Fokus (Meister) die der Zauber; entworfen als Meister von Schärfe und dort nicht genommen, weil Schärfe nur Psi allgemein verbessern soll; als Fund denkbar
++ Jähe Pein als findbarer Skill: Ninkasi löst eine laufende Qual auf einen Schlag aus, der übrige Schaden fällt sofort an; beim Entwurf der Qual erwogen und dort nicht genommen; als Fund denkbar, braucht einen Baustein, der einen Zustand vorzeitig abrechnet
++ Stechende Qual als findbarer Skill: mehr Schaden je Welttick statt längerer Dauer; Entwurf des Lehrlings der Qual, dort nicht genommen, weil kleine Zahlen gerundet werden; als Fund mit fester Menge denkbar
 + Überspringende Zerstörung als findbarer Skill: die Wirkung eines Zaubers der Zerstörung springt auf ein Ziel daneben über; entworfen als göttlicher Tier von Zerstörung und dort nicht genommen, weil der göttliche Tier Reichweite und Fläche wurde; als Fund denkbar, technisch der Baustein `springen` (siehe [Wirkungen.md](Wirkungen.md))
 + Verbündeter Verderber als findbarer Skill: ein Verderber aus dem eigenen Kessel entsteht auf Ninkasis Seite, statt sie anzugreifen; entworfen als göttlicher Tier von Hygiene (mit einem Meister, der seltener Verderber entstehen lässt) und dort nicht genommen, weil Hygiene ein schmales Nebenset bleibt; berührt Wesenskunde, Bakterien
 + Nachwehen als findbarer Skill: endet die Kontrolle über ein Wesen, ist es kurz benommen, statt Ninkasi sofort anzugreifen; entworfen als Meister von Kontrolle und dort nicht genommen, weil Hingabe besser zum Schild im Gang passt; als Fund denkbar, technisch `beimAblauf` am Zustand

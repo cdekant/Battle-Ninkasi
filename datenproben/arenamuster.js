@@ -56,9 +56,9 @@ export default {
   rausch_seherin: {
     text: "arenamuster.rausch_seherin",
     eigenschaften: eigenschaften("sinnlichkeit", "trinkfestigkeit", "koerperlichkeit"),
-    verteilung: [{ sets: ["psi_allgemein", "kontrolle", "furcht", "selbstbeherrschung", "schaerfe", "rauschgeist", "pp_regeneration", "kampfrausch", "abschirmen"] }, OHNE_GEGEN_PSI, ...DANACH],
+    verteilung: [{ sets: ["psi_allgemein", "qual", "kontrolle", "furcht", "selbstbeherrschung", "schaerfe", "rauschgeist", "pp_regeneration", "kampfrausch", "abschirmen"] }, OHNE_GEGEN_PSI, ...DANACH],
     // ohne den Probezauber, den die Taktik fernkampf sonst dem Gedankenstich vorzieht
-    faehigkeiten: ["gedankenstich", "kontrolle_beherrschung", "furcht_schrecken"],
+    faehigkeiten: ["gedankenstich", "qual_pein", "kontrolle_beherrschung", "furcht_schrecken"],
     ohneFaehigkeiten: ["testfaehigkeit"],
     taktik: "fernkampf",
     gepaeck: [{ typ: "bier", anzahl: 3 }],

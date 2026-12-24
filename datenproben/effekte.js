@@ -167,6 +167,11 @@ export default {
   lehre_furcht_schrecken: { schritte: [{ baustein: "faehigkeit_lehren", faehigkeit: "furcht_schrecken" }] },
   lehre_furcht_grauen: { schritte: [{ baustein: "faehigkeit_lehren", faehigkeit: "furcht_grauen" }] },
   lehre_furcht_schreckensglanz: { schritte: [{ baustein: "faehigkeit_lehren", faehigkeit: "furcht_schreckensglanz" }] },
+  // Disziplin Qual: der Zustand schadet je Welttick und Stapel (datenproben/zustaende.js, pein)
+  qual_pein: { schritte: [{ baustein: "trefferwurf", genauigkeit: 70, gegen: "willenskraft", effekt: "qual_pein_treffer" }] },
+  qual_pein_treffer: { schritte: [{ baustein: "zustand_setzen", zustand: "pein" }] },
+  qual_pein_schaden: { schritte: [{ baustein: "schaden", art: "psi", menge: 2, mitStaerke: true }] },
+  lehre_qual_pein: { schritte: [{ baustein: "faehigkeit_lehren", faehigkeit: "qual_pein" }] },
   // Disziplin Kontrolle
   kontrolle_beherrschung: { schritte: [{ baustein: "trefferwurf", genauigkeit: 70, gegen: "willenskraft", effekt: "kontrolle_beherrschung_treffer" }] },
   kontrolle_beherrschung_treffer: { schritte: [{ baustein: "zustand_setzen", zustand: "beherrschung" }] },

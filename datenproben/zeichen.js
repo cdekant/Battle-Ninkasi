@@ -68,6 +68,7 @@ export default {
     tontafel_kontrolle_beherrschung: { zeichen: "?", farbe: "#b07ad8" },
     tontafel_kontrolle_zwietracht: { zeichen: "?", farbe: "#b07ad8" },
     tontafel_kontrolle_liebe: { zeichen: "?", farbe: "#b07ad8" },
+    tontafel_qual_pein: { zeichen: "?", farbe: "#b07ad8" },
     tontafel_furcht_schrecken: { zeichen: "?", farbe: "#b07ad8" },
     tontafel_furcht_grauen: { zeichen: "?", farbe: "#b07ad8" },
     tontafel_furcht_schreckensglanz: { zeichen: "?", farbe: "#b07ad8" },

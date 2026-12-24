@@ -59,6 +59,10 @@ const FURCHT_GESELLE = { ...FUERCHTENDE.skills, furcht_lehrling: 2000, furcht_ge
 const KONTROLLE_GESELLE = { ...FUERCHTENDE.skills, kontrolle_lehrling: 2000, kontrolle_geselle: 4000 };
 const KONTROLLE_ALLE = { ...KONTROLLE_GESELLE, kontrolle_meister: 8000, kontrolle_goettlich: 16000 };
 const FURCHT_ALLE = { ...FURCHT_GESELLE, furcht_meister: 8000, furcht_goettlich: 16000 };
+const QUAELENDE = { ...FUERCHTENDE, faehigkeiten: ["qual_pein"] };
+const QUAL_LEHRLING = { ...FUERCHTENDE.skills, qual_lehrling: 2000 };
+const QUAL_MEISTER = { ...QUAL_LEHRLING, qual_geselle: 4000, qual_meister: 8000 };
+const QUAL_ALLE = { ...QUAL_MEISTER, qual_goettlich: 16000 };
 
 export default {
   essigbakterien: {
@@ -334,6 +338,28 @@ export default {
         glanz: { ...FUERCHTENDE, faehigkeiten: ["furcht_schreckensglanz"], skills: FURCHT_ALLE },
       },
       gegner: {
+        s5: { wellen: [[{ typ: "normwesen_5" }]] },
+        drei_s3: { wellen: [[{ typ: "normwesen_3", anzahl: 3 }]] },
+      },
+    },
+  },
+  // Qual (daten/skills.js): der Gedankenstich allein, dazu die Pein ohne das Set, mit Lehrling 1 und 5, bis zum Meister 5
+  // und mit allen vier Tiers 5, aus 8 Feldern Abstand
+  qual: {
+    text: "arena.qual", karte: "arena_offen", taktik: "fernkampf", abstand: 8,
+    ninkasi: QUAELENDE,
+    wellen: [[{ typ: "normwesen_5" }]],
+    varianten: {
+      ninkasi: {
+        nur_stich: { ...QUAELENDE, faehigkeiten: [] },
+        ohne: QUAELENDE,
+        lehrling_1: { ...QUAELENDE, skills: { ...FUERCHTENDE.skills, qual_lehrling: 60 } },
+        lehrling_5: { ...QUAELENDE, skills: QUAL_LEHRLING },
+        meister: { ...QUAELENDE, skills: QUAL_MEISTER },
+        alle: { ...QUAELENDE, skills: QUAL_ALLE },
+      },
+      gegner: {
+        s4: { wellen: [[{ typ: "normwesen_4" }]] },
         s5: { wellen: [[{ typ: "normwesen_5" }]] },
         drei_s3: { wellen: [[{ typ: "normwesen_3", anzahl: 3 }]] },
       },

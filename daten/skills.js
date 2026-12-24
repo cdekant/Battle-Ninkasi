@@ -688,6 +688,14 @@ const FURCHT = { set: "furcht", primaer: "sinnlichkeit", sekundaer: "koerperlich
 // tötet, verfällt ihr zu 20 bis 100 % selbst, jedes weitere Mal halb so oft
 const KONTROLLE = { set: "kontrolle", primaer: "sinnlichkeit", sekundaer: "klugheit" };
 
+// Qual: Disziplin der Psi (Spieldesign in docs/Skills.md, Psi, Disziplinen), hängt gestaffelt an Psi allgemein; wirkt auf
+// Fähigkeiten und Zustände mit dem Tag qual. Lehrling +10 % je Stufe auf zustandsdauer_wirken (500 → 550 bis 750; auf den
+// kleinen Schaden je Tick gerechnet fielen +10 % der Rundung zum Opfer), Geselle -5 % je Stufe auf die PP-Kosten (mal
+// 0,95 bis 0,75, mit Psi allgemein bis 0,56), Meister Anschwellen +1 je Stufe auf hoechststapel (Pein 2 → 3 bis 7) und
+// +20 Punkte je Stufe auf zweiterStapel, damit sie die Obergrenze in ihrer Dauer auch erreicht; göttlich Zehren: jeder
+// Schaden der Qual gibt zu 10 bis 50 % einen PP, weniger, als eine Pein kostet, bis zum schweren Rausch
+const QUAL = { set: "qual", primaer: "sinnlichkeit", sekundaer: "trinkfestigkeit" };
+
 // Alchemie: Weg der Magie über das Gebraute (Spieldesign in docs/Skills.md, Magie, Wege), hängt gestaffelt an Magie
 // allgemein; stellt nichts her und wirkt an der, die das Gebraute benutzt, darum auch bei Funden. Lehrling +10 % je Stufe
 // auf trinken.wirkung (Sude mal 1,1 bis 1,5, im Kampf mit Kampftrinken (göttlich) bis 2,25) und auf absudstaerke
@@ -1212,6 +1220,20 @@ export default {
     voraussetzungen: [{ skill: "psi_allgemein_geselle", stufe: 3 }],
   },
   kontrolle_goettlich: { ...KONTROLLE, text: "skill.kontrolle_goettlich", tier: 4, jeStufe: [{ ziel: "vermaechtnis", tag: "gedankenkontrolle", art: "plus", betrag: 20 }] },
+  qual_lehrling: {
+    ...QUAL, text: "skill.qual_lehrling", tier: 1, jeStufe: [{ ziel: "zustandsdauer_wirken", tag: "qual", art: "prozent", betrag: 10 }],
+    voraussetzungen: [{ skill: "psi_allgemein_lehrling", stufe: 3 }],
+  },
+  qual_geselle: { ...QUAL, text: "skill.qual_geselle", tier: 2, jeStufe: [{ ziel: "verbrauch.pp", tag: "qual", art: "prozent", betrag: -5 }] },
+  qual_meister: {
+    ...QUAL, text: "skill.qual_meister", tier: 3,
+    jeStufe: [{ ziel: "hoechststapel", tag: "qual", art: "plus", betrag: 1 }, { ziel: "zweiterStapel", tag: "qual", art: "plus", betrag: 20 }],
+    voraussetzungen: [{ skill: "psi_allgemein_geselle", stufe: 3 }],
+  },
+  qual_goettlich: {
+    ...QUAL, text: "skill.qual_goettlich", tier: 4,
+    ausloeserJeStufe: [{ bei: "nach_schaden", rolle: "quelle", tag: "qual", ziel: "selbst", effekt: "qual_zehren", chance: 10 }],
+  },
   brauen_allgemein_lehrling: { ...BRAUEN_ALLGEMEIN, text: "skill.brauen_allgemein_lehrling", tier: 1, jeStufe: BRAUEN_ALLGEMEIN_JE_TIER[0] },
   brauen_allgemein_geselle: { ...BRAUEN_ALLGEMEIN, text: "skill.brauen_allgemein_geselle", tier: 2, jeStufe: BRAUEN_ALLGEMEIN_JE_TIER[1] },
   brauen_allgemein_meister: { ...BRAUEN_ALLGEMEIN, text: "skill.brauen_allgemein_meister", tier: 3, jeStufe: BRAUEN_ALLGEMEIN_JE_TIER[2] },

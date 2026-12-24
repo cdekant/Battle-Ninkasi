@@ -99,6 +99,10 @@ export default {
   schaerfe_erstatten: {
     schritte: [{ baustein: "wert_aendern", wertName: "pp", menge: { aus: "verbrauchPp" } }],
   },
+  // Qual (göttlich), Zehren: der Schaden der Qual gibt der Quelle PP (daten/skills.js, qual_goettlich)
+  qual_zehren: {
+    schritte: [{ baustein: "wert_aendern", wertName: "pp", menge: 1 }],
+  },
   // kurze Betäubung (src/systeme/betaeubung.js) für etwa einen Zug der Norm, beim Krit der Wuchtwaffe
   // (daten/skills.js, wuchtwaffen_goettlich) und am Hammerschlag des Probeinhalts
   betaeubender_schlag: {

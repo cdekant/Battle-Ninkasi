@@ -32,6 +32,7 @@ export default {
       { handlung: "nutzen", zweck: "kontrolle", abstandAb: 4 },
       { handlung: "nutzen", zweck: "schuetzen", abstandBis: 2 },
       { handlung: "nutzen", zweck: "vertreiben" },
+      { handlung: "nutzen", zweck: "zermuerben" },
       { handlung: "nutzen", zweck: "angriff", abstandAb: 2 },
     ],
   },

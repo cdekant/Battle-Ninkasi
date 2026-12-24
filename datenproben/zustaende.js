@@ -51,6 +51,8 @@ export default {
     text: "zustand.schreckensglanz", dauer: 600,
     ausloeser: [{ bei: "nach_treffer", rolle: "ziel", ziel: "quelle", effekt: "furcht_schreckensglanz_abwehr", chance: 50 }],
   },
+  // Zustand der Qual (daten/skills.js): wächst je Welttick und schadet dem Geist je Stapel
+  pein: { text: "zustand.pein", adjektiv: "adjektiv.gepeinigt", tags: ["psi", "qual"], dauer: 500, hoechstStapel: 2, waechst: true, jeTick: "qual_pein_schaden" },
   // Absud (datenproben/absudrichtungen.js): Dauer und Stärke setzt der Absud; Beträge je Stärke 1; brennend und veraetzt
   // tragen ihre Schadensart als Tag, als Folgeschaden kürzt sie die Abhärtung (src/systeme/zustaende.js, zustandsdauer)
   feuerschutz: { text: "zustand.feuerschutz", modifikatoren: [{ ziel: "widerstand", tag: "feuer", art: "plus", betrag: 10 }, { ziel: "schaden", tag: "feuer", art: "prozent", betrag: 10 }] },
