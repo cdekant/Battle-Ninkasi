@@ -10,7 +10,7 @@
 
 import { anmelden, holen } from "../kern/register.js";
 import { entitaetenAuf, fraktionVon, istWesen, istGesteuert } from "../kern/zustand.js";
-import { aufDerKarte } from "../welt/karte.js";
+import { aufDerKarte, feldBekannt } from "../welt/karte.js";
 import { kreis, kegel, flugbahn, sichtlinieFrei, felderOrdnen, gleichesFeld, inReichweite, abstandQuadrat, KEGEL_OEFFNUNGEN } from "../welt/geometrie.js";
 import { modifiziert } from "../kern/werte.js";
 import { beziehungZwischen } from "./fraktionen.js";
@@ -122,10 +122,13 @@ function zielwesen(spiel, zielangabe) {
   return entitaet && entitaet.position && istWesen(entitaet) ? entitaet : null;
 }
 
-// Ziel prüfen, das die Akteurin sehen und erreichen muss; null, wenn alles passt, sonst der Grund
+// Ziel prüfen, das die Akteurin sehen und erreichen muss; null, wenn alles passt, sonst der Grund. Mit durchDieWand
+// (Zielart feld, aus zielartVon) genügt der gesteuerten Entität innerhalb dieser Weite ein bekanntes Feld, ohne Sicht
 function zielpunktPruefen(spiel, akteur, zielart, zielpunkt, sichtlinieNoetig) {
   const zustand = spiel.zustand;
   if (!aufDerKarte(zustand.ebene, zielpunkt.x, zielpunkt.y)) return "ungueltig";
+  const durchDieWand = zielart.durchDieWand > 0 && istGesteuert(zustand, akteur) && inReichweite(akteur.position, zielpunkt, zielart.durchDieWand);
+  if (durchDieWand && feldBekannt(zustand.ebene, zielpunkt.x, zielpunkt.y)) return null;
   if (istGesteuert(zustand, akteur) && !istSichtbar(zustand, zielpunkt.x, zielpunkt.y)) return "nicht_sichtbar";
   if (zielart.reichweite !== undefined && !inReichweite(akteur.position, zielpunkt, zielart.reichweite)) return "zu_weit";
   if (sichtlinieNoetig && !sichtlinieFrei(spiel, akteur.position, zielpunkt)) return "keine_sichtlinie";
@@ -181,7 +184,7 @@ function auswahlBestimmen(spiel, akteur, zielart, zielangabe) {
 
 // Löst eine Zielangabe auf, ohne etwas zu ändern oder zu würfeln: Grundlage für Befehle mit Ziel,
 // den Zielmodus der Anzeige, Tooltips und die KI.
-// zielart: { art, reichweite?, brauchtSichtlinie? (Vorgabe true), muster?, trifft?, ohneUrheber?, durchdringend?, ueberZielHinaus?, ueberVerbuendete? }
+// zielart: { art, reichweite?, brauchtSichtlinie? (Vorgabe true), muster?, trifft?, ohneUrheber?, durchdringend?, ueberZielHinaus?, ueberVerbuendete?, durchDieWand? }
 // Gibt { ok: true, ursprung, zielpunkt, zielId, bahn, felder, betroffene: [IDs] } oder { ok: false, grund } zurück.
 // Für Ninkasi stehen in betroffene nur Entitäten auf Feldern, die sie sieht.
 export function zielAufloesen(spiel, akteur, zielart, zielangabe) {

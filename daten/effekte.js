@@ -103,6 +103,8 @@ export default {
   qual_zehren: {
     schritte: [{ baustein: "wert_aendern", wertName: "pp", menge: 1 }],
   },
+  // Ortswechsel (Meister), Aus dem Nichts: nach dem Blinzeln (daten/skills.js, ortswechsel_meister)
+  aus_dem_nichts: { schritte: [{ baustein: "zustand_setzen", zustand: "aus_dem_nichts" }] },
   // kurze Betäubung (src/systeme/betaeubung.js) für etwa einen Zug der Norm, beim Krit der Wuchtwaffe
   // (daten/skills.js, wuchtwaffen_goettlich) und am Hammerschlag des Probeinhalts
   betaeubender_schlag: {

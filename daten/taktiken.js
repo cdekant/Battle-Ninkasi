@@ -2,11 +2,14 @@
 // (src/ki/handlungen.js, siehe docs/Wesen.md, KI) gegen den nächsten sichtbaren Feind; kommt keine in Frage, setzt
 // sie ihm nach und greift an. Vorläufig.
 export default {
-  // trinkt unter 40 % LP, sonst Nahkampf
+  // trinkt unter 40 % LP, sonst Nahkampf; ist der Feind nicht daneben, blinzelt sie zu ihm (Ortswechsel), mit Aus dem
+  // Nichts auf Stufe 5 auch, wenn er schon daneben steht
   nahkampf: {
     text: "taktik.nahkampf",
     handlungen: [
       { handlung: "nutzen", zweck: "heilen", bewertung: [{ eingabe: "eigeneLpProzent", kurve: [[0, 1000], [39, 1000], [40, 0]] }] },
+      { handlung: "nutzen", zweck: "anspringen", abstandAb: 2 },
+      { handlung: "nutzen", zweck: "anspringen", abstandBis: 1, wenn: [{ bedingung: "skill_ab", skill: "ortswechsel_meister", stufe: 5 }, { bedingung: "ohne_zustand", zustand: "aus_dem_nichts" }] },
     ],
   },
   // trinkt unter 40 % LP; daneben hält sie fest und würgt (Zweck griff: festhalten, wuergen), sonst Nahkampf; ohne
@@ -21,12 +24,14 @@ export default {
   // trinkt unter 40 % LP; nutzt außerhalb des Kampfes, was vorbereitet (Meditieren, nur mit Pegel und außer Kampf); aus
   // Abstand schießt sie mit der Fernwaffe und lädt nach, wenn sie leer ist, sonst bannt sie aus 4 Feldern (näher
   // kostet der Zauber mehr Zeit, als er bringt) und nutzt, was dem Angriff dient (Fähigkeiten, dann Würfe); steht der Feind daneben, Nahkampf (auch statt nachzuladen);
-  // davor schützt sie sich, wenn ein Feind nahe ist, und vertreibt ihn aus jedem Abstand (Furcht)
+  // davor schützt sie sich, wenn ein Feind nahe ist, und vertreibt ihn aus jedem Abstand (Furcht); steht er daneben,
+  // blinzelt sie zuerst weg (Ortswechsel)
   fernkampf: {
     text: "taktik.fernkampf",
     handlungen: [
       { handlung: "nutzen", zweck: "heilen", bewertung: [{ eingabe: "eigeneLpProzent", kurve: [[0, 1000], [39, 1000], [40, 0]] }] },
       { handlung: "nutzen", zweck: "vorbereiten" },
+      { handlung: "nutzen", zweck: "absetzen", abstandBis: 1 },
       { handlung: "schiessen", abstandAb: 2 },
       { handlung: "nachladen", abstandAb: 2 },
       { handlung: "nutzen", zweck: "kontrolle", abstandAb: 4 },

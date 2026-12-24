@@ -10,7 +10,8 @@
 // Heimlichkeitsweite: Kampfwert heimlichkeit (Vorgabe aus den Regeln) mit Modifikatoren, dann nach der letzten eigenen
 //   Aktion skaliert (Kämpfen verdoppelt, Warten halbiert) und nach der Lichtstufe des eigenen Felds
 //   (regeln.licht.stufen, systeme/licht.js), nie unter heimlichkeitMindestens.
-// Ahnungslos ist ein Wesen mit KI, das nicht jagt: Angriffe darauf sind ein Hinterhalt (systeme/kampf.js).
+// Ahnungslos ist ein Wesen mit KI, das nicht jagt: Angriffe darauf sind ein Hinterhalt (systeme/kampf.js); ebenso jeder
+// Angriff, für den die Angreiferin einen Modifikator auf "hinterhalt" trägt (istHinterhalt; Ortswechsel, Meister).
 // Lärm: breitet sich wie eine Wegsuche mit Kosten aus, ein passierbares Feld kostet 1, anderes Gelände seine
 //   laermdaempfung (ohne Angabe undurchlässig); wer innerhalb der Lautstärke liegt, hört ihn.
 
@@ -36,6 +37,13 @@ export function wachzustandVon(wesen) {
 
 export function istAhnungslos(wesen) {
   return Boolean(wesen?.ki) && wachzustandVon(wesen) !== "jagt";
+}
+
+// Ob ein Angriff mit diesen Tags ein Hinterhalt ist: das Ziel ist ahnungslos, oder die Angreiferin überrascht es
+// (Modifikatorziel "hinterhalt", Basis 0, ab 1; z.B. der Zustand aus_dem_nichts in daten/zustaende.js)
+export function istHinterhalt(spiel, quelle, ziel, tags = []) {
+  if (!quelle || !ziel) return false;
+  return istAhnungslos(ziel) || modifiziert(spiel, quelle, "hinterhalt", 0, { tags, gegenueberId: ziel.id }) > 0;
 }
 
 export function heimlichkeitsweite(spiel, wesen) {

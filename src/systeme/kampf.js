@@ -64,7 +64,7 @@ import { fraktionVon, istWesen, eigeneAngriffeVon, grundkostenVon, entitaetMitId
 export { istWesen };
 import { musterFelder, entitaetenAufFeldern } from "./zielauswahl.js";
 import { beziehungZwischen, urheberVon } from "./fraktionen.js";
-import { istAhnungslos, laermMachen } from "./wahrnehmung.js";
+import { istAhnungslos, istHinterhalt, laermMachen } from "./wahrnehmung.js";
 import { istWehrlos, zustaendeNachAngriffBeenden } from "./zustaende.js";
 import { entgehtUeberraschung } from "./reaktion.js";
 import { bedingungAnmelden } from "./modifikatoren.js";
@@ -115,7 +115,7 @@ export function trefferanteil(spiel, { quelle, ziel, genauigkeit, gegen = "auswe
 // kritisch, hinterhalt, trefferchance } zurück (trefferchance in Prozent vor dem Blocken, nur für die Anzeige im Log)
 // wurf wie bei trefferanteil, dazu kritchance? (Punkte zusätzlich zu denen der Quelle) und nahkampf? (true: ein Angriff
 // im Nahkampf, nur der darf pariert werden)
-// Hinterhalt: ein ahnungsloses Ziel (systeme/wahrnehmung.js) wird sicher getroffen, nicht geblockt und kritisch;
+// Hinterhalt: ein ahnungsloses oder überraschtes Ziel (istHinterhalt, systeme/wahrnehmung.js) wird sicher getroffen, nicht geblockt und kritisch;
 // ein wehrloses (systeme/zustaende.js istWehrlos) sicher und nicht geblockt, aber nicht von selbst kritisch, auch von
 // einer Falle: den Krit würfelt nur der Modifikator kritchance_wehrlos der Quelle (Vorgabe 0, z.B. Kurze Klingen)
 // Danach enden die Zustände des Ziels mit endetNachAngriff (systeme/zustaende.js), etwa getäuscht durch die Finte
@@ -127,7 +127,7 @@ export function trefferwurf(spiel, wurf) {
 
 function trefferwurfWuerfeln(spiel, wurf) {
   const { quelle, ziel, tags = [] } = wurf;
-  if (quelle && istAhnungslos(ziel)) {
+  if (istHinterhalt(spiel, quelle, ziel, tags)) {
     melden(spiel, "hinterhalt", { quelle: bezugAuf(quelle), ziel: bezugAuf(ziel) });
     return { ergebnis: "treffer", kritisch: true, hinterhalt: true, trefferchance: 100 };
   }

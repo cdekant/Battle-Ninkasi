@@ -27,6 +27,10 @@ export default {
     text: "zustand.getaeuscht", adjektiv: "adjektiv.getaeuscht", dauer: 200, endetNachAngriff: true,
     modifikatoren: [{ ziel: "ausweichen", art: "prozent", betrag: -50 }, { ziel: "blocken", art: "prozent", betrag: -50 }, { ziel: "parieren", art: "prozent", betrag: -50 }],
   },
+  // Aus dem Nichts (daten/skills.js, ortswechsel_meister): Ninkasis Angriffe im Nahkampf sind Hinterhalte
+  // (src/systeme/wahrnehmung.js istHinterhalt); 150 Zeiteinheiten ab dem Blinzeln, das selbst 50 davon braucht, bleiben 100:
+  // zwei Stiche mit dem Dolch oder ein Schlag mit einer langsamen Waffe
+  aus_dem_nichts: { text: "zustand.aus_dem_nichts", dauer: 150, modifikatoren: [{ ziel: "hinterhalt", tag: "nahkampf", art: "plus", betrag: 1 }] },
   // Letzter Stand (src/systeme/letzterstand.js, Set Letzter Stand): nach der Rettung fängt er jeden weiteren Tod ab und
   // lässt die Trägerin bei 1 LP, bis nach ihrer nächsten eigenen Aktion (endetNachZug), auch ein erzwungenes Warten
   // zählt; ohne Dauer, ohne Tags, so kürzt und löst ihn nichts

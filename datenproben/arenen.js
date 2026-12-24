@@ -64,6 +64,17 @@ const QUAL_LEHRLING = { ...FUERCHTENDE.skills, qual_lehrling: 2000 };
 const QUAL_MEISTER = { ...QUAL_LEHRLING, qual_geselle: 4000, qual_meister: 8000 };
 const QUAL_ALLE = { ...QUAL_MEISTER, qual_goettlich: 16000 };
 
+// Blinzelt im leichten Rausch zum Feind (Dolch, Hammer) oder von ihm weg (Bogen); immer ohne Magie und Gedankenstich
+const BLINZELNDE = { ...FUERCHTENDE, ohneFaehigkeiten: ["testfaehigkeit", "gedankenstich"], faehigkeiten: ["ortswechsel_blinzeln"] };
+const ORTSWECHSEL_GESELLE = { ...FUERCHTENDE.skills, ortswechsel_lehrling: 2000, ortswechsel_geselle: 4000 };
+const ORTSWECHSEL_MEISTER = { ...ORTSWECHSEL_GESELLE, ortswechsel_meister: 8000 };
+const ortswechselVarianten = (waffen) => Object.fromEntries(Object.entries(waffen).flatMap(([waffe, aufbau]) => [
+  [`${waffe}_nur`, { ...BLINZELNDE, ...aufbau, faehigkeiten: [] }],
+  [`${waffe}_ohne`, { ...BLINZELNDE, ...aufbau }],
+  [`${waffe}_geselle`, { ...BLINZELNDE, ...aufbau, skills: ORTSWECHSEL_GESELLE }],
+  [`${waffe}_meister`, { ...BLINZELNDE, ...aufbau, skills: ORTSWECHSEL_MEISTER }],
+]));
+
 export default {
   essigbakterien: {
     text: "arena.essigbakterien", karte: "arena_offen", taktik: "nahkampf",
@@ -364,6 +375,27 @@ export default {
         drei_s3: { wellen: [[{ typ: "normwesen_3", anzahl: 3 }]] },
       },
     },
+  },
+  // Ortswechsel (daten/skills.js): je Waffe ohne Blinzeln, mit Blinzeln ohne das Set, mit Lehrling und Geselle 5 und bis zum
+  // Meister 5, aus 8 Feldern Abstand; Dolch und Hammer springen an, der Bogen setzt sich ab (eigene Arena, weil die
+  // Taktik zur Arena gehört); Durch die Wand (göttlich) misst eine offene Arena nicht
+  ortswechsel: {
+    text: "arena.ortswechsel", karte: "arena_offen", taktik: "nahkampf", abstand: 8,
+    ninkasi: BLINZELNDE,
+    wellen: [[{ typ: "normwesen_3", anzahl: 3 }]],
+    varianten: {
+      ninkasi: ortswechselVarianten({ dolch: { ausruestung: ["dolch"] }, hammer: { ausruestung: ["fasshammer"] } }),
+      gegner: {
+        s5: { wellen: [[{ typ: "normwesen_5" }]] },
+        drei_s3: { wellen: [[{ typ: "normwesen_3", anzahl: 3 }]] },
+      },
+    },
+  },
+  ortswechsel_bogen: {
+    text: "arena.ortswechsel_bogen", karte: "arena_offen", taktik: "fernkampf", abstand: 8,
+    ninkasi: BLINZELNDE,
+    wellen: [[{ typ: "normwesen_5", anzahl: 3 }]],
+    varianten: { ninkasi: ortswechselVarianten({ bogen: { ausruestung: ["kurzbogen"], gepaeck: [{ typ: "pfeil", anzahl: 30 }] } }) },
   },
   // Kontrolle (daten/skills.js): der Gedankenstich allein, dazu die Beherrschung ohne das Set, mit Lehrling und Geselle 5
   // und mit allen vier Tiers 5, mit allen Tiers auch Zwietracht und Liebe, aus 8 Feldern Abstand; mit --karte arena_gang

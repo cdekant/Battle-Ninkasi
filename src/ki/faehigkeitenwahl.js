@@ -6,10 +6,14 @@
 //   Verbündete: zählt ein betroffenes Wesen außer der Wirkenden selbst als verbündet, unterbleibt die Fähigkeit,
 //   außer die Zielart trifft ausdrücklich "verbuendete"; ueberVerbuendete an der Zielart lässt Geschosse darüber fliegen.
 // Zielangabe nach Zielart: wesen und geschoss das Ziel ({ id }), feld dessen Feld (angekündigte Angriffe zielen so
-// auf das Feld beim Beginn), selbst keine, richtung zum Ziel, nur wenn es daneben steht.
+// auf das Feld beim Beginn), selbst keine, richtung zum Ziel, nur wenn es daneben steht. Mit dem Zweck absetzen (Blinzeln
+// als Flucht) ist ein Feld das am weitesten vom nächsten sichtbaren Feind entfernte in Reichweite, bei Gleichstand das
+// erste von oben links; ohne ein besseres als das eigene kein Befehl.
 
-import { fraktionVon } from "../kern/zustand.js";
-import { abstand } from "../welt/karte.js";
+import { fraktionVon, istWesen } from "../kern/zustand.js";
+import { abstand, betretbar } from "../welt/karte.js";
+import { kreis, wesenAufFeld } from "../welt/geometrie.js";
+import { kandidatenInSicht, sieht } from "../systeme/sicht.js";
 import { faehigkeitFuer, faehigkeitPruefen, zielartVon } from "../systeme/faehigkeiten.js";
 import { zielAufloesen, trifftZu } from "../systeme/zielauswahl.js";
 
@@ -43,13 +47,30 @@ function trifftVerbuendete(spiel, wesen, zielart, zielangabe) {
   return aufloesung.betroffene.some((id) => id !== wesen.id && trifftZu(spiel, "verbuendete", sicht, spiel.zustand.entitaeten[id]));
 }
 
-// Befehl für die Fähigkeit name gegen das Ziel oder null; beute: die Beute des Wesens (Vorgabe das Ziel)
-export function faehigkeitsbefehl(spiel, wesen, name, ziel, beute = ziel) {
+function absetzfeld(spiel, wesen, zielart) {
+  const sicht = sichtVon(wesen);
+  const feinde = kandidatenInSicht(spiel, wesen).filter((kandidat) => kandidat.id !== wesen.id && kandidat.position && istWesen(kandidat)
+    && trifftZu(spiel, "feinde", sicht, kandidat) && sieht(spiel, wesen, kandidat));
+  if (!feinde.length) return null;
+  const entfernung = (feld) => Math.min(...feinde.map((feind) => abstand(feld, feind.position)));
+  let bestes = null, weiteste = entfernung(wesen.position);
+  for (const feld of kreis(wesen.position, zielart.reichweite)) {
+    if (entfernung(feld) <= weiteste || !zielAufloesen(spiel, wesen, zielart, feld).ok) continue;
+    if (!betretbar(spiel, wesen, feld) || wesenAufFeld(spiel, feld).length) continue;
+    bestes = feld;
+    weiteste = entfernung(feld);
+  }
+  return bestes;
+}
+
+// Befehl für die Fähigkeit name gegen das Ziel oder null; beute: die Beute des Wesens (Vorgabe das Ziel); zweck: wozu
+// (regeln.ki.zwecke), nur absetzen ändert die Zielangabe
+export function faehigkeitsbefehl(spiel, wesen, name, ziel, beute = ziel, zweck = null) {
   const definition = faehigkeitFuer(spiel, wesen, name);
   if (!definition) return null;
   const zielart = zielartVon(spiel, wesen, definition);
   if (!zielPasst(spiel, wesen, zielart, ziel, beute)) return null;
-  const zielangabe = zielangabeFuer(wesen, zielart, ziel);
+  const zielangabe = zweck === "absetzen" && zielart?.art === "feld" ? absetzfeld(spiel, wesen, zielart) : zielangabeFuer(wesen, zielart, ziel);
   if (zielangabe === null) return null;
   if (faehigkeitPruefen(spiel, wesen, name, zielangabe)) return null;
   if (trifftVerbuendete(spiel, wesen, zielart, zielangabe)) return null;

@@ -13,7 +13,7 @@ import { skillVon, stufeVon } from "./skills.js";
 
 // Ansatzpunkt je Modifikatorziel; Ziele mit gleichnamigem Ansatzpunkt (abklingzeit, reichweite, ...) auf sich selbst
 export const ART_JE_ZIEL = {
-  abklingzeit: "abklingzeit", reichweite: "reichweite", radius: "radius", zusatzziele: "zusatzziele",
+  abklingzeit: "abklingzeit", reichweite: "reichweite", radius: "radius", zusatzziele: "zusatzziele", durchDieWand: "durchDieWand",
   "verbrauch.mp": "verbrauch.mp", "verbrauch.pp": "verbrauch.pp", mpAusPegel: "verbrauch.mp", ppAusPegel: "verbrauch.pp",
   genauigkeit: "trefferwurf", ausweichen_des_ziels: "trefferwurf", kritchance: "trefferwurf",
   schaden: "schaden", ruestung_des_ziels: "schaden",
@@ -25,7 +25,7 @@ export const ART_JE_ZIEL = {
 };
 
 // Ziele mit Tag, die keiner eigenen Fähigkeit nützen: Abwehr und was nur an Angriffen mit Waffe oder Faust hängt
-export const NICHT_AN_FAEHIGKEITEN = ["widerstand", "mpAusWiderstand", "ppAusWiderstand", "lautloserTod"];
+export const NICHT_AN_FAEHIGKEITEN = ["widerstand", "mpAusWiderstand", "ppAusWiderstand", "lautloserTod", "hinterhalt"];
 
 // Ziele, die auch ohne Tag an der Fähigkeit ansetzen, weil nur sie danach fragt
 const OHNE_TAG = ["sammlungsstaerke"];
@@ -110,6 +110,7 @@ export function ansatzpunkteDer(spiel, definition) {
   dazu("abklingzeit", definition.abklingzeit);
   dazu("reichweite", definition.ziel?.reichweite !== undefined);
   dazu("radius", definition.ziel?.muster?.radius !== undefined);
+  dazu("durchDieWand", definition.ziel?.art === "feld");
   dazu("zusatzziele", ["selbst", "wesen"].includes(definition.ziel?.art) && !definition.ziel.muster);
   for (const tabelle of [definition.risiko, definition.skill?.risiko, definition.anforderung?.risiko]) {
     for (const ausgang of spiel.daten.risiken?.[tabelle] || []) dazu(`risiko.${ausgang.name}`, true);

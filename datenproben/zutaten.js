@@ -46,6 +46,7 @@ export default {
   tontafel_kontrolle_zwietracht: { text: "gegenstand.tontafel", aufhebbar: true, gewicht: 300, lesbar: { effekt: "lehre_kontrolle_zwietracht" } },
   tontafel_kontrolle_liebe: { text: "gegenstand.tontafel", aufhebbar: true, gewicht: 300, lesbar: { effekt: "lehre_kontrolle_liebe" } },
   tontafel_qual_pein: { text: "gegenstand.tontafel", aufhebbar: true, gewicht: 300, lesbar: { effekt: "lehre_qual_pein" } },
+  tontafel_ortswechsel_blinzeln: { text: "gegenstand.tontafel", aufhebbar: true, gewicht: 300, lesbar: { effekt: "lehre_ortswechsel_blinzeln" } },
   tontafel_furcht_schrecken: { text: "gegenstand.tontafel", aufhebbar: true, gewicht: 300, lesbar: { effekt: "lehre_furcht_schrecken" } },
   tontafel_furcht_grauen: { text: "gegenstand.tontafel", aufhebbar: true, gewicht: 300, lesbar: { effekt: "lehre_furcht_grauen" } },
   tontafel_furcht_schreckensglanz: { text: "gegenstand.tontafel", aufhebbar: true, gewicht: 300, lesbar: { effekt: "lehre_furcht_schreckensglanz" } },

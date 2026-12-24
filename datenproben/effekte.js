@@ -172,6 +172,9 @@ export default {
   qual_pein_treffer: { schritte: [{ baustein: "zustand_setzen", zustand: "pein" }] },
   qual_pein_schaden: { schritte: [{ baustein: "schaden", art: "psi", menge: 2, mitStaerke: true }] },
   lehre_qual_pein: { schritte: [{ baustein: "faehigkeit_lehren", faehigkeit: "qual_pein" }] },
+  // Disziplin Ortswechsel
+  ortswechsel_blinzeln: { schritte: [{ baustein: "teleportieren", wer: "quelle" }] },
+  lehre_ortswechsel_blinzeln: { schritte: [{ baustein: "faehigkeit_lehren", faehigkeit: "ortswechsel_blinzeln" }] },
   // Disziplin Kontrolle
   kontrolle_beherrschung: { schritte: [{ baustein: "trefferwurf", genauigkeit: 70, gegen: "willenskraft", effekt: "kontrolle_beherrschung_treffer" }] },
   kontrolle_beherrschung_treffer: { schritte: [{ baustein: "zustand_setzen", zustand: "beherrschung" }] },

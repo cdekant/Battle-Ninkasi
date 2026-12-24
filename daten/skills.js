@@ -696,6 +696,13 @@ const KONTROLLE = { set: "kontrolle", primaer: "sinnlichkeit", sekundaer: "klugh
 // Schaden der Qual gibt zu 10 bis 50 % einen PP, weniger, als eine Pein kostet, bis zum schweren Rausch
 const QUAL = { set: "qual", primaer: "sinnlichkeit", sekundaer: "trinkfestigkeit" };
 
+// Ortswechsel: Disziplin der Psi (Spieldesign in docs/Skills.md, Psi, Disziplinen), hängt gestaffelt an Psi allgemein; wirkt
+// auf Fähigkeiten mit dem Tag ortswechsel. Lehrling -10 % je Stufe auf die Abklingzeit (Blinzeln 1000 → 900 bis 500),
+// Geselle -5 % je Stufe auf die PP-Kosten, Meister Aus dem Nichts: nach dem Blinzeln sind Angriffe im Nahkampf zu 20 bis
+// 100 % kurz Hinterhalte (Zustand aus_dem_nichts); göttlich Durch die Wand: +2 Felder je Stufe auf durchDieWand (2 bis 10),
+// in dieser Weite genügt ein bekanntes Feld ohne Sicht, auf Stufe 1 also direkt hinter einer dünnen Wand
+const ORTSWECHSEL = { set: "ortswechsel", primaer: "sinnlichkeit", sekundaer: "gewandtheit" };
+
 // Alchemie: Weg der Magie über das Gebraute (Spieldesign in docs/Skills.md, Magie, Wege), hängt gestaffelt an Magie
 // allgemein; stellt nichts her und wirkt an der, die das Gebraute benutzt, darum auch bei Funden. Lehrling +10 % je Stufe
 // auf trinken.wirkung (Sude mal 1,1 bis 1,5, im Kampf mit Kampftrinken (göttlich) bis 2,25) und auf absudstaerke
@@ -1234,6 +1241,17 @@ export default {
     ...QUAL, text: "skill.qual_goettlich", tier: 4,
     ausloeserJeStufe: [{ bei: "nach_schaden", rolle: "quelle", tag: "qual", ziel: "selbst", effekt: "qual_zehren", chance: 10 }],
   },
+  ortswechsel_lehrling: {
+    ...ORTSWECHSEL, text: "skill.ortswechsel_lehrling", tier: 1, jeStufe: [{ ziel: "abklingzeit", tag: "ortswechsel", art: "prozent", betrag: -10 }],
+    voraussetzungen: [{ skill: "psi_allgemein_lehrling", stufe: 3 }],
+  },
+  ortswechsel_geselle: { ...ORTSWECHSEL, text: "skill.ortswechsel_geselle", tier: 2, jeStufe: [{ ziel: "verbrauch.pp", tag: "ortswechsel", art: "prozent", betrag: -5 }] },
+  ortswechsel_meister: {
+    ...ORTSWECHSEL, text: "skill.ortswechsel_meister", tier: 3,
+    ausloeserJeStufe: [{ bei: "faehigkeit_vollendet", rolle: "quelle", tag: "ortswechsel", ziel: "selbst", effekt: "aus_dem_nichts", chance: 20 }],
+    voraussetzungen: [{ skill: "psi_allgemein_geselle", stufe: 3 }],
+  },
+  ortswechsel_goettlich: { ...ORTSWECHSEL, text: "skill.ortswechsel_goettlich", tier: 4, jeStufe: [{ ziel: "durchDieWand", tag: "ortswechsel", art: "plus", betrag: 2 }] },
   brauen_allgemein_lehrling: { ...BRAUEN_ALLGEMEIN, text: "skill.brauen_allgemein_lehrling", tier: 1, jeStufe: BRAUEN_ALLGEMEIN_JE_TIER[0] },
   brauen_allgemein_geselle: { ...BRAUEN_ALLGEMEIN, text: "skill.brauen_allgemein_geselle", tier: 2, jeStufe: BRAUEN_ALLGEMEIN_JE_TIER[1] },
   brauen_allgemein_meister: { ...BRAUEN_ALLGEMEIN, text: "skill.brauen_allgemein_meister", tier: 3, jeStufe: BRAUEN_ALLGEMEIN_JE_TIER[2] },

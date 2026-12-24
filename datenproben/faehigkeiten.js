@@ -38,6 +38,13 @@ const QUAL = {
   skill: { name: "qual_lehrling", stufe: 1, risiko: "ohne_skill" }, ziel: { art: "wesen", reichweite: 6 },
 };
 
+// Fähigkeit der Disziplin Ortswechsel (daten/skills.js): Blinzeln auf ein sichtbares Feld, eine halbe Aktion; mit einer ganzen
+// war es in der Arena seine Zeit nicht wert; die Weite nützt erst mit Fernsicht ganz (Ninkasi sieht zu Beginn 3 Felder)
+const ORTSWECHSEL = {
+  zweck: ["anspringen", "absetzen"], tags: ["psi", "ortswechsel"], verbrauch: { pp: 10 }, zeit: 50, abklingzeit: 1000, risiko: "psi",
+  skill: { name: "ortswechsel_lehrling", stufe: 1, risiko: "ohne_skill" }, ziel: { art: "feld", reichweite: 5 },
+};
+
 export default {
   furcht_schrecken: { ...FURCHT, text: "faehigkeit.furcht_schrecken", beschreibung: "faehigkeit.furcht_schrecken.beschreibung", wirkung: "furcht_schrecken" },
   furcht_grauen: { ...FURCHT, text: "faehigkeit.furcht_grauen", beschreibung: "faehigkeit.furcht_grauen.beschreibung", wirkung: "furcht_grauen" },
@@ -49,6 +56,7 @@ export default {
   kontrolle_zwietracht: { ...KONTROLLE, text: "faehigkeit.kontrolle_zwietracht", beschreibung: "faehigkeit.kontrolle_zwietracht.beschreibung", wirkung: "kontrolle_zwietracht" },
   kontrolle_liebe: { ...KONTROLLE, text: "faehigkeit.kontrolle_liebe", beschreibung: "faehigkeit.kontrolle_liebe.beschreibung", wirkung: "kontrolle_liebe" },
   qual_pein: { ...QUAL, text: "faehigkeit.qual_pein", beschreibung: "faehigkeit.qual_pein.beschreibung", wirkung: "qual_pein" },
+  ortswechsel_blinzeln: { ...ORTSWECHSEL, text: "faehigkeit.ortswechsel_blinzeln", beschreibung: "faehigkeit.ortswechsel_blinzeln.beschreibung", wirkung: "ortswechsel_blinzeln" },
   bann_traegheit: { ...BANNZAUBER, text: "faehigkeit.bann_traegheit", beschreibung: "faehigkeit.bann_traegheit.beschreibung", wirkung: "bann_traegheit" },
   bann_volltrunkenheit: { ...BANNZAUBER, text: "faehigkeit.bann_volltrunkenheit", beschreibung: "faehigkeit.bann_volltrunkenheit.beschreibung", wirkung: "bann_volltrunkenheit" },
   bann_jaehzorn: { ...BANNZAUBER, text: "faehigkeit.bann_jaehzorn", beschreibung: "faehigkeit.bann_jaehzorn.beschreibung", wirkung: "bann_jaehzorn" },

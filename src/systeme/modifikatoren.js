@@ -10,7 +10,7 @@
 //   wert_unter_anteil { wert, prozent }   aktueller Wert unter prozent des Höchstwerts mit Skills, Gegenständen und
 //                                   Zuständen, wie ihn die Leiste zeigt; nicht an einem Modifikator auf denselben Wert
 //   gegenueber_tag { tag }          das Gegenüber der Abfrage (umstaende.gegenueberId) trägt den Tag
-//   gegenueber_ahnungslos {}        das Gegenüber ist ahnungslos (Hinterhalt, systeme/wahrnehmung.js)
+//   gegenueber_ahnungslos {}        das Gegenüber ist ahnungslos oder überrascht (istHinterhalt, systeme/wahrnehmung.js)
 //   gegenueber_zustand { zustand }  das Gegenüber trägt den Zustand, z.B. Fechten (göttlich) gegen getäuschte Ziele
 //   hat_tag { tag }                 die Entität trägt den Tag (tags in den Daten)
 //   ohne_tag { tag }                die Entität trägt den Tag nicht, z.B. Gas wirkt nur auf Wesen ohne "anaerob"
@@ -42,7 +42,7 @@ import { inReichweite, sichtlinieFrei } from "../welt/geometrie.js";
 import { trifftZu } from "./zielauswahl.js";
 import { staerkeProzent, istWehrlos } from "./zustaende.js";
 import { imKampf } from "./kampfzustand.js";
-import { istAhnungslos } from "./wahrnehmung.js";
+import { istHinterhalt } from "./wahrnehmung.js";
 
 export function bedingungAnmelden(name, parameterBeschreibung, funktion) {
   funktion.parameter = parameterBeschreibung;
@@ -76,7 +76,7 @@ bedingungAnmelden("gegenueber_zustand", { zustand: "zustand" }, (spiel, entitaet
   return Boolean(gegenueber && traegtZustand(gegenueber, parameter.zustand));
 });
 
-bedingungAnmelden("gegenueber_ahnungslos", {}, (spiel, entitaet, parameter, umstaende) => istAhnungslos(spiel.zustand.entitaeten[umstaende.gegenueberId]));
+bedingungAnmelden("gegenueber_ahnungslos", {}, (spiel, entitaet, parameter, umstaende) => istHinterhalt(spiel, entitaet, spiel.zustand.entitaeten[umstaende.gegenueberId], umstaende.tags));
 
 bedingungAnmelden("gegenueber_wehrlos", {}, (spiel, entitaet, parameter, umstaende) => istWehrlos(spiel, spiel.zustand.entitaeten[umstaende.gegenueberId]));
 

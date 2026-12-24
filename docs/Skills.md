@@ -1094,7 +1094,7 @@ Die angeborene Fähigkeit des PP-Vorrats (siehe [Charakter.md](Charakter.md), F�
 + Telepathie: Sinnlichkeit, sekundär Klugheit; Wesen durch Wände spüren, Gedanken lesen (Absichten, Tempo), Gedankenstich als Psi-Schaden; göttlich sieht Ninkasi durch die Sinne eines Ziels
 + Furcht: siehe unten
 + Kontrolle: siehe unten
-+ Ortswechsel: Sinnlichkeit, sekundär Gewandtheit; Blinzeln, Teleport; Meister nimmt ein Ziel mit, göttlich Platztausch mit einem Gegner
++ Ortswechsel: siehe unten
 + Psychokinese: Sinnlichkeit, sekundär Trinkfestigkeit; Stoßen, Geschosse ablenken, Pyrokinese (Getrunkenes oder Alkohol am Boden mit dem Geist entzünden); göttlich ein Kraftfeld
 + Qual: siehe unten
 + Vorahnung: Sinnlichkeit, sekundär Klugheit; verbessert das Zeitblinzeln: Lehrling geringere Kosten, Geselle mehrere Züge zurück, Meister kürzere Abklingzeit, göttlich Vision, Ninkasi spielt einige Züge voraus und entscheidet danach, ob sie gelten, stirbt sie in der Vision, ist sie zurück am Anfang
@@ -1147,6 +1147,21 @@ Die angeborene Fähigkeit des PP-Vorrats (siehe [Charakter.md](Charakter.md), F�
 + Meister, Anschwellen: die Qual schwillt höher und schneller an
 + Göttlich, Zehren: Ninkasi nährt sich an der Qual, ihr Schaden bringt manchmal PP zurück, bis zum schweren Rausch weniger, als er gekostet hat
 + Im Rausch wächst die Qual doppelt, sie schmerzt stärker und hält länger; vorerst gewollt (siehe [Stoffwechsel.md](Stoffwechsel.md), Psi und Pegel)
+
+#### Ortswechsel
+
+**Im Spiel** (Zahlen in [Entwicklung.md](Entwicklung.md), Grundgerüst)
+
++ Eigenschaften: Sinnlichkeit, sekundär Gewandtheit
++ Hängt gestaffelt an Psi allgemein (siehe vorne, Form)
++ Die einzige Disziplin, die Ninkasi selbst bewegt statt auf den Geist anderer zu wirken; wer mit Waffen kämpft, hat so viel davon wie eine Seherin, sofern die PP reichen
++ Die Fähigkeiten kommen aus der Welt: Blinzeln versetzt sie schnell auf ein Feld, das sie sieht, zum Feind hin oder von ihm weg; wie weit sie sieht, bestimmt die Fernsicht
++ Lehrling: kürzere Abklingzeit, sie blinzelt öfter
++ Geselle: geringere Kosten an PP
++ Meister, Aus dem Nichts: nach dem Blinzeln trifft Ninkasi im Nahkampf kurz wie aus dem Hinterhalt, anfangs nur manchmal, voll gelernt immer; so wird aus der Flucht ein Angriff, über die Vorderreihe hinweg zum Schützen, und die Abklingzeit verlangt die Wahl zwischen beidem
++ Göttlich, Durch die Wand: Ninkasi blinzelt auch auf Felder, die sie kennt, aber nicht sieht, anfangs nur hinter eine dünne Wand, voll gelernt durch ganze Räume; aus der Sackgasse in den Nachbarraum, während die Verfolger außen herum müssen; Unbekanntes bleibt verschlossen, die Kenntnis der Karte wird zur Waffe
++ Wer sie festhält, hält sie auch vom Blinzeln ab
++ Mit dem Schleichen teilt sich der Meister den Hinterhalt: Schleichen bringt sie ungesehen heran, das Blinzeln überrascht auch wache Gegner; still ist nur ein Mord an Ahnungslosen
 
 ### Selbstbeherrschung
 
@@ -1233,6 +1248,10 @@ Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 + Nachwirkende Schärfe als findbarer Skill: ein Krit der Psi verlängert die Zustände der Fähigkeit wie der Fokus (Meister) die der Zauber; entworfen als Meister von Schärfe und dort nicht genommen, weil Schärfe nur Psi allgemein verbessern soll; als Fund denkbar
 + Jähe Pein als findbarer Skill: Ninkasi löst eine laufende Qual auf einen Schlag aus, der übrige Schaden fällt sofort an; beim Entwurf der Qual erwogen und dort nicht genommen; als Fund denkbar, braucht einen Baustein, der einen Zustand vorzeitig abrechnet
 + Stechende Qual als findbarer Skill: mehr Schaden je Welttick statt längerer Dauer; Entwurf des Lehrlings der Qual, dort nicht genommen, weil kleine Zahlen gerundet werden; als Fund mit fester Menge denkbar
++ Rückkehr als findbare Fähigkeit: ein Anker bleibt, wo Ninkasi losblinzelt, und holt sie kurz danach zurück; hinspringen, zuschlagen und wieder hinter die Tür, Gegner weglocken und an ihnen vorbei zurück, einen Raum erkunden mit sicherem Rückweg; anders als das Zeitblinzeln versetzt sie nur Ninkasi, die Zeit läuft weiter, Wunden und Kosten bleiben; beim Entwurf des Ortswechsels erwogen
++ Mitreißen als findbare Fähigkeit: Ninkasi reißt einen Gegner neben sich mit auf ein Feld ihrer Wahl, um ihn von den übrigen zu trennen; Entwurf des Meisters von Ortswechsel, dort nicht genommen, weil das lohnendste Ziel selten daneben steht; braucht einen Zielmodus mit zwei Zielen oder eine feste Regel, wen sie mitnimmt
++ Rochade als findbare Fähigkeit: Ninkasi tauscht mit einem sichtbaren Gegner den Platz, etwa mit dem Hintersten im Gang oder um ihn in das Gas zu stellen, in dem sie steht; Entwurf des göttlichen Tiers von Ortswechsel, dort nicht genommen, weil die Momente dafür selten sind; der Baustein `tauschen` steht
++ Weiter Sprung als findbarer Skill: das Blinzeln reicht weiter; nicht im Set, weil die Sicht die Weite ohnehin begrenzt
 + Überspringende Zerstörung als findbarer Skill: die Wirkung eines Zaubers der Zerstörung springt auf ein Ziel daneben über; entworfen als göttlicher Tier von Zerstörung und dort nicht genommen, weil der göttliche Tier Reichweite und Fläche wurde; als Fund denkbar, technisch der Baustein `springen` (siehe [Wirkungen.md](Wirkungen.md))
 + Verbündeter Verderber als findbarer Skill: ein Verderber aus dem eigenen Kessel entsteht auf Ninkasis Seite, statt sie anzugreifen; entworfen als göttlicher Tier von Hygiene (mit einem Meister, der seltener Verderber entstehen lässt) und dort nicht genommen, weil Hygiene ein schmales Nebenset bleibt; berührt Wesenskunde, Bakterien
 + Nachwehen als findbarer Skill: endet die Kontrolle über ein Wesen, ist es kurz benommen, statt Ninkasi sofort anzugreifen; entworfen als Meister von Kontrolle und dort nicht genommen, weil Hingabe besser zum Schild im Gang passt; als Fund denkbar, technisch `beimAblauf` am Zustand

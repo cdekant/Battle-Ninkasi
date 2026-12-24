@@ -15,7 +15,7 @@ import { faehigkeitsbefehl } from "./faehigkeitenwahl.js";
 function faehigkeitNutzen(spiel, wesen, zweck, ziel, beute) {
   for (const name of faehigkeitenVon(spiel, wesen)) {
     if (!faehigkeitFuer(spiel, wesen, name)?.zweck?.includes(zweck)) continue;
-    const befehl = faehigkeitsbefehl(spiel, wesen, name, ziel, beute);
+    const befehl = faehigkeitsbefehl(spiel, wesen, name, ziel, beute, zweck);
     if (befehl) return befehl;
   }
   return null;

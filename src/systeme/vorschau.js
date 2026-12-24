@@ -12,7 +12,7 @@
 import { holen } from "../kern/register.js";
 import { entitaetMitId, istWesen, istGesteuert } from "../kern/zustand.js";
 import { trefferanteil, anteilInProzent, angriffeVon } from "./kampf.js";
-import { istAhnungslos } from "./wahrnehmung.js";
+import { istHinterhalt } from "./wahrnehmung.js";
 import { istWehrlos } from "./zustaende.js";
 import { istSichtbar } from "./sicht.js";
 import { zielAufloesen } from "./zielauswahl.js";
@@ -45,9 +45,9 @@ export function trefferchanceVorschau(spiel, quelle, ziel, effektName, tags = []
   if (!effekt) return { sicher: true };
   const ersterSchritt = effekt.schritte[0];
   if (ersterSchritt?.baustein !== "trefferwurf") return enthaeltTrefferwurf(spiel, effektName) ? null : { sicher: true };
-  if (quelle && istAhnungslos(ziel)) return { prozent: 100, hinterhalt: true };
-  if (istWehrlos(spiel, ziel)) return { prozent: 100 };
   const alleTags = ohneDoppelte([...tags, ...tagsDesEffekts(spiel, effektName), ...tagsDesEffekts(spiel, ersterSchritt.effekt)]);
+  if (istHinterhalt(spiel, quelle, ziel, alleTags)) return { prozent: 100, hinterhalt: true };
+  if (istWehrlos(spiel, ziel)) return { prozent: 100 };
   const { zaehler, nenner } = trefferanteil(spiel, { quelle, ziel, genauigkeit: ersterSchritt.genauigkeit, gegen: ersterSchritt.gegen, tags: alleTags });
   return { prozent: anteilInProzent(zaehler, nenner) };
 }
@@ -57,9 +57,9 @@ export function trefferchanceVorschau(spiel, quelle, ziel, effektName, tags = []
 export function nahkampfchanceVorschau(spiel, angreifer, ziel) {
   const profil = angriffeVon(spiel, angreifer)[0];
   if (!profil) return null;
-  if (istAhnungslos(ziel)) return { prozent: 100, hinterhalt: true };
-  if (istWehrlos(spiel, ziel)) return { prozent: 100 };
   const tags = ohneDoppelte([...(profil.tags || []), ...tagsDesEffekts(spiel, profil.effekt)]);
+  if (istHinterhalt(spiel, angreifer, ziel, tags)) return { prozent: 100, hinterhalt: true };
+  if (istWehrlos(spiel, ziel)) return { prozent: 100 };
   const { zaehler, nenner } = trefferanteil(spiel, { quelle: angreifer, ziel, genauigkeit: profil.genauigkeit, tags });
   return { prozent: anteilInProzent(zaehler, nenner) };
 }
@@ -77,10 +77,11 @@ function betroffeneMitChance(spiel, akteur, zielIds, effektName, tags) {
 // Chance eines eigenen Trefferwurfs mit dieser Genauigkeit (Wurfwaffe, Schuss) nach dem Abzug der Entfernung
 // (systeme/flug.js, flug wie dort): { prozent, hinterhalt? }
 function chanceMitGenauigkeit(spiel, quelle, ziel, genauigkeit, effektName, tags, flug) {
-  if (istAhnungslos(ziel)) return { prozent: 100, hinterhalt: true };
+  const alleTags = ohneDoppelte([...tags, ...tagsDesEffekts(spiel, effektName)]);
+  if (istHinterhalt(spiel, quelle, ziel, alleTags)) return { prozent: 100, hinterhalt: true };
   if (istWehrlos(spiel, ziel)) return { prozent: 100 };
   const wirksam = genauigkeitAufEntfernung(spiel, quelle, ziel, genauigkeit, flug);
-  const { zaehler, nenner } = trefferanteil(spiel, { quelle, ziel, genauigkeit: wirksam, tags: ohneDoppelte([...tags, ...tagsDesEffekts(spiel, effektName)]) });
+  const { zaehler, nenner } = trefferanteil(spiel, { quelle, ziel, genauigkeit: wirksam, tags: alleTags });
   return { prozent: anteilInProzent(zaehler, nenner) };
 }
 

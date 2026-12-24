@@ -12,7 +12,10 @@
 //   teleportieren: { wer?, muster?, zufaellig? } versetzt das Ziel (wer: "quelle" die Quelle, z.B. Blinzeln)
 //                  ohne Angabe auf das Zielfeld, mit muster auf ein zufälliges freies Feld des Musters
 //                  (vom Ursprung zum Zielfeld), mit zufaellig: true auf ein zufälliges freies Feld der Ebene;
-//                  ist das Zielfeld besetzt oder nicht betretbar, auf das nächste freie (Breitensuche)
+//                  ist das Zielfeld besetzt, auf das nächste freie, das von dort begehbar ist, ist es nicht betretbar,
+//                  auf das nächste freie überhaupt (Breitensuche);
+//                  Vorabprüfung: "unbeweglich" (festgehalten) und "wand" (das Zielfeld ist, soweit die gesteuerte
+//                  Entität es kennt, nicht betretbar; sonst landete sie auf der anderen Seite der Wand)
 // Unbewegliche Wesen lassen sich mit keinem dieser Bausteine bewegen. Frei heißt: betretbar und ohne anderes Wesen.
 // Lage (Zustandsprüfung nach jedem Vorgang, nur für vorgemerkte Wesen, kern/raumindex.js): steht ein lebendes Wesen auf einem Feld, das es mit seiner wirksamen
 // Bewegungsart nicht betreten kann (Phasen endet in der Wand, Levitation über dem Abgrund, hineingestoßen), wirkt
@@ -24,10 +27,10 @@ import { bausteinAnmelden, mengeBestimmen } from "../kern/bausteine.js";
 import { effektAnwenden } from "../kern/effekte.js";
 import { melden, bezugAuf } from "../kern/ereignisse.js";
 import { wurfAuswahl } from "../kern/wurf.js";
-import { istWesen, bewegungVon } from "../kern/zustand.js";
+import { istWesen, istGesteuert, bewegungVon } from "../kern/zustand.js";
 import { lageOffenEntnehmen } from "../kern/raumindex.js";
 import { lebenswertName } from "../kern/werte.js";
-import { aufDerKarte, betretbar, betretbarFuer, fest, gelaendeAuf, gelaendeName } from "../welt/karte.js";
+import { aufDerKarte, bekanntesGelaendeAuf, betretbar, betretbarFuer, fest, gelaendeAuf, gelaendeBetretbarFuer, gelaendeName, oeffnetTueren } from "../welt/karte.js";
 import { gleichesFeld, linie, verlaengerung, wesenAufFeld } from "../welt/geometrie.js";
 import { naechstesFeldMit } from "../welt/wege.js";
 import { versetzen, plaetzeTauschen, istUnbeweglich } from "./bewegung.js";
@@ -139,19 +142,32 @@ function teleportziel(spiel, kontext, wesen, parameter) {
   const zielfeld = kontext.zielfeld;
   if (!zielfeld || gleichesFeld(zielfeld, wesen.position)) return null;
   if (frei(zielfeld)) return feldKopie(zielfeld);
-  return naechstesFeldMit(spiel, zielfeld, (x, y) => frei({ x, y }), { bewegung: "phasend" });
+  const bewegung = betretbar(spiel, wesen, zielfeld) ? bewegungVon(wesen) : "phasend";
+  return naechstesFeldMit(spiel, zielfeld, (x, y) => frei({ x, y }), { bewegung });
+}
+
+const teleportiertes = (spiel, kontext, parameter) => spiel.zustand.entitaeten[parameter.wer === "quelle" ? kontext.quelleId : kontext.zielId];
+
+// Warum der Teleport jetzt nichts Sinnvolles täte, oder null (siehe Kopf)
+function teleportVorab(spiel, kontext, parameter) {
+  const wesen = teleportiertes(spiel, kontext, parameter);
+  if (!wesen?.position || !istWesen(wesen)) return null;
+  if (istUnbeweglich(wesen)) return "unbeweglich";
+  const { zielfeld } = kontext;
+  if (parameter.muster || parameter.zufaellig || !zielfeld) return null;
+  const gelaende = (istGesteuert(spiel.zustand, wesen) ? bekanntesGelaendeAuf : gelaendeAuf)(spiel, zielfeld.x, zielfeld.y);
+  return gelaende && !gelaendeBetretbarFuer(spiel, gelaende, bewegungVon(wesen), oeffnetTueren(wesen)) ? "wand" : null;
 }
 
 bausteinAnmelden("teleportieren", { wer: ["ziel", "quelle"], muster: "muster?", zufaellig: "wahrheitswert?" }, (spiel, kontext, parameter) => {
-  const entitaeten = spiel.zustand.entitaeten;
-  const wesen = parameter.wer === "quelle" ? entitaeten[kontext.quelleId] : entitaeten[kontext.zielId];
+  const wesen = teleportiertes(spiel, kontext, parameter);
   if (!wesen?.position || !istWesen(wesen) || istUnbeweglich(wesen)) return;
   const feld = teleportziel(spiel, kontext, wesen, parameter);
   if (!feld) return;
   const von = feldKopie(wesen.position);
   versetzen(spiel, wesen, feld, "teleport", versetzoptionen(kontext));
   melden(spiel, "teleportiert", { wer: bezugAuf(wesen), von, nach: feldKopie(feld) });
-});
+}, { vorab: teleportVorab });
 
 const lebt = (wesen) => (wesen.werte?.[lebenswertName(wesen)]?.aktuell ?? 1) > 0;
 
