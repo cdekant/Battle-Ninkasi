@@ -200,6 +200,25 @@ export default {
     },
   },
 
+  // Traumdeuterin (Set Telepathie): Stärke 2 der Normierung, sticht aus Abstand mit dem Gedankenstich, gegen den die
+  // Willenskraft hilft; ihre PP reichen für drei, nüchtern misslingt ihr fast jeder dritte; mit PP ein Wesen, das Ninkasis
+  // Telepathie durch Wände spürt; vorläufig
+  traumdeuterin: {
+    vorlage: "normwesen",
+    text: "wesen.traumdeuterin",
+    werte: { lp: { grundwert: 22 }, pp: { grundwert: 30 } },
+    ep: 70,
+    angriffe: [{ name: "normschlag", genauigkeit: 47, effekt: "normschlag_2" }],
+    faehigkeiten: ["gedankenstich"],
+    ki: {
+      modul: "jagen", letzteBekanntePosition: null,
+      handlungen: [
+        { handlung: "faehigkeit", name: "gedankenstich", abstandAb: 2 },
+        { handlung: "abstand_halten", abstand: 4 },
+      ],
+    },
+  },
+
   // Gegner der Katakomben: schlichte Schläger nach der Normierung, ohne eigene Mechanik; vorläufig
   // Gruftratte: Stärke 2, in Rudeln, öffnet keine Türen
   gruftratte: { vorlage: "normwesen", text: "wesen.gruftratte", tueren: "nicht", werte: { lp: { grundwert: 22 } }, ep: 70, angriffe: [{ name: "biss", genauigkeit: 47, effekt: "normschlag_2" }] },
@@ -214,7 +233,7 @@ export default {
     text: "wesen.psi_jaegerin",
     fraktion: "jaegerinnen",
     psiJaegerin: { glimmerAb: 30 },
-    werte: { lp: { grundwert: 30 } },
+    werte: { lp: { grundwert: 30 }, pp: { grundwert: 30 } }, // mit PP spürt Ninkasis Telepathie sie (src/systeme/telepathie.js)
     ep: 140,
     angriffe: [{ name: "gedankenpeitsche", genauigkeit: 47, effekt: "gedankenpeitsche" }],
     ki: { modul: "jagen", letzteBekanntePosition: null },

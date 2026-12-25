@@ -1092,13 +1092,27 @@ Die angeborene Fähigkeit des PP-Vorrats (siehe [Charakter.md](Charakter.md), F�
 
 ### Disziplinen
 
-+ Telepathie: Sinnlichkeit, sekundär Klugheit; Wesen durch Wände spüren, Gedanken lesen (Absichten, Tempo), Gedankenstich als Psi-Schaden; göttlich sieht Ninkasi durch die Sinne eines Ziels
++ Telepathie: siehe unten
 + Furcht: siehe unten
 + Kontrolle: siehe unten
 + Ortswechsel: siehe unten
 + Psychokinese: siehe unten
 + Qual: siehe unten
 + Vorahnung: Sinnlichkeit, sekundär Klugheit; verbessert das Zeitblinzeln: Lehrling geringere Kosten, Geselle mehrere Züge zurück, Meister kürzere Abklingzeit, göttlich Vision, Ninkasi spielt einige Züge voraus und entscheidet danach, ob sie gelten, stirbt sie in der Vision, ist sie zurück am Anfang
+
+#### Telepathie
+
+**Im Spiel** (Zahlen in [Entwicklung.md](Entwicklung.md), Grundgerüst)
+
++ Eigenschaften: Sinnlichkeit, sekundär Klugheit
++ Hängt gestaffelt an Psi allgemein (siehe vorne, Form)
++ Der Geist trifft den Geist: der Gedankenstich schadet sofort, wo Qual lange nagt; dazu spürt Ninkasi andere Geister
++ Einen Geist hat, wer selbst Psi hat; alle anderen Wesen sind für die Telepathie stumm, bis das Gedankenband sie bindet
++ Lehrling: telepathische Fähigkeiten schaden mehr
++ Geselle: geringere Kosten an PP
++ Meister, Geister spüren: Ninkasi spürt Geister ungedämpft durch Wände, voll gelernt weiter, als sie mit der besten Fernsicht sieht; sie spürt, wo einer ist, nicht, wer; das ergänzt das Gespür für Wesen, das alles Lebendige spürt, aber gedämpft durch Wände und weniger weit
++ Göttlich, Gedankenband: wen eine telepathische Fähigkeit trifft, der bleibt eine Weile gebunden und zählt für Ninkasi wie ein Wesen mit Psi; Geister und Gebundene trifft sie auch ohne Sicht, anfangs direkt hinter der Wand, voll gelernt weiter als mit Sicht: zustechen, hinter die Ecke treten und weiterstechen
++ Ferne Geister unterbrechen weder Rast noch Reise, sonst käme Ninkasi auf einer Ebene mit einem Geist nie zur Ruhe
 
 #### Furcht
 
@@ -1268,6 +1282,9 @@ Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 + Rückkehr als findbare Fähigkeit: ein Anker bleibt, wo Ninkasi losblinzelt, und holt sie kurz danach zurück; hinspringen, zuschlagen und wieder hinter die Tür, Gegner weglocken und an ihnen vorbei zurück, einen Raum erkunden mit sicherem Rückweg; anders als das Zeitblinzeln versetzt sie nur Ninkasi, die Zeit läuft weiter, Wunden und Kosten bleiben; beim Entwurf des Ortswechsels erwogen
 + Mitreißen als findbare Fähigkeit: Ninkasi reißt einen Gegner neben sich mit auf ein Feld ihrer Wahl, um ihn von den übrigen zu trennen; Entwurf des Meisters von Ortswechsel, dort nicht genommen, weil das lohnendste Ziel selten daneben steht; braucht einen Zielmodus mit zwei Zielen oder eine feste Regel, wen sie mitnimmt
 + Rochade als findbare Fähigkeit: Ninkasi tauscht mit einem sichtbaren Gegner den Platz, etwa mit dem Hintersten im Gang oder um ihn in das Gas zu stellen, in dem sie steht; Entwurf des göttlichen Tiers von Ortswechsel, dort nicht genommen, weil die Momente dafür selten sind; der Baustein `tauschen` steht
++ Gedankenlesen als findbare Fähigkeit: Ninkasi liest die Absicht und das Tempo eines Wesens; stand im Entwurf der Telepathie und passte in keinen ihrer Tiers
++ Fremde Sinne als findbare Fähigkeit: Ninkasi sieht, was ein Wesen sieht; Entwurf des göttlichen Tiers von Telepathie, dort nicht genommen, weil es zu wenig nützt
++ Gedankenleere als findbarer Skill: ein telepathischer Treffer betäubt das Ziel manchmal kurz; Alternative zum Gedankenband, dort nicht genommen, weil sie der Ohnmacht der Griffe ähnelt
 + Pyrokinese als findbare Fähigkeit: Ninkasi entzündet Getrunkenes oder Alkohol am Boden mit dem Geist; stand im Entwurf der Psychokinese, dort nicht genommen, weil die Disziplin beim Bewegen bleibt; als Fund denkbar, das Set senkte ihre Kosten mit
 + Weiter Sprung als findbarer Skill: das Blinzeln reicht weiter; nicht im Set, weil die Sicht die Weite ohnehin begrenzt
 + Überspringende Zerstörung als findbarer Skill: die Wirkung eines Zaubers der Zerstörung springt auf ein Ziel daneben über; entworfen als göttlicher Tier von Zerstörung und dort nicht genommen, weil der göttliche Tier Reichweite und Fläche wurde; als Fund denkbar, technisch der Baustein `springen` (siehe [Wirkungen.md](Wirkungen.md))

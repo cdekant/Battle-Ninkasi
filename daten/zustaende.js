@@ -34,6 +34,9 @@ export default {
   // Kraftfeld (daten/skills.js, psychokinese_goettlich): fängt kurz Schaden ab (src/systeme/puffer.js), weniger und kürzer
   // als der Schild der Schule Segen und Fluch, dafür ohne eigene Aktion
   kraftfeld: { text: "zustand.kraftfeld", dauer: 300, fasst: 10 },
+  // Gedankenband (daten/skills.js, telepathie_goettlich): Ninkasi spürt die Trägerin wie ein Wesen mit Psi durch Wände und
+  // trifft sie telepathisch ohne Sicht (src/systeme/telepathie.js); jeder neue Treffer setzt die Dauer wieder auf 1000
+  gedankenband: { text: "zustand.gedankenband", tags: ["telepathie"], dauer: 1000 },
   // Letzter Stand (src/systeme/letzterstand.js, Set Letzter Stand): nach der Rettung fängt er jeden weiteren Tod ab und
   // lässt die Trägerin bei 1 LP, bis nach ihrer nächsten eigenen Aktion (endetNachZug), auch ein erzwungenes Warten
   // zählt; ohne Dauer, ohne Tags, so kürzt und löst ihn nichts

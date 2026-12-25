@@ -21,6 +21,8 @@ export default {
     { typ: "schleimmonster", gewicht: 6, tiefe: [3, 3] },
     // Bannweberin (Set Bann): macht Ninkasi jähzornig, selten und erst in Tiefe 3
     { typ: "bannweberin", gewicht: 3, tiefe: [3, 3] },
+    // Traumdeuterin (Set Telepathie): sticht aus Abstand in Ninkasis Geist, mit PP durch Wände zu spüren
+    { typ: "traumdeuterin", gewicht: 3, tiefe: [2, 3] },
   ],
   // Tiefe 4 bis 6: Stärke 2 und 3 werden nach unten seltener, 4 und 5 häufiger; der Knochenkoloss (5) erst ab Tiefe 5
   katakomben: [
@@ -32,6 +34,7 @@ export default {
     { typ: "fluchpriesterin", gewicht: 3, tiefe: [4, 6] },
     // Klagegeist (Set Furcht): schlägt Ninkasi in die Flucht
     { typ: "klagegeist", gewicht: 3, tiefe: [4, 6] },
+    { typ: "traumdeuterin", gewicht: 3, tiefe: [4, 6] },
     { typ: "schwanzmonster", gewicht: 6, tiefe: [4, 6] },
     { typ: "schleimmonster", gewicht: 8, tiefe: [4, 4] },
     { typ: "schleimmonster", gewicht: 6, tiefe: [5, 6], rudel: [1, 2] },

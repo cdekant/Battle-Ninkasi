@@ -1,6 +1,6 @@
 # Battle Ninkasi - Ausblick
 
-Stand: 2026-12-21
+Stand: 2026-12-25
 
 Mitprüfen bei Änderungen: [Dokumentation.md](Dokumentation.md), [Grundlagen.md](Grundlagen.md), [Architektur.md](Architektur.md), [Systemausbau.md](Systemausbau.md), [Wesen.md](Wesen.md), [Welt.md](Welt.md), [Charakter.md](Charakter.md), [Spielverlauf.md](Spielverlauf.md), [Brauen.md](Brauen.md), [Stoffwechsel.md](Stoffwechsel.md)
 
@@ -16,7 +16,7 @@ Abgrenzung: [Systemausbau.md](Systemausbau.md) ist die Arbeitsliste beschlossene
 | Schatzräume mit Schlüssel | hoch | gering (Plan des Laufs steht) | erledigt (Plan des Laufs) |
 | Fraktionen: Ruf und Beistand | hoch | gering | erledigt (Ruf und Beistand) |
 | Vorschau durch Simulation | hoch | mittel | erledigt (Würfe über eine Schnittstelle) |
-| Hellsicht, Spüren, Unsichtbarkeit | hoch | mittel | teils erledigt (Erinnerung, Kartieren, Arten der Wahrnehmung, Spüren), offen: Telepathie, Orten, Unsichtbarkeit |
+| Hellsicht, Spüren, Unsichtbarkeit | hoch | mittel | teils erledigt (Erinnerung, Kartieren, Arten der Wahrnehmung, Spüren, Telepathie), offen: Orten, Unsichtbarkeit |
 | Verwandlung | mittel | mittel | erledigt (Lesefunktionen) |
 | Veränderbares Gelände | hoch | mittel | erledigt (Erinnerung der Karte) |
 | Flüssigkeiten und Gase | ungeklärt | gering | nein (Mischen auf Feldern verworfen) |
@@ -131,10 +131,10 @@ Umsetzung: offen
 + Braucht: Arten der Wahrnehmung neben dem Sehen: gesehen, gespürt (Ort bekannt, Art vielleicht nicht), kartiert (Gelände bekannt, nie gesehen); Unsichtbarkeit als Gegenstück; Anzeige je Art (z.B. Umriss für Gespürtes)
 + Berührt: `sieht` in `src/systeme/sicht.js` (für Ninkasi heißt Sehen heute "im Sichtfeld"), der Filter des Logs (`src/systeme/wahrnehmbar.js`), der Renderer, die Wegfindung mit `nurBekannt`, die Wissens-EP (eine Wesenart zählt erst beim Sehen, siehe [Charakter.md](Charakter.md), EP sammeln und verteilen)
 + Umbaurisiko: mittel
-+ Telepathie (Wesen durch Wände) steht als Skill im Katalog (siehe [Skills.md](Skills.md), Psi); das Gespür für Schätze spürt Gegenstände schon über die Erinnerung der Karte, das Gespür für Magie magische Gegenstände ebenso und magische Wesen als eigener Sinn, beide gedämpft durch Wände (siehe [Welt.md](Welt.md), Sicht und Erinnerung); offen ist hier der Sinn für Telepathie und das Orten von Magie über die Ebene als Fähigkeit aus der Welt, mit eigener Reichweite; ein telepathischer Sinn nimmt nur Wesen mit Geist wahr, und Abschirmen (Meister) schwächt ihn gegen Ninkasi über einen Modifikator (siehe [Systemausbau.md](Systemausbau.md), Punkt 20)
-+ Vorkehrung (erledigt): Sinne im Register `sinne` mit der Abfrage `wahrnehmungsart` (gesehen, magisch, gespürt, siehe [Wesen.md](Wesen.md), Wahrnehmung), neue Sinne hängen sich dort ein; Orten von Dingen geht über die Erinnerung (`kartieren`, auf Wunsch mit Schätzen, siehe [Welt.md](Welt.md), Sicht und Erinnerung); Gegner erinnert die Karte nie, sie spüren oder folgen dem Duft
++ Telepathie (Wesen mit Psi durch Wände) steht als Set im Spiel (siehe [Skills.md](Skills.md), Psi); das Gespür für Schätze spürt Gegenstände schon über die Erinnerung der Karte, das Gespür für Magie magische Gegenstände ebenso und magische Wesen als eigener Sinn, beide gedämpft durch Wände (siehe [Welt.md](Welt.md), Sicht und Erinnerung); offen ist hier das Orten von Magie über die Ebene als Fähigkeit aus der Welt, mit eigener Reichweite, und der telepathische Sinn von Gegnern, den Abschirmen (Meister) gegen Ninkasi schwächt (siehe [Systemausbau.md](Systemausbau.md), Punkt 20)
++ Vorkehrung (erledigt): Sinne im Register `sinne` mit der Abfrage `wahrnehmungsart` (gesehen, magisch, gespürt, telepathisch, siehe [Wesen.md](Wesen.md), Wahrnehmung), neue Sinne hängen sich dort ein; Orten von Dingen geht über die Erinnerung (`kartieren`, auf Wunsch mit Schätzen, siehe [Welt.md](Welt.md), Sicht und Erinnerung); Gegner erinnert die Karte nie, sie spüren oder folgen dem Duft
 
-Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Wahrnehmung; offen: Telepathie, Orten, Unsichtbarkeit, Anzeige je Art über das neutrale Zeichen hinaus
+Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Wahrnehmung; offen: Orten, Unsichtbarkeit, Anzeige je Art über das neutrale Zeichen hinaus
 
 ## Vorschau durch Simulation
 

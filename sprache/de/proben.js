@@ -32,6 +32,11 @@ export default {
     einzahl: { nom: "Klagegeist", gen: "Klagegeists", dat: "Klagegeist", akk: "Klagegeist" },
     mehrzahl: { nom: "Klagegeister", gen: "Klagegeister", dat: "Klagegeistern", akk: "Klagegeister" },
   },
+  "wesen.traumdeuterin": {
+    geschlecht: "f",
+    einzahl: { nom: "Traumdeuterin", gen: "Traumdeuterin", dat: "Traumdeuterin", akk: "Traumdeuterin" },
+    mehrzahl: { nom: "Traumdeuterinnen", gen: "Traumdeuterinnen", dat: "Traumdeuterinnen", akk: "Traumdeuterinnen" },
+  },
   "wesen.gruftratte": {
     geschlecht: "f",
     einzahl: { nom: "Gruftratte", gen: "Gruftratte", dat: "Gruftratte", akk: "Gruftratte" },
@@ -732,6 +737,7 @@ export default {
   "arena.qual": "Qual gegen Normwesen",
   "arena.ortswechsel": "Ortswechsel gegen Normwesen",
   "arena.ortswechsel_bogen": "Ortswechsel mit dem Bogen gegen drei Normwesen",
+  "arena.telepathie": "Telepathie gegen Normwesen und Traumdeuterinnen",
   "arena.psychokinese": "Psychokinese gegen Normwesen und Schützinnen",
   "arena.psychokinese_bogen": "Psychokinese mit dem Bogen gegen drei Normwesen",
   "arena.kontrolle": "Kontrolle gegen Normwesen",

@@ -15,6 +15,7 @@ import { kreis, kegel, flugbahn, sichtlinieFrei, felderOrdnen, gleichesFeld, inR
 import { modifiziert } from "../kern/werte.js";
 import { beziehungZwischen } from "./fraktionen.js";
 import { istSichtbar, kandidatenInSicht, sieht } from "./sicht.js";
+import { spuertGeist } from "./telepathie.js";
 
 function musterAnmelden(name, parameterBeschreibung, funktion) {
   funktion.parameter = parameterBeschreibung;
@@ -122,6 +123,18 @@ function zielwesen(spiel, zielangabe) {
   return entitaet && entitaet.position && istWesen(entitaet) ? entitaet : null;
 }
 
+// Ob die Akteurin das Wesen ohne Sicht anzielen darf: mit ohneSicht (Zielart wesen, aus zielartVon; Telepathie, göttlich)
+// innerhalb dieser Weite, wenn sie seinen Geist spürt (systeme/telepathie.js)
+export function ohneSichtErreichbar(spiel, akteur, zielart, wesen) {
+  return zielart?.ohneSicht > 0 && Boolean(wesen?.position) && inReichweite(akteur.position, wesen.position, zielart.ohneSicht) && spuertGeist(spiel, akteur, wesen);
+}
+
+// Ob die Akteurin von einem Wesen weiß, das eine Wirkung trifft: die gesteuerte Entität nur von Gesehenen und denen, die
+// sie ohne Sicht erreicht; die Anzeige (Zielmodus, Vorschau) fragt hier, damit sie nichts Ungespürtes verrät
+export function alsZielBekannt(spiel, akteur, zielart, wesen) {
+  return !istGesteuert(spiel.zustand, akteur) || istSichtbar(spiel.zustand, wesen.position.x, wesen.position.y) || ohneSichtErreichbar(spiel, akteur, zielart, wesen);
+}
+
 // Ziel prüfen, das die Akteurin sehen und erreichen muss; null, wenn alles passt, sonst der Grund. Mit durchDieWand
 // (Zielart feld, aus zielartVon) genügt der gesteuerten Entität innerhalb dieser Weite ein bekanntes Feld, ohne Sicht
 function zielpunktPruefen(spiel, akteur, zielart, zielpunkt, sichtlinieNoetig) {
@@ -152,7 +165,7 @@ function auswahlBestimmen(spiel, akteur, zielart, zielangabe) {
       const ziel = zielwesen(spiel, zielangabe);
       if (!ziel) return { grund: "kein_ziel" };
       const zielpunkt = { x: ziel.position.x, y: ziel.position.y };
-      const grund = zielpunktPruefen(spiel, akteur, zielart, zielpunkt, sichtlinieNoetig);
+      const grund = ohneSichtErreichbar(spiel, akteur, zielart, ziel) ? null : zielpunktPruefen(spiel, akteur, zielart, zielpunkt, sichtlinieNoetig);
       return grund ? { grund } : { ursprung: zielpunkt, zielpunkt, zielId: ziel.id };
     }
     case "feld": {
@@ -184,9 +197,9 @@ function auswahlBestimmen(spiel, akteur, zielart, zielangabe) {
 
 // Löst eine Zielangabe auf, ohne etwas zu ändern oder zu würfeln: Grundlage für Befehle mit Ziel,
 // den Zielmodus der Anzeige, Tooltips und die KI.
-// zielart: { art, reichweite?, brauchtSichtlinie? (Vorgabe true), muster?, trifft?, ohneUrheber?, durchdringend?, ueberZielHinaus?, ueberVerbuendete?, durchDieWand? }
+// zielart: { art, reichweite?, brauchtSichtlinie? (Vorgabe true), muster?, trifft?, ohneUrheber?, durchdringend?, ueberZielHinaus?, ueberVerbuendete?, durchDieWand?, ohneSicht? }
 // Gibt { ok: true, ursprung, zielpunkt, zielId, bahn, felder, betroffene: [IDs] } oder { ok: false, grund } zurück.
-// Für Ninkasi stehen in betroffene nur Entitäten auf Feldern, die sie sieht.
+// Für Ninkasi stehen in betroffene nur Entitäten auf Feldern, die sie sieht, und Wesen, die sie ohne Sicht erreicht.
 export function zielAufloesen(spiel, akteur, zielart, zielangabe) {
   if (!akteur || !akteur.position || !ZIELARTEN.includes(zielart?.art)) return { ok: false, grund: "ungueltig" };
   const auswahl = auswahlBestimmen(spiel, akteur, zielart, zielangabe);
@@ -205,9 +218,7 @@ export function zielAufloesen(spiel, akteur, zielart, zielangabe) {
     felder = [zielpunkt];
     betroffene = entitaetenAufFeldern(spiel, felder, trefferoptionen);
   }
-  if (istGesteuert(zustand, akteur)) {
-    betroffene = betroffene.filter((entitaet) => istSichtbar(zustand, entitaet.position.x, entitaet.position.y));
-  }
+  betroffene = betroffene.filter((entitaet) => alsZielBekannt(spiel, akteur, zielart, entitaet));
   return { ok: true, ursprung, zielpunkt, zielId, bahn, felder, betroffene: betroffene.map((entitaet) => entitaet.id) };
 }
 

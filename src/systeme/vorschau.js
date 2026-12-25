@@ -15,7 +15,7 @@ import { trefferanteil, anteilInProzent, angriffeVon } from "./kampf.js";
 import { istHinterhalt } from "./wahrnehmung.js";
 import { istWehrlos } from "./zustaende.js";
 import { istSichtbar } from "./sicht.js";
-import { zielAufloesen } from "./zielauswahl.js";
+import { zielAufloesen, alsZielBekannt } from "./zielauswahl.js";
 import { faehigkeitFuer, faehigkeitPruefen, wirkungsziele, zielartVon } from "./faehigkeiten.js";
 import { wurfbahn, streufelder, wurfflug, wurfReichweite, anvisiertesFeld } from "./werfen.js";
 import { fernwaffeVon, schussbahn, schusswerte, naechsteMunition, schussflug, schussZielart, durchschussVon } from "./fernkampf.js";
@@ -64,13 +64,14 @@ export function nahkampfchanceVorschau(spiel, angreifer, ziel) {
   return { prozent: anteilInProzent(zaehler, nenner) };
 }
 
-// Wesen, auf die die Wirkung fällt, mit ihrer Trefferchance; für Ninkasi nur, was sie sieht
-function betroffeneMitChance(spiel, akteur, zielIds, effektName, tags) {
+// Wesen, auf die die Wirkung fällt, mit ihrer Trefferchance; für Ninkasi nur, was sie sieht oder ohne Sicht erreicht
+// (zielart mit ohneSicht, systeme/zielauswahl.js)
+function betroffeneMitChance(spiel, akteur, zielIds, effektName, tags, zielart = null) {
   const zustand = spiel.zustand;
   return ohneDoppelte(zielIds)
     .map((id) => entitaetMitId(zustand, id))
     .filter((entitaet) => entitaet && istWesen(entitaet) && entitaet.position)
-    .filter((entitaet) => !istGesteuert(zustand, akteur) || istSichtbar(zustand, entitaet.position.x, entitaet.position.y))
+    .filter((entitaet) => alsZielBekannt(spiel, akteur, zielart, entitaet))
     .map((entitaet) => ({ id: entitaet.id, chance: trefferchanceVorschau(spiel, akteur, entitaet, effektName, tags) }));
 }
 
@@ -154,7 +155,7 @@ function faehigkeitVorschau(spiel, akteur, auswahl, zielangabe) {
   const zielart = zielartVon(spiel, akteur, definition);
   const aufloesung = zielAufloesen(spiel, akteur, zielart, zielangabe);
   const zielIds = aufloesung.ok ? wirkungsziele(spiel, akteur, zielart, aufloesung).filter((id) => id !== null) : [];
-  return { grund, aufloesung, betroffene: betroffeneMitChance(spiel, akteur, zielIds, definition.wirkung, definition.tags || []), befehl };
+  return { grund, aufloesung, betroffene: betroffeneMitChance(spiel, akteur, zielIds, definition.wirkung, definition.tags || [], zielart), befehl };
 }
 
 // Vorschau einer Auswahl auf eine Zielangabe ({ x, y } | { id } | { dx, dy }):

@@ -25,6 +25,7 @@ import { belegungDerPlaetze } from "../systeme/ausruestung.js";
 import { feldBeschreiben, zustaendeVon, laufendeAktionVon, werteAufschluesseln, wesenBeschreiben, kostenVon, kontrolleUeber } from "../systeme/untersuchen.js";
 import { heimlichkeitsweite } from "../systeme/wahrnehmung.js";
 import { lichtWirkt, lichtstufeAuf } from "../systeme/licht.js";
+import { istSichtbar } from "../systeme/sicht.js";
 
 // Anzeige eines Modifikators nach Art (kern/werte.js)
 const MODIFIKATOR_FORMEN = {
@@ -93,7 +94,9 @@ export class Oberflaeche {
     const grund = vorschau.ok ? "" : `<li class="schlimm">${hatSchluessel(grundSchluessel) ? text(grundSchluessel) : vorschau.grund}</li>`;
     const betroffene = vorschau.betroffene.map(({ id, chance }) => {
       const wesen = entitaetMitId(zustand, id);
-      return `<li>${nomenForm(wesen, "nom", "ohne")} <span class="chance">${this.chanceText(chance)}</span></li>`;
+      // ohne Sicht gespürt (Telepathie, göttlich): kein Name
+      const name = istSichtbar(zustand, wesen.position.x, wesen.position.y) ? nomenForm(wesen, "nom", "ohne") : text("ui.fremder_geist");
+      return `<li>${name} <span class="chance">${this.chanceText(chance)}</span></li>`;
     });
     const niemand = vorschau.ok && !betroffene.length ? `<li class="leise">${text("ui.trifft_niemanden")}</li>` : "";
     return `<h2 class="offen">${text("ui.zielen")}</h2>
@@ -187,6 +190,8 @@ export class Oberflaeche {
     }
     // gespürte Magie an Wesen und Gegenständen, ohne Art (systeme/magiegespuer.js)
     if (beschreibung.magisch) zeilen.push(`<li>${text("ui.magisches_wesen")}${beschreibung.magisch > 1 ? ` x ${beschreibung.magisch}` : ""}</li>`);
+    // telepathisch gespürte Wesen, ohne Art (systeme/telepathie.js)
+    if (beschreibung.telepathisch) zeilen.push(`<li>${text("ui.gespuerter_geist")}${beschreibung.telepathisch > 1 ? ` x ${beschreibung.telepathisch}` : ""}</li>`);
     const magie = beschreibung.erinnert.gespuerteMagie;
     if (magie) zeilen.push(`<li>${text("ui.gespuerte_magie")}${magie > 1 ? ` x ${magie}` : ""}</li>`);
     // ein unbekanntes Feld mit Gespürtem: kein Gelände

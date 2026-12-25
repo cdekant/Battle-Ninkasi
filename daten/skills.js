@@ -710,6 +710,15 @@ const ORTSWECHSEL = { set: "ortswechsel", primaer: "sinnlichkeit", sekundaer: "g
 // Fähigkeit der Psychokinese entsteht zu 20 bis 100 % der Zustand kraftfeld (daten/zustaende.js)
 const PSYCHOKINESE = { set: "psychokinese", primaer: "sinnlichkeit", sekundaer: "trinkfestigkeit" };
 
+// Telepathie: Disziplin der Psi (Spieldesign in docs/Skills.md, Psi, Disziplinen), hängt gestaffelt an Psi allgemein; wirkt
+// auf Fähigkeiten mit dem Tag telepathie. Lehrling +10 % je Stufe auf den Schaden (Gedankenstich im Mittel 7 → 7,8 bis
+// 10,8), Geselle -5 % je Stufe auf die PP-Kosten (mal 0,95 bis 0,75, mit Psi allgemein bis 0,56), Meister Geister spüren:
+// +10 Felder je Stufe auf reichweiteTelepathie (src/systeme/telepathie.js), Wesen mit Psi ungedämpft durch Wände, voll 50
+// und damit weiter als die volle Fernsicht (43); göttlich Gedankenband: wen eine telepathische Fähigkeit trifft, der
+// zählt eine Weile wie ein Wesen mit Psi (daten/zustaende.js, ab Stufe 1 immer), und +2 Felder je Stufe auf ohneSicht (2
+// bis 10), in dieser Weite treffen telepathische Fähigkeiten, wen Ninkasi telepathisch spürt, auch hinter Wänden
+const TELEPATHIE = { set: "telepathie", primaer: "sinnlichkeit", sekundaer: "klugheit" };
+
 // Alchemie: Weg der Magie über das Gebraute (Spieldesign in docs/Skills.md, Magie, Wege), hängt gestaffelt an Magie
 // allgemein; stellt nichts her und wirkt an der, die das Gebraute benutzt, darum auch bei Funden. Lehrling +10 % je Stufe
 // auf trinken.wirkung (Sude mal 1,1 bis 1,5, im Kampf mit Kampftrinken (göttlich) bis 2,25) und auf absudstaerke
@@ -1271,6 +1280,19 @@ export default {
   psychokinese_goettlich: {
     ...PSYCHOKINESE, text: "skill.psychokinese_goettlich", tier: 4,
     ausloeserJeStufe: [{ bei: "faehigkeit_vollendet", rolle: "quelle", tag: "psychokinese", ziel: "selbst", effekt: "kraftfeld", chance: 20 }],
+  },
+  telepathie_lehrling: {
+    ...TELEPATHIE, text: "skill.telepathie_lehrling", tier: 1, jeStufe: [{ ziel: "schaden", tag: "telepathie", art: "prozent", betrag: 10 }],
+    voraussetzungen: [{ skill: "psi_allgemein_lehrling", stufe: 3 }],
+  },
+  telepathie_geselle: { ...TELEPATHIE, text: "skill.telepathie_geselle", tier: 2, jeStufe: [{ ziel: "verbrauch.pp", tag: "telepathie", art: "prozent", betrag: -5 }] },
+  telepathie_meister: {
+    ...TELEPATHIE, text: "skill.telepathie_meister", tier: 3, jeStufe: [{ ziel: "reichweiteTelepathie", art: "plus", betrag: 10 }],
+    voraussetzungen: [{ skill: "psi_allgemein_geselle", stufe: 3 }],
+  },
+  telepathie_goettlich: {
+    ...TELEPATHIE, text: "skill.telepathie_goettlich", tier: 4, jeStufe: [{ ziel: "ohneSicht", tag: "telepathie", art: "plus", betrag: 2 }],
+    abStufe: { 1: { ausloeser: [{ bei: "nach_treffer", rolle: "quelle", tag: "telepathie", ziel: "ziel", effekt: "gedankenband" }] } },
   },
   brauen_allgemein_lehrling: { ...BRAUEN_ALLGEMEIN, text: "skill.brauen_allgemein_lehrling", tier: 1, jeStufe: BRAUEN_ALLGEMEIN_JE_TIER[0] },
   brauen_allgemein_geselle: { ...BRAUEN_ALLGEMEIN, text: "skill.brauen_allgemein_geselle", tier: 2, jeStufe: BRAUEN_ALLGEMEIN_JE_TIER[1] },

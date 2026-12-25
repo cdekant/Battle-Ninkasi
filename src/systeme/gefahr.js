@@ -6,15 +6,19 @@
 import { anmelden, hat, holen } from "../kern/register.js";
 import { entitaetenMitPosition, gesteuerteEntitaet } from "../kern/zustand.js";
 import { feindlich } from "./kampf.js";
-import { nimmtWahr } from "./sinne.js";
+import { wahrnehmungsart } from "./sinne.js";
 import { fallenIds } from "../kern/raumindex.js";
 
-// Feinde, die Ninkasi gerade wahrnimmt, gesehen oder gespürt (systeme/sinne.js), IDs aufsteigend
+// Arten der Wahrnehmung, die einen Feind zur Gefahr machen
+const ARTEN_MIT_GEFAHR = ["gesehen", "magisch", "gespuert"];
+
+// Feinde, die Ninkasi gerade wahrnimmt, gesehen oder gespürt (systeme/sinne.js), IDs aufsteigend; nur telepathisch
+// gespürte (systeme/telepathie.js) zählen nicht: sie sind meist weit weg und hielten sonst jede Rast und Reise an
 export function wahrgenommeneFeinde(spiel) {
   const zustand = spiel.zustand;
   const gesteuerte = gesteuerteEntitaet(zustand);
   return entitaetenMitPosition(zustand)
-    .filter((entitaet) => entitaet.position && feindlich(spiel, gesteuerte, entitaet) && nimmtWahr(spiel, gesteuerte, entitaet))
+    .filter((entitaet) => entitaet.position && feindlich(spiel, gesteuerte, entitaet) && ARTEN_MIT_GEFAHR.includes(wahrnehmungsart(spiel, gesteuerte, entitaet)))
     .map((entitaet) => entitaet.id);
 }
 

@@ -363,8 +363,9 @@ function reichweiteText(spiel, texte, wesen, definition) {
     : reichweite === undefined ? text("ui.reichweite_sicht") : textNachZahl("ui.reichweite_felder", reichweite, { anzahl: reichweite });
   const zusatz = zielart.zusatzziele ? ` (${textNachZahl("ui.zusatzziele", zielart.zusatzziele, { anzahl: zielart.zusatzziele })})` : "";
   const wand = zielart.durchDieWand ? ` (${textNachZahl("ui.durch_die_wand", zielart.durchDieWand, { anzahl: zielart.durchDieWand })})` : "";
+  const ungesehen = zielart.ohneSicht ? ` (${textNachZahl("ui.ohne_sicht", zielart.ohneSicht, { anzahl: zielart.ohneSicht })})` : "";
   const flaeche = muster && texte.hatSchluessel(`ui.muster.${muster.art}`) ? text(`ui.muster.${muster.art}`, muster) : "";
-  return (weite ? `<li>${text("ui.reichweite")}: ${weite}${zusatz}${wand}</li>` : "") + (flaeche ? `<li>${text("ui.flaeche")}: ${flaeche}</li>` : "");
+  return (weite ? `<li>${text("ui.reichweite")}: ${weite}${zusatz}${wand}${ungesehen}</li>` : "") + (flaeche ? `<li>${text("ui.flaeche")}: ${flaeche}</li>` : "");
 }
 
 // "Verbessert durch": die Skills, die an der Fähigkeit ansetzen, mit ihrer Stufe; noch nicht gelernte leise

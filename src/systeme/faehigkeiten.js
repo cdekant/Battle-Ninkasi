@@ -128,7 +128,8 @@ const umstaendeVon = (definition) => ({ tags: tagsVon(definition) });
 // Musters Modifikatoren mit den Tags der Fähigkeit ändern (Zerstörung, göttlich), dazu zusatzziele, wenn sie ein einzelnes
 // Wesen oder die Wirkende trifft und Modifikatoren weitere Ziele geben (Basis 0; Segen und Fluch, göttlich); ohne passende Modifikatoren gleich
 // den Daten, ohne ziel undefined. Ein Feld als Ziel bekommt durchDieWand, die Weite, in der ein bekanntes Feld ohne Sicht
-// genügt (Modifikatorziel durchDieWand, Basis 0; Ortswechsel, göttlich). Jeder Leser der Zielart (Prüfen, Wirken, KI, Zielmodus, Vorschau, Ankündigungen) fragt hier.
+// genügt (Modifikatorziel durchDieWand, Basis 0; Ortswechsel, göttlich), ein Wesen als Ziel ohneSicht, die Weite, in der ein
+// telepathisch gespürtes Wesen ohne Sicht genügt (Modifikatorziel ohneSicht, Basis 0; Telepathie, göttlich). Jeder Leser der Zielart (Prüfen, Wirken, KI, Zielmodus, Vorschau, Ankündigungen) fragt hier.
 export function zielartVon(spiel, wesen, definition) {
   const zielart = definition.ziel;
   if (!zielart) return zielart;
@@ -139,6 +140,10 @@ export function zielartVon(spiel, wesen, definition) {
   if (zielart.art === "feld") {
     const durchDieWand = modifiziert(spiel, wesen, "durchDieWand", 0, umstaende);
     if (durchDieWand > 0) ergebnis.durchDieWand = durchDieWand;
+  }
+  if (zielart.art === "wesen") {
+    const ohneSicht = modifiziert(spiel, wesen, "ohneSicht", 0, umstaende);
+    if (ohneSicht > 0) ergebnis.ohneSicht = ohneSicht;
   }
   if (["selbst", "wesen"].includes(zielart.art) && !zielart.muster) {
     const zusatzziele = modifiziert(spiel, wesen, "zusatzziele", 0, umstaende);

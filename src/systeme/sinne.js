@@ -1,8 +1,8 @@
 // Sinne (siehe docs/Wesen.md, Wahrnehmung): wie ein Betrachter ein Ziel wahrnimmt, als Art statt ja oder nein.
 // Register "sinne": { art, reichweite(spiel, betrachter), nimmtWahr(spiel, betrachter, ziel) }; die Anmeldereihenfolge
 // ist der Vorrang, die erste Art, die wahrnimmt, gilt. Hier angemeldet: sehen (Art "gesehen", systeme/sicht.js), magie
-// (Art "magisch", magische Wesen, systeme/magiegespuer.js) und spueren (Art "gespuert"); Telepathie hängt sich später
-// als weiterer Sinn ein; Gegenstände spüren das Gespür für Schätze und das für Magie über die Erinnerung der Karte
+// (Art "magisch", magische Wesen, systeme/magiegespuer.js), spueren (Art "gespuert") und telepathie (Art "telepathisch",
+// Wesen mit Psi, ungedämpft, systeme/telepathie.js); Gegenstände spüren das Gespür für Schätze und das für Magie über die Erinnerung der Karte
 // (systeme/schatzgespuer.js, systeme/magiegespuer.js).
 // Spüren: Komponente spueren: { reichweite } (Modifikatorziel reichweiteSpueren, ohne Komponente 0); ohne Licht, bis
 //   zur Reichweite als Kosten über Nachbarfelder: ein offenes Feld (offenFuerSpueren) kostet 1, ein festes (Wand,
@@ -19,8 +19,9 @@ import { gasdurchlaessig } from "../welt/schichten.js";
 import { ACHT_RICHTUNGEN, gleichesFeld } from "../welt/geometrie.js";
 import { sieht, reichweiteSicht } from "./sicht.js";
 import { reichweiteMagie, spuertMagie } from "./magiegespuer.js";
+import { reichweiteTelepathie, spuertGeist } from "./telepathie.js";
 
-export const WAHRNEHMUNGSARTEN = ["gesehen", "magisch", "gespuert"];
+export const WAHRNEHMUNGSARTEN = ["gesehen", "magisch", "gespuert", "telepathisch"];
 
 export function reichweiteSpueren(spiel, entitaet) {
   return modifiziert(spiel, entitaet, "reichweiteSpueren", spuerenVon(entitaet)?.reichweite ?? 0);
@@ -144,8 +145,15 @@ anmelden("sinne", "spueren", {
   nimmtWahr: spuert,
 });
 
+// zuletzt: nur was Ninkasi sonst nicht wahrnimmt, gilt als telepathisch gespürt (systeme/gefahr.js)
+anmelden("sinne", "telepathie", {
+  art: "telepathisch",
+  reichweite: reichweiteTelepathie,
+  nimmtWahr: spuertGeist,
+});
+
 // Wie nimmt der Betrachter das Ziel wahr? Die Art des ersten Sinns, der es wahrnimmt ("gesehen", "magisch",
-// "gespuert"), sonst null
+// "gespuert", "telepathisch"), sonst null
 export function wahrnehmungsart(spiel, betrachter, ziel) {
   for (const [, sinn] of alle("sinne")) if (sinn.nimmtWahr(spiel, betrachter, ziel)) return sinn.art;
   return null;

@@ -13,7 +13,7 @@ import { skillVon, stufeVon } from "./skills.js";
 
 // Ansatzpunkt je Modifikatorziel; Ziele mit gleichnamigem Ansatzpunkt (abklingzeit, reichweite, ...) auf sich selbst
 export const ART_JE_ZIEL = {
-  abklingzeit: "abklingzeit", reichweite: "reichweite", radius: "radius", zusatzziele: "zusatzziele", durchDieWand: "durchDieWand", stossweite: "stoss",
+  abklingzeit: "abklingzeit", reichweite: "reichweite", radius: "radius", zusatzziele: "zusatzziele", durchDieWand: "durchDieWand", ohneSicht: "ohneSicht", stossweite: "stoss",
   "verbrauch.mp": "verbrauch.mp", "verbrauch.pp": "verbrauch.pp", mpAusPegel: "verbrauch.mp", ppAusPegel: "verbrauch.pp",
   genauigkeit: "trefferwurf", ausweichen_des_ziels: "trefferwurf", kritchance: "trefferwurf",
   schaden: "schaden", ruestung_des_ziels: "schaden",
@@ -111,6 +111,7 @@ export function ansatzpunkteDer(spiel, definition) {
   dazu("reichweite", definition.ziel?.reichweite !== undefined);
   dazu("radius", definition.ziel?.muster?.radius !== undefined);
   dazu("durchDieWand", definition.ziel?.art === "feld");
+  dazu("ohneSicht", definition.ziel?.art === "wesen");
   dazu("zusatzziele", ["selbst", "wesen"].includes(definition.ziel?.art) && !definition.ziel.muster);
   for (const tabelle of [definition.risiko, definition.skill?.risiko, definition.anforderung?.risiko]) {
     for (const ausgang of spiel.daten.risiken?.[tabelle] || []) dazu(`risiko.${ausgang.name}`, true);

@@ -19,6 +19,7 @@ export default {
     fluchpriesterin: { zeichen: "P", farbe: "#a05a8a" },
     bannweberin: { zeichen: "W", farbe: "#8aa0d8" },
     klagegeist: { zeichen: "g", farbe: "#b8c8e0" },
+    traumdeuterin: { zeichen: "D", farbe: "#d89ae0" },
     gruftratte: { zeichen: "r", farbe: "#a89a88" },
     grabwaechter: { zeichen: "G", farbe: "#c8c0a0" },
     knochenkoloss: { zeichen: "K", farbe: "#f0ead6" },

@@ -1,6 +1,6 @@
 # Battle Ninkasi - Welt
 
-Stand: 2026-12-21
+Stand: 2026-12-25
 
 Zuständig für: `src/welt/ebene.js`, `src/welt/ebenenschritte.js`, `src/welt/plan.js`, `src/welt/population.js`, `src/welt/karte.js`, `src/welt/schichten.js`, `src/welt/wege.js`, `src/systeme/gelaende.js`, `src/systeme/fallen.js`, `src/systeme/schichten.js`, `src/systeme/ebenen.js`, `src/systeme/nachruecken.js`, `src/systeme/sicht.js`, `src/systeme/licht.js`, `src/systeme/duft.js`, `src/systeme/erinnerung.js`, `src/systeme/schatzgespuer.js`, `src/systeme/magiegespuer.js`, `src/systeme/gefahr.js`, `daten/gelaende.js`, `daten/schichten.js`, `daten/ebenen.js`
 
@@ -254,7 +254,7 @@ Regeln:
 
 Schnittstellen (`src/systeme/gefahr.js`, reine Lesefunktionen, verändern nichts und benutzen keinen Zufall):
 
-+ `lageErfassen`: eine Lage ist ein Schnappschuss (wahrgenommene Feinde, LP, bemerkte Fallen); `wahrgenommeneFeinde` (gesehen oder gespürt, siehe [Wesen.md](Wesen.md), Wahrnehmung); `gefahrPruefen` vergleicht zwei Lagen
++ `lageErfassen`: eine Lage ist ein Schnappschuss (wahrgenommene Feinde, LP, bemerkte Fallen); `wahrgenommeneFeinde` (gesehen oder gespürt, nicht nur telepathisch, siehe [Wesen.md](Wesen.md), Wahrnehmung); `gefahrPruefen` vergleicht zwei Lagen
 + `bemerkteFallen`: Fallen der Ebene mit `entdeckt` oder `geahnt`, IDs aufsteigend
 + Register `gefahren` (`(vorher, nachher) => true` bei neuer Gefahr): `gegner_in_sicht`, `schaden`, `falle` (eine Falle neu entdeckt oder geahnt)
 

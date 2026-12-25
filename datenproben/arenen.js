@@ -64,6 +64,10 @@ const QUAL_LEHRLING = { ...FUERCHTENDE.skills, qual_lehrling: 2000 };
 const QUAL_MEISTER = { ...QUAL_LEHRLING, qual_geselle: 4000, qual_meister: 8000 };
 const QUAL_ALLE = { ...QUAL_MEISTER, qual_goettlich: 16000 };
 
+const TELEPATHIE_GESELLE = { ...FUERCHTENDE.skills, telepathie_lehrling: 2000, telepathie_geselle: 4000 };
+const TELEPATHIE_ALLE = { ...TELEPATHIE_GESELLE, telepathie_meister: 8000, telepathie_goettlich: 16000 };
+const STECHENDE = { ...FUERCHTENDE, faehigkeiten: [] }; // nur der Gedankenstich, den sie ohnehin kennt
+
 // Stößt im leichten Rausch fort, wer ihr nahe kommt (Psychokinese); mit dem Bogen ohne Magie und Gedankenstich
 const STOSSENDE = { ...FUERCHTENDE, faehigkeiten: ["psychokinese_fortstossen"] };
 const PSYCHOKINESE_LEHRLING_1 = { ...FUERCHTENDE.skills, psychokinese_lehrling: 60 };
@@ -411,6 +415,27 @@ export default {
     ninkasi: BLINZELNDE,
     wellen: [[{ typ: "normwesen_5", anzahl: 3 }]],
     varianten: { ninkasi: ortswechselVarianten({ bogen: { ausruestung: ["kurzbogen"], gepaeck: [{ typ: "pfeil", anzahl: 30 }] } }) },
+  },
+  // Telepathie (daten/skills.js): der Gedankenstich ohne das Set, mit Lehrling 1, Lehrling und Geselle 5 und allen Tiers 5,
+  // aus 8 Feldern Abstand; die Traumdeuterinnen sind Wesen mit Psi. Um die Ecke kämpft die Taktik nicht, das prüfen die Tests
+  telepathie: {
+    text: "arena.telepathie", karte: "arena_offen", taktik: "fernkampf", abstand: 8,
+    ninkasi: STECHENDE,
+    wellen: [[{ typ: "normwesen_4" }]],
+    varianten: {
+      ninkasi: {
+        ohne: STECHENDE,
+        lehrling_1: { ...STECHENDE, skills: { ...FUERCHTENDE.skills, telepathie_lehrling: 60 } },
+        geselle: { ...STECHENDE, skills: TELEPATHIE_GESELLE },
+        alle: { ...STECHENDE, skills: TELEPATHIE_ALLE },
+      },
+      gegner: {
+        s4: { wellen: [[{ typ: "normwesen_4" }]] },
+        s5: { wellen: [[{ typ: "normwesen_5" }]] },
+        drei_s3: { wellen: [[{ typ: "normwesen_3", anzahl: 3 }]] },
+        traumdeuterinnen: { wellen: [[{ typ: "traumdeuterin", anzahl: 2 }]] },
+      },
+    },
   },
   // Psychokinese (daten/skills.js): ohne Fortstoßen, mit ihm ohne das Set, mit Lehrling 1, bis zum Gesellen, zum Meister und
   // mit allen Tiers 5, aus 8 Feldern Abstand; die Schützinnen prüfen das Ablenken, der Bogen steht in eigener Arena

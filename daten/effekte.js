@@ -107,6 +107,8 @@ export default {
   aus_dem_nichts: { schritte: [{ baustein: "zustand_setzen", zustand: "aus_dem_nichts" }] },
   // Psychokinese (göttlich), Kraftfeld: nach einer Fähigkeit der Psychokinese (daten/skills.js, psychokinese_goettlich)
   kraftfeld: { schritte: [{ baustein: "zustand_setzen", zustand: "kraftfeld" }] },
+  // Telepathie (göttlich): das Gedankenband an der Getroffenen
+  gedankenband: { schritte: [{ baustein: "zustand_setzen", zustand: "gedankenband" }] },
   // kurze Betäubung (src/systeme/betaeubung.js) für etwa einen Zug der Norm, beim Krit der Wuchtwaffe
   // (daten/skills.js, wuchtwaffen_goettlich) und am Hammerschlag des Probeinhalts
   betaeubender_schlag: {

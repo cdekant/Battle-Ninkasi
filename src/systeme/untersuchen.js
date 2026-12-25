@@ -105,7 +105,7 @@ function erinnerterBezug(zustand, eintrag) {
 }
 
 // Wie viele Wesen auf einem Feld, das sie nicht sieht, Ninkasi auf diese Art wahrnimmt (systeme/sinne.js): "gespuert"
-// oder "magisch" (systeme/magiegespuer.js); Ort ja, Art nein
+// "magisch" (systeme/magiegespuer.js) oder "telepathisch" (systeme/telepathie.js); Ort ja, Art nein
 export function gespuerteWesenAuf(spiel, feld, art = "gespuert") {
   const zustand = spiel.zustand;
   const gesteuerte = gesteuerteEntitaet(zustand);
@@ -115,10 +115,10 @@ export function gespuerteWesenAuf(spiel, feld, art = "gespuert") {
 
 // Was Ninkasi über ein Feld weiß, oder null (außerhalb der Karte oder unbekannt und nichts gespürt):
 // { x, y, sichtbar, gelaende, schichten: [{ schicht, art, menge }], gegenstaende: [id], fallen: [id], wesen: [Beschreibung],
-//   gespuert: Anzahl, magisch: Anzahl, erinnert: { gegenstaende: [{ typ, text, etikett?, anzahl }], fallen: [{ typ, text }],
+//   gespuert: Anzahl, magisch: Anzahl, telepathisch: Anzahl, erinnert: { gegenstaende: [{ typ, text, etikett?, anzahl }], fallen: [{ typ, text }],
 //   gespuerteGegenstaende: [art oder null], gespuerteMagie: Anzahl } }
 // Außer Sicht kommen Gelände und Oberfläche (menge null) aus der Erinnerung, Gegenstände und Fallen stehen unter erinnert;
-// gespürte Wesen zählt gespuert, magisch gespürte magisch, gespürte Gegenstände (systeme/schatzgespuer.js) stehen mit
+// gespürte Wesen zählt gespuert, magisch gespürte magisch, telepathisch gespürte telepathisch, gespürte Gegenstände (systeme/schatzgespuer.js) stehen mit
 // ihrer Art unter erinnert, gespürte magische (systeme/magiegespuer.js) als Anzahl, alles auch auf einem unbekannten Feld
 // (dann ist gelaende null)
 export function feldBeschreiben(spiel, feld) {
@@ -127,12 +127,13 @@ export function feldBeschreiben(spiel, feld) {
   if (!feld || !aufDerKarte(ebene, feld.x, feld.y)) return null;
   const gespuert = gespuerteWesenAuf(spiel, feld);
   const magisch = gespuerteWesenAuf(spiel, feld, "magisch");
+  const telepathisch = gespuerteWesenAuf(spiel, feld, "telepathisch");
   const bekannt = feldBekannt(ebene, feld.x, feld.y);
   const dinge = erinnerteDingeAuf(ebene, feldIndex(ebene, feld.x, feld.y));
-  if (!bekannt && !gespuert && !magisch && !dinge.gespuerteGegenstaende.length && !dinge.gespuerteMagie) return null;
+  if (!bekannt && !gespuert && !magisch && !telepathisch && !dinge.gespuerteGegenstaende.length && !dinge.gespuerteMagie) return null;
   const sichtbar = istSichtbar(zustand, feld.x, feld.y);
   const gelaende = sichtbar ? gelaendeName(spiel, feld.x, feld.y) : bekannterGelaendeName(spiel, feld.x, feld.y);
-  const beschreibung = { x: feld.x, y: feld.y, sichtbar, gelaende, schichten: [], gegenstaende: [], fallen: [], wesen: [], gespuert, magisch, erinnert: { gegenstaende: [], fallen: [], gespuerteGegenstaende: [], gespuerteMagie: 0 } };
+  const beschreibung = { x: feld.x, y: feld.y, sichtbar, gelaende, schichten: [], gegenstaende: [], fallen: [], wesen: [], gespuert, magisch, telepathisch, erinnert: { gegenstaende: [], fallen: [], gespuerteGegenstaende: [], gespuerteMagie: 0 } };
   if (!sichtbar) {
     beschreibung.erinnert.gespuerteGegenstaende = dinge.gespuerteGegenstaende.map((eintrag) => eintrag.art);
     beschreibung.erinnert.gespuerteMagie = dinge.gespuerteMagie;
@@ -186,7 +187,7 @@ function grundwertVon(spiel, wesen, name) {
 // nicht 0 sind oder Modifikatoren haben; Modifikatoren mit Bedingungen an ein Gegenüber zählen hier nicht
 // (ohne Umstände); Kampfwerte nie unter 0 wie in systeme/kampf.js
 export function werteAufschluesseln(spiel, wesen) {
-  const namen = [...HOECHSTWERTE.filter((name) => wesen.werte?.[name] && hatHoechstwert(wesen, name)), "genauigkeit", ...KAMPFWERTE, "reichweiteSicht", "reichweiteSpueren", "reichweiteSchaetze", "reichweiteSchatzart", "reichweiteMagie"];
+  const namen = [...HOECHSTWERTE.filter((name) => wesen.werte?.[name] && hatHoechstwert(wesen, name)), "genauigkeit", ...KAMPFWERTE, "reichweiteSicht", "reichweiteSpueren", "reichweiteSchaetze", "reichweiteSchatzart", "reichweiteMagie", "reichweiteTelepathie"];
   const ergebnis = [];
   for (const name of namen) {
     const grundwert = grundwertVon(spiel, wesen, name);

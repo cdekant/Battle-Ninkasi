@@ -23,6 +23,8 @@ const GESPUERT = { zeichen: "?", farbe: "#c9a0dc" };
 const GESPUERTER_GEGENSTAND = { zeichen: "*", farbe: "#e0c068" };
 // Zeichen für Magie, die Ninkasi spürt (systeme/magiegespuer.js), an einem Wesen oder einem Gegenstand
 const GESPUERTE_MAGIE = { zeichen: "¤", farbe: "#4fd1c5" };
+// Zeichen für den Geist eines Wesens, den Ninkasi telepathisch spürt (systeme/telepathie.js)
+const GESPUERTER_GEIST = { zeichen: "?", farbe: "#ff7ad9" };
 
 // Zeichen an Wesen unter Ninkasis Kontrolle, oben rechts im Feld: die Restdauer in Runden, die Farbe nach der Beziehung
 // (Beherrschte kämpfen für sie, Verliebte greifen sie nicht an, Zerstrittene bleiben Feinde)
@@ -218,6 +220,7 @@ export class Renderer {
     for (const wesen of wesenMitWahrnehmungsart(spiel, gesteuerte, "gespuert")) zeichnenAuf(wesen.position.x, wesen.position.y, "gespuert", GESPUERT);
     for (const { x, y } of dingeMit("gespuerteMagie")) zeichnenAuf(x, y, "gespuerte_magie", GESPUERTE_MAGIE);
     for (const wesen of wesenMitWahrnehmungsart(spiel, gesteuerte, "magisch")) zeichnenAuf(wesen.position.x, wesen.position.y, "gespuerte_magie", GESPUERTE_MAGIE);
+    for (const wesen of wesenMitWahrnehmungsart(spiel, gesteuerte, "telepathisch")) zeichnenAuf(wesen.position.x, wesen.position.y, "gespuerter_geist", GESPUERTER_GEIST);
   }
 
   // Farbe eines Felds in der Lichtkarte: Grau nach der Stufe, getönt nach den Farben der Quellen (gewichtet nach Beitrag)

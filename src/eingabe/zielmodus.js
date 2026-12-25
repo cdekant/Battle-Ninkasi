@@ -19,6 +19,7 @@ import { istSichtbar } from "../systeme/sicht.js";
 import { beziehungZwischen, urheberVon } from "../systeme/fraktionen.js";
 import { faehigkeitFuer, faehigkeitPruefen, zielartVon } from "../systeme/faehigkeiten.js";
 import { zielvorschau } from "../systeme/vorschau.js";
+import { alsZielBekannt } from "../systeme/zielauswahl.js";
 import { wurfReichweite } from "../systeme/werfen.js";
 import { fernwaffeVon, schussZielart } from "../systeme/fernkampf.js";
 import { holen } from "../kern/register.js";
@@ -37,13 +38,14 @@ const GRUENDE_DES_ZIELS = ["ungueltig", "kein_ziel", "nicht_sichtbar", "zu_weit"
 
 const quadratAbstand = (von, nach) => (von.x - nach.x) ** 2 + (von.y - nach.y) ** 2;
 
-// Sichtbare Wesen, die nicht verbündet sind, nach Abstand zu Ninkasi und ID: die Reihenfolge für Tab
-export function zieleInSicht(spiel) {
+// Sichtbare Wesen, die nicht verbündet sind, nach Abstand zu Ninkasi und ID: die Reihenfolge für Tab; dazu telepathisch
+// gespürte, die eine Zielart mit ohneSicht erreicht (systeme/zielauswahl.js)
+export function zieleInSicht(spiel, zielart = null) {
   const zustand = spiel.zustand;
   const gesteuerte = gesteuerteEntitaet(zustand);
   return Object.values(zustand.entitaeten)
     .filter((entitaet) => istWesen(entitaet) && entitaet.position && entitaet.id !== gesteuerte.id
-      && istSichtbar(zustand, entitaet.position.x, entitaet.position.y)
+      && alsZielBekannt(spiel, gesteuerte, zielart, entitaet)
       && beziehungZwischen(spiel, urheberVon(gesteuerte), entitaet) !== "verbuendet")
     .sort((erstes, zweites) => quadratAbstand(erstes.position, gesteuerte.position) - quadratAbstand(zweites.position, gesteuerte.position) || erstes.id - zweites.id);
 }
@@ -70,11 +72,11 @@ export function zielvorgabeVon(spiel, auswahl) {
 }
 
 // Startfeld des Cursors: das zuletzt gewählte Ziel, wenn es lebt, in Sicht ist und zur Vorgabe passt, sonst nach der Vorgabe
-function startcursor(spiel, auswahl, letztesZielId) {
+function startcursor(spiel, auswahl, letztesZielId, zielart) {
   const gesteuerte = gesteuerteEntitaet(spiel.zustand);
   const vorgabe = auswahl.zweck === "untersuchen" ? "feind" : zielvorgabeVon(spiel, auswahl);
   if (vorgabe === "selbst") return { ...gesteuerte.position };
-  const kandidaten = vorgabe === "gefaehrte" ? gefaehrtenInSicht(spiel) : zieleInSicht(spiel);
+  const kandidaten = vorgabe === "gefaehrte" ? gefaehrtenInSicht(spiel) : zieleInSicht(spiel, zielart);
   const letztes = letztesZielId != null ? kandidaten.find((wesen) => wesen.id === letztesZielId) : null;
   const ziel = letztes ?? kandidaten[0];
   return ziel ? { ...ziel.position } : { ...gesteuerte.position };
@@ -106,7 +108,7 @@ export function zielmodusBeginnen(spiel, auswahl, { platz, letztesZielId } = {})
     if (grund && !GRUENDE_DES_ZIELS.includes(grund)) return { grund };
     zielart = zielartVon(spiel, gesteuerte, definition);
   }
-  const cursor = startcursor(spiel, auswahl, letztesZielId);
+  const cursor = startcursor(spiel, auswahl, letztesZielId, zielart);
   return { modus: { auswahl: structuredClone(auswahl), zielart, cursor, ...(platz !== undefined && { platz }) } };
 }
 
@@ -114,7 +116,8 @@ export function zielmodusBeginnen(spiel, auswahl, { platz, letztesZielId } = {})
 export function zielangabeVon(spiel, modus) {
   const { cursor, zielart } = modus;
   if (zielart.art === "wesen") {
-    const wesen = istSichtbar(spiel.zustand, cursor.x, cursor.y) ? entitaetenAuf(spiel.zustand, cursor.x, cursor.y).find(istWesen) : null;
+    const gesteuerte = gesteuerteEntitaet(spiel.zustand);
+    const wesen = entitaetenAuf(spiel.zustand, cursor.x, cursor.y).find((entitaet) => istWesen(entitaet) && alsZielBekannt(spiel, gesteuerte, zielart, entitaet));
     return { id: wesen ? wesen.id : null };
   }
   if (zielart.art === "richtung") {
@@ -151,7 +154,7 @@ export function zielmodusBestaetigen(spiel, modus) {
 }
 
 function naechstesZiel(spiel, modus) {
-  const ziele = zieleInSicht(spiel);
+  const ziele = zieleInSicht(spiel, modus.zielart);
   if (!ziele.length) return modus;
   const jetzt = ziele.findIndex((wesen) => wesen.position.x === modus.cursor.x && wesen.position.y === modus.cursor.y);
   return { ...modus, cursor: { ...ziele[(jetzt + 1) % ziele.length].position } };

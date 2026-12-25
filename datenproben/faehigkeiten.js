@@ -87,7 +87,7 @@ export default {
   },
   // Vorläufig für Ninkasi: eine Psi-Fähigkeit nach der Norm (10 PP), damit der Glimmer steigt (src/systeme/glimmer.js)
   gedankenstich: {
-    text: "faehigkeit.gedankenstich", beschreibung: "faehigkeit.gedankenstich.beschreibung", zweck: ["angriff"], tags: ["psi"], verbrauch: { pp: 10 }, abklingzeit: 300, risiko: "psi",
+    text: "faehigkeit.gedankenstich", beschreibung: "faehigkeit.gedankenstich.beschreibung", zweck: ["angriff"], tags: ["psi", "telepathie"], verbrauch: { pp: 10 }, abklingzeit: 300, risiko: "psi",
     ziel: { art: "wesen", reichweite: 6 }, wirkung: "gedankenstich",
   },
   // Rundumschlag, gewährt vom Prüfzweihänder (datenproben/ausruestung.js): greift jeden Feind daneben mit der Waffe
