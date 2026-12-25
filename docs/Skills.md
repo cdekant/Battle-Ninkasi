@@ -984,7 +984,11 @@ Muster: Lehrling geringere Kosten, Geselle Wirkung, Meister Dauer der gesetzten 
 + Bann: siehe unten
 + Segen und Fluch: siehe unten
 + Beschwörung: Beschworene werden stärker und bleiben länger, wie viele zugleich, regelt die Führung; Braukunde, sekundär Klugheit; göttlich bringen Beschworene beim Tod einen Nachhall hervor
-+ Hellsicht: Orten von Gegenständen und Magie, Kartieren; Klugheit, sekundär Sinnlichkeit; göttlich sieht Ninkasi durch die Augen einer Beschworenen; Telepathie gehört zu Psi
++ Hellsicht: Orten von Gegenständen und Magie, Kartieren; Klugheit, sekundär Sinnlichkeit; göttlich Fremde Augen; Telepathie gehört zu Psi
+  + Fremde Augen: Ninkasi wählt ein Wesen, das sie sieht, und sieht eine Weile auch, was es sieht, selbst wenn es weggeht; gesteuert wird weiter sie selbst, ihr eigenes Sichtfeld bleibt daneben bestehen
+  + Es geht mit jedem Wesen, nicht nur mit Beschworenen: ein Beherrschter späht hinter die Tür, ein Fliehender deckt die Karte und sein Rudel auf; Begleiter und Beschworene kommen später von selbst dazu
+  + Ein Feind, der durch fremde Augen neu in Sicht kommt, unterbricht Reise und Rast wie ein selbst gesehener
+  + Wechsel der Ebene (Vorschlag): das Band reißt, wenn Ninkasi das Wesen zurücklässt, denn verlassene Ebenen ruhen; folgt es ihr über die Treppe, hält es
 
 #### Zerstörung
 
@@ -1283,7 +1287,6 @@ Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 + Mitreißen als findbare Fähigkeit: Ninkasi reißt einen Gegner neben sich mit auf ein Feld ihrer Wahl, um ihn von den übrigen zu trennen; Entwurf des Meisters von Ortswechsel, dort nicht genommen, weil das lohnendste Ziel selten daneben steht; braucht einen Zielmodus mit zwei Zielen oder eine feste Regel, wen sie mitnimmt
 + Rochade als findbare Fähigkeit: Ninkasi tauscht mit einem sichtbaren Gegner den Platz, etwa mit dem Hintersten im Gang oder um ihn in das Gas zu stellen, in dem sie steht; Entwurf des göttlichen Tiers von Ortswechsel, dort nicht genommen, weil die Momente dafür selten sind; der Baustein `tauschen` steht
 + Gedankenlesen als findbare Fähigkeit: Ninkasi liest die Absicht und das Tempo eines Wesens; stand im Entwurf der Telepathie und passte in keinen ihrer Tiers
-+ Fremde Sinne als findbare Fähigkeit: Ninkasi sieht, was ein Wesen sieht; Entwurf des göttlichen Tiers von Telepathie, dort nicht genommen, weil es zu wenig nützt
 + Gedankenleere als findbarer Skill: ein telepathischer Treffer betäubt das Ziel manchmal kurz; Alternative zum Gedankenband, dort nicht genommen, weil sie der Ohnmacht der Griffe ähnelt
 + Pyrokinese als findbare Fähigkeit: Ninkasi entzündet Getrunkenes oder Alkohol am Boden mit dem Geist; stand im Entwurf der Psychokinese, dort nicht genommen, weil die Disziplin beim Bewegen bleibt; als Fund denkbar, das Set senkte ihre Kosten mit
 + Weiter Sprung als findbarer Skill: das Blinzeln reicht weiter; nicht im Set, weil die Sicht die Weite ohnehin begrenzt

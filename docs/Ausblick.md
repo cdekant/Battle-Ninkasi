@@ -56,7 +56,8 @@ Umsetzung: keine
 + Berührt: `gesteuerteEntitaet` und `spielerin` (siehe [Architektur.md](Architektur.md), Entitäten und Komponenten); den umgekehrten Fall, dass Ninkasi eine KI bekommt (Furcht, Rausch, Psi-Kontrolle), gibt es schon in `src/kern/spiel.js`
 + Umbaurisiko: gering
 + Vorkehrung (leichte Fassung, erledigt, siehe [Architektur.md](Architektur.md), Entitäten und Komponenten): nur die Lesefunktion `gesteuerteEntitaet(zustand)`, die vorerst Ninkasi liefert; kommt Besessenheit, ändert sich nur diese Funktion
-+ Abgrenzung: [Grundlagen.md](Grundlagen.md), Spiel sagt "Gesteuert wird nur Ninkasi" (Begleiter nehmen nur Vorrangbefehle an); Besessenheit wäre eine ausdrückliche Ausnahme davon und ist noch nicht entschieden
++ In Aussicht: Besessenheit als Fähigkeit Ninkasis; [Grundlagen.md](Grundlagen.md), Spiel sagt darum "vorerst" (Begleiter nehmen nur Vorrangbefehle an); Gestalt, Zeitpunkt und Set sind offen
++ Abgrenzung: wer ein Wesen steuert, sieht ohnehin durch seine Augen, weil das Sichtfeld der gesteuerten Entität gilt; durch andere Augen zu sehen und dabei Ninkasi zu steuern ist etwas anderes, die Fremden Augen der Hellsicht (siehe [Skills.md](Skills.md), Magie, Schulen)
 
 Umsetzung: offen (nur die Vorkehrung steht)
 
