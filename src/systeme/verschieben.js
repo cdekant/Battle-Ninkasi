@@ -7,6 +7,7 @@
 //                  wuerfel|menge je verbliebenem Feld als Schaden (art, Vorgabe "stumpf", Tag "aufprall") am Ziel,
 //                  ein Wesen als Hindernis bekommt denselben Schaden. Gelände, das das Ziel nicht betreten kann, aber
 //                  nicht fest ist (Abgrund, Wasser), hält nicht auf: das Ziel landet darin und die Lageprüfung folgt.
+//                  Die Quelle hebt die Weite über Modifikatoren auf stossweite (Tags der Wirkung, Ziel als Gegenüber)
 //   ziehen:        { weite } holt das Ziel zum Ursprung hin, höchstens bis daneben; Hindernisse halten ohne Schaden auf
 //   tauschen:      {} Quelle und Ziel tauschen die Plätze, wenn jedes das Feld des anderen betreten kann
 //   teleportieren: { wer?, muster?, zufaellig? } versetzt das Ziel (wer: "quelle" die Quelle, z.B. Blinzeln)
@@ -29,7 +30,7 @@ import { melden, bezugAuf } from "../kern/ereignisse.js";
 import { wurfAuswahl } from "../kern/wurf.js";
 import { istWesen, istGesteuert, bewegungVon } from "../kern/zustand.js";
 import { lageOffenEntnehmen } from "../kern/raumindex.js";
-import { lebenswertName } from "../kern/werte.js";
+import { lebenswertName, modifiziert } from "../kern/werte.js";
 import { aufDerKarte, bekanntesGelaendeAuf, betretbar, betretbarFuer, fest, gelaendeAuf, gelaendeBetretbarFuer, gelaendeName, oeffnetTueren } from "../welt/karte.js";
 import { gleichesFeld, linie, verlaengerung, wesenAufFeld } from "../welt/geometrie.js";
 import { naechstesFeldMit } from "../welt/wege.js";
@@ -86,9 +87,11 @@ bausteinAnmelden("stossen", { weite: "ganzzahl", wuerfel: "wuerfel|menge", art: 
   const ziel = bewegbaresZiel(spiel, kontext);
   const bezug = ziel && bezugspunkt(spiel, kontext, ziel);
   if (!bezug) return;
+  const quelle = spiel.zustand.entitaeten[kontext.quelleId];
+  const weite = quelle ? Math.max(0, modifiziert(spiel, quelle, "stossweite", parameter.weite, { gegenueberId: ziel.id, tags: kontext.tags })) : parameter.weite;
   const von = feldKopie(ziel.position);
-  const { bewegt, hindernis } = schieben(spiel, kontext, ziel, verlaengerung(bezug, ziel.position, parameter.weite), "stoss");
-  const verbleibend = parameter.weite - bewegt;
+  const { bewegt, hindernis } = schieben(spiel, kontext, ziel, verlaengerung(bezug, ziel.position, weite), "stoss");
+  const verbleibend = weite - bewegt;
   const aufprall = hindernis && verbleibend > 0 ? hindernis.art : null;
   melden(spiel, "gestossen", { wer: bezugAuf(ziel), von, nach: feldKopie(ziel.position), felder: bewegt, aufprall });
   if (!aufprall) return;

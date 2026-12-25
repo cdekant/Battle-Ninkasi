@@ -27,7 +27,8 @@ export default {
     // festgehaltenes Ziel braucht (Würgen), für die Taktik ringen (daten/taktiken.js); vorbereiten: was vor dem Kampf
     // stärkt (Meditieren), für die Taktik fernkampf; segnen und verfluchen: Segen auf sich, Flüche auf den Feind, für
     // die Taktik segnen; zermuerben: Schaden über Zeit (Pein der Qual), für die Taktik fernkampf;
-    // anspringen und absetzen: Ortswechsel zum Feind hin (Taktik nahkampf) und von ihm weg (Taktik fernkampf)
+    // anspringen und absetzen: Ortswechsel zum Feind hin (Taktik nahkampf) und von ihm weg (Taktik fernkampf), absetzen auch
+    // für das Fortstoßen des Feinds (Psychokinese)
     zwecke: ["heilen", "angriff", "durst", "griff", "vorbereiten", "kontrolle", "vertreiben", "zermuerben", "schuetzen", "segnen", "verfluchen", "anspringen", "absetzen"],
     kurven: {
       heilenNachLp: [[0, 1000], [20, 1000], [80, 0]], // LP in Prozent: dringend bis 20 %, ab 80 % gar nicht

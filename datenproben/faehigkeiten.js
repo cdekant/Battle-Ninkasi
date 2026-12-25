@@ -45,6 +45,13 @@ const ORTSWECHSEL = {
   skill: { name: "ortswechsel_lehrling", stufe: 1, risiko: "ohne_skill" }, ziel: { art: "feld", reichweite: 5 },
 };
 
+// Fähigkeit der Disziplin Psychokinese (daten/skills.js): Fortstoßen, eine halbe Aktion wie das Blinzeln; mit einer ganzen
+// war der Stoß in der Arena seine Zeit nicht wert
+const PSYCHOKINESE = {
+  zweck: ["absetzen"], tags: ["psi", "psychokinese"], verbrauch: { pp: 10 }, zeit: 50, abklingzeit: 1000, risiko: "psi",
+  skill: { name: "psychokinese_lehrling", stufe: 1, risiko: "ohne_skill" }, ziel: { art: "wesen", reichweite: 6 },
+};
+
 export default {
   furcht_schrecken: { ...FURCHT, text: "faehigkeit.furcht_schrecken", beschreibung: "faehigkeit.furcht_schrecken.beschreibung", wirkung: "furcht_schrecken" },
   furcht_grauen: { ...FURCHT, text: "faehigkeit.furcht_grauen", beschreibung: "faehigkeit.furcht_grauen.beschreibung", wirkung: "furcht_grauen" },
@@ -57,6 +64,7 @@ export default {
   kontrolle_liebe: { ...KONTROLLE, text: "faehigkeit.kontrolle_liebe", beschreibung: "faehigkeit.kontrolle_liebe.beschreibung", wirkung: "kontrolle_liebe" },
   qual_pein: { ...QUAL, text: "faehigkeit.qual_pein", beschreibung: "faehigkeit.qual_pein.beschreibung", wirkung: "qual_pein" },
   ortswechsel_blinzeln: { ...ORTSWECHSEL, text: "faehigkeit.ortswechsel_blinzeln", beschreibung: "faehigkeit.ortswechsel_blinzeln.beschreibung", wirkung: "ortswechsel_blinzeln" },
+  psychokinese_fortstossen: { ...PSYCHOKINESE, text: "faehigkeit.psychokinese_fortstossen", beschreibung: "faehigkeit.psychokinese_fortstossen.beschreibung", wirkung: "psychokinese_fortstossen" },
   bann_traegheit: { ...BANNZAUBER, text: "faehigkeit.bann_traegheit", beschreibung: "faehigkeit.bann_traegheit.beschreibung", wirkung: "bann_traegheit" },
   bann_volltrunkenheit: { ...BANNZAUBER, text: "faehigkeit.bann_volltrunkenheit", beschreibung: "faehigkeit.bann_volltrunkenheit.beschreibung", wirkung: "bann_volltrunkenheit" },
   bann_jaehzorn: { ...BANNZAUBER, text: "faehigkeit.bann_jaehzorn", beschreibung: "faehigkeit.bann_jaehzorn.beschreibung", wirkung: "bann_jaehzorn" },

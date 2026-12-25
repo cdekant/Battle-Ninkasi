@@ -13,7 +13,7 @@ import { skillVon, stufeVon } from "./skills.js";
 
 // Ansatzpunkt je Modifikatorziel; Ziele mit gleichnamigem Ansatzpunkt (abklingzeit, reichweite, ...) auf sich selbst
 export const ART_JE_ZIEL = {
-  abklingzeit: "abklingzeit", reichweite: "reichweite", radius: "radius", zusatzziele: "zusatzziele", durchDieWand: "durchDieWand",
+  abklingzeit: "abklingzeit", reichweite: "reichweite", radius: "radius", zusatzziele: "zusatzziele", durchDieWand: "durchDieWand", stossweite: "stoss",
   "verbrauch.mp": "verbrauch.mp", "verbrauch.pp": "verbrauch.pp", mpAusPegel: "verbrauch.mp", ppAusPegel: "verbrauch.pp",
   genauigkeit: "trefferwurf", ausweichen_des_ziels: "trefferwurf", kritchance: "trefferwurf",
   schaden: "schaden", ruestung_des_ziels: "schaden",
@@ -74,7 +74,7 @@ function schrittErfassen(spiel, schritt, lauf) {
   switch (schritt.baustein) {
     case "trefferwurf": punkte.push({ art: "trefferwurf", tags }); break;
     case "schaden": schaden(vereinigt(tags, [schritt.art])); break;
-    case "stossen": schaden(vereinigt(tags, ["aufprall"])); break;
+    case "stossen": punkte.push({ art: "stoss", tags }); schaden(vereinigt(tags, ["aufprall"])); break;
     // der Angriff mit Waffe oder Faust bringt die Tags der Profile mit, die Fähigkeit ihre eigenen nur mit mitTags
     case "angreifen":
       if (schritt.mitTags) for (const art of ["trefferwurf", "schaden", "kritschaden"]) punkte.push({ art, tags });

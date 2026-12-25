@@ -15,9 +15,8 @@ import { melden, bezugAuf } from "../kern/ereignisse.js";
 import { kontextVervollstaendigen } from "../kern/effekte.js";
 import { wurfProzent } from "../kern/wurf.js";
 import { ausgeruestete, blocktSchild } from "./ausruestung.js";
-import { trefferwurfMitFolgen } from "./kampf.js";
+import { GESCHOSSTAGS, trefferwurfMitFolgen } from "./kampf.js";
 
-const GESCHOSSTAGS = ["fernkampf", "wurf", "geschoss"];
 const lebt = (wesen) => (wesen?.werte?.[lebenswertName(wesen)]?.aktuell ?? 0) > 0;
 
 anmelden("haken", "verfehlt", (spiel, kontext) => {

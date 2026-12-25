@@ -175,6 +175,10 @@ export default {
   // Disziplin Ortswechsel
   ortswechsel_blinzeln: { schritte: [{ baustein: "teleportieren", wer: "quelle" }] },
   lehre_ortswechsel_blinzeln: { schritte: [{ baustein: "faehigkeit_lehren", faehigkeit: "ortswechsel_blinzeln" }] },
+  // Disziplin Psychokinese: Fortstoßen, 1W6 Schaden und zwei Felder weg, 1W6 Aufprall je verbliebenem Feld
+  psychokinese_fortstossen: { schritte: [{ baustein: "trefferwurf", genauigkeit: 70, gegen: "willenskraft", effekt: "psychokinese_fortstossen_treffer" }] },
+  psychokinese_fortstossen_treffer: { schritte: [{ baustein: "schaden", art: "stumpf", wuerfel: "1W6" }, { baustein: "stossen", weite: 2, wuerfel: "1W6" }] },
+  lehre_psychokinese_fortstossen: { schritte: [{ baustein: "faehigkeit_lehren", faehigkeit: "psychokinese_fortstossen" }] },
   // Disziplin Kontrolle
   kontrolle_beherrschung: { schritte: [{ baustein: "trefferwurf", genauigkeit: 70, gegen: "willenskraft", effekt: "kontrolle_beherrschung_treffer" }] },
   kontrolle_beherrschung_treffer: { schritte: [{ baustein: "zustand_setzen", zustand: "beherrschung" }] },

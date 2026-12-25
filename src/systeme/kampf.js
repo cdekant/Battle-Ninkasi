@@ -43,6 +43,11 @@
 //   ausweichen_des_ziels auf das Ausweichen des Ziels (nicht auf die Grundverteidigung), ruestung_des_ziels auf seine
 //   Rüstung bei jedem Treffer, ruestung_bei_krit danach nur bei einem Krit, widerstand_bei_krit bei einem Krit auf seinen
 //   positiven Widerstand (Verwundbarkeit und Immunität bleiben); z.B. Präzision, Faustkampf und Schärfe (daten/skills.js)
+// Ablenken: träfe ein Geschoss (Tag aus GESCHOSSTAGS, weder strahl noch flaeche, nicht verfehlt_nie), lenkt das Ziel es mit
+//   der Chance aus Modifikatoren auf ablenken ab (Prozent, Basis 0, höchstens 100, Quelle als Gegenüber, Tags des Angriffs;
+//   Wurf "ablenken", bei 0 und 100 keiner), nach dem Trefferwurf und vor dem Blocken; Ergebnis "abgelenkt" wie
+//   "geblockt" ohne Schaden, das Geschoss fliegt weiter wie ein Fehlschuss (systeme/flug.js). Aus dem Hinterhalt und
+//   wehrlos nie. Z.B. Psychokinese, Meister (daten/skills.js)
 // Entrinnen: ist das Ziel einem Trefferwurf mit dem Tag flaeche ausgewichen (nicht geblockt, pariert oder reagiert),
 //   entfällt dessen Effekt sonst mit der Chance aus Modifikatoren auf entrinnenChance (Prozent, Basis 0, Quelle als
 //   Gegenüber, Tags des Angriffs; Wurf "entrinnen", bei 0 keiner; Meldung entronnen); sonst wirkt er mit dem Tag
@@ -74,6 +79,8 @@ import { waffenprofile, ausweichabzugVon, nahkampfwaffenInDerHand, schildBlocken
 
 export const KAMPFWERTE = ["ausweichen", "willenskraft", "blocken", "parieren", "reaktion", "ruestung", "kritchance", "heimlichkeit", "entdecken", "kennerschaft", "kraeuterkunde"];
 export const VERTEIDIGUNGEN = ["ausweichen", "willenskraft"];
+// Tags, an denen ein Angriff als Geschoss gilt (Ablenken, Zurückwerfen in systeme/schild.js)
+export const GESCHOSSTAGS = ["fernkampf", "wurf", "geschoss"];
 export const MARKER = ["verfehlt_nie", "unblockbar", "ignoriert_ruestung"];
 
 // Ränge der Schadensrechnung am Haken vor_schaden stehen in kern/hakenkatalog.js
@@ -110,8 +117,15 @@ export function trefferanteil(spiel, { quelle, ziel, genauigkeit, gegen = "auswe
   return { zaehler: wirksameGenauigkeit, nenner: wirksameGenauigkeit + verteidigung };
 }
 
-// Rettungswurf gegen eine Überraschung (systeme/reaktion.js), Trefferwurf, Blocken, Parieren und Krit nacheinander;
-// gibt { ergebnis: "treffer" | "reagiert" | "ausgewichen" | "geblockt" | "pariert",
+// Lenkt das Ziel das Geschoss ab, das es sonst träfe? (siehe oben, Ablenken)
+function lenktAb(spiel, quelle, ziel, tags) {
+  if (!tags.some((tag) => GESCHOSSTAGS.includes(tag)) || ["strahl", "flaeche", "verfehlt_nie"].some((tag) => tags.includes(tag))) return false;
+  const chance = Math.min(100, Math.max(0, modifiziert(spiel, ziel, "ablenken", 0, { gegenueberId: quelle?.id, tags })));
+  return chance === 100 || (chance > 0 && wurfProzent(spiel, "ablenken", chance));
+}
+
+// Rettungswurf gegen eine Überraschung (systeme/reaktion.js), Trefferwurf, Ablenken, Blocken, Parieren und Krit nacheinander;
+// gibt { ergebnis: "treffer" | "reagiert" | "ausgewichen" | "abgelenkt" | "geblockt" | "pariert",
 // kritisch, hinterhalt, trefferchance } zurück (trefferchance in Prozent vor dem Blocken, nur für die Anzeige im Log)
 // wurf wie bei trefferanteil, dazu kritchance? (Punkte zusätzlich zu denen der Quelle) und nahkampf? (true: ein Angriff
 // im Nahkampf, nur der darf pariert werden)
@@ -141,6 +155,7 @@ function trefferwurfWuerfeln(spiel, wurf) {
   const trefferchance = anteilInProzent(zaehler, nenner);
   if (entgehtUeberraschung(spiel, quelle, ziel, tags)) return { ergebnis: "reagiert", kritisch: false, hinterhalt: false, trefferchance };
   if (!wurfAnteil(spiel, "treffer", zaehler, nenner)) return { ergebnis: "ausgewichen", kritisch: false, hinterhalt: false, trefferchance };
+  if (lenktAb(spiel, quelle, ziel, tags)) return { ergebnis: "abgelenkt", kritisch: false, hinterhalt: false, trefferchance };
   if (!tags.includes("unblockbar")) {
     // die Schilde zählen zur Grundlage, so wirken Modifikatoren auf blocken (getäuscht) auch auf sie; ein Angriff aus
     // einem Profil (wurf.nahkampf) gilt dem Schild als nahkampf, auch wenn das Profil den Tag nicht trägt (Gegner)
@@ -406,7 +421,7 @@ bausteinAnmelden("trefferwurf", { genauigkeit: "ganzzahl", effekt: "effekt", geg
 
 // Der Trefferwurf mit seinen Folgen (Effekt, Meldung, Haken), für den Baustein, für Wurfwaffen (systeme/werfen.js) und
 // Schüsse (systeme/fernkampf.js); kontext ist ein vollständiger Effektkontext mit zielId, gibt das Ergebnis zurück
-// ("treffer", "reagiert", "ausgewichen", "geblockt"); parameter.dazu wirkt bei einem Treffer nach effekt (die Wirkung der Munition),
+// ("treffer", "reagiert", "ausgewichen", "abgelenkt", "geblockt"); parameter.dazu wirkt bei einem Treffer nach effekt (die Wirkung der Munition),
 // parameter.anstrich ist der Träger eines Anstrichs (das fliegende Stück, systeme/bestreichen.js), mit Tag "anstrich"
 export function trefferwurfMitFolgen(spiel, kontextVorher, parameter) {
   const anstrich = parameter.anstrich ?? null;

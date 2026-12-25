@@ -24,7 +24,7 @@ const keller = {
     { typ: "tontafel_bann_schlaf", anzahl: 1 }, { typ: "tontafel_bann_loesung", anzahl: 1 },
     { typ: "tontafel_furcht_schrecken", anzahl: 1 }, { typ: "tontafel_furcht_grauen", anzahl: 1 }, { typ: "tontafel_furcht_schreckensglanz", anzahl: 1 },
     { typ: "tontafel_kontrolle_beherrschung", anzahl: 1 }, { typ: "tontafel_kontrolle_zwietracht", anzahl: 1 }, { typ: "tontafel_kontrolle_liebe", anzahl: 1 },
-    { typ: "tontafel_qual_pein", anzahl: 1 }, { typ: "tontafel_ortswechsel_blinzeln", anzahl: 1 },
+    { typ: "tontafel_qual_pein", anzahl: 1 }, { typ: "tontafel_ortswechsel_blinzeln", anzahl: 1 }, { typ: "tontafel_psychokinese_fortstossen", anzahl: 1 },
     { typ: "tontafel_segen_kraft", anzahl: 1 }, { typ: "tontafel_segen_schild", anzahl: 1 }, { typ: "tontafel_segen_erneuerung", anzahl: 1 },
     { typ: "tontafel_fluch_schwaeche", anzahl: 1 }, { typ: "tontafel_fluch_bloesse", anzahl: 1 },
   ],

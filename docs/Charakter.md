@@ -1,6 +1,6 @@
 # Battle Ninkasi - Charakter und Lernen
 
-Stand: 2026-12-22
+Stand: 2026-12-25
 
 Mitprüfen bei Änderungen: [Wesen.md](Wesen.md), [Bedienung.md](Bedienung.md), [Grundlagen.md](Grundlagen.md), [Entwicklung.md](Entwicklung.md), [Ausblick.md](Ausblick.md), [Spielverlauf.md](Spielverlauf.md), [Skills.md](Skills.md), [Stoffwechsel.md](Stoffwechsel.md), [Welt.md](Welt.md)
 
@@ -69,7 +69,7 @@ Umsetzung: teilweise, siehe [Entwicklung.md](Entwicklung.md), Grundgerüst und P
 
 ### Magie und Psi
 
-+ Getrennte Systeme, siehe [Grundlagen.md](Grundlagen.md): Magie gebunden an Ritual, Schrift und Alchemie (MP), Psi rein geistig, meist sofort (PP)
++ Getrennte Systeme, siehe [Grundlagen.md](Grundlagen.md): Magie gebunden an Ritual, Schrift und Alchemie (MP), Psi aus dem Geist, meist auch auf den Geist, meist sofort (PP)
 + Alchemie stellt nichts her: Getränke, Elixiere und Gifte entstehen allein beim Brauen, ein Absud braucht dafür Magie (siehe [Brauen.md](Brauen.md), Absud), die Alchemie steigert ihre Wirkung (siehe [Skills.md](Skills.md), Brauen)
 + Psi: primär Sinnlichkeit, sekundär meist Klugheit; die Paarungen je Set stehen in [Skills.md](Skills.md), Psi
 + Magie gehört keiner einzelnen Eigenschaft, die Paarung prägt ihren Charakter: Klugheit für Formel und Zerstörung, Braukunde für Alchemie, Gabe und Segen; die Paarungen je Set stehen in [Skills.md](Skills.md), Magie

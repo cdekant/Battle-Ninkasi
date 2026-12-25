@@ -1,6 +1,6 @@
 # Battle Ninkasi - Skills
 
-Stand: 2026-12-24
+Stand: 2026-12-25
 
 Mitprüfen bei Änderungen: [Charakter.md](Charakter.md), [Wesen.md](Wesen.md), [Welt.md](Welt.md), [Gegenstaende.md](Gegenstaende.md), [Wirkungen.md](Wirkungen.md), [Texte.md](Texte.md), [Brauen.md](Brauen.md), [Stoffwechsel.md](Stoffwechsel.md), [Entwicklung.md](Entwicklung.md)
 
@@ -224,6 +224,7 @@ Die Kategorie hält alle Skills, die den Stoffwechsel verändern: Abbau des Pege
 + Die körperliche Seite zur Ekstase (siehe Psi), für die Brauserkerin; steht allein
 + Tiers: Lehrling Nahkampfschaden steigt mit dem Pegel, Geselle Nahkampftreffer stoßen zurück, im Rausch weiter, Meister im hohen Rausch hält Betäubung kürzer, göttlich wer gegen ein Hindernis gestoßen wird, ist betäubt
 + Ninkasi spürt im Rausch nichts, das ist der Bierbauch; ein eigenes Schmerzsystem gibt es nicht
++ Der göttliche Tier greift auch beim Aufprall nach dem Fortstoßen (siehe Psi, Psychokinese)
 + Berührt Wuchtwaffen (göttlich betäubt beim Krit, die Rauschkraft beim Aufprall; beides zählt zur abnehmenden Kontrolle), Kampfrausch (hebt den Pegel, von dem sie lebt) und den Bierbauch (senkt ihn und schwächt sie so)
 
 ### Bierbauch
@@ -692,7 +693,7 @@ Alle Fernwaffen folgen einem Modell, von der Schleuder bis zum Laser; was sie un
 + Geselle: Deckung, hinter dem Schild trifft Ninkasi von Flächen und Explosionen nur ein Teil
 + Überschneidung mit Entrinnen: beide mindern Schaden von Flächen und Explosionen, Entrinnen nur nach einem Ausweichen, die Deckung immer, solange Ninkasi einen Schild trägt; beide wirken nacheinander
 + Meister: der Schildschlag wird stärker, eine Fähigkeit, die mit dem Schild kommt und stößt oder kurz betäubt; wie der Rundumschlag beim Zweihänder führt ihn jede, die den Schild trägt, der Meister macht ihn wirksamer
-+ Göttlich: Zurückwerfen, ein geblocktes Geschoss oder ein geblockter Strahl prallt mit einer Chance auf die Schützin zurück; nur, was der Schild blocken kann
++ Göttlich: Zurückwerfen, ein geblocktes Geschoss oder ein geblockter Strahl prallt mit einer Chance auf die Schützin zurück; nur, was der Schild blocken kann; Psychokinese (Meister) lenkt Geschosse schon vorher ab, ohne sie zurückzuwerfen
 + Schildarten in den Daten: Buckler (leicht, schnell, passt zum Fechten), Schild, Turmschild (schwer, viel Deckung, bremst), später etwa ein Energieschild; damit der Buckler zum Fechten passt, braucht es eine Handhabung für Waffe und Schild, heute zählt der Schild in der zweiten Hand wie eine Laterne
 
 ### Präzision
@@ -1062,7 +1063,7 @@ Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Kampfwerte (Schadensart und Ta
 
 ## Psi
 
-Psi wirkt rein geistig und vornehmlich auf Einzelziele, meist sofort, aber auch über Zeit (siehe Disziplinen, Qual), mit hohem Risiko und hohem Ertrag; Wirksamkeit und Risiko steigen mit dem Pegel (siehe [Stoffwechsel.md](Stoffwechsel.md), Psi und Pegel). Psi-Fähigkeiten kommen aus der Welt, ohne Skill mit hohem Risiko (Risikotabelle nach den fehlenden Stufen). Aufbau wie bei der Magie: Psi allgemein, Disziplinen nach der Wirkung wie die Gattungen, dazu Sets quer zu ihnen für Risiko, Krits, Glimmer und Abwehr. Muster der Disziplinen: Lehrling Wirkung, Geselle geringere Kosten, Meister qualitativ, göttlich je Disziplin eigen; Tiers für Fläche gibt es nicht. Die Kurve der PP gehört zu Stoffwechsel und Pegel (PP-Regeneration, Rauschgeist). Vorbild Caves of Qud (Glimmer als Summe geistiger Macht, ab einer Schwelle jagen Psi-Jäger die Spielerin, häufiger und stärker mit wachsendem Glimmer; Präkognition als Vision, aus der man zurückkehrt).
+Psi wirkt aus dem Geist, meist auch auf den Geist (Psychokinese und Ortswechsel bewegen Körper), und vornehmlich auf Einzelziele, meist sofort, aber auch über Zeit (siehe Disziplinen, Qual), mit hohem Risiko und hohem Ertrag; Wirksamkeit und Risiko steigen mit dem Pegel (siehe [Stoffwechsel.md](Stoffwechsel.md), Psi und Pegel). Psi-Fähigkeiten kommen aus der Welt, ohne Skill mit hohem Risiko (Risikotabelle nach den fehlenden Stufen). Aufbau wie bei der Magie: Psi allgemein, Disziplinen nach der Wirkung wie die Gattungen, dazu Sets quer zu ihnen für Risiko, Krits, Glimmer und Abwehr. Muster der Disziplinen: Lehrling Wirkung, Geselle geringere Kosten, Meister qualitativ, göttlich je Disziplin eigen; Tiers für Fläche gibt es nicht. Die Kurve der PP gehört zu Stoffwechsel und Pegel (PP-Regeneration, Rauschgeist). Vorbild Caves of Qud (Glimmer als Summe geistiger Macht, ab einer Schwelle jagen Psi-Jäger die Spielerin, häufiger und stärker mit wachsendem Glimmer; Präkognition als Vision, aus der man zurückkehrt).
 
 Drei Wege zu den Vorräten des Geistes: Die Meditation ist aktiv und wandelt nach dem Kampf den Pegel für den nächsten (siehe Magie), die Ekstase passiv und im Rausch während des Kampfes, das Zeitblinzeln die Rettung im Moment.
 
@@ -1095,7 +1096,7 @@ Die angeborene Fähigkeit des PP-Vorrats (siehe [Charakter.md](Charakter.md), F�
 + Furcht: siehe unten
 + Kontrolle: siehe unten
 + Ortswechsel: siehe unten
-+ Psychokinese: Sinnlichkeit, sekundär Trinkfestigkeit; Stoßen, Geschosse ablenken, Pyrokinese (Getrunkenes oder Alkohol am Boden mit dem Geist entzünden); göttlich ein Kraftfeld
++ Psychokinese: siehe unten
 + Qual: siehe unten
 + Vorahnung: Sinnlichkeit, sekundär Klugheit; verbessert das Zeitblinzeln: Lehrling geringere Kosten, Geselle mehrere Züge zurück, Meister kürzere Abklingzeit, göttlich Vision, Ninkasi spielt einige Züge voraus und entscheidet danach, ob sie gelten, stirbt sie in der Vision, ist sie zurück am Anfang
 
@@ -1162,6 +1163,22 @@ Die angeborene Fähigkeit des PP-Vorrats (siehe [Charakter.md](Charakter.md), F�
 + Göttlich, Durch die Wand: Ninkasi blinzelt auch auf Felder, die sie kennt, aber nicht sieht, anfangs nur hinter eine dünne Wand, voll gelernt durch ganze Räume; aus der Sackgasse in den Nachbarraum, während die Verfolger außen herum müssen; Unbekanntes bleibt verschlossen, die Kenntnis der Karte wird zur Waffe
 + Wer sie festhält, hält sie auch vom Blinzeln ab
 + Mit dem Schleichen teilt sich der Meister den Hinterhalt: Schleichen bringt sie ungesehen heran, das Blinzeln überrascht auch wache Gegner; still ist nur ein Mord an Ahnungslosen
+
+#### Psychokinese
+
+**Im Spiel** (Zahlen in [Entwicklung.md](Entwicklung.md), Grundgerüst)
+
++ Eigenschaften: Sinnlichkeit, sekundär Trinkfestigkeit
++ Hängt gestaffelt an Psi allgemein (siehe vorne, Form)
++ Die einzige Disziplin, die mit dem Geist auf Körper und Dinge wirkt: sie bewegt andere, der Ortswechsel Ninkasi selbst
++ Die Fähigkeiten kommen aus der Welt: Fortstoßen wirft ein Ziel schnell von ihr weg; prallt es gegen eine Wand oder ein anderes Wesen, schmerzt es umso mehr, je weiter es noch geflogen wäre
++ Lohnt gegen Gruppen und für alle, die Abstand brauchen; gegen einen einzelnen starken Gegner bringt es wenig
++ Lehrling: der Stoß wirft weiter und prallt härter auf
++ Geselle: geringere Kosten an PP
++ Meister, Ablenken: Ninkasi lenkt Schüsse, Würfe und Geschosse ab, die sie sonst träfen, anfangs selten, voll gelernt jedes zweite; immer wach, ohne Taste und ohne PP, darum sagt es das Log jedes Mal; nicht gegen Flächen und Strahlen, nicht aus dem Hinterhalt und nicht, wenn sie wehrlos ist; das Geschoss fliegt weiter und kann treffen, wer hinter ihr steht
++ Göttlich, Kraftfeld: nach einer Psychokinese umgibt sie kurz ein Feld, das etwas Schaden abfängt, anfangs nur manchmal, voll gelernt immer; schwächer und kürzer als der Schild von Segen und Fluch, dafür ohne eigene Aktion
++ Ablenken und Schildkampf (göttlich) teilen sich die Geschosse: der Geist lenkt sie zuerst ab, nur was durchkommt, kann der Schild blocken und zurückwerfen
++ Rauschkraft (göttlich) betäubt bei jedem Aufprall, auch nach dem Fortstoßen, gewollt
 
 ### Selbstbeherrschung
 
@@ -1236,7 +1253,7 @@ Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 + Die Schule gespürter Magie erkennen (Bann, Segen, Fluch und die übrigen): entworfen als Geselle von Gespür für Magie und dort nicht genommen, weil es über das Wo hinaus sagt, was ein Stück ist, und so an die Kennerschaft rührt; als findbarer Skill oder als Fähigkeit aus der Welt (Hellsicht) denkbar, braucht die Tags der Schulen an Fähigkeiten und Gegenständen
 + Verwandlung als mögliche Schule der Magie (Idee in [Ausblick.md](Ausblick.md), Verwandlung)
 + Krit der Spezialisierung Dolch als findbarer Skill: statt in der Spezialisierung auch als Fund denkbar (Keystone oder Gabe eines Fundstücks); Modifikatorziel `kritchance_wehrlos` und die Bedingung `gegenueber_ahnungslos` stehen
-+ Findbare Skills zu Ringen, entworfen als göttlicher Tier und dort nicht genommen: Mitschleifen (geht Ninkasi, folgt ihr der Gehaltene ein Feld, Halten als Kontrolle über die Bewegung, in Fallen und aus dem Rudel; braucht einen Befehl zum Loslassen), Schleudern (der Schulterwurf wirft weiter, der Aufprall schadet je verbliebenem Feld, gegen die Wand wird die Nähe zum Schaden; technisch ein Modifikator auf die Weite des Stoßens), große Wesen halten (braucht eine Größe der Wesen)
++ Findbare Skills zu Ringen, entworfen als göttlicher Tier und dort nicht genommen: Mitschleifen (geht Ninkasi, folgt ihr der Gehaltene ein Feld, Halten als Kontrolle über die Bewegung, in Fallen und aus dem Rudel; braucht einen Befehl zum Loslassen), Schleudern (der Schulterwurf wirft weiter, der Aufprall schadet je verbliebenem Feld, gegen die Wand wird die Nähe zum Schaden; technisch ein Modifikator auf die Weite des Stoßens, das Ziel `stossweite` steht), große Wesen halten (braucht eine Größe der Wesen)
 + Siegestrunk als findbarer Skill oder Fähigkeit: ein Todesstoß Ninkasis hebt ihren Pegel (etwa 1 ‰), entworfen für Kampfrausch und dort nicht genommen; als Fund denkbar (Gabe eines Fundstücks oder Vorlage eines Keystones), technisch ein Auslöser bei `nach_tod` in der Rolle `quelle`
 + Fontäne als findbarer Skill oder Fähigkeit: Getrunkenes im Kegel speien, kostet Pegel, Schaden der Art Alkohol; entworfen als Set unter Stoffwechsel und Pegel (Kegel größer, weniger Pegel, der zuletzt getrunkene Trank wirkt mit, ab hohem Pegel eine Brandfontäne) und dort nicht genommen; als Fund denkbar (Gabe eines Fundstücks oder Vorlage eines Keystones), technisch eine Fähigkeit mit Zielmuster Kegel und `verbrauch.pegel`, dazu ein Modifikator auf die Länge des Musters und ein Merker des letzten Schlucks
 + Verfliegen als findbarer Skill oder Fähigkeit: beim Betreten einer Ebene verfliegt ein Teil des Glimmers, entworfen als göttlicher Tier von Abschirmen und dort nicht genommen; als Fund denkbar, technisch ein Modifikator am Haken `ebene_betreten` vor dem Wurf auf eine Jägerin
@@ -1251,6 +1268,7 @@ Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 + Rückkehr als findbare Fähigkeit: ein Anker bleibt, wo Ninkasi losblinzelt, und holt sie kurz danach zurück; hinspringen, zuschlagen und wieder hinter die Tür, Gegner weglocken und an ihnen vorbei zurück, einen Raum erkunden mit sicherem Rückweg; anders als das Zeitblinzeln versetzt sie nur Ninkasi, die Zeit läuft weiter, Wunden und Kosten bleiben; beim Entwurf des Ortswechsels erwogen
 + Mitreißen als findbare Fähigkeit: Ninkasi reißt einen Gegner neben sich mit auf ein Feld ihrer Wahl, um ihn von den übrigen zu trennen; Entwurf des Meisters von Ortswechsel, dort nicht genommen, weil das lohnendste Ziel selten daneben steht; braucht einen Zielmodus mit zwei Zielen oder eine feste Regel, wen sie mitnimmt
 + Rochade als findbare Fähigkeit: Ninkasi tauscht mit einem sichtbaren Gegner den Platz, etwa mit dem Hintersten im Gang oder um ihn in das Gas zu stellen, in dem sie steht; Entwurf des göttlichen Tiers von Ortswechsel, dort nicht genommen, weil die Momente dafür selten sind; der Baustein `tauschen` steht
++ Pyrokinese als findbare Fähigkeit: Ninkasi entzündet Getrunkenes oder Alkohol am Boden mit dem Geist; stand im Entwurf der Psychokinese, dort nicht genommen, weil die Disziplin beim Bewegen bleibt; als Fund denkbar, das Set senkte ihre Kosten mit
 + Weiter Sprung als findbarer Skill: das Blinzeln reicht weiter; nicht im Set, weil die Sicht die Weite ohnehin begrenzt
 + Überspringende Zerstörung als findbarer Skill: die Wirkung eines Zaubers der Zerstörung springt auf ein Ziel daneben über; entworfen als göttlicher Tier von Zerstörung und dort nicht genommen, weil der göttliche Tier Reichweite und Fläche wurde; als Fund denkbar, technisch der Baustein `springen` (siehe [Wirkungen.md](Wirkungen.md))
 + Verbündeter Verderber als findbarer Skill: ein Verderber aus dem eigenen Kessel entsteht auf Ninkasis Seite, statt sie anzugreifen; entworfen als göttlicher Tier von Hygiene (mit einem Meister, der seltener Verderber entstehen lässt) und dort nicht genommen, weil Hygiene ein schmales Nebenset bleibt; berührt Wesenskunde, Bakterien

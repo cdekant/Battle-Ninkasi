@@ -20,7 +20,7 @@
 //      zweites Mal mit trotzGefahr, wie eine Spielerin, die das Risiko in Kauf nimmt
 //   6. noch Feinde auf der Ebene, aber nichts mehr zu erkunden oder das Erkunden kommt gerade nicht weiter: die Taktik
 //      jagt sie mit dem Wissen, wo sie stehen (ein Messwerkzeug, kein faires Spiel); was nach dem vollständigen
-//      Erkunden fällt, zählt als "erjagt"; nach GRENZE_STILLSTAND Zügen ohne Fortschritt gilt der Lauf als "fest"
+//      Erkunden fällt, zählt als "erjagt"; nach GRENZE_PENDELN Zügen ohne Fortschritt bleibt er bei einem Feind; nach GRENZE_STILLSTAND Zügen ohne Fortschritt gilt der Lauf als "fest"
 //   7. die Ebene ist leer: mit --ebenen weiter über die Treppe hinab, sonst Ende; dazu eine Obergrenze an Befehlen
 // Lernen: ohne Muster verteilt der Bot keine EP, mit Muster nur das Budget zu Beginn, der Rest bleibt liegen; gemessen wird das Budget nach Quellen.
 // Wiederholbar: jeder Lauf ist eine gewöhnliche Befehlsliste und wird nachgespielt und verglichen.
@@ -54,7 +54,7 @@ const GRENZE_BEFEHLE = 20000;
 const GRENZE_STILLSTAND = 200; // so viele Züge ohne Fortschritt hintereinander, dann gilt der Lauf als fest
 const NACHLAUF = 10; // so viele Züge bleibt der Bot nach dem letzten wahrgenommenen Feind beim Kampf
 const GRENZE_KAMPFWARTEN = 5; // so oft wartet die Taktik vor einem wahrgenommenen Feind, dann geht der Bot ohne Meiden
-const GRENZE_PENDELN = 100; // so viele Kampfzüge ohne eigenen Treffer, dann ebenso: er pendelt auf einem Umweg um eine Gefahr
+const GRENZE_PENDELN = 100; // so viele Kampfzüge ohne eigenen Treffer, dann ebenso: er pendelt auf einem Umweg um eine Gefahr; in der Jagd so viele Züge ohne Fortschritt, dann ein festes Ziel
 // Abläufe halten bei jedem Feind und bei Schaden; Gegenstände sucht der Bot selbst (Schritt 3)
 const EINSTELLUNGEN = { ...vorgaben, reiseHalt: ["gegner_in_sicht", "schaden"], rastenBis: ["lp"], rastenTrotzFeinden: false };
 
@@ -198,6 +198,7 @@ export function laufRaeumen(daten, startwert, { ebenen = 1, rastenAb = 60, optio
   const unerreichbar = new Set();
   let ergebnis = null, stillstand = 0, kampfwarten = 0, nachlauf = 0;
   let kampfzuegeOhneTreffer = 0;
+  let jagdzielId = null; // auf wen die Jagd nach langem Pendeln festgelegt ist
   hoererAnmelden(spiel, (meldung) => { if (meldung.art === "schaden" && meldung.quelle?.id === ninkasi.id) kampfzuegeOhneTreffer = 0; });
   while (!ergebnis) {
     erkundungBuchen();
@@ -259,6 +260,11 @@ export function laufRaeumen(daten, startwert, { ebenen = 1, rastenAb = 60, optio
     if (feindeDerEbene(spiel, ninkasi).length) {
       let befehl = taktikbefehl(spiel, taktik);
       if (befehl.art === "warten" && stillstand >= GRENZE_KAMPFWARTEN) befehl = schrittOhneMeiden(spiel, ninkasi, positionenVon(spiel, feindeDerEbene(spiel, ninkasi).map((feind) => feind.id))) ?? befehl;
+      // die Taktik jagt den nächsten nach Luftlinie; wechselt der mit jedem Schritt, pendelt sie: nach GRENZE_PENDELN Zügen
+      // bleibt der Bot bei einem Feind, bis er fällt
+      const feinde = feindeDerEbene(spiel, ninkasi);
+      if (stillstand >= GRENZE_PENDELN) jagdzielId = feinde[0].id;
+      if (feinde.some((feind) => feind.id === jagdzielId)) befehl = schrittOhneMeiden(spiel, ninkasi, positionenVon(spiel, [jagdzielId])) ?? befehl;
       protokoll?.("jagd", JSON.stringify(befehl), zaehler.befehle);
       stillstand = befehl.art === "warten" || befehl.dx !== undefined && !befehl.angreifen ? stillstand + 1 : 0;
       if (stillstand > GRENZE_STILLSTAND) { ergebnis = "fest"; break; }

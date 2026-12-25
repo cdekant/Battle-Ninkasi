@@ -59,7 +59,7 @@ export function weiterflugFelder(spiel, start, zielfeld, reichweite, bahn, ueber
 
 // Lässt ein Geschoss fliegen: Trefferwurf auf das erste Wesen der Bahn, nach einem Fehlschuss auf das nächste dahinter,
 // nach einem Treffer ebenso, solange Durchschuss übrig ist. flug: { start, zielfeld, reichweite, bahn, durchschuss? };
-// trefferwurfAuf(zielId) würfelt und gibt das Ergebnis zurück ("treffer", "reagiert", "ausgewichen", "geblockt"). Gibt
+// trefferwurfAuf(zielId) würfelt und gibt das Ergebnis zurück ("treffer", "reagiert", "ausgewichen", "abgelenkt", "geblockt"). Gibt
 // { bahn, getroffeneIds } zurück: die ganze geflogene Bahn und wer getroffen wurde, in der Reihenfolge der Treffer
 export function geschossFliegen(spiel, akteur, flug, trefferwurfAuf) {
   const { start, zielfeld, reichweite } = flug;

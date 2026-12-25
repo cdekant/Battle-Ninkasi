@@ -4,7 +4,7 @@
 //   rolle:     "quelle" | "ziel", welche Rolle die Trägerin im Ereignis haben muss; ohne Angabe jede
 //   tag:       nur Ereignisse, deren Tags ihn tragen (z.B. nach_treffer mit einer langen Klinge), geprüft beim Vormerken
 //   nurKritisch: true, nur Ereignisse mit kritisch im Kontext (z.B. nach_treffer bei einem Krit), geprüft beim Vormerken
-//   grund:     nur Ereignisse mit diesem grund im Kontext (z.B. verfehlt mit "reagiert", "ausgewichen", "geblockt", "pariert"),
+//   grund:     nur Ereignisse mit diesem grund im Kontext (z.B. verfehlt mit "reagiert", "ausgewichen", "abgelenkt", "geblockt", "pariert"),
 //              geprüft beim Vormerken
 //   ziel:      "selbst" (Vorgabe) | "quelle" | "ziel" des Ereignisses | "feld": Position im Ereignis
 //              (nach_tod: die letzte Position des Opfers), sonst die der Trägerin; der Effekt läuft dann

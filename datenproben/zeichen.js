@@ -70,6 +70,7 @@ export default {
     tontafel_kontrolle_liebe: { zeichen: "?", farbe: "#b07ad8" },
     tontafel_qual_pein: { zeichen: "?", farbe: "#b07ad8" },
     tontafel_ortswechsel_blinzeln: { zeichen: "?", farbe: "#b07ad8" },
+    tontafel_psychokinese_fortstossen: { zeichen: "?", farbe: "#b07ad8" },
     tontafel_furcht_schrecken: { zeichen: "?", farbe: "#b07ad8" },
     tontafel_furcht_grauen: { zeichen: "?", farbe: "#b07ad8" },
     tontafel_furcht_schreckensglanz: { zeichen: "?", farbe: "#b07ad8" },

@@ -64,6 +64,21 @@ const QUAL_LEHRLING = { ...FUERCHTENDE.skills, qual_lehrling: 2000 };
 const QUAL_MEISTER = { ...QUAL_LEHRLING, qual_geselle: 4000, qual_meister: 8000 };
 const QUAL_ALLE = { ...QUAL_MEISTER, qual_goettlich: 16000 };
 
+// Stößt im leichten Rausch fort, wer ihr nahe kommt (Psychokinese); mit dem Bogen ohne Magie und Gedankenstich
+const STOSSENDE = { ...FUERCHTENDE, faehigkeiten: ["psychokinese_fortstossen"] };
+const PSYCHOKINESE_LEHRLING_1 = { ...FUERCHTENDE.skills, psychokinese_lehrling: 60 };
+const PSYCHOKINESE_GESELLE = { ...FUERCHTENDE.skills, psychokinese_lehrling: 2000, psychokinese_geselle: 4000 };
+const PSYCHOKINESE_MEISTER = { ...PSYCHOKINESE_GESELLE, psychokinese_meister: 8000 };
+const PSYCHOKINESE_ALLE = { ...PSYCHOKINESE_MEISTER, psychokinese_goettlich: 16000 };
+const psychokineseVarianten = (aufbau) => ({
+  nur: { ...STOSSENDE, ...aufbau, faehigkeiten: [] },
+  ohne: { ...STOSSENDE, ...aufbau },
+  lehrling_1: { ...STOSSENDE, ...aufbau, skills: PSYCHOKINESE_LEHRLING_1 },
+  geselle: { ...STOSSENDE, ...aufbau, skills: PSYCHOKINESE_GESELLE },
+  meister: { ...STOSSENDE, ...aufbau, skills: PSYCHOKINESE_MEISTER },
+  alle: { ...STOSSENDE, ...aufbau, skills: PSYCHOKINESE_ALLE },
+});
+
 // Blinzelt im leichten Rausch zum Feind (Dolch, Hammer) oder von ihm weg (Bogen); immer ohne Magie und Gedankenstich
 const BLINZELNDE = { ...FUERCHTENDE, ohneFaehigkeiten: ["testfaehigkeit", "gedankenstich"], faehigkeiten: ["ortswechsel_blinzeln"] };
 const ORTSWECHSEL_GESELLE = { ...FUERCHTENDE.skills, ortswechsel_lehrling: 2000, ortswechsel_geselle: 4000 };
@@ -396,6 +411,27 @@ export default {
     ninkasi: BLINZELNDE,
     wellen: [[{ typ: "normwesen_5", anzahl: 3 }]],
     varianten: { ninkasi: ortswechselVarianten({ bogen: { ausruestung: ["kurzbogen"], gepaeck: [{ typ: "pfeil", anzahl: 30 }] } }) },
+  },
+  // Psychokinese (daten/skills.js): ohne Fortstoßen, mit ihm ohne das Set, mit Lehrling 1, bis zum Gesellen, zum Meister und
+  // mit allen Tiers 5, aus 8 Feldern Abstand; die Schützinnen prüfen das Ablenken, der Bogen steht in eigener Arena
+  psychokinese: {
+    text: "arena.psychokinese", karte: "arena_offen", taktik: "fernkampf", abstand: 8,
+    ninkasi: STOSSENDE,
+    wellen: [[{ typ: "normwesen_3", anzahl: 3 }]],
+    varianten: {
+      ninkasi: psychokineseVarianten({}),
+      gegner: {
+        s5: { wellen: [[{ typ: "normwesen_5" }]] },
+        drei_s3: { wellen: [[{ typ: "normwesen_3", anzahl: 3 }]] },
+        schuetzinnen: { wellen: [[{ typ: "schuetzin_test", anzahl: 2 }]] },
+      },
+    },
+  },
+  psychokinese_bogen: {
+    text: "arena.psychokinese_bogen", karte: "arena_offen", taktik: "fernkampf", abstand: 8,
+    ninkasi: STOSSENDE,
+    wellen: [[{ typ: "normwesen_5", anzahl: 3 }]],
+    varianten: { ninkasi: psychokineseVarianten({ ohneFaehigkeiten: ["testfaehigkeit", "gedankenstich"], ausruestung: ["kurzbogen"], gepaeck: [{ typ: "pfeil", anzahl: 30 }] }) },
   },
   // Kontrolle (daten/skills.js): der Gedankenstich allein, dazu die Beherrschung ohne das Set, mit Lehrling und Geselle 5
   // und mit allen vier Tiers 5, mit allen Tiers auch Zwietracht und Liebe, aus 8 Feldern Abstand; mit --karte arena_gang

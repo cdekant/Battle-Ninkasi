@@ -703,6 +703,13 @@ const QUAL = { set: "qual", primaer: "sinnlichkeit", sekundaer: "trinkfestigkeit
 // in dieser Weite genügt ein bekanntes Feld ohne Sicht, auf Stufe 1 also direkt hinter einer dünnen Wand
 const ORTSWECHSEL = { set: "ortswechsel", primaer: "sinnlichkeit", sekundaer: "gewandtheit" };
 
+// Psychokinese: Disziplin der Psi (Spieldesign in docs/Skills.md, Psi, Disziplinen), hängt gestaffelt an Psi allgemein.
+// Lehrling +1 Feld je Stufe auf stossweite mit dem Tag psychokinese (Fortstoßen 3 bis 7 statt 2 Felder, vor einem
+// Hindernis auch mehr Aufprall), Geselle -5 % je Stufe auf die PP-Kosten, Meister Ablenken: +10 je Stufe auf ablenken
+// (src/systeme/kampf.js), 10 bis 50 % der Geschosse, die sonst träfen, immer und ohne PP; göttlich Kraftfeld: nach einer
+// Fähigkeit der Psychokinese entsteht zu 20 bis 100 % der Zustand kraftfeld (daten/zustaende.js)
+const PSYCHOKINESE = { set: "psychokinese", primaer: "sinnlichkeit", sekundaer: "trinkfestigkeit" };
+
 // Alchemie: Weg der Magie über das Gebraute (Spieldesign in docs/Skills.md, Magie, Wege), hängt gestaffelt an Magie
 // allgemein; stellt nichts her und wirkt an der, die das Gebraute benutzt, darum auch bei Funden. Lehrling +10 % je Stufe
 // auf trinken.wirkung (Sude mal 1,1 bis 1,5, im Kampf mit Kampftrinken (göttlich) bis 2,25) und auf absudstaerke
@@ -1252,6 +1259,19 @@ export default {
     voraussetzungen: [{ skill: "psi_allgemein_geselle", stufe: 3 }],
   },
   ortswechsel_goettlich: { ...ORTSWECHSEL, text: "skill.ortswechsel_goettlich", tier: 4, jeStufe: [{ ziel: "durchDieWand", tag: "ortswechsel", art: "plus", betrag: 2 }] },
+  psychokinese_lehrling: {
+    ...PSYCHOKINESE, text: "skill.psychokinese_lehrling", tier: 1, jeStufe: [{ ziel: "stossweite", tag: "psychokinese", art: "plus", betrag: 1 }],
+    voraussetzungen: [{ skill: "psi_allgemein_lehrling", stufe: 3 }],
+  },
+  psychokinese_geselle: { ...PSYCHOKINESE, text: "skill.psychokinese_geselle", tier: 2, jeStufe: [{ ziel: "verbrauch.pp", tag: "psychokinese", art: "prozent", betrag: -5 }] },
+  psychokinese_meister: {
+    ...PSYCHOKINESE, text: "skill.psychokinese_meister", tier: 3, jeStufe: [{ ziel: "ablenken", art: "plus", betrag: 10 }],
+    voraussetzungen: [{ skill: "psi_allgemein_geselle", stufe: 3 }],
+  },
+  psychokinese_goettlich: {
+    ...PSYCHOKINESE, text: "skill.psychokinese_goettlich", tier: 4,
+    ausloeserJeStufe: [{ bei: "faehigkeit_vollendet", rolle: "quelle", tag: "psychokinese", ziel: "selbst", effekt: "kraftfeld", chance: 20 }],
+  },
   brauen_allgemein_lehrling: { ...BRAUEN_ALLGEMEIN, text: "skill.brauen_allgemein_lehrling", tier: 1, jeStufe: BRAUEN_ALLGEMEIN_JE_TIER[0] },
   brauen_allgemein_geselle: { ...BRAUEN_ALLGEMEIN, text: "skill.brauen_allgemein_geselle", tier: 2, jeStufe: BRAUEN_ALLGEMEIN_JE_TIER[1] },
   brauen_allgemein_meister: { ...BRAUEN_ALLGEMEIN, text: "skill.brauen_allgemein_meister", tier: 3, jeStufe: BRAUEN_ALLGEMEIN_JE_TIER[2] },
