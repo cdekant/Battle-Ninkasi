@@ -15,11 +15,11 @@ import { anmelden } from "../kern/register.js";
 import { bausteinAnmelden } from "../kern/bausteine.js";
 import { effektAnwenden } from "../kern/effekte.js";
 import { melden, bezugAuf } from "../kern/ereignisse.js";
-import { entitaetenAuf, gesteuerteEntitaet } from "../kern/zustand.js";
+import { entitaetenAuf } from "../kern/zustand.js";
 import { lageVormerken } from "../kern/raumindex.js";
-import { aufDerKarte, gelaendeAuf, gelaendeName, oeffnetTueren, abstand } from "../welt/karte.js";
+import { aufDerKarte, gelaendeAuf, gelaendeName, oeffnetTueren } from "../welt/karte.js";
 import { musterFelder } from "./zielauswahl.js";
-import { sichtfeldAktualisieren, reichweiteSicht } from "./sicht.js";
+import { sichtfeldAktualisieren, feldInSichtweite } from "./sicht.js";
 
 export function gelaendeSetzen(spiel, feld, name) {
   const zustand = spiel.zustand;
@@ -37,8 +37,7 @@ export function gelaendeSetzen(spiel, feld, name) {
   spiel.zwischenspeicher.spuerkarte = null;
   melden(spiel, "gelaende_geaendert", { feld: { x: feld.x, y: feld.y }, vorher, nachher: name });
   for (const entitaet of entitaetenAuf(zustand, feld.x, feld.y)) lageVormerken(zustand, entitaet);
-  const gesteuerte = gesteuerteEntitaet(zustand);
-  if (gesteuerte?.position && abstand(gesteuerte.position, feld) <= reichweiteSicht(spiel, gesteuerte)) sichtfeldAktualisieren(spiel);
+  if (feldInSichtweite(spiel, feld)) sichtfeldAktualisieren(spiel);
 }
 
 // Felder eines Effekts: das Zielfeld oder die Felder des Musters vom Ursprung zum Zielfeld

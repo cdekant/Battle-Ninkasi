@@ -25,6 +25,10 @@ export default {
   // greift das nächste Wesen an, wer es auch sei; trifft er Ninkasi, führt die KI sie für die Dauer
   jaehzorn: { text: "zustand.jaehzorn", adjektiv: "adjektiv.jaehzornig", tags: ["kontrolle", "bann"], dauer: 300, ki: { modul: "jagen", trifft: "wesen" }, modifikatoren: [{ ziel: "schaden", art: "prozent", betrag: 20 }] },
   schlaf: { text: "zustand.schlaf", adjektiv: "adjektiv.schlafend", tags: ["kontrolle", "bann", "wehrlos"], dauer: 400, handlungsunfaehig: true, endetNachAngriff: true },
+  // Zustände der Schule Hellsicht (daten/skills.js, src/systeme/hellsicht.js) an Ninkasi; Umkreis in Feldern, mit der Kraft
+  hellsicht_karte: { text: "zustand.hellsicht_karte", tags: ["hellsicht"], dauer: 500, modifikatoren: [{ ziel: "hellsichtKarte", art: "plus", betrag: 15 }] },
+  hellsicht_schaetze: { text: "zustand.hellsicht_schaetze", tags: ["hellsicht"], dauer: 500, modifikatoren: [{ ziel: "hellsichtSchaetze", art: "plus", betrag: 15 }] },
+  hellsicht_magie: { text: "zustand.hellsicht_magie", tags: ["hellsicht"], dauer: 500, modifikatoren: [{ ziel: "hellsichtMagie", art: "plus", betrag: 15 }] },
   // Zustände der Schule Segen und Fluch (daten/skills.js), keine Kontrolle; Flüche kürzt die Magieabwehr (Meister). Die
   // Kraft (Geselle) skaliert Beträge, Heilung und was der Schild fasst (src/systeme/puffer.js)
   kraftsegen: { text: "zustand.kraftsegen", tags: ["segen"], dauer: 1000, modifikatoren: [{ ziel: "schaden", art: "prozent", betrag: 40 }] },

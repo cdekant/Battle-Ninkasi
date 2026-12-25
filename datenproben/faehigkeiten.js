@@ -19,6 +19,12 @@ const SEGEN = {
 };
 const FLUCH = { ...SEGEN, zweck: ["verfluchen"], tags: ["magie", "fluch"], ziel: { art: "wesen", reichweite: 6 } };
 
+// Zauber der Schule Hellsicht (daten/skills.js), sonst wie die des Banns; ohne zweck, die KI hat nichts davon
+const HELLSICHT = {
+  tags: ["magie", "hellsicht"], verbrauch: { mp: 10 }, abklingzeit: 1000, risiko: "magie",
+  skill: { name: "hellsicht_lehrling", stufe: 1, risiko: "ohne_skill" }, ziel: { art: "selbst" },
+};
+
 // Fähigkeiten der Disziplin Furcht (daten/skills.js), gelehrt von Tontafeln (datenproben/zutaten.js); ohne Furcht
 // (Lehrling) 1 misslingen sie zu 25 %, dazu die Risiken der Psi
 const FURCHT = {
@@ -79,6 +85,9 @@ export default {
   segen_erneuerung: { ...SEGEN, text: "faehigkeit.segen_erneuerung", beschreibung: "faehigkeit.segen_erneuerung.beschreibung", wirkung: "segen_erneuerung" },
   fluch_schwaeche: { ...FLUCH, text: "faehigkeit.fluch_schwaeche", beschreibung: "faehigkeit.fluch_schwaeche.beschreibung", wirkung: "fluch_schwaeche" },
   fluch_bloesse: { ...FLUCH, text: "faehigkeit.fluch_bloesse", beschreibung: "faehigkeit.fluch_bloesse.beschreibung", wirkung: "fluch_bloesse" },
+  hellsicht_karte: { ...HELLSICHT, text: "faehigkeit.hellsicht_karte", beschreibung: "faehigkeit.hellsicht_karte.beschreibung", wirkung: "hellsicht_karte" },
+  hellsicht_schaetze: { ...HELLSICHT, text: "faehigkeit.hellsicht_schaetze", beschreibung: "faehigkeit.hellsicht_schaetze.beschreibung", wirkung: "hellsicht_schaetze" },
+  hellsicht_magie: { ...HELLSICHT, text: "faehigkeit.hellsicht_magie", beschreibung: "faehigkeit.hellsicht_magie.beschreibung", wirkung: "hellsicht_magie" },
   // Vorläufig für Ninkasi: Fläche auf ein Feld in Sicht, Trefferwurf je Wesen, sie selbst bleibt verschont; ein Zauber
   // der Zerstörung (Schaden der Art magie auf einer Fläche), damit das Set wirkt
   testfaehigkeit: {

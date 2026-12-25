@@ -1,7 +1,7 @@
 // Zustände (siehe docs/Wirkungen.md, Zustände): zeitlich begrenzte Wirkungen an einer Entität.
 // Daten (datenproben/zustaende.js):
 //   name: { text, adjektiv?, tags?, dauer?, stapel?, hoechstStapel?, verlauf?, modifikatoren?, jeTick?, beimBeginn?,
-//           beimEnde?, beimAblauf?, ausloeser?, gebundenAnQuelle?, endetUeberAbstand?, einzigeJeQuelle?, losreissbar?,
+//           beimEnde?, beimAblauf?, ausloeser?, gebundenAnQuelle?, endetUeberAbstand?, einzigeJeQuelle?, hoechstensJeQuelle?, losreissbar?,
 //           endetMitWaffe?, endetNachAngriff?, endetNachZug?, endetMit?, waechst?, beiStapel?, faehigkeiten? }
 //   adjektiv:     Textschlüssel eines Adjektivs, das vor dem Namen der Trägerin steht (Affix: ein gereiztes Essigbakterium)
 //   dauer:        Zeiteinheiten; ohne Angabe unbegrenzt, bis der Zustand entfernt wird
@@ -32,6 +32,9 @@
 //                 stand die Quelle beim Setzen näher, gilt dieser Abstand (abstandHoechstens an der Instanz)
 //   einzigeJeQuelle: true  eine Quelle hat den Zustand höchstens an einer Trägerin; setzt sie ihn an einer neuen, endet
 //                 er an der alten mit dem Grund "losgelassen" (Festhalten: gehalten wird eines auf einmal)
+//   hoechstensJeQuelle: "ziel"  eine Quelle hat den Zustand an höchstens so vielen Trägerinnen, wie dieses Modifikatorziel an
+//                 ihr sagt (Vorgabe 0, mindestens eine); setzt sie ihn an einer weiteren, endet der älteste mit dem Grund
+//                 "losgelassen" (Fremde Augen, Hellsicht, göttlich)
 //   losreissbar, endetMitWaffe: siehe systeme/festhalten.js
 //   endetNachAngriff: true  endet mit dem Grund "verbraucht" nach dem nächsten Trefferwurf gegen die Trägerin, von wem
 //                 auch immer (systeme/kampf.js trefferwurf), z.B. getäuscht durch die Finte (Fechten)
@@ -335,21 +338,25 @@ function wachsen(spiel, traegerin, instanz, definition) {
 
 // Bindung an die Quelle nach dem Setzen: endetUeberAbstand gilt höchstens für den Abstand beim Setzen
 // (abstandHoechstens an der Instanz; wer von daneben festhält, lässt los, sobald er einen Schritt weggeht); mit
-// einzigeJeQuelle enden die Instanzen desselben Zustands derselben Quelle an anderen Trägerinnen (Grund "losgelassen")
+// einzigeJeQuelle enden die Instanzen desselben Zustands derselben Quelle an anderen Trägerinnen (Grund "losgelassen"), mit
+// hoechstensJeQuelle die ältesten über der Höchstzahl
 function anQuelleBinden(spiel, traegerin, definition, instanz) {
   const quelle = spiel.zustand.entitaeten[instanz.quelleId];
   if (!quelle) return;
   if (definition.endetUeberAbstand !== undefined && quelle.position && traegerin.position) {
     instanz.abstandHoechstens = Math.min(definition.endetUeberAbstand, abstand(quelle.position, traegerin.position));
   }
-  if (!definition.einzigeJeQuelle) return;
+  if (!definition.einzigeJeQuelle && definition.hoechstensJeQuelle === undefined) return;
+  const hoechstens = definition.einzigeJeQuelle ? 1 : Math.max(1, modifiziert(spiel, quelle, definition.hoechstensJeQuelle, 0));
+  const uebrige = [];
   for (const andereId of traegerinnenIds(spiel.zustand)) {
     const andere = spiel.zustand.entitaeten[andereId];
     if (!andere || andere === traegerin) continue;
-    for (const alte of [...(andere.zustaende || [])]) {
-      if (alte.name === instanz.name && alte.quelleId === quelle.id) zustandBeenden(spiel, andere, alte, "losgelassen");
-    }
+    for (const alte of andere.zustaende || []) if (alte.name === instanz.name && alte.quelleId === quelle.id) uebrige.push([andere, alte]);
   }
+  // die ältesten zuerst; zu einzigeJeQuelle enden alle anderen, in der Reihenfolge der Trägerinnen
+  if (hoechstens > 1) uebrige.sort(([, alteA], [, alteB]) => alteA.beginn - alteB.beginn || alteA.nummer - alteB.nummer);
+  for (const [andere, alte] of uebrige.slice(0, Math.max(0, uebrige.length + 1 - hoechstens))) zustandBeenden(spiel, andere, alte, "losgelassen");
 }
 
 // Beendet eine Instanz; grund: "abgelaufen" | "entfernt" | "quelle_tot" | "unterhalt" | "abstand" | "verbraucht" |

@@ -25,6 +25,7 @@ import { feldIndex } from "../welt/karte.js";
 import { feldVonIndex } from "../welt/schichten.js";
 import { spuerkarte, spuerwegVon } from "./sinne.js";
 import { istSichtbar } from "./sicht.js";
+import { gespuertesSetzen } from "./erinnerung.js";
 
 const MAGIE = "magie";
 
@@ -64,19 +65,6 @@ export function spuertMagie(spiel, betrachter, ziel) {
   return weite > 0 && wesenMagisch(spiel, ziel) && spuerwegVon(spiel, betrachter, ziel.position, weite);
 }
 
-// Die Anzahl gespürter magischer Stücke auf einem Feld der Erinnerung setzen (0: entfernen); ein Feld ohne alles fällt weg
-function gespuerteMagieSetzen(ebene, index, anzahl) {
-  const dinge = ebene.erinnerteDinge[index];
-  if (anzahl > 0) {
-    ebene.erinnerteDinge[index] = { ...dinge, gespuerteMagie: anzahl };
-    return;
-  }
-  if (!dinge?.gespuerteMagie) return;
-  const { gespuerteMagie, ...rest } = dinge;
-  if (Object.keys(rest).length) ebene.erinnerteDinge[index] = rest;
-  else delete ebene.erinnerteDinge[index];
-}
-
 anmelden("nachSicht", "magiegespuer", (spiel) => {
   const zustand = spiel.zustand;
   const gesteuerte = gesteuerteEntitaet(zustand);
@@ -100,6 +88,6 @@ anmelden("nachSicht", "magiegespuer", (spiel) => {
     if (kosten > weite) continue;
     const { x, y } = feldVonIndex(ebene, index);
     if (istSichtbar(zustand, x, y) || ebene.erinnerteDinge[index]?.gegenstaende) continue;
-    gespuerteMagieSetzen(ebene, index, gespuert.get(index) ?? 0);
+    gespuertesSetzen(ebene, index, "gespuerteMagie", gespuert.get(index) ?? null);
   }
 });

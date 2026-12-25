@@ -17,6 +17,7 @@ import { feldIndex } from "../welt/karte.js";
 import { feldVonIndex } from "../welt/schichten.js";
 import { spuerkarte } from "./sinne.js";
 import { istSichtbar } from "./sicht.js";
+import { gespuertesSetzen } from "./erinnerung.js";
 
 // Arten der Gegenstände nach ihren Komponenten, in dieser Reihenfolge; die erste, die passt, gilt (ein Schleuderstein
 // ist Munition, auch wenn er sich werfen lässt; eine Fackel ist eine Waffe, auch wenn sie leuchtet)
@@ -41,19 +42,6 @@ export function reichweiteSchaetze(spiel, wesen) {
 
 export function reichweiteSchatzart(spiel, wesen) {
   return Math.max(0, modifiziert(spiel, wesen, "reichweiteSchatzart", 0));
-}
-
-// Die gespürten Gegenstände auf einem Feld der Erinnerung setzen (liste leer: entfernen); ein Feld ohne alles fällt weg
-function gespuerteSetzen(ebene, index, liste) {
-  const dinge = ebene.erinnerteDinge[index];
-  if (liste.length) {
-    ebene.erinnerteDinge[index] = { ...dinge, gespuerteGegenstaende: liste };
-    return;
-  }
-  if (!dinge?.gespuerteGegenstaende) return;
-  const { gespuerteGegenstaende, ...rest } = dinge;
-  if (Object.keys(rest).length) ebene.erinnerteDinge[index] = rest;
-  else delete ebene.erinnerteDinge[index];
 }
 
 anmelden("nachSicht", "schatzgespuer", (spiel) => {
@@ -82,6 +70,6 @@ anmelden("nachSicht", "schatzgespuer", (spiel) => {
     if (kosten > weite) continue;
     const { x, y } = feldVonIndex(ebene, index);
     if (istSichtbar(zustand, x, y) || ebene.erinnerteDinge[index]?.gegenstaende) continue;
-    gespuerteSetzen(ebene, index, gespuert.get(index) ?? []);
+    gespuertesSetzen(ebene, index, "gespuerteGegenstaende", gespuert.get(index) ?? null);
   }
 });

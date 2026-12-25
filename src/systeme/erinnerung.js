@@ -71,6 +71,20 @@ export function kartieren(spiel, feldIndizes, { mitDingen = false } = {}) {
   }
 }
 
+// Setzt, was auf einem Feld gespürt oder geortet ist, in der Erinnerung: feld "gespuerteGegenstaende" (Liste) oder
+// "gespuerteMagie" (Anzahl), eintrag null entfernt es; ein Feld ohne alles fällt weg
+export function gespuertesSetzen(ebene, index, feld, eintrag) {
+  const dinge = ebene.erinnerteDinge[index];
+  if (eintrag !== null) {
+    ebene.erinnerteDinge[index] = { ...dinge, [feld]: eintrag };
+    return;
+  }
+  if (!dinge?.[feld]) return;
+  const { [feld]: _, ...rest } = dinge;
+  if (Object.keys(rest).length) ebene.erinnerteDinge[index] = rest;
+  else delete ebene.erinnerteDinge[index];
+}
+
 // Löscht die Erinnerung an Felder (Filmriss); erkundet bleibt, ein Wiedersehen bringt keine EP mehr. Gerade sichtbare
 // Felder kommen mit der nächsten Neuberechnung der Sicht wieder in die Erinnerung.
 export function vergessen(spiel, feldIndizes) {

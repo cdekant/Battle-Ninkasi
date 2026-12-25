@@ -7,7 +7,7 @@
 import { gesteuerteEntitaet, entitaetenAuf, istWesen, bewegungVon } from "../kern/zustand.js";
 import { feldBekannt, gelaendeBetretbarFuer, bekanntesGelaendeAuf, oeffnetTueren, abstand } from "../welt/karte.js";
 import { naechstesWegfeld, naechstesFeldMit } from "../welt/wege.js";
-import { lageErfassen, wahrgenommeneFeinde, gefahrPruefen } from "../systeme/gefahr.js";
+import { lageErfassen, selbstWahrgenommeneFeinde, gefahrPruefen } from "../systeme/gefahr.js";
 import { istHandlungsunfaehig } from "../systeme/zustaende.js";
 import { fallenMeiden } from "../systeme/fallen.js";
 import { platztauschMoeglich } from "../systeme/bewegung.js";
@@ -33,7 +33,7 @@ export function reiseBeginnen(spiel, ziel, einstellungen, { neben = false, danac
   // das Ziel muss bekannt und nach dem bekannten Gelände betretbar sein (systeme/erinnerung.js)
   const zielBetretbar = gelaendeBetretbarFuer(spiel, bekanntesGelaendeAuf(spiel, ziel.x, ziel.y), bewegungVon(gesteuerte), oeffnetTueren(gesteuerte));
   if (!feldBekannt(zustand.ebene, ziel.x, ziel.y) || !zielBetretbar) return { grund: "kein_weg" };
-  if (!einstellungen.reiseTrotzFeinden && wahrgenommeneFeinde(spiel).length) return { grund: "feinde_in_sicht" };
+  if (!einstellungen.reiseTrotzFeinden && selbstWahrgenommeneFeinde(spiel).length) return { grund: "feinde_in_sicht" };
   const schonDa = neben && gesteuerte.position.x === ziel.x && gesteuerte.position.y === ziel.y;
   if (!schonDa && !naechstesWegfeld(spiel, gesteuerte.position, ziel, wegOptionen(spiel))) return { grund: "kein_weg" };
   return { reise: { ziel: { x: ziel.x, y: ziel.y }, lage: lageErfassen(spiel), schrittzahl: 0, ...(danach && { danach }) } };

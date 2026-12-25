@@ -18,17 +18,17 @@ export const ART_JE_ZIEL = {
   genauigkeit: "trefferwurf", ausweichen_des_ziels: "trefferwurf", kritchance: "trefferwurf",
   schaden: "schaden", ruestung_des_ziels: "schaden",
   kritfaktor: "kritschaden", ruestung_bei_krit: "kritschaden", widerstand_bei_krit: "kritschaden",
-  zustandskraft: "zustand", zustandsdauer_wirken: "zustand", zustandsdauer_bei_krit: "kritzustand",
+  zustandskraft: "zustandskraft", zustandsdauer_wirken: "zustand", zustandsdauer_bei_krit: "kritzustand",
   zustandsdauer_gesetzt: "zustandstags", zweiterStapel: "zustandstags", hoechststapel: "zustandstags", zustandssprung: "zustandstags", ansteckung: "zustandstags",
   vermaechtnis: "zustandstags",
-  "dauer.zustand": "eigenerZustand", ohnmacht: "ohnmacht", sammlungsstaerke: "sammlungsstaerke",
+  "dauer.zustand": "eigenerZustand", fremdeAugen: "fremdeAugen", ohnmacht: "ohnmacht", sammlungsstaerke: "sammlungsstaerke",
 };
 
 // Ziele mit Tag, die keiner eigenen Fähigkeit nützen: Abwehr und was nur an Angriffen mit Waffe oder Faust hängt
 export const NICHT_AN_FAEHIGKEITEN = ["widerstand", "mpAusWiderstand", "ppAusWiderstand", "lautloserTod", "hinterhalt"];
 
 // Ziele, die auch ohne Tag an der Fähigkeit ansetzen, weil nur sie danach fragt
-const OHNE_TAG = ["sammlungsstaerke"];
+const OHNE_TAG = ["sammlungsstaerke", "fremdeAugen"];
 
 // Ansatzpunkt je Ereignis eines Auslösers mit rolle "quelle"
 const ART_JE_EREIGNIS = {
@@ -44,12 +44,18 @@ export function artDesZiels(ziel) {
 
 const vereinigt = (tags, weitere = []) => [...new Set([...tags, ...weitere])];
 
+// Ob die Kraft an einem Zustand etwas skaliert: nicht, wenn er außer Namen, Tags, Dauer und Höchstzahl nichts mitbringt
+// (Fremde Augen, Gedankenband)
+const OHNE_KRAFT = ["text", "adjektiv", "tags", "dauer", "hoechstensJeQuelle"];
+const hatKraft = (definition) => Object.keys(definition ?? {}).some((feld) => !OHNE_KRAFT.includes(feld));
+
 // Ein Zustand der Wirkung: seine Dauer und Stapel (mit seinen Tags), sein Schaden je Tick, sein Nachfolger
 function zustandErfassen(spiel, name, lauf) {
   const definition = spiel.daten.zustaende?.[name];
   if (!definition) return;
   const tags = definition.tags || [];
   lauf.punkte.push({ art: "zustandstags", tags });
+  if (definition.hoechstensJeQuelle) lauf.punkte.push({ art: definition.hoechstensJeQuelle, tags });
   if (lauf.aufSich) {
     lauf.punkte.push({ art: "eigenerZustand", tags });
     lauf.eigeneZustaende.push(name);
@@ -83,6 +89,7 @@ function schrittErfassen(spiel, schritt, lauf) {
     case "meditieren": punkte.push({ art: "sammlungsstaerke", tags }); break;
     case "zustand_setzen":
       punkte.push({ art: "zustand", tags });
+      if (hatKraft(spiel.daten.zustaende?.[schritt.zustand])) punkte.push({ art: "zustandskraft", tags });
       if (kritisch) punkte.push({ art: "kritzustand", tags });
   }
   if (["zustand_setzen", "meditieren"].includes(schritt.baustein)) zustandErfassen(spiel, schritt.zustand, lauf);

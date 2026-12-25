@@ -142,6 +142,13 @@ export default {
   bann_schlaf: { schritte: [{ baustein: "trefferwurf", genauigkeit: 70, effekt: "bann_schlaf_treffer" }] },
   bann_schlaf_treffer: { schritte: [{ baustein: "zustand_setzen", zustand: "schlaf" }] },
   bann_loesung: { schritte: [{ baustein: "zustand_entfernen", tag: "kontrolle" }, { baustein: "zustand_entfernen", tag: "verlangsamung" }] },
+  // Zauber der Schule Hellsicht (datenproben/faehigkeiten.js) und die Tontafeln, die sie lehren
+  hellsicht_karte: { schritte: [{ baustein: "zustand_setzen", zustand: "hellsicht_karte" }] },
+  lehre_hellsicht_karte: { schritte: [{ baustein: "faehigkeit_lehren", faehigkeit: "hellsicht_karte" }] },
+  hellsicht_schaetze: { schritte: [{ baustein: "zustand_setzen", zustand: "hellsicht_schaetze" }] },
+  lehre_hellsicht_schaetze: { schritte: [{ baustein: "faehigkeit_lehren", faehigkeit: "hellsicht_schaetze" }] },
+  hellsicht_magie: { schritte: [{ baustein: "zustand_setzen", zustand: "hellsicht_magie" }] },
+  lehre_hellsicht_magie: { schritte: [{ baustein: "faehigkeit_lehren", faehigkeit: "hellsicht_magie" }] },
   // Zauber der Schule Segen und Fluch (datenproben/faehigkeiten.js) und die Tontafeln, die sie lehren
   segen_kraft: { schritte: [{ baustein: "zustand_setzen", zustand: "kraftsegen" }] },
   segen_schild: { schritte: [{ baustein: "zustand_setzen", zustand: "schildsegen" }] },

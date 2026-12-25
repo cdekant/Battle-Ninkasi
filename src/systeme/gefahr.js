@@ -3,23 +3,35 @@
 // Genutzt von der Reise per Maus, später auch von langen Aktionen (Brauen).
 // Neue Prüfungen meldet man im Register "gefahren" an.
 
-import { anmelden, hat, holen } from "../kern/register.js";
+import { anmelden, alle, hat, holen } from "../kern/register.js";
 import { entitaetenMitPosition, gesteuerteEntitaet } from "../kern/zustand.js";
 import { feindlich } from "./kampf.js";
 import { wahrnehmungsart } from "./sinne.js";
+import { istSelbstSichtbar } from "./sicht.js";
 import { fallenIds } from "../kern/raumindex.js";
 
 // Arten der Wahrnehmung, die einen Feind zur Gefahr machen
 const ARTEN_MIT_GEFAHR = ["gesehen", "magisch", "gespuert"];
 
 // Feinde, die Ninkasi gerade wahrnimmt, gesehen oder gespürt (systeme/sinne.js), IDs aufsteigend; nur telepathisch
-// gespürte (systeme/telepathie.js) zählen nicht: sie sind meist weit weg und hielten sonst jede Rast und Reise an
+// gespürte (systeme/telepathie.js) und geortete (systeme/hellsicht.js) zählen nicht: sie sind meist weit weg und hielten sonst jede Rast und Reise an
 export function wahrgenommeneFeinde(spiel) {
   const zustand = spiel.zustand;
   const gesteuerte = gesteuerteEntitaet(zustand);
   return entitaetenMitPosition(zustand)
     .filter((entitaet) => entitaet.position && feindlich(spiel, gesteuerte, entitaet) && ARTEN_MIT_GEFAHR.includes(wahrnehmungsart(spiel, gesteuerte, entitaet)))
     .map((entitaet) => entitaet.id);
+}
+
+// Die wahrgenommenen Feinde ohne die, die Ninkasi nur durch fremde Augen sieht (Hellsicht, systeme/sicht.js): danach fragt,
+// ob Reise, Laufen, Erkunden und Rast beginnen dürfen, sonst sperrte ein Feind, der ihr seine Augen leiht, sie auf Dauer;
+// ein neuer Feind durch fremde Augen unterbricht trotzdem (lageErfassen)
+export function selbstWahrgenommeneFeinde(spiel) {
+  const { zustand } = spiel;
+  const gesteuerte = gesteuerteEntitaet(zustand);
+  const selbst = (feind) => istSelbstSichtbar(zustand, feind.position.x, feind.position.y)
+    || alle("sinne").some(([, sinn]) => sinn.art !== "gesehen" && ARTEN_MIT_GEFAHR.includes(sinn.art) && sinn.nimmtWahr(spiel, gesteuerte, feind));
+  return wahrgenommeneFeinde(spiel).filter((id) => !zustand.fremdeSicht || selbst(zustand.entitaeten[id]));
 }
 
 // Fallen der Ebene, die Ninkasi entdeckt oder geahnt hat (systeme/fallen.js), IDs aufsteigend; offen liegende zählen nicht

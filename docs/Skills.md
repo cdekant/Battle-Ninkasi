@@ -984,11 +984,7 @@ Muster: Lehrling geringere Kosten, Geselle Wirkung, Meister Dauer der gesetzten 
 + Bann: siehe unten
 + Segen und Fluch: siehe unten
 + Beschwörung: Beschworene werden stärker und bleiben länger, wie viele zugleich, regelt die Führung; Braukunde, sekundär Klugheit; göttlich bringen Beschworene beim Tod einen Nachhall hervor
-+ Hellsicht: Orten von Gegenständen und Magie, Kartieren; Klugheit, sekundär Sinnlichkeit; göttlich Fremde Augen; Telepathie gehört zu Psi
-  + Fremde Augen: Ninkasi wählt ein Wesen, das sie sieht, und sieht eine Weile auch, was es sieht, selbst wenn es weggeht; gesteuert wird weiter sie selbst, ihr eigenes Sichtfeld bleibt daneben bestehen
-  + Es geht mit jedem Wesen, nicht nur mit Beschworenen: ein Beherrschter späht hinter die Tür, ein Fliehender deckt die Karte und sein Rudel auf; Begleiter und Beschworene kommen später von selbst dazu
-  + Ein Feind, der durch fremde Augen neu in Sicht kommt, unterbricht Reise und Rast wie ein selbst gesehener
-  + Wechsel der Ebene (Vorschlag): das Band reißt, wenn Ninkasi das Wesen zurücklässt, denn verlassene Ebenen ruhen; folgt es ihr über die Treppe, hält es
++ Hellsicht: siehe unten
 
 #### Zerstörung
 
@@ -1025,6 +1021,25 @@ Muster: Lehrling geringere Kosten, Geselle Wirkung, Meister Dauer der gesetzten 
 + Die Zauber kommen aus der Welt, das Set macht sie wirksamer: Segen der Kraft (mehr Schaden), Schild (fängt eine Menge Schaden ab, dann zerbricht er), Erneuerung (Heilung über Zeit), Fluch der Schwäche (weniger Schaden), Fluch der Blöße (weniger Rüstung)
 + Lehrling geringere Kosten, Geselle Kraft, Meister Dauer nach dem Muster; die Magieabwehr (Meister) eines Ziels kürzt Flüche
 + Göttlich: je Stufe ein Ziel mehr, ein Segen trifft Ninkasi und die nächsten Verbündeten in Sicht, ein Fluch das Ziel und die nächsten Feinde in Sicht, jeder mit eigenem Trefferwurf; anders als der Bann, der am Ende überspringt, und die Furcht, die nur Nachbarn ansteckt
+
+#### Hellsicht
+
+**Im Spiel** (Zahlen in [Entwicklung.md](Entwicklung.md), Grundgerüst)
+
++ Eigenschaften: Klugheit, sekundär Sinnlichkeit
++ Hängt gestaffelt an Magie allgemein (siehe vorne, Form)
++ Sehen über Entfernung, ungedämpft durch Wände: die Karte im Umkreis, Gegenstände, Magie; jeder Zauber hält eine Weile und wandert mit Ninkasi mit. Telepathie, das Spüren von Geistern, gehört zu Psi
++ Die Zauber kommen aus der Welt, das Set macht sie wirksamer; ohne den Lehrling misslingen sie oft
++ Orten sagt nur, wo etwas ist: die Art eines Gegenstands sagt das Gespür für Schätze (Geselle), was er ist, die Kennerschaft; die Gespüre wirken immer und ohne Kosten, aber nah und gedämpft
++ Die Karte zeigt, wo es weitergeht, erkundet ist damit nichts; nur Geortetes hält Reise und Rast nicht an, wie bei der Telepathie
++ Lehrling geringere Kosten, Geselle Wirkung (ein größerer Umkreis), Meister Dauer nach dem Muster
++ Göttlich: erschließt die Technik Fremde Augen, je Stufe mit einem Wesen mehr zugleich
+  + Ninkasi wählt ein Wesen, das sie sieht, und sieht eine Weile auch, was es sieht, selbst wenn es weggeht; gesteuert wird weiter sie selbst, ihr eigenes Sichtfeld bleibt daneben bestehen; das Wesen merkt nichts
+  + Es geht mit jedem Wesen, nicht nur mit Beschworenen: ein Beherrschter späht hinter die Tür, ein Fliehender deckt die Karte und sein Rudel auf; Begleiter und Beschworene kommen später von selbst dazu
+  + Es gelten die Augen des Wesens, seine Sichtweite und seine Sicht im Dunkeln; schläft es, sieht Ninkasi nur, wo es liegt, und erfährt so, wann es erwacht
+  + Was sie so sieht, hat sie gesehen: es zählt als erkundet und bringt EP für Wissen, und sie darf dorthin zielen, mit Reichweite und Sichtlinie von sich aus; Fallen entdeckt sie nur mit eigenen Augen
+  + Ein Feind, der durch fremde Augen neu in Sicht kommt, unterbricht Reise und Rast wie ein selbst gesehener; sperren tun beide nur Feinde, die sie selbst wahrnimmt, sonst käme sie mit einem Band an einem Feind nicht mehr vom Fleck
+  + Wechsel der Ebene: das Band reißt, wenn Ninkasi das Wesen zurücklässt, denn verlassene Ebenen ruhen; folgt es ihr über die Treppe, hält es
 
 ### Wege
 

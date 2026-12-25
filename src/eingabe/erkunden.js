@@ -7,7 +7,7 @@
 
 import { gesteuerteEntitaet, entitaetenAuf, istWesen, bewegungVon } from "../kern/zustand.js";
 import { naechstesWegfeld, naechstesFeldMit, amRandDesErkundeten } from "../welt/wege.js";
-import { lageErfassen, wahrgenommeneFeinde } from "../systeme/gefahr.js";
+import { lageErfassen, selbstWahrgenommeneFeinde } from "../systeme/gefahr.js";
 import { istHandlungsunfaehig } from "../systeme/zustaende.js";
 import { unterwegsPruefen } from "./reise.js";
 import { fallenMeiden } from "../systeme/fallen.js";
@@ -40,7 +40,7 @@ function zielWaehlen(spiel, trotzGefahr) {
 // Gibt { ablauf } oder { grund } zurück; grund: "vorbei" | "feinde_in_sicht" | "alles_erkundet" | "gefahr_im_weg"
 export function erkundenBeginnen(spiel, einstellungen, { trotzGefahr = false } = {}) {
   if (spiel.zustand.vorbei) return { grund: "vorbei" };
-  if (!einstellungen.reiseTrotzFeinden && wahrgenommeneFeinde(spiel).length) return { grund: "feinde_in_sicht" };
+  if (!einstellungen.reiseTrotzFeinden && selbstWahrgenommeneFeinde(spiel).length) return { grund: "feinde_in_sicht" };
   const wahl = zielWaehlen(spiel, trotzGefahr);
   if (wahl.grund) return { grund: wahl.grund };
   return { ablauf: { lage: lageErfassen(spiel), schrittzahl: 0, trotzGefahr } };

@@ -28,4 +28,10 @@ export default {
     text: "faehigkeit.meditieren", beschreibung: "faehigkeit.meditieren.beschreibung", tags: ["meditieren"], zweck: ["vorbereiten"], zeit: 100, abklingzeit: 180000,
     voraussetzungen: [{ bedingung: "ausser_kampf" }], ziel: { art: "selbst" }, wirkung: "meditieren",
   },
+  // Fremde Augen (siehe docs/Welt.md, Sicht und Erinnerung): eine Technik des Sets Hellsicht (göttlich); ohne Trefferwurf,
+  // das Wesen merkt nichts; die kurze Abklingzeit lässt mehrere Bänder nebeneinander zu
+  fremde_augen: {
+    text: "faehigkeit.fremde_augen", beschreibung: "faehigkeit.fremde_augen.beschreibung", tags: ["magie", "hellsicht"], verbrauch: { mp: 10 }, abklingzeit: 300, risiko: "magie",
+    ziel: { art: "wesen", reichweite: 10 }, wirkung: "fremde_augen",
+  },
 };

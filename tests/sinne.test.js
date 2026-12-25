@@ -41,9 +41,9 @@ function finster(karte = RAUM) {
   return spiel;
 }
 
-test("Sinne: sehen vor Magie vor spüren vor Telepathie, in der Reihenfolge der Anmeldung", () => {
-  assert.deepEqual(alle("sinne").map(([name, sinn]) => [name, sinn.art]), [["sehen", "gesehen"], ["magie", "magisch"], ["spueren", "gespuert"], ["telepathie", "telepathisch"]]);
-  assert.deepEqual(WAHRNEHMUNGSARTEN, ["gesehen", "magisch", "gespuert", "telepathisch"]);
+test("Sinne: sehen vor Magie vor spüren vor Telepathie vor Hellsicht, in der Reihenfolge der Anmeldung", () => {
+  assert.deepEqual(alle("sinne").map(([name, sinn]) => [name, sinn.art]), [["sehen", "gesehen"], ["magie", "magisch"], ["spueren", "gespuert"], ["telepathie", "telepathisch"], ["hellsicht", "geortet"]]);
+  assert.deepEqual(WAHRNEHMUNGSARTEN, ["gesehen", "magisch", "gespuert", "telepathisch", "geortet"]);
 });
 
 test("Spüren ohne Licht: im Finstern gespürt bis zur Reichweite, im Hellen gesehen", () => {

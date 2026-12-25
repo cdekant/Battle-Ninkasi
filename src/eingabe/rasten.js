@@ -4,7 +4,7 @@
 
 import { gesteuerteEntitaet } from "../kern/zustand.js";
 import { hoechstwert, hatWert } from "../kern/werte.js";
-import { lageErfassen, wahrgenommeneFeinde } from "../systeme/gefahr.js";
+import { lageErfassen, selbstWahrgenommeneFeinde } from "../systeme/gefahr.js";
 import { istHandlungsunfaehig } from "../systeme/zustaende.js";
 import { durststufe } from "../systeme/durst.js";
 import { rateBeimPegel } from "../systeme/stoffwechsel.js";
@@ -31,7 +31,7 @@ function endeDesRastens(spiel, einstellungen) {
 // Mit Feinden in Sicht hält es wie die Reise erst bei einem neuen Feind oder bei Schaden (rastenHalt)
 export function rastenBeginnen(spiel, einstellungen) {
   if (spiel.zustand.vorbei) return { grund: "vorbei" };
-  if (!einstellungen.rastenTrotzFeinden && wahrgenommeneFeinde(spiel).length) return { grund: "feinde_in_sicht" };
+  if (!einstellungen.rastenTrotzFeinden && selbstWahrgenommeneFeinde(spiel).length) return { grund: "feinde_in_sicht" };
   const ende = endeDesRastens(spiel, einstellungen);
   if (ende) return { grund: ende === "voll" ? "schon_voll" : ende };
   const gesteuerte = gesteuerteEntitaet(spiel.zustand);

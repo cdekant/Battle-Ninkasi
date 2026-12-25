@@ -27,6 +27,8 @@ const keller = {
     { typ: "tontafel_qual_pein", anzahl: 1 }, { typ: "tontafel_ortswechsel_blinzeln", anzahl: 1 }, { typ: "tontafel_psychokinese_fortstossen", anzahl: 1 },
     { typ: "tontafel_segen_kraft", anzahl: 1 }, { typ: "tontafel_segen_schild", anzahl: 1 }, { typ: "tontafel_segen_erneuerung", anzahl: 1 },
     { typ: "tontafel_fluch_schwaeche", anzahl: 1 }, { typ: "tontafel_fluch_bloesse", anzahl: 1 },
+    { typ: "tontafel_hellsicht_karte", anzahl: 1 }, { typ: "tontafel_hellsicht_schaetze", anzahl: 1 }, { typ: "tontafel_hellsicht_magie", anzahl: 1 },
+    { typ: "segensamulett", anzahl: 1 }, // der magische Gegenstand, den die Hellsicht und das Gespür für Magie finden
   ],
   fallen: [{ typ: "saeureduese", anzahl: 4 }, { typ: "klappergeschirr", anzahl: 4 }],
   tuerChance: 50, // Prozent der Raumzugänge mit Tür

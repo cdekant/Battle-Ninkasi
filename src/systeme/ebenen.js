@@ -23,9 +23,9 @@ import { gelaendeAuf, betretbarFuer, abstand, oeffnetTueren } from "../welt/kart
 import { naechstesFeldMit } from "../welt/wege.js";
 import { ebeneErzeugen } from "../welt/ebene.js";
 import { ebenennameFuer } from "../welt/plan.js";
-import { sichtfeldAktualisieren } from "./sicht.js";
+import { sichtfeldAktualisieren, ZUSTAND_AUGEN } from "./sicht.js";
 import { erinnerungAuffrischen } from "./erinnerung.js";
-import { istHandlungsunfaehig } from "./zustaende.js";
+import { istHandlungsunfaehig, zustandBeenden } from "./zustaende.js";
 import { istUnbeweglich } from "./bewegung.js";
 import { wachzustandVon } from "./wahrnehmung.js";
 import { trifftZu } from "./zielauswahl.js";
@@ -65,6 +65,11 @@ function mitGetragenem(zustand, startIds) {
 // Alle IDs, die mitkommen: die der Einträge im Register und was sie tragen
 function mitgenommen(spiel, ninkasi, wechsel) {
   return mitGetragenem(spiel.zustand, alle("mitnehmen").flatMap(([, eintrag]) => eintrag(spiel, ninkasi, wechsel)));
+}
+
+// Wer auf der verlassenen Ebene bleibt, leiht Ninkasi seine Augen nicht mehr (systeme/sicht.js)
+function augenLoslassen(spiel, wesen) {
+  for (const instanz of (wesen.zustaende || []).filter((eine) => eine.name === ZUSTAND_AUGEN)) zustandBeenden(spiel, wesen, instanz, "losgelassen");
 }
 
 function ebeneAblegen(spiel, bleibt) {
@@ -124,6 +129,7 @@ function zuruecklassen(spiel, wesen, alteTiefe, altePosition) {
   const abgelegt = zustand.abgelegteEbenen[alteTiefe];
   const ids = mitGetragenem(zustand, [wesen.id]);
   wesen.position = { x: altePosition.x, y: altePosition.y };
+  augenLoslassen(spiel, wesen);
   for (const id of ids) {
     abgelegt.entitaeten[id] = zustand.entitaeten[id];
     delete zustand.entitaeten[id];
@@ -164,6 +170,7 @@ export function ebeneWechseln(spiel, zieltiefe) {
   // was Ninkasi zuletzt gesehen hat, bleibt der verlassenen Ebene als Erinnerung (systeme/erinnerung.js)
   erinnerungAuffrischen(spiel, zustand.sichtbareFelder);
   const mitgenommeneIds = mitgenommen(spiel, ninkasi, { von: alteTiefe, nach: zieltiefe, richtung: hinab ? "ab" : "auf" });
+  for (const wesen of entitaetenMitPosition(zustand)) if (!mitgenommeneIds.has(wesen.id)) augenLoslassen(spiel, wesen);
   // die mitgenommenen Wesen verlassen ihr Feld bis zur Ankunft, damit sie auf der neuen Ebene nichts besetzen
   const altePositionen = [...mitgenommeneIds].sort((idA, idB) => idA - idB)
     .map((id) => zustand.entitaeten[id])

@@ -18,7 +18,7 @@ import { melden, bezugAuf, hakenAusloesen } from "../kern/ereignisse.js";
 import { betretbar, gelaendeAuf } from "../welt/karte.js";
 import { prozentVon } from "../kern/werte.js";
 import { istWesen, feindlich, nahkampfAusfuehren, kannAngreifen, angriffsdauer } from "./kampf.js";
-import { sichtfeldAktualisieren, traegtLicht } from "./sicht.js";
+import { sichtfeldAktualisieren, traegtLicht, leihtAugen } from "./sicht.js";
 import { lichtWirkt } from "./licht.js";
 import { aktionAbbrechen } from "./laufendeAktionen.js";
 import { kannLosreissen, losreissen } from "./festhalten.js";
@@ -63,8 +63,8 @@ function beteiligteDesVersetzens(wesen, art, { urheberId = wesen.id, kettentiefe
 // Was nach dem Setzen der Position folgt: Sicht, Gegenstände auf dem Feld, Haken betritt_feld, Abbruch langer Aktionen
 function angekommen(spiel, wesen, feld, beteiligte) {
   const urheberId = beteiligte.urheberId;
-  // eine bewegte Lichtquelle ändert, was Ninkasi sieht (systeme/licht.js)
-  if (!istGesteuert(spiel.zustand, wesen) && lichtWirkt(spiel) && traegtLicht(spiel, wesen) && gesteuerteEntitaet(spiel.zustand)?.position) sichtfeldAktualisieren(spiel);
+  // eine bewegte Lichtquelle (systeme/licht.js) und ein Wesen, das Ninkasi seine Augen leiht, ändern, was sie sieht
+  if (!istGesteuert(spiel.zustand, wesen) && ((lichtWirkt(spiel) && traegtLicht(spiel, wesen)) || leihtAugen(spiel, wesen)) && gesteuerteEntitaet(spiel.zustand)?.position) sichtfeldAktualisieren(spiel);
   if (istGesteuert(spiel.zustand, wesen)) {
     sichtfeldAktualisieren(spiel);
     for (const gegenstand of entitaetenAuf(spiel.zustand, feld.x, feld.y)) {

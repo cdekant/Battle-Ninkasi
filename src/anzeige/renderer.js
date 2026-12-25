@@ -219,7 +219,10 @@ export class Renderer {
     for (const { x, y } of dingeMit("gespuerteGegenstaende")) zeichnenAuf(x, y, "gespuerter_gegenstand", GESPUERTER_GEGENSTAND);
     for (const wesen of wesenMitWahrnehmungsart(spiel, gesteuerte, "gespuert")) zeichnenAuf(wesen.position.x, wesen.position.y, "gespuert", GESPUERT);
     for (const { x, y } of dingeMit("gespuerteMagie")) zeichnenAuf(x, y, "gespuerte_magie", GESPUERTE_MAGIE);
-    for (const wesen of wesenMitWahrnehmungsart(spiel, gesteuerte, "magisch")) zeichnenAuf(wesen.position.x, wesen.position.y, "gespuerte_magie", GESPUERTE_MAGIE);
+    // mit dem Gespür für Magie gespürt oder mit der Hellsicht geortet (systeme/hellsicht.js)
+    for (const art of ["magisch", "geortet"]) {
+      for (const wesen of wesenMitWahrnehmungsart(spiel, gesteuerte, art)) zeichnenAuf(wesen.position.x, wesen.position.y, "gespuerte_magie", GESPUERTE_MAGIE);
+    }
     for (const wesen of wesenMitWahrnehmungsart(spiel, gesteuerte, "telepathisch")) zeichnenAuf(wesen.position.x, wesen.position.y, "gespuerter_geist", GESPUERTER_GEIST);
   }
 

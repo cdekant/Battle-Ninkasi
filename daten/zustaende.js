@@ -37,6 +37,9 @@ export default {
   // Gedankenband (daten/skills.js, telepathie_goettlich): Ninkasi spürt die Trägerin wie ein Wesen mit Psi durch Wände und
   // trifft sie telepathisch ohne Sicht (src/systeme/telepathie.js); jeder neue Treffer setzt die Dauer wieder auf 1000
   gedankenband: { text: "zustand.gedankenband", tags: ["telepathie"], dauer: 1000 },
+  // Fremde Augen (Technik der Hellsicht, göttlich; daten/faehigkeiten.js): Ninkasi sieht, was die Trägerin sieht
+  // (src/systeme/sicht.js), an so vielen Wesen zugleich, wie fremdeAugen sagt, das älteste Band weicht dem neuen
+  fremde_augen: { text: "zustand.fremde_augen", tags: ["hellsicht"], dauer: 1000, hoechstensJeQuelle: "fremdeAugen" },
   // Letzter Stand (src/systeme/letzterstand.js, Set Letzter Stand): nach der Rettung fängt er jeden weiteren Tod ab und
   // lässt die Trägerin bei 1 LP, bis nach ihrer nächsten eigenen Aktion (endetNachZug), auch ein erzwungenes Warten
   // zählt; ohne Dauer, ohne Tags, so kürzt und löst ihn nichts

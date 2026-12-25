@@ -109,6 +109,8 @@ export default {
   kraftfeld: { schritte: [{ baustein: "zustand_setzen", zustand: "kraftfeld" }] },
   // Telepathie (göttlich): das Gedankenband an der Getroffenen
   gedankenband: { schritte: [{ baustein: "zustand_setzen", zustand: "gedankenband" }] },
+  // Hellsicht (göttlich): das Band an dem Wesen, durch dessen Augen Ninkasi sieht, ohne Trefferwurf
+  fremde_augen: { schritte: [{ baustein: "zustand_setzen", zustand: "fremde_augen" }] },
   // kurze Betäubung (src/systeme/betaeubung.js) für etwa einen Zug der Norm, beim Krit der Wuchtwaffe
   // (daten/skills.js, wuchtwaffen_goettlich) und am Hammerschlag des Probeinhalts
   betaeubender_schlag: {

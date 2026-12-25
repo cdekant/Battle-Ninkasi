@@ -105,7 +105,7 @@ function erinnerterBezug(zustand, eintrag) {
 }
 
 // Wie viele Wesen auf einem Feld, das sie nicht sieht, Ninkasi auf diese Art wahrnimmt (systeme/sinne.js): "gespuert"
-// "magisch" (systeme/magiegespuer.js) oder "telepathisch" (systeme/telepathie.js); Ort ja, Art nein
+// "magisch" (systeme/magiegespuer.js) oder "telepathisch" (systeme/telepathie.js) oder "geortet" (systeme/hellsicht.js); Ort ja, Art nein
 export function gespuerteWesenAuf(spiel, feld, art = "gespuert") {
   const zustand = spiel.zustand;
   const gesteuerte = gesteuerteEntitaet(zustand);
@@ -118,7 +118,7 @@ export function gespuerteWesenAuf(spiel, feld, art = "gespuert") {
 //   gespuert: Anzahl, magisch: Anzahl, telepathisch: Anzahl, erinnert: { gegenstaende: [{ typ, text, etikett?, anzahl }], fallen: [{ typ, text }],
 //   gespuerteGegenstaende: [art oder null], gespuerteMagie: Anzahl } }
 // Außer Sicht kommen Gelände und Oberfläche (menge null) aus der Erinnerung, Gegenstände und Fallen stehen unter erinnert;
-// gespürte Wesen zählt gespuert, magisch gespürte magisch, telepathisch gespürte telepathisch, gespürte Gegenstände (systeme/schatzgespuer.js) stehen mit
+// gespürte Wesen zählt gespuert, magisch gespürte und geortete magisch, telepathisch gespürte telepathisch, gespürte Gegenstände (systeme/schatzgespuer.js) stehen mit
 // ihrer Art unter erinnert, gespürte magische (systeme/magiegespuer.js) als Anzahl, alles auch auf einem unbekannten Feld
 // (dann ist gelaende null)
 export function feldBeschreiben(spiel, feld) {
@@ -126,7 +126,7 @@ export function feldBeschreiben(spiel, feld) {
   const ebene = zustand.ebene;
   if (!feld || !aufDerKarte(ebene, feld.x, feld.y)) return null;
   const gespuert = gespuerteWesenAuf(spiel, feld);
-  const magisch = gespuerteWesenAuf(spiel, feld, "magisch");
+  const magisch = gespuerteWesenAuf(spiel, feld, "magisch") + gespuerteWesenAuf(spiel, feld, "geortet");
   const telepathisch = gespuerteWesenAuf(spiel, feld, "telepathisch");
   const bekannt = feldBekannt(ebene, feld.x, feld.y);
   const dinge = erinnerteDingeAuf(ebene, feldIndex(ebene, feld.x, feld.y));
@@ -187,7 +187,7 @@ function grundwertVon(spiel, wesen, name) {
 // nicht 0 sind oder Modifikatoren haben; Modifikatoren mit Bedingungen an ein Gegenüber zählen hier nicht
 // (ohne Umstände); Kampfwerte nie unter 0 wie in systeme/kampf.js
 export function werteAufschluesseln(spiel, wesen) {
-  const namen = [...HOECHSTWERTE.filter((name) => wesen.werte?.[name] && hatHoechstwert(wesen, name)), "genauigkeit", ...KAMPFWERTE, "reichweiteSicht", "reichweiteSpueren", "reichweiteSchaetze", "reichweiteSchatzart", "reichweiteMagie", "reichweiteTelepathie"];
+  const namen = [...HOECHSTWERTE.filter((name) => wesen.werte?.[name] && hatHoechstwert(wesen, name)), "genauigkeit", ...KAMPFWERTE, "reichweiteSicht", "reichweiteSpueren", "reichweiteSchaetze", "reichweiteSchatzart", "reichweiteMagie", "reichweiteTelepathie", "hellsichtKarte", "hellsichtSchaetze", "hellsichtMagie"];
   const ergebnis = [];
   for (const name of namen) {
     const grundwert = grundwertVon(spiel, wesen, name);

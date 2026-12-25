@@ -662,6 +662,14 @@ const ZERSTOERUNG_RADIUS = { modifikatoren: [{ ziel: "radius", tag: "zerstoerung
 // stirbt sein Ziel, springt er zu 20 bis 100 % auf einen Feind in der Nähe, jeder weitere Sprung halb so oft
 const BANN = { set: "bann", primaer: "klugheit", sekundaer: "sinnlichkeit" };
 
+// Hellsicht: Schule des Sehens über Entfernung (Spieldesign in docs/Skills.md, Magie, Schulen), wirkt auf Fähigkeiten mit dem
+// Tag hellsicht; hängt gestaffelt an Magie allgemein. Lehrling -5 % je Stufe auf verbrauch.mp (10 → 8, mit Magie allgemein
+// (Geselle) 6 MP), Geselle +10 % je Stufe auf zustandskraft: der Umkreis der Zauber wächst von 15 auf 16 bis 22 Felder,
+// Meister +20 % je Stufe auf zustandsdauer_wirken: sie wandern 600 bis 1000 statt 500 Zeiteinheiten mit. Göttlich die Technik
+// fremde_augen (daten/faehigkeiten.js, src/systeme/sicht.js) und +1 je Stufe auf fremdeAugen: durch die Augen von 1 bis 5
+// Wesen zugleich
+const HELLSICHT = { set: "hellsicht", primaer: "klugheit", sekundaer: "sinnlichkeit" };
+
 // Segen und Fluch: Schule der Stärkung und Schwächung (Spieldesign in docs/Skills.md, Magie, Schulen), wirkt auf
 // Fähigkeiten mit dem Tag segen oder fluch, keine trägt beide; hängt gestaffelt an Magie allgemein. Tiers wie beim Bann:
 // Lehrling -5 % je Stufe auf verbrauch.mp (10 → 8, mit Magie allgemein (Geselle) 6 MP), Geselle +10 % je Stufe auf
@@ -1371,6 +1379,18 @@ export default {
     jeStufe: jeSegenUndFluch({ ziel: "zustandsdauer_wirken", art: "prozent", betrag: 20 }),
   },
   segen_und_fluch_goettlich: { ...SEGEN_UND_FLUCH, text: "skill.segen_und_fluch_goettlich", tier: 4, jeStufe: jeSegenUndFluch({ ziel: "zusatzziele", art: "plus", betrag: 1 }) },
+  hellsicht_lehrling: {
+    ...HELLSICHT, text: "skill.hellsicht_lehrling", tier: 1,
+    voraussetzungen: [{ skill: "magie_allgemein_lehrling", stufe: 3 }],
+    jeStufe: [{ ziel: "verbrauch.mp", tag: "hellsicht", art: "prozent", betrag: -5 }],
+  },
+  hellsicht_geselle: { ...HELLSICHT, text: "skill.hellsicht_geselle", tier: 2, jeStufe: [{ ziel: "zustandskraft", tag: "hellsicht", art: "prozent", betrag: 10 }] },
+  hellsicht_meister: {
+    ...HELLSICHT, text: "skill.hellsicht_meister", tier: 3,
+    voraussetzungen: [{ skill: "magie_allgemein_geselle", stufe: 3 }],
+    jeStufe: [{ ziel: "zustandsdauer_wirken", tag: "hellsicht", art: "prozent", betrag: 20 }],
+  },
+  hellsicht_goettlich: { ...HELLSICHT, text: "skill.hellsicht_goettlich", tier: 4, techniken: ["fremde_augen"], jeStufe: [{ ziel: "fremdeAugen", art: "plus", betrag: 1 }] },
   magieabwehr_lehrling: { ...MAGIEABWEHR, text: "skill.magieabwehr_lehrling", tier: 1, jeStufe: MAGIEABWEHR_JE_TIER[0] },
   magieabwehr_geselle: { ...MAGIEABWEHR, text: "skill.magieabwehr_geselle", tier: 2, jeStufe: MAGIEABWEHR_JE_TIER[1] },
   magieabwehr_meister: { ...MAGIEABWEHR, text: "skill.magieabwehr_meister", tier: 3, jeStufe: MAGIEABWEHR_JE_TIER[2] },

@@ -28,7 +28,7 @@ import { wurfAnteil } from "../kern/wurf.js";
 import { entitaetenAuf, bewegungVon, gesteuerteEntitaet, entitaetEntfernen } from "../kern/zustand.js";
 import { fallenIds } from "../kern/raumindex.js";
 import { abstand } from "../welt/karte.js";
-import { istSichtbar } from "./sicht.js";
+import { istSelbstSichtbar } from "./sicht.js";
 import { spuerwegVon } from "./sinne.js";
 import { rettungswurf, falleVerpufft } from "./reaktion.js";
 
@@ -119,7 +119,7 @@ anmelden("haken", "zug_ende", (spiel, kontext) => {
       entdeckt(spiel, gesteuerte, falle);
       continue;
     }
-    if (entfernung > reichweite || !istSichtbar(zustand, falle.position.x, falle.position.y)) continue;
+    if (entfernung > reichweite || !istSelbstSichtbar(zustand, falle.position.x, falle.position.y)) continue;
     entdecken ??= entdeckenVon(spiel, gesteuerte);
     const { zaehler, nenner } = entdeckenChance(entdecken, falle.falle.tarnung, entfernung);
     if (wurfAnteil(spiel, "falle_entdecken", zaehler, nenner)) entdeckt(spiel, gesteuerte, falle);
