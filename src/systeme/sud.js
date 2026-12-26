@@ -135,7 +135,7 @@ export function bereichBerechnen(daten, mitte, unschaerfe) {
 // Liegt ein Profil in einem Zielgebiet: jede Achse, die es nennt, in ihrer Spanne (Grenzen eingeschlossen)
 export const imZielgebiet = (profil, zielgebiet) => Object.entries(zielgebiet.spannen).every(([achse, [unten, oben]]) => profil[achse] >= unten && profil[achse] <= oben);
 
-// Enge eines Zielgebiets: Summe der Breiten seiner Spannen in Promille ihrer Achse; das engere gewinnt
+// Enge eines Zielgebiets: Summe der Breiten seiner Spannen in Promille ihrer Achse; bei gleicher Wirkung gewinnt das engere
 function engeVon(daten, zielgebiet) {
   const achsen = brauregeln(daten).achsen;
   return Object.entries(zielgebiet.spannen).reduce((summe, [achse, [unten, oben]]) => summe + Math.floor(((oben - unten) * 1000) / achsen[achse].hoechstens), 0);
@@ -192,17 +192,18 @@ export function verfehlteZielgebiete(daten, profil, umfeld = {}) {
 }
 
 // Das getroffene Zielgebiet { name, guete } oder null: unter den Gebieten, in denen das Profil liegt und deren Bedingungen
-// das Umfeld erfüllt, eines mit Bedingungen vor einem ohne (das ohne ist der Rückfall), dann das engste, bei gleicher
-// Enge das erste der Daten
+// das Umfeld erfüllt, eines mit Bedingungen vor einem ohne (das ohne ist der Rückfall), dann das mit der stärksten Wirkung
+// (gerundete Güte mal Bonus), bei gleicher das engste, bei gleicher Enge das erste der Daten
 export function zielgebietFinden(daten, profil, umfeld = {}) {
   let bestes = null;
   for (const [name, zielgebiet] of Object.entries(daten.zielgebiete ?? {})) {
     if (!imZielgebiet(profil, zielgebiet) || bedingungenVerfehlt(daten, zielgebiet, umfeld).length) continue;
-    const bedingt = Object.keys(zielgebiet.bedingungen ?? {}).length > 0;
-    const enge = engeVon(daten, zielgebiet);
-    if (!bestes || (bedingt && !bestes.bedingt) || (bedingt === bestes.bedingt && enge < bestes.enge)) bestes = { name, enge, bedingt };
+    const guete = gueteImZielgebiet(daten, profil, zielgebiet);
+    const rang = [Object.keys(zielgebiet.bedingungen ?? {}).length > 0 ? 1 : 0, gueteRunden(daten, guete) * (zielgebiet.bonus ?? 100), -engeVon(daten, zielgebiet)];
+    const unterschied = bestes ? rang.map((wert, stelle) => wert - bestes.rang[stelle]).find((abstand) => abstand !== 0) ?? 0 : 1;
+    if (unterschied > 0) bestes = { name, guete, rang };
   }
-  return bestes ? { name: bestes.name, guete: gueteImZielgebiet(daten, profil, daten.zielgebiete[bestes.name]) } : null;
+  return bestes && { name: bestes.name, guete: bestes.guete };
 }
 
 // Zielgebiete, die ein Bereich der Vorschau erreichen kann (jede genannte Achse überlappt), in der Reihenfolge der Daten;

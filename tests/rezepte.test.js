@@ -40,7 +40,7 @@ const ZIELGEBIETE = {
 const WARM = { gewuerz: "frueh" };
 const REZEPTE = {
   helles_rezept: { text: "r.helles", zielgebiet: "helles", portionen: 2, zutaten: [{ typ: "malz", menge: 4 }], verfahren: WARM, kultur: "hefe", kniff: { bonus: 50 }, ep: 70 },
-  // trifft mit Malz und Kraut das engere helle Bier, nicht sein eigenes Zielgebiet: kein Kniff
+  // trifft mit Malz und Kraut das wirksamere helle Bier, nicht sein eigenes Zielgebiet: kein Kniff
   weit_rezept: { text: "r.weit", zielgebiet: "weit", portionen: 1, zutaten: [{ typ: "malz", menge: 2 }, { typ: "kraut", menge: 1 }], verfahren: WARM, kultur: "hefe", kniff: { bonus: 50 }, ep: 30 },
 };
 const TEST_EFFEKTE = {
@@ -139,7 +139,7 @@ test("Kniff nur, wenn der Sud das Zielgebiet seines Rezepts trifft", () => {
   const vorher = ninkasi.epGuthaben;
   brauen(spiel, [{ gegenstandId: malz.id, menge: 2 }, { gegenstandId: kraut.id, menge: 1 }], { portionen: 1 });
   const [bier] = getraenke(spiel, ninkasi);
-  assert.deepEqual([bier.sud.zielgebiet, bier.sud.rezept], ["helles", undefined], "das engere helle Bier gewinnt");
+  assert.deepEqual([bier.sud.zielgebiet, bier.sud.rezept], ["helles", undefined], "das wirksamere helle Bier gewinnt");
   assert.equal(ninkasi.epGuthaben, vorher);
   assert.equal(spiel.zustand.rezepte.weit_rezept.gelungen, false);
 });

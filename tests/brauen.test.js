@@ -94,12 +94,19 @@ test("Gärung: weniger Portionen geben einen stärkeren Sud; was die Kultur nich
   assert.deepEqual(gaerungBerechnen(daten(), { stammwuerze: 320, verfahren: VERFAHREN_WARM, kultur: null }), { vergaerung: 0, vergoren: 0, restzucker: 0, alkohol: 0 });
 });
 
-test("Zielgebiet: das engste gewinnt, Güte 100 in der Mitte und gueteAmRand am Rand; Runden auf die Stufen", () => {
+test("Zielgebiet: das wirksamste gewinnt, bei gleicher Wirkung das engste, Güte 100 in der Mitte und gueteAmRand am Rand; Runden auf die Stufen", () => {
   const profil = { stammwuerze: 160, alkohol: 52, bittere: 0, farbe: 8, malz: 80, roest: 0, frucht: 10, kraeuter: 0, saeure: 0, suesse: 30 };
   assert.deepEqual(zielgebietFinden(daten(), profil), { name: "helles", guete: 94 });
   assert.deepEqual(zielgebietFinden(daten(), { ...profil, farbe: 20 }), { name: "helles", guete: 70 });
   assert.deepEqual(zielgebietFinden(daten(), { ...profil, farbe: 30 }).name, "weit");
   assert.equal(zielgebietFinden(daten(), { ...profil, malz: 100, farbe: 30 }).name, "weit");
+  // zwei überlappende Gebiete: am Rand des engen gewinnt das weite, in dessen Mitte der Sud liegt
+  const mit = (zielgebiete) => ({ ...daten(), zielgebiete });
+  const eng = { text: "z", familie: "test", spannen: { alkohol: [50, 60] } }, breit = { text: "z", familie: "test", spannen: { malz: [60, 100] } };
+  assert.equal(zielgebietFinden(mit({ eng, breit }), profil).name, "breit");
+  assert.equal(zielgebietFinden(mit({ eng: { ...eng, bonus: 150 }, breit }), profil).name, "eng", "der Bonus zählt mit");
+  assert.equal(zielgebietFinden(mit({ breit, eng }), { ...profil, alkohol: 55 }).name, "eng", "bei gleicher Wirkung das engste");
+  assert.equal(zielgebietFinden(mit({ breit, eng: { ...eng, bedingungen: { schule: ["s"] } } }), profil, { schule: "s", zutaten: [] }).name, "eng", "erfüllte Bedingungen gehen vor");
   assert.deepEqual(profilRunden(daten(), profil), { stammwuerze: 160, alkohol: 50, bittere: 0, farbe: 10, malz: 80, roest: 0, frucht: 10, kraeuter: 0, saeure: 0, suesse: 30 });
 });
 
