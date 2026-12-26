@@ -766,11 +766,15 @@ Ein Set je Art von Rohstoffen mit drei Tiers: Ohne Skill gibt eine Art weniger A
 
 ### Hefen und Kulturen
 
+**Im Spiel** (Zahlen in [Entwicklung.md](Entwicklung.md), Grundgerüst)
+
 + Eigenschaften: Braukunde, sekundär Sinnlichkeit
++ Hängt gestaffelt an Brauen allgemein (siehe vorne, Form)
 + Kulturen: Bierhefe, wilde Hefe, Brettanomyces, Kveik, Milchsäure- und Essigbakterien, Koji, Sauerteig; wie Ninkasi sie gewinnt und trägt, steht in [Brauen.md](Brauen.md), Kulturen
-+ Lehrling: höherer Vergärungsgrad, die Kultur verträgt mehr Alkohol
-+ Geselle: Stämme veredeln, eine Kultur verbessert ihre Werte, je öfter sie gebraucht wird
-+ Meister: höhere Güte der Gärung
++ Lehrling: höherer Vergärungsgrad, die Kultur verträgt mehr Alkohol, auch die wilde Flora; der Sud wird stärker und trockener, süße Biere verlieren etwas Süße
++ Geselle: Veredeln, je öfter eine Kultur gebraucht wird, desto stärker wirken ihre Sude und desto seltener verderben sie; je Stufe ein höherer Grad; die Wirkung hebt auch Brauen allgemein (Geselle), das Verderben senken auch Brauen allgemein und Hygiene (Lehrling), hier aber erst durch Gebrauch
++ Meister: höhere Güte der Gärung, nur mit einer eigenen Kultur, nicht mit der wilden Flora; in kleinen Schritten neben Sumerische Tradition (Meister) und Rezeptur (Lehrling)
++ Göttlich: Mutation, beim Brauen entsteht manchmal eine neue Form der Kultur mit einem zufälligen Merkmal; die alte bleibt, die neue erbt ihre Veredelung; der dritte Weg zu seltenen Formen neben Begegnung und Fund
 + Die Hefe als Wesen gehört nicht hierher (siehe Soziales, Wesenskunde)
 
 ### Brauschulen
@@ -819,7 +823,7 @@ Je Schule ein Set nach dem Muster der Kategorie, wirksam nur für Rezepte mit ih
 + Meister: Nachsteuern, ein knapp verfehltes, schon entdecktes Zielgebiet zieht einen freien Sud heran; so gelingen freie Sude verlässlicher und werden leichter zum Hausrezept
 + Göttlich: Eigene Handschrift, ein Hausrezept bekommt manchmal einen zufälligen Kniff, stärkere Wirkung oder eine Zusatzwirkung, und behält ihn, wenn es besser wird; die Ausnahme von der Regel, dass Hausrezepte nicht stärker sind als gefundene
 
-Umsetzung: teilweise, siehe [Sude.md](Sude.md), Brauschulen und Befehl; offen: Tags der Rezepte, Verbessern der Kulturen, Freischaltung durch Hopfen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkte 20 und 23
+Umsetzung: teilweise, siehe [Sude.md](Sude.md), Brauschulen und Befehl; offen: Tags der Rezepte, Freischaltung durch Hopfen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkte 20 und 23
 
 ## Anlagen und Fallen
 
@@ -1340,6 +1344,7 @@ Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 + Gemeinsames Trinken als findbarer oder eigener Skill: trinkt Ninkasi, wirkt der Sud anteilig auch auf Verbündete in der Nähe, wie beim Trinken mit Halmen aus einem Krug; erwogen als göttlicher Tier von Sumerische Tradition und dort nicht genommen; berührt Ausschank (Meister), dessen Runde ein Getränk ganz an alle Verbündeten gibt
 + Launen der Luft weiter gedacht (Idee des Nutzers zur Spontanen Gärung): ein besonders gelungener wilder Sud bringt ein zufällig erzeugtes Rezept, das Ninkasi ins Buch nimmt, oder einen zufällig erzeugten Skill; Rezepte bräuchten erzeugte Zielgebiete mit eigenem Kniff und Namen, Skills eine Vorlage aus Modifikatoren mit Wertebereichen, beide je Lauf aus dem Startwert und im Zustand gespeichert; ein Anfang ist die Eigene Handschrift (siehe Rezeptur), die Hausrezepten einen zufälligen Kniff gibt; offen, wie selten sie sind und ob ein solcher Skill Lernpunkte braucht
 + Eingefangene Luft als findbarer Skill: Ninkasi nimmt die wilde Flora einer Ebene als eigene Kultur mit und braut überall damit; erwogen als göttlicher Tier von Spontane Gärung und dort nicht genommen, weil es Hefen und Kulturen vorgreift
++ Mischkultur als findbarer Skill: zwei Kulturen in einem Sud verbinden Aromen und Stärken; Alternative zur Mutation der Hefen und Kulturen und dort nicht genommen, weil sie Befehl, Braufenster und Rezepte umbaut
 + Zwei in einem als findbarer Skill: ein Sud, der in zwei Zielgebieten liegt, bekommt beide Boni; Alternative zur Eigenen Handschrift und dort nicht genommen
 + Brauen im Rausch: betrunken braut Ninkasi am besten; ein Brauskill, der beim Brauen mit Pegel Gelingen oder Güte hebt statt einer Strafe, als Set oder als Kniff einer Schule; das Brauen kennt heute keinen Abzug durch den Pegel (siehe [Brauen.md](Brauen.md), Brauen und Pegel)
 + Mehrere Kessel zugleich (Vorbild Mass Production in EVE Online), nur als Konzept: ein späterer Tier von Brauen allgemein, wenn das Brausystem es trägt; nebeneinander stehende Kessel widersprechen dem Bleiben am Kessel nicht

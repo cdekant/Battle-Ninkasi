@@ -1,10 +1,10 @@
 // Rechnung des Suds (siehe docs/Sude.md, Profil, Zielgebiete und Wirkung): reine Logik ohne Zustand, liest nur die
 // Daten; Vorschau und Befehl (systeme/brauen.js) rechnen hiermit dasselbe. Nur ganze Zahlen, abgerundet.
-// Eingabe: { zutaten: [{ typ, menge }], verfahren: { gewuerz }, kultur: name | null, portionen, vertraegt?, schule? }
+// Eingabe: { zutaten: [{ typ, menge }], verfahren: { gewuerz }, kultur: name | null, portionen, vergaerung?, vertraegt?, schule? }
 //   typ:       Gegenstand mit zutat: { art: "grundstoff" | "gewuerz", extrakt?, farbe?, bitter?, aromen? }; extrakt,
 //              farbe und bitter gelten für ein Stück auf eine Portion
 //   portionen: das Volumen des Suds; dieselben Zutaten auf weniger Portionen geben einen stärkeren Sud
-//   vertraegt: höchster Alkohol der Kultur nach Modifikatoren (Vorgabe vertraegt der Kultur)
+//   vergaerung, vertraegt: Vergärungsgrad und höchster Alkohol der Kultur nach Modifikatoren (Vorgabe die der Kultur)
 //   flora:     die wilde Flora der Ebene für die Kultur "spontan" (systeme/flora.js), wie eine Kultur aufgebaut
 //   schule:    eine Brauschule (daten.brauschulen), ihre aromen kommen wie die der Kultur dazu
 // Bedingungen der Zielgebiete: bedingungen: { schule?, kultur?, gaerungsart?, nurZutaten?, rezept? }, je eine Liste; ein
@@ -64,11 +64,11 @@ export const kulturdatenVon = (daten, kultur, flora = null) => (kultur === SPONT
 // Gärung nach Balling, vereinfacht: die Kultur vergärt ihren Anteil der Stammwürze, höchstens bis sie vertraegt; was
 // sie vergären könnte, aber nicht mehr verträgt, bleibt als Restzucker (Zehntel °Plato). Ohne Kultur gärt nichts.
 // Gibt { vergaerung, vergoren, restzucker, alkohol }
-export function gaerungBerechnen(daten, { stammwuerze, kultur, vertraegt, flora }) {
+export function gaerungBerechnen(daten, { stammwuerze, kultur, vergaerung: vergaerungNachSkills, vertraegt, flora }) {
   const regeln = brauregeln(daten);
   const kulturdaten = kulturdatenVon(daten, kultur, flora);
   if (!kulturdaten) return { vergaerung: 0, vergoren: 0, restzucker: 0, alkohol: 0 };
-  const vergaerung = begrenzt(kulturdaten.vergaerung, 0, 100);
+  const vergaerung = begrenzt(vergaerungNachSkills ?? kulturdaten.vergaerung, 0, 100);
   const vergaerbar = Math.floor((stammwuerze * vergaerung) / 100);
   const hoechstensVergoren = regeln.alkoholJeStammwuerze > 0 ? Math.floor(((vertraegt ?? kulturdaten.vertraegt) * 100) / regeln.alkoholJeStammwuerze) : Infinity;
   const vergoren = Math.min(vergaerbar, hoechstensVergoren);
@@ -101,7 +101,7 @@ export function sudRechnen(daten, eingabe) {
   }
   const profil = {};
   const stammwuerze = Math.floor(summen.stammwuerze / portionen);
-  const gaerung = gaerungBerechnen(daten, { stammwuerze, kultur, vertraegt: eingabe.vertraegt, flora: eingabe.flora });
+  const gaerung = gaerungBerechnen(daten, { stammwuerze, kultur, vergaerung: eingabe.vergaerung, vertraegt: eingabe.vertraegt, flora: eingabe.flora });
   const kennzahlen = { stammwuerze, alkohol: gaerung.alkohol, bittere: Math.floor(summen.bittere / portionen), farbe: Math.floor(summen.farbe / portionen) };
   // der Restzucker macht den Sud süß (regeln.brauen.suesseJeRestzucker Prozent: Punkte der Süße je Zehntel °Plato)
   const ausRestzucker = { suesse: Math.floor((gaerung.restzucker * regeln.suesseJeRestzucker) / 100) };

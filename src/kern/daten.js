@@ -1702,6 +1702,10 @@ function pruefeBrauen(daten, sprache, fehler) {
       if (grund) fehler.push(`${ort}.${aenderung.art}: ${grund}`);
     }
   }
+  const veredelung = regeln.veredelung;
+  if (!istObjekt(veredelung) || !istGanzzahl(veredelung.portionenJeGrad) || veredelung.portionenJeGrad < 1 || !["wirkung", "verderben", "hoechstMerkmale"].every((feld) => istZahlAbNull(veredelung[feld]))) {
+    fehler.push("regeln.brauen.veredelung muss { portionenJeGrad >= 1, wirkung, verderben, hoechstMerkmale (ganze Zahlen >= 0) } sein");
+  }
   const handschrift = regeln.handschrift;
   if (!istObjekt(handschrift) || !Array.isArray(handschrift.boni) || !handschrift.boni.length || handschrift.boni.some((bonus) => !istGanzzahl(bonus) || bonus < 1) || !istGanzzahl(handschrift.gehalt) || handschrift.gehalt < 1 || !Array.isArray(handschrift.zustaende)) {
     fehler.push("regeln.brauen.handschrift muss { boni (nicht leere Liste ganzer Zahlen ab 1), gehalt (ganze Zahl ab 1), zustaende (Liste) } sein");

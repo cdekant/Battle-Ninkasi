@@ -87,4 +87,7 @@ export default {
     modifikatoren: [{ ziel: "schaden", art: "plus", betrag: 1 }],
     kulturmerkmal: [{ art: "aroma", achse: "saeure", wert: 25 }, { art: "plus", feld: "verderben", wert: 5 }, { art: "modifikator", modifikator: { ziel: "brauen.wirkung.mp", art: "prozent", betrag: 10 } }],
   },
+  // nur durch Mutation beim Brauen (Hefen und Kulturen, göttlich), darum ohne Wirkung auf ein Wesen
+  fruchtig: { text: "zustand.fruchtig", adjektiv: "adjektiv.fruchtig", kulturmerkmal: [{ art: "aroma", achse: "frucht", wert: 20 }] },
+  phenolisch: { text: "zustand.phenolisch", adjektiv: "adjektiv.phenolisch", kulturmerkmal: [{ art: "aroma", achse: "kraeuter", wert: 20 }] },
 };

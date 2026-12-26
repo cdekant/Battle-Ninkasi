@@ -24,8 +24,8 @@ Daten:
 
 Schnittstellen (`src/systeme/sud.js`, reine Rechnung ohne Zustand):
 
-+ `profilBerechnen(daten, { zutaten: [{ typ, menge }], verfahren, kultur, portionen, vertraegt?, flora? })` gibt die Mitte des Profils, `sudRechnen` mit denselben Angaben `{ profil, gaerung }`; `vertraegt` ist der höchste Alkohol der Kultur nach Modifikatoren (Vorgabe der Wert der Kultur)
-+ `gaerungBerechnen(daten, { stammwuerze, verfahren, kultur, vertraegt?, flora? })` gibt `{ vergaerung, vergoren, restzucker, alkohol }`
++ `profilBerechnen(daten, { zutaten: [{ typ, menge }], verfahren, kultur, portionen, vergaerung?, vertraegt?, flora? })` gibt die Mitte des Profils, `sudRechnen` mit denselben Angaben `{ profil, gaerung }`; `vergaerung` und `vertraegt` sind Vergärungsgrad und höchster Alkohol der Kultur nach Modifikatoren (Vorgabe die Werte der Kultur)
++ `gaerungBerechnen(daten, { stammwuerze, verfahren, kultur, vergaerung?, vertraegt?, flora? })` gibt `{ vergaerung, vergoren, restzucker, alkohol }`
 + `unschaerfeBerechnen(daten, prozent)`, `bereichBerechnen(daten, mitte, unschaerfe)` (je Achse `[unten, oben]`), `profilRunden`, `gueteRunden`, `achsenVon`, `aromaachsenVon`, `KENNZAHLEN`
 
 Regeln:
@@ -105,10 +105,10 @@ Schnittstellen (`src/systeme/brauen.js`):
 
 Regeln:
 
-+ Vorschau und Befehl rechnen dasselbe; die Unschärfe ist die der Achsen mal `unschaerfe` des Kessels, nach Rezept mal `regeln.brauen.rezeptUnschaerfe` Prozent, mit Modifikatoren auf `brauen.unschaerfe`; `vertraegt` der Kultur mit Modifikatoren auf `brauen.vertraegt`
++ Vorschau und Befehl rechnen dasselbe; die Unschärfe ist die der Achsen mal `unschaerfe` des Kessels, nach Rezept mal `regeln.brauen.rezeptUnschaerfe` Prozent, mit Modifikatoren auf `brauen.unschaerfe`; `vergaerung` und `vertraegt` der Kultur mit Modifikatoren auf `brauen.vergaerung` und `brauen.vertraegt` (`kulturDerBrauerin`, siehe Kulturen)
 + Der Wurf `brauen` setzt je Achse in fester Reihenfolge den Punkt gleichverteilt im Bereich (ohne Wurf, wenn der Bereich ein Punkt ist); danach würfelt `verderben` 1 bis 100: bis zur Chance des Verderbens (`regeln.brauen.verderben` plus Kessel plus Kultur oder Flora, mit Modifikatoren auf `brauen.verderben`, zwischen 0 und 100, davon abgerundet ohne den Anteil `brauen.retten` in Prozent, Grundwert 0) verdirbt der Sud, bis zu ihr plus `schwach.chance` plus dem geretteten Anteil (`sauerChance`, höchstens bis 100) steigt seine Achse `verdorben.achse` um `schwach.plus`, bevor das Zielgebiet gesucht wird, darüber gelingt er
 + `brauen.sauer` ändert `schwach.chance`, bevor der aus dem Verderben gerettete Teil dazukommt (`sauerChance`)
-+ `brauen.guete` ändert die Güte nach dem Runden auf `gueteStufe`, 0 bis 100, mit und ohne Zielgebiet, nicht bei einem verdorbenen Sud (`gueteDerBrauerin(spiel, wesen, guete, schule)`); die Güte eines Rezepts im Buch bleibt davon unberührt
++ `brauen.guete` ändert die Güte nach dem Runden auf `gueteStufe`, 0 bis 100, mit und ohne Zielgebiet, nicht bei einem verdorbenen Sud (`gueteDerBrauerin(spiel, wesen, guete, schule, kultur)`; Tags sind die Schule und bei einer eigenen Kultur statt der Flora `zuchtkultur`); die Güte eines Rezepts im Buch bleibt davon unberührt
 + `brauen.nachsteuern` (Prozent jeder Achse, Grundwert 0): verfehlt die Mitte eines freien Suds jedes Zielgebiet, zieht das nächste aufgedeckte mit erfüllten Bedingungen sie an seinen Rand, wenn auf jeder Achse höchstens so viel fehlt (`mitteNachsteuern` in `src/systeme/sud.js`; der kleinste Weg gewinnt); Vorschau, Wurf und Hausrezept rechnen mit der gezogenen Mitte, ein Hausrezept zieht nur sein eigenes Zielgebiet, ein gefundenes Rezept keines
 + `ueberfluss` (Prozent, Grundwert 0): je gebrauter Portion ein Wurf `ueberfluss`, ob sie eine zweite ergibt, höchstens so viele, wie danach noch Gefäße leer sind; ohne Chance, ohne freies Gefäß und bei einem verdorbenen Sud kein Wurf; nicht im Absud (`ueberflussChance(spiel, wesen, schule)`)
 + Spontan gegoren ist die Unschärfe zusätzlich mal `regeln.brauen.spontan.unschaerfe` Prozent
@@ -179,12 +179,16 @@ Daten:
 + Änderungsarten im Register `kulturaenderungen` als `{ anwenden(kultur, aenderung), pruefen(aenderung, { aromaachsen, wirkungsmodifikatorPruefen }) }`: `plus` (`{ feld: "vergaerung" | "vertraegt" | "verderben", wert }`, `vergaerung` bleibt 0 bis 100, `vertraegt` ab 0), `aroma` (`{ achse, wert }` auf eine Aromaachse, ab 0) und `modifikator` (`{ modifikator: { ziel, art, betrag } }` kommt zu den `modifikatoren` der Kultur, siehe Wirkung)
 + `regeln.brauen.rest`: der Gegenstand, den eine gestorbene Quelle hinterlässt, oder null (Grundgerüst); er bekommt beim Tod `kultur` mit ihrer Form
 + Sammlerin: ein Wesen mit `kulturen: [Schlüssel]`; Ninkasi beginnt mit `kulturen: []` (`daten/ninkasi.js`)
++ `kulturgebrauch: { <Schlüssel>: portionen }` an der Brauerin, entsteht mit dem ersten Sud
++ `regeln.brauen.veredelung: { portionenJeGrad, wirkung, verderben, hoechstMerkmale }`
 + Texte der Kulturen sind Hauptwörter, damit die Adjektive der Merkmale davor stehen (siehe [Texte.md](Texte.md), Grammatik)
 
 Schnittstellen:
 
 + In `src/systeme/sud.js` (reine Rechnung): `FORMTRENNER` (`~`), `formSchluessel(kultur, merkmale)`, `formTeile(schluessel)`, `kulturdatenAufloesen(daten, schluessel)`, `kulturBezug(daten, schluessel)` (`{ name, text, adjektive? }` für Meldungen und Anzeige)
 + In `src/systeme/kulturen.js`: `kulturformVon(spiel, wesen)` (Form einer Quelle oder null), `kulturGewinnen(spiel, wesen, schluessel, { still })` (true, wenn neu); Haken `zug_ende`, `nach_tod` und `aufgehoben`
++ `kulturDerBrauerin(spiel, wesen, schluessel, { flora, umstaende })` gibt die Daten der Kultur mit den Skills und der Veredelung der Brauerin (für Vorschau, Befehl und Reiter Kulturen), `veredelungVon(spiel, wesen, schluessel)` `{ grad, hoechstGrad, bisNaechster }`, `mutationsChance(spiel, wesen)`, `moeglicheMutationen(spiel, wesen, schluessel)`, `kulturGebrauchen(spiel, wesen, schluessel, portionen)` (vom Befehl `brauen` nach jedem nicht verdorbenen Sud)
++ Meldungen `kultur_veredelt` (mit `wer`, `kultur`, `grad`) und `kultur_mutiert` (mit `wer`, `kultur`)
 + Meldungen `kultur_gewonnen` und `kultur_bekannt` mit `wer` und `kultur` (Bezug); Wissens-EP über `kulturGebucht` in `src/systeme/wissen.js`
 
 Regeln:
@@ -195,6 +199,8 @@ Regeln:
 + Rest: stirbt eine Quelle und gibt es `regeln.brauen.rest`, entsteht auf ihrem letzten Feld der Rest mit ihrer Form
 + Probe aufheben: ein Gegenstand mit `kultur` gibt sie jedem Wesen, das ihn aufhebt, und vergeht; eine bekannte gibt `kultur_bekannt`
 + Wissens-EP: je Form einmal im Lauf (siehe [Wesen.md](Wesen.md), Skills und Lernen)
++ Veredeln (`kultur.veredeln`, höchster Grad, Grundwert 0): die gebrauten Portionen eines nicht verdorbenen Suds zählen zum Gebrauch seiner Form, auch ohne den Skill, ohne die Portionen des Überflusses; je `portionenJeGrad` ein Grad bis zum erlaubten; je Grad `brauen.wirkung` +`wirkung` % als Modifikator der Kultur und `verderben` Punkte weniger; die wilde Flora veredelt nicht
++ Mutation (`kultur.mutation`, Prozent je Portion, Grundwert 0, ohne Chance kein Wurf): nach einem nicht verdorbenen Sud würfelt `mutation` je Portion, bis einer gelingt; dann gewinnt die Brauerin eine Form mit einem Merkmal mehr, die sie noch nicht hat, gleich wahrscheinlich unter allen Zuständen mit `kulturmerkmal`; höchstens eine je Sud und `hoechstMerkmale` je Form; die neue Form erbt den Gebrauch, bringt keine Wissens-EP und mutiert nicht aus der Flora
 
 ## Spontane Gärung
 
@@ -289,7 +295,7 @@ Regeln:
 + `tests/zusaetze.test.js` (Gehalt verdünnt und zusammengezählt, Gehaltsstufe nach Schwellen, Aufheben verschiedener Zustände, die Schule erlaubt zwei, Dauer mit Modifikator, Trinken mit Stärke und Dauer, Schwächung durch die Stufe, Vorschau mit unbekanntem Kraut und Warnung, Inventar, Datenprüfung)
 + `tests/rezeptbuch.test.js` (eigenes Zielgebiet nur nach Rezept, verborgen ohne Hinweis, aufgedeckt mit, Kniff und Gelingen, Kräuter im Sud kennenlernen, Fenster Rezeptbuch mit Tasten und Inhalt, Marke im Spinnennetz und im Braufenster, Datenprüfung)
 + `tests/absudrezepte.test.js` (Lernen ohne Zielgebiet, Erkennen nach Pol und Verhältnis, Kniff in der Rechnung, wahre Vorschau nach Rezept, Gelingen mit EP und Effekt beim Trinken, kein Kniff beim Umschlagen, Hausrezepte je Richtung und Pol, Rezeptbuch und Braufenster mit dem Probeinhalt, Datenprüfung)
-+ `tests/rezepte.test.js` (Vorwissen und Nebel, Zählregel, Rezept lernen über die Tontafel, Erkennen nach dem Verhältnis, enge Vorschau, Kniff nur beim Treffer, EP beim ersten Gelingen, Rezeptur mit Abwandeln, Nachsteuern und Eigener Handschrift, Hausrezepte, Stapeln nach Charge und Rezept, Rezeptliste im Braufenster, Datenprüfung)
++ `tests/rezepte.test.js` (Vorwissen und Nebel, Zählregel, Rezept lernen über die Tontafel, Erkennen nach dem Verhältnis, enge Vorschau, Kniff nur beim Treffer, EP beim ersten Gelingen, Rezeptur mit Abwandeln, Nachsteuern und Eigener Handschrift, Veredeln und Mutation der Kulturen, Hausrezepte, Stapeln nach Charge und Rezept, Rezeptliste im Braufenster, Datenprüfung)
 
 ## Verweise
 

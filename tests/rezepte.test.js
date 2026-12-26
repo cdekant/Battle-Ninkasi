@@ -368,3 +368,78 @@ test("Datenprüfung: Rezepte und der Baustein rezept_lernen", () => {
   assert.ok(fehlerMit((roh) => { roh.effekte.rezept_dunkles_bier.schritte[0].rezept = "fremd"; }, "Rezept \"fremd\""));
   assert.ok(fehlerMit((roh) => { roh.regeln.brauen.rezeptUnschaerfe = 120; }, "regeln.brauen.rezeptUnschaerfe"));
 });
+
+// Hefen und Kulturen (src/systeme/kulturen.js), hier mit dem Aufbau zum Brauen
+const MERKMALE = {
+  herb: { text: "z.herb", adjektiv: "a.herb", kulturmerkmal: [{ art: "aroma", achse: "kraeuter", wert: 20 }] },
+  zaeh: { text: "z.zaeh", adjektiv: "a.zaeh", kulturmerkmal: [{ art: "plus", feld: "vertraegt", wert: 40 }] },
+};
+function kulturspielBauen(modifikatoren = {}) {
+  const aufbau = spielBauen();
+  aufbau.spiel.daten.zustaende = { ...aufbau.spiel.daten.zustaende, ...MERKMALE };
+  for (const [ziel, betrag] of Object.entries(modifikatoren)) modifikatorHinzufuegen(aufbau.ninkasi, { ziel, art: "plus", betrag, quelle: "probe" });
+  const sud = (portionen = 4, zusatz = {}) => {
+    const { spiel, ninkasi } = aufbau;
+    const malz = tragen(spiel, ninkasi, "malz", 2 * portionen);
+    tragen(spiel, ninkasi, "flasche", portionen);
+    const befehl = { art: "brauen", zutaten: [{ gegenstandId: malz.id, menge: 2 * portionen }], portionen, kultur: "hefe", verfahren: WARM, ...zusatz };
+    const vorschau = sudVorbereiten(spiel, ninkasi, befehl);
+    assert.equal(befehlGeben(spiel, befehl).ok, true);
+    return vorschau;
+  };
+  return { ...aufbau, sud };
+}
+
+test("Veredeln: der Gebrauch zählt Portionen auch ohne Skill, je Grad mehr Wirkung bis zum erlaubten Grad, mit Meldung", () => {
+  const ohne = kulturspielBauen();
+  ohne.sud(4);
+  assert.deepEqual(ohne.ninkasi.kulturgebrauch, { hefe: 4 });
+  assert.ok(!ohne.meldungen.some(({ art }) => art === "kultur_veredelt"));
+  assert.equal(ohne.sud(4).wirkung.lp, undefined);
+
+  const { spiel, ninkasi, meldungen, sud } = kulturspielBauen({ "kultur.veredeln": 2 });
+  assert.equal(sud(3).wirkung.lp, undefined, "der erste Sud ist noch nicht veredelt");
+  assert.equal(sud(1).wirkung.lp, undefined, "drei Portionen reichen nicht");
+  assert.equal(sud(4).wirkung.lp, 105, "nach vier Portionen Grad 1");
+  assert.equal(sud(4).wirkung.lp, 110);
+  assert.equal(sud(4).wirkung.lp, 110, "höchstens der erlaubte Grad");
+  assert.equal(getraenke(spiel, ninkasi).at(-1).sud.wirkung.lp, 110, "der Sud trägt, was die Vorschau zeigt");
+  assert.deepEqual(meldungen.filter(({ art }) => art === "kultur_veredelt").map(({ grad }) => grad), [1, 2]);
+});
+
+test("Veredeln und Mutation: ein verdorbener Sud und die wilde Flora zählen nicht", () => {
+  const { spiel, ninkasi, sud } = kulturspielBauen({ "kultur.veredeln": 5, "kultur.mutation": 100 });
+  spiel.zustand.ebene = { ...spiel.zustand.ebene, flora: { vergaerung: 60, vertraegt: 60, verderben: 0, aromen: {} } };
+  sud(4, { kultur: "spontan" });
+  modifikatorHinzufuegen(ninkasi, { ziel: "brauen.verderben", art: "setzen", betrag: 100, quelle: "probe" });
+  sud(4);
+  assert.deepEqual([ninkasi.kulturen, ninkasi.kulturgebrauch], [["hefe"], undefined]);
+});
+
+test("Mutation: ein Merkmal mehr je Sud, die Form erbt den Gebrauch, ohne EP; keine doppelten Formen, begrenzte Merkmale", () => {
+  const { spiel, ninkasi, meldungen, sud } = kulturspielBauen({ "kultur.mutation": 100 });
+  const ep = ninkasi.epGuthaben;
+  spiel.zustand.wissen = { ...wissenVon(spiel.zustand), zielgebiete: ["helles"] };
+  sud(4);
+  assert.equal(ninkasi.kulturen.length, 2, "höchstens eine Mutation je Sud");
+  const [, erste] = ninkasi.kulturen;
+  assert.ok(["hefe~herb", "hefe~zaeh"].includes(erste));
+  assert.equal(ninkasi.kulturgebrauch[erste], 4, "erbt den Gebrauch");
+  assert.equal(ninkasi.epGuthaben, ep, "keine Wissens-EP");
+  assert.equal(meldungen.findLast(({ art }) => art === "kultur_mutiert").kultur.name, erste);
+  sud(4);
+  sud(4);
+  assert.deepEqual([...ninkasi.kulturen].sort(), ["hefe", "hefe~herb", "hefe~zaeh"], "jede Form nur einmal");
+  spiel.daten.regeln = { ...spiel.daten.regeln, brauen: { ...spiel.daten.regeln.brauen, veredelung: { ...spiel.daten.regeln.brauen.veredelung, hoechstMerkmale: 1 } } };
+  sud(1, { kultur: erste });
+  assert.equal(ninkasi.kulturen.length, 3, "eine Form mit den meisten Merkmalen mutiert nicht weiter");
+});
+
+test("Vergärung und Verträglichkeit der Brauerin: Vorschau, Sud und Hausrezept rechnen gleich", () => {
+  const { spiel, ninkasi, sud } = kulturspielBauen({ "brauen.vergaerung": 15, "brauen.vertraegt": 30 });
+  const vorschau = sud(4);
+  assert.deepEqual([vorschau.gaerung.vergaerung, vorschau.eingabe.vertraegt], [90, 120]);
+  assert.equal(vorschau.mitte.alkohol, 72, "160 Stammwürze zu 90 % vergoren");
+  assert.equal(getraenke(spiel, ninkasi).at(-1).sud.profil.alkohol, 70);
+  assert.equal(spiel.zustand.rezepte["haus:helles"].punkt.alkohol, 70);
+});

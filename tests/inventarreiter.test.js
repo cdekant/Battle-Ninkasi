@@ -114,6 +114,13 @@ test("Kulturen: nur zum Lesen, Buchstaben und Pfeile wählen, Esc nimmt die Wahl
   assert.match(html, /vergärt 20 % der Stammwürze/);
   assert.match(html, /verträgt bis 2,0 % Alkohol/);
   assert.match(html, /Säure \+50/);
+  assert.doesNotMatch(html, /veredelt/, "ohne Hefen und Kulturen kein Grad");
+  ninkasi.modifikatoren = [{ ziel: "kultur.veredeln", art: "plus", betrag: 3 }, { ziel: "brauen.vergaerung", art: "prozent", betrag: 25 }];
+  ninkasi.kulturgebrauch = { milchsaeure: 6 };
+  const veredelt = zeigen(fenster);
+  assert.match(veredelt, /vergärt 25 % der Stammwürze/, "die Werte mit den Skills der Brauerin");
+  assert.match(veredelt, /veredelt: Grad 1 von 3, Wirkung \+5 %/);
+  assert.match(veredelt, /bis zum nächsten Grad noch Portionen: 2/);
   fenster = inventarTaste(fenster, "Escape", spiel).fenster;
   assert.deepEqual(fenster, { gewaehlt: null, reiter: "kulturen" });
   assert.equal(inventarTaste(fenster, "Escape", spiel).fenster, null);

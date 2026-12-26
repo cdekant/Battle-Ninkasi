@@ -29,7 +29,8 @@ import { anzahlVon, ladungenVon, lastVon, tragkraftVon, lastZuschlag, laststufeV
 import { stueckeJePortionIm, wirkungDerTrinkerin } from "../systeme/brauen.js";
 import { getraenkFuer } from "../systeme/absud.js";
 import { bestreichbarAls } from "../systeme/bestreichen.js";
-import { wirkungBerechnen, kulturBezug, kulturdatenVon } from "../systeme/sud.js";
+import { wirkungBerechnen, kulturBezug } from "../systeme/sud.js";
+import { kulturDerBrauerin, veredelungVon } from "../systeme/kulturen.js";
 import { abklingzeitVon, bezahlungVon, faehigkeitFuer, faehigkeitenVon, herkunftDer, verbrauchVon, zeitBisBereit, zielartVon } from "../systeme/faehigkeiten.js";
 import { verbesserndeSkills } from "../systeme/verbesserung.js";
 import { HOECHSTE_STUFE } from "../systeme/skills.js";
@@ -283,7 +284,9 @@ function kulturenInhalt(spiel, texte, zustand) {
   const zeilen = kulturen.map((kultur, stelle) => `<li${zustand.kultur === kultur ? ' class="gewaehlt"' : ""}${zielAttribut({ stelle })}>${buchstabeHtml(stelle, INVENTARTASTEN)}${nomenForm(kulturBezug(spiel.daten, kultur), "nom", "ohne")}</li>`);
   const liste = zeilen.length ? `<ul>${zeilen.join("")}</ul>` : `<p class="leise">${text("ui.kulturen_keine")}</p>`;
   if (!kulturen.includes(zustand.kultur)) return { liste };
-  const kultur = kulturdatenVon(spiel.daten, zustand.kultur);
+  const ninkasi = gesteuerteEntitaet(spiel.zustand);
+  const kultur = kulturDerBrauerin(spiel, ninkasi, zustand.kultur);
+  const veredelung = veredelungVon(spiel, ninkasi, zustand.kultur);
   const aromen = Object.entries(kultur.aromen ?? {}).map(([achse, wert]) => `${text(`achse.${achse}`)} +${wert}`);
   const zeilenDerKultur = [
     text("ui.kultur.vergaerung", { prozent: kultur.vergaerung }),
@@ -293,6 +296,8 @@ function kulturenInhalt(spiel, texte, zustand) {
     ...(kultur.gaerungsart ? [`${text("ui.brauen.bedingung.gaerungsart")}: ${text(`gaerungsart.${kultur.gaerungsart}`)}`] : []),
     ...(kultur.schnellsud ? [text("ui.kultur.schnellsud", { stufen: kultur.schnellsud })] : []),
     ...(kultur.modifikatoren ?? []).filter(({ ziel }) => ziel.startsWith("brauen.wirkung.")).map(({ ziel, betrag }) => text("ui.kultur.staerkt", { wirkung: wirkungsnameText(spiel, text, ziel.slice("brauen.wirkung.".length)), prozent: betrag })),
+    ...(veredelung.hoechstGrad ? [text("ui.kultur.veredelt", { grad: veredelung.grad, hoechstens: veredelung.hoechstGrad, prozent: veredelung.grad * spiel.daten.regeln.brauen.veredelung.wirkung })] : []),
+    ...(veredelung.bisNaechster !== null ? [text("ui.kultur.veredelt_naechster", { anzahl: veredelung.bisNaechster })] : []),
   ];
   return { liste, details: `<h2>${nomenForm(kulturBezug(spiel.daten, zustand.kultur), "nom", "ohne")}</h2><ul>${zeilenDerKultur.map((zeile) => `<li>${zeile}</li>`).join("")}</ul>` };
 }

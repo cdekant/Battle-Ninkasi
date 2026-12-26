@@ -131,10 +131,10 @@ Umsetzung: teilweise, siehe [Sude.md](Sude.md), Profil, Wirkung (Zutaten verstä
 + Fundorte sind der zweite Weg, vor allem zu seltenen Kulturen: ein alter Kessel mit Gärrest in der ersten Ebene, alte Flaschen in Schatzkammern
 + Ninkasi trägt von jeder gewonnenen Kultur eine Probe ohne Gewicht; sie verbraucht sich nicht
 + Spontane Gärung braucht keine Probe: sie nimmt die wilde Flora der Ebene, die an jedem Ort anders ist
-+ Kulturen verbessern sich durch Gebrauch (siehe [Skills.md](Skills.md), Brauen)
++ Kulturen verbessern sich durch Gebrauch und mutieren unter kundiger Hand zu neuen Formen (siehe [Skills.md](Skills.md), Hefen und Kulturen)
 + Ideen für die Rollen: übervergärende Hefe (trocken, viel Alkohol, für den Pegel), Brettanomyces (weniger Alkohol, verstärkt die MP), untergärige Hefe (sauber, enge Vorschau), Kveik (gärt heiß und schnell), Milchsäurebakterien (Säure ohne Alkohol), Essigbakterien (Essig), Koji (verzuckert Reis ohne Mälzen), wilde Hefe
 
-Umsetzung: teilweise, siehe [Sude.md](Sude.md), Kulturen (Gewinn neben dem Wesen und am Rest, Formen mit Merkmalen, Proben zum Aufheben), Wirkung (eine Kultur verstärkt Werte ihrer Sude) und Spontane Gärung; offen: Fundorte (Punkt 16), Verbessern durch Gebrauch (Punkt 20), Arbeit in [Systemausbau.md](Systemausbau.md)
+Umsetzung: teilweise, siehe [Sude.md](Sude.md), Kulturen (Gewinn neben dem Wesen und am Rest, Formen mit Merkmalen, Proben zum Aufheben), Wirkung (eine Kultur verstärkt Werte ihrer Sude) und Spontane Gärung; offen: Fundorte (Punkt 16), Arbeit in [Systemausbau.md](Systemausbau.md)
 
 ## Absud
 

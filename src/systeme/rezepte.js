@@ -137,7 +137,7 @@ function handschriftWuerfeln(spiel, wesen) {
 }
 
 // Punkt und Güte eines Rezepts: die gerundete Mitte (gerechnet, wenn keine angegeben ist) und ihre Güte im Zielgebiet (0, wenn sie nicht darin liegt)
-function punktUndGuete(spiel, rezept, vertraegt, mitte = profilBerechnen(spiel.daten, { ...rezept, vertraegt })) {
+function punktUndGuete(spiel, rezept, { vergaerung, vertraegt } = {}, mitte = profilBerechnen(spiel.daten, { ...rezept, vergaerung, vertraegt })) {
   const zielgebiet = spiel.daten.zielgebiete[rezept.zielgebiet];
   return { punkt: profilRunden(spiel.daten, mitte), guete: imZielgebiet(mitte, zielgebiet) ? gueteImZielgebiet(spiel.daten, mitte, zielgebiet) : 0 };
 }
@@ -199,7 +199,7 @@ export function nachDemSud(spiel, wesen, vorbereitet, zielgebiet) {
   if ((nach && !hausAbgewandelt) || wesen.id !== spiel.zustand.spielerinId) return null;
   const eingabe = vorbereitet.eingabe;
   const rezept = { art: "haus", zielgebiet, portionen: eingabe.portionen, zutaten: zutatenNachArt(eingabe.zutaten), verfahren: { ...eingabe.verfahren }, kultur: eingabe.kultur, ...(eingabe.schule && { schule: eingabe.schule }) };
-  const { punkt, guete } = punktUndGuete(spiel, rezept, eingabe.vertraegt, vorbereitet.nachgesteuert ? vorbereitet.mitte : undefined);
+  const { punkt, guete } = punktUndGuete(spiel, rezept, eingabe, vorbereitet.nachgesteuert ? vorbereitet.mitte : undefined);
   const schluessel = `haus:${zielgebiet}`, bisher = buch[schluessel];
   if (guete === 0 || (bisher && bisher.guete >= guete)) return null;
   const neuerKniff = bisher?.kniff ? null : handschriftWuerfeln(spiel, wesen);

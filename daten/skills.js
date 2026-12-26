@@ -594,6 +594,14 @@ const SPONTANE_GAERUNG = { set: "spontane_gaerung", primaer: "braukunde", sekund
 // (src/systeme/rezepte.js, brauen.js)
 const REZEPTUR = { set: "rezeptur", primaer: "klugheit", sekundaer: "braukunde" };
 
+// Hefen und Kulturen: die Gärung selbst (Spieldesign in docs/Skills.md, Brauen), hängt gestaffelt an Brauen allgemein.
+// Lehrling +5 % je Stufe auf brauen.vergaerung und +10 % auf brauen.vertraegt (wilde Hefe 60 → 63 bis 75 % und 6 → 6,6 bis
+// 9 % Alkohol), auch mit der wilden Flora. Geselle Veredeln +1 je Stufe auf kultur.veredeln, den höchsten Grad einer
+// Kultur (je Grad +5 % Wirkung und -1 Punkt Verderben, Grad 5 nach 20 Portionen). Meister +2 je Stufe auf brauen.guete (+2
+// bis +10), nur mit einer eigenen Kultur (Tag zuchtkultur), nicht mit der Flora. Göttlich Mutation +3 je Stufe auf
+// kultur.mutation: 3 bis 15 % je Portion, bei 4 Portionen rund 11 bis 48 % je Sud (src/systeme/kulturen.js)
+const HEFEN_UND_KULTUREN = { set: "hefen_und_kulturen", primaer: "braukunde", sekundaer: "sinnlichkeit" };
+
 // Psi allgemein: Grundset der Psi (Spieldesign in docs/Skills.md, Psi), Voraussetzung für Disziplinen und die Sets quer zu
 // ihnen; ohne Krits (die trägt die Schärfe) und ohne Rückschlag und Kontrollverlust (die trägt die Selbstbeherrschung).
 // Lehrling -10 % je Stufe auf risiko.fehlschlag (mal 0,9 bis 0,5; nüchtern 30 → 15 %, bei 6 ‰ 5 → 3 %): Prozente statt
@@ -1377,6 +1385,18 @@ export default {
     jeStufe: [{ ziel: "brauen.nachsteuern", art: "plus", betrag: 2 }],
   },
   rezeptur_goettlich: { ...REZEPTUR, text: "skill.rezeptur_goettlich", tier: 4, jeStufe: [{ ziel: "hausrezept.kniff", art: "plus", betrag: 20 }] },
+  hefen_und_kulturen_lehrling: {
+    ...HEFEN_UND_KULTUREN, text: "skill.hefen_und_kulturen_lehrling", tier: 1,
+    voraussetzungen: [{ skill: "brauen_allgemein_lehrling", stufe: 3 }],
+    jeStufe: [{ ziel: "brauen.vergaerung", art: "prozent", betrag: 5 }, { ziel: "brauen.vertraegt", art: "prozent", betrag: 10 }],
+  },
+  hefen_und_kulturen_geselle: { ...HEFEN_UND_KULTUREN, text: "skill.hefen_und_kulturen_geselle", tier: 2, jeStufe: [{ ziel: "kultur.veredeln", art: "plus", betrag: 1 }] },
+  hefen_und_kulturen_meister: {
+    ...HEFEN_UND_KULTUREN, text: "skill.hefen_und_kulturen_meister", tier: 3,
+    voraussetzungen: [{ skill: "brauen_allgemein_geselle", stufe: 3 }],
+    jeStufe: [{ ziel: "brauen.guete", tag: "zuchtkultur", art: "plus", betrag: 2 }],
+  },
+  hefen_und_kulturen_goettlich: { ...HEFEN_UND_KULTUREN, text: "skill.hefen_und_kulturen_goettlich", tier: 4, jeStufe: [{ ziel: "kultur.mutation", art: "plus", betrag: 3 }] },
   magie_allgemein_lehrling: { ...MAGIE_ALLGEMEIN, text: "skill.magie_allgemein_lehrling", tier: 1, jeStufe: MAGIE_ALLGEMEIN_JE_TIER[0] },
   magie_allgemein_geselle: { ...MAGIE_ALLGEMEIN, text: "skill.magie_allgemein_geselle", tier: 2, jeStufe: MAGIE_ALLGEMEIN_JE_TIER[1] },
   magie_allgemein_meister: { ...MAGIE_ALLGEMEIN, text: "skill.magie_allgemein_meister", tier: 3, jeStufe: MAGIE_ALLGEMEIN_JE_TIER[2] },

@@ -316,6 +316,9 @@ export default {
     // Eigene Handschrift eines Hausrezepts (src/systeme/rezepte.js): zur Hälfte ein Bonus aus boni (Punkte auf das Budget),
     // sonst einer der zustaende als Zusatz mit gehalt; ohne zustaende immer ein Bonus, der Inhalt setzt sie
     handschrift: { boni: [10, 20, 30], gehalt: 20, zustaende: [] },
+    // Veredeln und Mutation der Kulturen (src/systeme/kulturen.js): je portionenJeGrad gebrauchte Portionen ein Grad, je
+    // Grad wirkung Prozent mehr Wirkung und verderben Punkte weniger; eine Mutation gibt höchstens hoechstMerkmale
+    veredelung: { portionenJeGrad: 4, wirkung: 5, verderben: 1, hoechstMerkmale: 3 },
     // Dauer jeder Stufe: grund mal (100 + Zuschlag) Prozent, höchstens hoechstens Prozent; Zuschlag je Achse Wert mal
     // Gewicht durch 100, dazu Güte mal guete durch 100
     reifen: { grund: 30000, gewichte: { alkohol: 100, bittere: 100, kraeuter: 50, saeure: 100 }, guete: 30, hoechstens: 200 },
