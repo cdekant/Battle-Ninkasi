@@ -50,6 +50,24 @@ const SEGEN_VARIANTEN = Object.fromEntries(["segen_kraft", "segen_schild", "sege
   [`${zauber}_alle`, { faehigkeiten: [zauber], skills: SEGEN_ALLE }],
 ]));
 
+// Ruft Beschworene und kämpft daneben, mit dem Prüfschwert (nah) oder dem Probezauber (fern), mit den Voraussetzungen
+const beschwoerungVarianten = (aufbau) => {
+  const geselle = { ...aufbau.skills, beschwoerung_lehrling: 2000, beschwoerung_geselle: 4000 };
+  const meister = { ...geselle, beschwoerung_meister: 8000 };
+  return {
+    nur: { ...aufbau, faehigkeiten: [] },
+    ...Object.fromEntries(["lehmdiener", "hefeschwarm"].flatMap((zauber) => {
+      const rufende = { ...aufbau, faehigkeiten: [`beschwoerung_${zauber}`] };
+      return [
+        [`${zauber}_ohne`, rufende],
+        [`${zauber}_geselle`, { ...rufende, skills: geselle }],
+        [`${zauber}_meister`, { ...rufende, skills: meister }],
+        [`${zauber}_alle`, { ...rufende, skills: { ...meister, beschwoerung_goettlich: 16000 } }],
+      ];
+    })),
+  };
+};
+
 // Seherin im leichten Rausch: vertreibt oder schützt sich mit Furcht und sticht mit dem Gedanken
 const FUERCHTENDE = {
   grundausstattung: false, ohneFaehigkeiten: ["testfaehigkeit"], faehigkeiten: ["furcht_schrecken"], werte: { pegel: 600, pp: 30 },
@@ -498,6 +516,18 @@ export default {
         normwesen: { wellen: [[{ typ: "normwesen_3" }]] },
       },
     },
+  },
+  beschwoerung: {
+    text: "arena.beschwoerung", karte: "arena_offen", taktik: "segnen", abstand: 6,
+    ninkasi: SEGNENDE,
+    wellen: [[{ typ: "normwesen_4", anzahl: 3 }]],
+    varianten: { ninkasi: beschwoerungVarianten(SEGNENDE) },
+  },
+  beschwoerung_fern: {
+    text: "arena.beschwoerung_fern", karte: "arena_offen", taktik: "fernkampf", abstand: 6,
+    ninkasi: { ...BANNENDE, faehigkeiten: [] },
+    wellen: [[{ typ: "normwesen_3", anzahl: 3 }]],
+    varianten: { ninkasi: beschwoerungVarianten(BANNENDE) },
   },
   normwesen_drei: {
     text: "arena.normwesen_drei", karte: "arena_offen", taktik: "nahkampf",

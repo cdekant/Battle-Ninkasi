@@ -209,6 +209,8 @@ export function zeilenAusMeldung(kontext, meldung) {
       if (meldung.haken === "vor_schaden") return kampf(zeilentext, "abgewehrt", seiteVon(spiel, meldung.quelle), "abgewehrt");
       return geschehen(zeilentext, "heilung");
     }
+    case "abschiedsschlag":
+      return kampf(text("log.abschiedsschlag", meldung), "geschehen", seiteVon(spiel, meldung.wer));
     case "beschworen":
       return geschehen(text(meldung.wer ? "log.beschworen" : "log.erschienen", meldung));
     // Skillsystem (systeme/skills.js, systeme/lernen.js): nur, was Ninkasi selbst lernt

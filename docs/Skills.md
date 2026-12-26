@@ -1,6 +1,6 @@
 # Battle Ninkasi - Skills
 
-Stand: 2026-12-25
+Stand: 2026-12-26
 
 Mitprüfen bei Änderungen: [Charakter.md](Charakter.md), [Wesen.md](Wesen.md), [Welt.md](Welt.md), [Gegenstaende.md](Gegenstaende.md), [Wirkungen.md](Wirkungen.md), [Texte.md](Texte.md), [Brauen.md](Brauen.md), [Stoffwechsel.md](Stoffwechsel.md), [Entwicklung.md](Entwicklung.md)
 
@@ -983,7 +983,7 @@ Muster: Lehrling geringere Kosten, Geselle Wirkung, Meister Dauer der gesetzten 
 + Zerstörung: siehe unten
 + Bann: siehe unten
 + Segen und Fluch: siehe unten
-+ Beschwörung: Beschworene werden stärker und bleiben länger, wie viele zugleich, regelt die Führung; Braukunde, sekundär Klugheit; göttlich bringen Beschworene beim Tod einen Nachhall hervor
++ Beschwörung: siehe unten
 + Hellsicht: siehe unten
 
 #### Zerstörung
@@ -1021,6 +1021,20 @@ Muster: Lehrling geringere Kosten, Geselle Wirkung, Meister Dauer der gesetzten 
 + Die Zauber kommen aus der Welt, das Set macht sie wirksamer: Segen der Kraft (mehr Schaden), Schild (fängt eine Menge Schaden ab, dann zerbricht er), Erneuerung (Heilung über Zeit), Fluch der Schwäche (weniger Schaden), Fluch der Blöße (weniger Rüstung)
 + Lehrling geringere Kosten, Geselle Kraft, Meister Dauer nach dem Muster; die Magieabwehr (Meister) eines Ziels kürzt Flüche
 + Göttlich: je Stufe ein Ziel mehr, ein Segen trifft Ninkasi und die nächsten Verbündeten in Sicht, ein Fluch das Ziel und die nächsten Feinde in Sicht, jeder mit eigenem Trefferwurf; anders als der Bann, der am Ende überspringt, und die Furcht, die nur Nachbarn ansteckt
+
+#### Beschwörung
+
+**Im Spiel** (Zahlen in [Entwicklung.md](Entwicklung.md), Grundgerüst)
+
++ Eigenschaften: Braukunde, sekundär Klugheit
++ Hängt gestaffelt an Magie allgemein (siehe vorne, Form)
++ Beschworene kämpfen eine Weile für Ninkasi, folgen ihr und verschwinden dann; was sie töten, zählt als ihr Sieg
++ Die Zauber kommen aus der Welt, das Set macht sie wirksamer; ohne den Lehrling misslingen sie oft
++ Wie viele Verbündete zugleich, regelt die Führung (siehe Soziales); je Zauber steht nur eine Beschwörung, neues Wirken ersetzt die alte
++ Lehrling geringere Kosten nach dem Muster
++ Geselle: Beschworene halten mehr aus und schlagen härter zu; die Führung (Geselle) stärkt alle Verbündeten, beide wirken zusammen
++ Meister Dauer nach dem Muster, die Beschworenen bleiben länger
++ Göttlich: Abschiedsschlag, stirbt eine Beschworene oder läuft ihre Zeit ab, greift sie ein letztes Mal an, wer sie getötet hat, sonst den nächsten Feind in Reichweite; je Stufe stärker, voll gelernt ist der Schlag immer kritisch, wenn er trifft; wird sie durch neues Wirken ersetzt, schlägt sie nicht zu, sonst wäre das Ersetzen selbst ein Angriff
 
 #### Hellsicht
 
@@ -1284,6 +1298,7 @@ Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 + Geteilte Klarheit als findbarer Skill: die Sammlung der Meditation entlädt sich auch auf Verbündete in der Nähe; entworfen als göttlicher Tier der Meditation und dort nicht genommen, weil es Verbündete braucht; als Fund denkbar (Gabe eines Fundstücks oder Vorlage eines Keystones)
 + Rituale: wie sie als lange Aktionen außerhalb des Kampfes ins Spiel kommen und was sie lohnend macht; danach die Tiers des Sets Ritual (siehe Magie)
 + Die Schule gespürter Magie erkennen (Bann, Segen, Fluch und die übrigen): entworfen als Geselle von Gespür für Magie und dort nicht genommen, weil es über das Wo hinaus sagt, was ein Stück ist, und so an die Kennerschaft rührt; als findbarer Skill oder als Fähigkeit aus der Welt (Hellsicht) denkbar, braucht die Tags der Schulen an Fähigkeiten und Gegenständen
++ Zerplatzen als Eigenheit eines einzelnen beschworenen Wesens (etwa ein gärendes Fass): stirbt es, schadet es allem daneben; erwogen als göttlicher Tier der Beschwörung und dort nicht genommen, weil Flächen das Kennzeichen der Zerstörung sind und jedes Wesen zur Bombe würde
 + Verwandlung als mögliche Schule der Magie (Idee in [Ausblick.md](Ausblick.md), Verwandlung)
 + Krit der Spezialisierung Dolch als findbarer Skill: statt in der Spezialisierung auch als Fund denkbar (Keystone oder Gabe eines Fundstücks); Modifikatorziel `kritchance_wehrlos` und die Bedingung `gegenueber_ahnungslos` stehen
 + Findbare Skills zu Ringen, entworfen als göttlicher Tier und dort nicht genommen: Mitschleifen (geht Ninkasi, folgt ihr der Gehaltene ein Feld, Halten als Kontrolle über die Bewegung, in Fallen und aus dem Rudel; braucht einen Befehl zum Loslassen), Schleudern (der Schulterwurf wirft weiter, der Aufprall schadet je verbliebenem Feld, gegen die Wand wird die Nähe zum Schaden; technisch ein Modifikator auf die Weite des Stoßens, das Ziel `stossweite` steht), große Wesen halten (braucht eine Größe der Wesen)

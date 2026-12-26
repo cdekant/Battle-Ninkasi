@@ -25,6 +25,13 @@ const HELLSICHT = {
   skill: { name: "hellsicht_lehrling", stufe: 1, risiko: "ohne_skill" }, ziel: { art: "selbst" },
 };
 
+// Zauber der Schule Beschwörung (daten/skills.js), sonst wie die des Banns, mit doppelter Abklingzeit: sie rufen Wesen für
+// 300 Zeiteinheiten; der Lehmdiener kostet mehr, weil er Feinde bindet
+const BESCHWOERUNG = {
+  zweck: ["beschwoeren"], tags: ["magie", "beschwoerung"], verbrauch: { mp: 10 }, abklingzeit: 2000, risiko: "magie",
+  skill: { name: "beschwoerung_lehrling", stufe: 1, risiko: "ohne_skill" }, ziel: { art: "selbst" },
+};
+
 // Fähigkeiten der Disziplin Furcht (daten/skills.js), gelehrt von Tontafeln (datenproben/zutaten.js); ohne Furcht
 // (Lehrling) 1 misslingen sie zu 25 %, dazu die Risiken der Psi
 const FURCHT = {
@@ -85,6 +92,8 @@ export default {
   segen_erneuerung: { ...SEGEN, text: "faehigkeit.segen_erneuerung", beschreibung: "faehigkeit.segen_erneuerung.beschreibung", wirkung: "segen_erneuerung" },
   fluch_schwaeche: { ...FLUCH, text: "faehigkeit.fluch_schwaeche", beschreibung: "faehigkeit.fluch_schwaeche.beschreibung", wirkung: "fluch_schwaeche" },
   fluch_bloesse: { ...FLUCH, text: "faehigkeit.fluch_bloesse", beschreibung: "faehigkeit.fluch_bloesse.beschreibung", wirkung: "fluch_bloesse" },
+  beschwoerung_lehmdiener: { ...BESCHWOERUNG, text: "faehigkeit.beschwoerung_lehmdiener", beschreibung: "faehigkeit.beschwoerung_lehmdiener.beschreibung", verbrauch: { mp: 20 }, wirkung: "beschwoerung_lehmdiener" },
+  beschwoerung_hefeschwarm: { ...BESCHWOERUNG, text: "faehigkeit.beschwoerung_hefeschwarm", beschreibung: "faehigkeit.beschwoerung_hefeschwarm.beschreibung", wirkung: "beschwoerung_hefeschwarm" },
   hellsicht_karte: { ...HELLSICHT, text: "faehigkeit.hellsicht_karte", beschreibung: "faehigkeit.hellsicht_karte.beschreibung", wirkung: "hellsicht_karte" },
   hellsicht_schaetze: { ...HELLSICHT, text: "faehigkeit.hellsicht_schaetze", beschreibung: "faehigkeit.hellsicht_schaetze.beschreibung", wirkung: "hellsicht_schaetze" },
   hellsicht_magie: { ...HELLSICHT, text: "faehigkeit.hellsicht_magie", beschreibung: "faehigkeit.hellsicht_magie.beschreibung", wirkung: "hellsicht_magie" },

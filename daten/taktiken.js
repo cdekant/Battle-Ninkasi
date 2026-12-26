@@ -25,12 +25,14 @@ export default {
   // Abstand schießt sie mit der Fernwaffe und lädt nach, wenn sie leer ist, sonst bannt sie aus 4 Feldern (näher
   // kostet der Zauber mehr Zeit, als er bringt) und nutzt, was dem Angriff dient (Fähigkeiten, dann Würfe); steht der Feind daneben, Nahkampf (auch statt nachzuladen);
   // davor schützt sie sich, wenn ein Feind nahe ist, und vertreibt ihn aus jedem Abstand (Furcht); steht er daneben,
-  // blinzelt sie zuerst weg (Ortswechsel)
+  // blinzelt sie zuerst weg (Ortswechsel); Beschworene ruft sie erst aus 3 Feldern,
+  // sonst läuft deren Zeit ab, bevor der Feind da ist
   fernkampf: {
     text: "taktik.fernkampf",
     handlungen: [
       { handlung: "nutzen", zweck: "heilen", bewertung: [{ eingabe: "eigeneLpProzent", kurve: [[0, 1000], [39, 1000], [40, 0]] }] },
       { handlung: "nutzen", zweck: "vorbereiten" },
+      { handlung: "nutzen", zweck: "beschwoeren", abstandBis: 3 },
       { handlung: "nutzen", zweck: "absetzen", abstandBis: 1 },
       { handlung: "schiessen", abstandAb: 2 },
       { handlung: "nachladen", abstandAb: 2 },
@@ -41,12 +43,13 @@ export default {
       { handlung: "nutzen", zweck: "angriff", abstandAb: 2 },
     ],
   },
-  // trinkt unter 40 % LP; kommt der Feind nahe, segnet sie sich und verflucht ihn, dann Nahkampf; ohne Segen und Flüche
+  // trinkt unter 40 % LP; ruft Beschworene, sobald sie einen Feind sieht; kommt er nahe, segnet sie sich und verflucht ihn, dann Nahkampf; ohne Zauber
   // kämpft sie wie nahkampf
   segnen: {
     text: "taktik.segnen",
     handlungen: [
       { handlung: "nutzen", zweck: "heilen", bewertung: [{ eingabe: "eigeneLpProzent", kurve: [[0, 1000], [39, 1000], [40, 0]] }] },
+      { handlung: "nutzen", zweck: "beschwoeren" },
       { handlung: "nutzen", zweck: "segnen", abstandBis: 3 },
       { handlung: "nutzen", zweck: "verfluchen" },
     ],

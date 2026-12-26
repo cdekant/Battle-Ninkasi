@@ -240,6 +240,10 @@ export default {
     sicht: { reichweite: 7 },
   },
 
+  // Beschworene Ninkasis (Schule Beschwörung, datenproben/faehigkeiten.js): in keiner Population, ohne ep
+  lehmdiener: { text: "wesen.lehmdiener", fraktion: "verderber", ki: { modul: "jagen", letzteBekanntePosition: null }, sicht: { reichweite: 7 }, werte: { lp: { grundwert: 15 } }, angriffe: [{ name: "normschlag", genauigkeit: 60, effekt: "normschlag_1" }] },
+  hefeschwaermer: { text: "wesen.hefeschwaermer", fraktion: "verderber", ki: { modul: "jagen", letzteBekanntePosition: null }, sicht: { reichweite: 7 }, werte: { lp: { grundwert: 8 } }, angriffe: [{ name: "biss", genauigkeit: 60, effekt: "biss_klein" }] },
+
   // Normwesen der Stärken 1 bis 5 (siehe docs/Wesen.md, Normierung): Maßstab für Arena und Werkzeug, in keiner
   // Population; Tempo 100, Trefferchance gegen Ninkasi zu Beginn 70 %, Schaden stumpf
   normwesen: {

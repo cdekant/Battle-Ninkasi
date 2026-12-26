@@ -57,6 +57,9 @@ export default {
   tontafel_segen_erneuerung: { text: "gegenstand.tontafel", aufhebbar: true, gewicht: 300, lesbar: { effekt: "lehre_segen_erneuerung" } },
   tontafel_fluch_schwaeche: { text: "gegenstand.tontafel", aufhebbar: true, gewicht: 300, lesbar: { effekt: "lehre_fluch_schwaeche" } },
   tontafel_fluch_bloesse: { text: "gegenstand.tontafel", aufhebbar: true, gewicht: 300, lesbar: { effekt: "lehre_fluch_bloesse" } },
+  // Tontafeln der Schule Beschwörung
+  tontafel_beschwoerung_lehmdiener: { text: "gegenstand.tontafel", aufhebbar: true, gewicht: 300, lesbar: { effekt: "lehre_beschwoerung_lehmdiener" } },
+  tontafel_beschwoerung_hefeschwarm: { text: "gegenstand.tontafel", aufhebbar: true, gewicht: 300, lesbar: { effekt: "lehre_beschwoerung_hefeschwarm" } },
   // Tontafeln der Schule Hellsicht
   tontafel_hellsicht_karte: { text: "gegenstand.tontafel", aufhebbar: true, gewicht: 300, lesbar: { effekt: "lehre_hellsicht_karte" } },
   tontafel_hellsicht_schaetze: { text: "gegenstand.tontafel", aufhebbar: true, gewicht: 300, lesbar: { effekt: "lehre_hellsicht_schaetze" } },

@@ -662,6 +662,14 @@ const ZERSTOERUNG_RADIUS = { modifikatoren: [{ ziel: "radius", tag: "zerstoerung
 // stirbt sein Ziel, springt er zu 20 bis 100 % auf einen Feind in der Nähe, jeder weitere Sprung halb so oft
 const BANN = { set: "bann", primaer: "klugheit", sekundaer: "sinnlichkeit" };
 
+// Beschwörung: Schule der Beschworenen (Spieldesign in docs/Skills.md, Magie, Schulen), wirkt auf Fähigkeiten mit dem Tag
+// beschwoerung; hängt gestaffelt an Magie allgemein. Lehrling -5 % je Stufe auf verbrauch.mp (Lehmdiener 20 → 15),
+// Geselle +10 % je Stufe auf zustandskraft: LP und Schaden der Beschworenen bis +50 % (src/systeme/beschwoerung.js),
+// Meister +20 % je Stufe auf zustandsdauer_wirken: sie bleiben 360 bis 600 statt 300 Zeiteinheiten. Göttlich der
+// Abschiedsschlag (src/systeme/abschied.js): 100 % ihres Schadens auf Stufe 1, je Stufe 50 mehr, 300 % auf Stufe 5 und
+// dann sicher kritisch
+const BESCHWOERUNG = { set: "beschwoerung", primaer: "braukunde", sekundaer: "klugheit" };
+
 // Hellsicht: Schule des Sehens über Entfernung (Spieldesign in docs/Skills.md, Magie, Schulen), wirkt auf Fähigkeiten mit dem
 // Tag hellsicht; hängt gestaffelt an Magie allgemein. Lehrling -5 % je Stufe auf verbrauch.mp (10 → 8, mit Magie allgemein
 // (Geselle) 6 MP), Geselle +10 % je Stufe auf zustandskraft: der Umkreis der Zauber wächst von 15 auf 16 bis 22 Felder,
@@ -1379,6 +1387,25 @@ export default {
     jeStufe: jeSegenUndFluch({ ziel: "zustandsdauer_wirken", art: "prozent", betrag: 20 }),
   },
   segen_und_fluch_goettlich: { ...SEGEN_UND_FLUCH, text: "skill.segen_und_fluch_goettlich", tier: 4, jeStufe: jeSegenUndFluch({ ziel: "zusatzziele", art: "plus", betrag: 1 }) },
+  beschwoerung_lehrling: {
+    ...BESCHWOERUNG, text: "skill.beschwoerung_lehrling", tier: 1,
+    voraussetzungen: [{ skill: "magie_allgemein_lehrling", stufe: 3 }],
+    jeStufe: [{ ziel: "verbrauch.mp", tag: "beschwoerung", art: "prozent", betrag: -5 }],
+  },
+  beschwoerung_geselle: { ...BESCHWOERUNG, text: "skill.beschwoerung_geselle", tier: 2, jeStufe: [{ ziel: "zustandskraft", tag: "beschwoerung", art: "prozent", betrag: 10 }] },
+  beschwoerung_meister: {
+    ...BESCHWOERUNG, text: "skill.beschwoerung_meister", tier: 3,
+    voraussetzungen: [{ skill: "magie_allgemein_geselle", stufe: 3 }],
+    jeStufe: [{ ziel: "zustandsdauer_wirken", tag: "beschwoerung", art: "prozent", betrag: 20 }],
+  },
+  beschwoerung_goettlich: {
+    ...BESCHWOERUNG, text: "skill.beschwoerung_goettlich", tier: 4,
+    jeStufe: [{ ziel: "abschiedsschlag", art: "plus", betrag: 50 }],
+    abStufe: {
+      1: { modifikatoren: [{ ziel: "abschiedsschlag", art: "plus", betrag: 50 }] },
+      5: { modifikatoren: [{ ziel: "abschiedskrit", art: "plus", betrag: 1 }] },
+    },
+  },
   hellsicht_lehrling: {
     ...HELLSICHT, text: "skill.hellsicht_lehrling", tier: 1,
     voraussetzungen: [{ skill: "magie_allgemein_lehrling", stufe: 3 }],

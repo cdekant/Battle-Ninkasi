@@ -7,7 +7,7 @@
 // Nimmt es seine Beute wahr, wählt es zuerst eine Handlung (ki/handlungen.js: Fähigkeit, Abstand halten, Fliehen,
 // Warten, Verfolgen); kommt keine in Frage oder heißt die Wahl "verfolgen", setzt es der Beute nach (ki/verfolgen.js).
 // Wachzustand (systeme/wahrnehmung.js): schlaeft wartet; wach geht nur Lärm nach, sonst zieht es umher
-// (ki/umherziehen.js); jagt verfolgt Ziele innerhalb der Spurweite und wird wieder wach, wenn es an der letzten
+// (ki/umherziehen.js, dort auch zur Anführerin); jagt verfolgt Ziele innerhalb der Spurweite und wird wieder wach, wenn es an der letzten
 // bekannten Position niemanden mehr findet und kein frischer Duft weiterführt.
 // Ein Vorrangbefehl (ki/vorrang.js) gilt vor alledem, außer im Schlaf.
 
@@ -51,6 +51,8 @@ anmelden("ki", "jagen", (spiel, jaeger, ki) => {
     const befehl = duftfolgebefehl(spiel, jaeger, ki, trifft);
     if (befehl) return befehl;
   }
-  if (wachzustand === "wach" && !vorrang && !ki.letzteBekanntePosition) return umherziehbefehl(spiel, jaeger, ki);
+  // wer jagt, aber weder Beute noch Spur hat, geht zu seiner Anführerin (frisch Beschworene, systeme/beschwoerung.js)
+  const ohneSpur = wachzustand === "wach" || (!beute && ki.anfuehrerinId != null);
+  if (ohneSpur && !vorrang && !ki.letzteBekanntePosition) return umherziehbefehl(spiel, jaeger, ki);
   return verfolgungsbefehl(spiel, jaeger, ki, beute, trifft, befohlenId);
 });

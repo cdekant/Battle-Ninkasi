@@ -132,6 +132,7 @@ function lenktAb(spiel, quelle, ziel, tags) {
 // Hinterhalt: ein ahnungsloses oder überraschtes Ziel (istHinterhalt, systeme/wahrnehmung.js) wird sicher getroffen, nicht geblockt und kritisch;
 // ein wehrloses (systeme/zustaende.js istWehrlos) sicher und nicht geblockt, aber nicht von selbst kritisch, auch von
 // einer Falle: den Krit würfelt nur der Modifikator kritchance_wehrlos der Quelle (Vorgabe 0, z.B. Kurze Klingen)
+// sichererKrit der Quelle (Modifikator, Basis 0) über 0 macht jeden Treffer ohne Wurf kritisch (systeme/abschied.js)
 // Danach enden die Zustände des Ziels mit endetNachAngriff (systeme/zustaende.js), etwa getäuscht durch die Finte
 export function trefferwurf(spiel, wurf) {
   const ergebnis = trefferwurfWuerfeln(spiel, wurf);
@@ -146,9 +147,10 @@ function trefferwurfWuerfeln(spiel, wurf) {
     return { ergebnis: "treffer", kritisch: true, hinterhalt: true, trefferchance: 100 };
   }
   const regeln = kampfregeln(spiel);
+  const sichererKrit = quelle ? modifiziert(spiel, quelle, "sichererKrit", 0, { gegenueberId: ziel.id, tags }) > 0 : false;
   if (istWehrlos(spiel, ziel)) {
     const kritchance = quelle ? Math.max(0, modifiziert(spiel, quelle, "kritchance_wehrlos", 0, { gegenueberId: ziel.id, tags })) : 0;
-    const kritisch = kritchance > 0 && wurfAnteil(spiel, "kritisch", kritchance, kritchance + regeln.halbwertKritchance);
+    const kritisch = sichererKrit || (kritchance > 0 && wurfAnteil(spiel, "kritisch", kritchance, kritchance + regeln.halbwertKritchance));
     return { ergebnis: "treffer", kritisch, hinterhalt: false, trefferchance: 100 };
   }
   const { zaehler, nenner } = trefferanteil(spiel, wurf);
@@ -166,7 +168,7 @@ function trefferwurfWuerfeln(spiel, wurf) {
     if (wurf.nahkampf && pariert(spiel, quelle, ziel, tags)) return { ergebnis: "pariert", kritisch: false, hinterhalt: false, trefferchance };
   }
   const kritchance = quelle ? kampfwert(spiel, quelle, "kritchance", { gegenueberId: ziel.id, tags }, wurf.kritchance ?? 0) : 0;
-  return { ergebnis: "treffer", kritisch: wurfAnteil(spiel, "kritisch", kritchance, kritchance + regeln.halbwertKritchance), hinterhalt: false, trefferchance };
+  return { ergebnis: "treffer", kritisch: sichererKrit || wurfAnteil(spiel, "kritisch", kritchance, kritchance + regeln.halbwertKritchance), hinterhalt: false, trefferchance };
 }
 
 // Ob die Verteidigerin eine Nahkampfwaffe in der Hand hat und nicht mehr in der Abklingzeit einer Parade ist

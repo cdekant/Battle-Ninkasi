@@ -21,14 +21,14 @@ export const ART_JE_ZIEL = {
   zustandskraft: "zustandskraft", zustandsdauer_wirken: "zustand", zustandsdauer_bei_krit: "kritzustand",
   zustandsdauer_gesetzt: "zustandstags", zweiterStapel: "zustandstags", hoechststapel: "zustandstags", zustandssprung: "zustandstags", ansteckung: "zustandstags",
   vermaechtnis: "zustandstags",
-  "dauer.zustand": "eigenerZustand", fremdeAugen: "fremdeAugen", ohnmacht: "ohnmacht", sammlungsstaerke: "sammlungsstaerke",
+  "dauer.zustand": "eigenerZustand", fremdeAugen: "fremdeAugen", abschiedsschlag: "abschiedsschlag", abschiedskrit: "abschiedsschlag", ohnmacht: "ohnmacht", sammlungsstaerke: "sammlungsstaerke",
 };
 
 // Ziele mit Tag, die keiner eigenen Fähigkeit nützen: Abwehr und was nur an Angriffen mit Waffe oder Faust hängt
 export const NICHT_AN_FAEHIGKEITEN = ["widerstand", "mpAusWiderstand", "ppAusWiderstand", "lautloserTod", "hinterhalt"];
 
 // Ziele, die auch ohne Tag an der Fähigkeit ansetzen, weil nur sie danach fragt
-const OHNE_TAG = ["sammlungsstaerke", "fremdeAugen"];
+const OHNE_TAG = ["sammlungsstaerke", "fremdeAugen", "abschiedsschlag", "abschiedskrit"];
 
 // Ansatzpunkt je Ereignis eines Auslösers mit rolle "quelle"
 const ART_JE_EREIGNIS = {
@@ -87,6 +87,10 @@ function schrittErfassen(spiel, schritt, lauf) {
       break;
     case "betaeuben": if (schritt.dauerVon) punkte.push({ art: schritt.dauerVon, tags }); break;
     case "meditieren": punkte.push({ art: "sammlungsstaerke", tags }); break;
+    // Kraft und Dauer der Beschworenen, was sie selbst tun, gehört ihnen (systeme/beschwoerung.js, systeme/abschied.js)
+    case "beschwoeren":
+      for (const art of ["zustandskraft", "zustand", "abschiedsschlag"]) punkte.push({ art, tags });
+      break;
     case "zustand_setzen":
       punkte.push({ art: "zustand", tags });
       if (hatKraft(spiel.daten.zustaende?.[schritt.zustand])) punkte.push({ art: "zustandskraft", tags });
@@ -138,7 +142,7 @@ function verbessert({ punkte, eigeneZustaende }, skill) {
   const ausloeser = [...(skill.ausloeserJeStufe || []), ...abStufe.flatMap((eintrag) => eintrag.ausloeser || [])];
   return modifikatoren.some(({ ziel, tag, wenn }) => {
     if (tag !== undefined) return setztAn(artDesZiels(ziel), tag);
-    if (OHNE_TAG.includes(ziel)) return punkte.some(({ art }) => art === ziel);
+    if (OHNE_TAG.includes(ziel)) return punkte.some(({ art }) => art === artDesZiels(ziel));
     // ohne Tag, aber nur in dem Zustand, in den die Fähigkeit versetzt (Sprint, Lehrling)
     return (wenn || []).some(({ bedingung, zustand }) => bedingung === "hat_zustand" && eigeneZustaende.includes(zustand));
   }) || ausloeser.some(({ bei, rolle, tag, nurKritisch }) => rolle === "quelle" && setztAn(ART_JE_EREIGNIS[bei], tag)
