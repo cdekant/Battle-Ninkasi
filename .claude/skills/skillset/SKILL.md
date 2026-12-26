@@ -20,6 +20,7 @@ Zuständiges Dokument: docs/Entwicklung.md, Ablauf einer Version. Ein Set ist ei
 + Kein Code ohne Freigabe (CLAUDE.md)
 + Wird der Entwurf im Gespräch neu gedacht (wie bei der Meditation), zuerst `docs/Skills.md` und die übrigen Design-Dokumente angleichen, dann den Plan vorlegen: der Plan baut auf dem angeglichenen Entwurf auf, nicht auf dem alten
 + Der Plan nennt: Tiers, Kennungen, Eigenschaften, Modifikatoren mit Zahlen und was sie über alle Stufen und Tiers ergeben, Kosten in EP je Tier; Prozente nach `regeln.lernen.verrechnung` rechnen: die Stufen eines Skills addieren sich (5 × +20 % ist mal 2), erst die Tiers untereinander multiplizieren (vier Tiers je -25 % sind mal 0,32)
++ Die Zahlen je Stufe im Plan mit `verrechnet` aus `src/kern/werte.js` rechnen, nicht von Hand: es rundet kaufmännisch (15 mit -10 % sind 14, nicht 13)
 + Prüfen, ob es die Zustände, Schadensarten und Tags gibt, die der Entwurf nennt (z.B. fehlte für Abwehr die Infektion); fehlt eins, gehört die Lösung in den Plan
 + Prüfen, ob das Set nur Daten braucht oder ein fehlendes System (Baustein, Haken, Zustand; die offenen stehen in Punkt 20); dann gehört das System mit in den Plan, samt der Frage, ob System und Set eine Version oder zwei werden
 + Wird ein Datenfeld erstmals über Modifikatoren veränderbar (wie `ziel.reichweite` bei Zerstörung), vorher alle Leser suchen (`grep -rn "definition\.<feld>" src werkzeuge`), auch KI, Zielmodus, Vorschau und Anzeige: sie fragen danach eine gemeinsame Funktion (wie `zielartVon`), sonst zeigt die Oberfläche anderes, als die Logik prüft
@@ -107,7 +108,7 @@ Zuständiges Dokument: docs/Entwicklung.md, Ablauf einer Version. Ein Set ist ei
 
 + Nummer in `src/version.js` erhöhen, erst nach den Messungen (Schritt 4) oder wenn sie auf eingefrorenen Kopien laufen, sonst steht in der Kopfzeile der Messung je nach Zeitpunkt die alte oder die neue Nummer
 + Während der Arbeit nur die Tests der berührten Systeme (`node --test tests/skills.test.js …`), vor dem Commit `node --test tests/` und `node werkzeuge/bot.js 5 1500` fehlerfrei, vor dem Push `LANGSAM=1 node --test tests/` und `node werkzeuge/bot.js` (Stufen in `docs/Entwicklung.md`, Tests und Balancing)
-+ Die vollen Tests in zwei Hälften der Testdateien nebeneinander im Hintergrund laufen lassen (je `--test-concurrency=1`, eigene Ausgabedatei), den Bot erst danach: er nutzt selbst alle echten Kerne
++ Die vollen Tests in vier Teilen der Testdateien nebeneinander laufen lassen (je `--test-concurrency=1`, eigene Ausgabedatei; zwei Hälften brauchten rund 100 s), den Bot erst danach: er nutzt selbst alle echten Kerne
 + Scheitert der Bot, nicht vorschnell das Set verdächtigen: neue Daten verschieben die Entscheidungen des Bots und können alte Fehler sichtbar machen; meldet er "Text fehlt", den Ort wie in `docs/Entwicklung.md`, Stolpersteine, suchen
 + Bericht mit Zahlen und Messung; Commit (`Version X.Y.Z: Set <Name>`), annotierter Tag und Push erst auf Zuruf
 + Die Gedächtnisnotiz zum Skillsystem nachführen
