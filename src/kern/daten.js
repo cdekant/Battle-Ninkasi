@@ -1680,7 +1680,7 @@ function pruefeBrauen(daten, sprache, fehler) {
     const zutat = gegenstand.zutat;
     if (zutat === undefined) continue;
     if (!istObjekt(zutat) || !ZUTATARTEN.includes(zutat.art)) { fehler.push(`${ort}: zutat muss { art: ${ZUTATARTEN.join(" | ")}, ... } sein`); continue; }
-    for (const feld of ["extrakt", "farbe", "bitter"]) if (zutat[feld] !== undefined && !istZahlAbNull(zutat[feld])) fehler.push(`${ort}.zutat.${feld} muss eine ganze Zahl >= 0 sein`);
+    for (const feld of ["extrakt", "vermaelzt", "farbe", "bitter"]) if (zutat[feld] !== undefined && !istZahlAbNull(zutat[feld])) fehler.push(`${ort}.zutat.${feld} muss eine ganze Zahl >= 0 sein`);
     pruefeAromen(zutat.aromen, aromaachsen, `${ort}.zutat`, fehler);
     if (zutat.modifikatoren !== undefined) pruefeWirkungsmodifikatoren(zutat.modifikatoren, wirkungsmodifikatorPruefen, `${ort}.zutat.modifikatoren`, fehler, ZUTATMODIFIKATORARTEN);
     if (zutat.zusatz !== undefined) pruefeZusatz(daten, zutat.zusatz, `${ort}.zutat`, fehler);
@@ -1710,6 +1710,9 @@ function pruefeBrauen(daten, sprache, fehler) {
   if (!istObjekt(handschrift) || !Array.isArray(handschrift.boni) || !handschrift.boni.length || handschrift.boni.some((bonus) => !istGanzzahl(bonus) || bonus < 1) || !istGanzzahl(handschrift.gehalt) || handschrift.gehalt < 1 || !Array.isArray(handschrift.zustaende)) {
     fehler.push("regeln.brauen.handschrift muss { boni (nicht leere Liste ganzer Zahlen ab 1), gehalt (ganze Zahl ab 1), zustaende (Liste) } sein");
   } else pruefeZusatzzustaende(daten, handschrift.zustaende, "regeln.brauen.handschrift", fehler);
+  if (!istObjekt(regeln.rohstoffarten) || Object.values(regeln.rohstoffarten).some((tags) => !istTextliste(tags) || !tags.length)) {
+    fehler.push("regeln.brauen.rohstoffarten muss { <art>: [tag] } mit nicht leeren Listen sein");
+  }
   if (!istTextliste(regeln.gaerungsarten) || !regeln.gaerungsarten.includes("spontan")) fehler.push("regeln.brauen.gaerungsarten muss eine Liste von Namen mit \"spontan\" sein");
   for (const [name, schule] of Object.entries(daten.brauschulen ?? {})) {
     const ort = `brauschulen.${name}`;

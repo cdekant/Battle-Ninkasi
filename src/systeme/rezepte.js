@@ -137,7 +137,7 @@ function handschriftWuerfeln(spiel, wesen) {
 }
 
 // Punkt und Güte eines Rezepts: die gerundete Mitte (gerechnet, wenn keine angegeben ist) und ihre Güte im Zielgebiet (0, wenn sie nicht darin liegt)
-function punktUndGuete(spiel, rezept, { vergaerung, vertraegt } = {}, mitte = profilBerechnen(spiel.daten, { ...rezept, vergaerung, vertraegt })) {
+function punktUndGuete(spiel, rezept, { vergaerung, vertraegt, extrakte } = {}, mitte = profilBerechnen(spiel.daten, { ...rezept, vergaerung, vertraegt, extrakte })) {
   const zielgebiet = spiel.daten.zielgebiete[rezept.zielgebiet];
   return { punkt: profilRunden(spiel.daten, mitte), guete: imZielgebiet(mitte, zielgebiet) ? gueteImZielgebiet(spiel.daten, mitte, zielgebiet) : 0 };
 }

@@ -1,6 +1,7 @@
 // Zutaten zum Brauen (Daten am Gegenstand: zutat, siehe docs/Sude.md, Profil) und Proben von Kulturen; Zahlen vorläufig
 //   extrakt: Zehntel °Plato, wenn ein Stück auf eine Portion kommt; farbe in EBC und bitter in IBU ebenso; aromen:
 //   Anteile, die sich nach Menge mitteln
+//   vermaelzt: Extrakt, den ein unvermälztes Korn als Malz gäbe (Getreide, göttlich, src/systeme/rohstoffe.js)
 //   richtungen, neigung, misslingen, schwierigkeit: Beiträge zum Absud (src/systeme/absud.js); richtungen sind Punkte
 //   je Stück, neigung Punkte zum Elixier (minus zum Gift), misslingen Punkte auf die Chance des Misslingens; mit
 //   schwierigkeit ist das Kraut zu Beginn unbekannt und zeigt eine Vermutung
@@ -26,7 +27,7 @@ export default {
   wacholder: zutat("gegenstand.wacholder", ["gewuerz"], { art: "gewuerz", bitter: 20, aromen: { kraeuter: 80, frucht: 20 } }),
   // Malzsorten bringen ihren Röstgrad mit; unvermälzte Gerste gibt wenig Stärke und bleibt Beigabe
   roestmalz: zutat("gegenstand.roestmalz", ["malz"], { art: "grundstoff", extrakt: 70, farbe: 60, aromen: { malz: 40, roest: 60 } }),
-  gerste: zutat("gegenstand.gerste", ["getreide"], { art: "grundstoff", extrakt: 20, farbe: 2, aromen: { malz: 30, kraeuter: 10 } }),
+  gerste: zutat("gegenstand.gerste", ["getreide"], { art: "grundstoff", extrakt: 20, vermaelzt: 80, farbe: 2, aromen: { malz: 30, kraeuter: 10 } }),
   // Kräuter für den Absud: Senf brennt, Bilsenkraut verwirrt die Sinne und neigt zum Gift, Kamille besänftigt
   senfsaat: zutat("gegenstand.senfsaat", ["kraut"], { art: "gewuerz", bitter: 10, aromen: { kraeuter: 60 }, richtungen: { feuer: 30 }, schwierigkeit: 30, zusatz: { zustand: "angefeuert", gehalt: 10 } }),
   bilsenkraut: zutat("gegenstand.bilsenkraut", ["kraut"], { art: "gewuerz", aromen: { kraeuter: 80 }, richtungen: { sicht: 30 }, neigung: -30, misslingen: 5, schwierigkeit: 60 }),

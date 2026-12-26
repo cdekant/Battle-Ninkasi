@@ -2,20 +2,20 @@
 
 Stand: 2026-12-26
 
-Zuständig für: `src/systeme/sud.js`, `src/systeme/brauen.js`, `src/systeme/kulturen.js`, `src/systeme/absud.js`, `src/systeme/rezepte.js`, `src/systeme/reifen.js`, `src/systeme/flora.js`, `src/systeme/brauschulen.js`, `daten/sude.js`
+Zuständig für: `src/systeme/sud.js`, `src/systeme/brauen.js`, `src/systeme/rohstoffe.js`, `src/systeme/kulturen.js`, `src/systeme/absud.js`, `src/systeme/rezepte.js`, `src/systeme/reifen.js`, `src/systeme/flora.js`, `src/systeme/brauschulen.js`, `daten/sude.js`
 
 Mitprüfen bei Änderungen: [Brauen.md](Brauen.md), [Skills.md](Skills.md), [Gegenstaende.md](Gegenstaende.md), [Bedienung.md](Bedienung.md), [Wesen.md](Wesen.md), [Architektur.md](Architektur.md), [Welt.md](Welt.md), [Stoffwechsel.md](Stoffwechsel.md)
 
 ## Zweck
 
-Das Brausystem in der Logik: wie aus Zutaten, Verfahren und Kultur das Profil eines Suds wird, wann er ein Zielgebiet trifft, was eine Brauschule ändert, wie der Befehl am Kessel abläuft, was das Getränk beim Trinken wirkt, wie es im Gepäck reift und verdirbt, wie die wilde Flora spontan gärt, wie Ninkasi Kulturen und ihre Formen gewinnt, wie Nebel und Rezeptbuch das Wissen Ninkasis halten und wie ein Sud ohne Kultur zum Absud wird. Das Spieldesign steht in [Brauen.md](Brauen.md), das Fenster zum Brauen in [Bedienung.md](Bedienung.md), Fenster. Jeder Abschnitt nennt Daten, Schnittstellen und Regeln.
+Das Brausystem in der Logik: wie aus Zutaten, Verfahren und Kultur das Profil eines Suds wird, wann er ein Zielgebiet trifft, was die Skills aus den Rohstoffen holen, was eine Brauschule ändert, wie der Befehl am Kessel abläuft, was das Getränk beim Trinken wirkt, wie es im Gepäck reift und verdirbt, wie die wilde Flora spontan gärt, wie Ninkasi Kulturen und ihre Formen gewinnt, wie Nebel und Rezeptbuch das Wissen Ninkasis halten und wie ein Sud ohne Kultur zum Absud wird. Das Spieldesign steht in [Brauen.md](Brauen.md), das Fenster zum Brauen in [Bedienung.md](Bedienung.md), Fenster. Jeder Abschnitt nennt Daten, Schnittstellen und Regeln.
 
 ## Profil
 
 Daten:
 
 + Achsen in `regeln.brauen.achsen`, ihre Reihenfolge ist fest: die Kennzahlen `stammwuerze` (Extrakt der Würze vor der Gärung) und `alkohol` (Ergebnis der Gärung) in Zehnteln (°Plato bzw. Vol.-%), `bittere` in IBU und `farbe` in EBC wie in `daten/bierstile.js`, dazu die Aromen (`malz`, `roest`, `frucht`, `kraeuter`, `saeure`, `suesse`) als Anteile bis 100; je Achse `{ hoechstens, stufe, unschaerfe }`: `hoechstens` begrenzt die Achse und ist der Maßstab der Anzeige, `stufe` rundet das fertige Profil, `unschaerfe` ist die halbe Breite der Vorschau
-+ Zutat am Gegenstand: `zutat: { art: "grundstoff" | "gewuerz", extrakt?, farbe?, bitter?, aromen?, modifikatoren?, zusatz? }`; `extrakt`, `farbe` und `bitter` gelten für ein Stück auf eine Portion, `aromen` sind Anteile bis 100, `modifikatoren` wirken auf die Wirkung, `zusatz` ist eine feste Wirkung (beide siehe Wirkung)
++ Zutat am Gegenstand: `zutat: { art: "grundstoff" | "gewuerz", extrakt?, vermaelzt?, farbe?, bitter?, aromen?, modifikatoren?, zusatz? }`; `extrakt`, `farbe` und `bitter` gelten für ein Stück auf eine Portion, `aromen` sind Anteile bis 100, `modifikatoren` wirken auf die Wirkung, `zusatz` ist eine feste Wirkung (beide siehe Wirkung), `vermaelzt` der Extrakt eines unvermälzten Rohstoffs als Malz (siehe Rohstoffe)
 + Verfahren: `regeln.brauen.gewuerz` (je Gabe `{ bitter, aroma }` in Prozent der Beiträge eines Gewürzes), Vorgabe `regeln.brauen.verfahren`
 + Gärung: `regeln.brauen.alkoholJeStammwuerze` (Prozent der vergorenen Stammwürze, die Alkohol werden), `suesseJeRestzucker` (Punkte der Süße je Zehntel °Plato Restzucker, in Prozent)
 + Kultur in `kulturen`: `{ text, vergaerung, vertraegt, aromen?, verderben?, modifikatoren? }` (`modifikatoren` siehe Wirkung); `vergaerung` in Prozent, `vertraegt` ist der höchste Alkohol in Zehnteln Vol.-%, `aromen` kommen zum Profil dazu, `verderben` sind Punkte auf die Chance des Verderbens; die Kulturen eines Wesens stehen in `kulturen: [Schlüssel]` (Proben ohne Gewicht, Schlüssel einer Form, siehe Kulturen)
@@ -24,7 +24,7 @@ Daten:
 
 Schnittstellen (`src/systeme/sud.js`, reine Rechnung ohne Zustand):
 
-+ `profilBerechnen(daten, { zutaten: [{ typ, menge }], verfahren, kultur, portionen, vergaerung?, vertraegt?, flora? })` gibt die Mitte des Profils, `sudRechnen` mit denselben Angaben `{ profil, gaerung }`; `vergaerung` und `vertraegt` sind Vergärungsgrad und höchster Alkohol der Kultur nach Modifikatoren (Vorgabe die Werte der Kultur)
++ `profilBerechnen(daten, { zutaten: [{ typ, menge }], verfahren, kultur, portionen, vergaerung?, vertraegt?, extrakte?, flora? })` gibt die Mitte des Profils, `sudRechnen` mit denselben Angaben `{ profil, gaerung }`; `vergaerung` und `vertraegt` sind Vergärungsgrad und höchster Alkohol der Kultur nach Modifikatoren (Vorgabe die Werte der Kultur), `extrakte: { <typ>: extrakt }` ersetzt den Extrakt eines Stücks (siehe Rohstoffe)
 + `gaerungBerechnen(daten, { stammwuerze, verfahren, kultur, vergaerung?, vertraegt?, flora? })` gibt `{ vergaerung, vergoren, restzucker, alkohol }`
 + `unschaerfeBerechnen(daten, prozent)`, `bereichBerechnen(daten, mitte, unschaerfe)` (je Achse `[unten, oben]`), `profilRunden`, `gueteRunden`, `achsenVon`, `aromaachsenVon`, `KENNZAHLEN`
 
@@ -36,6 +36,21 @@ Regeln:
 + Restzucker ist, was vergärbar wäre, aber die Kultur nicht mehr verträgt; er hebt die Süße um Restzucker x `suesseJeRestzucker` Prozent; so werden starke Sude mit einer schwachen Kultur süß; ohne Kultur gärt nichts, Alkohol und Restzucker bleiben 0 (der Befehl macht daraus einen Absud, siehe Absud)
 + Aromen sind das nach Menge gewichtete Mittel der Zutaten, dazu die Aromen der Kultur und die Süße aus dem Restzucker; jede Achse bleibt zwischen 0 und `hoechstens`
 + Alles in ganzen Zahlen, abgerundet; gerundet wird kaufmännisch auf `stufe`
+
+## Rohstoffe
+
+Daten:
+
++ `regeln.brauen.rohstoffarten: { <art>: [tag] }` ordnet Zutaten über ihre Tags einer Art zu, die erste passende gilt (Grundgerüst `getreide` mit `malz`, `getreide` und `brot`); die Art ist der Tag der Modifikatoren
++ Ziele der Modifikatoren: `rohstoff.staerke` (Prozent, Grundwert 0), `rohstoff.ausbeute` (auf den Extrakt), `rohstoff.wirkung` (Prozent, Grundwert 100), `rohstoff.guete` (Punkte, Grundwert 0)
+
+Schnittstellen (`src/systeme/rohstoffe.js`): `rohstoffartVon(daten, typ)`, `extraktDerBrauerin(spiel, wesen, typ)`, `extrakteDerBrauerin(spiel, wesen, zutaten)` (nur die abweichenden oder null), `rohstoffModifikatoren(spiel, wesen, zutaten)`, `rohstoffGuete(spiel, wesen, zutaten)`
+
+Regeln:
+
++ Extrakt eines Stücks: ein unvermälzter Rohstoff holt `rohstoff.staerke` Prozent (0 bis 100) des Rückstands auf `vermaelzt` auf, darauf wirkt `rohstoff.ausbeute`; er gilt für Sud, Absud und Hausrezept, der Punkt eines gefundenen Rezepts im Buch rechnet ohne Skills
++ Wirkung und Güte zählen nach dem Anteil der Art an den Stücken der Grundstoffe, Gewürze zählen nicht mit; mehrere Arten geben ein gewichtetes Mittel, einmal zur Null hin gerundet, so geben alle zusammen nie mehr als eine allein
++ Die Wirkung kommt als ein Prozent zu den Modifikatoren von Kultur und Zutaten auf `brauen.wirkung`, die Güte vor den Modifikatoren auf `brauen.guete`; für den Absud zählt nur der Extrakt
 
 ## Zielgebiete
 
@@ -108,7 +123,7 @@ Regeln:
 + Vorschau und Befehl rechnen dasselbe; die Unschärfe ist die der Achsen mal `unschaerfe` des Kessels, nach Rezept mal `regeln.brauen.rezeptUnschaerfe` Prozent, mit Modifikatoren auf `brauen.unschaerfe`; `vergaerung` und `vertraegt` der Kultur mit Modifikatoren auf `brauen.vergaerung` und `brauen.vertraegt` (`kulturDerBrauerin`, siehe Kulturen)
 + Der Wurf `brauen` setzt je Achse in fester Reihenfolge den Punkt gleichverteilt im Bereich (ohne Wurf, wenn der Bereich ein Punkt ist); danach würfelt `verderben` 1 bis 100: bis zur Chance des Verderbens (`regeln.brauen.verderben` plus Kessel plus Kultur oder Flora, mit Modifikatoren auf `brauen.verderben`, zwischen 0 und 100, davon abgerundet ohne den Anteil `brauen.retten` in Prozent, Grundwert 0) verdirbt der Sud, bis zu ihr plus `schwach.chance` plus dem geretteten Anteil (`sauerChance`, höchstens bis 100) steigt seine Achse `verdorben.achse` um `schwach.plus`, bevor das Zielgebiet gesucht wird, darüber gelingt er
 + `brauen.sauer` ändert `schwach.chance`, bevor der aus dem Verderben gerettete Teil dazukommt (`sauerChance`)
-+ `brauen.guete` ändert die Güte nach dem Runden auf `gueteStufe`, 0 bis 100, mit und ohne Zielgebiet, nicht bei einem verdorbenen Sud (`gueteDerBrauerin(spiel, wesen, guete, schule, kultur)`; Tags sind die Schule und bei einer eigenen Kultur statt der Flora `zuchtkultur`); die Güte eines Rezepts im Buch bleibt davon unberührt
++ `brauen.guete` ändert die Güte nach dem Runden auf `gueteStufe`, 0 bis 100, mit und ohne Zielgebiet, nicht bei einem verdorbenen Sud (`gueteDerBrauerin(spiel, wesen, guete, schule, kultur, zutaten)`, dazu die Punkte der Rohstoffe, siehe Rohstoffe; Tags sind die Schule und bei einer eigenen Kultur statt der Flora `zuchtkultur`); die Güte eines Rezepts im Buch bleibt davon unberührt
 + `brauen.nachsteuern` (Prozent jeder Achse, Grundwert 0): verfehlt die Mitte eines freien Suds jedes Zielgebiet, zieht das nächste aufgedeckte mit erfüllten Bedingungen sie an seinen Rand, wenn auf jeder Achse höchstens so viel fehlt (`mitteNachsteuern` in `src/systeme/sud.js`; der kleinste Weg gewinnt); Vorschau, Wurf und Hausrezept rechnen mit der gezogenen Mitte, ein Hausrezept zieht nur sein eigenes Zielgebiet, ein gefundenes Rezept keines
 + `ueberfluss` (Prozent, Grundwert 0): je gebrauter Portion ein Wurf `ueberfluss`, ob sie eine zweite ergibt, höchstens so viele, wie danach noch Gefäße leer sind; ohne Chance, ohne freies Gefäß und bei einem verdorbenen Sud kein Wurf; nicht im Absud (`ueberflussChance(spiel, wesen, schule)`)
 + Spontan gegoren ist die Unschärfe zusätzlich mal `regeln.brauen.spontan.unschaerfe` Prozent
@@ -131,7 +146,7 @@ Daten:
 Schnittstellen:
 
 + In `src/systeme/sud.js`: `wirkungBerechnen(daten, sud, trinken?)` gibt `{ mengen: { <wert>: menge }, zustaende: [{ zustand, menge }], pegel, effekte, zusaetze: [{ zustand, staerke, dauer }] }`, `trinken` sind die Prozente der Trinkerin; `wirkungsnamenVon(daten)`, `WIRKUNG_BRAUEN`, `WIRKUNG_TRINKEN`, `wirkungsziele(praefix, name)`, `zutatenModifikatoren(daten, zutaten, portionen)`, `zusatzGehalte(daten, zutaten, portionen)` (`{ <zustand>: gehalt }`), `zusatzGehaltsstufe(daten, gehalt)`, `wirkungsTagsBeimBrauen(daten, { schule, kultur, zutaten, zielgebiet })`, `zielgebietTags(daten, zielgebiet)`
-+ In `src/systeme/brauen.js`: `wirkungDerBrauerin(spiel, wesen, { schule, kultur, zutaten, zielgebiet?, zusatz })`, `zusaetzeDerBrauerin(spiel, wesen, { schule, kultur, zutaten, zielgebiet?, gehalte })`, `wirkungDerTrinkerin(spiel, wesen, sud)`, `wirkungFestschreiben(spiel, wesen, sud, umfeld)` (mit `zusatz` und `gehalte` im Umfeld), `kulturModifikatoren(kulturdaten)`; `sudVorbereiten` gibt dazu `wirkung` (die Prozente ohne Zielgebiet), `zusatz` (die Modifikatoren von Kultur und Zutaten), `gehalte` und `zusaetze` (was die Brauerin festschreiben würde)
++ In `src/systeme/brauen.js`: `wirkungDerBrauerin(spiel, wesen, { schule, kultur, zutaten, zielgebiet?, zusatz })`, `zusaetzeDerBrauerin(spiel, wesen, { schule, kultur, zutaten, zielgebiet?, gehalte })`, `wirkungDerTrinkerin(spiel, wesen, sud)`, `wirkungFestschreiben(spiel, wesen, sud, umfeld)` (mit `zusatz` und `gehalte` im Umfeld), `kulturModifikatoren(kulturdaten)`; `sudVorbereiten` gibt dazu `wirkung` (die Prozente ohne Zielgebiet), `zusatz` (die Modifikatoren von Kultur, Zutaten und Rohstoffskills), `gehalte` und `zusaetze` (was die Brauerin festschreiben würde)
 + Baustein `sud_wirken` (ohne Parameter) liest den Sud aus der Ablage des Effekts, `kontext.werte.sud`, die das Trinken setzt (siehe [Gegenstaende.md](Gegenstaende.md), Inventar)
 
 Regeln:
@@ -271,7 +286,7 @@ Schnittstellen (`src/systeme/absud.js`):
 Regeln:
 
 + Punkte je Richtung = Punkte der Zutat mal Menge, zusammengezählt; es führt die Richtung mit den meisten, bei Gleichstand die erste der Daten
-+ Mächtigkeit = Extrakt aller Zutaten durch die Portionen mal `maechtigkeitProzent`, mit Modifikatoren auf `brauen.maechtigkeit`; Grad = Mächtigkeit durch `gradJe`, zwischen 1 und `hoechstGrad`
++ Mächtigkeit = Extrakt aller Zutaten (`extraktDerBrauerin`, siehe Rohstoffe) durch die Portionen mal `maechtigkeitProzent`, mit Modifikatoren auf `brauen.maechtigkeit`; Grad = Mächtigkeit durch `gradJe`, zwischen 1 und `hoechstGrad`
 + Chance der Absicht = `absicht.grund` plus die mittlere Neigung je Stück (beim Gift minus), mit Modifikatoren auf `brauen.absicht`, zwischen `mindestens` und `hoechstens`
 + Misslingen = `misslingen` plus `misslingen` jeder Zutatenart plus `misslingenJeGrad` mal (Grad − 1), mit Modifikatoren auf `brauen.misslingen`, zwischen 0 und 100; ohne Richtung 100
 + Nach einem gefundenen Rezept kommt sein Kniff dazu: `grad` auf den Grad (vor der Grenze `hoechstGrad` und vor der Wahl der Abstufung), `absicht` auf den Grund der Absicht, `misslingen` auf den des Misslingens; nach jedem Rezept, auch einem Hausrezept, rechnet die Vorschau mit den wahren Beiträgen der Kräuter, kennen lernt Ninkasi sie trotzdem erst beim Brauen
@@ -287,6 +302,7 @@ Regeln:
 ## Tests
 
 + `tests/brauen.test.js` (Profil je Portion, Gärung und Restzucker, Zielgebiete, Güte, Runden, Wirkung sofort und über die Zeit, Befehl, Wurf und Verderben, Ablehnungen, Kulturen und Zutaten aufheben, Braufenster mit Portionen und Klickregel, Spinnennetz, Datenprüfung)
++ `tests/rohstoffe.test.js` (Arten nach Tags, Ausbeute und Restzucker, Zusammenspiel mit der Kultur, Wirkung und Güte nach Anteil, Vorschau und Sud, Hausrezept, Absud, Datenprüfung)
 + `tests/reifen.test.js` (Dauer der Stufen, Stufen bis zum Essig, Reife nur für starke Sude, Stapeln je Stufe, Wirkung je Stufe, die drei Ausgänge des Wurfs, Verderber neben dem Kessel, Flora je Ebene, spontane Gärung im Befehl und im Fenster, Datenprüfung)
 + `tests/absud.test.js` (Richtung, Mächtigkeit, Absicht und Misslingen, die drei Ausgänge, Trinken und Werfen, Abstufungen, Vermutung und Wissen über Kräuter samt Vorwissen, Braufenster mit Balken, Datenprüfung)
 + + `tests/kulturen.test.js` (Formen mit Merkmalen, Gewinnen neben dem Wesen in beide Richtungen, Rest nach dem Tod und sein Vergehen, Platztausch und Vorsatz angreifen, Datenprüfung, Start ohne Kultur)

@@ -98,7 +98,7 @@ function vorschauHtml(spiel, texte, ninkasi, vorbereitet) {
   // die Wirkung der Brauerin, Kultur und Zutaten, wo sie nicht 100 % ist (systeme/brauen.js wirkungDerBrauerin)
   const staerker = Object.entries(vorbereitet.wirkung ?? {}).map(([name, prozent]) => `${wirkungsnameText(spiel, text, name)} ${prozent} %`);
   // Zuschlag auf die Güte und Chance auf eine zweite Portion (Brauschulen als Skills), nur wo es sie gibt
-  const gueteplus = gueteDerBrauerin(spiel, ninkasi, 0, vorbereitet.eingabe.schule, vorbereitet.eingabe.kultur);
+  const gueteplus = gueteDerBrauerin(spiel, ninkasi, 0, vorbereitet.eingabe.schule, vorbereitet.eingabe.kultur, vorbereitet.eingabe.zutaten);
   const mutiert = vorbereitet.eingabe.kultur !== SPONTAN && moeglicheMutationen(spiel, ninkasi, vorbereitet.eingabe.kultur).length ? mutationsChance(spiel, ninkasi) : 0;
   const ueberfluss = ueberflussChance(spiel, ninkasi, vorbereitet.eingabe.schule);
   return `<h2>${text("ui.brauen.vorschau")}</h2>${netz}<table class="brau-vorschau">${zeilen.join("")}</table><ul>

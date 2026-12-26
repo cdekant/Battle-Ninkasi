@@ -1,10 +1,11 @@
 // Rechnung des Suds (siehe docs/Sude.md, Profil, Zielgebiete und Wirkung): reine Logik ohne Zustand, liest nur die
 // Daten; Vorschau und Befehl (systeme/brauen.js) rechnen hiermit dasselbe. Nur ganze Zahlen, abgerundet.
-// Eingabe: { zutaten: [{ typ, menge }], verfahren: { gewuerz }, kultur: name | null, portionen, vergaerung?, vertraegt?, schule? }
+// Eingabe: { zutaten: [{ typ, menge }], verfahren: { gewuerz }, kultur: name | null, portionen, vergaerung?, vertraegt?, extrakte?, schule? }
 //   typ:       Gegenstand mit zutat: { art: "grundstoff" | "gewuerz", extrakt?, farbe?, bitter?, aromen? }; extrakt,
 //              farbe und bitter gelten für ein Stück auf eine Portion
 //   portionen: das Volumen des Suds; dieselben Zutaten auf weniger Portionen geben einen stärkeren Sud
 //   vergaerung, vertraegt: Vergärungsgrad und höchster Alkohol der Kultur nach Modifikatoren (Vorgabe die der Kultur)
+//   extrakte:  { <typ>: extrakt } eines Stücks, wo die Skills der Brauerin ihn ändern (systeme/rohstoffe.js)
 //   flora:     die wilde Flora der Ebene für die Kultur "spontan" (systeme/flora.js), wie eine Kultur aufgebaut
 //   schule:    eine Brauschule (daten.brauschulen), ihre aromen kommen wie die der Kultur dazu
 // Bedingungen der Zielgebiete: bedingungen: { schule?, kultur?, gaerungsart?, nurZutaten?, rezept? }, je eine Liste; ein
@@ -91,7 +92,7 @@ export function sudRechnen(daten, eingabe) {
   for (const { typ, menge } of zutaten) {
     const zutat = daten.gegenstaende[typ].zutat;
     const istGewuerz = zutat.art === "gewuerz";
-    summen.stammwuerze += (zutat.extrakt ?? 0) * menge;
+    summen.stammwuerze += (eingabe.extrakte?.[typ] ?? zutat.extrakt ?? 0) * menge;
     summen.farbe += (zutat.farbe ?? 0) * menge;
     summen.bittere += Math.floor(((zutat.bitter ?? 0) * menge * (istGewuerz ? gewuerz.bitter : 100)) / 100);
     for (const [achse, anteil] of Object.entries(zutat.aromen ?? {})) {

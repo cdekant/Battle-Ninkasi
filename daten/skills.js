@@ -594,6 +594,14 @@ const SPONTANE_GAERUNG = { set: "spontane_gaerung", primaer: "braukunde", sekund
 // (src/systeme/rezepte.js, brauen.js)
 const REZEPTUR = { set: "rezeptur", primaer: "klugheit", sekundaer: "braukunde" };
 
+// Getreide: das erste Set der Rohstoffe (Spieldesign in docs/Skills.md, Brauen, Rohstoffe), hängt gestaffelt an Brauen
+// allgemein; wirkt über die Rohstoffart getreide aus regeln.brauen.rohstoffarten: Malz, rohes Getreide und Brot
+// (src/systeme/rohstoffe.js). Lehrling +5 % je Stufe auf den Extrakt (Gerstenmalz 80 → 84 bis 100), Geselle +5 % je Stufe
+// Wirkung und Meister +2 je Stufe Güte, beide nach dem Anteil des Getreides an den Grundstoffen (reiner Malzsud +5 bis
+// +25 % und +2 bis +10). Göttlich +20 je Stufe auf rohstoff.staerke: unvermälztes Getreide holt 20 bis 100 % seines
+// Rückstands auf Malz auf (Gerste 20 → 32 bis 80, mit Lehrling 5 bis 100)
+const GETREIDE = { set: "getreide", primaer: "braukunde", sekundaer: "klugheit" };
+
 // Hefen und Kulturen: die Gärung selbst (Spieldesign in docs/Skills.md, Brauen), hängt gestaffelt an Brauen allgemein.
 // Lehrling +5 % je Stufe auf brauen.vergaerung und +10 % auf brauen.vertraegt (wilde Hefe 60 → 63 bis 75 % und 6 → 6,6 bis
 // 9 % Alkohol), auch mit der wilden Flora. Geselle Veredeln +1 je Stufe auf kultur.veredeln, den höchsten Grad einer
@@ -1385,6 +1393,18 @@ export default {
     jeStufe: [{ ziel: "brauen.nachsteuern", art: "plus", betrag: 2 }],
   },
   rezeptur_goettlich: { ...REZEPTUR, text: "skill.rezeptur_goettlich", tier: 4, jeStufe: [{ ziel: "hausrezept.kniff", art: "plus", betrag: 20 }] },
+  getreide_lehrling: {
+    ...GETREIDE, text: "skill.getreide_lehrling", tier: 1,
+    voraussetzungen: [{ skill: "brauen_allgemein_lehrling", stufe: 3 }],
+    jeStufe: [{ ziel: "rohstoff.ausbeute", tag: "getreide", art: "prozent", betrag: 5 }],
+  },
+  getreide_geselle: { ...GETREIDE, text: "skill.getreide_geselle", tier: 2, jeStufe: [{ ziel: "rohstoff.wirkung", tag: "getreide", art: "prozent", betrag: 5 }] },
+  getreide_meister: {
+    ...GETREIDE, text: "skill.getreide_meister", tier: 3,
+    voraussetzungen: [{ skill: "brauen_allgemein_geselle", stufe: 3 }],
+    jeStufe: [{ ziel: "rohstoff.guete", tag: "getreide", art: "plus", betrag: 2 }],
+  },
+  getreide_goettlich: { ...GETREIDE, text: "skill.getreide_goettlich", tier: 4, jeStufe: [{ ziel: "rohstoff.staerke", tag: "getreide", art: "plus", betrag: 20 }] },
   hefen_und_kulturen_lehrling: {
     ...HEFEN_UND_KULTUREN, text: "skill.hefen_und_kulturen_lehrling", tier: 1,
     voraussetzungen: [{ skill: "brauen_allgemein_lehrling", stufe: 3 }],

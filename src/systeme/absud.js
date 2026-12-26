@@ -30,6 +30,7 @@
 //   Wurf "absudverschonung"): als geworfene Fläche verschont ein Gift die Werferin und ihre Verbündeten, ein Elixier ihre
 //   Feinde, je Wesen ein Wurf, Meldung "absud_verschont"
 
+import { extraktDerBrauerin } from "./rohstoffe.js";
 import { anmelden, holen } from "../kern/register.js";
 import { melden, bezugAuf } from "../kern/ereignisse.js";
 import { bausteinAnmelden } from "../kern/bausteine.js";
@@ -119,7 +120,7 @@ export function absudRechnen(spiel, wesen, eingabe, beitragVon, kniff = {}) {
   for (const { typ, menge } of eingabe.zutaten) {
     const beitrag = beitragVon(typ);
     for (const [richtung, punkte] of Object.entries(beitrag.richtungen)) summen[richtung] = (summen[richtung] ?? 0) + punkte * menge;
-    nahrung += (daten.gegenstaende[typ].zutat.extrakt ?? 0) * menge;
+    nahrung += extraktDerBrauerin(spiel, wesen, typ) * menge;
     neigung += beitrag.neigung * menge;
     stuecke += menge;
     // das Misslingen eines Krauts zählt je Art einmal, auch aus zwei Stapeln

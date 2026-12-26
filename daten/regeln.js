@@ -290,6 +290,8 @@ export default {
     // Gärungsarten der Kulturen (Eigenschaft gaerungsart) für die Bedingungen der Zielgebiete (src/systeme/sud.js);
     // die wilde Flora gärt spontan
     gaerungsarten: ["obergaerig", "untergaerig", "gemischt", "spontan"],
+    // Arten der Rohstoffe nach den Tags der Zutaten, für die Skills der Rohstoffe (src/systeme/rohstoffe.js)
+    rohstoffarten: { getreide: ["malz", "getreide", "brot"] },
     rezeptUnschaerfe: 30, // nach Rezept gebraut ist die Unschärfe so viele Prozent (src/systeme/rezepte.js)
     verderben: 10, // Chance in Prozent, dass ein Sud verdirbt, vor Kessel und Kultur
     // ein verdorbener Sud: dieser Gegenstand, die Achse steigt um plus, feste Güte, kein Zielgebiet

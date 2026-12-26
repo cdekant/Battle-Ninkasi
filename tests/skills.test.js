@@ -1,5 +1,6 @@
 // Skills: Umrechnung der EP, Stufen und Ränge, Voraussetzungen, Modifikatorquelle, Bedingungen, Befehl lernen,
 // Bausteine, Anforderungen an Ausrüstung und Fähigkeiten, Ausbau, Auslöser der Skills, Datenprüfung
+import { extraktDerBrauerin, rohstoffModifikatoren } from "../src/systeme/rohstoffe.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import "../src/kern/spiel.js"; // meldet Bausteine, Systeme und Verhaltensmodule an
@@ -2603,7 +2604,7 @@ test("Grundgerüst Brauen allgemein: vier Tiers, halb so oft verdorben, andertha
   const ninkasi = spielerin(spiel.zustand);
   const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "brauen_allgemein");
   assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
-  assert.deepEqual(spiel.daten.skillgruppen.brauen.sets, ["brauen_allgemein", "hygiene", "hefen_und_kulturen", "sumerische_tradition", "spontane_gaerung", "rezeptur"]);
+  assert.deepEqual(spiel.daten.skillgruppen.brauen.sets, ["brauen_allgemein", "hygiene", "getreide", "hefen_und_kulturen", "sumerische_tradition", "spontane_gaerung", "rezeptur"]);
   const [lehrling, geselle, meister, goettlich] = tiers;
   const voll = (name) => stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
   const verderben = spiel.daten.regeln.brauen.verderben, misslingen = spiel.daten.regeln.brauen.absud.misslingen;
@@ -2706,6 +2707,31 @@ test("Grundgerüst Rezeptur: vier Tiers, halbe Streuung und mehr Güte, Abwandel
   assert.deepEqual(jeStufe(geselle, () => abwandelnAnteil(spiel, ninkasi)), [20, 100]);
   assert.deepEqual(jeStufe(meister, () => modifiziert(spiel, ninkasi, "brauen.nachsteuern", 0)), [2, 10]);
   assert.deepEqual(jeStufe(goettlich, () => handschriftChance(spiel, ninkasi)), [20, 100]);
+});
+
+test("Grundgerüst Getreide: vier Tiers; mehr Extrakt, Wirkung und Güte nach Anteil, rohe Gerste wird stark wie Malz", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "getreide");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  assert.deepEqual([skillVon(spiel, lehrling).primaer, skillVon(spiel, lehrling).sekundaer], ["braukunde", "klugheit"]);
+  assert.deepEqual(skillVon(spiel, lehrling).voraussetzungen, [{ skill: "brauen_allgemein_lehrling", stufe: 3 }]);
+  assert.deepEqual(skillVon(spiel, meister).voraussetzungen, [{ skill: "brauen_allgemein_geselle", stufe: 3 }]);
+  const stufe = (name, zahl) => stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[zahl - 1]);
+  const jeStufe = (name, wert) => [1, 5].map((zahl) => (stufe(name, zahl), wert()));
+  const extrakt = (typ) => extraktDerBrauerin(spiel, ninkasi, typ);
+  const { gerstenmalz, gerste, datteln } = spiel.daten.gegenstaende;
+  const rein = [{ typ: "gerstenmalz", menge: 2 }], gemischt = [{ typ: "bierbrot", menge: 2 }, { typ: "datteln", menge: 1 }];
+
+  assert.deepEqual(jeStufe(goettlich, () => extrakt("gerste")), [32, gerste.zutat.vermaelzt], "rohe Gerste holt auf Malz auf");
+  assert.equal(extrakt("gerstenmalz"), gerstenmalz.zutat.extrakt, "Malz ist schon vermälzt");
+  assert.deepEqual(jeStufe(lehrling, () => extrakt("gerstenmalz")), [84, 100]);
+  assert.deepEqual([extrakt("gerste"), extrakt("datteln")], [100, datteln.zutat.extrakt], "erst die Stärke, dann die Ausbeute; Früchte bleiben");
+  const wirkung = () => [rein, gemischt].map((zutaten) => rohstoffModifikatoren(spiel, ninkasi, zutaten)[0]?.betrag ?? 0);
+  assert.deepEqual(wirkung(), [0, 0]);
+  assert.deepEqual(jeStufe(geselle, wirkung), [[5, 3], [25, 16]]);
+  assert.deepEqual(jeStufe(meister, () => [rein, gemischt].map((zutaten) => gueteDerBrauerin(spiel, ninkasi, 80, null, null, zutaten))), [[82, 81], [90, 86]]);
 });
 
 test("Grundgerüst Hefen und Kulturen: vier Tiers; mehr Vergärung und Alkohol, Veredeln, Güte nur mit eigener Kultur, Mutation", () => {

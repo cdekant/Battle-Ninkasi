@@ -40,6 +40,8 @@
 // Hefen und Kulturen (systeme/kulturen.js): die Brauerin braut mit den Werten aus kulturDerBrauerin (vorbereitet.kulturdaten);
 // ein nicht verdorbener Sud veredelt seine Kultur und lässt sie manchmal mutieren (kulturGebrauchen, die gebrauten
 // Portionen ohne die des Überflusses); mit einer eigenen Kultur trägt die Abfrage der Güte den Tag "zuchtkultur".
+// Rohstoffe (systeme/rohstoffe.js): eingabe.extrakte trägt den Extrakt je Zutat, wo die Skills der Brauerin ihn ändern;
+// Wirkung und Güte steigen nach dem Anteil der Rohstoffart an den Grundstoffen.
 // Meldungen: gebraut (ohne Zielgebiet), gebraut_getroffen (mit zielgebiet), gebraut_verdorben, je mit wer, was, anzahl;
 // danach bedingung_verfehlt, wenn der Punkt in einem Zielgebiet liegt, dessen Bedingungen der Sud verfehlt
 // (systeme/brauschulen.js)
@@ -79,6 +81,7 @@ import { stufenBeginnen, verderberWuerfeln } from "./reifen.js";
 import { POLE, gegenpol, absudregeln, absudVorbereiten, ausgangWuerfeln, getraenkFuer, krautKennenlernen } from "./absud.js";
 import { erkennen } from "./kennen.js";
 import { kulturDerBrauerin, kulturGebrauchen } from "./kulturen.js";
+import { extrakteDerBrauerin, rohstoffModifikatoren, rohstoffGuete } from "./rohstoffe.js";
 import { schulumstaende, schulePasstZurGaerung, ausreisserDerSchule, bedingungHinweisMelden } from "./brauschulen.js";
 import {
   brauregeln, achsenVon, sudRechnen, unschaerfeBerechnen, SPONTAN, bereichBerechnen, zielgebietFinden, erreichbareZielgebiete,
@@ -180,7 +183,8 @@ export function sudVorbereiten(spiel, wesen, befehl) {
     return { art: "absud", kessel, eingabe, ...rechnung, fuellung, fassen, portionen, gefaesse, rezept };
   }
   const kulturdaten = kulturDerBrauerin(spiel, wesen, kultur, { flora, umstaende: schulumstaende(schule) });
-  const eingabe = { zutaten, verfahren, kultur, portionen, vergaerung: kulturdaten?.vergaerung, vertraegt: kulturdaten?.vertraegt, ...(kultur === SPONTAN && { flora }), ...(schule && { schule }) };
+  const extrakte = extrakteDerBrauerin(spiel, wesen, zutaten);
+  const eingabe = { zutaten, verfahren, kultur, portionen, vergaerung: kulturdaten?.vergaerung, vertraegt: kulturdaten?.vertraegt, ...(extrakte && { extrakte }), ...(kultur === SPONTAN && { flora }), ...(schule && { schule }) };
   const { profil, gaerung } = sudRechnen(spiel.daten, eingabe);
   const genau = rezeptFinden(spiel, eingabe);
   const anteil = genau ? 0 : abwandelnAnteil(spiel, wesen);
@@ -192,7 +196,7 @@ export function sudVorbereiten(spiel, wesen, befehl) {
   const mitte = gesteuert?.profil ?? profil;
   const { unschaerfe, bereich } = streuungAmKessel(spiel, wesen, kessel, mitte, Boolean(rezept), kultur === SPONTAN, schule);
   const erreichbar = erreichbareZielgebiete(spiel.daten, bereich, aufgedeckteZielgebiete(spiel));
-  const zusatz = zusatzAmKessel(spiel.daten, kulturdaten, eingabe);
+  const zusatz = zusatzAmKessel(spiel, wesen, kulturdaten, eingabe);
   const wirkung = wirkungDerBrauerin(spiel, wesen, { ...umfeldDesSuds(eingabe), zusatz });
   const gehalte = zusatzGehalte(spiel.daten, zutaten, portionen);
   const zusaetze = zusaetzeDerBrauerin(spiel, wesen, { ...umfeldDesSuds(eingabe), gehalte });
@@ -207,8 +211,10 @@ function nachsteuernAmKessel(spiel, wesen, mitte, eingabe, rezept) {
   return mitteNachsteuern(spiel.daten, mitte, umfeldDesSuds(eingabe), prozent, rezept ? [spiel.zustand.rezepte[rezept].zielgebiet] : aufgedeckteZielgebiete(spiel));
 }
 
-// Modifikatoren der Kultur (oder Flora) und der Zutaten auf die Wirkung eines Suds am Kessel
-const zusatzAmKessel = (daten, kulturdaten, eingabe) => [...kulturModifikatoren(kulturdaten), ...zutatenModifikatoren(daten, eingabe.zutaten, eingabe.portionen)];
+// Modifikatoren der Kultur (oder Flora), der Zutaten und der Rohstoffskills auf die Wirkung eines Suds am Kessel
+const zusatzAmKessel = (spiel, wesen, kulturdaten, eingabe) => [
+  ...kulturModifikatoren(kulturdaten), ...zutatenModifikatoren(spiel.daten, eingabe.zutaten, eingabe.portionen), ...rohstoffModifikatoren(spiel, wesen, eingabe.zutaten),
+];
 export const kulturModifikatoren = (kulturdaten) => (kulturdaten?.modifikatoren ?? []).map((modifikator) => ({ ...modifikator, quelle: "kultur" }));
 
 // Prozente je Name der Wirkung (systeme/sud.js wirkungsnamenVon) aus den Modifikatoren des Wesens auf die Ziele unter
@@ -311,10 +317,11 @@ export function sauerChance(spiel, wesen, vorbereitet) {
 }
 
 // Güte eines Suds mit den Modifikatoren der Brauerin auf brauen.guete, von 0 bis 100; Tags sind die Schule und bei einer
-// eigenen Kultur statt der wilden Flora "zuchtkultur" (Hefen und Kulturen, Meister)
-export function gueteDerBrauerin(spiel, wesen, guete, schule = null, kultur = null) {
+// eigenen Kultur statt der wilden Flora "zuchtkultur" (Hefen und Kulturen, Meister); zutaten: [{ typ, menge }] bringen die
+// Punkte ihrer Rohstoffarten dazu
+export function gueteDerBrauerin(spiel, wesen, guete, schule = null, kultur = null, zutaten = []) {
   const tags = [...(schule ? [schule] : []), ...(kultur && kultur !== SPONTAN ? ["zuchtkultur"] : [])];
-  return Math.max(0, Math.min(100, modifiziert(spiel, wesen, "brauen.guete", guete, { tags })));
+  return Math.max(0, Math.min(100, modifiziert(spiel, wesen, "brauen.guete", guete + rohstoffGuete(spiel, wesen, zutaten), { tags })));
 }
 
 // Chance in Prozent (0 bis 100), dass eine Portion eine zweite ergibt (Modifikatoren auf ueberfluss, Grundwert 0)
@@ -335,7 +342,7 @@ function ergebnisBestimmen(spiel, wesen, vorbereitet) {
   const punkt = punktWuerfeln(spiel, vorbereitet);
   const umfeld = umfeldDesSuds(vorbereitet.eingabe);
   const ergebnis = ergebnisAusPunkt(spiel, punkt, { verderben: verderbenChance(spiel, wesen, vorbereitet), sauer: sauerChance(spiel, wesen, vorbereitet), rezept: vorbereitet.rezept, umfeld });
-  if (!ergebnis.verdorben) ergebnis.sud.guete = gueteDerBrauerin(spiel, wesen, ergebnis.sud.guete, vorbereitet.eingabe.schule, vorbereitet.eingabe.kultur);
+  if (!ergebnis.verdorben) ergebnis.sud.guete = gueteDerBrauerin(spiel, wesen, ergebnis.sud.guete, vorbereitet.eingabe.schule, vorbereitet.eingabe.kultur, vorbereitet.eingabe.zutaten);
   wirkungFestschreiben(spiel, wesen, ergebnis.sud, { ...umfeld, zusatz: vorbereitet.zusatz, gehalte: vorbereitet.gehalte });
   if (ergebnis.sud.rezept) {
     const anteil = vorbereitet.kniffanteil ?? 100;

@@ -1,0 +1,62 @@
+// Rohstoffarten (siehe docs/Sude.md, Rohstoffe; Spieldesign in docs/Skills.md, Rohstoffe): was die Skills der Brauerin aus
+// den Grundstoffen einer Art holen. regeln.brauen.rohstoffarten: { <art>: [tag] } ordnet Zutaten über ihre Tags einer Art
+// zu (die erste passende); die Art ist der Tag der Abfragen.
+// Modifikatorziele:
+//   rohstoff.staerke  Prozent (0 bis 100, Grundwert 0) des Rückstands auf zutat.vermaelzt, den ein unvermälzter Rohstoff aufholt
+//   rohstoff.ausbeute auf den Extrakt eines Stücks, nach der Stärke; gilt für Sud und Absud
+//   rohstoff.wirkung  Prozent (Grundwert 100) auf die Wirkung des Suds, nach dem Anteil der Art
+//   rohstoff.guete    Punkte (Grundwert 0) auf die Güte des Suds, nach dem Anteil der Art
+// Der Anteil zählt Stück unter den Grundstoffen, Gewürze zählen nicht; so geben alle Arten zusammen nie mehr als eine
+// allein, und ein einzelnes Korn hebt keinen ganzen Sud.
+
+import { modifiziert } from "../kern/werte.js";
+import { brauregeln, WIRKUNG_BRAUEN } from "./sud.js";
+
+// Art eines Rohstoffs oder null
+export function rohstoffartVon(daten, typ) {
+  const tags = daten.gegenstaende[typ]?.tags ?? [];
+  return Object.entries(brauregeln(daten).rohstoffarten ?? {}).find(([, arttags]) => arttags.some((tag) => tags.includes(tag)))?.[0] ?? null;
+}
+
+// Extrakt eines Stücks, wie ihn die Brauerin herausholt
+export function extraktDerBrauerin(spiel, wesen, typ) {
+  const { extrakt = 0, vermaelzt = 0 } = spiel.daten.gegenstaende[typ].zutat;
+  const art = rohstoffartVon(spiel.daten, typ);
+  if (!art) return extrakt;
+  const umstaende = { tags: [art] };
+  const aufgeholt = Math.max(0, Math.min(100, modifiziert(spiel, wesen, "rohstoff.staerke", 0, umstaende)));
+  const staerke = extrakt + Math.floor((Math.max(0, vermaelzt - extrakt) * aufgeholt) / 100);
+  return Math.max(0, modifiziert(spiel, wesen, "rohstoff.ausbeute", staerke, umstaende));
+}
+
+// Abweichende Extrakte { <typ>: extrakt } für die Rechnung des Suds (systeme/sud.js sudRechnen); null ohne Abweichung
+export function extrakteDerBrauerin(spiel, wesen, zutaten) {
+  const extrakte = {};
+  for (const { typ } of zutaten) {
+    const extrakt = extraktDerBrauerin(spiel, wesen, typ);
+    if (extrakt !== (spiel.daten.gegenstaende[typ].zutat.extrakt ?? 0)) extrakte[typ] = extrakt;
+  }
+  return Object.keys(extrakte).length ? extrakte : null;
+}
+
+// Mittel von wertJeArt(art) über die Stücke der Grundstoffe, zur Null hin gerundet; Grundstoffe ohne Art zählen 0
+function mittelNachAnteil(daten, zutaten, wertJeArt) {
+  let summe = 0, stuecke = 0;
+  for (const { typ, menge } of zutaten) {
+    if (daten.gegenstaende[typ].zutat.art !== "grundstoff") continue;
+    const art = rohstoffartVon(daten, typ);
+    if (art) summe += wertJeArt(art) * menge;
+    stuecke += menge;
+  }
+  return stuecke ? Math.trunc(summe / stuecke) : 0;
+}
+
+// Modifikatoren der Rohstoffe auf die Wirkung eines Suds (höchstens einer)
+export function rohstoffModifikatoren(spiel, wesen, zutaten) {
+  const betrag = mittelNachAnteil(spiel.daten, zutaten, (art) => modifiziert(spiel, wesen, "rohstoff.wirkung", 100, { tags: [art] }) - 100);
+  return betrag ? [{ ziel: WIRKUNG_BRAUEN, art: "prozent", betrag, quelle: "rohstoffe" }] : [];
+}
+
+// Punkte der Rohstoffe auf die Güte eines Suds
+export const rohstoffGuete = (spiel, wesen, zutaten) =>
+  mittelNachAnteil(spiel.daten, zutaten, (art) => modifiziert(spiel, wesen, "rohstoff.guete", 0, { tags: [art] }));
