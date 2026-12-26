@@ -1,10 +1,10 @@
 # Battle Ninkasi - Sude
 
-Stand: 2026-12-21
+Stand: 2026-12-26
 
 Zuständig für: `src/systeme/sud.js`, `src/systeme/brauen.js`, `src/systeme/kulturen.js`, `src/systeme/absud.js`, `src/systeme/rezepte.js`, `src/systeme/reifen.js`, `src/systeme/flora.js`, `src/systeme/brauschulen.js`, `daten/sude.js`
 
-Mitprüfen bei Änderungen: [Brauen.md](Brauen.md), [Gegenstaende.md](Gegenstaende.md), [Bedienung.md](Bedienung.md), [Wesen.md](Wesen.md), [Architektur.md](Architektur.md), [Welt.md](Welt.md), [Stoffwechsel.md](Stoffwechsel.md)
+Mitprüfen bei Änderungen: [Brauen.md](Brauen.md), [Skills.md](Skills.md), [Gegenstaende.md](Gegenstaende.md), [Bedienung.md](Bedienung.md), [Wesen.md](Wesen.md), [Architektur.md](Architektur.md), [Welt.md](Welt.md), [Stoffwechsel.md](Stoffwechsel.md)
 
 ## Zweck
 
@@ -72,7 +72,7 @@ Schnittstellen (`src/systeme/brauschulen.js`):
 Regeln:
 
 + Ohne Schule wird frei gebraut wie bisher; eine Schule gilt für den einen Sud, für den sie gewählt ist, und zählt für die Bedingungen der Zielgebiete
-+ Die Modifikatoren einer Schule wirken nur beim Brauen mit ihr, weil die Abfragen ihren Tag mitbringen; Skills können Modifikatoren mit demselben Tag beisteuern (siehe [Systemausbau.md](Systemausbau.md), Punkt 20)
++ Die Modifikatoren einer Schule wirken nur beim Brauen mit ihr, weil die Abfragen ihren Tag mitbringen; Skills steuern Modifikatoren mit demselben Tag bei (Set `sumerische_tradition`, siehe [Skills.md](Skills.md), Sumerische Tradition)
 + Der Absud kennt keine Schule
 
 ## Befehl
@@ -90,7 +90,7 @@ Schnittstellen (`src/systeme/brauen.js`):
 
 + Befehl `brauen { kessel?: { x, y }, portionen?, zutaten: [{ gegenstandId, menge }], verfahren?: { gewuerz }, kultur?, absicht?, schule? }`; `schule` eine Brauschule der Brauerin (siehe Brauschulen); ohne Kultur ein Absud (siehe Absud); ohne `kessel` der erste Kessel neben oder unter der Brauerin (eigenes Feld, dann die Nachbarn zeilenweise; auf einem Feld zuerst das Gelände, dann ein Kessel am Boden, einer im Gepäck zählt nicht); ohne `portionen` so viele, wie Kessel und leere Gefäße erlauben, mindestens 1
 + Ablehnungen: `im_kampf`, `kein_kessel`, `keine_zutaten`, `keine_zutat`, `zu_viel` (mehr, als der Stapel hat), `kessel_voll` (mehr Stück als Portionen x `stueckeJePortion` des Kessels), `zu_viele_portionen` (mehr, als der Kessel hergibt), `kultur_unbekannt`, `schule_unbekannt` (eine Schule, die die Brauerin nicht kennt), `keine_flora` (spontan auf einer Ebene ohne Flora), `keine_gefaesse` (weniger leere Gefäße als Portionen), `ungueltig` (Menge oder Portionen unter 1, dieselbe Zutat zweimal, unbekanntes Verfahren)
-+ Meldungen: `gebraut`, `gebraut_getroffen` (mit `zielgebiet`), `gebraut_verdorben`, je mit `wer`, `was` und `anzahl`; `verderber_entsteht` mit `was` und `kessel` (dazu `beschworen` ohne `wer`); danach vielleicht `bedingung_verfehlt` (siehe Zielgebiete)
++ Meldungen: `gebraut`, `gebraut_getroffen` (mit `zielgebiet`), `gebraut_verdorben`, je mit `wer`, `was` und `anzahl`; `kessel_fliesst_ueber` mit `wer` und `anzahl` (die zweiten Portionen, in `anzahl` der Meldung davor schon enthalten); `verderber_entsteht` mit `was` und `kessel` (dazu `beschworen` ohne `wer`); danach vielleicht `bedingung_verfehlt` (siehe Zielgebiete)
 + `kesselUm(spiel, wesen)` gibt alle Kessel neben oder unter dem Wesen, je Feld einer (`{ x, y, kessel, gelaende }` oder `{ x, y, kessel, gegenstandId }`, das eigene Feld zuerst; ohne einen davon der Kessel aus der Hand `{ x, y, kessel, hand: true }`), `kesselBei(spiel, wesen, feld?)` daraus den auf dem Feld oder den ersten oder null, `stueckeJePortionIm(daten, kessel)`
 + `sudVorbereiten(spiel, wesen, befehl)` prüft und rechnet die Vorschau (`{ grund }` oder `{ kessel, eingabe, mitte, gaerung, unschaerfe, bereich, erreichbar, fuellung, fassen, portionen, gefaesse }`), ohne Kampf und Gefäße zu prüfen; `fassen` ist die höchste Füllung für diese Portionen, `erreichbar` nennt nur aufgedeckte Zielgebiete, `rezept` den Schlüssel des Rezepts, nach dem gebraut wird, oder null; `verderbenChance`, `sauerChance`, `kesselBei`, `zutatenIm`, `gefaesseIm`
 + Haken `aufgehoben` (siehe [Gegenstaende.md](Gegenstaende.md), Inventar): beim ersten Aufheben einer Zutatenart Wissens-EP über `src/systeme/wissen.js` (siehe [Wesen.md](Wesen.md), Skills und Lernen); Proben von Kulturen siehe Kulturen
@@ -99,6 +99,9 @@ Regeln:
 
 + Vorschau und Befehl rechnen dasselbe; die Unschärfe ist die der Achsen mal `unschaerfe` des Kessels, nach Rezept mal `regeln.brauen.rezeptUnschaerfe` Prozent, mit Modifikatoren auf `brauen.unschaerfe`; `vertraegt` der Kultur mit Modifikatoren auf `brauen.vertraegt`
 + Der Wurf `brauen` setzt je Achse in fester Reihenfolge den Punkt gleichverteilt im Bereich (ohne Wurf, wenn der Bereich ein Punkt ist); danach würfelt `verderben` 1 bis 100: bis zur Chance des Verderbens (`regeln.brauen.verderben` plus Kessel plus Kultur oder Flora, mit Modifikatoren auf `brauen.verderben`, zwischen 0 und 100, davon abgerundet ohne den Anteil `brauen.retten` in Prozent, Grundwert 0) verdirbt der Sud, bis zu ihr plus `schwach.chance` plus dem geretteten Anteil (`sauerChance`, höchstens bis 100) steigt seine Achse `verdorben.achse` um `schwach.plus`, bevor das Zielgebiet gesucht wird, darüber gelingt er
++ `brauen.sauer` ändert `schwach.chance`, bevor der aus dem Verderben gerettete Teil dazukommt (`sauerChance`)
++ `brauen.guete` ändert die Güte nach dem Runden auf `gueteStufe`, 0 bis 100, mit und ohne Zielgebiet, nicht bei einem verdorbenen Sud (`gueteDerBrauerin(spiel, wesen, guete, schule)`); die Güte eines Rezepts im Buch bleibt davon unberührt
++ `ueberfluss` (Prozent, Grundwert 0): je gebrauter Portion ein Wurf `ueberfluss`, ob sie eine zweite ergibt, höchstens so viele, wie danach noch Gefäße leer sind; ohne Chance, ohne freies Gefäß und bei einem verdorbenen Sud kein Wurf; nicht im Absud (`ueberflussChance(spiel, wesen, schule)`)
 + Spontan gegoren ist die Unschärfe zusätzlich mal `regeln.brauen.spontan.unschaerfe` Prozent
 + Ein verdorbener Sud wird `verdorben.getraenk`, seine Achse `verdorben.achse` steigt um `plus`, er hat die Güte `verdorben.guete`, kein Zielgebiet und beginnt seine Stufen bei `verdorben.stufe`; mit `verderber.chance` entsteht über den Baustein `beschwoeren` ein Verderber auf einem freien Feld neben dem Kessel (`verderberWuerfeln` in `src/systeme/reifen.js`)
 + Zutaten und je Portion ein Gefäß sind verbraucht, in der Reihenfolge des Gepäcks

@@ -133,6 +133,9 @@ test("Retten: brauen.retten verschiebt einen Anteil des Verderbens ins Saure, oh
   ninkasi.modifikatoren = [{ ziel: "brauen.retten", art: "plus", betrag: 30 }];
   assert.deepEqual(chancen(), [28, 27], "abgerundet: 40 mal 70 % sind 28");
 
+  ninkasi.modifikatoren = [{ ziel: "brauen.retten", art: "plus", betrag: 75 }, { ziel: "brauen.sauer", art: "prozent", betrag: -40 }];
+  assert.deepEqual(chancen(), [10, 39], "brauen.sauer senkt nur die eigene Chance von 15 auf 9, nicht die geretteten 30");
+
   // ganz gerettet verdirbt kein Sud, er wird sauer und ruft keinen Verderber
   const gerettet = spielBauen({ verderben: 100 });
   gerettet.ninkasi.modifikatoren = [{ ziel: "brauen.retten", art: "plus", betrag: 100 }];

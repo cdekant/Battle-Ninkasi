@@ -2,7 +2,7 @@
 
 Stand: 2026-12-26
 
-Mitprüfen bei Änderungen: [Charakter.md](Charakter.md), [Wesen.md](Wesen.md), [Welt.md](Welt.md), [Gegenstaende.md](Gegenstaende.md), [Wirkungen.md](Wirkungen.md), [Texte.md](Texte.md), [Brauen.md](Brauen.md), [Stoffwechsel.md](Stoffwechsel.md), [Entwicklung.md](Entwicklung.md)
+Mitprüfen bei Änderungen: [Charakter.md](Charakter.md), [Wesen.md](Wesen.md), [Welt.md](Welt.md), [Gegenstaende.md](Gegenstaende.md), [Wirkungen.md](Wirkungen.md), [Texte.md](Texte.md), [Brauen.md](Brauen.md), [Sude.md](Sude.md), [Stoffwechsel.md](Stoffwechsel.md), [Entwicklung.md](Entwicklung.md)
 
 Dieses Designdokument ist der Skillkatalog im Entwurf, die Vision eines tiefen Skillsystems für Ninkasi. Die Regeln des Systems (Aufbau, Kosten, Wirkung, Fähigkeiten) stehen in [Charakter.md](Charakter.md), Skills.
 
@@ -777,11 +777,23 @@ Ein Set je Art von Rohstoffen mit drei Tiers: Ohne Skill gibt eine Art weniger A
 
 Je Schule ein Set nach dem Muster der Kategorie, wirksam nur für Rezepte mit ihrem Tag, dazu ein Kniff je Schule:
 
-+ Sumerische Tradition: Bappir, Datteln, Honig, Tonkrug, die Brauweise Ninkasis; Braukunde, sekundär Sinnlichkeit
++ Sumerische Tradition: siehe unten
 + Spontane Gärung: wilde Hefen aus der Luft, riskant, mit starken Ausreißern nach oben und unten und seltsamen Wirkungen; Braukunde, sekundär Trinkfestigkeit
 + Reinheitsgebot: nur Wasser, Malz, Hopfen und Hefe, verlässlich und von hoher Güte; Braukunde, sekundär Klugheit; mit dem ersten Hopfen lernbar
 + Hopfenstopfen: Hopfen kalt in den fertigen Sud, Aroma statt Bittere, späte Epoche; Braukunde, sekundär Sinnlichkeit; mit dem ersten Hopfen lernbar
 + Weitere Kandidaten nach Epochen stehen in [Brauen.md](Brauen.md), Brauschulen
+
+#### Sumerische Tradition
+
+**Im Spiel** (Zahlen in [Entwicklung.md](Entwicklung.md), Grundgerüst)
+
++ Eigenschaften: Braukunde, sekundär Sinnlichkeit
++ Bappir, Datteln, Honig, Tonkrug, die Brauweise Ninkasis; wirkt nur auf Sude, die Ninkasi mit dieser Schule braut, die Schule selbst lernt sie in der Welt
++ Hängt gestaffelt an Brauen allgemein (siehe vorne, Form)
++ Lehrling: Sude verderben seltener und werden seltener von selbst sauer; das Sauerwerden senkt kein anderes Set, das Verderben schon Brauen allgemein und Hygiene
++ Geselle: Sude wirken stärker, neben Brauen allgemein (Geselle)
++ Meister: höhere Güte, auch ohne getroffenes Zielgebiet; in kleinen Schritten, weil Rohstoffe, Hefen (Meister) und Rezeptur (Lehrling) ebenfalls Güte geben und sie eine Obergrenze hat
++ Göttlich: Überfließender Kessel, jede Portion ergibt manchmal eine zweite, unverdünnt, solange leere Gefäße da sind; ein verdorbener Sud läuft nicht über; anders als Brauen allgemein (Geselle), das die einzelne Portion stärkt (Vorbild die Ninkasi-Hymne, in der das Bier strömt wie Tigris und Euphrat)
 
 ### Rezeptur
 
@@ -790,7 +802,7 @@ Je Schule ein Set nach dem Muster der Kategorie, wirksam nur für Rezepte mit ih
 + Geselle: Rezepte abwandeln, eine Zutat gegen eine verwandte tauschen, ohne das Rezept zu verlassen
 + Meister: freie Sude gelingen verlässlicher und werden leichter zum Hausrezept
 
-Umsetzung: offen, braucht das Brausystem (Spieldesign in [Brauen.md](Brauen.md), Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 23), Arbeit in Punkt 20
+Umsetzung: teilweise, siehe [Sude.md](Sude.md), Brauschulen und Befehl; offen: Tags der Rezepte, Verbessern der Kulturen, Freischaltung durch Hopfen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkte 20 und 23
 
 ## Anlagen und Fallen
 
@@ -1308,6 +1320,7 @@ Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 + Klingenspiel als findbarer Skill: nach einer Parade ist der Angreifer getäuscht (siehe Fechten), die Riposte trifft ihn so gleich geschwächt; entworfen als göttlicher Tier von Fechten und dort nicht genommen; als Fund denkbar, technisch ein Auslöser bei `verfehlt` mit Grund `pariert` und dem Effekt `finte`
 + Schnelle Paraden als findbarer Skill: nach einer Parade ist die Waffe schneller wieder bereit (siehe Parieren), damit Ninkasi auch im Gedränge mehrere Angriffe kurz hintereinander pariert; als Fund denkbar (Gabe eines Fundstücks oder Vorlage eines Keystones), technisch ein Modifikator auf die Abklingzeit der Parade
 + Durchschuss als findbarer Skill: ein Schuss durchschlägt das erste Wesen und trifft auch die dahinter; außer in den göttlichen Tiers von Spannwaffen und Energiewaffen auch als Fund denkbar, etwa als Vorlage eines Keystones mit Nachteil (siehe Keystones) oder als Gabe eines Fundstücks; offen, welche der beiden Formen und ob für alle Schusswaffen oder je Gattung
++ Gemeinsames Trinken als findbarer oder eigener Skill: trinkt Ninkasi, wirkt der Sud anteilig auch auf Verbündete in der Nähe, wie beim Trinken mit Halmen aus einem Krug; erwogen als göttlicher Tier von Sumerische Tradition und dort nicht genommen; berührt Ausschank (Meister), dessen Runde ein Getränk ganz an alle Verbündeten gibt
 + Brauen im Rausch: betrunken braut Ninkasi am besten; ein Brauskill, der beim Brauen mit Pegel Gelingen oder Güte hebt statt einer Strafe, als Set oder als Kniff einer Schule; das Brauen kennt heute keinen Abzug durch den Pegel (siehe [Brauen.md](Brauen.md), Brauen und Pegel)
 + Mehrere Kessel zugleich (Vorbild Mass Production in EVE Online), nur als Konzept: ein späterer Tier von Brauen allgemein, wenn das Brausystem es trägt; nebeneinander stehende Kessel widersprechen dem Bleiben am Kessel nicht
 + Nachwirkende Schärfe als findbarer Skill: ein Krit der Psi verlängert die Zustände der Fähigkeit wie der Fokus (Meister) die der Zauber; entworfen als Meister von Schärfe und dort nicht genommen, weil Schärfe nur Psi allgemein verbessern soll; als Fund denkbar

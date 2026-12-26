@@ -22,6 +22,10 @@
 // regeln.brauen.schwach.chance sauer (die Säure steigt um schwach.plus), sonst gelungen; brauen.retten verschiebt einen
 // Anteil der Chance des Verderbens in die des Sauren; Zutaten und Gefäße sind
 // verbraucht, die Portionen kommen ins Gepäck und beginnen zu reifen (systeme/reifen.js).
+// Modifikatoren der Brauerin mit dem Tag der Schule: brauen.sauer auf regeln.brauen.schwach.chance, brauen.guete (Punkte)
+// auf die Güte eines Suds, der nicht verdorben ist, höchstens 100; ueberfluss (Prozent, Grundwert 0, ohne Chance kein
+// Wurf "ueberfluss"): je Portion eine zweite, solange leere Gefäße da sind, nicht bei einem verdorbenen Sud und nicht im
+// Absud; Meldung kessel_fliesst_ueber mit wer und anzahl nach der des Suds.
 // Meldungen: gebraut (ohne Zielgebiet), gebraut_getroffen (mit zielgebiet), gebraut_verdorben, je mit wer, was, anzahl;
 // danach bedingung_verfehlt, wenn der Punkt in einem Zielgebiet liegt, dessen Bedingungen der Sud verfehlt
 // (systeme/brauschulen.js)
@@ -51,7 +55,7 @@ import { effektAnwenden } from "../kern/effekte.js";
 import { bausteinAnmelden } from "../kern/bausteine.js";
 import { modifiziert, modifikatorenAufgeschluesselt, verrechnet } from "../kern/werte.js";
 import { WELTTICK } from "../kern/zeit.js";
-import { wurfGanzzahl } from "../kern/wurf.js";
+import { wurfGanzzahl, wurfProzent } from "../kern/wurf.js";
 import { gelaendeAuf } from "../welt/karte.js";
 import { imKampf } from "./kampfzustand.js";
 import { insInventar, anzahlVon } from "./inventar.js";
@@ -269,11 +273,28 @@ function punktWuerfeln(spiel, vorbereitet) {
 }
 
 // Chance in Prozent, dass ein Sud nicht verdirbt, aber sauer wird (nach der Chance des Verderbens gewürfelt):
-// regeln.brauen.schwach.chance plus der gerettete Teil der rohen Chance des Verderbens
+// regeln.brauen.schwach.chance mit Modifikatoren auf brauen.sauer plus der gerettete Teil der rohen Chance des Verderbens
 export function sauerChance(spiel, wesen, vorbereitet) {
   const verderben = verderbenChance(spiel, wesen, vorbereitet);
   const gerettet = verderbenRoh(spiel, wesen, vorbereitet) - verderben;
-  return Math.max(0, Math.min(100 - verderben, brauregeln(spiel.daten).schwach.chance + gerettet));
+  const schwach = Math.max(0, modifiziert(spiel, wesen, "brauen.sauer", brauregeln(spiel.daten).schwach.chance, schulumstaende(vorbereitet.eingabe.schule)));
+  return Math.max(0, Math.min(100 - verderben, schwach + gerettet));
+}
+
+// Güte eines Suds mit den Modifikatoren der Brauerin auf brauen.guete, von 0 bis 100
+export const gueteDerBrauerin = (spiel, wesen, guete, schule = null) => Math.max(0, Math.min(100, modifiziert(spiel, wesen, "brauen.guete", guete, schulumstaende(schule))));
+
+// Chance in Prozent (0 bis 100), dass eine Portion eine zweite ergibt (Modifikatoren auf ueberfluss, Grundwert 0)
+export const ueberflussChance = (spiel, wesen, schule = null) => Math.max(0, Math.min(100, modifiziert(spiel, wesen, "ueberfluss", 0, schulumstaende(schule))));
+
+// Portionen, die der Kessel über die gebrauten hinaus ergibt, höchstens so viele, wie danach noch Gefäße leer sind
+function ueberflussWuerfeln(spiel, wesen, vorbereitet) {
+  const chance = ueberflussChance(spiel, wesen, vorbereitet.eingabe.schule);
+  const freieGefaesse = vorbereitet.gefaesse - vorbereitet.portionen;
+  if (chance <= 0 || freieGefaesse <= 0) return 0;
+  let mehr = 0;
+  for (let i = 0; i < vorbereitet.portionen; i++) if (wurfProzent(spiel, "ueberfluss", chance)) mehr++;
+  return Math.min(mehr, freieGefaesse);
 }
 
 // Ergebnis eines Suds: { typ, sud, text?, verdorben } für die Portionen
@@ -281,6 +302,7 @@ function ergebnisBestimmen(spiel, wesen, vorbereitet) {
   const punkt = punktWuerfeln(spiel, vorbereitet);
   const umfeld = umfeldDesSuds(vorbereitet.eingabe);
   const ergebnis = ergebnisAusPunkt(spiel, punkt, { verderben: verderbenChance(spiel, wesen, vorbereitet), sauer: sauerChance(spiel, wesen, vorbereitet), rezept: vorbereitet.rezept, umfeld });
+  if (!ergebnis.verdorben) ergebnis.sud.guete = gueteDerBrauerin(spiel, wesen, ergebnis.sud.guete, vorbereitet.eingabe.schule);
   wirkungFestschreiben(spiel, wesen, ergebnis.sud, { ...umfeld, zusatz: vorbereitet.zusatz, gehalte: vorbereitet.gehalte });
   return ergebnis;
 }
@@ -342,13 +364,16 @@ anmelden("befehle", "brauen", {
     const ergebnis = ergebnisBestimmen(spiel, akteur, vorbereitet);
     for (const { gegenstandId, menge } of befehl.zutaten) mengeVerbrauchen(spiel, akteur, entitaetMitId(spiel.zustand, gegenstandId), menge);
     kraeuterKennenlernen(spiel, akteur, vorbereitet.eingabe.zutaten);
-    const portion = portionenAbfuellen(spiel, akteur, vorbereitet.portionen, ergebnis.typ, (getraenk) => {
+    const mehr = ergebnis.verdorben ? 0 : ueberflussWuerfeln(spiel, akteur, vorbereitet);
+    const portionen = vorbereitet.portionen + mehr;
+    const portion = portionenAbfuellen(spiel, akteur, portionen, ergebnis.typ, (getraenk) => {
       getraenk.sud = structuredClone(ergebnis.sud);
       if (ergebnis.text) getraenk.text = ergebnis.text;
       stufenBeginnen(spiel, akteur, getraenk, ergebnis.verdorben);
     });
     const art = ergebnis.typ !== brauregeln(spiel.daten).getraenk ? "gebraut_verdorben" : ergebnis.sud.zielgebiet ? "gebraut_getroffen" : "gebraut";
-    melden(spiel, art, { wer: bezugAuf(akteur), was: { ...bezugAuf(portion), anzahl: vorbereitet.portionen }, anzahl: vorbereitet.portionen, zielgebiet: ergebnis.sud.zielgebiet });
+    melden(spiel, art, { wer: bezugAuf(akteur), was: { ...bezugAuf(portion), anzahl: portionen }, anzahl: portionen, zielgebiet: ergebnis.sud.zielgebiet });
+    if (mehr) melden(spiel, "kessel_fliesst_ueber", { wer: bezugAuf(akteur), anzahl: mehr });
     const hausrezept = art === "gebraut_getroffen" ? nachDemSud(spiel, akteur, vorbereitet, ergebnis.sud.zielgebiet) : null;
     if (hausrezept) zumHausrezept(spiel, akteur, portion, hausrezept);
     bedingungHinweisMelden(spiel, akteur, ergebnis.verfehlt);

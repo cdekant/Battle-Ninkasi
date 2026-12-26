@@ -569,6 +569,14 @@ const BRAUEN_ALLGEMEIN_JE_TIER = [
 // werden (Säure +schwach.plus, kein Essig, kein Verderber); höchstens 75, damit ein Restrisiko bleibt
 const HYGIENE = { set: "hygiene", primaer: "klugheit", sekundaer: "braukunde" };
 
+// Sumerische Tradition: Brauschule (Spieldesign in docs/Skills.md, Brauen, Brauschulen), hängt gestaffelt an Brauen
+// allgemein; wirkt nur beim Brauen mit der Schule sumerische_tradition, deren Name der Tag ist (src/systeme/brauschulen.js).
+// Lehrling -10 % je Stufe auf brauen.verderben und brauen.sauer (mal 0,9 bis 0,5; Sauerwerden 15 → 14 bis 8 %), Geselle +5 % je
+// Stufe auf brauen.wirkung (mal 1,05 bis 1,25, mit Brauen allgemein bis 1,88), Meister +3 je Stufe auf brauen.guete
+// (Güte +3 bis +15, höchstens 100; klein, weil Rohstoffe, Hefen und Rezeptur auch Güte geben sollen), göttlich
+// Überfließender Kessel +10 je Stufe auf ueberfluss: jede Portion ergibt mit 10 bis 50 % eine zweite
+const SUMERISCHE_TRADITION = { set: "sumerische_tradition", primaer: "braukunde", sekundaer: "sinnlichkeit" };
+
 // Psi allgemein: Grundset der Psi (Spieldesign in docs/Skills.md, Psi), Voraussetzung für Disziplinen und die Sets quer zu
 // ihnen; ohne Krits (die trägt die Schärfe) und ohne Rückschlag und Kontrollverlust (die trägt die Selbstbeherrschung).
 // Lehrling -10 % je Stufe auf risiko.fehlschlag (mal 0,9 bis 0,5; nüchtern 30 → 15 %, bei 6 ‰ 5 → 3 %): Prozente statt
@@ -1316,6 +1324,18 @@ export default {
   brauen_allgemein_goettlich: { ...BRAUEN_ALLGEMEIN, text: "skill.brauen_allgemein_goettlich", tier: 4, jeStufe: BRAUEN_ALLGEMEIN_JE_TIER[3] },
   hygiene_lehrling: { ...HYGIENE, text: "skill.hygiene_lehrling", tier: 1, jeStufe: [{ ziel: "brauen.verderben", art: "prozent", betrag: -10 }] },
   hygiene_geselle: { ...HYGIENE, text: "skill.hygiene_geselle", tier: 2, jeStufe: [{ ziel: "brauen.retten", art: "plus", betrag: 15 }] },
+  sumerische_tradition_lehrling: {
+    ...SUMERISCHE_TRADITION, text: "skill.sumerische_tradition_lehrling", tier: 1,
+    voraussetzungen: [{ skill: "brauen_allgemein_lehrling", stufe: 3 }],
+    jeStufe: ["brauen.verderben", "brauen.sauer"].map((ziel) => ({ ziel, tag: "sumerische_tradition", art: "prozent", betrag: -10 })),
+  },
+  sumerische_tradition_geselle: { ...SUMERISCHE_TRADITION, text: "skill.sumerische_tradition_geselle", tier: 2, jeStufe: [{ ziel: "brauen.wirkung", tag: "sumerische_tradition", art: "prozent", betrag: 5 }] },
+  sumerische_tradition_meister: {
+    ...SUMERISCHE_TRADITION, text: "skill.sumerische_tradition_meister", tier: 3,
+    voraussetzungen: [{ skill: "brauen_allgemein_geselle", stufe: 3 }],
+    jeStufe: [{ ziel: "brauen.guete", tag: "sumerische_tradition", art: "plus", betrag: 3 }],
+  },
+  sumerische_tradition_goettlich: { ...SUMERISCHE_TRADITION, text: "skill.sumerische_tradition_goettlich", tier: 4, jeStufe: [{ ziel: "ueberfluss", tag: "sumerische_tradition", art: "plus", betrag: 10 }] },
   magie_allgemein_lehrling: { ...MAGIE_ALLGEMEIN, text: "skill.magie_allgemein_lehrling", tier: 1, jeStufe: MAGIE_ALLGEMEIN_JE_TIER[0] },
   magie_allgemein_geselle: { ...MAGIE_ALLGEMEIN, text: "skill.magie_allgemein_geselle", tier: 2, jeStufe: MAGIE_ALLGEMEIN_JE_TIER[1] },
   magie_allgemein_meister: { ...MAGIE_ALLGEMEIN, text: "skill.magie_allgemein_meister", tier: 3, jeStufe: MAGIE_ALLGEMEIN_JE_TIER[2] },

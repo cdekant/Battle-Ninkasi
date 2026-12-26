@@ -403,3 +403,31 @@ test("Spinnennetz: Speichen je Achse, Band der Vorschau, Profil, Umrisse nur auf
   assert.match(svg, /&lt;A&gt;/, "Beschriftungen werden maskiert");
   assert.match(svg, /role="img" aria-label="Netz"/);
 });
+
+test("Überfließender Kessel und Güte: zweite Portionen nur in leere Gefäße, nicht verdorben, ohne Chance kein Wurf; Güte dazu, höchstens 100", () => {
+  const fall = ({ chance = 0, guete = 0, flaschen = 4, regeln = {}, zielgebiete = ZIELGEBIETE } = {}) => {
+    const { spiel, ninkasi, meldungen } = spielBauen({ regeln });
+    spiel.daten.zielgebiete = zielgebiete;
+    ninkasi.modifikatoren = [{ ziel: "ueberfluss", art: "plus", betrag: chance }, { ziel: "brauen.guete", art: "plus", betrag: guete }];
+    const malz = tragen(spiel, ninkasi, "malz", 4);
+    tragen(spiel, ninkasi, "flasche", flaschen);
+    assert.equal(brauen(spiel, [{ gegenstandId: malz.id, menge: 4 }], { portionen: 2 }).ok, true);
+    const gegenstaende = ninkasi.inventar.map((id) => entitaetMitId(spiel.zustand, id));
+    const bier = gegenstaende.find((gegenstand) => gegenstand.sud);
+    const leer = gegenstaende.filter((gegenstand) => gegenstand.gefaess).reduce((summe, gefaess) => summe + (gefaess.anzahl ?? 1), 0);
+    return { bier, leer, zufall: spiel.zustand.zufall, ueber: meldungen.find((meldung) => meldung.art === "kessel_fliesst_ueber"), gebraut: meldungen.find((meldung) => meldung.art.startsWith("gebraut")) };
+  };
+  const ohne = fall();
+  assert.deepEqual([ohne.bier.anzahl, ohne.leer, ohne.ueber], [2, 2, undefined]);
+  assert.ok(!JSON.stringify(ohne.zufall ?? null).includes("ueberfluss"), "ohne Chance kein Wurf");
+  const sicher = fall({ chance: 100 });
+  assert.deepEqual([sicher.bier.anzahl, sicher.leer, sicher.ueber.anzahl, sicher.gebraut.anzahl], [4, 0, 2, 4], "jede Portion ergibt eine zweite, alle in einem Stapel");
+  assert.deepEqual(sicher.bier.sud.profil, ohne.bier.sud.profil, "nicht verdünnt");
+  assert.deepEqual([fall({ chance: 100, flaschen: 3 }).bier.anzahl, fall({ chance: 100, flaschen: 3 }).ueber.anzahl], [3, 1], "nur in leere Gefäße");
+  assert.equal(fall({ chance: 100, flaschen: 2 }).ueber, undefined, "ohne freies Gefäß läuft nichts über");
+  const verdorben = fall({ chance: 100, guete: 15, regeln: { verderben: 100 } });
+  assert.deepEqual([verdorben.bier.anzahl, verdorben.ueber, verdorben.bier.sud.guete], [2, undefined, 30], "ein verdorbener Sud läuft nicht über und gewinnt keine Güte");
+
+  assert.deepEqual([fall({ zielgebiete: {} }).bier.sud.guete, fall({ zielgebiete: {}, guete: 15 }).bier.sud.guete], [60, 75], "auch ein freier Sud");
+  assert.equal(fall({ guete: 100 }).bier.sud.guete, 100, "höchstens 100");
+});

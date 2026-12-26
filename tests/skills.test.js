@@ -28,7 +28,7 @@ import { bierbauchAnteil, pegelJeSchaden } from "../src/systeme/bierbauch.js";
 import { anteilAusWiderstand } from "../src/systeme/abwehr.js";
 import { anstrichTreffer, anstrichStaerke } from "../src/systeme/bestreichen.js";
 import { durststrafeProzent } from "../src/systeme/durst.js";
-import { kesselUm, wirkungDerBrauerin } from "../src/systeme/brauen.js";
+import { kesselUm, wirkungDerBrauerin, gueteDerBrauerin, ueberflussChance } from "../src/systeme/brauen.js";
 import { wirkungsnamenVon } from "../src/systeme/sud.js";
 import { nachrueckenEinstellungen } from "../src/systeme/nachruecken.js";
 import { entdeckenVon, reichweiteEntdecken, reichweiteWarnung, tastsinnVon } from "../src/systeme/fallen.js";
@@ -2600,7 +2600,7 @@ test("Grundgerüst Brauen allgemein: vier Tiers, halb so oft verdorben, andertha
   const ninkasi = spielerin(spiel.zustand);
   const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "brauen_allgemein");
   assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
-  assert.deepEqual(spiel.daten.skillgruppen.brauen.sets, ["brauen_allgemein", "hygiene"]);
+  assert.deepEqual(spiel.daten.skillgruppen.brauen.sets, ["brauen_allgemein", "hygiene", "sumerische_tradition"]);
   const [lehrling, geselle, meister, goettlich] = tiers;
   const voll = (name) => stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
   const verderben = spiel.daten.regeln.brauen.verderben, misslingen = spiel.daten.regeln.brauen.absud.misslingen;
@@ -2645,4 +2645,42 @@ test("Grundgerüst Hygiene: zwei Tiers, mit Brauen allgemein ein Viertel des Ver
   voll(geselle);
   assert.equal(modifiziert(spiel, ninkasi, "brauen.retten", 0), 5 * jeStufe, "Geselle 5");
   assert.ok(5 * jeStufe < 100, "ein Restrisiko bleibt");
+});
+
+test("Grundgerüst Sumerische Tradition: vier Tiers, nur mit der Schule; seltener verdorben und sauer, stärker, höhere Güte, zweite Portionen", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const schule = "sumerische_tradition";
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "sumerische_tradition");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  assert.deepEqual([skillVon(spiel, lehrling).primaer, skillVon(spiel, lehrling).sekundaer], ["braukunde", "sinnlichkeit"]);
+  assert.deepEqual(skillVon(spiel, lehrling).voraussetzungen, [{ skill: "brauen_allgemein_lehrling", stufe: 3 }]);
+  assert.deepEqual(skillVon(spiel, meister).voraussetzungen, [{ skill: "brauen_allgemein_geselle", stufe: 3 }]);
+  assert.ok(spiel.daten.brauschulen[schule], "die Schule, deren Name der Tag ist, gibt es");
+  const stufe = (name, zahl) => stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[zahl - 1]);
+  const mit = (ziel, grund) => modifiziert(spiel, ninkasi, ziel, grund, { tags: [schule] });
+
+  stufe(lehrling, 1);
+  assert.deepEqual([mit("brauen.verderben", 100), mit("brauen.sauer", 100)], [90, 90], "Lehrling 1");
+  stufe(lehrling, 5);
+  assert.deepEqual([mit("brauen.verderben", 100), mit("brauen.sauer", 100)], [50, 50], "Lehrling 5: halb so oft verdorben und sauer");
+  assert.equal(modifiziert(spiel, ninkasi, "brauen.verderben", 100, { tags: ["reinheitsgebot"] }), 100, "mit einer anderen Schule nichts");
+
+  stufe(geselle, 5);
+  assert.equal(wirkungDerBrauerin(spiel, ninkasi, { schule }).mp, 125, "Geselle 5: ein Viertel stärker");
+  assert.deepEqual(wirkungDerBrauerin(spiel, ninkasi, {}), {}, "frei gebraut nichts");
+
+  stufe(meister, 1);
+  assert.equal(gueteDerBrauerin(spiel, ninkasi, 60, schule), 63);
+  stufe(meister, 5);
+  assert.equal(gueteDerBrauerin(spiel, ninkasi, 60, schule), 75);
+  assert.equal(gueteDerBrauerin(spiel, ninkasi, 90, schule), 100, "höchstens 100");
+  assert.equal(gueteDerBrauerin(spiel, ninkasi, 60), 60, "frei gebraut nichts");
+
+  stufe(goettlich, 1);
+  assert.equal(ueberflussChance(spiel, ninkasi, schule), 10);
+  stufe(goettlich, 5);
+  assert.equal(ueberflussChance(spiel, ninkasi, schule), 50);
+  assert.equal(ueberflussChance(spiel, ninkasi), 0, "frei gebraut nichts");
 });

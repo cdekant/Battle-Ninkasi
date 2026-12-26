@@ -162,6 +162,12 @@ test("Anzeige: die Vorschau nennt die Prozente der Brauerin, das Inventar, was d
   const gewaehlt = { ...zustand, mengen: { [malz.id]: 2 }, portionen: 1, schule: "sumerische_tradition" };
   const vorschau = fensterHtml({ spiel, daten, texte, version: "test" }, fensterOeffnen([], "brauen", gewaehlt));
   assert.match(vorschau, /Wirkung: LP 110 %, MP 120 %/);
+  assert.doesNotMatch(vorschau, /höchstens 100 %|eine zweite/, "ohne Skill weder Zuschlag auf die Güte noch zweite Portion");
+  ninkasi.modifikatoren = [{ ziel: "brauen.guete", art: "plus", betrag: 6 }, { ziel: "ueberfluss", art: "plus", betrag: 30 }];
+  const mitSkill = fensterHtml({ spiel, daten, texte, version: "test" }, fensterOeffnen([], "brauen", gewaehlt));
+  assert.match(mitSkill, /Güte \+6, höchstens 100 %/);
+  assert.match(mitSkill, /Jede Portion ergibt mit 30 % eine zweite/);
+  ninkasi.modifikatoren = [];
   assert.equal(befehlGeben(spiel, braubefehl(spiel, gewaehlt)).ok, true);
   const bier = ninkasi.inventar.map((id) => spiel.zustand.entitaeten[id]).find((stueck) => stueck.sud);
   const inventar = fensterHtml({ spiel, daten, texte, version: "test" }, fensterOeffnen([], "inventar", { gewaehlt: bier.id }));

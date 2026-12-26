@@ -8,7 +8,7 @@ export default {
   stoffwechsel_und_pegel: { text: "skillgruppe.stoffwechsel_und_pegel", sets: ["leber", "standfestigkeit", "lp_regeneration", "kampf_lp_regeneration", "mp_regeneration", "kampf_mp_regeneration", "pp_regeneration", "rauschgeist", "abwehr", "kampftrinken", "kampfrausch", "rauschkraft", "bierbauch", "durststrecke"] },
   wahrnehmung: { text: "skillgruppe.wahrnehmung", sets: ["fernsicht", "nachtsicht", "daemmersicht", "gespuer_wesen", "gespuer_schaetze", "gespuer_magie", "fallengespuer", "schleichen", "unauffaelligkeit", "kennerschaft"] },
   kampf: { text: "skillgruppe.kampf", sets: ["ausweichen", "entrinnen", "reaktion", "parieren", "abhaertung_hitze", "abhaertung_aetzendes", "abhaertung_strom", "abhaertung_kaelte", "faustkampf", "trunkene_faust", "ringen", "griffe", "nahkampf_allgemein", "kurze_klingen", "lange_klingen", "wuchtwaffen", "stangenwaffen", "zweihand", "zwei_waffen", "fechten", "waffenwechsel", "fernkampf_allgemein", "werfen", "spannwaffen", "schildkampf", "praezision", "bestreichen"] },
-  brauen: { text: "skillgruppe.brauen", sets: ["brauen_allgemein", "hygiene"] },
+  brauen: { text: "skillgruppe.brauen", sets: ["brauen_allgemein", "hygiene", "sumerische_tradition"] },
   anlagen_und_fallen: { text: "skillgruppe.anlagen_und_fallen", sets: [] },
   soziales: { text: "skillgruppe.soziales", sets: [] },
   magie: { text: "skillgruppe.magie", sets: ["magie_allgemein", "meditation", "fokus", "zerstoerung", "bann", "segen_und_fluch", "beschwoerung", "hellsicht", "alchemie", "magieabwehr"] },

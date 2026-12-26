@@ -13,7 +13,7 @@
 // Liest den Zustand nur; die Vorschau ist dieselbe Rechnung wie der Befehl (sudVorbereiten, systeme/brauen.js).
 
 import { gesteuerteEntitaet, entitaetMitId } from "../kern/zustand.js";
-import { zutatenIm, sudVorbereiten, verderbenChance, sauerChance, kesselBei, stueckeJePortionIm } from "../systeme/brauen.js";
+import { zutatenIm, sudVorbereiten, verderbenChance, sauerChance, gueteDerBrauerin, ueberflussChance, kesselBei, stueckeJePortionIm } from "../systeme/brauen.js";
 import { KENNZAHLEN, zielgebietFinden, SPONTAN, kulturBezug, umfeldDesSuds, bedingungenVerfehlt, verfehlteZielgebiete, zusatzGehaltsstufe } from "../systeme/sud.js";
 import { bedingungHinweisText } from "./logzeilen.js";
 import { aufgedeckteZielgebiete, istAbsudRezept, absudRezeptRechnen, kniffVon } from "../systeme/rezepte.js";
@@ -88,6 +88,9 @@ function vorschauHtml(spiel, texte, ninkasi, vorbereitet) {
   const gefaesse = vorbereitet.gefaesse >= vorbereitet.portionen ? "" : `<li class="schlimm">${text("log.abgelehnt.keine_gefaesse")}</li>`;
   // die Wirkung der Brauerin, Kultur und Zutaten, wo sie nicht 100 % ist (systeme/brauen.js wirkungDerBrauerin)
   const staerker = Object.entries(vorbereitet.wirkung ?? {}).map(([name, prozent]) => `${wirkungsnameText(spiel, text, name)} ${prozent} %`);
+  // Zuschlag auf die Güte und Chance auf eine zweite Portion (Brauschulen als Skills), nur wo es sie gibt
+  const gueteplus = gueteDerBrauerin(spiel, ninkasi, 0, vorbereitet.eingabe.schule);
+  const ueberfluss = ueberflussChance(spiel, ninkasi, vorbereitet.eingabe.schule);
   return `<h2>${text("ui.brauen.vorschau")}</h2>${netz}<table class="brau-vorschau">${zeilen.join("")}</table><ul>
     ${gefaesse}
     ${staerker.length ? `<li>${text("ui.brauen.verstaerkt", { liste: staerker.join(", ") })}</li>` : ""}
@@ -95,6 +98,8 @@ function vorschauHtml(spiel, texte, ninkasi, vorbereitet) {
     <li>${text("ui.brauen.restzucker", { wert: achsenwertText("stammwuerze", vorbereitet.gaerung.restzucker) })}</li>
     <li>${text("ui.brauen.verderben", { prozent: verderbenChance(spiel, ninkasi, vorbereitet) })}</li>
     <li>${text("ui.brauen.sauer", { prozent: sauerChance(spiel, ninkasi, vorbereitet) })}</li>
+    ${gueteplus ? `<li>${text("ui.brauen.guete", { punkte: gueteplus })}</li>` : ""}
+    ${ueberfluss ? `<li>${text("ui.brauen.ueberfluss", { prozent: ueberfluss })}</li>` : ""}
     <li>${text("ui.brauen.erreichbar")}: ${erreichbar.length ? erreichbar.join(", ") : text("ui.nichts")}</li>
     ${hinweis}
   </ul>`;
