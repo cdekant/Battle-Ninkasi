@@ -577,6 +577,14 @@ const HYGIENE = { set: "hygiene", primaer: "klugheit", sekundaer: "braukunde" };
 // Überfließender Kessel +10 je Stufe auf ueberfluss: jede Portion ergibt mit 10 bis 50 % eine zweite
 const SUMERISCHE_TRADITION = { set: "sumerische_tradition", primaer: "braukunde", sekundaer: "sinnlichkeit" };
 
+// Spontane Gärung: Brauschule des Wagnisses, hängt gestaffelt an Brauen allgemein; wirkt nur mit der Schule
+// spontane_gaerung, deren Name der Tag ist; ihre Ausreißer und Launen stehen an der Schule (src/systeme/brauschulen.js).
+// Lehrling -10 % je Stufe auf brauen.verderben (mal 0,9 bis 0,5), Geselle +20 Punkte je Stufe auf ausreisser.plus
+// (prächtige Sude +70 bis +150 statt +50 % Wirkung), Meister Glückliche Hand +6 Punkte je Stufe auf ausreisser.praechtig
+// (56 bis 80 statt 50 % der Ausreißer sind prächtig), göttlich Laune der Luft +20 Punkte je Stufe auf ausreisser.laune
+// (20 bis 100 % der prächtigen Sude tragen einen zufälligen Zustand)
+const SPONTANE_GAERUNG = { set: "spontane_gaerung", primaer: "braukunde", sekundaer: "trinkfestigkeit" };
+
 // Psi allgemein: Grundset der Psi (Spieldesign in docs/Skills.md, Psi), Voraussetzung für Disziplinen und die Sets quer zu
 // ihnen; ohne Krits (die trägt die Schärfe) und ohne Rückschlag und Kontrollverlust (die trägt die Selbstbeherrschung).
 // Lehrling -10 % je Stufe auf risiko.fehlschlag (mal 0,9 bis 0,5; nüchtern 30 → 15 %, bei 6 ‰ 5 → 3 %): Prozente statt
@@ -1336,6 +1344,18 @@ export default {
     jeStufe: [{ ziel: "brauen.guete", tag: "sumerische_tradition", art: "plus", betrag: 3 }],
   },
   sumerische_tradition_goettlich: { ...SUMERISCHE_TRADITION, text: "skill.sumerische_tradition_goettlich", tier: 4, jeStufe: [{ ziel: "ueberfluss", tag: "sumerische_tradition", art: "plus", betrag: 10 }] },
+  spontane_gaerung_lehrling: {
+    ...SPONTANE_GAERUNG, text: "skill.spontane_gaerung_lehrling", tier: 1,
+    voraussetzungen: [{ skill: "brauen_allgemein_lehrling", stufe: 3 }],
+    jeStufe: [{ ziel: "brauen.verderben", tag: "spontane_gaerung", art: "prozent", betrag: -10 }],
+  },
+  spontane_gaerung_geselle: { ...SPONTANE_GAERUNG, text: "skill.spontane_gaerung_geselle", tier: 2, jeStufe: [{ ziel: "ausreisser.plus", tag: "spontane_gaerung", art: "plus", betrag: 20 }] },
+  spontane_gaerung_meister: {
+    ...SPONTANE_GAERUNG, text: "skill.spontane_gaerung_meister", tier: 3,
+    voraussetzungen: [{ skill: "brauen_allgemein_geselle", stufe: 3 }],
+    jeStufe: [{ ziel: "ausreisser.praechtig", tag: "spontane_gaerung", art: "plus", betrag: 6 }],
+  },
+  spontane_gaerung_goettlich: { ...SPONTANE_GAERUNG, text: "skill.spontane_gaerung_goettlich", tier: 4, jeStufe: [{ ziel: "ausreisser.laune", tag: "spontane_gaerung", art: "plus", betrag: 20 }] },
   magie_allgemein_lehrling: { ...MAGIE_ALLGEMEIN, text: "skill.magie_allgemein_lehrling", tier: 1, jeStufe: MAGIE_ALLGEMEIN_JE_TIER[0] },
   magie_allgemein_geselle: { ...MAGIE_ALLGEMEIN, text: "skill.magie_allgemein_geselle", tier: 2, jeStufe: MAGIE_ALLGEMEIN_JE_TIER[1] },
   magie_allgemein_meister: { ...MAGIE_ALLGEMEIN, text: "skill.magie_allgemein_meister", tier: 3, jeStufe: MAGIE_ALLGEMEIN_JE_TIER[2] },

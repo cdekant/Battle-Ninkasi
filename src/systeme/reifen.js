@@ -3,7 +3,8 @@
 // Stufen: regeln.brauen.stufen = [{ name, wirkung, abStammwuerze?, saeure?, adjektiv? }] in ihrer Reihenfolge; ein Sud
 //   trägt seine Stufe in sud.stufe, die Wirkung beim Trinken ist wirkung Prozent (systeme/sud.js wirkungBerechnen); eine
 //   Stufe mit abStammwuerze überspringt ein schwächerer Sud; saeure kommt beim Erreichen der Stufe auf die Säure;
-//   adjektiv steht am Getränk (Komponente adjektive, kern/ereignisse.js adjektiveVon)
+//   adjektiv steht am Getränk (Komponente adjektive, kern/ereignisse.js adjektiveVon), davor das eines Ausreißers
+//   (sud.ausreisser, systeme/brauschulen.js, aus regeln.brauen.ausreisserAdjektive), das der Sud über alle Stufen behält
 //   Nach der letzten Stufe wird das Getränk zu regeln.brauen.essig (eine Zutat), mit derselben Anzahl.
 // Dauer jeder Stufe (dauerDerStufen): regeln.brauen.reifen.grund mal (100 + Zuschlag) Prozent, höchstens hoechstens
 //   Prozent; der Zuschlag ist je Achse in reifen.gewichte deren Wert mal Gewicht durch 100, dazu Güte mal reifen.guete
@@ -39,15 +40,16 @@ export function dauerDerStufen(spiel, wesen, sud) {
 // plant die nächste ein
 export function stufenBeginnen(spiel, wesen, getraenk, verdorben) {
   const stufe = verdorben ? stufeVon(spiel.daten, brauregeln(spiel.daten).verdorben.stufe) : stufenVon(spiel.daten)[0];
-  stufeSetzen(getraenk, stufe);
+  stufeSetzen(spiel.daten, getraenk, stufe);
   getraenk.verdirbt = { nach: dauerDerStufen(spiel, wesen, getraenk.sud) };
   getraenk.verdirbtUm = spiel.zustand.zeit + getraenk.verdirbt.nach;
   verderbenEinplanen(spiel.zustand, getraenk);
 }
 
-function stufeSetzen(getraenk, stufe) {
+function stufeSetzen(daten, getraenk, stufe) {
   getraenk.sud.stufe = stufe.name;
-  if (stufe.adjektiv) getraenk.adjektive = [stufe.adjektiv];
+  const adjektive = [brauregeln(daten).ausreisserAdjektive?.[getraenk.sud.ausreisser], stufe.adjektiv].filter(Boolean);
+  if (adjektive.length) getraenk.adjektive = adjektive;
   else delete getraenk.adjektive;
 }
 
@@ -74,7 +76,7 @@ anmelden("verderben", "sud", (spiel, gegenstand) => {
   }
   const achse = brauregeln(daten).verdorben.achse;
   if (stufe.saeure) gegenstand.sud.profil[achse] = Math.min(brauregeln(daten).achsen[achse].hoechstens, gegenstand.sud.profil[achse] + stufe.saeure);
-  stufeSetzen(gegenstand, stufe);
+  stufeSetzen(daten, gegenstand, stufe);
   gegenstand.verdirbtUm = zustand.zeit + gegenstand.verdirbt.nach;
   verderbenEinplanen(zustand, gegenstand);
   // im Gepäck neu einsortieren: ein gleicher Stapel derselben Stufe nimmt ihn auf

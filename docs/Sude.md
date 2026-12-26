@@ -60,19 +60,27 @@ Regeln:
 
 Daten:
 
-+ `brauschulen: { <name>: { text, aromen?, modifikatoren? } }` (Grundgerüst leer); `aromen` kommen wie die der Kultur zum Profil, `modifikatoren` wirken auf `brauen.unschaerfe`, `brauen.vertraegt`, `brauen.verderben`, die Wirkung (`brauen.wirkung`, siehe Wirkung) und jeden anderen Wert
++ `brauschulen: { <name>: { text, aromen?, modifikatoren?, gaerungsarten?, ausreisser?, launen? } }` (Grundgerüst leer); `aromen` kommen wie die der Kultur zum Profil, `modifikatoren` wirken auf `brauen.unschaerfe`, `brauen.vertraegt`, `brauen.verderben`, die Wirkung (`brauen.wirkung`, siehe Wirkung) und jeden anderen Wert
++ `gaerungsarten`: Liste aus `regeln.brauen.gaerungsarten`; nur mit einer Kultur dieser Gärungsart braut die Schule, ohne Angabe mit jeder
++ `ausreisser: { chance, praechtig, plus, minus }`: Chance eines Ausreißers je Sud, Anteil der prächtigen daran, Zuschlag eines prächtigen und Abzug eines faden auf die Wirkung, alles in Prozent
++ `launen: { gehalt, zustaende: [name] }`: Zustände mit fester `dauer`, die ein prächtiger Sud als Zusatz tragen kann, mit diesem Gehalt; braucht `ausreisser`
 + Am Wesen `brauschulen: [name]`, die Schulen, die es kennt; Ninkasi beginnt ohne
 
 Schnittstellen (`src/systeme/brauschulen.js`):
 
 + `brauschuleLernen(spiel, wesen, name)` und der Baustein `brauschule_lernen { brauschule }` (Parameterart `brauschule`); Meldungen `brauschule_gelernt` und `brauschule_bekannt` (mit `brauschule`)
 + Modifikatorquelle `brauschulen`: die Modifikatoren der bekannten Schulen, jeder mit dem Namen seiner Schule als Tag; `schulumstaende(schule)` gibt die Umstände der Abfragen beim Brauen (`{ tags: [schule] }`, siehe [Wirkungen.md](Wirkungen.md), Modifikatoren)
++ `schulePasstZurGaerung(daten, schule, gaerungsart)` für die Ablehnung `schule_gaerungsart`
++ `ausreisserDerSchule(spiel, wesen, schule)` gibt `{ praechtig, fade, plus, minus, laune }` nach den Modifikatoren der Brauerin oder null, für Befehl und Vorschau; Ziele, je mit dem Tag der Schule: `ausreisser.praechtig` (Anteil, 0 bis 100), `ausreisser.plus`, `ausreisser.laune` (Grundwert 0)
 + `bedingungHinweisMelden(spiel, wesen, verfehlt)` (siehe Zielgebiete)
 
 Regeln:
 
 + Ohne Schule wird frei gebraut wie bisher; eine Schule gilt für den einen Sud, für den sie gewählt ist, und zählt für die Bedingungen der Zielgebiete
-+ Die Modifikatoren einer Schule wirken nur beim Brauen mit ihr, weil die Abfragen ihren Tag mitbringen; Skills steuern Modifikatoren mit demselben Tag bei (Set `sumerische_tradition`, siehe [Skills.md](Skills.md), Sumerische Tradition)
++ Die Modifikatoren einer Schule wirken nur beim Brauen mit ihr, weil die Abfragen ihren Tag mitbringen; Skills steuern Modifikatoren mit demselben Tag bei (Sets `sumerische_tradition` und `spontane_gaerung`, siehe [Skills.md](Skills.md), Brauschulen)
++ Ausreißer: nach dem Gelingen würfelt `ausreisser` (1 bis 100), ob der Sud prächtig, fade oder keines von beiden wird, auch wenn er nur sauer geriet; der Prozentsatz ändert nach allen Modifikatoren jeden Eintrag von `sud.wirkung` (abgerundet), Pegel, Güte und Zusätze nicht; `sud.ausreisser` (`"praechtig"` oder `"fade"`) bleibt über alle Stufen und gibt das Adjektiv am Getränk (`regeln.brauen.ausreisserAdjektive`); Meldungen `sud_praechtig`, `sud_fade`
++ Laune: ein prächtiger Sud ohne eigenen Zusatz würfelt `laune` um einen Zustand der Liste, der wie ein Zusatz aus Kräutern festgeschrieben wird (siehe Wirkung); Meldung `laune_der_luft` mit `zustand`
++ Ein verdorbener Sud wird nie zum Ausreißer; ohne eine Schule mit `ausreisser` fällt kein Wurf
 + Der Absud kennt keine Schule
 
 ## Befehl
@@ -89,7 +97,7 @@ Daten:
 Schnittstellen (`src/systeme/brauen.js`):
 
 + Befehl `brauen { kessel?: { x, y }, portionen?, zutaten: [{ gegenstandId, menge }], verfahren?: { gewuerz }, kultur?, absicht?, schule? }`; `schule` eine Brauschule der Brauerin (siehe Brauschulen); ohne Kultur ein Absud (siehe Absud); ohne `kessel` der erste Kessel neben oder unter der Brauerin (eigenes Feld, dann die Nachbarn zeilenweise; auf einem Feld zuerst das Gelände, dann ein Kessel am Boden, einer im Gepäck zählt nicht); ohne `portionen` so viele, wie Kessel und leere Gefäße erlauben, mindestens 1
-+ Ablehnungen: `im_kampf`, `kein_kessel`, `keine_zutaten`, `keine_zutat`, `zu_viel` (mehr, als der Stapel hat), `kessel_voll` (mehr Stück als Portionen x `stueckeJePortion` des Kessels), `zu_viele_portionen` (mehr, als der Kessel hergibt), `kultur_unbekannt`, `schule_unbekannt` (eine Schule, die die Brauerin nicht kennt), `keine_flora` (spontan auf einer Ebene ohne Flora), `keine_gefaesse` (weniger leere Gefäße als Portionen), `ungueltig` (Menge oder Portionen unter 1, dieselbe Zutat zweimal, unbekanntes Verfahren)
++ Ablehnungen: `im_kampf`, `kein_kessel`, `keine_zutaten`, `keine_zutat`, `zu_viel` (mehr, als der Stapel hat), `kessel_voll` (mehr Stück als Portionen x `stueckeJePortion` des Kessels), `zu_viele_portionen` (mehr, als der Kessel hergibt), `kultur_unbekannt`, `schule_unbekannt` (eine Schule, die die Brauerin nicht kennt), `schule_gaerungsart` (die Schule braut nicht mit der Gärungsart dieser Kultur), `keine_flora` (spontan auf einer Ebene ohne Flora), `keine_gefaesse` (weniger leere Gefäße als Portionen), `ungueltig` (Menge oder Portionen unter 1, dieselbe Zutat zweimal, unbekanntes Verfahren)
 + Meldungen: `gebraut`, `gebraut_getroffen` (mit `zielgebiet`), `gebraut_verdorben`, je mit `wer`, `was` und `anzahl`; `kessel_fliesst_ueber` mit `wer` und `anzahl` (die zweiten Portionen, in `anzahl` der Meldung davor schon enthalten); `verderber_entsteht` mit `was` und `kessel` (dazu `beschworen` ohne `wer`); danach vielleicht `bedingung_verfehlt` (siehe Zielgebiete)
 + `kesselUm(spiel, wesen)` gibt alle Kessel neben oder unter dem Wesen, je Feld einer (`{ x, y, kessel, gelaende }` oder `{ x, y, kessel, gegenstandId }`, das eigene Feld zuerst; ohne einen davon der Kessel aus der Hand `{ x, y, kessel, hand: true }`), `kesselBei(spiel, wesen, feld?)` daraus den auf dem Feld oder den ersten oder null, `stueckeJePortionIm(daten, kessel)`
 + `sudVorbereiten(spiel, wesen, befehl)` prüft und rechnet die Vorschau (`{ grund }` oder `{ kessel, eingabe, mitte, gaerung, unschaerfe, bereich, erreichbar, fuellung, fassen, portionen, gefaesse }`), ohne Kampf und Gefäße zu prüfen; `fassen` ist die höchste Füllung für diese Portionen, `erreichbar` nennt nur aufgedeckte Zielgebiete, `rezept` den Schlüssel des Rezepts, nach dem gebraut wird, oder null; `verderbenChance`, `sauerChance`, `kesselBei`, `zutatenIm`, `gefaesseIm`
@@ -105,7 +113,7 @@ Regeln:
 + Spontan gegoren ist die Unschärfe zusätzlich mal `regeln.brauen.spontan.unschaerfe` Prozent
 + Ein verdorbener Sud wird `verdorben.getraenk`, seine Achse `verdorben.achse` steigt um `plus`, er hat die Güte `verdorben.guete`, kein Zielgebiet und beginnt seine Stufen bei `verdorben.stufe`; mit `verderber.chance` entsteht über den Baustein `beschwoeren` ein Verderber auf einem freien Feld neben dem Kessel (`verderberWuerfeln` in `src/systeme/reifen.js`)
 + Zutaten und je Portion ein Gefäß sind verbraucht, in der Reihenfolge des Gepäcks
-+ Jede Portion ist ein Gegenstand aus `regeln.brauen.getraenk` mit dem gerundeten Profil in `sud: { profil, zielgebiet, guete, rezept?, charge? }` (`rezept`, wenn ein gefundenes Rezept oder ein Hausrezept sein Zielgebiet traf, sonst `charge`, siehe Nebel und Rezepte), dem Text des getroffenen Zielgebiets, `wirdZu` ihres Gefäßes und dem Gewicht des Gefäßes plus `gewichtJePortion`; gleiche Portionen stapeln, weil sie in allen Komponenten gleich sind (siehe [Gegenstaende.md](Gegenstaende.md), Inventar)
++ Jede Portion ist ein Gegenstand aus `regeln.brauen.getraenk` mit dem gerundeten Profil in `sud: { profil, zielgebiet, guete, rezept?, charge?, ausreisser? }` (`rezept`, wenn ein gefundenes Rezept oder ein Hausrezept sein Zielgebiet traf, sonst `charge`, siehe Nebel und Rezepte), dem Text des getroffenen Zielgebiets, `wirdZu` ihres Gefäßes und dem Gewicht des Gefäßes plus `gewichtJePortion`; gleiche Portionen stapeln, weil sie in allen Komponenten gleich sind (siehe [Gegenstaende.md](Gegenstaende.md), Inventar)
 + Ein Sud kostet `aktionen.brauen`, gebraut wird nur außerhalb des Kampfes (`imKampf`, siehe [Wesen.md](Wesen.md), Kampfzustand)
 
 ## Wirkung
@@ -146,7 +154,7 @@ Regeln:
 
 Daten:
 
-+ `regeln.brauen.stufen`: `[{ name, wirkung, abStammwuerze?, saeure?, adjektiv? }]` in ihrer Reihenfolge (Probe: frisch 100, reif 110 ab 16 °P, schal 80, sauer 60 mit +20 Säure); `wirkung` in Prozent des Budgets, `adjektiv` steht am Getränk
++ `regeln.brauen.stufen`: `[{ name, wirkung, abStammwuerze?, saeure?, adjektiv? }]` in ihrer Reihenfolge (Probe: frisch 100, reif 110 ab 16 °P, schal 80, sauer 60 mit +20 Säure); `wirkung` in Prozent des Budgets, `adjektiv` steht am Getränk, hinter dem eines Ausreißers (siehe Brauschulen)
 + `regeln.brauen.essig`: der Gegenstand nach der letzten Stufe
 + `regeln.brauen.reifen: { grund, gewichte: { <achse>: gewicht }, guete, hoechstens }`
 + Am Getränk: `sud.stufe`, `verdirbt: { nach }` (Dauer jeder Stufe), `verdirbtUm` und die Komponente `adjektive` (siehe [Gegenstaende.md](Gegenstaende.md), Verschleiß)
@@ -272,7 +280,7 @@ Regeln:
 + `tests/reifen.test.js` (Dauer der Stufen, Stufen bis zum Essig, Reife nur für starke Sude, Stapeln je Stufe, Wirkung je Stufe, die drei Ausgänge des Wurfs, Verderber neben dem Kessel, Flora je Ebene, spontane Gärung im Befehl und im Fenster, Datenprüfung)
 + `tests/absud.test.js` (Richtung, Mächtigkeit, Absicht und Misslingen, die drei Ausgänge, Trinken und Werfen, Abstufungen, Vermutung und Wissen über Kräuter samt Vorwissen, Braufenster mit Balken, Datenprüfung)
 + + `tests/kulturen.test.js` (Formen mit Merkmalen, Gewinnen neben dem Wesen in beide Richtungen, Rest nach dem Tod und sein Vergehen, Platztausch und Vorsatz angreifen, Datenprüfung, Start ohne Kultur)
-+ `tests/brauschulen.test.js` (jede Art von Bedingung, Vorrang und Rückfall, Schule im Befehl mit Profil und Modifikatoren nur mit ihrem Tag, Hausrezept mit Schule, Hinweis verborgen und aufgedeckt, Braufenster, Lernen, Hinweistext, Datenprüfung)
++ `tests/brauschulen.test.js` (jede Art von Bedingung, Vorrang und Rückfall, Schule im Befehl mit Profil und Modifikatoren nur mit ihrem Tag, Hausrezept mit Schule, Gärungsart der Schule, Ausreißer und Launen, Hinweis verborgen und aufgedeckt, Braufenster, Lernen, Hinweistext, Datenprüfung)
 + `tests/wirkung.test.js` (Rechnung mit Prozenten von Brauerin und Trinkerin, Schule nur mit ihrem Tag, eigene Modifikatoren, Kultur und Merkmal, Zutaten verdünnt, Tags des Umfelds und Vorschau ohne Zielgebiet, Trinken, Anzeige in Vorschau und Inventar, Datenprüfung)
 + `tests/zusaetze.test.js` (Gehalt verdünnt und zusammengezählt, Gehaltsstufe nach Schwellen, Aufheben verschiedener Zustände, die Schule erlaubt zwei, Dauer mit Modifikator, Trinken mit Stärke und Dauer, Schwächung durch die Stufe, Vorschau mit unbekanntem Kraut und Warnung, Inventar, Datenprüfung)
 + `tests/rezeptbuch.test.js` (eigenes Zielgebiet nur nach Rezept, verborgen ohne Hinweis, aufgedeckt mit, Kniff und Gelingen, Kräuter im Sud kennenlernen, Fenster Rezeptbuch mit Tasten und Inhalt, Marke im Spinnennetz und im Braufenster, Datenprüfung)

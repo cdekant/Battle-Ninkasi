@@ -434,6 +434,7 @@ export default {
   "rezept.dunkles_bier": "Dunkles Bier nach Art des Tempels",
   "rezept.saeureschutz": "Sauerhonig gegen Säure",
   "brauschule.sumerische_tradition": "Sumerische Tradition",
+  "brauschule.spontane_gaerung": "Spontane Gärung",
   "brauschule.reinheitsgebot": "Reinheitsgebot",
   "zielgebiet.reines_bier": {
     geschlecht: "n", adjektive: ["adjektiv.rein"],

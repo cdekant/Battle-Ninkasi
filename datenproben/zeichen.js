@@ -67,6 +67,7 @@ export default {
     tontafel_dunkles_bier: { zeichen: "?", farbe: "#c9a27a" },
     tontafel_saeureschutz: { zeichen: "?", farbe: "#c9a27a" },
     tontafel_sumerische_tradition: { zeichen: "?", farbe: "#c9a27a" },
+    tontafel_spontane_gaerung: { zeichen: "?", farbe: "#c9a27a" },
     tontafel_reinheitsgebot: { zeichen: "?", farbe: "#c9a27a" },
     tontafel_kontrolle_beherrschung: { zeichen: "?", farbe: "#b07ad8" },
     tontafel_kontrolle_zwietracht: { zeichen: "?", farbe: "#b07ad8" },

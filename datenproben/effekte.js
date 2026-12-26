@@ -222,6 +222,9 @@ export default {
   brauschule_sumerische_tradition: {
     schritte: [{ baustein: "brauschule_lernen", brauschule: "sumerische_tradition" }],
   },
+  brauschule_spontane_gaerung: {
+    schritte: [{ baustein: "brauschule_lernen", brauschule: "spontane_gaerung" }],
+  },
   brauschule_reinheitsgebot: {
     schritte: [{ baustein: "brauschule_lernen", brauschule: "reinheitsgebot" }],
   },

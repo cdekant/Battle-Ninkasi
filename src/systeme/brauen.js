@@ -15,8 +15,9 @@
 //              gebraut); sie verschiebt das Profil, ihre Modifikatoren wirken (Tag der Schule) und sie zählt für die
 //              Bedingungen der Zielgebiete (systeme/sud.js); der Absud kennt keine Schule
 //   Ablehnungen: im_kampf, kein_kessel, keine_zutaten, keine_zutat, zu_viel, kessel_voll, zu_viele_portionen,
-//                kultur_unbekannt, schule_unbekannt, keine_flora (spontan auf einer Ebene ohne Flora), keine_gefaesse (weniger leere Gefäße
-//                als Portionen), ungueltig
+//                kultur_unbekannt, schule_unbekannt, schule_gaerungsart (die Schule braut nicht mit dieser Kultur),
+//                keine_flora (spontan auf einer Ebene ohne Flora), keine_gefaesse (weniger leere Gefäße als Portionen),
+//                ungueltig
 // Ablauf: der Wurf "brauen" setzt je Achse den Punkt im Bereich der Vorschau, der Wurf "verderben" (1 bis 100)
 // entscheidet: bis zur Chance des Verderbens verdorben (dann vielleicht ein Verderber, systeme/reifen.js), bis zu ihr plus
 // regeln.brauen.schwach.chance sauer (die Säure steigt um schwach.plus), sonst gelungen; brauen.retten verschiebt einen
@@ -26,6 +27,11 @@
 // auf die Güte eines Suds, der nicht verdorben ist, höchstens 100; ueberfluss (Prozent, Grundwert 0, ohne Chance kein
 // Wurf "ueberfluss"): je Portion eine zweite, solange leere Gefäße da sind, nicht bei einem verdorbenen Sud und nicht im
 // Absud; Meldung kessel_fliesst_ueber mit wer und anzahl nach der des Suds.
+// Ausreißer (Schulen mit ausreisser, systeme/brauschulen.js): ein Wurf "ausreisser" (1 bis 100) macht einen nicht
+// verdorbenen Sud prächtig oder fade; das ändert jeden Eintrag von sud.wirkung und steht in sud.ausreisser ("praechtig"
+// oder "fade", Adjektiv am Getränk, systeme/reifen.js); ein prächtiger ohne Zusatz würfelt "laune" um einen zufälligen
+// Zustand aus launen. Meldungen sud_praechtig und sud_fade mit wer, danach laune_der_luft mit wer und zustand. Ohne eine
+// solche Schule fällt kein Wurf.
 // Meldungen: gebraut (ohne Zielgebiet), gebraut_getroffen (mit zielgebiet), gebraut_verdorben, je mit wer, was, anzahl;
 // danach bedingung_verfehlt, wenn der Punkt in einem Zielgebiet liegt, dessen Bedingungen der Sud verfehlt
 // (systeme/brauschulen.js)
@@ -64,11 +70,11 @@ import { aufgedeckteZielgebiete, rezeptFinden, nachDemSud, nachDemAbsud, nachAbs
 import { stufenBeginnen, verderberWuerfeln } from "./reifen.js";
 import { POLE, gegenpol, absudregeln, absudVorbereiten, ausgangWuerfeln, getraenkFuer, krautKennenlernen } from "./absud.js";
 import { erkennen } from "./kennen.js";
-import { schulumstaende, bedingungHinweisMelden } from "./brauschulen.js";
+import { schulumstaende, schulePasstZurGaerung, ausreisserDerSchule, bedingungHinweisMelden } from "./brauschulen.js";
 import {
   brauregeln, achsenVon, sudRechnen, unschaerfeBerechnen, kulturdatenVon, SPONTAN, bereichBerechnen, zielgebietFinden, erreichbareZielgebiete,
   profilRunden, gueteRunden, wirkungBerechnen, umfeldDesSuds, verfehlteZielgebiete, wirkungsnamenVon, wirkungsziele, WIRKUNG_BRAUEN,
-  WIRKUNG_TRINKEN, zutatenModifikatoren, wirkungsTagsBeimBrauen, zielgebietTags, zusatzGehalte,
+  WIRKUNG_TRINKEN, zutatenModifikatoren, wirkungsTagsBeimBrauen, zielgebietTags, zusatzGehalte, gaerungsartVon,
 } from "./sud.js";
 
 // Felder um die Brauerin in fester Reihenfolge, das eigene zuerst
@@ -137,6 +143,7 @@ export function sudVorbereiten(spiel, wesen, befehl) {
   if (kultur !== null && kultur !== SPONTAN && !(wesen.kulturen || []).includes(kultur)) return { grund: "kultur_unbekannt" };
   const schule = befehl.schule ?? null;
   if (schule !== null && !(wesen.brauschulen || []).includes(schule)) return { grund: "schule_unbekannt" };
+  if (kultur !== null && !schulePasstZurGaerung(spiel.daten, schule, gaerungsartVon(spiel.daten, kultur, flora))) return { grund: "schule_gaerungsart" };
   if (!Array.isArray(befehl.zutaten) || befehl.zutaten.length === 0) return { grund: "keine_zutaten" };
   const zutaten = [], gesehen = new Set();
   let fuellung = 0;
@@ -304,7 +311,38 @@ function ergebnisBestimmen(spiel, wesen, vorbereitet) {
   const ergebnis = ergebnisAusPunkt(spiel, punkt, { verderben: verderbenChance(spiel, wesen, vorbereitet), sauer: sauerChance(spiel, wesen, vorbereitet), rezept: vorbereitet.rezept, umfeld });
   if (!ergebnis.verdorben) ergebnis.sud.guete = gueteDerBrauerin(spiel, wesen, ergebnis.sud.guete, vorbereitet.eingabe.schule);
   wirkungFestschreiben(spiel, wesen, ergebnis.sud, { ...umfeld, zusatz: vorbereitet.zusatz, gehalte: vorbereitet.gehalte });
+  if (!ergebnis.verdorben) ausreisserWuerfeln(spiel, wesen, ergebnis.sud, umfeld);
   return ergebnis;
+}
+
+// Würfelt den Ausreißer einer Schule und die Laune eines prächtigen Suds und schreibt beides in den Sud (siehe Kopf)
+function ausreisserWuerfeln(spiel, wesen, sud, umfeld) {
+  const chancen = ausreisserDerSchule(spiel, wesen, umfeld.schule);
+  if (!chancen) return;
+  const wurf = wurfGanzzahl(spiel, "ausreisser", 1, 100);
+  if (wurf > chancen.praechtig + chancen.fade) return;
+  sud.ausreisser = wurf <= chancen.praechtig ? "praechtig" : "fade";
+  const prozent = sud.ausreisser === "praechtig" ? 100 + chancen.plus : 100 - chancen.minus;
+  const wirkung = {};
+  for (const name of wirkungsnamenVon(spiel.daten)) {
+    const neu = Math.floor(((sud.wirkung?.[name] ?? 100) * prozent) / 100);
+    if (neu !== 100) wirkung[name] = neu;
+  }
+  if (Object.keys(wirkung).length) sud.wirkung = wirkung;
+  else delete sud.wirkung;
+  if (sud.ausreisser !== "praechtig" || sud.zusaetze || chancen.laune <= 0 || !wurfProzent(spiel, "laune", chancen.laune)) return;
+  const { gehalt, zustaende } = spiel.daten.brauschulen[umfeld.schule].launen;
+  const zustand = zustaende[wurfGanzzahl(spiel, "laune", 0, zustaende.length - 1)];
+  const zusaetze = zusaetzeDerBrauerin(spiel, wesen, { ...umfeld, zielgebiet: sud.zielgebiet, gehalte: { [zustand]: gehalt } });
+  if (Object.keys(zusaetze).length) sud.zusaetze = zusaetze;
+}
+
+// Meldet einen Ausreißer und seine Laune: ein Zusatz, den die Zutaten nicht gaben
+function ausreisserMelden(spiel, akteur, vorbereitet, sud) {
+  if (!sud.ausreisser) return;
+  melden(spiel, `sud_${sud.ausreisser}`, { wer: bezugAuf(akteur) });
+  const laune = Object.keys(sud.zusaetze ?? {}).find((zustand) => vorbereitet.gehalte[zustand] === undefined);
+  if (laune) melden(spiel, "laune_der_luft", { wer: bezugAuf(akteur), zustand: laune });
 }
 
 // Ergebnis aus dem Punkt eines Suds, für den Kessel: der Wurf "verderben"
@@ -373,6 +411,7 @@ anmelden("befehle", "brauen", {
     });
     const art = ergebnis.typ !== brauregeln(spiel.daten).getraenk ? "gebraut_verdorben" : ergebnis.sud.zielgebiet ? "gebraut_getroffen" : "gebraut";
     melden(spiel, art, { wer: bezugAuf(akteur), was: { ...bezugAuf(portion), anzahl: portionen }, anzahl: portionen, zielgebiet: ergebnis.sud.zielgebiet });
+    ausreisserMelden(spiel, akteur, vorbereitet, ergebnis.sud);
     if (mehr) melden(spiel, "kessel_fliesst_ueber", { wer: bezugAuf(akteur), anzahl: mehr });
     const hausrezept = art === "gebraut_getroffen" ? nachDemSud(spiel, akteur, vorbereitet, ergebnis.sud.zielgebiet) : null;
     if (hausrezept) zumHausrezept(spiel, akteur, portion, hausrezept);

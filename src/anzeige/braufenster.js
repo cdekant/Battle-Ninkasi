@@ -19,7 +19,7 @@ import { bedingungHinweisText } from "./logzeilen.js";
 import { aufgedeckteZielgebiete, istAbsudRezept, absudRezeptRechnen, kniffVon } from "../systeme/rezepte.js";
 import { absudregeln, krautUnbekannt, POLE, getraenkFuer } from "../systeme/absud.js";
 import { braubefehl, rezepteImBuch, auswahlVon, wertVon, SCHALTER } from "../eingabe/brauen.js";
-import { bedingungHinweis } from "../systeme/brauschulen.js";
+import { bedingungHinweis, ausreisserDerSchule } from "../systeme/brauschulen.js";
 import { fensterinhaltAnmelden, buchstabeHtml, zielAttribut, wirkungsnameText, zusatzText } from "./fenster.js";
 import { spinnennetzSvg, achsenBeschriftungen } from "./spinnennetz.js";
 
@@ -72,6 +72,7 @@ function vorschauHtml(spiel, texte, ninkasi, vorbereitet) {
     bereich: vorbereitet.bereich ?? null, punkt: vorbereitet.mitte ?? null, marke, umrisse, beschriftungen: achsenBeschriftungen(achsen, text), titel: text("ui.brauen.vorschau"),
   })}</div>`;
   if (vorbereitet.grund) return `<h2>${text("ui.brauen.vorschau")}</h2>${netz}<p class="leise">${text(`log.abgelehnt.${vorbereitet.grund}`)}</p>`;
+  const ausreisser = ausreisserDerSchule(spiel, ninkasi, vorbereitet.eingabe.schule);
   const zeilen = Object.entries(vorbereitet.bereich).map(([achse, [unten, oben]]) => {
     const bereich = unten === oben ? achsenwertText(achse, unten) : `${achsenwertText(achse, unten)} – ${achsenwertText(achse, oben)}`;
     return `<tr${KENNZAHLEN.includes(achse) ? ' class="kennzahl"' : ""}><td>${text(`achse.${achse}`)}</td><td>${bereich}</td></tr>`;
@@ -100,6 +101,8 @@ function vorschauHtml(spiel, texte, ninkasi, vorbereitet) {
     <li>${text("ui.brauen.sauer", { prozent: sauerChance(spiel, ninkasi, vorbereitet) })}</li>
     ${gueteplus ? `<li>${text("ui.brauen.guete", { punkte: gueteplus })}</li>` : ""}
     ${ueberfluss ? `<li>${text("ui.brauen.ueberfluss", { prozent: ueberfluss })}</li>` : ""}
+    ${ausreisser ? `<li>${text("ui.brauen.praechtig", { prozent: ausreisser.praechtig, plus: ausreisser.plus })}</li><li>${text("ui.brauen.fade", { prozent: ausreisser.fade, minus: ausreisser.minus })}</li>` : ""}
+    ${ausreisser?.laune && !Object.keys(vorbereitet.zusaetze).length ? `<li>${text("ui.brauen.laune", { prozent: ausreisser.laune })}</li>` : ""}
     <li>${text("ui.brauen.erreichbar")}: ${erreichbar.length ? erreichbar.join(", ") : text("ui.nichts")}</li>
     ${hinweis}
   </ul>`;

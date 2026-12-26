@@ -1708,6 +1708,8 @@ function pruefeBrauen(daten, sprache, fehler) {
     pruefeText(sprache.texte, schule.text, ort, fehler);
     pruefeAromen(schule.aromen, aromaachsen, ort, fehler, false);
     if (schule.modifikatoren !== undefined) pruefeModifikatoren(daten, schule.modifikatoren, `${ort}.modifikatoren`, fehler);
+    if (schule.gaerungsarten !== undefined && (!istTextliste(schule.gaerungsarten) || !schule.gaerungsarten.length || schule.gaerungsarten.some((art) => !(regeln.gaerungsarten ?? []).includes(art)))) fehler.push(`${ort}: gaerungsarten muss eine nicht leere Liste aus regeln.brauen.gaerungsarten sein`);
+    pruefeAusreisser(daten, sprache, schule, ort, fehler);
   }
   if (regeln.rest !== undefined && regeln.rest !== null && !daten.gegenstaende[regeln.rest]) fehler.push(`regeln.brauen.rest: Gegenstand "${regeln.rest}" gibt es nicht`);
   for (const [name, wesen] of Object.entries(daten.wesen)) {
@@ -1716,6 +1718,22 @@ function pruefeBrauen(daten, sprache, fehler) {
     if (wesen.kulturen === undefined) continue;
     if (!istTextliste(wesen.kulturen)) fehler.push(`wesen.${name}: kulturen muss eine Liste von Kulturen sein`);
     else for (const kultur of wesen.kulturen) if (!daten.kulturen?.[kultur]) fehler.push(`wesen.${name}.kulturen: Kultur "${kultur}" gibt es nicht`);
+  }
+}
+
+// Ausreißer und Launen einer Brauschule (src/systeme/brauschulen.js)
+function pruefeAusreisser(daten, sprache, { ausreisser, launen }, ort, fehler) {
+  if (ausreisser !== undefined) {
+    const inProzent = (wert) => istGanzzahl(wert) && wert >= 0 && wert <= 100;
+    if (!istObjekt(ausreisser) || !["chance", "praechtig", "minus"].every((feld) => inProzent(ausreisser[feld])) || !istGanzzahl(ausreisser.plus) || ausreisser.plus < 0) fehler.push(`${ort}: ausreisser muss { chance, praechtig, minus (je 0 bis 100), plus (ab 0) } mit ganzen Zahlen sein`);
+    for (const name of ["praechtig", "fade"]) pruefeText(sprache.texte, daten.regeln.brauen.ausreisserAdjektive?.[name], `regeln.brauen.ausreisserAdjektive.${name}`, fehler);
+  }
+  if (launen === undefined) return;
+  if (ausreisser === undefined) fehler.push(`${ort}: launen brauchen ausreisser`);
+  if (!istObjekt(launen) || !istGanzzahl(launen.gehalt) || launen.gehalt < 1 || !istTextliste(launen.zustaende) || !launen.zustaende.length) return void fehler.push(`${ort}: launen muss { gehalt (ganze Zahl ab 1), zustaende (nicht leere Liste) } sein`);
+  for (const zustand of launen.zustaende) {
+    if (!daten.zustaende?.[zustand]) fehler.push(`${ort}.launen: Zustand "${zustand}" gibt es nicht`);
+    else if (!istGanzzahl(daten.zustaende[zustand].dauer)) fehler.push(`${ort}.launen: Zustand "${zustand}" braucht eine feste dauer`);
   }
 }
 

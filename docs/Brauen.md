@@ -253,7 +253,7 @@ Die Schulen in [Skills.md](Skills.md), Brauen, Brauschulen sind Sumerische Tradi
 + Neuzeit: Lagerbier (Kälte, verdirbt langsamer), Reinzucht (Kulturen veredeln), Fassreifung (Holz als Aroma)
 + Außerhalb Europas: Koji (Sake, Makgeolli), Andenraum (Chicha), Hirsebier
 
-Umsetzung: teilweise, siehe [Sude.md](Sude.md), Brauschulen (Wahl am Kessel, Profil, Modifikatoren mit dem Tag der Schule, auch auf die Wirkung, Bedingungen); die Sumerische Tradition als Skill mit ihrem Kniff Überfließender Kessel (siehe [Skills.md](Skills.md), Sumerische Tradition); offen: die übrigen Schulen als Skills und ihre Kniffe, Auswahl in [Skills.md](Skills.md), Brauen, Umsetzung in [Systemausbau.md](Systemausbau.md), Punkt 20
+Umsetzung: teilweise, siehe [Sude.md](Sude.md), Brauschulen (Wahl am Kessel, Profil, Modifikatoren mit dem Tag der Schule, auch auf die Wirkung, Bedingungen); als Skills die Sumerische Tradition mit ihrem Kniff Überfließender Kessel und die Spontane Gärung mit Ausreißern und Launen der Luft (siehe [Skills.md](Skills.md), Brauschulen); offen: die übrigen Schulen als Skills und ihre Kniffe, Auswahl in [Skills.md](Skills.md), Brauen, Umsetzung in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Brauen und Pegel
 

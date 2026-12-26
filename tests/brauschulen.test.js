@@ -1,11 +1,15 @@
 // Brauschulen und Bedingungen der Zielgebiete (src/systeme/brauschulen.js, src/systeme/sud.js): jede Art von Bedingung,
 // Vorrang und Rückfall bei Überlappung, Schule im Befehl mit Profil und Modifikatoren nur mit ihrem Tag, Rezept und
-// Hausrezept mit Schule, Trockenbier, der Hinweis bei verfehlten Bedingungen, Braufenster, Lernen und Datenprüfung.
+// Hausrezept mit Schule, Trockenbier, Ausreißer und Launen einer Schule, der Hinweis bei verfehlten Bedingungen, Braufenster, Lernen und Datenprüfung.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import "../src/kern/spiel.js"; // meldet Bausteine, Systeme und Verhaltensmodule an
 import { miniSpiel, wesen, meldungenMitschneiden, gegenstandTragen } from "./hilfen.js";
-import { befehlGeben, datenLaden } from "../src/kern/spiel.js";
+import { befehlGeben, datenLaden, neuesSpiel } from "../src/kern/spiel.js";
+import { spielerin } from "../src/kern/zustand.js";
+import { gelaendeSetzen } from "../src/systeme/gelaende.js";
+import { stufenBeginnen } from "../src/systeme/reifen.js";
+import { fensterOeffnen } from "../src/eingabe/fenster.js";
 import { rohdaten, texteDe } from "../src/inhalt.js";
 import { vorbereiten } from "../src/kern/daten.js";
 import { akteurEinreihen } from "../src/kern/zeit.js";
@@ -18,6 +22,9 @@ import grammatikDe from "../sprache/de/grammatik.js";
 import { erstelleTexte } from "../src/anzeige/texte.js";
 import { erstelleGrammatik } from "../src/anzeige/grammatik.js";
 import { bedingungenVerfehlt, zielgebietFinden, verfehlteZielgebiete, umfeldDesSuds, gaerungsartVon } from "../src/systeme/sud.js";
+import { ausreisserDerSchule } from "../src/systeme/brauschulen.js";
+import { fensterHtml } from "../src/anzeige/fenster.js";
+import "../src/anzeige/braufenster.js"; // meldet den Fensterinhalt an
 import { sudVorbereiten } from "../src/systeme/brauen.js";
 import { rezeptFinden } from "../src/systeme/rezepte.js";
 import { braufensterOeffnen, brauTaste, braubefehl } from "../src/eingabe/brauen.js";
@@ -50,10 +57,10 @@ const SCHULEN = {
 };
 const TESTEFFEKTE = { ...effekte, schule_lernen: { schritte: [{ baustein: "brauschule_lernen", brauschule: "rein" }] } };
 
-function spielBauen({ unschaerfe = 0 } = {}) {
+function spielBauen({ unschaerfe = 0, startwert = 1 } = {}) {
   const gelaende = { kessel: { text: "g.kessel", kennung: "u", passierbar: false, durchsichtig: true, kessel: { portionen: 4, unschaerfe } } };
   const spiel = miniSpiel(RAUM, {
-    gelaende, effekte: TESTEFFEKTE, zustaende, gegenstaende: GEGENSTAENDE, kulturen: KULTUREN, zielgebiete: ZIELGEBIETE, brauschulen: SCHULEN,
+    gelaende, effekte: TESTEFFEKTE, zustaende, gegenstaende: GEGENSTAENDE, kulturen: KULTUREN, zielgebiete: ZIELGEBIETE, brauschulen: SCHULEN, startwert,
     regeln: { brauen: { verderben: 0, schwach: { chance: 0, plus: 20 } } },
   });
   const ninkasi = wesen(spiel, 2, 1, "ninkasi", 100, {
@@ -181,5 +188,125 @@ test("Datenprüfung: Brauschulen, Bedingungen, Gärungsarten, Schule im Rezept u
   assert.ok(fehlerMit((roh) => { roh.rezepte.dunkles_bier.schule = "fremd"; }, 'rezepte.dunkles_bier: Brauschule "fremd"'));
   assert.ok(fehlerMit((roh) => { roh.wesen.ninkasi.brauschulen = ["fremd"]; }, "wesen.ninkasi: brauschulen"));
   assert.ok(fehlerMit((roh) => { roh.effekte.brauschule_reinheitsgebot.schritte[0].brauschule = "fremd"; }, 'Brauschule "fremd"'));
+  const schule = (roh) => roh.brauschulen.spontane_gaerung;
+  assert.ok(fehlerMit((roh) => { schule(roh).gaerungsarten = ["lauwarm"]; }, "brauschulen.spontane_gaerung: gaerungsarten"));
+  assert.ok(fehlerMit((roh) => { schule(roh).ausreisser.chance = 101; }, "brauschulen.spontane_gaerung: ausreisser"));
+  assert.ok(fehlerMit((roh) => { delete schule(roh).ausreisser; }, "launen brauchen ausreisser"));
+  assert.ok(fehlerMit((roh) => { schule(roh).launen.gehalt = 0; }, "launen muss"));
+  assert.ok(fehlerMit((roh) => { schule(roh).launen.zustaende = ["fremd"]; }, 'Zustand "fremd"'));
+  assert.ok(fehlerMit((roh) => { schule(roh).launen.zustaende = ["gereizt"]; }, 'Zustand "gereizt" braucht eine feste dauer'));
   assert.equal(rohdaten.wesen.ninkasi.brauschulen, undefined, "Ninkasi beginnt ohne Schule");
+});
+
+// Ein Spiel mit einer Schule "wild" für obergärige Kulturen; das Zielgebiet hat keinen Zusatz
+function wildBauen({ ausreisser = { chance: 100, praechtig: 50, plus: 50, minus: 50 }, modifikatoren = [], startwert = 1, kraut = false, verderben = 0 } = {}) {
+  const gebaut = spielBauen({ startwert });
+  const { spiel, ninkasi } = gebaut;
+  const launen = { gehalt: 20, zustaende: ["laune_eins", "laune_zwei"] };
+  spiel.daten = {
+    ...spiel.daten,
+    brauschulen: { ...SCHULEN, wild: { text: "s.wild", gaerungsarten: ["obergaerig"], ausreisser, launen, modifikatoren: [{ ziel: "brauen.wirkung.lp", art: "prozent", betrag: 10 }] } },
+    zustaende: { ...spiel.daten.zustaende, laune_eins: { text: "z.eins", dauer: 1000 }, laune_zwei: { text: "z.zwei", dauer: 2000 }, wuerze: { text: "z.wuerze", dauer: 500 } },
+    regeln: { ...spiel.daten.regeln, brauen: { ...spiel.daten.regeln.brauen, verderben } },
+  };
+  if (kraut) spiel.daten.gegenstaende = { ...spiel.daten.gegenstaende, malz: { ...GEGENSTAENDE.malz, zutat: { ...GEGENSTAENDE.malz.zutat, zusatz: { zustand: "wuerze", gehalt: 10 } } } };
+  ninkasi.brauschulen = ["wild", "rein"];
+  ninkasi.modifikatoren = modifikatoren;
+  const malz = tragen(spiel, ninkasi, "malz", 60);
+  tragen(spiel, ninkasi, "flasche", 30);
+  // die früheren Getränke kommen vorher weg, damit das neue nicht mit ihnen stapelt
+  const sudBrauen = (zusatz = { schule: "wild" }) => {
+    ninkasi.inventar = ninkasi.inventar.filter((id) => !spiel.zustand.entitaeten[id].sud);
+    assert.equal(befehlGeben(spiel, sud(malz, zusatz)).ok, true);
+    return getraenkIm(spiel, ninkasi);
+  };
+  return { ...gebaut, malz, sudBrauen };
+}
+const punkte = (ziel, betrag) => ({ ziel, tag: "wild", art: "plus", betrag });
+
+test("Gärungsart der Schule: mit anderer Kultur abgelehnt, das Fenster nennt den Grund", () => {
+  const { spiel, malz } = wildBauen();
+  assert.equal(befehlGeben(spiel, sud(malz, { schule: "wild", kultur: "schwach" })).grund, "schule_gaerungsart");
+  assert.equal(sudVorbereiten(spiel, spiel.zustand.entitaeten[spiel.zustand.spielerinId], sud(malz, { schule: "wild" })).grund, undefined);
+  assert.equal(befehlGeben(spiel, sud(malz, { schule: "rein", kultur: "schwach" })).ok, true, "ohne Angabe braut eine Schule mit jeder Kultur");
+});
+
+test("Ausreißer: prächtig und fade ändern jede Wirkung und stehen am Getränk; ohne die Schule und verdorben kein Wurf", () => {
+  const immer = (praechtig, weitere = []) => wildBauen({ ausreisser: { chance: 100, praechtig, plus: 50, minus: 50 }, modifikatoren: weitere });
+  const oben = immer(100), bier = oben.sudBrauen();
+  assert.equal(bier.sud.ausreisser, "praechtig");
+  assert.deepEqual(bier.sud.wirkung, { lp: 165, gestaerkt: 150, mp: 150, pp: 150 }, "die 110 % der Schule mal 1,5");
+  assert.deepEqual(bier.adjektive, ["adjektiv.praechtig"]);
+  assert.equal(bier.sud.zusaetze, undefined, "ohne Chance keine Laune");
+  assert.deepEqual(oben.meldungen.filter(({ art }) => art.startsWith("sud_") || art === "laune_der_luft").map(({ art }) => art), ["sud_praechtig"]);
+  const unten = immer(0), fades = unten.sudBrauen();
+  assert.deepEqual([fades.sud.ausreisser, fades.sud.wirkung, fades.adjektive], ["fade", { lp: 55, gestaerkt: 50, mp: 50, pp: 50 }, ["adjektiv.fade"]]);
+  assert.equal(immer(0, [punkte("ausreisser.praechtig", 100)]).sudBrauen().sud.ausreisser, "praechtig", "Punkte der Brauerin");
+  assert.equal(immer(100, [punkte("ausreisser.plus", 100)]).sudBrauen().sud.wirkung.mp, 250);
+
+  const frei = immer(100);
+  assert.equal(frei.sudBrauen({ schule: "rein" }).sud.ausreisser, undefined);
+  assert.ok(!JSON.stringify(frei.spiel.zustand).includes('"ausreisser"'), "ohne die Schule kein Wurf");
+  const verdorben = wildBauen({ ausreisser: { chance: 100, praechtig: 100, plus: 50, minus: 50 }, verderben: 100 });
+  assert.equal(verdorben.sudBrauen().sud.ausreisser, undefined);
+  assert.ok(!verdorben.meldungen.some(({ art }) => art === "sud_praechtig"));
+});
+
+test("Ausreißer: die Häufigkeiten folgen den Chancen", () => {
+  const { spiel, ninkasi } = wildBauen();
+  const { praechtig, fade } = ausreisserDerSchule(spiel, ninkasi, "wild");
+  assert.deepEqual([praechtig, fade], [50, 50]);
+  const zaehler = { praechtig: 0, fade: 0, ohne: 0 };
+  for (let lauf = 0; lauf < 40; lauf++) {
+    const { sudBrauen } = wildBauen({ ausreisser: { chance: 50, praechtig: 50, plus: 50, minus: 50 }, startwert: lauf + 1 });
+    for (let i = 0; i < 25; i++) zaehler[sudBrauen().sud.ausreisser ?? "ohne"]++;
+  }
+  const summe = zaehler.praechtig + zaehler.fade + zaehler.ohne;
+  assert.equal(summe, 1000);
+  assert.ok(Math.abs(zaehler.praechtig - 250) < 60 && Math.abs(zaehler.fade - 250) < 60, JSON.stringify(zaehler));
+});
+
+test("Laune der Luft: nur ein prächtiger Sud ohne Zusatz trägt einen Zustand der Schule, mit Meldung", () => {
+  const oben = { chance: 100, praechtig: 100, plus: 50, minus: 50 };
+  const immer = [punkte("ausreisser.laune", 100)];
+  const gesehen = new Set();
+  const { spiel, meldungen, sudBrauen } = wildBauen({ ausreisser: oben, modifikatoren: immer });
+  for (let i = 0; i < 20; i++) {
+    const { zusaetze } = sudBrauen().sud;
+    const [zustand] = Object.keys(zusaetze);
+    assert.deepEqual(zusaetze, { [zustand]: { gehalt: 20, dauer: spiel.daten.zustaende[zustand].dauer } });
+    assert.equal(meldungen.findLast(({ art }) => art === "laune_der_luft").zustand, zustand);
+    gesehen.add(zustand);
+  }
+  assert.deepEqual([...gesehen].sort(), ["laune_eins", "laune_zwei"], "zufällig aus der Liste");
+  assert.equal(wildBauen({ ausreisser: { ...oben, praechtig: 0 }, modifikatoren: immer }).sudBrauen().sud.zusaetze, undefined, "ein fader Sud nicht");
+  const wuerzig = wildBauen({ ausreisser: oben, modifikatoren: immer, kraut: true });
+  assert.deepEqual(Object.keys(wuerzig.sudBrauen().sud.zusaetze), ["wuerze"], "die Kräuterwirkung bleibt");
+  assert.ok(!wuerzig.meldungen.some(({ art }) => art === "laune_der_luft"));
+});
+
+test("Spontane Gärung im Spiel: das Braufenster nennt Chancen und Grund, das Bier trägt sein Adjektiv über die Stufen", () => {
+  const grammatik = erstelleGrammatik(grammatikDe);
+  const texte = erstelleTexte(texteDe, grammatik);
+  const daten = datenLaden(rohdaten, { texte: texteDe, nomenPruefen: grammatik.pruefen });
+  const spiel = neuesSpiel(daten, 5);
+  const ninkasi = spielerin(spiel.zustand);
+  ninkasi.kulturen = ["wilde_hefe", "bierhefe"];
+  ninkasi.brauschulen = ["spontane_gaerung"];
+  ninkasi.inventar = [];
+  gelaendeSetzen(spiel, { x: ninkasi.position.x + 1, y: ninkasi.position.y }, "tonkessel");
+  const malz = gegenstandTragen(spiel, ninkasi, { typ: "gerstenmalz", ...structuredClone(daten.gegenstaende.gerstenmalz), anzahl: 2 });
+  gegenstandTragen(spiel, ninkasi, { typ: "leere_flasche", ...structuredClone(daten.gegenstaende.leere_flasche) });
+  const { zustand } = braufensterOeffnen(spiel);
+  const html = (weitere = {}) => fensterHtml({ spiel, daten, texte, version: "test" }, fensterOeffnen([], "brauen", { ...zustand, mengen: { [malz.id]: 2 }, portionen: 1, schule: "spontane_gaerung", ...weitere }));
+  for (const kultur of ["spontan", "wilde_hefe"]) assert.match(html({ kultur }), /Gerät mit 25 % prächtig \(Wirkung \+50 %\).*Bleibt mit 25 % fade \(Wirkung −50 %\)/);
+  assert.doesNotMatch(html({ kultur: "wilde_hefe" }), /Laune/);
+  ninkasi.modifikatoren = [{ ziel: "ausreisser.laune", art: "plus", betrag: 40 }];
+  assert.match(html({ kultur: "wilde_hefe" }), /mit 40 % eine Laune der Luft/);
+  assert.match(html({ kultur: "bierhefe" }), /Zu dieser Brauschule passt die Gärung der gewählten Kultur nicht/);
+
+  const getraenk = { sud: { profil: {}, guete: 60, ausreisser: "fade" }, id: 999999 };
+  stufenBeginnen(spiel, ninkasi, getraenk, true);
+  assert.deepEqual(getraenk.adjektive, ["adjektiv.fade", "adjektiv.sauer"]);
+  assert.equal(texte.nomenForm({ text: "gegenstand.sud", adjektive: ["adjektiv.fade"] }, "nom", "ein"), "ein fades selbstgebrautes Bier");
 });

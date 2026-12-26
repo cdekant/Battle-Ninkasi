@@ -280,7 +280,7 @@ export function wirkungsTagsBeimBrauen(daten, { schule = null, kultur = null, zu
 // Name und Familie eines Zielgebiets als Tags, ohne Zielgebiet keine
 export const zielgebietTags = (daten, zielgebiet) => (zielgebiet && daten.zielgebiete?.[zielgebiet] ? [zielgebiet, daten.zielgebiete[zielgebiet].familie] : []);
 
-// Wirkung eines Suds { sud: { profil, zielgebiet, guete, rezept?, stufe?, wirkung?, zusaetze? } } beim Trinken: Mengen je Wert in der Reihenfolge der
+// Wirkung eines Suds { sud: { profil, zielgebiet, guete, rezept?, stufe?, wirkung?, zusaetze?, ausreisser? } } beim Trinken: Mengen je Wert in der Reihenfolge der
 // Achsen, Zustände über die Zeit, dazu der Pegel aus dem Alkohol, die Effekte von Zielgebiet und Kniff und die Zusätze
 // [{ zustand, staerke, dauer }].
 //   rezept: ein gefundenes Rezept (daten.rezepte), nach dem der Sud gelang; sein kniff { bonus?, effekt? } kommt dazu

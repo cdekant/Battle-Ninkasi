@@ -778,7 +778,7 @@ Ein Set je Art von Rohstoffen mit drei Tiers: Ohne Skill gibt eine Art weniger A
 Je Schule ein Set nach dem Muster der Kategorie, wirksam nur für Rezepte mit ihrem Tag, dazu ein Kniff je Schule:
 
 + Sumerische Tradition: siehe unten
-+ Spontane Gärung: wilde Hefen aus der Luft, riskant, mit starken Ausreißern nach oben und unten und seltsamen Wirkungen; Braukunde, sekundär Trinkfestigkeit
++ Spontane Gärung: siehe unten
 + Reinheitsgebot: nur Wasser, Malz, Hopfen und Hefe, verlässlich und von hoher Güte; Braukunde, sekundär Klugheit; mit dem ersten Hopfen lernbar
 + Hopfenstopfen: Hopfen kalt in den fertigen Sud, Aroma statt Bittere, späte Epoche; Braukunde, sekundär Sinnlichkeit; mit dem ersten Hopfen lernbar
 + Weitere Kandidaten nach Epochen stehen in [Brauen.md](Brauen.md), Brauschulen
@@ -794,6 +794,19 @@ Je Schule ein Set nach dem Muster der Kategorie, wirksam nur für Rezepte mit ih
 + Geselle: Sude wirken stärker, neben Brauen allgemein (Geselle)
 + Meister: höhere Güte, auch ohne getroffenes Zielgebiet; in kleinen Schritten, weil Rohstoffe, Hefen (Meister) und Rezeptur (Lehrling) ebenfalls Güte geben und sie eine Obergrenze hat
 + Göttlich: Überfließender Kessel, jede Portion ergibt manchmal eine zweite, unverdünnt, solange leere Gefäße da sind; ein verdorbener Sud läuft nicht über; anders als Brauen allgemein (Geselle), das die einzelne Portion stärkt (Vorbild die Ninkasi-Hymne, in der das Bier strömt wie Tigris und Euphrat)
+
+#### Spontane Gärung
+
+**Im Spiel** (Zahlen in [Entwicklung.md](Entwicklung.md), Grundgerüst)
+
++ Eigenschaften: Braukunde, sekundär Trinkfestigkeit
++ Wilde Hefen aus der Luft; die Schule braut nur mit der wilden Flora der Ebene oder mit wilder Hefe, die Schule selbst lernt Ninkasi in der Welt
++ Kennzeichen sind die Ausreißer: ein gelungener Sud gerät oft prächtig (stärkere Wirkung) oder bleibt fade (schwächere), ohne Skill gleich oft und gleich stark; das Gegenstück zur verlässlichen Sumerischen Tradition, mit dem Set im Mittel höchstens gleichauf, im besten Fall weit darüber
++ Hängt gestaffelt an Brauen allgemein (siehe vorne, Form)
++ Lehrling: Sude verderben seltener, neben Brauen allgemein und Hygiene
++ Geselle: prächtige Sude wirken noch stärker, fade bleiben, wie sie sind
++ Meister: Glückliche Hand, ein Ausreißer gerät öfter prächtig als fade; keine Güte wie im Muster der Kategorie, hohe Güte gehört zum Reinheitsgebot
++ Göttlich: Laune der Luft, ein prächtiger Sud trägt manchmal eine zufällige Zusatzwirkung, die keine Zutat gegeben hat; Kräuter gehen vor
 
 ### Rezeptur
 
@@ -1321,6 +1334,8 @@ Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 + Schnelle Paraden als findbarer Skill: nach einer Parade ist die Waffe schneller wieder bereit (siehe Parieren), damit Ninkasi auch im Gedränge mehrere Angriffe kurz hintereinander pariert; als Fund denkbar (Gabe eines Fundstücks oder Vorlage eines Keystones), technisch ein Modifikator auf die Abklingzeit der Parade
 + Durchschuss als findbarer Skill: ein Schuss durchschlägt das erste Wesen und trifft auch die dahinter; außer in den göttlichen Tiers von Spannwaffen und Energiewaffen auch als Fund denkbar, etwa als Vorlage eines Keystones mit Nachteil (siehe Keystones) oder als Gabe eines Fundstücks; offen, welche der beiden Formen und ob für alle Schusswaffen oder je Gattung
 + Gemeinsames Trinken als findbarer oder eigener Skill: trinkt Ninkasi, wirkt der Sud anteilig auch auf Verbündete in der Nähe, wie beim Trinken mit Halmen aus einem Krug; erwogen als göttlicher Tier von Sumerische Tradition und dort nicht genommen; berührt Ausschank (Meister), dessen Runde ein Getränk ganz an alle Verbündeten gibt
++ Launen der Luft weiter gedacht (Idee des Nutzers zur Spontanen Gärung): ein besonders gelungener wilder Sud bringt ein zufällig erzeugtes Rezept, das Ninkasi ins Buch nimmt, oder einen zufällig erzeugten Skill; Rezepte bräuchten erzeugte Zielgebiete mit eigenem Kniff und Namen, Skills eine Vorlage aus Modifikatoren mit Wertebereichen, beide je Lauf aus dem Startwert und im Zustand gespeichert; offen, wie selten sie sind und ob ein solcher Skill Lernpunkte braucht
++ Eingefangene Luft als findbarer Skill: Ninkasi nimmt die wilde Flora einer Ebene als eigene Kultur mit und braut überall damit; erwogen als göttlicher Tier von Spontane Gärung und dort nicht genommen, weil es Hefen und Kulturen vorgreift
 + Brauen im Rausch: betrunken braut Ninkasi am besten; ein Brauskill, der beim Brauen mit Pegel Gelingen oder Güte hebt statt einer Strafe, als Set oder als Kniff einer Schule; das Brauen kennt heute keinen Abzug durch den Pegel (siehe [Brauen.md](Brauen.md), Brauen und Pegel)
 + Mehrere Kessel zugleich (Vorbild Mass Production in EVE Online), nur als Konzept: ein späterer Tier von Brauen allgemein, wenn das Brausystem es trägt; nebeneinander stehende Kessel widersprechen dem Bleiben am Kessel nicht
 + Nachwirkende Schärfe als findbarer Skill: ein Krit der Psi verlängert die Zustände der Fähigkeit wie der Fokus (Meister) die der Zauber; entworfen als Meister von Schärfe und dort nicht genommen, weil Schärfe nur Psi allgemein verbessern soll; als Fund denkbar

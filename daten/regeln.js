@@ -311,6 +311,8 @@ export default {
       { name: "sauer", wirkung: 60, saeure: 20, adjektiv: "adjektiv.sauer" },
     ],
     essig: "essig",
+    // Adjektive der Ausreißer mancher Brauschulen (src/systeme/brauschulen.js), am Getränk vor dem der Stufe
+    ausreisserAdjektive: { praechtig: "adjektiv.praechtig", fade: "adjektiv.fade" },
     // Dauer jeder Stufe: grund mal (100 + Zuschlag) Prozent, höchstens hoechstens Prozent; Zuschlag je Achse Wert mal
     // Gewicht durch 100, dazu Güte mal guete durch 100
     reifen: { grund: 30000, gewichte: { alkohol: 100, bittere: 100, kraeuter: 50, saeure: 100 }, guete: 30, hoechstens: 200 },

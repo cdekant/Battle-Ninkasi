@@ -19,7 +19,7 @@ const keller = {
     { typ: "senfsaat", anzahl: 2, stapel: 2 }, { typ: "bilsenkraut", anzahl: 1, stapel: 2 }, { typ: "kamille", anzahl: 1, stapel: 2 },
     { typ: "feuerelixier", anzahl: 1 }, { typ: "sichtgift", anzahl: 1 },
     { typ: "hefekrug", anzahl: 1 }, { typ: "sauerkrug", anzahl: 1 }, { typ: "kveikring", anzahl: 1 }, { typ: "tontafel_dunkles_bier", anzahl: 1 },
-    { typ: "tontafel_sumerische_tradition", anzahl: 1 }, { typ: "tontafel_reinheitsgebot", anzahl: 1 }, { typ: "tontafel_saeureschutz", anzahl: 1 },
+    { typ: "tontafel_sumerische_tradition", anzahl: 1 }, { typ: "tontafel_spontane_gaerung", anzahl: 1 }, { typ: "tontafel_reinheitsgebot", anzahl: 1 }, { typ: "tontafel_saeureschutz", anzahl: 1 },
     { typ: "tontafel_bann_traegheit", anzahl: 1 }, { typ: "tontafel_bann_volltrunkenheit", anzahl: 1 }, { typ: "tontafel_bann_jaehzorn", anzahl: 1 },
     { typ: "tontafel_bann_schlaf", anzahl: 1 }, { typ: "tontafel_bann_loesung", anzahl: 1 },
     { typ: "tontafel_furcht_schrecken", anzahl: 1 }, { typ: "tontafel_furcht_grauen", anzahl: 1 }, { typ: "tontafel_furcht_schreckensglanz", anzahl: 1 },

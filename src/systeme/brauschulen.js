@@ -1,9 +1,15 @@
 // Brauschulen (siehe docs/Sude.md, Brauschulen; Spieldesign in docs/Brauen.md, Brauschulen): eine Schule wählt die
 // Brauerin am Kessel unter denen, die sie kennt (wesen.brauschulen: [name]); ohne Schule braut sie frei.
-// Daten: brauschulen: { <name>: { text, aromen?, modifikatoren? } }; aromen verschieben das Profil wie die einer Kultur
+// Daten: brauschulen: { <name>: { text, aromen?, modifikatoren?, gaerungsarten?, ausreisser?, launen? } }; aromen verschieben das Profil wie die einer Kultur
 //   (systeme/sud.js sudRechnen), modifikatoren wirken mit dem Namen der Schule als Tag, also nur beim Brauen mit ihr
-//   (Abfragen mit schulumstaende, systeme/brauen.js); Skills können später Modifikatoren
-//   mit demselben Tag beisteuern.
+//   (Abfragen mit schulumstaende, systeme/brauen.js); Skills steuern Modifikatoren mit demselben Tag bei.
+//   gaerungsarten: nur mit einer Kultur dieser Gärungsarten braut die Schule (Ablehnung schule_gaerungsart), ohne Angabe
+//   mit jeder.
+//   ausreisser { chance, praechtig, plus, minus }: ein nicht verdorbener Sud wird mit chance Prozent ein Ausreißer, davon
+//   praechtig Prozent nach oben (Wirkung +plus Prozent), der Rest fade (-minus Prozent); Modifikatoren der Brauerin auf
+//   ausreisser.praechtig (Punkte) und ausreisser.plus (Punkte).
+//   launen { gehalt, zustaende }: ein prächtiger Sud ohne Zusatz trägt mit ausreisser.laune Prozent (Grundwert 0) einen
+//   zufälligen dieser Zustände als Zusatz mit diesem Gehalt; gewürfelt in systeme/brauen.js.
 // Baustein brauschule_lernen { brauschule }: die Schule kommt zu wesen.brauschulen (Meldung brauschule_gelernt oder
 //   brauschule_bekannt).
 // Hinweis nach dem Sud: liegt der Punkt in einem Zielgebiet, dessen Bedingungen der Sud verfehlt, meldet
@@ -15,10 +21,33 @@ import { anmelden } from "../kern/register.js";
 import { melden, bezugAuf } from "../kern/ereignisse.js";
 import { bausteinAnmelden } from "../kern/bausteine.js";
 import { entitaetMitId } from "../kern/zustand.js";
+import { modifiziert } from "../kern/werte.js";
 import { aufgedeckteZielgebiete } from "./rezepte.js";
 
 // Umstände einer Abfrage beim Brauen mit einer Schule: ihr Name als Tag (kern/werte.js modifiziert)
 export const schulumstaende = (schule) => (schule ? { tags: [schule] } : {});
+
+const prozentGrenzen = (wert) => Math.max(0, Math.min(100, wert));
+
+// Ob eine Schule mit dieser Gärungsart braut (siehe Kopf, gaerungsarten); ohne Schule immer
+export function schulePasstZurGaerung(daten, schule, gaerungsart) {
+  const verlangt = schule ? daten.brauschulen[schule].gaerungsarten : undefined;
+  return !verlangt || verlangt.includes(gaerungsart);
+}
+
+// Ausreißer der Schule mit den Modifikatoren der Brauerin: { praechtig, fade } als Chancen in Prozent je nicht
+// verdorbenem Sud, plus und minus in Prozent der Wirkung, laune die Chance in Prozent je prächtigem Sud; null ohne
+export function ausreisserDerSchule(spiel, wesen, schule) {
+  const schuldaten = schule ? spiel.daten.brauschulen?.[schule] : null;
+  if (!schuldaten?.ausreisser) return null;
+  const { chance, praechtig, plus, minus } = schuldaten.ausreisser;
+  const wert = (ziel, grund) => modifiziert(spiel, wesen, ziel, grund, schulumstaende(schule));
+  const nachOben = Math.floor((chance * prozentGrenzen(wert("ausreisser.praechtig", praechtig))) / 100);
+  return {
+    praechtig: nachOben, fade: chance - nachOben, plus: Math.max(0, wert("ausreisser.plus", plus)), minus,
+    laune: schuldaten.launen ? prozentGrenzen(wert("ausreisser.laune", 0)) : 0,
+  };
+}
 
 export const brauschuleBezug = (daten, name) => ({ name, text: daten.brauschulen[name].text });
 
