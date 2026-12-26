@@ -32,6 +32,11 @@
 // oder "fade", Adjektiv am Getränk, systeme/reifen.js); ein prächtiger ohne Zusatz würfelt "laune" um einen zufälligen
 // Zustand aus launen. Meldungen sud_praechtig und sud_fade mit wer, danach laune_der_luft mit wer und zustand. Ohne eine
 // solche Schule fällt kein Wurf.
+// Rezeptur (systeme/rezepte.js): ein abgewandelter Sud trägt sud.kniffanteil, wenn weniger als 100 Prozent des Kniffs
+// bleiben; Nachsteuern (brauen.nachsteuern, Prozent jeder Achse, Grundwert 0) zieht die Mitte eines freien Suds in ein
+// aufgedecktes Zielgebiet, die eines Hausrezepts in seines (systeme/sud.js mitteNachsteuern), schon in der Vorschau; trifft
+// ein Sud nach einem Hausrezept mit Handschrift, trägt er deren Bonus als sud.kniffbonus oder ihren Zusatz, wenn er sonst
+// keinen hat, abgewandelt den Bonus anteilig und den Zusatz nur bei 100 Prozent.
 // Meldungen: gebraut (ohne Zielgebiet), gebraut_getroffen (mit zielgebiet), gebraut_verdorben, je mit wer, was, anzahl;
 // danach bedingung_verfehlt, wenn der Punkt in einem Zielgebiet liegt, dessen Bedingungen der Sud verfehlt
 // (systeme/brauschulen.js)
@@ -66,7 +71,7 @@ import { gelaendeAuf } from "../welt/karte.js";
 import { imKampf } from "./kampfzustand.js";
 import { insInventar, anzahlVon } from "./inventar.js";
 import { zutatGebucht } from "./wissen.js";
-import { aufgedeckteZielgebiete, rezeptFinden, nachDemSud, nachDemAbsud, nachAbsudRezept, kniffVon } from "./rezepte.js";
+import { aufgedeckteZielgebiete, rezeptFinden, nachAbwandlung, abwandelnAnteil, nachDemSud, nachDemAbsud, nachAbsudRezept, kniffVon } from "./rezepte.js";
 import { stufenBeginnen, verderberWuerfeln } from "./reifen.js";
 import { POLE, gegenpol, absudregeln, absudVorbereiten, ausgangWuerfeln, getraenkFuer, krautKennenlernen } from "./absud.js";
 import { erkennen } from "./kennen.js";
@@ -74,7 +79,7 @@ import { schulumstaende, schulePasstZurGaerung, ausreisserDerSchule, bedingungHi
 import {
   brauregeln, achsenVon, sudRechnen, unschaerfeBerechnen, kulturdatenVon, SPONTAN, bereichBerechnen, zielgebietFinden, erreichbareZielgebiete,
   profilRunden, gueteRunden, wirkungBerechnen, umfeldDesSuds, verfehlteZielgebiete, wirkungsnamenVon, wirkungsziele, WIRKUNG_BRAUEN,
-  WIRKUNG_TRINKEN, zutatenModifikatoren, wirkungsTagsBeimBrauen, zielgebietTags, zusatzGehalte, gaerungsartVon,
+  WIRKUNG_TRINKEN, zutatenModifikatoren, wirkungsTagsBeimBrauen, zielgebietTags, zusatzGehalte, gaerungsartVon, mitteNachsteuern,
 } from "./sud.js";
 
 // Felder um die Brauerin in fester Reihenfolge, das eigene zuerst
@@ -122,7 +127,9 @@ export const gefaesseIm = (spiel, wesen) => gegenstaendeIm(spiel, wesen).filter(
 const anzahlGefaesse = (spiel, wesen) => gefaesseIm(spiel, wesen).reduce((summe, gefaess) => summe + anzahlVon(gefaess), 0);
 
 // Prüft einen Befehl und rechnet seine Vorschau; { grund } oder { kessel, eingabe, mitte, gaerung, unschaerfe, bereich,
-// erreichbar, fuellung, fassen, portionen, gefaesse, rezept, wirkung, zusatz, gehalte, zusaetze }; erreichbar nennt nur aufgedeckte Zielgebiete, rezept ist
+// erreichbar, fuellung, fassen, portionen, gefaesse, rezept, wirkung, zusatz, gehalte, zusaetze, kniffanteil?,
+// nachgesteuert? }; kniffanteil steht nur bei einem abgewandelten Rezept, nachgesteuert ist das Zielgebiet, das die Mitte
+// heranzog; erreichbar nennt nur aufgedeckte Zielgebiete, rezept ist
 // der Schlüssel des Rezepts im Buch, nach dem gebraut wird (systeme/rezepte.js), oder null; wirkung die Prozente der
 // Brauerin ohne Zielgebiet (siehe Kopf, Wirkung), zusatz die Modifikatoren von Kultur und Zutaten darauf; gehalte die
 // Gehalte der Zusätze je Zustand, zusaetze was die Brauerin davon festschreiben würde (nur die stärksten). Die Vorschau prüft weder den Kampf noch die Gefäße, damit das
@@ -171,17 +178,30 @@ export function sudVorbereiten(spiel, wesen, befehl) {
   const kulturdaten = kulturdatenVon(spiel.daten, kultur, flora);
   const vertraegt = kulturdaten ? modifiziert(spiel, wesen, "brauen.vertraegt", kulturdaten.vertraegt, schulumstaende(schule)) : undefined;
   const eingabe = { zutaten, verfahren, kultur, portionen, vertraegt, ...(kultur === SPONTAN && { flora }), ...(schule && { schule }) };
-  const { profil: mitte, gaerung } = sudRechnen(spiel.daten, eingabe);
-  const rezept = rezeptFinden(spiel, eingabe);
+  const { profil, gaerung } = sudRechnen(spiel.daten, eingabe);
+  const genau = rezeptFinden(spiel, eingabe);
+  const anteil = genau ? 0 : abwandelnAnteil(spiel, wesen);
+  const rezept = genau ?? (anteil > 0 ? rezeptFinden(spiel, eingabe, (eintrag, sud) => nachAbwandlung(spiel.daten, eintrag, sud)) : null);
+  const kniffanteil = rezept && !genau ? { kniffanteil: anteil } : {};
   // nach einem gefundenen Rezept zählt es für die Bedingungen der Zielgebiete (systeme/sud.js umfeldDesSuds)
   if (rezept && spiel.zustand.rezepte[rezept].art === "gefunden") eingabe.rezept = rezept;
+  const gesteuert = nachsteuernAmKessel(spiel, wesen, profil, eingabe, rezept);
+  const mitte = gesteuert?.profil ?? profil;
   const { unschaerfe, bereich } = streuungAmKessel(spiel, wesen, kessel, mitte, Boolean(rezept), kultur === SPONTAN, schule);
   const erreichbar = erreichbareZielgebiete(spiel.daten, bereich, aufgedeckteZielgebiete(spiel));
   const zusatz = zusatzAmKessel(spiel.daten, kulturdaten, eingabe);
   const wirkung = wirkungDerBrauerin(spiel, wesen, { ...umfeldDesSuds(eingabe), zusatz });
   const gehalte = zusatzGehalte(spiel.daten, zutaten, portionen);
   const zusaetze = zusaetzeDerBrauerin(spiel, wesen, { ...umfeldDesSuds(eingabe), gehalte });
-  return { kessel, eingabe, mitte, gaerung, unschaerfe, bereich, erreichbar, fuellung, fassen, portionen, gefaesse, rezept, wirkung, zusatz, gehalte, zusaetze };
+  return { kessel, eingabe, mitte, gaerung, unschaerfe, bereich, erreichbar, fuellung, fassen, portionen, gefaesse, rezept, wirkung, zusatz, gehalte, zusaetze, ...kniffanteil, ...(gesteuert && { nachgesteuert: gesteuert.zielgebiet }) };
+}
+
+// Nachsteuern (siehe Kopf): { profil, zielgebiet } oder null; nach einem gefundenen Rezept nie
+function nachsteuernAmKessel(spiel, wesen, mitte, eingabe, rezept) {
+  if (eingabe.rezept) return null;
+  const prozent = modifiziert(spiel, wesen, "brauen.nachsteuern", 0, schulumstaende(eingabe.schule ?? null));
+  if (prozent <= 0) return null;
+  return mitteNachsteuern(spiel.daten, mitte, umfeldDesSuds(eingabe), prozent, rezept ? [spiel.zustand.rezepte[rezept].zielgebiet] : aufgedeckteZielgebiete(spiel));
 }
 
 // Modifikatoren der Kultur (oder Flora) und der Zutaten auf die Wirkung eines Suds am Kessel
@@ -311,16 +331,33 @@ function ergebnisBestimmen(spiel, wesen, vorbereitet) {
   const ergebnis = ergebnisAusPunkt(spiel, punkt, { verderben: verderbenChance(spiel, wesen, vorbereitet), sauer: sauerChance(spiel, wesen, vorbereitet), rezept: vorbereitet.rezept, umfeld });
   if (!ergebnis.verdorben) ergebnis.sud.guete = gueteDerBrauerin(spiel, wesen, ergebnis.sud.guete, vorbereitet.eingabe.schule);
   wirkungFestschreiben(spiel, wesen, ergebnis.sud, { ...umfeld, zusatz: vorbereitet.zusatz, gehalte: vorbereitet.gehalte });
-  if (!ergebnis.verdorben) ausreisserWuerfeln(spiel, wesen, ergebnis.sud, umfeld);
+  if (ergebnis.sud.rezept) {
+    const anteil = vorbereitet.kniffanteil ?? 100;
+    if (anteil < 100) ergebnis.sud.kniffanteil = anteil;
+    handschriftAnwenden(spiel, wesen, ergebnis.sud, umfeld, ergebnis.sud.rezept, anteil);
+  }
+  if (!ergebnis.verdorben) ergebnis.laune = ausreisserWuerfeln(spiel, wesen, ergebnis.sud, umfeld);
   return ergebnis;
 }
 
-// Würfelt den Ausreißer einer Schule und die Laune eines prächtigen Suds und schreibt beides in den Sud (siehe Kopf)
+// Schreibt den Kniff eines Hausrezepts in einen Sud nach ihm (siehe Kopf); ein Sud mit Zusatz behält seinen
+function handschriftAnwenden(spiel, wesen, sud, umfeld, schluessel, anteil = 100) {
+  if (spiel.zustand.rezepte[schluessel].art !== "haus") return;
+  const { bonus, zustand, gehalt } = kniffVon(spiel, schluessel);
+  const kniffbonus = Math.floor(((bonus ?? 0) * anteil) / 100);
+  if (kniffbonus) sud.kniffbonus = kniffbonus;
+  if (!zustand || anteil < 100 || sud.zusaetze) return;
+  const zusaetze = zusaetzeDerBrauerin(spiel, wesen, { ...umfeld, zielgebiet: sud.zielgebiet, gehalte: { [zustand]: gehalt } });
+  if (Object.keys(zusaetze).length) sud.zusaetze = zusaetze;
+}
+
+// Würfelt den Ausreißer einer Schule und die Laune eines prächtigen Suds und schreibt beides in den Sud (siehe Kopf); gibt
+// den Zustand der Laune oder null
 function ausreisserWuerfeln(spiel, wesen, sud, umfeld) {
   const chancen = ausreisserDerSchule(spiel, wesen, umfeld.schule);
-  if (!chancen) return;
+  if (!chancen) return null;
   const wurf = wurfGanzzahl(spiel, "ausreisser", 1, 100);
-  if (wurf > chancen.praechtig + chancen.fade) return;
+  if (wurf > chancen.praechtig + chancen.fade) return null;
   sud.ausreisser = wurf <= chancen.praechtig ? "praechtig" : "fade";
   const prozent = sud.ausreisser === "praechtig" ? 100 + chancen.plus : 100 - chancen.minus;
   const wirkung = {};
@@ -330,18 +367,19 @@ function ausreisserWuerfeln(spiel, wesen, sud, umfeld) {
   }
   if (Object.keys(wirkung).length) sud.wirkung = wirkung;
   else delete sud.wirkung;
-  if (sud.ausreisser !== "praechtig" || sud.zusaetze || chancen.laune <= 0 || !wurfProzent(spiel, "laune", chancen.laune)) return;
+  if (sud.ausreisser !== "praechtig" || sud.zusaetze || chancen.laune <= 0 || !wurfProzent(spiel, "laune", chancen.laune)) return null;
   const { gehalt, zustaende } = spiel.daten.brauschulen[umfeld.schule].launen;
   const zustand = zustaende[wurfGanzzahl(spiel, "laune", 0, zustaende.length - 1)];
   const zusaetze = zusaetzeDerBrauerin(spiel, wesen, { ...umfeld, zielgebiet: sud.zielgebiet, gehalte: { [zustand]: gehalt } });
-  if (Object.keys(zusaetze).length) sud.zusaetze = zusaetze;
+  if (!Object.keys(zusaetze).length) return null;
+  sud.zusaetze = zusaetze;
+  return zustand;
 }
 
-// Meldet einen Ausreißer und seine Laune: ein Zusatz, den die Zutaten nicht gaben
-function ausreisserMelden(spiel, akteur, vorbereitet, sud) {
+// Meldet einen Ausreißer und seine Laune
+function ausreisserMelden(spiel, akteur, { sud, laune }) {
   if (!sud.ausreisser) return;
   melden(spiel, `sud_${sud.ausreisser}`, { wer: bezugAuf(akteur) });
-  const laune = Object.keys(sud.zusaetze ?? {}).find((zustand) => vorbereitet.gehalte[zustand] === undefined);
   if (laune) melden(spiel, "laune_der_luft", { wer: bezugAuf(akteur), zustand: laune });
 }
 
@@ -381,9 +419,10 @@ function neueCharge(spiel) {
 
 // Der Stapel eines Suds, der eben Hausrezept wurde, trägt fortan dessen Schlüssel statt seiner Charge und stapelt mit
 // späteren Suden nach diesem Rezept
-function zumHausrezept(spiel, akteur, stapel, schluessel) {
-  delete stapel.sud.charge;
+function zumHausrezept(spiel, akteur, stapel, schluessel, umfeld) {
+  for (const feld of ["charge", "kniffanteil", "kniffbonus"]) delete stapel.sud[feld];
   stapel.sud.rezept = schluessel;
+  handschriftAnwenden(spiel, akteur, stapel.sud, umfeld, schluessel);
   ausDemInventarNehmen(akteur, stapel.id);
   delete stapel.getragenVon;
   insInventar(spiel, akteur, stapel);
@@ -411,10 +450,10 @@ anmelden("befehle", "brauen", {
     });
     const art = ergebnis.typ !== brauregeln(spiel.daten).getraenk ? "gebraut_verdorben" : ergebnis.sud.zielgebiet ? "gebraut_getroffen" : "gebraut";
     melden(spiel, art, { wer: bezugAuf(akteur), was: { ...bezugAuf(portion), anzahl: portionen }, anzahl: portionen, zielgebiet: ergebnis.sud.zielgebiet });
-    ausreisserMelden(spiel, akteur, vorbereitet, ergebnis.sud);
+    ausreisserMelden(spiel, akteur, ergebnis);
     if (mehr) melden(spiel, "kessel_fliesst_ueber", { wer: bezugAuf(akteur), anzahl: mehr });
     const hausrezept = art === "gebraut_getroffen" ? nachDemSud(spiel, akteur, vorbereitet, ergebnis.sud.zielgebiet) : null;
-    if (hausrezept) zumHausrezept(spiel, akteur, portion, hausrezept);
+    if (hausrezept) zumHausrezept(spiel, akteur, portion, hausrezept, umfeldDesSuds(vorbereitet.eingabe));
     bedingungHinweisMelden(spiel, akteur, ergebnis.verfehlt);
     if (ergebnis.verdorben) verderberWuerfeln(spiel, vorbereitet.kessel, kulturdatenVon(spiel.daten, vorbereitet.eingabe.kultur, vorbereitet.eingabe.flora));
     return "brauen";

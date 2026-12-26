@@ -14,7 +14,7 @@ const keller = {
     { typ: "schleuder", anzahl: 1 }, { typ: "kurzbogen", anzahl: 1 }, { typ: "schleuderstein", anzahl: 3, stapel: 5 }, { typ: "pfeil", anzahl: 2, stapel: 10 },
     { typ: "laterne", anzahl: 1 }, { typ: "fackel", anzahl: 1 }, { typ: "holzkessel", anzahl: 1 }, { typ: "kupferkessel", anzahl: 1 },
     { typ: "gerstenmalz", anzahl: 3, stapel: 4 }, { typ: "emmer", anzahl: 2, stapel: 3 }, { typ: "bierbrot", anzahl: 2, stapel: 2 },
-    { typ: "datteln", anzahl: 2, stapel: 3 }, { typ: "honig", anzahl: 1, stapel: 2 }, { typ: "wacholder", anzahl: 2, stapel: 2 },
+    { typ: "datteln", anzahl: 2, stapel: 3 }, { typ: "feigen", anzahl: 1, stapel: 3 }, { typ: "honig", anzahl: 1, stapel: 2 }, { typ: "wacholder", anzahl: 2, stapel: 2 },
     { typ: "roestmalz", anzahl: 1, stapel: 2 }, { typ: "gerste", anzahl: 1, stapel: 3 },
     { typ: "senfsaat", anzahl: 2, stapel: 2 }, { typ: "bilsenkraut", anzahl: 1, stapel: 2 }, { typ: "kamille", anzahl: 1, stapel: 2 },
     { typ: "feuerelixier", anzahl: 1 }, { typ: "sichtgift", anzahl: 1 },

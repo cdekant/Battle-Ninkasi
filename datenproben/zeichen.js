@@ -47,6 +47,7 @@ export default {
     emmer: { zeichen: "%", farbe: "#c9a45a" },
     bierbrot: { zeichen: "%", farbe: "#8a5a2b" },
     datteln: { zeichen: "%", farbe: "#a0522d" },
+    feigen: { zeichen: "%", farbe: "#6b3f6b" },
     honig: { zeichen: "%", farbe: "#f2c14e" },
     wacholder: { zeichen: "%", farbe: "#5f8a6a" },
     roestmalz: { zeichen: "%", farbe: "#6b4423" },

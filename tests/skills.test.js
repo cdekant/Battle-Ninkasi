@@ -29,6 +29,7 @@ import { anteilAusWiderstand } from "../src/systeme/abwehr.js";
 import { anstrichTreffer, anstrichStaerke } from "../src/systeme/bestreichen.js";
 import { durststrafeProzent } from "../src/systeme/durst.js";
 import { kesselUm, wirkungDerBrauerin, gueteDerBrauerin, ueberflussChance } from "../src/systeme/brauen.js";
+import { abwandelnAnteil, handschriftChance } from "../src/systeme/rezepte.js";
 import { ausreisserDerSchule } from "../src/systeme/brauschulen.js";
 import { wirkungsnamenVon } from "../src/systeme/sud.js";
 import { nachrueckenEinstellungen } from "../src/systeme/nachruecken.js";
@@ -2601,7 +2602,7 @@ test("Grundgerüst Brauen allgemein: vier Tiers, halb so oft verdorben, andertha
   const ninkasi = spielerin(spiel.zustand);
   const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "brauen_allgemein");
   assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
-  assert.deepEqual(spiel.daten.skillgruppen.brauen.sets, ["brauen_allgemein", "hygiene", "sumerische_tradition", "spontane_gaerung"]);
+  assert.deepEqual(spiel.daten.skillgruppen.brauen.sets, ["brauen_allgemein", "hygiene", "sumerische_tradition", "spontane_gaerung", "rezeptur"]);
   const [lehrling, geselle, meister, goettlich] = tiers;
   const voll = (name) => stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
   const verderben = spiel.daten.regeln.brauen.verderben, misslingen = spiel.daten.regeln.brauen.absud.misslingen;
@@ -2684,6 +2685,26 @@ test("Grundgerüst Sumerische Tradition: vier Tiers, nur mit der Schule; seltene
   stufe(goettlich, 5);
   assert.equal(ueberflussChance(spiel, ninkasi, schule), 50);
   assert.equal(ueberflussChance(spiel, ninkasi), 0, "frei gebraut nichts");
+});
+
+test("Grundgerüst Rezeptur: vier Tiers, halbe Streuung und mehr Güte, Abwandeln, Nachsteuern, Eigene Handschrift", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "rezeptur");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  assert.deepEqual([skillVon(spiel, lehrling).primaer, skillVon(spiel, lehrling).sekundaer], ["klugheit", "braukunde"]);
+  assert.deepEqual(skillVon(spiel, lehrling).voraussetzungen, [{ skill: "brauen_allgemein_lehrling", stufe: 3 }]);
+  assert.deepEqual(skillVon(spiel, meister).voraussetzungen, [{ skill: "brauen_allgemein_geselle", stufe: 3 }]);
+  const stufe = (name, zahl) => stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[zahl - 1]);
+  const jeStufe = (name, wert) => [1, 5].map((zahl) => (stufe(name, zahl), wert()));
+
+  assert.deepEqual([abwandelnAnteil(spiel, ninkasi), modifiziert(spiel, ninkasi, "brauen.nachsteuern", 0), handschriftChance(spiel, ninkasi)], [0, 0, 0]);
+  assert.deepEqual(jeStufe(lehrling, () => [modifiziert(spiel, ninkasi, "brauen.unschaerfe", 100), gueteDerBrauerin(spiel, ninkasi, 80), gueteDerBrauerin(spiel, ninkasi, 80, "sumerische_tradition")]), [[90, 82, 82], [50, 90, 90]], "mit jeder Schule und ohne");
+  assert.equal(gueteDerBrauerin(spiel, ninkasi, 95), 100, "höchstens 100");
+  assert.deepEqual(jeStufe(geselle, () => abwandelnAnteil(spiel, ninkasi)), [20, 100]);
+  assert.deepEqual(jeStufe(meister, () => modifiziert(spiel, ninkasi, "brauen.nachsteuern", 0)), [2, 10]);
+  assert.deepEqual(jeStufe(goettlich, () => handschriftChance(spiel, ninkasi)), [20, 100]);
 });
 
 test("Grundgerüst Spontane Gärung: vier Tiers, nur mit der Schule; seltener verdorben, prächtiger, öfter prächtig, Launen", () => {

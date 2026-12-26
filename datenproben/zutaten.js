@@ -20,6 +20,8 @@ export default {
   // Bappir: gebackenes Bierbrot, dunkel und röstig
   bierbrot: zutat("gegenstand.bierbrot", ["brot"], { art: "grundstoff", extrakt: 60, farbe: 30, aromen: { malz: 40, roest: 50, suesse: 10 } }),
   datteln: zutat("gegenstand.datteln", ["frucht"], { art: "grundstoff", extrakt: 90, farbe: 12, aromen: { frucht: 60, suesse: 40 } }),
+  // Feigen: mit den Datteln verwandt (Tag frucht), damit sich das Dattelbier abwandeln lässt (src/systeme/rezepte.js)
+  feigen: zutat("gegenstand.feigen", ["frucht"], { art: "grundstoff", extrakt: 70, farbe: 8, aromen: { frucht: 50, suesse: 40, kraeuter: 10 } }),
   honig: zutat("gegenstand.honig", ["honig"], { art: "grundstoff", extrakt: 100, farbe: 2, aromen: { suesse: 90, kraeuter: 10 } }),
   wacholder: zutat("gegenstand.wacholder", ["gewuerz"], { art: "gewuerz", bitter: 20, aromen: { kraeuter: 80, frucht: 20 } }),
   // Malzsorten bringen ihren Röstgrad mit; unvermälzte Gerste gibt wenig Stärke und bleibt Beigabe

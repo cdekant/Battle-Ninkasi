@@ -585,6 +585,15 @@ const SUMERISCHE_TRADITION = { set: "sumerische_tradition", primaer: "braukunde"
 // (20 bis 100 % der prächtigen Sude tragen einen zufälligen Zustand)
 const SPONTANE_GAERUNG = { set: "spontane_gaerung", primaer: "braukunde", sekundaer: "trinkfestigkeit" };
 
+// Rezeptur: genau brauen (Spieldesign in docs/Skills.md, Brauen), mit jeder Schule und ohne, hängt gestaffelt an Brauen
+// allgemein. Lehrling -10 % je Stufe auf brauen.unschaerfe (mal 0,9 bis 0,5) und +2 auf brauen.guete (+2 bis +10, höchstens
+// 100): die engere Streuung trifft öfter, hebt die Güte aber nicht. Geselle Abwandeln +20 je Stufe auf rezept.abwandeln: eine
+// Zutat gegen eine verwandte getauscht, 20 bis 100 % des Kniffs bleiben. Meister Nachsteuern +2 je Stufe auf
+// brauen.nachsteuern: ein aufgedecktes Zielgebiet zieht einen freien Sud um bis zu 2 bis 10 % jeder Achse heran. Göttlich Eigene
+// Handschrift +20 je Stufe auf hausrezept.kniff: ein Hausrezept bekommt mit 20 bis 100 % einen zufälligen Kniff
+// (src/systeme/rezepte.js, brauen.js)
+const REZEPTUR = { set: "rezeptur", primaer: "klugheit", sekundaer: "braukunde" };
+
 // Psi allgemein: Grundset der Psi (Spieldesign in docs/Skills.md, Psi), Voraussetzung für Disziplinen und die Sets quer zu
 // ihnen; ohne Krits (die trägt die Schärfe) und ohne Rückschlag und Kontrollverlust (die trägt die Selbstbeherrschung).
 // Lehrling -10 % je Stufe auf risiko.fehlschlag (mal 0,9 bis 0,5; nüchtern 30 → 15 %, bei 6 ‰ 5 → 3 %): Prozente statt
@@ -1356,6 +1365,18 @@ export default {
     jeStufe: [{ ziel: "ausreisser.praechtig", tag: "spontane_gaerung", art: "plus", betrag: 6 }],
   },
   spontane_gaerung_goettlich: { ...SPONTANE_GAERUNG, text: "skill.spontane_gaerung_goettlich", tier: 4, jeStufe: [{ ziel: "ausreisser.laune", tag: "spontane_gaerung", art: "plus", betrag: 20 }] },
+  rezeptur_lehrling: {
+    ...REZEPTUR, text: "skill.rezeptur_lehrling", tier: 1,
+    voraussetzungen: [{ skill: "brauen_allgemein_lehrling", stufe: 3 }],
+    jeStufe: [{ ziel: "brauen.unschaerfe", art: "prozent", betrag: -10 }, { ziel: "brauen.guete", art: "plus", betrag: 2 }],
+  },
+  rezeptur_geselle: { ...REZEPTUR, text: "skill.rezeptur_geselle", tier: 2, jeStufe: [{ ziel: "rezept.abwandeln", art: "plus", betrag: 20 }] },
+  rezeptur_meister: {
+    ...REZEPTUR, text: "skill.rezeptur_meister", tier: 3,
+    voraussetzungen: [{ skill: "brauen_allgemein_geselle", stufe: 3 }],
+    jeStufe: [{ ziel: "brauen.nachsteuern", art: "plus", betrag: 2 }],
+  },
+  rezeptur_goettlich: { ...REZEPTUR, text: "skill.rezeptur_goettlich", tier: 4, jeStufe: [{ ziel: "hausrezept.kniff", art: "plus", betrag: 20 }] },
   magie_allgemein_lehrling: { ...MAGIE_ALLGEMEIN, text: "skill.magie_allgemein_lehrling", tier: 1, jeStufe: MAGIE_ALLGEMEIN_JE_TIER[0] },
   magie_allgemein_geselle: { ...MAGIE_ALLGEMEIN, text: "skill.magie_allgemein_geselle", tier: 2, jeStufe: MAGIE_ALLGEMEIN_JE_TIER[1] },
   magie_allgemein_meister: { ...MAGIE_ALLGEMEIN, text: "skill.magie_allgemein_meister", tier: 3, jeStufe: MAGIE_ALLGEMEIN_JE_TIER[2] },

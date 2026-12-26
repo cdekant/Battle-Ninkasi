@@ -213,9 +213,10 @@ test("Datenprüfung: Abfolge, Starttiefe, feste Karte, Population und Tabellen",
 // Traumdeuterin (mit den alten Populationen blieben die Werte gleich); neu mit 0.100.120 für die Tontafeln
 // der Hellsicht und das Segensamulett im Keller (mit den alten Ebenen blieben die Werte gleich); neu mit
 // 0.100.121 für die Tontafeln der Beschwörung (mit den alten Ebenen blieben die Werte gleich); neu mit 0.100.123 für die
-// Tontafel der Spontanen Gärung (mit den alten Ebenen blieben die Werte gleich).
+// Tontafel der Spontanen Gärung (mit den alten Ebenen blieben die Werte gleich); neu mit 0.100.124 für die Feigen
+// (mit den alten Ebenen blieben die Werte gleich).
 test("Erzeugung in Schritten: dieselben Ebenen wie vorher", () => {
-  const erwartet = { 1: "211b643c4320825e", 2: "048fbe2f1b89972d", 3: "f51aebd413d09b07", 42: "26d255325f17ae06", 4711: "bddb35a6648b34e3" };
+  const erwartet = { 1: "31f49750b81c9df9", 2: "e267f4abaf9dd924", 3: "147cc94d7582f058", 42: "86f9c34426e54500", 4711: "8eb9171a80333bcd" };
   // gerechnet in werkzeuge/fingerabdruck.js (ohne Erinnerung der Karte und Duft); mit --ohne prüft das Werkzeug, dass ein
   // neues Feld die Ebenen nur durch sein Dasein ändert
   assert.deepEqual(fingerabdruecke(DATEN), erwartet);

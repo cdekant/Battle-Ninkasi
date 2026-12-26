@@ -201,6 +201,7 @@ export function zeilenAusMeldung(kontext, meldung) {
     case "zustand_steckt_an":
     case "zustand_vererbt":
     case "laune_der_luft":
+    case "handschrift_zusatz":
       return geschehen(text(`log.${meldung.art}`, { ...meldung, zustand: kontext.zustandsname(meldung.zustand) }));
     // Ersatzwirkungen (systeme/ersatz.js): eigener Text, sonst nach Haken und Herkunft (gegenstand, zustand, selbst)
     case "ersatz_gewirkt": {

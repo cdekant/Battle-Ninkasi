@@ -18,10 +18,20 @@
 //   Effekt beim Trinken und Werfen eines gelungenen. Hausrezept: ein gelungener freier Absud, wenn es für Richtung und
 //   Pol keines gibt oder er stärker ist, bei gleicher Stärke mit besserer Chance (Meldung hausrezept_absud bzw.
 //   hausrezept_absud_besser mit was, dem Getränk).
+// Abwandeln (Rezeptur, Geselle; Modifikatorziel rezept.abwandeln, Prozent des Kniffs, Grundwert 0): ein Sud, der von einem
+//   Rezept des Biers nur in einer Zutat abweicht, die in derselben Menge durch eine verwandte ersetzt ist (ein gemeinsamer
+//   Tag), zählt als nach ihm gebraut; ein genaues Rezept geht vor. Ein abgewandeltes Hausrezept wird ersetzt, wenn die
+//   Abwandlung besser ist.
+// Eigene Handschrift (Rezeptur, göttlich; Modifikatorziel hausrezept.kniff, Chance in Prozent, Grundwert 0, ohne Chance kein
+//   Wurf "handschrift"): ein neues oder verbessertes Hausrezept des Biers ohne Kniff bekommt einen zufälligen nach
+//   regeln.brauen.handschrift: zur Hälfte { bonus } (Punkte auf das Budget), sonst { zustand, gehalt } (ein Zusatz); ein
+//   verbessertes behält seinen. Meldungen handschrift_bonus und handschrift_zusatz mit wer, zielgebiet und bonus bzw. zustand
 
 import { anmelden } from "../kern/register.js";
 import { melden, bezugAuf } from "../kern/ereignisse.js";
 import { bausteinAnmelden } from "../kern/bausteine.js";
+import { modifiziert } from "../kern/werte.js";
+import { wurfGanzzahl, wurfProzent } from "../kern/wurf.js";
 import { wissenVon } from "./wissen.js";
 import { epGeben } from "./lernen.js";
 import { profilBerechnen, profilRunden, imZielgebiet, gueteImZielgebiet } from "./sud.js";
@@ -62,10 +72,12 @@ export const istAbsudRezept = (rezept) => rezept.richtung !== undefined;
 
 // Passt eine Eingabe { zutaten, verfahren, kultur, portionen } zu einem Rezept des Biers
 export function nachRezept(rezept, eingabe) {
-  if (istAbsudRezept(rezept)) return false;
-  if (rezept.kultur !== eingabe.kultur || (rezept.schule ?? null) !== (eingabe.schule ?? null) || rezept.verfahren.gewuerz !== eingabe.verfahren.gewuerz) return false;
-  return zutatenImVerhaeltnis(rezept, eingabe);
+  return !istAbsudRezept(rezept) && gleichesVerfahren(rezept, eingabe) && zutatenImVerhaeltnis(rezept, eingabe);
 }
+
+// Kultur, Schule und Gewürzgabe wie im Rezept
+const gleichesVerfahren = (rezept, eingabe) =>
+  rezept.kultur === eingabe.kultur && (rezept.schule ?? null) === (eingabe.schule ?? null) && rezept.verfahren.gewuerz === eingabe.verfahren.gewuerz;
 
 // Passt eine Eingabe des Absuds { zutaten, portionen, absicht } zu einem Rezept des Absuds
 export const nachAbsudRezept = (rezept, eingabe) => istAbsudRezept(rezept) && rezept.pol === eingabe.absicht && zutatenImVerhaeltnis(rezept, eingabe);
@@ -91,12 +103,41 @@ export function rezeptFinden(spiel, eingabe, passt = nachRezept) {
   return null;
 }
 
-// Kniff des Rezepts im Buch mit diesem Schlüssel: nur gefundene haben einen
-export const kniffVon = (spiel, schluessel) => (spiel.zustand.rezepte?.[schluessel]?.art === "gefunden" ? spiel.daten.rezepte[schluessel].kniff ?? {} : {});
+// Sind zwei Zutatenarten verwandt: verschieden, mit einem gemeinsamen Tag
+export const verwandt = (daten, typ, anderer) => typ !== anderer && (daten.gegenstaende[typ]?.tags ?? []).some((tag) => (daten.gegenstaende[anderer]?.tags ?? []).includes(tag));
 
-// Punkt und Güte eines Rezepts: die gerundete Mitte und ihre Güte im Zielgebiet (0, wenn sie nicht darin liegt)
-function punktUndGuete(spiel, rezept, vertraegt) {
-  const mitte = profilBerechnen(spiel.daten, { ...rezept, vertraegt });
+// Prozent des Kniffs, die einer Brauerin beim Abwandeln bleiben (0 bis 100); 0: sie kann es nicht
+export const abwandelnAnteil = (spiel, wesen) => Math.max(0, Math.min(100, modifiziert(spiel, wesen, "rezept.abwandeln", 0)));
+
+// Weicht die Eingabe von einem Rezept des Biers nur in einer verwandten Zutat ab (siehe Kopf)
+export function nachAbwandlung(daten, rezept, eingabe) {
+  if (istAbsudRezept(rezept) || !gleichesVerfahren(rezept, eingabe)) return false;
+  const typen = eingabe.zutaten.map(({ typ }) => typ);
+  const ersetzt = rezept.zutaten.filter(({ typ }) => !typen.includes(typ));
+  const fremde = [...new Set(typen)].filter((typ) => !rezept.zutaten.some((zutat) => zutat.typ === typ));
+  if (ersetzt.length !== 1 || fremde.length !== 1 || !verwandt(daten, ersetzt[0].typ, fremde[0])) return false;
+  return zutatenImVerhaeltnis({ ...rezept, zutaten: rezept.zutaten.map((zutat) => (zutat === ersetzt[0] ? { ...zutat, typ: fremde[0] } : zutat)) }, eingabe);
+}
+
+// Kniff des Rezepts im Buch mit diesem Schlüssel: der eines gefundenen aus den Daten, der eines Hausrezepts aus seiner
+// Handschrift, sonst leer
+export const kniffVon = (spiel, schluessel) => (spiel.zustand.rezepte?.[schluessel]?.art === "gefunden" ? spiel.daten.rezepte[schluessel].kniff : spiel.zustand.rezepte?.[schluessel]?.kniff) ?? {};
+
+// Chance in Prozent (0 bis 100), dass ein Hausrezept einen Kniff bekommt
+export const handschriftChance = (spiel, wesen) => Math.max(0, Math.min(100, modifiziert(spiel, wesen, "hausrezept.kniff", 0)));
+
+// Würfelt den Kniff eines Hausrezepts (siehe Kopf) oder null
+function handschriftWuerfeln(spiel, wesen) {
+  const chance = handschriftChance(spiel, wesen);
+  if (chance <= 0 || !wurfProzent(spiel, "handschrift", chance)) return null;
+  const { boni, gehalt, zustaende } = spiel.daten.regeln.brauen.handschrift;
+  const eines = (liste) => liste[wurfGanzzahl(spiel, "handschrift", 0, liste.length - 1)];
+  if (!zustaende.length || wurfProzent(spiel, "handschrift", 50)) return { bonus: eines(boni) };
+  return { zustand: eines(zustaende), gehalt };
+}
+
+// Punkt und Güte eines Rezepts: die gerundete Mitte (gerechnet, wenn keine angegeben ist) und ihre Güte im Zielgebiet (0, wenn sie nicht darin liegt)
+function punktUndGuete(spiel, rezept, vertraegt, mitte = profilBerechnen(spiel.daten, { ...rezept, vertraegt })) {
   const zielgebiet = spiel.daten.zielgebiete[rezept.zielgebiet];
   return { punkt: profilRunden(spiel.daten, mitte), guete: imZielgebiet(mitte, zielgebiet) ? gueteImZielgebiet(spiel.daten, mitte, zielgebiet) : 0 };
 }
@@ -154,14 +195,19 @@ export function nachDemSud(spiel, wesen, vorbereitet, zielgebiet) {
   const buch = (spiel.zustand.rezepte ??= {});
   const nach = vorbereitet.rezept ? buch[vorbereitet.rezept] : null;
   if (nach?.zielgebiet === zielgebiet) erstesGelingen(spiel, vorbereitet.rezept);
-  if (nach || wesen.id !== spiel.zustand.spielerinId) return null;
+  const hausAbgewandelt = nach?.art === "haus" && vorbereitet.kniffanteil !== undefined;
+  if ((nach && !hausAbgewandelt) || wesen.id !== spiel.zustand.spielerinId) return null;
   const eingabe = vorbereitet.eingabe;
   const rezept = { art: "haus", zielgebiet, portionen: eingabe.portionen, zutaten: zutatenNachArt(eingabe.zutaten), verfahren: { ...eingabe.verfahren }, kultur: eingabe.kultur, ...(eingabe.schule && { schule: eingabe.schule }) };
-  const { punkt, guete } = punktUndGuete(spiel, rezept, eingabe.vertraegt);
+  const { punkt, guete } = punktUndGuete(spiel, rezept, eingabe.vertraegt, vorbereitet.nachgesteuert ? vorbereitet.mitte : undefined);
   const schluessel = `haus:${zielgebiet}`, bisher = buch[schluessel];
   if (guete === 0 || (bisher && bisher.guete >= guete)) return null;
-  buch[schluessel] = { ...rezept, punkt, guete, gelungen: true };
+  const neuerKniff = bisher?.kniff ? null : handschriftWuerfeln(spiel, wesen);
+  const kniff = bisher?.kniff ?? neuerKniff;
+  buch[schluessel] = { ...rezept, punkt, guete, gelungen: true, ...(kniff && { kniff }) };
   melden(spiel, bisher ? "hausrezept_besser" : "hausrezept", { wer: bezugAuf(wesen), zielgebiet: zielgebietBezug(spiel, zielgebiet) });
+  if (neuerKniff?.bonus) melden(spiel, "handschrift_bonus", { wer: bezugAuf(wesen), zielgebiet: zielgebietBezug(spiel, zielgebiet), bonus: neuerKniff.bonus });
+  else if (neuerKniff) melden(spiel, "handschrift_zusatz", { wer: bezugAuf(wesen), zielgebiet: zielgebietBezug(spiel, zielgebiet), zustand: neuerKniff.zustand });
   return schluessel;
 }
 

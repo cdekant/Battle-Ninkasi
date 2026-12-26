@@ -214,6 +214,28 @@ export function erreichbareZielgebiete(daten, bereich, namen = null) {
     .map(([name]) => name);
 }
 
+// Nachsteuern (Rezeptur, Meister): verfehlt eine Mitte jedes Zielgebiet, zieht das nächste unter namen sie an seinen Rand,
+// wenn seine Bedingungen erfüllt sind und auf jeder Achse höchstens prozent Prozent der Achse fehlen; das nächste hat den
+// kleinsten Weg (Summe in Promille der Achsen), bei Gleichstand das erste der Daten. Gibt { profil, zielgebiet } oder null
+export function mitteNachsteuern(daten, mitte, umfeld, prozent, namen) {
+  if (prozent <= 0 || zielgebietFinden(daten, mitte, umfeld)) return null;
+  const achsen = brauregeln(daten).achsen;
+  let bestes = null;
+  for (const [name, zielgebiet] of Object.entries(daten.zielgebiete ?? {})) {
+    if (!namen.includes(name) || bedingungenVerfehlt(daten, zielgebiet, umfeld).length) continue;
+    const profil = { ...mitte };
+    let weg = 0, erreicht = true;
+    for (const [achse, [unten, oben]] of Object.entries(zielgebiet.spannen)) {
+      profil[achse] = begrenzt(mitte[achse], unten, oben);
+      const abstand = Math.abs(profil[achse] - mitte[achse]);
+      if (abstand > Math.floor((achsen[achse].hoechstens * prozent) / 100)) erreicht = false;
+      weg += Math.floor((abstand * 1000) / achsen[achse].hoechstens);
+    }
+    if (erreicht && (!bestes || weg < bestes.weg)) bestes = { profil, zielgebiet: name, weg };
+  }
+  return bestes && { profil: bestes.profil, zielgebiet: bestes.zielgebiet };
+}
+
 // Rundet ein Profil auf die Stufen der Achsen (regeln.brauen.achsen.<achse>.stufe), kaufmännisch; so stapeln gleiche Sude
 export function profilRunden(daten, profil) {
   const gerundet = {};
@@ -280,10 +302,12 @@ export function wirkungsTagsBeimBrauen(daten, { schule = null, kultur = null, zu
 // Name und Familie eines Zielgebiets als Tags, ohne Zielgebiet keine
 export const zielgebietTags = (daten, zielgebiet) => (zielgebiet && daten.zielgebiete?.[zielgebiet] ? [zielgebiet, daten.zielgebiete[zielgebiet].familie] : []);
 
-// Wirkung eines Suds { sud: { profil, zielgebiet, guete, rezept?, stufe?, wirkung?, zusaetze?, ausreisser? } } beim Trinken: Mengen je Wert in der Reihenfolge der
+// Wirkung eines Suds { sud: { profil, zielgebiet, guete, rezept?, kniffanteil?, kniffbonus?, stufe?, wirkung?, zusaetze?, ausreisser? } } beim Trinken: Mengen je Wert in der Reihenfolge der
 // Achsen, Zustände über die Zeit, dazu der Pegel aus dem Alkohol, die Effekte von Zielgebiet und Kniff und die Zusätze
 // [{ zustand, staerke, dauer }].
 //   rezept: ein gefundenes Rezept (daten.rezepte), nach dem der Sud gelang; sein kniff { bonus?, effekt? } kommt dazu
+//   kniffanteil: abgewandelt gebraut bleiben so viele Prozent des Bonus, der Effekt nur bei 100 (fehlt es, sind es 100)
+//   kniffbonus: der Bonus aus der Handschrift eines Hausrezepts, beim Brauen festgeschrieben (systeme/rezepte.js)
 //   stufe: Stufe des Reifens und Verderbens (regeln.brauen.stufen, systeme/reifen.js), ihre wirkung in Prozent
 //   wirkung: { <name>: prozent } beim Brauen festgeschrieben (Modifikatoren auf brauen.wirkung, systeme/brauen.js),
 //   trinken: { <name>: prozent } der Trinkerin (Modifikatoren auf trinken.wirkung); fehlt ein Name, sind es 100
@@ -298,7 +322,8 @@ export function wirkungBerechnen(daten, sud, trinken = {}) {
   const regeln = brauregeln(daten);
   const zielgebiet = sud.zielgebiet ? daten.zielgebiete[sud.zielgebiet] : null;
   const kniff = sud.rezept ? daten.rezepte?.[sud.rezept]?.kniff ?? {} : {};
-  const bonus = (zielgebiet?.bonus ?? 100) + (kniff.bonus ?? 0);
+  const kniffanteil = sud.kniffanteil ?? 100;
+  const bonus = (zielgebiet?.bonus ?? 100) + Math.floor(((kniff.bonus ?? 0) * kniffanteil) / 100) + (sud.kniffbonus ?? 0);
   const stufe = sud.stufe ? regeln.stufen.find((eintrag) => eintrag.name === sud.stufe) : null;
   const budget = Math.floor((Math.floor((((sud.profil.stammwuerze * regeln.budgetProzent) / 100) * sud.guete * bonus) / 10000) * (stufe?.wirkung ?? 100)) / 100);
   const sofort = {}, ueberZeit = {};
@@ -319,7 +344,7 @@ export function wirkungBerechnen(daten, sud, trinken = {}) {
   const mengen = {};
   for (const [name, menge] of Object.entries(sofort)) if (verstaerkt(name, menge) > 0) mengen[name] = verstaerkt(name, menge);
   const zustaende = Object.entries(ueberZeit).map(([zustand, menge]) => ({ zustand, menge: verstaerkt(zustand, menge) })).filter(({ menge }) => menge > 0);
-  const effekte = [zielgebiet?.effekt, kniff.effekt].filter(Boolean);
+  const effekte = [zielgebiet?.effekt, kniffanteil >= 100 ? kniff.effekt : null].filter(Boolean);
   const zusaetze = Object.entries(sud.zusaetze ?? {})
     .map(([zustand, { gehalt, dauer }]) => ({ zustand, staerke: zusatzGehaltsstufe(daten, Math.floor((gehalt * (stufe?.wirkung ?? 100)) / 100)), dauer }))
     .filter(({ staerke }) => staerke > 0);

@@ -65,7 +65,8 @@ export default {
   ergaenzen: {
     // Verderber aus dem Kessel (src/systeme/reifen.js): das Essigbakterium
     // Rest einer gestorbenen Kulturquelle (src/systeme/kulturen.js): Hefeschleim
-    regeln: { brauen: { verderber: { chance: 30, wesen: "essigbakterium" }, rest: "hefeschleim" } },
+    // Handschrift der Hausrezepte (src/systeme/rezepte.js): dieselben Zustände wie die Launen der Spontanen Gärung
+    regeln: { brauen: { verderber: { chance: 30, wesen: "essigbakterium" }, rest: "hefeschleim", handschrift: { boni: [10, 20, 30], gehalt: 20, zustaende: ["gelassen", "angefeuert", "witterung"] } } },
     // Essig führt im Absud zur Säure (datenproben/absudrichtungen.js)
     gegenstaende: { essig: { tags: ["essig"], zutat: { art: "grundstoff", aromen: { saeure: 100 }, richtungen: { saeure: 40 } } } },
     wesen: {

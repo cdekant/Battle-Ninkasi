@@ -313,6 +313,9 @@ export default {
     essig: "essig",
     // Adjektive der Ausreißer mancher Brauschulen (src/systeme/brauschulen.js), am Getränk vor dem der Stufe
     ausreisserAdjektive: { praechtig: "adjektiv.praechtig", fade: "adjektiv.fade" },
+    // Eigene Handschrift eines Hausrezepts (src/systeme/rezepte.js): zur Hälfte ein Bonus aus boni (Punkte auf das Budget),
+    // sonst einer der zustaende als Zusatz mit gehalt; ohne zustaende immer ein Bonus, der Inhalt setzt sie
+    handschrift: { boni: [10, 20, 30], gehalt: 20, zustaende: [] },
     // Dauer jeder Stufe: grund mal (100 + Zuschlag) Prozent, höchstens hoechstens Prozent; Zuschlag je Achse Wert mal
     // Gewicht durch 100, dazu Güte mal guete durch 100
     reifen: { grund: 30000, gewichte: { alkohol: 100, bittere: 100, kraeuter: 50, saeure: 100 }, guete: 30, hoechstens: 200 },

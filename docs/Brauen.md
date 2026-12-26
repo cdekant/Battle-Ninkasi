@@ -54,7 +54,7 @@ Ein Sud hat ein Profil wie ein Aromaprofil der Verkostung, als Spinnennetz darge
 + Unbekannte Zutaten zeigen eine Vermutung, bis Ninkasi mit ihnen braut (siehe Absud, unbekannte Kräuter)
 + Die Werte werden für die Wirkung auf wenige Stufen gerundet; so ergeben gleiche Rezepte meist gleiche Sude
 
-Umsetzung: teilweise, siehe [Sude.md](Sude.md), Profil, und [Bedienung.md](Bedienung.md), Fenster (Spinnennetz); offen: unbekannte Zutaten im Bier (im Absud umgesetzt, siehe [Sude.md](Sude.md), Absud), Rezeptur verkleinert die Unschärfe (ein Rezept tut es schon), Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 23
+Umsetzung: teilweise, siehe [Sude.md](Sude.md), Profil, und [Bedienung.md](Bedienung.md), Fenster (Spinnennetz); offen: unbekannte Zutaten im Bier (im Absud umgesetzt, siehe [Sude.md](Sude.md), Absud), Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 23
 
 ## Achsen und Aromenräder
 
@@ -187,8 +187,8 @@ Umsetzung: teilweise, siehe [Gegenstaende.md](Gegenstaende.md), Verschleiß, und
 + Zu Beginn kennt Ninkasi kein Rezept; sie findet sie unterwegs
 + Ein gefundenes Rezept zeigt sein Zielgebiet und einen bewährten Weg dorthin und bringt einen Kniff mit; beim ersten Gelingen gibt es EP (siehe [Charakter.md](Charakter.md), EP aus Bewältigtem)
 + Ein Rezept ist ein Punkt im Zielgebiet mit einer Güte nach seinem Abstand zur Mitte, kein eigenes Gebiet; nach Rezept gebraut liegt der Sud eng um diesen Punkt
-+ Ein Rezept hält seine Zutaten im Verhältnis zur Zahl der Flaschen; nach Rezept braut, wer für die gewählten Flaschen dasselbe Verhältnis trifft
-+ Ein gelungener freier Sud wird zum Hausrezept: danach so verlässlich wie ein gefundenes Rezept, aber nicht stärker; je Zielgebiet gibt es ein Hausrezept, ein späterer Treffer mit höherer Güte ersetzt es, so werden die Rezepte im Lauf besser
++ Ein Rezept hält seine Zutaten im Verhältnis zur Zahl der Flaschen; nach Rezept braut, wer für die gewählten Flaschen dasselbe Verhältnis trifft; mit Rezeptur darf eine Zutat einer verwandten weichen
++ Ein gelungener freier Sud wird zum Hausrezept: danach so verlässlich wie ein gefundenes Rezept, aber nicht stärker, außer es trägt Ninkasis eigene Handschrift (siehe [Skills.md](Skills.md), Rezeptur); je Zielgebiet gibt es ein Hausrezept, ein späterer Treffer mit höherer Güte ersetzt es, so werden die Rezepte im Lauf besser
 + Gefundene Rezepte bleiben wertvoll, auch wenn alle Zielgebiete aufgedeckt sind: sie bringen ihren Kniff, die EP beim ersten Gelingen und manche ein eigenes kleines Zielgebiet, das nur mit ihrem Kniff erreichbar ist
 + Das Rezeptbuch hält beide, nur für den Lauf; über Läufe hinweg bleiben allein die aufgedeckten Zielgebiete (siehe Zielgebiete, Nebel)
 

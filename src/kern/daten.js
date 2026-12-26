@@ -1702,6 +1702,10 @@ function pruefeBrauen(daten, sprache, fehler) {
       if (grund) fehler.push(`${ort}.${aenderung.art}: ${grund}`);
     }
   }
+  const handschrift = regeln.handschrift;
+  if (!istObjekt(handschrift) || !Array.isArray(handschrift.boni) || !handschrift.boni.length || handschrift.boni.some((bonus) => !istGanzzahl(bonus) || bonus < 1) || !istGanzzahl(handschrift.gehalt) || handschrift.gehalt < 1 || !Array.isArray(handschrift.zustaende)) {
+    fehler.push("regeln.brauen.handschrift muss { boni (nicht leere Liste ganzer Zahlen ab 1), gehalt (ganze Zahl ab 1), zustaende (Liste) } sein");
+  } else pruefeZusatzzustaende(daten, handschrift.zustaende, "regeln.brauen.handschrift", fehler);
   if (!istTextliste(regeln.gaerungsarten) || !regeln.gaerungsarten.includes("spontan")) fehler.push("regeln.brauen.gaerungsarten muss eine Liste von Namen mit \"spontan\" sein");
   for (const [name, schule] of Object.entries(daten.brauschulen ?? {})) {
     const ort = `brauschulen.${name}`;
@@ -1731,9 +1735,14 @@ function pruefeAusreisser(daten, sprache, { ausreisser, launen }, ort, fehler) {
   if (launen === undefined) return;
   if (ausreisser === undefined) fehler.push(`${ort}: launen brauchen ausreisser`);
   if (!istObjekt(launen) || !istGanzzahl(launen.gehalt) || launen.gehalt < 1 || !istTextliste(launen.zustaende) || !launen.zustaende.length) return void fehler.push(`${ort}: launen muss { gehalt (ganze Zahl ab 1), zustaende (nicht leere Liste) } sein`);
-  for (const zustand of launen.zustaende) {
-    if (!daten.zustaende?.[zustand]) fehler.push(`${ort}.launen: Zustand "${zustand}" gibt es nicht`);
-    else if (!istGanzzahl(daten.zustaende[zustand].dauer)) fehler.push(`${ort}.launen: Zustand "${zustand}" braucht eine feste dauer`);
+  pruefeZusatzzustaende(daten, launen.zustaende, `${ort}.launen`, fehler);
+}
+
+// Zustände, die ein Sud als zufälligen Zusatz bekommt: es gibt sie, mit fester Dauer
+function pruefeZusatzzustaende(daten, zustaende, ort, fehler) {
+  for (const zustand of zustaende) {
+    if (!daten.zustaende?.[zustand]) fehler.push(`${ort}: Zustand "${zustand}" gibt es nicht`);
+    else if (!istGanzzahl(daten.zustaende[zustand].dauer)) fehler.push(`${ort}: Zustand "${zustand}" braucht eine feste dauer`);
   }
 }
 

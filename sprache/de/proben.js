@@ -396,6 +396,11 @@ export default {
     einzahl: { nom: "Dattelbeutel", gen: "Dattelbeutels", dat: "Dattelbeutel", akk: "Dattelbeutel" },
     mehrzahl: { nom: "Dattelbeutel", gen: "Dattelbeutel", dat: "Dattelbeuteln", akk: "Dattelbeutel" },
   },
+  "gegenstand.feigen": {
+    geschlecht: "m",
+    einzahl: { nom: "Feigenbeutel", gen: "Feigenbeutels", dat: "Feigenbeutel", akk: "Feigenbeutel" },
+    mehrzahl: { nom: "Feigenbeutel", gen: "Feigenbeutel", dat: "Feigenbeuteln", akk: "Feigenbeutel" },
+  },
   "gegenstand.honig": {
     geschlecht: "m",
     einzahl: { nom: "Honigtopf", gen: "Honigtopfs", dat: "Honigtopf", akk: "Honigtopf" },

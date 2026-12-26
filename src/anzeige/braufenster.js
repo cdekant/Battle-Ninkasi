@@ -55,6 +55,13 @@ function zusatzZeile(spiel, text, vorbereitet) {
   return `<li>${text("ui.brauen.zusatz", { liste: liste.join(", ") })}</li>${hinweis}`;
 }
 
+// Kniff eines Rezepts des Biers (systeme/rezepte.js kniffVon) als Zeilen: Bonus, Effekt, Zusatz der Handschrift
+const kniffZeilen = (spiel, text, kniff) => [
+  ...(kniff.bonus ? [text("ui.rezept.kniff_bonus", { bonus: kniff.bonus })] : []),
+  ...(kniff.effekt ? [text("ui.rezept.kniff_effekt")] : []),
+  ...(kniff.zustand ? [text("ui.rezept.kniff_zusatz", { zustand: text(spiel.daten.zustaende[kniff.zustand].text) })] : []),
+];
+
 function vorschauHtml(spiel, texte, ninkasi, vorbereitet) {
   const { text, nomenForm } = texte;
   const zielgebiete = spiel.daten.zielgebiete ?? {};
@@ -96,6 +103,9 @@ function vorschauHtml(spiel, texte, ninkasi, vorbereitet) {
     ${gefaesse}
     ${staerker.length ? `<li>${text("ui.brauen.verstaerkt", { liste: staerker.join(", ") })}</li>` : ""}
     ${zusatzZeile(spiel, text, vorbereitet)}
+    ${vorbereitet.nachgesteuert ? `<li class="gut">${text("ui.brauen.nachgesteuert", { name: nomenForm({ text: zielgebiete[vorbereitet.nachgesteuert].text }, "nom", "ohne") })}</li>` : ""}
+    ${vorbereitet.kniffanteil !== undefined ? `<li>${text("ui.brauen.abgewandelt", { prozent: vorbereitet.kniffanteil })}</li>` : ""}
+    ${vorbereitet.rezept ? kniffZeilen(spiel, text, kniffVon(spiel, vorbereitet.rezept)).map((zeile) => `<li>${zeile}</li>`).join("") : ""}
     <li>${text("ui.brauen.restzucker", { wert: achsenwertText("stammwuerze", vorbereitet.gaerung.restzucker) })}</li>
     <li>${text("ui.brauen.verderben", { prozent: verderbenChance(spiel, ninkasi, vorbereitet) })}</li>
     <li>${text("ui.brauen.sauer", { prozent: sauerChance(spiel, ninkasi, vorbereitet) })}</li>
@@ -186,7 +196,7 @@ const kulturName = (spiel, texte, kultur) => (kultur === SPONTAN ? texte.text("u
 
 // Einzelheiten eines Rezepts im Buch (systeme/rezepte.js), eines des Absuds siehe absudRezeptHtml: Netz mit dem Umriss seines Zielgebiets und seinem Punkt als
 // Marke, darunter Art, Zielgebiet, Zutaten für seine Portionen, Verfahren, Kultur, Schule, Güte, Gelingen, die
-// Bedingungen des Zielgebiets (aufgedeckt mit ihm) und der Kniff eines gefundenen
+// Bedingungen des Zielgebiets (aufgedeckt mit ihm) und der Kniff
 function rezeptHtml(spiel, texte, schluessel, rezept) {
   if (istAbsudRezept(rezept)) return absudRezeptHtml(spiel, texte, schluessel, rezept);
   const { text, textNachZahl, nomenForm } = texte;
@@ -196,7 +206,6 @@ function rezeptHtml(spiel, texte, schluessel, rezept) {
   const netz = spinnennetzSvg(achsen, { marke: rezept.punkt, umrisse: [{ spannen: zielgebiet.spannen, hervorgehoben: true }], beschriftungen: achsenBeschriftungen(achsen, text), titel: rezeptName(spiel, texte, schluessel, rezept) });
   const zutaten = rezept.zutaten.map(({ typ, menge }) => nomenForm({ text: daten.gegenstaende[typ].text, anzahl: menge }, "nom", "zahl")).join(", ");
   const bedingungen = Object.keys(zielgebiet.bedingungen ?? {}).map((art) => text(`ui.brauen.bedingung.${art}`));
-  const kniff = rezept.art === "gefunden" ? daten.rezepte[schluessel].kniff ?? {} : {};
   const zeilen = [
     text(`ui.rezept.art.${rezept.art}`),
     `${text("ui.rezept.zielgebiet")}: ${nomenForm({ text: zielgebiet.text }, "nom", "ohne")}`,
@@ -205,8 +214,7 @@ function rezeptHtml(spiel, texte, schluessel, rezept) {
     `${text("ui.brauen.kultur")}: ${kulturName(spiel, texte, rezept.kultur)} · ${text("ui.brauen.schule")}: ${rezept.schule ? text(daten.brauschulen[rezept.schule].text) : text("ui.brauen.ohne_schule")}`,
     `${text("ui.guete")}: ${rezept.guete} % · ${text(rezept.gelungen ? "ui.rezept.gelungen" : "ui.rezept.nicht_gelungen")}`,
     ...(bedingungen.length ? [`${text("ui.rezept.bedingungen")}: ${bedingungen.join(", ")}`] : []),
-    ...(kniff.bonus ? [text("ui.rezept.kniff_bonus", { bonus: kniff.bonus })] : []),
-    ...(kniff.effekt ? [text("ui.rezept.kniff_effekt")] : []),
+    ...kniffZeilen(spiel, text, kniffVon(spiel, schluessel)),
   ];
   return `<h2>${rezeptName(spiel, texte, schluessel, rezept)}</h2>${netz}<ul>${zeilen.map((zeile) => `<li>${zeile}</li>`).join("")}</ul>`;
 }

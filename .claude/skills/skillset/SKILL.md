@@ -59,6 +59,7 @@ Zuständiges Dokument: docs/Entwicklung.md, Ablauf einer Version. Ein Set ist ei
 + Gemeinsame Felder eines Sets als Konstante, die Tiers mit `...`; Zahlen mit Kommentar, was sie über die Tiers ergeben
 + Das Set in `daten/skillgruppen.js` unter seiner Kategorie aus `docs/Skills.md` eintragen (Reihenfolge wie dort), sonst meldet die Datenprüfung es
 + Texte in `sprache/de/texte.js` und `sprache/en/texte.js` bei den Skills: `skillset.<set>` und je Skill `skill.<name>` ("Zähigkeit (Lehrling)", "Toughness (apprentice)")
++ Textschlüssel stehen immer in den Daten (`regeln`, `daten/`) und werden nie im Code zusammengesetzt, sonst meldet das Kompendium "Text ohne Eintrag in den Daten" (so die Adjektive der Ausreißer bei der Spontanen Gärung)
 + Neue Effekte in `ausloeserJeStufe`, Modifikatorziele und Tags brauchen `ui.ausloeser.<effekt>`, `ui.wert.<ziel>` bzw. `tag.<tag>` in beiden Sprachen; fehlende meldet `tests/sprachen.test.js`; wird eine Schadensart zum ersten Mal Tag eines Modifikators (etwa `widerstand` mit Tag `magie`), fehlt oft `tag.<schadensart>`
 + `node werkzeuge/namensbuch.js`
 + Neue Felder an Ninkasi (`daten/ninkasi.js`) ändern die Fingerabdrücke in `tests/ebenen.test.js`: prüfen, dass ohne das Feld alles gleich bleibt (`node werkzeuge/fingerabdruck.js --ohne wesen.ninkasi.<pfad>`, die Werte ohne das Feld müssen die alten im Test sein), dann die neuen Werte eintragen und im Kommentar darüber vermerken

@@ -23,7 +23,7 @@ import { gesteuerteEntitaet } from "../kern/zustand.js";
 import { kesselBei, kesselUm, zutatenIm, gefaesseIm } from "../systeme/brauen.js";
 import { SPONTAN } from "../systeme/sud.js";
 import { POLE } from "../systeme/absud.js";
-import { istAbsudRezept } from "../systeme/rezepte.js";
+import { istAbsudRezept, abwandelnAnteil, verwandt } from "../systeme/rezepte.js";
 import { anzahlVon } from "../systeme/inventar.js";
 import { BUCHSTABEN, buchstabeDerTaste } from "./inventar.js";
 import { fensterartAnmelden } from "./fenster.js";
@@ -96,15 +96,27 @@ function portionenFuer(rezept, gewaehlt, hoechstens) {
   return gewaehlt;
 }
 
+// Zutatenarten, mit denen der Kessel gefüllt wird: die des Rezepts; fehlt eine im Gepäck und Ninkasi kann abwandeln
+// (systeme/rezepte.js), tritt für diese eine die erste verwandte ein, die reicht
+function zutatenAusGepaeck(spiel, rezept, portionen, zutaten) {
+  const vorrat = (typ) => zutaten.filter((zutat) => zutat.typ === typ).reduce((summe, zutat) => summe + anzahlVon(zutat), 0);
+  const gebraucht = rezept.zutaten.map(({ typ, menge }) => ({ typ, menge: Math.floor((menge * portionen) / rezept.portionen) }));
+  const knapp = gebraucht.filter(({ typ, menge }) => vorrat(typ) < menge);
+  if (knapp.length !== 1 || istAbsudRezept(rezept) || !abwandelnAnteil(spiel, gesteuerteEntitaet(spiel.zustand))) return gebraucht;
+  const ersatz = zutaten.find(({ typ }) => verwandt(spiel.daten, typ, knapp[0].typ) && !gebraucht.some((zutat) => zutat.typ === typ) && vorrat(typ) >= knapp[0].menge);
+  return ersatz ? gebraucht.map((zutat) => (zutat === knapp[0] ? { ...zutat, typ: ersatz.typ } : zutat)) : gebraucht;
+}
+
 // Zustand nach der Wahl eines Rezepts: Gewürzgabe, Kultur, Portionen und die Zutaten aus dem Gepäck, so weit sie reichen
 export function rezeptVerteilen(spiel, zustand, rezept) {
   const ninkasi = gesteuerteEntitaet(spiel.zustand);
   const hoechstens = kesselBei(spiel, ninkasi, zustand.kessel)?.kessel.portionen ?? zustand.portionen;
   const portionen = portionenFuer(rezept, zustand.portionen, hoechstens);
   const mengen = {};
-  for (const { typ, menge } of rezept.zutaten) {
-    let fehlt = Math.floor((menge * portionen) / rezept.portionen);
-    for (const zutat of zutatenIm(spiel, ninkasi).filter((gegenstand) => gegenstand.typ === typ)) {
+  const imGepaeck = zutatenIm(spiel, ninkasi);
+  for (const { typ, menge } of zutatenAusGepaeck(spiel, rezept, portionen, imGepaeck)) {
+    let fehlt = menge;
+    for (const zutat of imGepaeck.filter((gegenstand) => gegenstand.typ === typ)) {
       const nehmen = Math.min(fehlt, anzahlVon(zutat));
       if (nehmen > 0) mengen[zutat.id] = nehmen;
       fehlt -= nehmen;

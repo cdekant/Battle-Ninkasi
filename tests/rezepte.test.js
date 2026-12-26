@@ -1,6 +1,7 @@
 // Nebel und Rezeptbuch (src/systeme/rezepte.js): Vorwissen beim Start, Aufdecken, Zählregel und Vorwissen aus der
 // Chronik (src/eingabe/chronik.js), Rezept lernen über die Tontafel, Erkennen nach dem Verhältnis, enge Vorschau, Kniff
-// nur beim Treffer, EP beim ersten Gelingen, Hausrezepte, die Rezeptliste im Braufenster und die Datenprüfung.
+// nur beim Treffer, EP beim ersten Gelingen, Hausrezepte, die Rezeptliste im Braufenster, Rezeptur
+// (Abwandeln, Nachsteuern, Eigene Handschrift) und die Datenprüfung.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import "../src/kern/spiel.js"; // meldet Bausteine, Systeme und Verhaltensmodule an
@@ -13,16 +14,21 @@ import { entitaetMitId, spielerin } from "../src/kern/zustand.js";
 import sude from "../daten/sude.js";
 import effekte from "../daten/effekte.js";
 import zustaende from "../daten/zustaende.js";
+import { modifikatorHinzufuegen } from "../src/kern/werte.js";
 import { wirkungBerechnen } from "../src/systeme/sud.js";
+
 import { sudVorbereiten } from "../src/systeme/brauen.js";
 import { nachRezept, aufgedeckteZielgebiete } from "../src/systeme/rezepte.js";
-import { braufensterOeffnen, brauTaste, rezepteImBuch } from "../src/eingabe/brauen.js";
+import { wissenVon } from "../src/systeme/wissen.js";
+import { wurfGanzzahl } from "../src/kern/wurf.js";
+import { braufensterOeffnen, brauTaste, braubefehl, rezepteImBuch } from "../src/eingabe/brauen.js";
 import { neueChronik, meldungZaehlen, vorwissenAusChronik } from "../src/eingabe/chronik.js";
 
 const RAUM = ["######", "#..u.#", "#....#", "######"];
 const GEGENSTAENDE = {
   ...sude,
-  malz: { text: "g.malz", aufhebbar: true, stapelbar: true, gewicht: 500, zutat: { art: "grundstoff", extrakt: 80, farbe: 4, aromen: { malz: 80, suesse: 20 } } },
+  dunkelmalz: { text: "g.dunkelmalz", aufhebbar: true, stapelbar: true, gewicht: 500, tags: ["malz"], zutat: { art: "grundstoff", extrakt: 80, farbe: 8, aromen: { malz: 80, suesse: 20 } } },
+  malz: { text: "g.malz", aufhebbar: true, stapelbar: true, gewicht: 500, tags: ["malz"], zutat: { art: "grundstoff", extrakt: 80, farbe: 4, aromen: { malz: 80, suesse: 20 } } },
   kraut: { text: "g.kraut", aufhebbar: true, stapelbar: true, gewicht: 100, zutat: { art: "gewuerz", bitter: 20, aromen: { kraeuter: 100 } } },
   flasche: { text: "g.flasche", aufhebbar: true, stapelbar: true, gewicht: 400, gefaess: true },
   tafel: { text: "g.tafel", aufhebbar: true, gewicht: 300, lesbar: { effekt: "lerne_helles" } },
@@ -203,6 +209,149 @@ test("Braufenster: Pfeil rechts zeigt die Rezepte, ein Buchstabe verteilt die Zu
   assert.equal(sudVorbereiten(spiel, ninkasi, zustandBefehl(zustand, malz)).rezept, "helles_rezept");
 });
 const zustandBefehl = (zustand, malz) => ({ zutaten: [{ gegenstandId: malz.id, menge: zustand.mengen[malz.id] }], kultur: zustand.kultur, verfahren: { maische: zustand.maische, gewuerz: zustand.gewuerz }, portionen: zustand.portionen });
+
+const koennen = (ninkasi, ziel, betrag) => modifikatorHinzufuegen(ninkasi, { ziel, art: "plus", betrag, quelle: "test" });
+const vorschau = (spiel, ninkasi, zutaten, portionen = 1) => sudVorbereiten(spiel, ninkasi, { zutaten, kultur: "hefe", verfahren: WARM, portionen });
+
+test("Abwandeln: eine verwandte Zutat statt der des Rezepts, der Kniff bleibt anteilig, ohne Können ein freier Sud", () => {
+  const { spiel, ninkasi } = spielBauen({ unschaerfe: 100 });
+  const dunkel = tragen(spiel, ninkasi, "dunkelmalz", 8), malz = tragen(spiel, ninkasi, "malz", 2), kraut = tragen(spiel, ninkasi, "kraut", 2);
+  tragen(spiel, ninkasi, "flasche", 4);
+  lernen(spiel, ninkasi, "lerne_helles");
+  const ersatz = [{ gegenstandId: dunkel.id, menge: 2 }];
+  assert.equal(vorschau(spiel, ninkasi, ersatz).rezept, null, "ohne Können frei");
+  koennen(ninkasi, "rezept.abwandeln", 60);
+  const abgewandelt = vorschau(spiel, ninkasi, ersatz);
+  assert.deepEqual([abgewandelt.rezept, abgewandelt.kniffanteil], ["helles_rezept", 60]);
+  assert.deepEqual(abgewandelt.unschaerfe, vorschau(spiel, ninkasi, [{ gegenstandId: malz.id, menge: 2 }]).unschaerfe, "so eng wie nach dem Rezept");
+  assert.equal(vorschau(spiel, ninkasi, [{ gegenstandId: malz.id, menge: 2 }]).kniffanteil, undefined, "genau nach Rezept bleibt der Kniff ganz");
+  assert.equal(vorschau(spiel, ninkasi, [{ gegenstandId: dunkel.id, menge: 3 }]).rezept, null, "die Menge muss stimmen");
+  assert.equal(vorschau(spiel, ninkasi, [{ gegenstandId: kraut.id, menge: 2 }]).rezept, null, "ein Kraut ist nicht verwandt");
+
+  const vorher = ninkasi.epGuthaben;
+  brauen(spiel, ersatz, { portionen: 1 });
+  const [bier] = getraenke(spiel, ninkasi);
+  assert.deepEqual([bier.sud.rezept, bier.sud.kniffanteil], ["helles_rezept", 60]);
+  assert.equal(ninkasi.epGuthaben - vorher, REZEPTE.helles_rezept.ep, "auch abgewandelt gelingt das Rezept zum ersten Mal");
+  const wirkung = (sud) => wirkungBerechnen(spiel.daten, sud).mengen.lp;
+  const { rezept, kniffanteil, ...ohne } = bier.sud;
+  assert.ok(wirkung(ohne) < wirkung(bier.sud) && wirkung(bier.sud) < wirkung({ ...ohne, rezept }), "zwischen ohne Kniff und mit ganzem");
+  koennen(ninkasi, "rezept.abwandeln", 40);
+  brauen(spiel, [{ gegenstandId: dunkel.id, menge: 2 }], { portionen: 1 });
+  assert.equal(getraenke(spiel, ninkasi).at(-1).sud.kniffanteil, undefined, "bei 100 % wie das Rezept selbst");
+});
+
+test("Abwandeln: der Effekt eines Kniffs bleibt nur ganz, ein besseres abgewandeltes Hausrezept ersetzt das alte", () => {
+  const { spiel, ninkasi, meldungen } = spielBauen();
+  spiel.daten.rezepte = { ...REZEPTE, mit_effekt: { ...REZEPTE.helles_rezept, kniff: { effekt: "lerne_weit" } } };
+  const sud = { profil: { stammwuerze: 100, alkohol: 0, bittere: 0, farbe: 0, malz: 50, roest: 0, frucht: 0, kraeuter: 0, saeure: 0, suesse: 0 }, zielgebiet: "helles", guete: 100, rezept: "mit_effekt" };
+  assert.deepEqual(wirkungBerechnen(spiel.daten, sud).effekte, ["lerne_weit"]);
+  assert.deepEqual(wirkungBerechnen(spiel.daten, { ...sud, kniffanteil: 80 }).effekte, []);
+
+  // farbe 16 mit dem dunklen Malz liegt näher am Rand von [0, 20] als 8 mit dem hellen
+  tragen(spiel, ninkasi, "flasche", 2);
+  koennen(ninkasi, "rezept.abwandeln", 20);
+  brauen(spiel, [{ gegenstandId: tragen(spiel, ninkasi, "dunkelmalz", 2).id, menge: 2 }], { portionen: 1 });
+  const erstes = spiel.zustand.rezepte["haus:helles"];
+  brauen(spiel, [{ gegenstandId: tragen(spiel, ninkasi, "malz", 2).id, menge: 2 }], { portionen: 1 });
+  const besser = spiel.zustand.rezepte["haus:helles"];
+  assert.ok(besser.guete > erstes.guete && meldungen.some((meldung) => meldung.art === "hausrezept_besser"));
+  assert.equal(besser.zutaten[0].typ, "malz");
+  assert.equal(getraenke(spiel, ninkasi).at(-1).sud.kniffanteil, undefined, "der Sud, der es wurde, gilt als genau nach ihm");
+});
+
+test("Abwandeln im Braufenster: fehlt eine Zutat des Rezepts, tritt die verwandte ein; mit den Feigen gelingt das Dattelbier", () => {
+  const spiel = neuesSpiel(DATEN, 3);
+  const ninkasi = spielerin(spiel.zustand);
+  const nehmen = (typ, anzahl) => gegenstandTragen(spiel, ninkasi, { typ, ...structuredClone(DATEN.gegenstaende[typ]), anzahl });
+  const lesen = nehmen("tontafel_dunkles_bier", 1);
+  befehlGeben(spiel, { art: "lesen", gegenstandId: lesen.id });
+  const brot = nehmen("bierbrot", 4), feigen = nehmen("feigen", 2);
+  ninkasi.kulturen = ["wilde_hefe"];
+  modifikatorHinzufuegen(ninkasi, { ziel: "handkessel", art: "plus", betrag: 2, quelle: "test" });
+  const waehlen = () => {
+    const { zustand } = braufensterOeffnen(spiel);
+    return brauTaste({ ...zustand, liste: "rezepte" }, { code: "KeyA", zeichen: "a" }, spiel).zustand;
+  };
+  assert.deepEqual(waehlen().mengen, { [brot.id]: 2 }, "ohne Können fehlt die Dattel");
+  koennen(ninkasi, "rezept.abwandeln", 40);
+  const zustand = waehlen();
+  assert.deepEqual(zustand.mengen, { [brot.id]: 2, [feigen.id]: 1 });
+  const vorbereitet = sudVorbereiten(spiel, ninkasi, braubefehl(spiel, zustand));
+  assert.deepEqual([vorbereitet.rezept, vorbereitet.kniffanteil, vorbereitet.erreichbar], ["dunkles_bier", 40, ["dattelbier"]]);
+});
+
+test("Nachsteuern: ein knapp verfehltes, aufgedecktes Zielgebiet zieht den freien Sud heran, auch das Hausrezept danach", () => {
+  const { spiel, ninkasi } = spielBauen();
+  spiel.daten.zielgebiete = { helles: ZIELGEBIETE.helles };
+  tragen(spiel, ninkasi, "flasche", 4);
+  // Malz und Kraut halb und halb: malz 40, das helle Bier verlangt mindestens 50
+  const mischung = () => [{ gegenstandId: tragen(spiel, ninkasi, "malz", 1).id, menge: 1 }, { gegenstandId: tragen(spiel, ninkasi, "kraut").id, menge: 1 }];
+  koennen(ninkasi, "brauen.nachsteuern", 10);
+  const verborgen = vorschau(spiel, ninkasi, mischung());
+  assert.deepEqual([verborgen.mitte.malz, verborgen.nachgesteuert], [40, undefined], "ein unentdecktes Zielgebiet verrät sich nicht");
+  wissenVon(spiel.zustand).zielgebiete = ["helles"];
+  const gezogen = vorschau(spiel, ninkasi, mischung());
+  assert.deepEqual([gezogen.mitte.malz, gezogen.nachgesteuert], [50, "helles"], "bis an den Rand, nicht weiter");
+  assert.equal(gezogen.mitte.stammwuerze, verborgen.mitte.stammwuerze, "die übrigen Achsen bleiben");
+  koennen(ninkasi, "brauen.nachsteuern", -1);
+  assert.equal(vorschau(spiel, ninkasi, mischung()).nachgesteuert, undefined, "9 % reichen nicht für 10");
+  koennen(ninkasi, "brauen.nachsteuern", 1);
+
+  brauen(spiel, mischung(), { portionen: 1 });
+  const rezept = spiel.zustand.rezepte["haus:helles"];
+  assert.deepEqual([rezept.punkt.malz, rezept.guete], [50, 70], "Hausrezept mit der nachgesteuerten Mitte");
+  brauen(spiel, mischung(), { portionen: 1 });
+  assert.deepEqual(getraenke(spiel, ninkasi).map(({ anzahl, sud }) => [anzahl, sud.zielgebiet, sud.rezept]), [[2, "helles", "haus:helles"]], "nach dem Hausrezept trifft er wieder");
+});
+
+test("Eigene Handschrift: ein Hausrezept bekommt einen zufälligen Kniff, der Sud trägt ihn, das bessere Rezept behält ihn", () => {
+  const zustand = Object.keys(zustaende).find((name) => Number.isInteger(zustaende[name].dauer));
+  const gesehen = new Set();
+  for (let startwert = 1; startwert <= 12; startwert++) {
+    const { spiel, ninkasi, meldungen } = spielBauen();
+    for (let i = 0; i < startwert; i++) wurfGanzzahl(spiel, "test", 1, 100); // je Durchlauf eine andere Stelle im Zufall
+    spiel.daten.regeln = { ...spiel.daten.regeln, brauen: { ...spiel.daten.regeln.brauen, handschrift: { boni: [10, 20], gehalt: 20, zustaende: [zustand] } } };
+    koennen(ninkasi, "hausrezept.kniff", 100);
+    tragen(spiel, ninkasi, "flasche", 3);
+    brauen(spiel, [{ gegenstandId: tragen(spiel, ninkasi, "dunkelmalz", 2).id, menge: 2 }], { portionen: 1 });
+    const { kniff } = spiel.zustand.rezepte["haus:helles"];
+    const [bier] = getraenke(spiel, ninkasi);
+    if (kniff.bonus) {
+      gesehen.add("bonus");
+      assert.ok([10, 20].includes(kniff.bonus) && bier.sud.kniffbonus === kniff.bonus);
+      assert.ok(meldungen.some((meldung) => meldung.art === "handschrift_bonus" && meldung.bonus === kniff.bonus));
+      const { kniffbonus, ...ohne } = bier.sud;
+      assert.ok(wirkungBerechnen(spiel.daten, bier.sud).mengen.lp > wirkungBerechnen(spiel.daten, ohne).mengen.lp, "er wirkt stärker");
+    } else {
+      gesehen.add("zusatz");
+      assert.deepEqual(kniff, { zustand, gehalt: 20 });
+      assert.deepEqual(Object.keys(bier.sud.zusaetze), [zustand]);
+      assert.ok(meldungen.some((meldung) => meldung.art === "handschrift_zusatz" && meldung.zustand === zustand));
+    }
+    brauen(spiel, [{ gegenstandId: tragen(spiel, ninkasi, "dunkelmalz", 2).id, menge: 2 }], { portionen: 1 });
+    assert.equal(getraenke(spiel, ninkasi)[0].anzahl, 2, "nach dem Hausrezept gebraut trägt er dasselbe und stapelt");
+    brauen(spiel, [{ gegenstandId: tragen(spiel, ninkasi, "malz", 2).id, menge: 2 }], { portionen: 1 });
+    const besser = spiel.zustand.rezepte["haus:helles"];
+    assert.deepEqual([besser.zutaten[0].typ, besser.kniff], ["malz", kniff], "das bessere behält den Kniff");
+    assert.equal(meldungen.filter((meldung) => meldung.art.startsWith("handschrift")).length, 1);
+  }
+  assert.equal(gesehen.size, 2, "beide Arten kommen vor");
+});
+
+test("Hausrezept ohne Eigene Handschrift: kein Kniff und kein Wurf", () => {
+  const { spiel, ninkasi } = spielBauen();
+  tragen(spiel, ninkasi, "flasche");
+  brauen(spiel, [{ gegenstandId: tragen(spiel, ninkasi, "malz", 2).id, menge: 2 }], { portionen: 1 });
+  assert.equal(spiel.zustand.rezepte["haus:helles"].kniff, undefined);
+});
+
+test("Datenprüfung: Handschrift der Hausrezepte", () => {
+  const pruefen = (handschrift) => vorbereiten({ ...rohdaten, regeln: { ...rohdaten.regeln, brauen: { ...rohdaten.regeln.brauen, handschrift } } }).fehler.filter((zeile) => zeile.includes("handschrift"));
+  assert.deepEqual(pruefen(rohdaten.regeln.brauen.handschrift), []);
+  assert.equal(pruefen({ boni: [], gehalt: 20, zustaende: [] }).length, 1);
+  assert.equal(pruefen({ boni: [10], gehalt: 20, zustaende: ["gibt_es_nicht"] }).length, 1);
+});
 
 test("Datenprüfung: Rezepte und der Baustein rezept_lernen", () => {
   const fehlerMit = (aendern, teil) => {

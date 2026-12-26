@@ -810,10 +810,14 @@ Je Schule ein Set nach dem Muster der Kategorie, wirksam nur für Rezepte mit ih
 
 ### Rezeptur
 
+**Im Spiel** (Zahlen in [Entwicklung.md](Entwicklung.md), Grundgerüst)
+
 + Eigenschaften: Klugheit, sekundär Braukunde
-+ Lehrling: die Vorschau des Suds wird enger, er trifft sein Zielgebiet genauer, das gibt Güte
-+ Geselle: Rezepte abwandeln, eine Zutat gegen eine verwandte tauschen, ohne das Rezept zu verlassen
-+ Meister: freie Sude gelingen verlässlicher und werden leichter zum Hausrezept
++ Das genaue Brauen, quer zu den Schulen; hängt gestaffelt an Brauen allgemein (siehe vorne, Form)
++ Lehrling: die Vorschau des Suds wird enger, er trifft sein Zielgebiet öfter; dazu etwas Güte, denn die engere Vorschau allein hebt sie nicht
++ Geselle: Abwandeln, eine Zutat des Rezepts gegen eine verwandte tauschen, ohne es zu verlassen; je Stufe bleibt mehr von seinem Kniff
++ Meister: Nachsteuern, ein knapp verfehltes, schon entdecktes Zielgebiet zieht einen freien Sud heran; so gelingen freie Sude verlässlicher und werden leichter zum Hausrezept
++ Göttlich: Eigene Handschrift, ein Hausrezept bekommt manchmal einen zufälligen Kniff, stärkere Wirkung oder eine Zusatzwirkung, und behält ihn, wenn es besser wird; die Ausnahme von der Regel, dass Hausrezepte nicht stärker sind als gefundene
 
 Umsetzung: teilweise, siehe [Sude.md](Sude.md), Brauschulen und Befehl; offen: Tags der Rezepte, Verbessern der Kulturen, Freischaltung durch Hopfen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkte 20 und 23
 
@@ -1334,8 +1338,9 @@ Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 + Schnelle Paraden als findbarer Skill: nach einer Parade ist die Waffe schneller wieder bereit (siehe Parieren), damit Ninkasi auch im Gedränge mehrere Angriffe kurz hintereinander pariert; als Fund denkbar (Gabe eines Fundstücks oder Vorlage eines Keystones), technisch ein Modifikator auf die Abklingzeit der Parade
 + Durchschuss als findbarer Skill: ein Schuss durchschlägt das erste Wesen und trifft auch die dahinter; außer in den göttlichen Tiers von Spannwaffen und Energiewaffen auch als Fund denkbar, etwa als Vorlage eines Keystones mit Nachteil (siehe Keystones) oder als Gabe eines Fundstücks; offen, welche der beiden Formen und ob für alle Schusswaffen oder je Gattung
 + Gemeinsames Trinken als findbarer oder eigener Skill: trinkt Ninkasi, wirkt der Sud anteilig auch auf Verbündete in der Nähe, wie beim Trinken mit Halmen aus einem Krug; erwogen als göttlicher Tier von Sumerische Tradition und dort nicht genommen; berührt Ausschank (Meister), dessen Runde ein Getränk ganz an alle Verbündeten gibt
-+ Launen der Luft weiter gedacht (Idee des Nutzers zur Spontanen Gärung): ein besonders gelungener wilder Sud bringt ein zufällig erzeugtes Rezept, das Ninkasi ins Buch nimmt, oder einen zufällig erzeugten Skill; Rezepte bräuchten erzeugte Zielgebiete mit eigenem Kniff und Namen, Skills eine Vorlage aus Modifikatoren mit Wertebereichen, beide je Lauf aus dem Startwert und im Zustand gespeichert; offen, wie selten sie sind und ob ein solcher Skill Lernpunkte braucht
++ Launen der Luft weiter gedacht (Idee des Nutzers zur Spontanen Gärung): ein besonders gelungener wilder Sud bringt ein zufällig erzeugtes Rezept, das Ninkasi ins Buch nimmt, oder einen zufällig erzeugten Skill; Rezepte bräuchten erzeugte Zielgebiete mit eigenem Kniff und Namen, Skills eine Vorlage aus Modifikatoren mit Wertebereichen, beide je Lauf aus dem Startwert und im Zustand gespeichert; ein Anfang ist die Eigene Handschrift (siehe Rezeptur), die Hausrezepten einen zufälligen Kniff gibt; offen, wie selten sie sind und ob ein solcher Skill Lernpunkte braucht
 + Eingefangene Luft als findbarer Skill: Ninkasi nimmt die wilde Flora einer Ebene als eigene Kultur mit und braut überall damit; erwogen als göttlicher Tier von Spontane Gärung und dort nicht genommen, weil es Hefen und Kulturen vorgreift
++ Zwei in einem als findbarer Skill: ein Sud, der in zwei Zielgebieten liegt, bekommt beide Boni; Alternative zur Eigenen Handschrift und dort nicht genommen
 + Brauen im Rausch: betrunken braut Ninkasi am besten; ein Brauskill, der beim Brauen mit Pegel Gelingen oder Güte hebt statt einer Strafe, als Set oder als Kniff einer Schule; das Brauen kennt heute keinen Abzug durch den Pegel (siehe [Brauen.md](Brauen.md), Brauen und Pegel)
 + Mehrere Kessel zugleich (Vorbild Mass Production in EVE Online), nur als Konzept: ein späterer Tier von Brauen allgemein, wenn das Brausystem es trägt; nebeneinander stehende Kessel widersprechen dem Bleiben am Kessel nicht
 + Nachwirkende Schärfe als findbarer Skill: ein Krit der Psi verlängert die Zustände der Fähigkeit wie der Fokus (Meister) die der Zauber; entworfen als Meister von Schärfe und dort nicht genommen, weil Schärfe nur Psi allgemein verbessern soll; als Fund denkbar
