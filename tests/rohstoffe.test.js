@@ -75,6 +75,13 @@ test("Wirkung und Güte nach dem Anteil an den Grundstoffen: Gewürze zählen ni
   assert.deepEqual(beides(["kraut", 1]), [0, 0]);
 });
 
+test("Wirkung auf einen Namen: nach Anteil, neben der auf alle, im Sud und in der Vorschau", () => {
+  const { spiel, ninkasi, befehl } = spielBauen({ "rohstoff.wirkung@frucht": 20, "rohstoff.wirkung.mp@frucht": 50 });
+  const { wirkung } = sudVorbereiten(spiel, ninkasi, befehl({ malz: 1, obst: 1 }));
+  assert.deepEqual([wirkung.lp, wirkung.mp], [110, 135]);
+  assert.deepEqual(rohstoffModifikatoren(spiel, ninkasi, [{ typ: "malz", menge: 2 }]), [], "ohne Früchte nichts");
+});
+
 test("Im Sud festgeschrieben: Wirkung und Güte steigen, die Vorschau rechnet dasselbe", () => {
   const { spiel, ninkasi, tragen, befehl } = spielBauen({ "rohstoff.wirkung@getreide": 25, "rohstoff.guete@getreide": 10 });
   const ohne = spielBauen();

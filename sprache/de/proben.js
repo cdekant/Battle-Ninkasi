@@ -401,6 +401,11 @@ export default {
     einzahl: { nom: "Feigenbeutel", gen: "Feigenbeutels", dat: "Feigenbeutel", akk: "Feigenbeutel" },
     mehrzahl: { nom: "Feigenbeutel", gen: "Feigenbeutel", dat: "Feigenbeuteln", akk: "Feigenbeutel" },
   },
+  "gegenstand.granataepfel": {
+    geschlecht: "m",
+    einzahl: { nom: "Granatapfel", gen: "Granatapfels", dat: "Granatapfel", akk: "Granatapfel" },
+    mehrzahl: { nom: "Granatäpfel", gen: "Granatäpfel", dat: "Granatäpfeln", akk: "Granatäpfel" },
+  },
   "gegenstand.honig": {
     geschlecht: "m",
     einzahl: { nom: "Honigtopf", gen: "Honigtopfs", dat: "Honigtopf", akk: "Honigtopf" },

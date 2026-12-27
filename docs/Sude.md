@@ -1,6 +1,6 @@
 # Battle Ninkasi - Sude
 
-Stand: 2026-12-26
+Stand: 2026-12-27
 
 Zuständig für: `src/systeme/sud.js`, `src/systeme/brauen.js`, `src/systeme/rohstoffe.js`, `src/systeme/kulturen.js`, `src/systeme/absud.js`, `src/systeme/rezepte.js`, `src/systeme/reifen.js`, `src/systeme/flora.js`, `src/systeme/brauschulen.js`, `daten/sude.js`
 
@@ -41,16 +41,16 @@ Regeln:
 
 Daten:
 
-+ `regeln.brauen.rohstoffarten: { <art>: [tag] }` ordnet Zutaten über ihre Tags einer Art zu, die erste passende gilt (Grundgerüst `getreide` mit `malz`, `getreide` und `brot`); die Art ist der Tag der Modifikatoren
-+ Ziele der Modifikatoren: `rohstoff.staerke` (Prozent, Grundwert 0), `rohstoff.ausbeute` (auf den Extrakt), `rohstoff.wirkung` (Prozent, Grundwert 100), `rohstoff.guete` (Punkte, Grundwert 0)
++ `regeln.brauen.rohstoffarten: { <art>: [tag] }` ordnet Zutaten über ihre Tags einer Art zu, die erste passende gilt (Grundgerüst `getreide` mit `malz`, `getreide` und `brot`, `frucht` mit `frucht`); die Art ist der Tag der Modifikatoren
++ Ziele der Modifikatoren: `rohstoff.staerke` (Prozent, Grundwert 0), `rohstoff.ausbeute` (auf den Extrakt), `rohstoff.wirkung` (Prozent, Grundwert 100, auf alle Namen der Wirkung) und `rohstoff.wirkung.<name>` (nur auf einen, siehe Wirkung), `rohstoff.guete` (Punkte, Grundwert 0)
 
 Schnittstellen (`src/systeme/rohstoffe.js`): `rohstoffartVon(daten, typ)`, `extraktDerBrauerin(spiel, wesen, typ)`, `extrakteDerBrauerin(spiel, wesen, zutaten)` (nur die abweichenden oder null), `rohstoffModifikatoren(spiel, wesen, zutaten)`, `rohstoffGuete(spiel, wesen, zutaten)`
 
 Regeln:
 
 + Extrakt eines Stücks: ein unvermälzter Rohstoff holt `rohstoff.staerke` Prozent (0 bis 100) des Rückstands auf `vermaelzt` auf, darauf wirkt `rohstoff.ausbeute`; er gilt für Sud, Absud und Hausrezept, der Punkt eines gefundenen Rezepts im Buch rechnet ohne Skills
-+ Wirkung und Güte zählen nach dem Anteil der Art an den Stücken der Grundstoffe, Gewürze zählen nicht mit; mehrere Arten geben ein gewichtetes Mittel, einmal zur Null hin gerundet, so geben alle zusammen nie mehr als eine allein
-+ Die Wirkung kommt als ein Prozent zu den Modifikatoren von Kultur und Zutaten auf `brauen.wirkung`, die Güte vor den Modifikatoren auf `brauen.guete`; für den Absud zählt nur der Extrakt
++ Wirkung und Güte zählen nach dem Anteil der Art an den Stücken der Grundstoffe, Gewürze zählen nicht mit; mehrere Arten geben ein gewichtetes Mittel, einmal zur Null hin gerundet, so geben alle zusammen nie mehr als die stärkste allein
++ Die Wirkung kommt als ein Prozent zu den Modifikatoren von Kultur und Zutaten auf `brauen.wirkung`, die auf einen Namen ebenso auf `brauen.wirkung.<name>`, die Güte vor den Modifikatoren auf `brauen.guete`; für den Absud zählt nur der Extrakt
 
 ## Zielgebiete
 
@@ -302,7 +302,7 @@ Regeln:
 ## Tests
 
 + `tests/brauen.test.js` (Profil je Portion, Gärung und Restzucker, Zielgebiete, Güte, Runden, Wirkung sofort und über die Zeit, Befehl, Wurf und Verderben, Ablehnungen, Kulturen und Zutaten aufheben, Braufenster mit Portionen und Klickregel, Spinnennetz, Datenprüfung)
-+ `tests/rohstoffe.test.js` (Arten nach Tags, Ausbeute und Restzucker, Zusammenspiel mit der Kultur, Wirkung und Güte nach Anteil, Vorschau und Sud, Hausrezept, Absud, Datenprüfung)
++ `tests/rohstoffe.test.js` (Arten nach Tags, Ausbeute und Restzucker, Zusammenspiel mit der Kultur, Wirkung und Güte nach Anteil, Wirkung auf einen Namen, Vorschau und Sud, Hausrezept, Absud, Datenprüfung)
 + `tests/reifen.test.js` (Dauer der Stufen, Stufen bis zum Essig, Reife nur für starke Sude, Stapeln je Stufe, Wirkung je Stufe, die drei Ausgänge des Wurfs, Verderber neben dem Kessel, Flora je Ebene, spontane Gärung im Befehl und im Fenster, Datenprüfung)
 + `tests/absud.test.js` (Richtung, Mächtigkeit, Absicht und Misslingen, die drei Ausgänge, Trinken und Werfen, Abstufungen, Vermutung und Wissen über Kräuter samt Vorwissen, Braufenster mit Balken, Datenprüfung)
 + + `tests/kulturen.test.js` (Formen mit Merkmalen, Gewinnen neben dem Wesen in beide Richtungen, Rest nach dem Tod und sein Vergehen, Platztausch und Vorsatz angreifen, Datenprüfung, Start ohne Kultur)

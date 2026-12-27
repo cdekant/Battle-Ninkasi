@@ -5,12 +5,13 @@
 //   rohstoff.staerke  Prozent (0 bis 100, Grundwert 0) des Rückstands auf zutat.vermaelzt, den ein unvermälzter Rohstoff aufholt
 //   rohstoff.ausbeute auf den Extrakt eines Stücks, nach der Stärke; gilt für Sud und Absud
 //   rohstoff.wirkung  Prozent (Grundwert 100) auf die Wirkung des Suds, nach dem Anteil der Art
+//   rohstoff.wirkung.<name> ebenso, nur auf einen Namen der Wirkung (lp, gestaerkt, mp, pp; systeme/sud.js wirkungsnamenVon)
 //   rohstoff.guete    Punkte (Grundwert 0) auf die Güte des Suds, nach dem Anteil der Art
-// Der Anteil zählt Stück unter den Grundstoffen, Gewürze zählen nicht; so geben alle Arten zusammen nie mehr als eine
-// allein, und ein einzelnes Korn hebt keinen ganzen Sud.
+// Der Anteil zählt Stück unter den Grundstoffen, Gewürze zählen nicht; so geben alle Arten zusammen nie mehr als die
+// stärkste allein, und ein einzelnes Korn hebt keinen ganzen Sud.
 
 import { modifiziert } from "../kern/werte.js";
-import { brauregeln, WIRKUNG_BRAUEN } from "./sud.js";
+import { brauregeln, wirkungsnamenVon, WIRKUNG_BRAUEN } from "./sud.js";
 
 // Art eines Rohstoffs oder null
 export function rohstoffartVon(daten, typ) {
@@ -51,10 +52,12 @@ function mittelNachAnteil(daten, zutaten, wertJeArt) {
   return stuecke ? Math.trunc(summe / stuecke) : 0;
 }
 
-// Modifikatoren der Rohstoffe auf die Wirkung eines Suds (höchstens einer)
+// Modifikatoren der Rohstoffe auf die Wirkung eines Suds: höchstens einer auf alle Namen und einer je Name
 export function rohstoffModifikatoren(spiel, wesen, zutaten) {
-  const betrag = mittelNachAnteil(spiel.daten, zutaten, (art) => modifiziert(spiel, wesen, "rohstoff.wirkung", 100, { tags: [art] }) - 100);
-  return betrag ? [{ ziel: WIRKUNG_BRAUEN, art: "prozent", betrag, quelle: "rohstoffe" }] : [];
+  return ["", ...wirkungsnamenVon(spiel.daten).map((name) => `.${name}`)].flatMap((endung) => {
+    const betrag = mittelNachAnteil(spiel.daten, zutaten, (art) => modifiziert(spiel, wesen, `rohstoff.wirkung${endung}`, 100, { tags: [art] }) - 100);
+    return betrag ? [{ ziel: `${WIRKUNG_BRAUEN}${endung}`, art: "prozent", betrag, quelle: "rohstoffe" }] : [];
+  });
 }
 
 // Punkte der Rohstoffe auf die Güte eines Suds

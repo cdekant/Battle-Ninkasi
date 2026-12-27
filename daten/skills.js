@@ -602,6 +602,13 @@ const REZEPTUR = { set: "rezeptur", primaer: "klugheit", sekundaer: "braukunde" 
 // Rückstands auf Malz auf (Gerste 20 → 32 bis 80, mit Lehrling 5 bis 100)
 const GETREIDE = { set: "getreide", primaer: "braukunde", sekundaer: "klugheit" };
 
+// Früchte: wie Getreide, über die Rohstoffart frucht (Datteln, Feigen, Granatäpfel; src/systeme/rohstoffe.js). Lehrling +5 %
+// je Stufe auf den Extrakt (Datteln 90 → 95 bis 113), Geselle +5 % je Stufe Wirkung und Meister +3 je Stufe Güte, beide nach
+// dem Anteil der Früchte an den Grundstoffen (ein Drittel: +1 bis +8 % und +1 bis +5). Der Meister gibt mehr als bei
+// Getreide, weil Früchte im Bier meist Beigabe sind und +2 auf Stufe 1 sonst verfiele. Göttlich +20 % je Stufe auf die MP
+// des Suds, ebenso nach Anteil (ein Drittel: +6 bis +33 %, zwei Drittel: +13 bis +66 %)
+const FRUECHTE = { set: "fruechte", primaer: "braukunde", sekundaer: "sinnlichkeit" };
+
 // Hefen und Kulturen: die Gärung selbst (Spieldesign in docs/Skills.md, Brauen), hängt gestaffelt an Brauen allgemein.
 // Lehrling +5 % je Stufe auf brauen.vergaerung und +10 % auf brauen.vertraegt (wilde Hefe 60 → 63 bis 75 % und 6 → 6,6 bis
 // 9 % Alkohol), auch mit der wilden Flora. Geselle Veredeln +1 je Stufe auf kultur.veredeln, den höchsten Grad einer
@@ -1405,6 +1412,18 @@ export default {
     jeStufe: [{ ziel: "rohstoff.guete", tag: "getreide", art: "plus", betrag: 2 }],
   },
   getreide_goettlich: { ...GETREIDE, text: "skill.getreide_goettlich", tier: 4, jeStufe: [{ ziel: "rohstoff.staerke", tag: "getreide", art: "plus", betrag: 20 }] },
+  fruechte_lehrling: {
+    ...FRUECHTE, text: "skill.fruechte_lehrling", tier: 1,
+    voraussetzungen: [{ skill: "brauen_allgemein_lehrling", stufe: 3 }],
+    jeStufe: [{ ziel: "rohstoff.ausbeute", tag: "frucht", art: "prozent", betrag: 5 }],
+  },
+  fruechte_geselle: { ...FRUECHTE, text: "skill.fruechte_geselle", tier: 2, jeStufe: [{ ziel: "rohstoff.wirkung", tag: "frucht", art: "prozent", betrag: 5 }] },
+  fruechte_meister: {
+    ...FRUECHTE, text: "skill.fruechte_meister", tier: 3,
+    voraussetzungen: [{ skill: "brauen_allgemein_geselle", stufe: 3 }],
+    jeStufe: [{ ziel: "rohstoff.guete", tag: "frucht", art: "plus", betrag: 3 }],
+  },
+  fruechte_goettlich: { ...FRUECHTE, text: "skill.fruechte_goettlich", tier: 4, jeStufe: [{ ziel: "rohstoff.wirkung.mp", tag: "frucht", art: "prozent", betrag: 20 }] },
   hefen_und_kulturen_lehrling: {
     ...HEFEN_UND_KULTUREN, text: "skill.hefen_und_kulturen_lehrling", tier: 1,
     voraussetzungen: [{ skill: "brauen_allgemein_lehrling", stufe: 3 }],
