@@ -2604,7 +2604,7 @@ test("Grundgerüst Brauen allgemein: vier Tiers, halb so oft verdorben, andertha
   const ninkasi = spielerin(spiel.zustand);
   const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "brauen_allgemein");
   assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
-  assert.deepEqual(spiel.daten.skillgruppen.brauen.sets, ["brauen_allgemein", "hygiene", "getreide", "fruechte", "hefen_und_kulturen", "sumerische_tradition", "spontane_gaerung", "rezeptur"]);
+  assert.deepEqual(spiel.daten.skillgruppen.brauen.sets, ["brauen_allgemein", "hygiene", "getreide", "fruechte", "honig_und_zucker", "hefen_und_kulturen", "sumerische_tradition", "spontane_gaerung", "rezeptur"]);
   const [lehrling, geselle, meister, goettlich] = tiers;
   const voll = (name) => stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
   const verderben = spiel.daten.regeln.brauen.verderben, misslingen = spiel.daten.regeln.brauen.absud.misslingen;
@@ -2756,6 +2756,28 @@ test("Grundgerüst Früchte: vier Tiers; mehr Extrakt, Wirkung, Güte und MP nac
   assert.deepEqual(wirkung("brauen.wirkung.mp"), [0, 0]);
   assert.deepEqual(jeStufe(goettlich, () => wirkung("brauen.wirkung.mp")), [[6, 13], [33, 66]]);
   assert.equal(rohstoffModifikatoren(spiel, ninkasi, einzelne).find(({ ziel }) => ziel === "brauen.wirkung.mp").betrag, 11, "eine einzelne Dattel hebt keinen ganzen Sud");
+});
+
+test("Grundgerüst Honig und Zucker: vier Tiers; mehr Extrakt, Wirkung, Güte und Heilung über die Zeit nach Anteil", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "honig_und_zucker");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  assert.deepEqual([skillVon(spiel, lehrling).primaer, skillVon(spiel, lehrling).sekundaer], ["braukunde", "trinkfestigkeit"]);
+  assert.deepEqual(skillVon(spiel, lehrling).voraussetzungen, [{ skill: "brauen_allgemein_lehrling", stufe: 3 }]);
+  assert.deepEqual(skillVon(spiel, meister).voraussetzungen, [{ skill: "brauen_allgemein_geselle", stufe: 3 }]);
+  const jeStufe = (name, wert) => [1, 5].map((zahl) => (stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[zahl - 1]), wert()));
+  const { datteln } = spiel.daten.gegenstaende;
+  const drittel = [{ typ: "gerstenmalz", menge: 2 }, { typ: "honig", menge: 1 }], viel = [{ typ: "gerstenmalz", menge: 1 }, { typ: "dattelsirup", menge: 2 }];
+  const wirkung = (ziel) => [drittel, viel].map((zutaten) => rohstoffModifikatoren(spiel, ninkasi, zutaten).find((modifikator) => modifikator.ziel === ziel)?.betrag ?? 0);
+
+  assert.deepEqual(jeStufe(lehrling, () => ["honig", "dattelsirup", "datteln"].map((typ) => extraktDerBrauerin(spiel, ninkasi, typ))),
+    [[105, 116, datteln.zutat.extrakt], [125, 138, datteln.zutat.extrakt]], "Sirup ist Zucker, Datteln sind Früchte");
+  assert.deepEqual(jeStufe(geselle, () => wirkung("brauen.wirkung")), [[1, 3], [8, 16]]);
+  assert.deepEqual(jeStufe(meister, () => [drittel, viel].map((zutaten) => gueteDerBrauerin(spiel, ninkasi, 80, null, null, zutaten))), [[81, 82], [85, 90]]);
+  assert.deepEqual(wirkung("brauen.wirkung.gestaerkt"), [0, 0]);
+  assert.deepEqual(jeStufe(goettlich, () => wirkung("brauen.wirkung.gestaerkt")), [[6, 13], [33, 66]]);
 });
 
 test("Grundgerüst Hefen und Kulturen: vier Tiers; mehr Vergärung und Alkohol, Veredeln, Güte nur mit eigener Kultur, Mutation", () => {

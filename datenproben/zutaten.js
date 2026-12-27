@@ -26,6 +26,8 @@ export default {
   // Granatäpfel: Frucht und Säure füllen beide MP, dafür wenig Extrakt; für das Set Früchte (göttlich)
   granataepfel: zutat("gegenstand.granataepfel", ["frucht"], { art: "grundstoff", extrakt: 50, farbe: 10, aromen: { frucht: 50, saeure: 40, suesse: 10 } }),
   honig: zutat("gegenstand.honig", ["honig"], { art: "grundstoff", extrakt: 100, farbe: 2, aromen: { suesse: 90, kraeuter: 10 } }),
+  // Dattelsirup: eingekochter Dattelsaft, zählt als Zucker, nicht als Frucht (regeln.brauen.rohstoffarten)
+  dattelsirup: zutat("gegenstand.dattelsirup", ["zucker"], { art: "grundstoff", extrakt: 110, farbe: 20, aromen: { suesse: 70, frucht: 20, roest: 10 } }),
   wacholder: zutat("gegenstand.wacholder", ["gewuerz"], { art: "gewuerz", bitter: 20, aromen: { kraeuter: 80, frucht: 20 } }),
   // Malzsorten bringen ihren Röstgrad mit; unvermälzte Gerste gibt wenig Stärke und bleibt Beigabe
   roestmalz: zutat("gegenstand.roestmalz", ["malz"], { art: "grundstoff", extrakt: 70, farbe: 60, aromen: { malz: 40, roest: 60 } }),

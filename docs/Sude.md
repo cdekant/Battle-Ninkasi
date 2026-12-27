@@ -41,7 +41,7 @@ Regeln:
 
 Daten:
 
-+ `regeln.brauen.rohstoffarten: { <art>: [tag] }` ordnet Zutaten über ihre Tags einer Art zu, die erste passende gilt (Grundgerüst `getreide` mit `malz`, `getreide` und `brot`, `frucht` mit `frucht`); die Art ist der Tag der Modifikatoren
++ `regeln.brauen.rohstoffarten: { <art>: [tag] }` ordnet Zutaten über ihre Tags einer Art zu, die erste passende gilt (Grundgerüst `getreide` mit `malz`, `getreide` und `brot`, `frucht` mit `frucht`, `zucker` mit `honig` und `zucker`); die Art ist der Tag der Modifikatoren
 + Ziele der Modifikatoren: `rohstoff.staerke` (Prozent, Grundwert 0), `rohstoff.ausbeute` (auf den Extrakt), `rohstoff.wirkung` (Prozent, Grundwert 100, auf alle Namen der Wirkung) und `rohstoff.wirkung.<name>` (nur auf einen, siehe Wirkung), `rohstoff.guete` (Punkte, Grundwert 0)
 
 Schnittstellen (`src/systeme/rohstoffe.js`): `rohstoffartVon(daten, typ)`, `extraktDerBrauerin(spiel, wesen, typ)`, `extrakteDerBrauerin(spiel, wesen, zutaten)` (nur die abweichenden oder null), `rohstoffModifikatoren(spiel, wesen, zutaten)`, `rohstoffGuete(spiel, wesen, zutaten)`
@@ -58,7 +58,7 @@ Daten:
 
 + `zielgebiete`: `{ text, familie, spannen: { <achse>: [unten, oben] }, bonus?, effekt?, bedingungen? }`; `text` ist das Hauptwort des Getränks, nicht genannte Achsen sind frei, `bonus` sind Prozent auf das Budget der Wirkung (Vorgabe 100), `effekt` wirkt beim Trinken zusätzlich
 + `bedingungen: { schule?, kultur?, gaerungsart?, nurZutaten?, rezept? }`, je eine nicht leere Liste: Brauschulen, Kulturen (auch "spontan"), Gärungsarten, Tags von Zutaten, gefundene Rezepte
-+ Kultur mit `gaerungsart` aus `regeln.brauen.gaerungsarten` (Grundgerüst obergärig, untergärig, gemischt, spontan); Zutaten mit `tags` am Gegenstand (im Probeinhalt `malz`, `getreide`, `brot`, `frucht`, `honig`, `gewuerz`, `kraut`, `essig`)
++ Kultur mit `gaerungsart` aus `regeln.brauen.gaerungsarten` (Grundgerüst obergärig, untergärig, gemischt, spontan); Zutaten mit `tags` am Gegenstand (im Probeinhalt `malz`, `getreide`, `brot`, `frucht`, `honig`, `zucker`, `gewuerz`, `kraut`, `essig`)
 + `regeln.brauen.gueteAmRand`, `gueteStufe`, `gueteFrei`
 
 Schnittstellen: `imZielgebiet(profil, zielgebiet)`, `zielgebietFinden(daten, profil, umfeld?)` (gibt `{ name, guete }` oder null), `gueteImZielgebiet(daten, profil, zielgebiet)`, `erreichbareZielgebiete(daten, bereich, namen?)` (für die Vorschau, mit `namen` nur unter diesen); `umfeldDesSuds(eingabe)` gibt `{ schule, kultur, flora, zutaten: [typ], rezept }`, `bedingungenVerfehlt(daten, zielgebiet, umfeld)` gibt `[{ art, verlangt, fremde? }]`, `verfehlteZielgebiete(daten, profil, umfeld)` gibt `[{ name, fehlt }]`, `gaerungsartVon(daten, kultur, flora?)`

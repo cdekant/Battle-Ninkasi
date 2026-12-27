@@ -758,7 +758,7 @@ Ein Set je Art von Rohstoffen mit drei Tiers: Ohne Skill gibt eine Art weniger A
 
 + Getreide: siehe unten
 + Früchte: siehe unten
-+ Honig und Zucker: Braukunde, sekundär Trinkfestigkeit
++ Honig und Zucker: siehe unten
 + Kräuter und Würze: Gruit, die Würze vor dem Hopfen, mit festen Wirkungen (siehe [Brauen.md](Brauen.md), Zutaten); Braukunde, sekundär Sinnlichkeit; die Kräuterkunde macht die Vermutung über unbekannte Kräuter genauer (siehe [Brauen.md](Brauen.md), Absud)
 + Milch: Braukunde, sekundär Trinkfestigkeit
 + Tee: Braukunde, sekundär Klugheit
@@ -787,6 +787,18 @@ Ein Set je Art von Rohstoffen mit drei Tiers: Ohne Skill gibt eine Art weniger A
 + Geselle: Sude wirken stärker, nach dem Anteil der Früchte; neben Getreide (Geselle) wirkt so auch der gemischte Sud ganz
 + Meister: höhere Güte, nach dem Anteil der Früchte, in größeren Schritten als bei Getreide, weil Früchte selten die Grundlage sind
 + Göttlich: Sude füllen mehr MP, nach dem Anteil der Früchte; mehr MP bei gleichem Pegel, das Bier der Magierin
+
+#### Honig und Zucker
+
+**Im Spiel** (Zahlen in [Entwicklung.md](Entwicklung.md), Grundgerüst)
+
++ Eigenschaften: Braukunde, sekundär Trinkfestigkeit
++ Honig, Dattelsirup und andere eingekochte Süße; im Bier Beigabe zum Getreide, viel Extrakt je Stück
++ Hängt gestaffelt an Brauen allgemein (siehe vorne, Form)
++ Lehrling: mehr Ausbeute, auch im Absud; was die Kultur nicht verträgt, bleibt als Süße, mit Hefen und Kulturen (Lehrling) vergärt mehr davon
++ Geselle: Sude wirken stärker, nach dem Anteil des Zuckers
++ Meister: höhere Güte, nach dem Anteil des Zuckers, in denselben Schritten wie bei Früchten
++ Göttlich: die Süße heilt länger nach, nach dem Anteil des Zuckers; nicht schneller, darum für lange Kämpfe und die Zeit danach
 
 ### Hefen und Kulturen
 
@@ -1372,6 +1384,7 @@ Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 + Mischkultur als findbarer Skill: zwei Kulturen in einem Sud verbinden Aromen und Stärken; Alternative zur Mutation der Hefen und Kulturen und dort nicht genommen, weil sie Befehl, Braufenster und Rezepte umbaut
 + Unerschöpflicher Speicher als findbarer Skill: ein Stück Getreide wird beim Brauen manchmal nicht verbraucht; Alternative zum göttlichen Tier von Getreide und dort nicht genommen, weil sie dem Überfließenden Kessel ähnelt
 + Wilde Schale als findbarer Skill: Sude mit Früchten verderben seltener; Alternative zum göttlichen Tier von Früchte und dort nicht genommen, weil Brauen allgemein, Hygiene und die Schulen das Verderben schon senken
++ Unverderblicher Honig als findbarer Skill: Sude mit Honig altern langsamer; Alternative zum göttlichen Tier von Honig und Zucker und dort nicht genommen, weil sie Brauen allgemein (Meister) wiederholt
 + Zwei in einem als findbarer Skill: ein Sud, der in zwei Zielgebieten liegt, bekommt beide Boni; Alternative zur Eigenen Handschrift und dort nicht genommen
 + Brauen im Rausch: betrunken braut Ninkasi am besten; ein Brauskill, der beim Brauen mit Pegel Gelingen oder Güte hebt statt einer Strafe, als Set oder als Kniff einer Schule; das Brauen kennt heute keinen Abzug durch den Pegel (siehe [Brauen.md](Brauen.md), Brauen und Pegel)
 + Mehrere Kessel zugleich (Vorbild Mass Production in EVE Online), nur als Konzept: ein späterer Tier von Brauen allgemein, wenn das Brausystem es trägt; nebeneinander stehende Kessel widersprechen dem Bleiben am Kessel nicht

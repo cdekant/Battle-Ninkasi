@@ -406,6 +406,11 @@ export default {
     einzahl: { nom: "Granatapfel", gen: "Granatapfels", dat: "Granatapfel", akk: "Granatapfel" },
     mehrzahl: { nom: "Granatäpfel", gen: "Granatäpfel", dat: "Granatäpfeln", akk: "Granatäpfel" },
   },
+  "gegenstand.dattelsirup": {
+    geschlecht: "m",
+    einzahl: { nom: "Krug Dattelsirup", gen: "Krugs Dattelsirup", dat: "Krug Dattelsirup", akk: "Krug Dattelsirup" },
+    mehrzahl: { nom: "Krüge Dattelsirup", gen: "Krüge Dattelsirup", dat: "Krügen Dattelsirup", akk: "Krüge Dattelsirup" },
+  },
   "gegenstand.honig": {
     geschlecht: "m",
     einzahl: { nom: "Honigtopf", gen: "Honigtopfs", dat: "Honigtopf", akk: "Honigtopf" },

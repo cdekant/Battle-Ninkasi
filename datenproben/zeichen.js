@@ -50,6 +50,7 @@ export default {
     feigen: { zeichen: "%", farbe: "#6b3f6b" },
     granataepfel: { zeichen: "%", farbe: "#b02a3a" },
     honig: { zeichen: "%", farbe: "#f2c14e" },
+    dattelsirup: { zeichen: "%", farbe: "#8a4b1f" },
     wacholder: { zeichen: "%", farbe: "#5f8a6a" },
     roestmalz: { zeichen: "%", farbe: "#6b4423" },
     gerste: { zeichen: "%", farbe: "#e0c88a" },

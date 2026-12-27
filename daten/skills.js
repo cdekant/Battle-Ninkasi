@@ -609,6 +609,13 @@ const GETREIDE = { set: "getreide", primaer: "braukunde", sekundaer: "klugheit" 
 // des Suds, ebenso nach Anteil (ein Drittel: +6 bis +33 %, zwei Drittel: +13 bis +66 %)
 const FRUECHTE = { set: "fruechte", primaer: "braukunde", sekundaer: "sinnlichkeit" };
 
+// Honig und Zucker: wie Früchte, über die Rohstoffart zucker (Honig, Dattelsirup; src/systeme/rohstoffe.js). Lehrling +5 % je
+// Stufe auf den Extrakt (Honig 100 → 105 bis 125), Geselle +5 % je Stufe Wirkung und Meister +3 je Stufe Güte, beide nach
+// dem Anteil an den Grundstoffen (ein Drittel: +1 bis +8 % und +1 bis +5). Göttlich +20 % je Stufe auf die Heilung über die
+// Zeit (gestaerkt), ebenso nach Anteil (ein Drittel: +6 bis +33 %, zwei Drittel: +13 bis +66 %): sie hält länger an, 1 LP je
+// Welttick bleibt
+const HONIG_UND_ZUCKER = { set: "honig_und_zucker", primaer: "braukunde", sekundaer: "trinkfestigkeit" };
+
 // Hefen und Kulturen: die Gärung selbst (Spieldesign in docs/Skills.md, Brauen), hängt gestaffelt an Brauen allgemein.
 // Lehrling +5 % je Stufe auf brauen.vergaerung und +10 % auf brauen.vertraegt (wilde Hefe 60 → 63 bis 75 % und 6 → 6,6 bis
 // 9 % Alkohol), auch mit der wilden Flora. Geselle Veredeln +1 je Stufe auf kultur.veredeln, den höchsten Grad einer
@@ -1424,6 +1431,18 @@ export default {
     jeStufe: [{ ziel: "rohstoff.guete", tag: "frucht", art: "plus", betrag: 3 }],
   },
   fruechte_goettlich: { ...FRUECHTE, text: "skill.fruechte_goettlich", tier: 4, jeStufe: [{ ziel: "rohstoff.wirkung.mp", tag: "frucht", art: "prozent", betrag: 20 }] },
+  honig_und_zucker_lehrling: {
+    ...HONIG_UND_ZUCKER, text: "skill.honig_und_zucker_lehrling", tier: 1,
+    voraussetzungen: [{ skill: "brauen_allgemein_lehrling", stufe: 3 }],
+    jeStufe: [{ ziel: "rohstoff.ausbeute", tag: "zucker", art: "prozent", betrag: 5 }],
+  },
+  honig_und_zucker_geselle: { ...HONIG_UND_ZUCKER, text: "skill.honig_und_zucker_geselle", tier: 2, jeStufe: [{ ziel: "rohstoff.wirkung", tag: "zucker", art: "prozent", betrag: 5 }] },
+  honig_und_zucker_meister: {
+    ...HONIG_UND_ZUCKER, text: "skill.honig_und_zucker_meister", tier: 3,
+    voraussetzungen: [{ skill: "brauen_allgemein_geselle", stufe: 3 }],
+    jeStufe: [{ ziel: "rohstoff.guete", tag: "zucker", art: "plus", betrag: 3 }],
+  },
+  honig_und_zucker_goettlich: { ...HONIG_UND_ZUCKER, text: "skill.honig_und_zucker_goettlich", tier: 4, jeStufe: [{ ziel: "rohstoff.wirkung.gestaerkt", tag: "zucker", art: "prozent", betrag: 20 }] },
   hefen_und_kulturen_lehrling: {
     ...HEFEN_UND_KULTUREN, text: "skill.hefen_und_kulturen_lehrling", tier: 1,
     voraussetzungen: [{ skill: "brauen_allgemein_lehrling", stufe: 3 }],
