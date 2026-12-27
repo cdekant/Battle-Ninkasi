@@ -754,12 +754,12 @@ Muster der Tiers: Lehrling Gelingen, Geselle Ausbeute, Meister Güte; einzelne S
 
 ### Rohstoffe
 
-Ein Set je Art von Rohstoffen mit drei Tiers: Ohne Skill gibt eine Art weniger Ausbeute und Güte; Lehrling mehr Ausbeute (mehr Extrakt je Stück, also ein stärkerer Sud mit mehr Alkohol oder Süße), Geselle stärkere Wirkung, Meister höhere Güte. Wirkung und Güte zählen nach dem Anteil der Art an den Grundstoffen, so geben alle Sets der Rohstoffe zusammen nie mehr als das stärkste allein. Die Sets wirken beim Brauen, nicht beim Sammeln: Rohstoffe aufzulesen braucht keinen Skill, ein tiefes System des Sammelns ist nicht geplant.
+Ein Set je Art von Rohstoffen mit drei Tiers: Ohne Skill gibt eine Art weniger Ausbeute und Güte; Lehrling mehr Ausbeute (mehr Extrakt je Stück, also ein stärkerer Sud mit mehr Alkohol oder Süße), Geselle stärkere Wirkung, Meister höhere Güte. Wirkung und Güte zählen nach dem Anteil der Art an den Grundstoffen, so geben alle Sets der Grundstoffe zusammen nie mehr als das stärkste allein. Kräuter und Würze folgen dem Muster nur zum Teil: Kräuter geben keinen Extrakt und sind kein Grundstoff, ihr Set stärkt feste Wirkungen und PP, seine Güte kommt zu der der Grundstoffe dazu. Die Sets wirken beim Brauen, nicht beim Sammeln: Rohstoffe aufzulesen braucht keinen Skill, ein tiefes System des Sammelns ist nicht geplant.
 
 + Getreide: siehe unten
 + Früchte: siehe unten
 + Honig und Zucker: siehe unten
-+ Kräuter und Würze: Gruit, die Würze vor dem Hopfen, mit festen Wirkungen (siehe [Brauen.md](Brauen.md), Zutaten); Braukunde, sekundär Sinnlichkeit; die Kräuterkunde macht die Vermutung über unbekannte Kräuter genauer (siehe [Brauen.md](Brauen.md), Absud)
++ Kräuter und Würze: siehe unten
 + Milch: Braukunde, sekundär Trinkfestigkeit
 + Tee: Braukunde, sekundär Klugheit
 + Hopfen: Bittere und Haltbarkeit; Braukunde, sekundär Sinnlichkeit; erst mit dem ersten Hopfenfund lernbar (`freischaltung`); das Aroma gehört der Schule Hopfenstopfen
@@ -799,6 +799,18 @@ Ein Set je Art von Rohstoffen mit drei Tiers: Ohne Skill gibt eine Art weniger A
 + Geselle: Sude wirken stärker, nach dem Anteil des Zuckers
 + Meister: höhere Güte, nach dem Anteil des Zuckers, in denselben Schritten wie bei Früchten
 + Göttlich: die Süße heilt länger nach, nach dem Anteil des Zuckers; nicht schneller, darum für lange Kämpfe und die Zeit danach
+
+#### Kräuter und Würze
+
+**Im Spiel** (Zahlen in [Entwicklung.md](Entwicklung.md), Grundgerüst)
+
++ Eigenschaften: Braukunde, sekundär Sinnlichkeit
++ Gruit, die Würze vor dem Hopfen, mit festen Wirkungen (siehe [Brauen.md](Brauen.md), Zutaten); Früchte füllen MP, Honig heilt lange nach, Kräuter füllen PP und geben dem Sud eine Wirkung für die Trinkerin
++ Hängt gestaffelt an Brauen allgemein (siehe vorne, Form)
++ Lehrling: Kräuterkunde, die Vermutung über unbekannte Kräuter stimmt öfter (siehe [Brauen.md](Brauen.md), Absud), und Sude füllen mehr PP, gleich woher die Kräuternote kommt
++ Geselle: feste Wirkungen brauchen weniger Kraut, werden bei gleicher Menge stärker und halten auch in schalen Suden eher; länger macht sie allein die Alchemie (Geselle)
++ Meister: höhere Güte, nach dem Anteil der Kräuter an allen Zutaten; auf die feste Wirkung hat die Güte keinen Einfluss
++ Göttlich, Gruit: eine zweite, andere feste Wirkung bleibt im Sud, anfangs nur kurz, voll gelernt so lange wie die erste; die Schule Gruit (siehe [Brauen.md](Brauen.md), Brauschulen) erlaubt daneben eine weitere
 
 ### Hefen und Kulturen
 
@@ -1385,6 +1397,7 @@ Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 + Unerschöpflicher Speicher als findbarer Skill: ein Stück Getreide wird beim Brauen manchmal nicht verbraucht; Alternative zum göttlichen Tier von Getreide und dort nicht genommen, weil sie dem Überfließenden Kessel ähnelt
 + Wilde Schale als findbarer Skill: Sude mit Früchten verderben seltener; Alternative zum göttlichen Tier von Früchte und dort nicht genommen, weil Brauen allgemein, Hygiene und die Schulen das Verderben schon senken
 + Unverderblicher Honig als findbarer Skill: Sude mit Honig altern langsamer; Alternative zum göttlichen Tier von Honig und Zucker und dort nicht genommen, weil sie Brauen allgemein (Meister) wiederholt
++ Sparsame Hand als findbarer Skill: Kräuter werden beim Brauen manchmal nicht verbraucht; Alternative zum göttlichen Tier von Kräuter und Würze und dort nicht genommen, weil sie nur spart und keine neuen Biere erlaubt
 + Zwei in einem als findbarer Skill: ein Sud, der in zwei Zielgebieten liegt, bekommt beide Boni; Alternative zur Eigenen Handschrift und dort nicht genommen
 + Brauen im Rausch: betrunken braut Ninkasi am besten; ein Brauskill, der beim Brauen mit Pegel Gelingen oder Güte hebt statt einer Strafe, als Set oder als Kniff einer Schule; das Brauen kennt heute keinen Abzug durch den Pegel (siehe [Brauen.md](Brauen.md), Brauen und Pegel)
 + Mehrere Kessel zugleich (Vorbild Mass Production in EVE Online), nur als Konzept: ein späterer Tier von Brauen allgemein, wenn das Brausystem es trägt; nebeneinander stehende Kessel widersprechen dem Bleiben am Kessel nicht

@@ -589,6 +589,11 @@ export default {
     einzahl: { nom: "Kamille", gen: "Kamille", dat: "Kamille", akk: "Kamille" },
     mehrzahl: { nom: "Kamillen", gen: "Kamillen", dat: "Kamillen", akk: "Kamillen" },
   },
+  "gegenstand.kuemmel": {
+    geschlecht: "m",
+    einzahl: { nom: "Kümmel", gen: "Kümmels", dat: "Kümmel", akk: "Kümmel" },
+    mehrzahl: { nom: "Kümmel", gen: "Kümmel", dat: "Kümmeln", akk: "Kümmel" },
+  },
   "etikett.phiole_trueb": {
     geschlecht: "f", adjektive: ["adjektiv.milchig"],
     einzahl: { nom: "Phiole", gen: "Phiole", dat: "Phiole", akk: "Phiole" },

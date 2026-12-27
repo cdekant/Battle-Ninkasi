@@ -275,15 +275,19 @@ export function zutatenModifikatoren(daten, zutaten, portionen) {
 
 // Zusätze (siehe docs/Sude.md, Wirkung): Gehalt je Zustand aus zutat.zusatz { zustand, gehalt } der Zutaten, verdünnt:
 // Summe aus Gehalt x Stück je Zustand, durch die Portionen abgerundet; { <zustand>: gehalt } in der Reihenfolge der
-// Zutaten, ohne Gehalt 0. zutaten: [{ typ, menge }]
-export function zusatzGehalte(daten, zutaten, portionen) {
+// Zutaten, ohne Gehalt 0; prozent sind die Skills der Brauerin (brauen.zusatzgehalt), gerechnet vor dem Abrunden.
+// zutaten: [{ typ, menge }]
+export function zusatzGehalte(daten, zutaten, portionen, prozent = 100) {
   const summen = {};
   for (const { typ, menge } of zutaten) {
     const zusatz = daten.gegenstaende[typ]?.zutat?.zusatz;
     if (zusatz) summen[zusatz.zustand] = (summen[zusatz.zustand] ?? 0) + zusatz.gehalt * menge;
   }
   const gehalte = {};
-  for (const [zustand, summe] of Object.entries(summen)) if (Math.floor(summe / portionen) > 0) gehalte[zustand] = Math.floor(summe / portionen);
+  for (const [zustand, summe] of Object.entries(summen)) {
+    const gehalt = Math.floor((summe * prozent) / (portionen * 100));
+    if (gehalt > 0) gehalte[zustand] = gehalt;
+  }
   return gehalte;
 }
 

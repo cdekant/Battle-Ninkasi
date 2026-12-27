@@ -16,7 +16,7 @@ const keller = {
     { typ: "gerstenmalz", anzahl: 3, stapel: 4 }, { typ: "emmer", anzahl: 2, stapel: 3 }, { typ: "bierbrot", anzahl: 2, stapel: 2 },
     { typ: "datteln", anzahl: 2, stapel: 3 }, { typ: "feigen", anzahl: 1, stapel: 3 }, { typ: "granataepfel", anzahl: 1, stapel: 3 }, { typ: "honig", anzahl: 1, stapel: 2 }, { typ: "dattelsirup", anzahl: 1, stapel: 2 }, { typ: "wacholder", anzahl: 2, stapel: 2 },
     { typ: "roestmalz", anzahl: 1, stapel: 2 }, { typ: "gerste", anzahl: 1, stapel: 3 },
-    { typ: "senfsaat", anzahl: 2, stapel: 2 }, { typ: "bilsenkraut", anzahl: 1, stapel: 2 }, { typ: "kamille", anzahl: 1, stapel: 2 },
+    { typ: "senfsaat", anzahl: 2, stapel: 2 }, { typ: "bilsenkraut", anzahl: 1, stapel: 2 }, { typ: "kamille", anzahl: 1, stapel: 2 }, { typ: "kuemmel", anzahl: 1, stapel: 2 },
     { typ: "feuerelixier", anzahl: 1 }, { typ: "sichtgift", anzahl: 1 },
     { typ: "hefekrug", anzahl: 1 }, { typ: "sauerkrug", anzahl: 1 }, { typ: "kveikring", anzahl: 1 }, { typ: "tontafel_dunkles_bier", anzahl: 1 },
     { typ: "tontafel_sumerische_tradition", anzahl: 1 }, { typ: "tontafel_spontane_gaerung", anzahl: 1 }, { typ: "tontafel_reinheitsgebot", anzahl: 1 }, { typ: "tontafel_saeureschutz", anzahl: 1 },

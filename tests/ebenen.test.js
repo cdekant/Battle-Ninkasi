@@ -216,9 +216,10 @@ test("Datenprüfung: Abfolge, Starttiefe, feste Karte, Population und Tabellen",
 // Tontafel der Spontanen Gärung (mit den alten Ebenen blieben die Werte gleich); neu mit 0.100.124 für die Feigen
 // (mit den alten Ebenen blieben die Werte gleich); neu mit 0.100.127 für vermaelzt an der Gerste (ohne das Feld blieben
 // die Werte gleich); neu mit 0.100.128 für die Granatäpfel (mit den alten Ebenen blieben die Werte gleich);
-// neu mit 0.100.129 für den Dattelsirup (mit den alten Ebenen blieben die Werte gleich).
+// neu mit 0.100.129 für den Dattelsirup (mit den alten Ebenen blieben die Werte gleich);
+// neu mit 0.100.130 für den Kümmel (mit den alten Ebenen blieben die Werte gleich).
 test("Erzeugung in Schritten: dieselben Ebenen wie vorher", () => {
-  const erwartet = { 1: "a979c4f07a5d2914", 2: "6e104adec398d97e", 3: "4de4d5739b029267", 42: "f2492991d77cecfc", 4711: "9d02b991372bc2eb" };
+  const erwartet = { 1: "49bf359a97718493", 2: "3444e1e4ca0554ef", 3: "47c8548b7727b14d", 42: "68c4fc99796ca1bd", 4711: "be38dc938bdba3eb" };
   // gerechnet in werkzeuge/fingerabdruck.js (ohne Erinnerung der Karte und Duft); mit --ohne prüft das Werkzeug, dass ein
   // neues Feld die Ebenen nur durch sein Dasein ändert
   assert.deepEqual(fingerabdruecke(DATEN), erwartet);

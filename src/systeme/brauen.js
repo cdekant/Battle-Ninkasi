@@ -57,7 +57,8 @@
 // Trinken kommen die Modifikatoren der Trinkerin auf trinken.wirkung und trinken.wirkung.<name> dazu.
 // Zusätze (siehe docs/Sude.md, Wirkung): die Kräuter mit zutat.zusatz geben je Zustand einen Gehalt (systeme/sud.js
 // zusatzGehalte); trägt der Sud mehr Zustände als brauen.zusaetze erlaubt (Vorgabe regeln.brauen.zusatz.hoechstens,
-// Modifikatoren der Brauerin, etwa einer Schule), bleiben nur die stärksten; sonst schreibt er
+// Modifikatoren der Brauerin, etwa einer Schule), bleiben nur die stärksten, dazu mit brauen.weitererZusatz (Kräuter und
+// Würze, göttlich) der nächste mit so viel Prozent seiner Dauer; brauen.zusatzgehalt hebt den Gehalt. Der Sud schreibt
 // sud.zusaetze: { <zustand>: { gehalt, dauer } } fest, die Dauer des Zustands mal brauen.zusatzdauer Prozent.
 // Baustein sud_wirken: wirkt beim Trinken den Sud aus der Ablage (kontext.werte.sud, gesetzt von trinken in
 // systeme/inventar.js): Heilung je Wert, Zustände über die Zeit, Pegel, Effekt des Zielgebiets, Zustände der Zusätze.
@@ -198,8 +199,10 @@ export function sudVorbereiten(spiel, wesen, befehl) {
   const erreichbar = erreichbareZielgebiete(spiel.daten, bereich, aufgedeckteZielgebiete(spiel));
   const zusatz = zusatzAmKessel(spiel, wesen, kulturdaten, eingabe);
   const wirkung = wirkungDerBrauerin(spiel, wesen, { ...umfeldDesSuds(eingabe), zusatz });
-  const gehalte = zusatzGehalte(spiel.daten, zutaten, portionen);
-  const zusaetze = zusaetzeDerBrauerin(spiel, wesen, { ...umfeldDesSuds(eingabe), gehalte });
+  const umfeld = umfeldDesSuds(eingabe);
+  const gehaltProzent = Math.max(0, modifiziert(spiel, wesen, "brauen.zusatzgehalt", 100, { tags: wirkungsTagsBeimBrauen(spiel.daten, umfeld) }));
+  const gehalte = zusatzGehalte(spiel.daten, zutaten, portionen, gehaltProzent);
+  const zusaetze = zusaetzeDerBrauerin(spiel, wesen, { ...umfeld, gehalte });
   return { kessel, eingabe, kulturdaten, mitte, gaerung, unschaerfe, bereich, erreichbar, fuellung, fassen, portionen, gefaesse, rezept, wirkung, zusatz, gehalte, zusaetze, ...kniffanteil, ...(gesteuert && { nachgesteuert: gesteuert.zielgebiet }) };
 }
 
@@ -239,17 +242,27 @@ export function wirkungDerBrauerin(spiel, wesen, { zusatz = [], ...umfeld }) {
 // Wirkung der Trinkerin auf einen Sud (siehe Kopf), mit Name und Familie seines Zielgebiets als Tags
 export const wirkungDerTrinkerin = (spiel, wesen, sud) => wirkungsprozente(spiel, wesen, WIRKUNG_TRINKEN, { tags: zielgebietTags(spiel.daten, sud.zielgebiet) });
 
-// Zusätze, die eine Brauerin festschreibt (siehe Kopf): { <zustand>: { gehalt, dauer } }. Trägt der Sud mehr Zustände als
-// brauen.zusaetze erlaubt, bleiben die stärksten (höchster Gehalt, bei Gleichstand der in den Daten zuerst stehende);
-// umfeld wie bei wirkungDerBrauerin, gehalte aus systeme/sud.js zusatzGehalte
-export function zusaetzeDerBrauerin(spiel, wesen, { gehalte = {}, ...umfeld }) {
+// Wie viele Zusätze eine Brauerin zulässt (umfeld wie bei wirkungDerBrauerin): { erlaubt, weiterer }, erlaubt mit voller
+// Dauer, der nächste mit weiterer Prozent (0 bis 100) seiner Dauer
+export function zusatzgrenzen(spiel, wesen, umfeld) {
   const umstaende = { tags: wirkungsTagsBeimBrauen(spiel.daten, umfeld) };
-  const erlaubt = modifiziert(spiel, wesen, "brauen.zusaetze", brauregeln(spiel.daten).zusatz.hoechstens, umstaende);
+  return {
+    erlaubt: Math.max(0, modifiziert(spiel, wesen, "brauen.zusaetze", brauregeln(spiel.daten).zusatz.hoechstens, umstaende)),
+    weiterer: Math.max(0, Math.min(100, modifiziert(spiel, wesen, "brauen.weitererZusatz", 0, umstaende))),
+  };
+}
+
+// Zusätze, die eine Brauerin festschreibt (siehe Kopf): { <zustand>: { gehalt, dauer } }, die stärksten zuerst (höchster
+// Gehalt, bei Gleichstand der in den Daten zuerst stehende), so viele die zusatzgrenzen zulassen; umfeld wie bei
+// wirkungDerBrauerin, gehalte aus systeme/sud.js zusatzGehalte
+export function zusaetzeDerBrauerin(spiel, wesen, { gehalte = {}, ...umfeld }) {
+  const { erlaubt, weiterer } = zusatzgrenzen(spiel, wesen, umfeld);
   const zustaende = Object.keys(spiel.daten.zustaende).filter((zustand) => gehalte[zustand] !== undefined)
-    .sort((a, b) => gehalte[b] - gehalte[a]).slice(0, erlaubt);
+    .sort((a, b) => gehalte[b] - gehalte[a]).slice(0, erlaubt + (weiterer > 0 ? 1 : 0));
   if (!zustaende.length) return {};
-  const prozent = Math.max(0, modifiziert(spiel, wesen, "brauen.zusatzdauer", 100, umstaende));
-  return Object.fromEntries(zustaende.map((zustand) => [zustand, { gehalt: gehalte[zustand], dauer: Math.floor((spiel.daten.zustaende[zustand].dauer * prozent) / 100) }]));
+  const prozent = Math.max(0, modifiziert(spiel, wesen, "brauen.zusatzdauer", 100, { tags: wirkungsTagsBeimBrauen(spiel.daten, umfeld) }));
+  const dauerVon = (zustand, stelle) => Math.floor((spiel.daten.zustaende[zustand].dauer * prozent * (stelle < erlaubt ? 100 : weiterer)) / 10000);
+  return Object.fromEntries(zustaende.map((zustand, stelle) => [zustand, { gehalt: gehalte[zustand], dauer: dauerVon(zustand, stelle) }]));
 }
 
 // Schreibt die Wirkung der Brauerin in den Sud, wenn sie nicht überall 100 ist, und die Zusätze (umfeld.gehalte)

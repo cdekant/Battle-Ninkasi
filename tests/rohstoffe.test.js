@@ -33,7 +33,7 @@ function spielBauen(modifikatoren = {}) {
     gelaende: KESSEL, effekte, zustaende, gegenstaende: GEGENSTAENDE,
     zielgebiete: { weit: { text: "z.weit", familie: "test", spannen: { stammwuerze: [100, 220] } } },
     kulturen: { hefe: { text: "k.hefe", vergaerung: 75, vertraegt: 60 } },
-    regeln: { brauen: { verderben: 0, schwach: { chance: 0, plus: 20 }, rohstoffarten: { getreide: ["malz", "getreide", "brot"], frucht: ["frucht"] } } },
+    regeln: { brauen: { verderben: 0, schwach: { chance: 0, plus: 20 }, rohstoffarten: { getreide: ["malz", "getreide", "brot"], frucht: ["frucht"], kraeuter: ["kraut"] } } },
   });
   const ninkasi = lernendeSpielerin(spiel, 2, 1);
   ninkasi.kulturen = ["hefe"];
@@ -49,7 +49,7 @@ function spielBauen(modifikatoren = {}) {
 
 test("Rohstoffarten folgen den Tags; ohne Skills ändert sich nichts", () => {
   const { spiel, ninkasi, befehl } = spielBauen();
-  assert.deepEqual(["malz", "korn", "obst", "kraut", "flasche"].map((typ) => rohstoffartVon(spiel.daten, typ)), ["getreide", "getreide", "frucht", null, null]);
+  assert.deepEqual(["malz", "korn", "obst", "kraut", "flasche"].map((typ) => rohstoffartVon(spiel.daten, typ)), ["getreide", "getreide", "frucht", "kraeuter", null]);
   const zutaten = [{ typ: "malz", menge: 1 }, { typ: "korn", menge: 1 }];
   assert.equal(extrakteDerBrauerin(spiel, ninkasi, zutaten), null);
   assert.deepEqual(rohstoffModifikatoren(spiel, ninkasi, zutaten), []);
@@ -73,6 +73,13 @@ test("Wirkung und Güte nach dem Anteil an den Grundstoffen: Gewürze zählen ni
   assert.deepEqual(beides(["malz", 2], ["kraut", 2]), [25, 10], "Gewürze verdünnen nicht");
   assert.deepEqual(beides(["malz", 1], ["obst", 3]), [25, 2], "zwei Arten geben nie mehr als eine");
   assert.deepEqual(beides(["kraut", 1]), [0, 0]);
+});
+
+test("Güte der Gewürze: nach ihrem Anteil an allen Stücken, zusätzlich zu der der Grundstoffe", () => {
+  const { spiel, ninkasi } = spielBauen({ "rohstoff.guete@getreide": 10, "rohstoff.guete@kraeuter": 20, "rohstoff.wirkung@kraeuter": 50 });
+  const zutaten = (malz, kraut) => [{ typ: "malz", menge: malz }, { typ: "kraut", menge: kraut }];
+  assert.deepEqual([[2, 1], [1, 1], [8, 1]].map(([malz, kraut]) => rohstoffGuete(spiel, ninkasi, zutaten(malz, kraut))), [16, 20, 12]);
+  assert.deepEqual(rohstoffModifikatoren(spiel, ninkasi, zutaten(1, 1)), [], "auf die Wirkung haben Gewürze keinen Einfluss");
 });
 
 test("Wirkung auf einen Namen: nach Anteil, neben der auf alle, im Sud und in der Vorschau", () => {

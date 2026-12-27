@@ -616,6 +616,15 @@ const FRUECHTE = { set: "fruechte", primaer: "braukunde", sekundaer: "sinnlichke
 // Welttick bleibt
 const HONIG_UND_ZUCKER = { set: "honig_und_zucker", primaer: "braukunde", sekundaer: "trinkfestigkeit" };
 
+// Kräuter und Würze: Gruit (Spieldesign in docs/Skills.md, Brauen, Rohstoffe), hängt gestaffelt an Brauen allgemein; weil
+// Kräuter keinen Extrakt geben und nicht als Grundstoff zählen, anders als die übrigen Rohstoffe. Lehrling +20 je Stufe
+// auf kraeuterkunde (die Vermutung über Senf stimmt zu 57 bis 80 statt 40 %, über Bilsenkraut zu 40 bis 66 statt 25 %)
+// und +10 % auf die PP aller Sude. Geselle +10 % je Stufe auf brauen.zusatzgehalt, den Gehalt der festen Wirkungen (für
+// Gehaltsstufe 1 auf 4 Portionen 3 statt 4 Kräuter, für Gehaltsstufe 3 11 bis 8 statt 12). Meister +4 je Stufe Güte über die
+// Rohstoffart kraeuter, nach dem Anteil der Gewürze an allen Stücken (ein Drittel: +1 bis +6, die Hälfte: +2 bis +10).
+// Göttlich +20 je Stufe auf brauen.weitererZusatz: eine zweite feste Wirkung bleibt mit 20 bis 100 % ihrer Dauer
+const KRAEUTER_UND_WUERZE = { set: "kraeuter_und_wuerze", primaer: "braukunde", sekundaer: "sinnlichkeit" };
+
 // Hefen und Kulturen: die Gärung selbst (Spieldesign in docs/Skills.md, Brauen), hängt gestaffelt an Brauen allgemein.
 // Lehrling +5 % je Stufe auf brauen.vergaerung und +10 % auf brauen.vertraegt (wilde Hefe 60 → 63 bis 75 % und 6 → 6,6 bis
 // 9 % Alkohol), auch mit der wilden Flora. Geselle Veredeln +1 je Stufe auf kultur.veredeln, den höchsten Grad einer
@@ -1443,6 +1452,18 @@ export default {
     jeStufe: [{ ziel: "rohstoff.guete", tag: "zucker", art: "plus", betrag: 3 }],
   },
   honig_und_zucker_goettlich: { ...HONIG_UND_ZUCKER, text: "skill.honig_und_zucker_goettlich", tier: 4, jeStufe: [{ ziel: "rohstoff.wirkung.gestaerkt", tag: "zucker", art: "prozent", betrag: 20 }] },
+  kraeuter_und_wuerze_lehrling: {
+    ...KRAEUTER_UND_WUERZE, text: "skill.kraeuter_und_wuerze_lehrling", tier: 1,
+    voraussetzungen: [{ skill: "brauen_allgemein_lehrling", stufe: 3 }],
+    jeStufe: [{ ziel: "kraeuterkunde", art: "plus", betrag: 20 }, { ziel: "brauen.wirkung.pp", art: "prozent", betrag: 10 }],
+  },
+  kraeuter_und_wuerze_geselle: { ...KRAEUTER_UND_WUERZE, text: "skill.kraeuter_und_wuerze_geselle", tier: 2, jeStufe: [{ ziel: "brauen.zusatzgehalt", art: "prozent", betrag: 10 }] },
+  kraeuter_und_wuerze_meister: {
+    ...KRAEUTER_UND_WUERZE, text: "skill.kraeuter_und_wuerze_meister", tier: 3,
+    voraussetzungen: [{ skill: "brauen_allgemein_geselle", stufe: 3 }],
+    jeStufe: [{ ziel: "rohstoff.guete", tag: "kraeuter", art: "plus", betrag: 4 }],
+  },
+  kraeuter_und_wuerze_goettlich: { ...KRAEUTER_UND_WUERZE, text: "skill.kraeuter_und_wuerze_goettlich", tier: 4, jeStufe: [{ ziel: "brauen.weitererZusatz", art: "plus", betrag: 20 }] },
   hefen_und_kulturen_lehrling: {
     ...HEFEN_UND_KULTUREN, text: "skill.hefen_und_kulturen_lehrling", tier: 1,
     voraussetzungen: [{ skill: "brauen_allgemein_lehrling", stufe: 3 }],

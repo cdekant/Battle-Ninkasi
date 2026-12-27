@@ -7,8 +7,9 @@
 //   rohstoff.wirkung  Prozent (Grundwert 100) auf die Wirkung des Suds, nach dem Anteil der Art
 //   rohstoff.wirkung.<name> ebenso, nur auf einen Namen der Wirkung (lp, gestaerkt, mp, pp; systeme/sud.js wirkungsnamenVon)
 //   rohstoff.guete    Punkte (Grundwert 0) auf die Güte des Suds, nach dem Anteil der Art
-// Der Anteil zählt Stück unter den Grundstoffen, Gewürze zählen nicht; so geben alle Arten zusammen nie mehr als die
-// stärkste allein, und ein einzelnes Korn hebt keinen ganzen Sud.
+// Der Anteil zählt Stück unter den Grundstoffen, Gewürze zählen nicht; so geben alle Arten der Grundstoffe zusammen nie
+// mehr als die stärkste allein, und ein einzelnes Korn hebt keinen ganzen Sud. Die Güte der Gewürze zählt für sich, nach
+// ihrem Anteil an allen Stücken, und kommt dazu; auf rohstoff.wirkung haben sie keinen Einfluss.
 
 import { modifiziert } from "../kern/werte.js";
 import { brauregeln, wirkungsnamenVon, WIRKUNG_BRAUEN } from "./sud.js";
@@ -52,6 +53,17 @@ function mittelNachAnteil(daten, zutaten, wertJeArt) {
   return stuecke ? Math.trunc(summe / stuecke) : 0;
 }
 
+// Summe von wertJeArt(art) über die Gewürze nach ihrem Anteil an allen Stücken, zur Null hin gerundet
+function gewuerzNachAnteil(daten, zutaten, wertJeArt) {
+  let summe = 0, stuecke = 0;
+  for (const { typ, menge } of zutaten) {
+    stuecke += menge;
+    const art = daten.gegenstaende[typ].zutat.art === "gewuerz" ? rohstoffartVon(daten, typ) : null;
+    if (art) summe += wertJeArt(art) * menge;
+  }
+  return stuecke ? Math.trunc(summe / stuecke) : 0;
+}
+
 // Modifikatoren der Rohstoffe auf die Wirkung eines Suds: höchstens einer auf alle Namen und einer je Name
 export function rohstoffModifikatoren(spiel, wesen, zutaten) {
   return ["", ...wirkungsnamenVon(spiel.daten).map((name) => `.${name}`)].flatMap((endung) => {
@@ -60,6 +72,8 @@ export function rohstoffModifikatoren(spiel, wesen, zutaten) {
   });
 }
 
-// Punkte der Rohstoffe auf die Güte eines Suds
-export const rohstoffGuete = (spiel, wesen, zutaten) =>
-  mittelNachAnteil(spiel.daten, zutaten, (art) => modifiziert(spiel, wesen, "rohstoff.guete", 0, { tags: [art] }));
+// Punkte der Rohstoffe auf die Güte eines Suds: die der Grundstoffe und die der Gewürze, je für sich gerundet
+export function rohstoffGuete(spiel, wesen, zutaten) {
+  const gueteJeArt = (art) => modifiziert(spiel, wesen, "rohstoff.guete", 0, { tags: [art] });
+  return mittelNachAnteil(spiel.daten, zutaten, gueteJeArt) + gewuerzNachAnteil(spiel.daten, zutaten, gueteJeArt);
+}

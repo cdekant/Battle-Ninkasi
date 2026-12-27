@@ -106,6 +106,26 @@ test("Dauer: Modifikatoren der Brauerin auf brauen.zusatzdauer werden festgeschr
   assert.deepEqual(brauen(spiel, ninkasi, [{ typ: "schafgarbe", menge: 1 }]).sud.zusaetze, { ruhe: { gehalt: 10, dauer: 3000 } });
 });
 
+test("Gehalt: Modifikatoren auf brauen.zusatzgehalt wirken vor dem Abrunden auf die Portionen", () => {
+  const { spiel, ninkasi } = spielBauen();
+  assert.deepEqual(zusatzGehalte(spiel.daten, [{ typ: "gagel", menge: 2 }], 3, 150), { wut: 10 }, "20 mal 1,5 durch 3, nicht 6 mal 1,5");
+  modifikatorHinzufuegen(ninkasi, { ziel: "brauen.zusatzgehalt", art: "prozent", betrag: 50, quelle: "probe" });
+  assert.deepEqual(brauen(spiel, ninkasi, [{ typ: "gagel", menge: 2 }], { portionen: 3 }).sud.zusaetze, { wut: { gehalt: 10, dauer: 1000 } });
+});
+
+test("Weiterer Zusatz: der nächststärkste bleibt mit einem Teil seiner Dauer, die Schule Gruit gibt ihm die volle", () => {
+  const { spiel, ninkasi } = spielBauen();
+  const beide = [{ typ: "gagel", menge: 1 }, { typ: "schafgarbe", menge: 1 }];
+  modifikatorHinzufuegen(ninkasi, { ziel: "brauen.weitererZusatz", art: "plus", betrag: 20, quelle: "probe" });
+  const bier = brauen(spiel, ninkasi, beide);
+  assert.deepEqual(bier.sud.zusaetze, { wut: { gehalt: 10, dauer: 1000 }, ruhe: { gehalt: 10, dauer: 400 } });
+  assert.deepEqual(brauen(spiel, ninkasi, beide, { schule: "gruit" }).sud.zusaetze.ruhe, { gehalt: 10, dauer: 2000 }, "die Schule gibt die volle Dauer");
+  assert.equal(befehlGeben(spiel, { art: "trinken", gegenstandId: bier.id }).ok, true);
+  assert.deepEqual(ninkasi.zustaende.filter(({ name }) => ["wut", "ruhe"].includes(name)).map(({ name, ende, beginn }) => [name, ende - beginn]).sort(), [["ruhe", 400], ["wut", 1000]]);
+  modifikatorHinzufuegen(ninkasi, { ziel: "brauen.zusatzdauer", art: "prozent", betrag: 50, quelle: "probe" });
+  assert.equal(brauen(spiel, ninkasi, beide).sud.zusaetze.ruhe.dauer, 600, "die Alchemie verlängert auch den weiteren");
+});
+
 test("Trinken: der Zustand mit seiner Stärke und Dauer; ein saurer Sud wirkt schwächer, unter der Schwelle gar nicht", () => {
   const { spiel, ninkasi } = spielBauen();
   const bier = brauen(spiel, ninkasi, [{ typ: "gagel", menge: 2 }]);
@@ -138,7 +158,12 @@ test("Anzeige: die Vorschau zeigt den Zusatz, verbirgt ihn bei unbekanntem Kraut
   assert.match(vorschau({ [malz.id]: 2, [kamille.id]: 1 }), /Zusatz: \?/, "die Kamille ist noch unbekannt");
   spiel.zustand.wissen.kraeuter = ["kamille", "senfsaat"];
   assert.match(vorschau({ [malz.id]: 2, [kamille.id]: 1 }), /Zusatz: Gelassen \(Gehaltsstufe 1\)/);
-  assert.match(vorschau({ [malz.id]: 2, [kamille.id]: 1, [senfsaat.id]: 1 }), /Nur der stärkste Zusatz bleibt/);
+  assert.match(vorschau({ [malz.id]: 2, [kamille.id]: 1, [senfsaat.id]: 1 }), /Von stärkeren Zusätzen verdrängt/);
+  modifikatorHinzufuegen(ninkasi, { ziel: "brauen.weitererZusatz", art: "plus", betrag: 40, quelle: "probe" });
+  const zwei = vorschau({ [malz.id]: 2, [kamille.id]: 1, [senfsaat.id]: 1 });
+  assert.match(zwei, /Gelassen \(Gehaltsstufe 1\), Angefeuert \(Gehaltsstufe 1\), 40 % der Dauer/);
+  assert.doesNotMatch(zwei, /verdrängt/);
+  ninkasi.modifikatoren = [];
   const befehl = { art: "brauen", zutaten: [{ gegenstandId: malz.id, menge: 2 }, { gegenstandId: kamille.id, menge: 1 }], portionen: 1, kultur: "milchsaeure" };
   assert.equal(befehlGeben(spiel, befehl).ok, true);
   const bier = ninkasi.inventar.map((id) => spiel.zustand.entitaeten[id]).find((stueck) => stueck.sud);

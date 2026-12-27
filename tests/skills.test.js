@@ -1,5 +1,6 @@
 // Skills: Umrechnung der EP, Stufen und Ränge, Voraussetzungen, Modifikatorquelle, Bedingungen, Befehl lernen,
 // Bausteine, Anforderungen an Ausrüstung und Fähigkeiten, Ausbau, Auslöser der Skills, Datenprüfung
+import { kraeuterkundeVon } from "../src/systeme/absud.js";
 import { extraktDerBrauerin, rohstoffModifikatoren } from "../src/systeme/rohstoffe.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -29,7 +30,7 @@ import { bierbauchAnteil, pegelJeSchaden } from "../src/systeme/bierbauch.js";
 import { anteilAusWiderstand } from "../src/systeme/abwehr.js";
 import { anstrichTreffer, anstrichStaerke } from "../src/systeme/bestreichen.js";
 import { durststrafeProzent } from "../src/systeme/durst.js";
-import { kesselUm, wirkungDerBrauerin, gueteDerBrauerin, ueberflussChance } from "../src/systeme/brauen.js";
+import { kesselUm, wirkungDerBrauerin, gueteDerBrauerin, zusaetzeDerBrauerin, ueberflussChance } from "../src/systeme/brauen.js";
 import { abwandelnAnteil, handschriftChance } from "../src/systeme/rezepte.js";
 import { kulturDerBrauerin, veredelungVon, mutationsChance } from "../src/systeme/kulturen.js";
 import { ausreisserDerSchule } from "../src/systeme/brauschulen.js";
@@ -2604,7 +2605,7 @@ test("Grundgerüst Brauen allgemein: vier Tiers, halb so oft verdorben, andertha
   const ninkasi = spielerin(spiel.zustand);
   const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "brauen_allgemein");
   assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
-  assert.deepEqual(spiel.daten.skillgruppen.brauen.sets, ["brauen_allgemein", "hygiene", "getreide", "fruechte", "honig_und_zucker", "hefen_und_kulturen", "sumerische_tradition", "spontane_gaerung", "rezeptur"]);
+  assert.deepEqual(spiel.daten.skillgruppen.brauen.sets, ["brauen_allgemein", "hygiene", "getreide", "fruechte", "honig_und_zucker", "kraeuter_und_wuerze", "hefen_und_kulturen", "sumerische_tradition", "spontane_gaerung", "rezeptur"]);
   const [lehrling, geselle, meister, goettlich] = tiers;
   const voll = (name) => stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[4]);
   const verderben = spiel.daten.regeln.brauen.verderben, misslingen = spiel.daten.regeln.brauen.absud.misslingen;
@@ -2778,6 +2779,28 @@ test("Grundgerüst Honig und Zucker: vier Tiers; mehr Extrakt, Wirkung, Güte un
   assert.deepEqual(jeStufe(meister, () => [drittel, viel].map((zutaten) => gueteDerBrauerin(spiel, ninkasi, 80, null, null, zutaten))), [[81, 82], [85, 90]]);
   assert.deepEqual(wirkung("brauen.wirkung.gestaerkt"), [0, 0]);
   assert.deepEqual(jeStufe(goettlich, () => wirkung("brauen.wirkung.gestaerkt")), [[6, 13], [33, 66]]);
+});
+
+test("Grundgerüst Kräuter und Würze: vier Tiers; Kräuterkunde und PP, Gehalt der festen Wirkung, Güte, eine zweite Wirkung", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const ninkasi = spielerin(spiel.zustand);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "kraeuter_und_wuerze");
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  assert.deepEqual([skillVon(spiel, lehrling).primaer, skillVon(spiel, lehrling).sekundaer], ["braukunde", "sinnlichkeit"]);
+  assert.deepEqual(skillVon(spiel, lehrling).voraussetzungen, [{ skill: "brauen_allgemein_lehrling", stufe: 3 }]);
+  assert.deepEqual(skillVon(spiel, meister).voraussetzungen, [{ skill: "brauen_allgemein_geselle", stufe: 3 }]);
+  const jeStufe = (name, wert) => [1, 5].map((zahl) => (stufeSetzen(ninkasi, name, schwellenVon(spiel, skillVon(spiel, name))[zahl - 1]), wert()));
+  const gruit = [{ typ: "gerstenmalz", menge: 2 }, { typ: "senfsaat", menge: 1 }], kraeftig = [{ typ: "gerstenmalz", menge: 2 }, { typ: "wacholder", menge: 1 }, { typ: "kuemmel", menge: 1 }];
+  const umfeld = { zutaten: ["gerstenmalz", "senfsaat", "kuemmel"] };
+  const zusaetze = () => zusaetzeDerBrauerin(spiel, ninkasi, { ...umfeld, gehalte: { angefeuert: 20, witterung: 10 } });
+  const { angefeuert, witterung } = spiel.daten.zustaende;
+
+  assert.deepEqual(jeStufe(lehrling, () => [kraeuterkundeVon(spiel, ninkasi), wirkungDerBrauerin(spiel, ninkasi, umfeld)]), [[20, { pp: 110 }], [100, { pp: 150 }]]);
+  assert.deepEqual(jeStufe(geselle, () => modifiziert(spiel, ninkasi, "brauen.zusatzgehalt", 100)), [110, 150]);
+  assert.deepEqual(jeStufe(meister, () => [gruit, kraeftig].map((zutaten) => gueteDerBrauerin(spiel, ninkasi, 80, null, null, zutaten))), [[81, 82], [86, 90]]);
+  assert.deepEqual(zusaetze(), { angefeuert: { gehalt: 20, dauer: angefeuert.dauer } }, "ohne den göttlichen Tier nur die stärkste");
+  assert.deepEqual(jeStufe(goettlich, () => zusaetze().witterung.dauer), [witterung.dauer / 5, witterung.dauer]);
 });
 
 test("Grundgerüst Hefen und Kulturen: vier Tiers; mehr Vergärung und Alkohol, Veredeln, Güte nur mit eigener Kultur, Mutation", () => {

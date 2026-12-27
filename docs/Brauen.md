@@ -1,6 +1,6 @@
 # Battle Ninkasi - Brauen
 
-Stand: 2026-12-26
+Stand: 2026-12-27
 
 Mitprüfen bei Änderungen: [Grundlagen.md](Grundlagen.md), [Skills.md](Skills.md), [Spielverlauf.md](Spielverlauf.md), [Ausblick.md](Ausblick.md), [Texte.md](Texte.md), [Gegenstaende.md](Gegenstaende.md), [Sude.md](Sude.md), [Bedienung.md](Bedienung.md), [Stoffwechsel.md](Stoffwechsel.md)
 
@@ -113,7 +113,7 @@ Umsetzung: teilweise, siehe [Sude.md](Sude.md), Wirkung (Süße über die Zeit; 
 + Grundstoffe liefern die Stärke: Malz, Brot (Bappir, Kwass), Reis, Mais und Hirse; Zuckerhaltiges (Honig, Datteln, Frucht) ergänzt das Getreide; jeder bringt seine Aromen mit
 + Mälzen kommt nicht als eigenes System: Stärke liefern vermälzte Rohstoffe (Malzsorten, Bierbrot) und Zuckerhaltiges (Honig, Datteln, Frucht), die Ninkasi findet, erbeutet oder kauft; den Röstgrad bringt die Malzsorte mit; unvermälztes Getreide gibt wenig Stärke und bleibt Beigabe, Koji verzuckert es als Kultur
 + Gewürze geben Bittere und Aroma, Hopfen ist eines unter vielen
-+ Kräuter bringen neben ihren Beiträgen zu den Achsen oft eine feste Wirkung mit, einen Zustand für die Trinkerin; ein Sud trägt höchstens eine solche Wirkung (Vorbild Breath of the Wild): Kräuter mit derselben Wirkung verstärken sich, verschiedene: nur die stärkste bleibt (bei Gleichstand die in den Daten zuerst steht), und der Sud wirkt nur über sein Profil; das hält die Regel durchschaubar und passt zu Budget statt Summe
++ Kräuter bringen neben ihren Beiträgen zu den Achsen oft eine feste Wirkung mit, einen Zustand für die Trinkerin; ein Sud trägt höchstens eine solche Wirkung (Vorbild Breath of the Wild), eine zweite erst mit Kräuter und Würze (göttlich, siehe [Skills.md](Skills.md), Kräuter und Würze) oder der Schule Gruit: Kräuter mit derselben Wirkung verstärken sich, verschiedene: nur die stärkste bleibt (bei Gleichstand die in den Daten zuerst steht), und der Sud wirkt nur über sein Profil; das hält die Regel durchschaubar und passt zu Budget statt Summe
 + Die Gehaltsstufe der festen Wirkung wächst mit dem Anteil der Kräuter je Portion, unter einer Schwelle wirkt sie nicht; die Güte zählt nicht, damit die Vorschau vor dem Wurf stimmt, nur Schalwerden und Säure schwächen sie; die Dauer steht je Wirkung fest, verlängern kann sie erst die Spezialisierung (siehe [Skills.md](Skills.md), Magie, Alchemie)
 + Die Vorschau zeigt die feste Wirkung, warnt, wenn ein Kraut gegen ein stärkeres verliert, und verbirgt sie bei einem unbekannten Kraut
 + Im Absud geben Kräuter und andere Zutaten die Richtung und die Neigung zu Elixier oder Gift (siehe Absud)
@@ -250,7 +250,7 @@ Eine Schule wählt Ninkasi am Kessel unter denen, die sie gelernt hat; sie bring
 Die Schulen in [Skills.md](Skills.md), Brauen, Brauschulen sind Sumerische Tradition, Spontane Gärung, Reinheitsgebot und Hopfenstopfen. Weitere Kandidaten, je mit Grundstoff, Kultur und einem Kniff; eine Schule lohnt nur, wo ein eigener Kniff entsteht, was die Sets der Rohstoffe und Kulturen nicht schon leisten:
 
 + Antike: Steinbier (Holzkessel mit heißen Steinen, Röst und Karamell ohne Darre), ägyptisch (Brot und Datteln), Essig und Arznei (Posca, Oxymel, Absude)
-+ Mittelalter: Klosterbrauerei (starke Ales, Reifung besser und schneller), Gruit (Kräuterwirkungen stärker, zwei feste Wirkungen nebeneinander statt einer)
++ Mittelalter: Klosterbrauerei (starke Ales, Reifung besser und schneller), Gruit (Kräuterwirkungen stärker, zwei feste Wirkungen nebeneinander statt einer, mit Kräuter und Würze (göttlich) eine dritte, je nach Stufe kürzer)
 + Neuzeit: Lagerbier (Kälte, verdirbt langsamer), Reinzucht (Kulturen veredeln), Fassreifung (Holz als Aroma)
 + Außerhalb Europas: Koji (Sake, Makgeolli), Andenraum (Chicha), Hirsebier
 

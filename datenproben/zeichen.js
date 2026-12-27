@@ -57,6 +57,7 @@ export default {
     senfsaat: { zeichen: "%", farbe: "#d9b020" },
     bilsenkraut: { zeichen: "%", farbe: "#7a8a5a" },
     kamille: { zeichen: "%", farbe: "#f0f0c0" },
+    kuemmel: { zeichen: "%", farbe: "#a08050" },
     feuerelixier: { zeichen: "!", farbe: "#ff8a3a" },
     feuergift: { zeichen: "!", farbe: "#c03a1a" },
     saeureelixier: { zeichen: "!", farbe: "#c8e07a" },

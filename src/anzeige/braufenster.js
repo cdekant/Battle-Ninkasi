@@ -13,7 +13,7 @@
 // Liest den Zustand nur; die Vorschau ist dieselbe Rechnung wie der Befehl (sudVorbereiten, systeme/brauen.js).
 
 import { gesteuerteEntitaet, entitaetMitId } from "../kern/zustand.js";
-import { zutatenIm, sudVorbereiten, verderbenChance, sauerChance, gueteDerBrauerin, ueberflussChance, kesselBei, stueckeJePortionIm } from "../systeme/brauen.js";
+import { zutatenIm, sudVorbereiten, verderbenChance, sauerChance, gueteDerBrauerin, ueberflussChance, kesselBei, stueckeJePortionIm, zusatzgrenzen } from "../systeme/brauen.js";
 import { mutationsChance, moeglicheMutationen } from "../systeme/kulturen.js";
 import { KENNZAHLEN, zielgebietFinden, SPONTAN, kulturBezug, umfeldDesSuds, bedingungenVerfehlt, verfehlteZielgebiete, zusatzGehaltsstufe } from "../systeme/sud.js";
 import { bedingungHinweisText } from "./logzeilen.js";
@@ -42,14 +42,17 @@ export function rezeptName(spiel, texte, schluessel, rezept) {
 
 // Zeile der Zusätze (systeme/brauen.js zusaetzeDerBrauerin): ohne Kräuter mit Zusatz keine; ein unbekanntes Kraut mit
 // Zusatz verbirgt sie (systeme/absud.js krautUnbekannt); heben sie sich auf, eine Warnung; sonst je Zustand die Stärke
-// eines frischen Suds oder "zu schwach"
-function zusatzZeile(spiel, text, vorbereitet) {
+// eines frischen Suds oder "zu schwach", beim weiteren Zusatz (Kräuter und Würze, göttlich) dazu der Anteil der Dauer
+function zusatzZeile(spiel, text, ninkasi, vorbereitet) {
   if (!Object.keys(vorbereitet.gehalte).length) return "";
   if (vorbereitet.eingabe.zutaten.some(({ typ }) => spiel.daten.gegenstaende[typ].zutat.zusatz && krautUnbekannt(spiel, typ))) return `<li class="leise">${text("ui.brauen.zusatz_unbekannt")}</li>`;
   if (!Object.keys(vorbereitet.zusaetze).length) return `<li class="schlimm">${text("ui.brauen.zusaetze_keiner")}</li>`;
-  const liste = Object.entries(vorbereitet.zusaetze).map(([zustand, { gehalt }]) => {
+  const { erlaubt, weiterer } = zusatzgrenzen(spiel, ninkasi, umfeldDesSuds(vorbereitet.eingabe));
+  const liste = Object.entries(vorbereitet.zusaetze).map(([zustand, { gehalt }], stelle) => {
     const gehaltsstufe = zusatzGehaltsstufe(spiel.daten, gehalt);
-    return gehaltsstufe ? text("ui.zusatz_gehaltsstufe", { zustand: text(spiel.daten.zustaende[zustand].text), gehaltsstufe }) : text("ui.brauen.zusatz_schwach", { zustand: text(spiel.daten.zustaende[zustand].text) });
+    if (!gehaltsstufe) return text("ui.brauen.zusatz_schwach", { zustand: text(spiel.daten.zustaende[zustand].text) });
+    const zusatz = text("ui.zusatz_gehaltsstufe", { zustand: text(spiel.daten.zustaende[zustand].text), gehaltsstufe });
+    return stelle >= erlaubt && weiterer < 100 ? text("ui.brauen.zusatz_kuerzer", { zusatz, prozent: weiterer }) : zusatz;
   });
   const verloren = Object.keys(vorbereitet.gehalte).filter((zustand) => !vorbereitet.zusaetze[zustand]).map((zustand) => text(spiel.daten.zustaende[zustand].text));
   const hinweis = verloren.length ? `<li class="leise">${text("ui.brauen.zusatz_verdraengt", { liste: verloren.join(", ") })}</li>` : "";
@@ -104,7 +107,7 @@ function vorschauHtml(spiel, texte, ninkasi, vorbereitet) {
   return `<h2>${text("ui.brauen.vorschau")}</h2>${netz}<table class="brau-vorschau">${zeilen.join("")}</table><ul>
     ${gefaesse}
     ${staerker.length ? `<li>${text("ui.brauen.verstaerkt", { liste: staerker.join(", ") })}</li>` : ""}
-    ${zusatzZeile(spiel, text, vorbereitet)}
+    ${zusatzZeile(spiel, text, ninkasi, vorbereitet)}
     ${vorbereitet.nachgesteuert ? `<li class="gut">${text("ui.brauen.nachgesteuert", { name: nomenForm({ text: zielgebiete[vorbereitet.nachgesteuert].text }, "nom", "ohne") })}</li>` : ""}
     ${vorbereitet.kniffanteil !== undefined ? `<li>${text("ui.brauen.abgewandelt", { prozent: vorbereitet.kniffanteil })}</li>` : ""}
     ${vorbereitet.rezept ? kniffZeilen(spiel, text, kniffVon(spiel, vorbereitet.rezept)).map((zeile) => `<li>${zeile}</li>`).join("") : ""}
