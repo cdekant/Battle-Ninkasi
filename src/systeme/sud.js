@@ -165,6 +165,10 @@ export function gaerungsartVon(daten, kultur, flora = null) {
   return kulturdatenVon(daten, kultur, flora)?.gaerungsart ?? null;
 }
 
+// Zutatenarten, die keinen der verlangten Tags tragen (nurZutaten an Zielgebiet und Brauschule)
+export const fremdeZutaten = (daten, zutatentypen, tags) =>
+  zutatentypen.filter((typ) => !(daten.gegenstaende[typ]?.tags ?? []).some((tag) => tags.includes(tag)));
+
 // Was einem Umfeld für die Bedingungen eines Zielgebiets fehlt: [{ art, verlangt, fremde? }] in der Reihenfolge schule,
 // kultur, gaerungsart, nurZutaten, rezept; leer, wenn alle erfüllt sind. Die Kultur zählt ohne Merkmale ihrer Form; nurZutaten
 // verlangt, dass jede Zutat einen der Tags trägt, fremde nennt die übrigen Zutatenarten
@@ -176,7 +180,7 @@ export function bedingungenVerfehlt(daten, zielgebiet, umfeld = {}) {
   if (bedingungen.kultur && !bedingungen.kultur.includes(kultur)) fehlt.push({ art: "kultur", verlangt: bedingungen.kultur });
   if (bedingungen.gaerungsart && !bedingungen.gaerungsart.includes(gaerungsartVon(daten, umfeld.kultur ?? null, umfeld.flora))) fehlt.push({ art: "gaerungsart", verlangt: bedingungen.gaerungsart });
   if (bedingungen.nurZutaten) {
-    const fremde = (umfeld.zutaten ?? []).filter((typ) => !(daten.gegenstaende[typ]?.tags ?? []).some((tag) => bedingungen.nurZutaten.includes(tag)));
+    const fremde = fremdeZutaten(daten, umfeld.zutaten ?? [], bedingungen.nurZutaten);
     if (fremde.length) fehlt.push({ art: "nurZutaten", verlangt: bedingungen.nurZutaten, fremde });
   }
   if (bedingungen.rezept && !bedingungen.rezept.includes(umfeld.rezept ?? null)) fehlt.push({ art: "rezept", verlangt: bedingungen.rezept });

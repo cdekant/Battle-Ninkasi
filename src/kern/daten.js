@@ -1720,6 +1720,7 @@ function pruefeBrauen(daten, sprache, fehler) {
     pruefeAromen(schule.aromen, aromaachsen, ort, fehler, false);
     if (schule.modifikatoren !== undefined) pruefeModifikatoren(daten, schule.modifikatoren, `${ort}.modifikatoren`, fehler);
     if (schule.gaerungsarten !== undefined && (!istTextliste(schule.gaerungsarten) || !schule.gaerungsarten.length || schule.gaerungsarten.some((art) => !(regeln.gaerungsarten ?? []).includes(art)))) fehler.push(`${ort}: gaerungsarten muss eine nicht leere Liste aus regeln.brauen.gaerungsarten sein`);
+    if (schule.nurZutaten !== undefined && (!istTextliste(schule.nurZutaten) || !schule.nurZutaten.length)) fehler.push(`${ort}: nurZutaten muss eine nicht leere Liste von Tags sein`);
     pruefeAusreisser(daten, sprache, schule, ort, fehler);
   }
   if (regeln.rest !== undefined && regeln.rest !== null && !daten.gegenstaende[regeln.rest]) fehler.push(`regeln.brauen.rest: Gegenstand "${regeln.rest}" gibt es nicht`);

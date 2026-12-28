@@ -1,6 +1,6 @@
 # Battle Ninkasi - Brauen
 
-Stand: 2026-12-27
+Stand: 2026-12-28
 
 Mitprüfen bei Änderungen: [Grundlagen.md](Grundlagen.md), [Skills.md](Skills.md), [Spielverlauf.md](Spielverlauf.md), [Ausblick.md](Ausblick.md), [Texte.md](Texte.md), [Gegenstaende.md](Gegenstaende.md), [Sude.md](Sude.md), [Bedienung.md](Bedienung.md), [Stoffwechsel.md](Stoffwechsel.md)
 
@@ -254,7 +254,7 @@ Die Schulen in [Skills.md](Skills.md), Brauen, Brauschulen sind Sumerische Tradi
 + Neuzeit: Lagerbier (Kälte, verdirbt langsamer), Reinzucht (Kulturen veredeln), Fassreifung (Holz als Aroma)
 + Außerhalb Europas: Koji (Sake, Makgeolli), Andenraum (Chicha), Hirsebier
 
-Umsetzung: teilweise, siehe [Sude.md](Sude.md), Brauschulen (Wahl am Kessel, Profil, Modifikatoren mit dem Tag der Schule, auch auf die Wirkung, Bedingungen); als Skills die Sumerische Tradition mit ihrem Kniff Überfließender Kessel und die Spontane Gärung mit Ausreißern und Launen der Luft (siehe [Skills.md](Skills.md), Brauschulen); offen: die übrigen Schulen als Skills und ihre Kniffe, Auswahl in [Skills.md](Skills.md), Brauen, Umsetzung in [Systemausbau.md](Systemausbau.md), Punkt 20
+Umsetzung: teilweise, siehe [Sude.md](Sude.md), Brauschulen (Wahl am Kessel, Profil, Modifikatoren mit dem Tag der Schule, auch auf die Wirkung, Bedingungen); als Skills die Sumerische Tradition mit ihrem Kniff Überfließender Kessel, die Spontane Gärung mit Ausreißern und Launen der Luft und das Reinheitsgebot, streng in den Zutaten, mit Güte über der Obergrenze (siehe [Skills.md](Skills.md), Brauschulen); offen: die übrigen Schulen als Skills und ihre Kniffe, Auswahl in [Skills.md](Skills.md), Brauen, Umsetzung in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Brauen und Pegel
 

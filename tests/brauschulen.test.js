@@ -8,7 +8,7 @@ import { miniSpiel, wesen, meldungenMitschneiden, gegenstandTragen } from "./hil
 import { befehlGeben, datenLaden, neuesSpiel } from "../src/kern/spiel.js";
 import { spielerin } from "../src/kern/zustand.js";
 import { gelaendeSetzen } from "../src/systeme/gelaende.js";
-import { stufenBeginnen } from "../src/systeme/reifen.js";
+import { stufenBeginnen, dauerDerStufen } from "../src/systeme/reifen.js";
 import { fensterOeffnen } from "../src/eingabe/fenster.js";
 import { rohdaten, texteDe } from "../src/inhalt.js";
 import { vorbereiten } from "../src/kern/daten.js";
@@ -21,7 +21,7 @@ import zustaende from "../daten/zustaende.js";
 import grammatikDe from "../sprache/de/grammatik.js";
 import { erstelleTexte } from "../src/anzeige/texte.js";
 import { erstelleGrammatik } from "../src/anzeige/grammatik.js";
-import { bedingungenVerfehlt, zielgebietFinden, verfehlteZielgebiete, umfeldDesSuds, gaerungsartVon } from "../src/systeme/sud.js";
+import { bedingungenVerfehlt, zielgebietFinden, verfehlteZielgebiete, umfeldDesSuds, gaerungsartVon, wirkungBerechnen } from "../src/systeme/sud.js";
 import { ausreisserDerSchule } from "../src/systeme/brauschulen.js";
 import { fensterHtml } from "../src/anzeige/fenster.js";
 import "../src/anzeige/braufenster.js"; // meldet den Fensterinhalt an
@@ -190,6 +190,7 @@ test("Datenprüfung: Brauschulen, Bedingungen, Gärungsarten, Schule im Rezept u
   assert.ok(fehlerMit((roh) => { roh.effekte.brauschule_reinheitsgebot.schritte[0].brauschule = "fremd"; }, 'Brauschule "fremd"'));
   const schule = (roh) => roh.brauschulen.spontane_gaerung;
   assert.ok(fehlerMit((roh) => { schule(roh).gaerungsarten = ["lauwarm"]; }, "brauschulen.spontane_gaerung: gaerungsarten"));
+  assert.ok(fehlerMit((roh) => { roh.brauschulen.reinheitsgebot.nurZutaten = []; }, "brauschulen.reinheitsgebot: nurZutaten"));
   assert.ok(fehlerMit((roh) => { schule(roh).ausreisser.chance = 101; }, "brauschulen.spontane_gaerung: ausreisser"));
   assert.ok(fehlerMit((roh) => { delete schule(roh).ausreisser; }, "launen brauchen ausreisser"));
   assert.ok(fehlerMit((roh) => { schule(roh).launen.gehalt = 0; }, "launen muss"));
@@ -229,6 +230,65 @@ test("Gärungsart der Schule: mit anderer Kultur abgelehnt, das Fenster nennt de
   assert.equal(befehlGeben(spiel, sud(malz, { schule: "wild", kultur: "schwach" })).grund, "schule_gaerungsart");
   assert.equal(sudVorbereiten(spiel, spiel.zustand.entitaeten[spiel.zustand.spielerinId], sud(malz, { schule: "wild" })).grund, undefined);
   assert.equal(befehlGeben(spiel, sud(malz, { schule: "rein", kultur: "schwach" })).ok, true, "ohne Angabe braut eine Schule mit jeder Kultur");
+});
+
+test("Zutaten der Schule: eine fremde lehnt sie ab, auch gemischt; frei, mit anderer Schule und im Absud gilt die Liste nicht", () => {
+  const { spiel, ninkasi } = spielBauen();
+  spiel.daten = { ...spiel.daten, brauschulen: { ...SCHULEN, rein: { ...SCHULEN.rein, nurZutaten: ["malz"] } } };
+  const malz = tragen(spiel, ninkasi, "malz", 10), dattel = tragen(spiel, ninkasi, "dattel", 10);
+  tragen(spiel, ninkasi, "flasche", 10);
+  const grund = (zutaten, weitere) => sudVorbereiten(spiel, ninkasi, { ...sud(malz, weitere), zutaten: zutaten.map(({ id }) => ({ gegenstandId: id, menge: 1 })) }).grund;
+  assert.equal(grund([malz], { schule: "rein" }), undefined);
+  assert.equal(grund([dattel], { schule: "rein" }), "schule_zutaten");
+  assert.equal(grund([malz, dattel], { schule: "rein" }), "schule_zutaten");
+  assert.equal(grund([malz, dattel], { schule: "andere" }), undefined);
+  assert.equal(grund([malz, dattel], {}), undefined);
+  assert.equal(grund([malz, dattel], { schule: "rein", kultur: null }), undefined, "der Absud kennt keine Schule");
+  const vorher = dattel.anzahl;
+  assert.equal(befehlGeben(spiel, { ...sud(malz, { schule: "rein" }), zutaten: [{ gegenstandId: dattel.id, menge: 1 }] }).grund, "schule_zutaten");
+  assert.equal(dattel.anzahl, vorher, "nichts verbraucht");
+});
+
+test("Vollendung: mit höherer Grenze trägt der Sud mehr als 100 Güte, wirkt stärker und hält länger", () => {
+  const { spiel, ninkasi } = spielBauen();
+  const malz = tragen(spiel, ninkasi, "malz", 20);
+  tragen(spiel, ninkasi, "flasche", 20);
+  const brauen = (grenze) => {
+    ninkasi.inventar = ninkasi.inventar.filter((id) => !spiel.zustand.entitaeten[id].sud);
+    ninkasi.modifikatoren = [{ ziel: "brauen.guete", tag: "rein", art: "plus", betrag: 200 }, { ziel: "brauen.gueteHoechstens", tag: "rein", art: "plus", betrag: grenze }];
+    assert.equal(befehlGeben(spiel, sud(malz, { schule: "rein" })).ok, true);
+    const { sud: gebraut } = getraenkIm(spiel, ninkasi);
+    const mengen = wirkungBerechnen(spiel.daten, gebraut);
+    return { guete: gebraut.guete, dauer: dauerDerStufen(spiel, ninkasi, gebraut), mengen: JSON.stringify(mengen), lp: mengen.mengen.lp };
+  };
+  const gewoehnlich = brauen(0), vollendet = brauen(25);
+  assert.deepEqual([gewoehnlich.guete, vollendet.guete], [100, 125]);
+  assert.ok(vollendet.lp > gewoehnlich.lp, `${gewoehnlich.mengen} → ${vollendet.mengen}`);
+  assert.ok(vollendet.dauer > gewoehnlich.dauer);
+});
+
+test("Reinheitsgebot im Spiel: das Braufenster lehnt Datteln und wilde Hefe ab und nennt die Grenze der Güte", () => {
+  const grammatik = erstelleGrammatik(grammatikDe);
+  const texte = erstelleTexte(texteDe, grammatik);
+  const daten = datenLaden(rohdaten, { texte: texteDe, nomenPruefen: grammatik.pruefen });
+  const spiel = neuesSpiel(daten, 5);
+  const ninkasi = spielerin(spiel.zustand);
+  ninkasi.kulturen = ["wilde_hefe", "bierhefe"];
+  ninkasi.brauschulen = ["reinheitsgebot"];
+  ninkasi.inventar = [];
+  gelaendeSetzen(spiel, { x: ninkasi.position.x + 1, y: ninkasi.position.y }, "tonkessel");
+  const nehmen = (typ) => gegenstandTragen(spiel, ninkasi, { typ, ...structuredClone(daten.gegenstaende[typ]), anzahl: 2 });
+  const malz = nehmen("gerstenmalz"), datteln = nehmen("datteln");
+  nehmen("leere_flasche");
+  const { zustand } = braufensterOeffnen(spiel);
+  const html = (zutat, kultur) => fensterHtml({ spiel, daten, texte, version: "test" }, fensterOeffnen([], "brauen", { ...zustand, mengen: { [zutat.id]: 2 }, portionen: 1, schule: "reinheitsgebot", kultur }));
+  assert.match(html(datteln, "bierhefe"), /Mit einer der gewählten Zutaten braut diese Brauschule nicht/);
+  assert.match(html(malz, "wilde_hefe"), /Zu dieser Brauschule passt die Gärung der gewählten Kultur nicht/);
+  assert.doesNotMatch(html(malz, "bierhefe"), /Brauschule nicht|passt die Gärung/);
+  ninkasi.modifikatoren = [{ ziel: "brauen.guete", art: "plus", betrag: 5 }];
+  assert.match(html(malz, "bierhefe"), /Güte \+5, höchstens 100 %/);
+  ninkasi.modifikatoren.push({ ziel: "brauen.gueteHoechstens", art: "plus", betrag: 25 });
+  assert.match(html(malz, "bierhefe"), /Güte \+5, höchstens 125 %/);
 });
 
 test("Ausreißer: prächtig und fade ändern jede Wirkung und stehen am Getränk; ohne die Schule und verdorben kein Wurf", () => {

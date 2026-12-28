@@ -1,10 +1,12 @@
 // Brauschulen (siehe docs/Sude.md, Brauschulen; Spieldesign in docs/Brauen.md, Brauschulen): eine Schule wählt die
 // Brauerin am Kessel unter denen, die sie kennt (wesen.brauschulen: [name]); ohne Schule braut sie frei.
-// Daten: brauschulen: { <name>: { text, aromen?, modifikatoren?, gaerungsarten?, ausreisser?, launen? } }; aromen verschieben das Profil wie die einer Kultur
+// Daten: brauschulen: { <name>: { text, aromen?, modifikatoren?, gaerungsarten?, nurZutaten?, ausreisser?, launen? } }; aromen verschieben das Profil wie die einer Kultur
 //   (systeme/sud.js sudRechnen), modifikatoren wirken mit dem Namen der Schule als Tag, also nur beim Brauen mit ihr
 //   (Abfragen mit schulumstaende, systeme/brauen.js); Skills steuern Modifikatoren mit demselben Tag bei.
 //   gaerungsarten: nur mit einer Kultur dieser Gärungsarten braut die Schule (Ablehnung schule_gaerungsart), ohne Angabe
 //   mit jeder.
+//   nurZutaten: Tags; jede Zutat trägt einen davon, sonst braut die Schule nicht (Ablehnung schule_zutaten), ohne
+//   Angabe mit allen.
 //   ausreisser { chance, praechtig, plus, minus }: ein nicht verdorbener Sud wird mit chance Prozent ein Ausreißer, davon
 //   praechtig Prozent nach oben (Wirkung +plus Prozent), der Rest fade (-minus Prozent); Modifikatoren der Brauerin auf
 //   ausreisser.praechtig (Punkte) und ausreisser.plus (Punkte).
@@ -23,6 +25,7 @@ import { bausteinAnmelden } from "../kern/bausteine.js";
 import { entitaetMitId } from "../kern/zustand.js";
 import { modifiziert } from "../kern/werte.js";
 import { aufgedeckteZielgebiete } from "./rezepte.js";
+import { fremdeZutaten } from "./sud.js";
 
 // Umstände einer Abfrage beim Brauen mit einer Schule: ihr Name als Tag (kern/werte.js modifiziert)
 export const schulumstaende = (schule) => (schule ? { tags: [schule] } : {});
@@ -33,6 +36,12 @@ const prozentGrenzen = (wert) => Math.max(0, Math.min(100, wert));
 export function schulePasstZurGaerung(daten, schule, gaerungsart) {
   const verlangt = schule ? daten.brauschulen[schule].gaerungsarten : undefined;
   return !verlangt || verlangt.includes(gaerungsart);
+}
+
+// Ob eine Schule mit diesen Zutatenarten braut (siehe Kopf, nurZutaten); ohne Schule immer
+export function schulePasstZuZutaten(daten, schule, zutatentypen) {
+  const verlangt = schule ? daten.brauschulen[schule].nurZutaten : undefined;
+  return !verlangt || fremdeZutaten(daten, zutatentypen, verlangt).length === 0;
 }
 
 // Ausreißer der Schule mit den Modifikatoren der Brauerin: { praechtig, fade } als Chancen in Prozent je nicht

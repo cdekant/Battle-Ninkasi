@@ -585,6 +585,13 @@ const SUMERISCHE_TRADITION = { set: "sumerische_tradition", primaer: "braukunde"
 // (20 bis 100 % der prächtigen Sude tragen einen zufälligen Zustand)
 const SPONTANE_GAERUNG = { set: "spontane_gaerung", primaer: "braukunde", sekundaer: "trinkfestigkeit" };
 
+// Reinheitsgebot: Brauschule der hohen Güte, hängt gestaffelt an Brauen allgemein; wirkt nur mit der Schule
+// reinheitsgebot, deren Name der Tag ist und die nur mit Malz und ober- oder untergäriger Hefe braut
+// (src/systeme/brauschulen.js). Lehrling -15 % je Stufe auf brauen.sauer (mal 0,85 bis 0,25; Sauerwerden 15 → 13 bis 4 %),
+// Geselle +5 % je Stufe auf brauen.wirkung (mal 1,05 bis 1,25), Meister +4 je Stufe auf brauen.guete (+4 bis +20, höchstens
+// 100), göttlich Vollendung +5 je Stufe auf brauen.guete und brauen.gueteHoechstens (die Grenze steigt auf 105 bis 125)
+const REINHEITSGEBOT = { set: "reinheitsgebot", primaer: "braukunde", sekundaer: "klugheit" };
+
 // Rezeptur: genau brauen (Spieldesign in docs/Skills.md, Brauen), mit jeder Schule und ohne, hängt gestaffelt an Brauen
 // allgemein. Lehrling -10 % je Stufe auf brauen.unschaerfe (mal 0,9 bis 0,5) und +2 auf brauen.guete (+2 bis +10, höchstens
 // 100): die engere Streuung trifft öfter, hebt die Güte aber nicht. Geselle Abwandeln +20 je Stufe auf rezept.abwandeln: eine
@@ -1404,6 +1411,21 @@ export default {
     jeStufe: [{ ziel: "ausreisser.praechtig", tag: "spontane_gaerung", art: "plus", betrag: 6 }],
   },
   spontane_gaerung_goettlich: { ...SPONTANE_GAERUNG, text: "skill.spontane_gaerung_goettlich", tier: 4, jeStufe: [{ ziel: "ausreisser.laune", tag: "spontane_gaerung", art: "plus", betrag: 20 }] },
+  reinheitsgebot_lehrling: {
+    ...REINHEITSGEBOT, text: "skill.reinheitsgebot_lehrling", tier: 1,
+    voraussetzungen: [{ skill: "brauen_allgemein_lehrling", stufe: 3 }],
+    jeStufe: [{ ziel: "brauen.sauer", tag: "reinheitsgebot", art: "prozent", betrag: -15 }],
+  },
+  reinheitsgebot_geselle: { ...REINHEITSGEBOT, text: "skill.reinheitsgebot_geselle", tier: 2, jeStufe: [{ ziel: "brauen.wirkung", tag: "reinheitsgebot", art: "prozent", betrag: 5 }] },
+  reinheitsgebot_meister: {
+    ...REINHEITSGEBOT, text: "skill.reinheitsgebot_meister", tier: 3,
+    voraussetzungen: [{ skill: "brauen_allgemein_geselle", stufe: 3 }],
+    jeStufe: [{ ziel: "brauen.guete", tag: "reinheitsgebot", art: "plus", betrag: 4 }],
+  },
+  reinheitsgebot_goettlich: {
+    ...REINHEITSGEBOT, text: "skill.reinheitsgebot_goettlich", tier: 4,
+    jeStufe: ["brauen.guete", "brauen.gueteHoechstens"].map((ziel) => ({ ziel, tag: "reinheitsgebot", art: "plus", betrag: 5 })),
+  },
   rezeptur_lehrling: {
     ...REZEPTUR, text: "skill.rezeptur_lehrling", tier: 1,
     voraussetzungen: [{ skill: "brauen_allgemein_lehrling", stufe: 3 }],

@@ -16,6 +16,7 @@
 //              Bedingungen der Zielgebiete (systeme/sud.js); der Absud kennt keine Schule
 //   Ablehnungen: im_kampf, kein_kessel, keine_zutaten, keine_zutat, zu_viel, kessel_voll, zu_viele_portionen,
 //                kultur_unbekannt, schule_unbekannt, schule_gaerungsart (die Schule braut nicht mit dieser Kultur),
+//                schule_zutaten (die Schule braut nicht mit einer der Zutaten),
 //                keine_flora (spontan auf einer Ebene ohne Flora), keine_gefaesse (weniger leere Gefäße als Portionen),
 //                ungueltig
 // Ablauf: der Wurf "brauen" setzt je Achse den Punkt im Bereich der Vorschau, der Wurf "verderben" (1 bis 100)
@@ -24,7 +25,7 @@
 // Anteil der Chance des Verderbens in die des Sauren; Zutaten und Gefäße sind
 // verbraucht, die Portionen kommen ins Gepäck und beginnen zu reifen (systeme/reifen.js).
 // Modifikatoren der Brauerin mit dem Tag der Schule: brauen.sauer auf regeln.brauen.schwach.chance, brauen.guete (Punkte)
-// auf die Güte eines Suds, der nicht verdorben ist, höchstens 100; ueberfluss (Prozent, Grundwert 0, ohne Chance kein
+// auf die Güte eines Suds, der nicht verdorben ist, höchstens brauen.gueteHoechstens (Grundwert 100); ueberfluss (Prozent, Grundwert 0, ohne Chance kein
 // Wurf "ueberfluss"): je Portion eine zweite, solange leere Gefäße da sind, nicht bei einem verdorbenen Sud und nicht im
 // Absud; Meldung kessel_fliesst_ueber mit wer und anzahl nach der des Suds.
 // Ausreißer (Schulen mit ausreisser, systeme/brauschulen.js): ein Wurf "ausreisser" (1 bis 100) macht einen nicht
@@ -83,7 +84,7 @@ import { POLE, gegenpol, absudregeln, absudVorbereiten, ausgangWuerfeln, getraen
 import { erkennen } from "./kennen.js";
 import { kulturDerBrauerin, kulturGebrauchen } from "./kulturen.js";
 import { extrakteDerBrauerin, rohstoffModifikatoren, rohstoffGuete } from "./rohstoffe.js";
-import { schulumstaende, schulePasstZurGaerung, ausreisserDerSchule, bedingungHinweisMelden } from "./brauschulen.js";
+import { schulumstaende, schulePasstZurGaerung, schulePasstZuZutaten, ausreisserDerSchule, bedingungHinweisMelden } from "./brauschulen.js";
 import {
   brauregeln, achsenVon, sudRechnen, unschaerfeBerechnen, SPONTAN, bereichBerechnen, zielgebietFinden, erreichbareZielgebiete,
   profilRunden, gueteRunden, wirkungBerechnen, umfeldDesSuds, verfehlteZielgebiete, wirkungsnamenVon, wirkungsziele, WIRKUNG_BRAUEN,
@@ -171,6 +172,7 @@ export function sudVorbereiten(spiel, wesen, befehl) {
     zutaten.push({ typ: gegenstand.typ, menge });
     fuellung += menge;
   }
+  if (kultur !== null && !schulePasstZuZutaten(spiel.daten, schule, zutaten.map(({ typ }) => typ))) return { grund: "schule_zutaten" };
   const gefaesse = anzahlGefaesse(spiel, wesen);
   const portionen = befehl.portionen ?? Math.max(1, Math.min(kessel.kessel.portionen, gefaesse));
   if (!Number.isInteger(portionen) || portionen < 1) return { grund: "ungueltig" };
@@ -329,12 +331,17 @@ export function sauerChance(spiel, wesen, vorbereitet) {
   return Math.max(0, Math.min(100 - verderben, schwach + gerettet));
 }
 
-// Güte eines Suds mit den Modifikatoren der Brauerin auf brauen.guete, von 0 bis 100; Tags sind die Schule und bei einer
+const GUETE_HOECHSTENS = 100;
+
+// Höchste Güte eines Suds mit den Modifikatoren der Brauerin auf brauen.gueteHoechstens (Punkte)
+export const gueteGrenze = (spiel, wesen, schule = null) => Math.max(0, modifiziert(spiel, wesen, "brauen.gueteHoechstens", GUETE_HOECHSTENS, schulumstaende(schule)));
+
+// Güte eines Suds mit den Modifikatoren der Brauerin auf brauen.guete, von 0 bis gueteGrenze; Tags sind die Schule und bei einer
 // eigenen Kultur statt der wilden Flora "zuchtkultur" (Hefen und Kulturen, Meister); zutaten: [{ typ, menge }] bringen die
 // Punkte ihrer Rohstoffarten dazu
 export function gueteDerBrauerin(spiel, wesen, guete, schule = null, kultur = null, zutaten = []) {
   const tags = [...(schule ? [schule] : []), ...(kultur && kultur !== SPONTAN ? ["zuchtkultur"] : [])];
-  return Math.max(0, Math.min(100, modifiziert(spiel, wesen, "brauen.guete", guete + rohstoffGuete(spiel, wesen, zutaten), { tags })));
+  return Math.max(0, Math.min(gueteGrenze(spiel, wesen, schule), modifiziert(spiel, wesen, "brauen.guete", guete + rohstoffGuete(spiel, wesen, zutaten), { tags })));
 }
 
 // Chance in Prozent (0 bis 100), dass eine Portion eine zweite ergibt (Modifikatoren auf ueberfluss, Grundwert 0)

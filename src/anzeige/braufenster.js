@@ -13,7 +13,7 @@
 // Liest den Zustand nur; die Vorschau ist dieselbe Rechnung wie der Befehl (sudVorbereiten, systeme/brauen.js).
 
 import { gesteuerteEntitaet, entitaetMitId } from "../kern/zustand.js";
-import { zutatenIm, sudVorbereiten, verderbenChance, sauerChance, gueteDerBrauerin, ueberflussChance, kesselBei, stueckeJePortionIm, zusatzgrenzen } from "../systeme/brauen.js";
+import { zutatenIm, sudVorbereiten, verderbenChance, sauerChance, gueteDerBrauerin, gueteGrenze, ueberflussChance, kesselBei, stueckeJePortionIm, zusatzgrenzen } from "../systeme/brauen.js";
 import { mutationsChance, moeglicheMutationen } from "../systeme/kulturen.js";
 import { KENNZAHLEN, zielgebietFinden, SPONTAN, kulturBezug, umfeldDesSuds, bedingungenVerfehlt, verfehlteZielgebiete, zusatzGehaltsstufe } from "../systeme/sud.js";
 import { bedingungHinweisText } from "./logzeilen.js";
@@ -114,7 +114,7 @@ function vorschauHtml(spiel, texte, ninkasi, vorbereitet) {
     <li>${text("ui.brauen.restzucker", { wert: achsenwertText("stammwuerze", vorbereitet.gaerung.restzucker) })}</li>
     <li>${text("ui.brauen.verderben", { prozent: verderbenChance(spiel, ninkasi, vorbereitet) })}</li>
     <li>${text("ui.brauen.sauer", { prozent: sauerChance(spiel, ninkasi, vorbereitet) })}</li>
-    ${gueteplus ? `<li>${text("ui.brauen.guete", { punkte: gueteplus })}</li>` : ""}
+    ${gueteplus ? `<li>${text("ui.brauen.guete", { punkte: gueteplus, hoechstens: gueteGrenze(spiel, ninkasi, vorbereitet.eingabe.schule) })}</li>` : ""}
     ${ueberfluss ? `<li>${text("ui.brauen.ueberfluss", { prozent: ueberfluss })}</li>` : ""}
     ${mutiert ? `<li>${text("ui.brauen.mutation", { prozent: mutiert })}</li>` : ""}
     ${ausreisser ? `<li>${text("ui.brauen.praechtig", { prozent: ausreisser.praechtig, plus: ausreisser.plus })}</li><li>${text("ui.brauen.fade", { prozent: ausreisser.fade, minus: ausreisser.minus })}</li>` : ""}

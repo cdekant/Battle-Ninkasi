@@ -1,6 +1,6 @@
 # Battle Ninkasi - Skills
 
-Stand: 2026-12-27
+Stand: 2026-12-28
 
 Mitprüfen bei Änderungen: [Charakter.md](Charakter.md), [Wesen.md](Wesen.md), [Welt.md](Welt.md), [Gegenstaende.md](Gegenstaende.md), [Wirkungen.md](Wirkungen.md), [Texte.md](Texte.md), [Brauen.md](Brauen.md), [Sude.md](Sude.md), [Stoffwechsel.md](Stoffwechsel.md), [Entwicklung.md](Entwicklung.md)
 
@@ -760,8 +760,6 @@ Ein Set je Art von Rohstoffen mit drei Tiers: Ohne Skill gibt eine Art weniger A
 + Früchte: siehe unten
 + Honig und Zucker: siehe unten
 + Kräuter und Würze: siehe unten
-+ Milch: Braukunde, sekundär Trinkfestigkeit
-+ Tee: Braukunde, sekundär Klugheit
 + Hopfen: Bittere und Haltbarkeit; Braukunde, sekundär Sinnlichkeit; erst mit dem ersten Hopfenfund lernbar (`freischaltung`); das Aroma gehört der Schule Hopfenstopfen
 
 #### Getreide
@@ -832,7 +830,7 @@ Je Schule ein Set nach dem Muster der Kategorie, wirksam nur für Rezepte mit ih
 
 + Sumerische Tradition: siehe unten
 + Spontane Gärung: siehe unten
-+ Reinheitsgebot: nur Wasser, Malz, Hopfen und Hefe, verlässlich und von hoher Güte; Braukunde, sekundär Klugheit; mit dem ersten Hopfen lernbar
++ Reinheitsgebot: siehe unten
 + Hopfenstopfen: Hopfen kalt in den fertigen Sud, Aroma statt Bittere, späte Epoche; Braukunde, sekundär Sinnlichkeit; mit dem ersten Hopfen lernbar
 + Weitere Kandidaten nach Epochen stehen in [Brauen.md](Brauen.md), Brauschulen
 
@@ -843,7 +841,7 @@ Je Schule ein Set nach dem Muster der Kategorie, wirksam nur für Rezepte mit ih
 + Eigenschaften: Braukunde, sekundär Sinnlichkeit
 + Bappir, Datteln, Honig, Tonkrug, die Brauweise Ninkasis; wirkt nur auf Sude, die Ninkasi mit dieser Schule braut, die Schule selbst lernt sie in der Welt
 + Hängt gestaffelt an Brauen allgemein (siehe vorne, Form)
-+ Lehrling: Sude verderben seltener und werden seltener von selbst sauer; das Sauerwerden senkt kein anderes Set, das Verderben schon Brauen allgemein und Hygiene
++ Lehrling: Sude verderben seltener und werden seltener von selbst sauer; das Sauerwerden senkt sonst nur Reinheitsgebot (Lehrling) mit seiner Schule, das Verderben schon Brauen allgemein und Hygiene
 + Geselle: Sude wirken stärker, neben Brauen allgemein (Geselle)
 + Meister: höhere Güte, auch ohne getroffenes Zielgebiet; in kleinen Schritten, weil Rohstoffe, Hefen (Meister) und Rezeptur (Lehrling) ebenfalls Güte geben und sie eine Obergrenze hat
 + Göttlich: Überfließender Kessel, jede Portion ergibt manchmal eine zweite, unverdünnt, solange leere Gefäße da sind; ein verdorbener Sud läuft nicht über; anders als Brauen allgemein (Geselle), das die einzelne Portion stärkt (Vorbild die Ninkasi-Hymne, in der das Bier strömt wie Tigris und Euphrat)
@@ -860,6 +858,19 @@ Je Schule ein Set nach dem Muster der Kategorie, wirksam nur für Rezepte mit ih
 + Geselle: prächtige Sude wirken noch stärker, fade bleiben, wie sie sind
 + Meister: Glückliche Hand, ein Ausreißer gerät öfter prächtig als fade; keine Güte wie im Muster der Kategorie, hohe Güte gehört zum Reinheitsgebot
 + Göttlich: Laune der Luft, ein prächtiger Sud trägt manchmal eine zufällige Zusatzwirkung, die keine Zutat gegeben hat; Kräuter gehen vor
+
+#### Reinheitsgebot
+
+**Im Spiel** (Zahlen in [Entwicklung.md](Entwicklung.md), Grundgerüst)
+
++ Eigenschaften: Braukunde, sekundär Klugheit
++ Nur Wasser, Malz, Hopfen und Hefe: die Schule lehnt jede andere Zutat und jede wilde oder gemischte Gärung ab, die Schule selbst lernt Ninkasi in der Welt, später mit dem ersten Hopfen
++ Kennzeichen ist die hohe Güte; der enge Rohstoff ist ihr Preis, mit dem Set wirken ihre Sude etwa so gut wie die der Sumerischen Tradition, die alles nimmt
++ Hängt gestaffelt an Brauen allgemein (siehe vorne, Form)
++ Lehrling: Sude werden seltener von selbst sauer, denn die Säure bringt reines Bier am ehesten aus seinem Zielgebiet; das Verderben senkt er nicht, die Streuung engt schon die Schule ein; bei dunklem Bier hilft er kaum
++ Geselle: Sude wirken stärker, neben Brauen allgemein (Geselle)
++ Meister: höhere Güte, in größeren Schritten als bei Sumerische Tradition (Meister)
++ Göttlich: Vollendung, noch mehr Güte, und sie steigt über ihre Obergrenze; so zählt auch, was Rohstoffe, Hefen (Meister) und Rezeptur (Lehrling) darüber hinaus geben
 
 ### Rezeptur
 
@@ -1395,6 +1406,7 @@ Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 + Eingefangene Luft als findbarer Skill: Ninkasi nimmt die wilde Flora einer Ebene als eigene Kultur mit und braut überall damit; erwogen als göttlicher Tier von Spontane Gärung und dort nicht genommen, weil es Hefen und Kulturen vorgreift
 + Mischkultur als findbarer Skill: zwei Kulturen in einem Sud verbinden Aromen und Stärken; Alternative zur Mutation der Hefen und Kulturen und dort nicht genommen, weil sie Befehl, Braufenster und Rezepte umbaut
 + Unerschöpflicher Speicher als findbarer Skill: ein Stück Getreide wird beim Brauen manchmal nicht verbraucht; Alternative zum göttlichen Tier von Getreide und dort nicht genommen, weil sie dem Überfließenden Kessel ähnelt
++ Reines Bier hält ewig als findbarer Skill: Sude nach dem Reinheitsgebot verderben beim Brauen nie; Alternative zum göttlichen Tier von Reinheitsgebot und dort nicht genommen, weil Brauen allgemein und Hygiene das Verderben schon senken
 + Wilde Schale als findbarer Skill: Sude mit Früchten verderben seltener; Alternative zum göttlichen Tier von Früchte und dort nicht genommen, weil Brauen allgemein, Hygiene und die Schulen das Verderben schon senken
 + Unverderblicher Honig als findbarer Skill: Sude mit Honig altern langsamer; Alternative zum göttlichen Tier von Honig und Zucker und dort nicht genommen, weil sie Brauen allgemein (Meister) wiederholt
 + Sparsame Hand als findbarer Skill: Kräuter werden beim Brauen manchmal nicht verbraucht; Alternative zum göttlichen Tier von Kräuter und Würze und dort nicht genommen, weil sie nur spart und keine neuen Biere erlaubt
