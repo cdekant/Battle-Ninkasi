@@ -112,6 +112,11 @@ const ortswechselVarianten = (waffen) => Object.fromEntries(Object.entries(waffe
   [`${waffe}_meister`, { ...BLINZELNDE, ...aufbau, skills: ORTSWECHSEL_MEISTER }],
 ]));
 
+// Spezialisierung Dolch: Kurze Klingen bis zum Meister (Stufen 5, 4 und 3), dann Tier für Tier (EP der heutigen Ninkasi)
+const DOLCH_OHNE = { nahkampf_allgemein_lehrling: 2000, nahkampf_allgemein_geselle: 2000, kurze_klingen_lehrling: 2000, kurze_klingen_geselle: 2000, kurze_klingen_meister: 2000 };
+const DOLCH_GESELLE = { ...DOLCH_OHNE, dolch_lehrling: 4000, dolch_geselle: 8000 };
+const DOLCH_MEISTER = { ...DOLCH_GESELLE, dolch_meister: 15000 };
+
 export default {
   essigbakterien: {
     text: "arena.essigbakterien", karte: "arena_offen", taktik: "nahkampf",
@@ -285,6 +290,28 @@ export default {
         drei_s2: { wellen: [[{ typ: "normwesen_2", anzahl: 3 }]] },
         // hart genug, dass auch ein Muster mit 2500 EP stirbt: trennt Sets, die erst in Lebensgefahr wirken
         drei_s4: { wellen: [[{ typ: "normwesen_4", anzahl: 3 }]] },
+      },
+    },
+  },
+  // Spezialisierung Dolch (daten/skills.js): Gruppen für die Mordserie, Gepanzerte für Schaden und Zwischen die Rippen
+  dolch: {
+    text: "arena.dolch", karte: "arena_offen", taktik: "nahkampf",
+    ninkasi: {},
+    wellen: [[{ typ: "normwesen_4", anzahl: 3 }]],
+    varianten: {
+      ninkasi: {
+        ohne: { skills: DOLCH_OHNE },
+        lehrling_1: { skills: { ...DOLCH_OHNE, dolch_lehrling: 110 } },
+        lehrling: { skills: { ...DOLCH_OHNE, dolch_lehrling: 4000 } },
+        geselle: { skills: DOLCH_GESELLE },
+        meister: { skills: DOLCH_MEISTER },
+        goettlich_1: { skills: { ...DOLCH_MEISTER, dolch_goettlich: 420 } },
+        goettlich: { skills: { ...DOLCH_MEISTER, dolch_goettlich: 15000 } },
+      },
+      gegner: {
+        drei_s4: { wellen: [[{ typ: "normwesen_4", anzahl: 3 }]] },
+        fuenf_s4: { wellen: [[{ typ: "normwesen_4", anzahl: 5 }]] },
+        gepanzert: { wellen: [[{ typ: "normwesen_4_gepanzert", anzahl: 3 }]] },
       },
     },
   },

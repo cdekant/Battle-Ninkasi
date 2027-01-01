@@ -918,6 +918,69 @@ test("Grundgerüst Kurze Klingen: vier Tiers machen kurze Klingen genauer, härt
   assert.equal(stapelAn(gepanzert), 0, "andere Gattungen lassen nicht bluten");
 });
 
+test("Grundgerüst Dolch: Hinterhalte und Wehrlose kosten mehr, die Rüstung fällt, ein tödlicher Stich führt zum nächsten", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "dolch");
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).rang), [2, 4, 8, 8], "Spezialisierungen kosten mehr als die Gattung, göttlich so viel wie der Meister");
+  assert.deepEqual(skillVon(spiel, lehrling).voraussetzungen, [{ skill: "kurze_klingen_geselle", stufe: 3 }]);
+  assert.deepEqual(skillVon(spiel, meister).voraussetzungen, [{ skill: "kurze_klingen_meister", stufe: 3 }]);
+  const dolchprofil = rohdaten.gegenstaende.dolch.ausruestung.angriffe[0];
+  assert.ok(dolchprofil.tags.includes("dolch"), "der Dolch der Grundausstattung zählt dazu");
+
+  const kampf = miniSpiel(["########", "#......#", "#......#", "########"], {
+    skills: spiel.daten.skills,
+    zustaende: { ...spiel.daten.zustaende, gelaehmt: { text: "z.test", dauer: 100000, tags: ["wehrlos"] } },
+    effekte: { ...spiel.daten.effekte, stich: { schritte: [{ baustein: "schaden", art: "schnitt", menge: 100 }] } },
+  });
+  const profil = (tags) => [{ name: "probe", genauigkeit: 1000, effekt: "stich", tags }];
+  const stich = ["nahkampf", "kurze_klinge", "dolch"], sichel = ["nahkampf", "kurze_klinge"];
+  const meuchlerin = wesen(kampf, 2, 1, "ninkasi", 100, { angriffe: profil(stich) });
+  const stufen = (auswahl) => {
+    meuchlerin.skills = Object.fromEntries(Object.entries(auswahl).map(([name, stufe]) => [name, { lernpunkte: schwellenVon(kampf, skillVon(kampf, name))[stufe - 1], rest: 0 }]));
+  };
+  const offen = wesen(kampf, 1, 1, "feinde", 100000, { kampfwerte: { ruestung: 10 } });
+  const wehrlos = wesen(kampf, 3, 1, "feinde", 100000, { kampfwerte: { ruestung: 10 } });
+  zustandSetzen(kampf, wehrlos, "gelaehmt", {});
+  assert.ok(istWehrlos(kampf, wehrlos));
+  const wert = (ziel, basis, gegenueber, tags = stich) => modifiziert(kampf, meuchlerin, ziel, basis, { gegenueberId: gegenueber.id, tags });
+  const mordserie = () => meuchlerin.zustaende?.some(({ name }) => name === "mordserie") ?? false;
+
+  stufen({ [lehrling]: 5, [geselle]: 5, [meister]: 5 });
+  assert.equal(wert("schaden", 1000, offen), 1728, "drei Tiers, je mal 1,2");
+  assert.equal(wert("kritfaktor", 150, offen), 150, "im offenen Kampf bleibt der Krit, wie er ist");
+  assert.equal(wert("ruestung_des_ziels", 10, offen), 10, "und die Rüstung auch");
+  assert.equal(wert("kritchance_wehrlos", 0, wehrlos), 100, "Geselle: Krits gegen Wehrlose");
+  assert.equal(wert("ruestung_des_ziels", 10, wehrlos), 0, "Meister: zwischen die Rippen");
+  for (const [ziel, basis] of [["schaden", 1000], ["kritfaktor", 150], ["ruestung_des_ziels", 10], ["kritchance_wehrlos", 0]]) {
+    assert.equal(wert(ziel, basis, wehrlos, sichel), basis, `${ziel}: eine andere kurze Klinge bleibt unberührt`);
+  }
+  assert.deepEqual([1, 2, 3, 4, 5].map((stufe) => { stufen({ [meister]: stufe }); return wert("ruestung_des_ziels", 10, wehrlos); }), [8, 6, 4, 2, 0], "jede Stufe zählt");
+
+  // göttlich: nur ein tödlicher Treffer mit dem Dolch löst die Mordserie aus, danach sind Stiche Hinterhalte
+  const toeten = (tags) => {
+    const opfer = wesen(kampf, 2, 2, "feinde", 1);
+    meuchlerin.angriffe = profil(tags);
+    nahkampf(kampf, meuchlerin, opfer);
+    vorgangAbschliessen(kampf);
+    assert.equal(kampf.zustand.entitaeten[opfer.id], undefined);
+  };
+  stufen({ [lehrling]: 5, [geselle]: 5, [meister]: 5, [goettlich]: 5 });
+  toeten(sichel);
+  assert.equal(mordserie(), false, "die Sichel löst keine aus");
+  toeten(stich);
+  assert.equal(mordserie(), true);
+  assert.equal(wert("kritfaktor", 150, offen), 250, "jetzt zählt auch ein wacher Gegner als ahnungslos: der Kniff des Lehrlings");
+  assert.equal(wert("ruestung_des_ziels", 10, offen), 0, "und der des Meisters");
+  assert.equal(wert("ruestung_des_ziels", 10, wehrlos), 0, "ahnungslos und wehrlos zugleich: nicht unter 0");
+  const meldungen = meldungenMitschneiden(kampf);
+  nahkampf(kampf, meuchlerin, offen);
+  assert.ok(meldungen.some(({ art }) => art === "hinterhalt"));
+  weltLaufenLassen(kampf, kampf.zustand.zeit + kampf.daten.zustaende.mordserie.dauer);
+  assert.equal(mordserie(), false, "sie endet von selbst");
+});
+
 test("Grundgerüst Faustkampf: vier Tiers machen die Faust genauer, deutlich härter, lassen Treffer kombinieren und Rüstung durchschlagen", (t) => {
   const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
   const ninkasi = spielerin(spiel.zustand);

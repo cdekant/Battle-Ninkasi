@@ -84,9 +84,9 @@ export function beteiligteAus(kontext) {
   };
 }
 
-// Ursprung einer Wertänderung aus einem Effektkontext: wem zugerechnet, warum, womit, auf welcher Kettenstufe
+// Ursprung einer Wertänderung aus einem Effektkontext: wem zugerechnet, warum, womit, auf welcher Kettenstufe, mit welchen Tags
 export function ursprungAus(kontext) {
-  return { urheberId: kontext.urheberId ?? kontext.quelleId ?? null, ursache: kontext.ursache ?? null, mittel: kontext.mittel ? { ...kontext.mittel } : null, kettentiefe: kontext.kettentiefe ?? 0 };
+  return { urheberId: kontext.urheberId ?? kontext.quelleId ?? null, ursache: kontext.ursache ?? null, mittel: kontext.mittel ? { ...kontext.mittel } : null, kettentiefe: kontext.kettentiefe ?? 0, tags: [...(kontext.tags || [])] };
 }
 
 // Sinkt der Lebenswert, merkt sich das Wesen den Ursprung für Todesursache und Auslöser
@@ -95,7 +95,7 @@ function verlustMerken(entitaet, wertName, geaendert, ursprung) {
 }
 
 // Wertänderungen laufen hierüber, damit der Haken "nach_wertaenderung" greift (z.B. Pegelschwellen)
-// ursprung (optional): { urheberId, ursache, mittel, kettentiefe }, siehe ursprungAus
+// ursprung (optional): { urheberId, ursache, mittel, kettentiefe, tags }, siehe ursprungAus
 export function wertAendern(spiel, entitaet, wertName, aenderung, ursprung = null) {
   const vorher = entitaet.werte[wertName].aktuell;
   const geaendert = wertBegrenztAendern(spiel, entitaet, wertName, aenderung);

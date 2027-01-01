@@ -71,7 +71,7 @@ export default {
   // Zeiteinheiten: Faust 8,8, Dolch 10,6 (dazu Krits), Speer 10,9 (trifft zwei in Linie), Schwert 12,0, Zweihänder 14,4.
   dolch: {
     text: "gegenstand.dolch", aufhebbar: true, gewicht: 500,
-    ausruestung: { platz: "hand", zeit: 50, angriffe: [{ name: "dolch", genauigkeit: 90, effekt: "dolchstich", kosten: 50, kritchance: 10, tags: ["nahkampf", "kurze_klinge"] }], modifikatoren: [PARIERT_KURZ] },
+    ausruestung: { platz: "hand", zeit: 50, angriffe: [{ name: "dolch", genauigkeit: 90, effekt: "dolchstich", kosten: 50, kritchance: 10, tags: ["nahkampf", "kurze_klinge", "dolch"] }], modifikatoren: [PARIERT_KURZ] },
   },
   pruefschwert: {
     text: "gegenstand.pruefschwert", aufhebbar: true, gewicht: 1500,

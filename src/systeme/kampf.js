@@ -131,7 +131,7 @@ function lenktAb(spiel, quelle, ziel, tags) {
 // im Nahkampf, nur der darf pariert werden)
 // Hinterhalt: ein ahnungsloses oder überraschtes Ziel (istHinterhalt, systeme/wahrnehmung.js) wird sicher getroffen, nicht geblockt und kritisch;
 // ein wehrloses (systeme/zustaende.js istWehrlos) sicher und nicht geblockt, aber nicht von selbst kritisch, auch von
-// einer Falle: den Krit würfelt nur der Modifikator kritchance_wehrlos der Quelle (Vorgabe 0, z.B. Kurze Klingen)
+// einer Falle: den Krit würfelt nur der Modifikator kritchance_wehrlos der Quelle (Vorgabe 0, z.B. Dolch, Geselle)
 // sichererKrit der Quelle (Modifikator, Basis 0) über 0 macht jeden Treffer ohne Wurf kritisch (systeme/abschied.js)
 // Danach enden die Zustände des Ziels mit endetNachAngriff (systeme/zustaende.js), etwa getäuscht durch die Finte
 export function trefferwurf(spiel, wurf) {

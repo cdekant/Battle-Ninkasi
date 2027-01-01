@@ -105,6 +105,8 @@ export default {
   },
   // Ortswechsel (Meister), Aus dem Nichts: nach dem Blinzeln (daten/skills.js, ortswechsel_meister)
   aus_dem_nichts: { schritte: [{ baustein: "zustand_setzen", zustand: "aus_dem_nichts" }] },
+  // Dolch (göttlich), Mordserie: nach einem tödlichen Stich (daten/skills.js, dolch_goettlich)
+  mordserie: { schritte: [{ baustein: "zustand_setzen", zustand: "mordserie" }] },
   // Psychokinese (göttlich), Kraftfeld: nach einer Fähigkeit der Psychokinese (daten/skills.js, psychokinese_goettlich)
   kraftfeld: { schritte: [{ baustein: "zustand_setzen", zustand: "kraftfeld" }] },
   // Telepathie (göttlich): das Gedankenband an der Getroffenen

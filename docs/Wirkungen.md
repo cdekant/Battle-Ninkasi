@@ -1,6 +1,6 @@
 # Battle Ninkasi - Wirkungen
 
-Stand: 2026-12-26
+Stand: 2027-01-01
 
 Zuständig für: `src/kern/effekte.js`, `src/kern/bausteine.js`, `src/kern/ausloeser.js`, `src/kern/vorgang.js`, `src/kern/werte.js`, `src/systeme/modifikatoren.js`, `src/systeme/zustaende.js`, `src/systeme/zustandssprung.js`, `src/systeme/ansteckung.js`, `src/systeme/vermaechtnis.js`, `src/systeme/abschied.js`, `src/systeme/puffer.js`, `src/systeme/betaeubung.js`, `src/systeme/festhalten.js`, `src/systeme/befehlsveraenderer.js`, `src/systeme/beschwoerung.js`, `src/systeme/zielauswahl.js`, `src/systeme/zielbausteine.js`, `src/systeme/faehigkeiten.js`, `src/systeme/verbesserung.js`, `src/systeme/laufendeAktionen.js`, `src/systeme/tod.js`, `src/systeme/ersatz.js`, `src/systeme/letzterstand.js`, `src/systeme/meditation.js`, `src/welt/geometrie.js`, `daten/effekte.js`, `daten/zustaende.js`, `daten/faehigkeiten.js`, `daten/risiken.js`
 
@@ -240,7 +240,7 @@ Regeln:
 + Die n-te Kontrollwirkung in Folge wirkt mit `stufen[n]` Prozent ihrer Dauer, jenseits der Liste gar nicht; ist nach `ende` die Zeit `erholung` ohne neue Kontrolle vergangen, beginnt die Folge neu; so hält niemand ein Wesen dauerhaft fest
 + Das gilt für jeden Zustand mit dem Tag `kontrolle` und einer Dauer, gleich ob ihn `zustand_setzen`, ein Auslöser oder die Betäubung setzt; eine Betäubung zählt einmal, nicht noch einmal über ihren Zustand
 + Betäubung: zuerst verrechnet `zustandsdauer` die Modifikatoren des Ziels auf `dauer.zustand` mit den Tags des Zustands, danach kürzt die abnehmende Kontrolle; die wirksame Dauer schiebt den Eintrag des Ziels in der Warteschlange nach hinten, eine laufende lange Aktion bricht ab (Grund `betaeubt`); hat das Ziel gerade keinen Eintrag, weil es selbst handelt, kommt der Aufschub beim Wiedereinreihen dazu; der Zustand hält bis zu seinem nächsten Zug und zeigt die Restzeit an
-+ Wehrlos: der Trefferwurf trifft sicher und wird nicht geblockt, aber nicht von selbst kritisch, auch ohne Quelle (Falle); einen Krit würfelt nur der Modifikator `kritchance_wehrlos` der Quelle (Vorgabe 0, mit den Tags des Angriffs, Halbwert wie die Kritchance `halbwertKritchance`; heute nutzt ihn kein Skill, gedacht für die Spezialisierung Dolch), ohne ihn wird nicht gewürfelt; ein ahnungsloses Ziel bleibt beim Hinterhalt mit Krit (siehe [Wesen.md](Wesen.md), Kampfwerte); die Vorschau zeigt 100 %
++ Wehrlos: der Trefferwurf trifft sicher und wird nicht geblockt, aber nicht von selbst kritisch, auch ohne Quelle (Falle); einen Krit würfelt nur der Modifikator `kritchance_wehrlos` der Quelle (Vorgabe 0, mit den Tags des Angriffs, Halbwert wie die Kritchance `halbwertKritchance`; heute nutzt ihn der Dolch, Geselle), ohne ihn wird nicht gewürfelt; ein ahnungsloses Ziel bleibt beim Hinterhalt mit Krit (siehe [Wesen.md](Wesen.md), Kampfwerte); die Vorschau zeigt 100 %
 
 ## Zielauswahl
 
@@ -383,13 +383,13 @@ Daten:
 
 + Lebenswert als Datenfeld am Wesen (`lebenswert`, Vorgabe `lp`, `lebenswertName` in `src/kern/werte.js`), z.B. der Zusammenhalt eines Biofilms
 + Hinterlassenschaft: `beimTod: { inventar: "fallen_lassen" }` (Vorgabe, aufs Feld des Wesens) oder `"vernichten"` (`HINTERLASSENSCHAFT_REGELN`)
-+ `letzterVerlust` am Wesen: Ursprung des letzten Verlusts am Lebenswert (`urheberId`, `ursache`, `mittel`)
++ `letzterVerlust` am Wesen: Ursprung des letzten Verlusts am Lebenswert (`urheberId`, `ursache`, `mittel`, `tags`)
 
 Schnittstellen:
 
 + `vorgangAbschliessen(spiel)` (`src/kern/vorgang.js`) nach jedem Vorgang (ausgeführter Befehl, Handler der Weltuhr, Zeitereignis): abwechselnd alle Zustandsprüfungen und der nächste vorgemerkte Auslöser, bis nichts mehr ansteht; mehr als 100000 Durchläufe werfen
 + Register `zustandspruefungen` (`(spiel) => true`, wenn etwas verändert wurde), in dieser Reihenfolge: `fremde_augen` (Sichtfeld neu rechnen, siehe [Welt.md](Welt.md), Sicht und Erinnerung), `tod` (`src/systeme/tod.js`), `lage` (siehe [Wesen.md](Wesen.md), Bewegung), `aufrecht_ohne_quelle` (siehe Fähigkeiten), `kaputt` (siehe [Gegenstaende.md](Gegenstaende.md), Verschleiß); später z.B. der Filmriss
-+ Haken `vor_tod` und `nach_tod` (mit der letzten Position), Meldung `tod` mit Urheberin, Ursache und Mittel aus `letzterVerlust`; am `vor_tod` hängen die Ersatzwirkungen (siehe dort) und als letzte die Allmacht, die Ninkasi im allmächtigen Lauf bewahrt (siehe [Architektur.md](Architektur.md), Spielarten)
++ Haken `vor_tod` und `nach_tod` (mit der letzten Position und den Tags des tödlichen Treffers aus `letzterVerlust`, so fragt ein Auslöser mit `tag` nach der Waffe, die getötet hat, z.B. die Mordserie des Dolchs), Meldung `tod` mit Urheberin, Ursache und Mittel aus `letzterVerlust`; am `vor_tod` hängen die Ersatzwirkungen (siehe dort) und als letzte die Allmacht, die Ninkasi im allmächtigen Lauf bewahrt (siehe [Architektur.md](Architektur.md), Spielarten)
 
 Regeln:
 

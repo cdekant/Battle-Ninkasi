@@ -31,6 +31,10 @@ export default {
   // (src/systeme/wahrnehmung.js istHinterhalt); 150 Zeiteinheiten ab dem Blinzeln, das selbst 50 davon braucht, bleiben 100:
   // zwei Stiche mit dem Dolch oder ein Schlag mit einer langsamen Waffe
   aus_dem_nichts: { text: "zustand.aus_dem_nichts", dauer: 150, modifikatoren: [{ ziel: "hinterhalt", tag: "nahkampf", art: "plus", betrag: 1 }] },
+  // Mordserie (daten/skills.js, dolch_goettlich): Stiche mit dem Dolch sind Hinterhalte wie bei Aus dem Nichts, andere
+  // Angriffe nicht; 150 Zeiteinheiten ab dem tödlichen Stich, dessen eigene Zeit davon abgeht, bleiben zwei Stiche; jeder
+  // weitere Tod durch den Dolch kann sie erneuern
+  mordserie: { text: "zustand.mordserie", dauer: 150, modifikatoren: [{ ziel: "hinterhalt", tag: "dolch", art: "plus", betrag: 1 }] },
   // Kraftfeld (daten/skills.js, psychokinese_goettlich): fängt kurz Schaden ab (src/systeme/puffer.js), weniger und kürzer
   // als der Schild der Schule Segen und Fluch, dafür ohne eigene Aktion
   kraftfeld: { text: "zustand.kraftfeld", dauer: 300, fasst: 10 },

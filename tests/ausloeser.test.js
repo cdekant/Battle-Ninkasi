@@ -111,6 +111,25 @@ test("nach_tod: Auslöser des Opfers treffen den Verursacher", () => {
   assert.equal(angreifer.werte.lp.aktuell, 18);
 });
 
+test("nach_tod: der Auslöser sieht die Tags des tödlichen Treffers, nicht die eines früheren", () => {
+  const { spiel } = spielBauen();
+  const ausloeser = [{ bei: "nach_tod", rolle: "quelle", tag: "klinge", effekt: "freude" }];
+  const angreifer = wesen(spiel, 1, 1, "ninkasi", 20, { ausloeser });
+  angreifer.werte.lp.aktuell = 10;
+  const schlagen = (ziel, effekt, tags) => {
+    effektAnwenden(spiel, effekt, { quelleId: angreifer.id, zielId: ziel.id, tags });
+    vorgangAbschliessen(spiel);
+  };
+  const erstes = wesen(spiel, 2, 1, "feinde", 20);
+  schlagen(erstes, "stoss", ["klinge"]);
+  schlagen(erstes, "toedlich", ["wurf"]);
+  assert.equal(spiel.zustand.entitaeten[erstes.id], undefined);
+  assert.equal(angreifer.werte.lp.aktuell, 10, "getötet hat der Wurf");
+  const zweites = wesen(spiel, 2, 1, "feinde", 20);
+  schlagen(zweites, "toedlich", ["klinge"]);
+  assert.equal(angreifer.werte.lp.aktuell, 11, "getötet hat die Klinge");
+});
+
 test("Nahkampf löst nach_treffer und verfehlt aus", () => {
   const { spiel } = spielBauen();
   const ausloeser = [

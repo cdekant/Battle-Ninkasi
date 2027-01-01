@@ -450,6 +450,15 @@ const RIPOSTE = [{ ziel: "riposte", art: "plus", betrag: 5 }];
 
 const STANGENWAFFEN = { set: "stangenwaffen", primaer: "gewandtheit", sekundaer: "klugheit" };
 
+// Dolch: Spezialisierung der Kurzen Klingen, wirkt für jeden Angriff mit dem Tag dolch. Spezialisierungen haben den rang
+// 2, 4, 8 und 8 (docs/Skills.md, Spezialisierungen). Lehrling bis Meister geben je +4 % Schaden je Stufe (je Tier mal
+// 1,2, zusammen mal 1,73) und einen Kniff: Lehrling +20 Kritfaktor je Stufe gegen Ahnungslose (der Hinterhalt macht das
+// 2,5- statt 1,5-Fache), Geselle +20 Kritchance je Stufe gegen Wehrlose, die sonst nie kritisch getroffen werden
+// (die Punkte sättigen über halbwertKritchance, 29 % Krits auf Stufe 1, 67 % auf Stufe 5), Meister Zwischen die Rippen, -20 %
+// Rüstung des Ziels je Stufe, wenn es ahnungslos oder wehrlos ist (voll keine), göttlich Mordserie: nach einem
+// tödlichen Stich sind mit 20 % je Stufe die nächsten Stiche kurz Hinterhalte (daten/zustaende.js mordserie)
+const DOLCH = { set: "dolch", primaer: "gewandtheit", sekundaer: "sinnlichkeit" };
+
 // Zweihand: Handhabung mit einer Waffe, die beide Hände belegt (Tag zweihand am Profil und am Stück,
 // src/systeme/ausruestung.js tagsDesStuecks). Lehrling -1 je Stufe auf jede Anforderung der Zweihandwaffe (-5: bei
 // Körperlichkeit 10 trägt Ninkasi den Prüfzweihänder mit 15 ohne Abzug statt mit -25 % Genauigkeit und Schaden),
@@ -1059,6 +1068,34 @@ export default {
     jeStufe: [{ ziel: "kosten.nahkampf", tag: "stange", art: "prozent", betrag: -4 }],
   },
   stangenwaffen_goettlich: { ...STANGENWAFFEN, text: "skill.stangenwaffen_goettlich", tier: 4, jeStufe: [{ ziel: "zuvorkommen", tag: "stange", art: "plus", betrag: 20 }] },
+  dolch_lehrling: {
+    ...DOLCH, text: "skill.dolch_lehrling", tier: 1, rang: 2,
+    voraussetzungen: [{ skill: "kurze_klingen_geselle", stufe: 3 }],
+    jeStufe: [
+      { ziel: "schaden", tag: "dolch", art: "prozent", betrag: 4 },
+      { ziel: "kritfaktor", tag: "dolch", art: "plus", betrag: 20, wenn: [{ bedingung: "gegenueber_ahnungslos" }] },
+    ],
+  },
+  dolch_geselle: {
+    ...DOLCH, text: "skill.dolch_geselle", tier: 2, rang: 4,
+    jeStufe: [
+      { ziel: "schaden", tag: "dolch", art: "prozent", betrag: 4 },
+      { ziel: "kritchance_wehrlos", tag: "dolch", art: "plus", betrag: 20 },
+    ],
+  },
+  dolch_meister: {
+    ...DOLCH, text: "skill.dolch_meister", tier: 3, rang: 8,
+    voraussetzungen: [{ skill: "kurze_klingen_meister", stufe: 3 }],
+    jeStufe: [
+      { ziel: "schaden", tag: "dolch", art: "prozent", betrag: 4 },
+      { ziel: "ruestung_des_ziels", tag: "dolch", art: "prozent", betrag: -20, wenn: [{ bedingung: "gegenueber_ahnungslos" }] },
+      { ziel: "ruestung_des_ziels", tag: "dolch", art: "prozent", betrag: -20, wenn: [{ bedingung: "gegenueber_wehrlos" }] },
+    ],
+  },
+  dolch_goettlich: {
+    ...DOLCH, text: "skill.dolch_goettlich", tier: 4, rang: 8,
+    ausloeserJeStufe: [{ bei: "nach_tod", rolle: "quelle", tag: "dolch", ziel: "selbst", effekt: "mordserie", chance: 20 }],
+  },
   zweihand_lehrling: {
     ...ZWEIHAND, text: "skill.zweihand_lehrling", tier: 1,
     voraussetzungen: [{ skill: "nahkampf_allgemein_lehrling", stufe: 3 }],

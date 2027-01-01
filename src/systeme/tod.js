@@ -42,7 +42,7 @@ export function sterben(spiel, entitaet) {
   const zustand = spiel.zustand;
   const verlust = entitaet.letzterVerlust || { urheberId: null, ursache: null, mittel: null, kettentiefe: 0 };
   const mittel = verlust.mittel ?? null;
-  const beteiligte = { quelleId: verlust.urheberId, urheberId: verlust.urheberId, zielId: entitaet.id, ursache: verlust.ursache, kettentiefe: verlust.kettentiefe, mittel };
+  const beteiligte = { quelleId: verlust.urheberId, urheberId: verlust.urheberId, zielId: entitaet.id, ursache: verlust.ursache, kettentiefe: verlust.kettentiefe, mittel, tags: verlust.tags ?? [] };
 
   const vorher = hakenAusloesen(spiel, "vor_tod", { ...beteiligte, abgebrochen: false });
   if (vorher.abgebrochen && !istTot(entitaet)) {
