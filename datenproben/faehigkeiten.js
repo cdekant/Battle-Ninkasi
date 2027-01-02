@@ -108,10 +108,16 @@ export default {
     text: "faehigkeit.gedankenstich", beschreibung: "faehigkeit.gedankenstich.beschreibung", zweck: ["angriff"], tags: ["psi", "telepathie"], verbrauch: { pp: 10 }, abklingzeit: 300, risiko: "psi",
     ziel: { art: "wesen", reichweite: 6 }, wirkung: "gedankenstich",
   },
-  // Rundumschlag, gewährt vom Prüfzweihänder (datenproben/ausruestung.js): greift jeden Feind daneben mit der Waffe
+  // Anstürmen, gewährt vom Braupaddel (datenproben/ausruestung.js): geradeaus bis neben ein Wesen und sofort ein Angriff
+  // mit der Waffe (src/systeme/verschieben.js, anlaufen); Zweihand (Meister) stärkt es über den Tag anstuermen
+  anstuermen: {
+    text: "faehigkeit.anstuermen", beschreibung: "faehigkeit.anstuermen.beschreibung", tags: ["anstuermen"], zweck: ["anspringen"], zeit: 100, abklingzeit: 500,
+    ziel: { art: "wesen", reichweite: 5 }, wirkung: "anstuermen",
+  },
+  // Rundumschlag, gewährt von Prüfzweihänder und Braupaddel (datenproben/ausruestung.js): greift jeden Feind daneben mit der Waffe
   // an; Zweihand (Meister) stärkt ihn über den Tag rundumschlag
   rundumschlag: {
-    text: "faehigkeit.rundumschlag", beschreibung: "faehigkeit.rundumschlag.beschreibung", tags: ["rundumschlag"], zweck: ["angriff"], abklingzeit: 600,
+    text: "faehigkeit.rundumschlag", beschreibung: "faehigkeit.rundumschlag.beschreibung", tags: ["rundumschlag"], zweck: ["angriff", "rundum"], abklingzeit: 600,
     ziel: { art: "selbst", muster: { art: "angrenzend" }, trifft: "feinde", ohneUrheber: true }, wirkung: "rundumschlag",
   },
   // Schildschlag, gewährt vom Prüfschild (datenproben/ausruestung.js): stößt ein Wesen daneben ein Feld weg;

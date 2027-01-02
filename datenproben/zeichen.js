@@ -101,6 +101,7 @@ export default {
     brandflasche: { zeichen: "!", farbe: "#e5533d" },
     schoepfkelle: { zeichen: ")", farbe: "#b8b8b8" },
     fasshammer: { zeichen: ")", farbe: "#8c7a63" },
+    braupaddel: { zeichen: ")", farbe: "#b8864b" },
     lederschuerze: { zeichen: "[", farbe: "#8c5a33" },
     kupferhelm: { zeichen: "[", farbe: "#c87533" },
     laterne: { zeichen: "(", farbe: "#ffd27a" },

@@ -202,6 +202,11 @@ export default {
     einzahl: { nom: "Fasshammer", gen: "Fasshammers", dat: "Fasshammer", akk: "Fasshammer" },
     mehrzahl: { nom: "Fasshämmer", gen: "Fasshämmer", dat: "Fasshämmern", akk: "Fasshämmer" },
   },
+  "gegenstand.braupaddel": {
+    geschlecht: "n",
+    einzahl: { nom: "Braupaddel", gen: "Braupaddels", dat: "Braupaddel", akk: "Braupaddel" },
+    mehrzahl: { nom: "Braupaddel", gen: "Braupaddel", dat: "Braupaddeln", akk: "Braupaddel" },
+  },
   "gegenstand.lederschuerze": {
     geschlecht: "f",
     einzahl: { nom: "Lederschürze", gen: "Lederschürze", dat: "Lederschürze", akk: "Lederschürze" },
@@ -742,6 +747,8 @@ export default {
   "faehigkeit.gedankenstich.beschreibung": "Ein Stich in den Geist: Psi-Schaden, dem das Ziel nicht ausweicht, sondern mit Willenskraft widersteht.",
   "faehigkeit.schaumstoss": "Schaumstoß",
   "faehigkeit.schaumstoss.beschreibung": "Ein angekündigter Schwall Schaum auf eine kleine Fläche: Er tut kaum weh, verlangsamt aber jeden Schritt.",
+  "faehigkeit.anstuermen": "Anstürmen",
+  "faehigkeit.anstuermen.beschreibung": "Ninkasi stürmt geradeaus auf ein Wesen zu und schlägt noch im Lauf mit ihrer Waffe zu.",
   "faehigkeit.rundumschlag": "Rundumschlag",
   "faehigkeit.rundumschlag.beschreibung": "Ninkasi holt weit aus und greift jeden Feind neben sich mit ihrer Waffe an.",
   "faehigkeit.schildschlag": "Schildschlag",

@@ -9,7 +9,7 @@ const keller = {
   nachruecken: { abstand: [80, 160], hoechstens: 12, hinweis: true },
   gegenstaende: [
     { typ: "bier", anzahl: 7 }, { typ: "bierfass", anzahl: 1 }, { typ: "brandflasche", anzahl: 2 },
-    { typ: "schoepfkelle", anzahl: 1 }, { typ: "fasshammer", anzahl: 1 }, { typ: "lederschuerze", anzahl: 1 },
+    { typ: "schoepfkelle", anzahl: 1 }, { typ: "fasshammer", anzahl: 1 }, { typ: "braupaddel", anzahl: 1 }, { typ: "lederschuerze", anzahl: 1 },
     { typ: "kupferhelm", anzahl: 1 }, { typ: "lederhose", anzahl: 1 }, { typ: "hopfenkette", anzahl: 1 }, { typ: "kupferring", anzahl: 2 },
     { typ: "schleuder", anzahl: 1 }, { typ: "kurzbogen", anzahl: 1 }, { typ: "schleuderstein", anzahl: 3, stapel: 5 }, { typ: "pfeil", anzahl: 2, stapel: 10 },
     { typ: "laterne", anzahl: 1 }, { typ: "fackel", anzahl: 1 }, { typ: "holzkessel", anzahl: 1 }, { typ: "kupferkessel", anzahl: 1 },
@@ -57,7 +57,7 @@ export default {
     gegenstaendeNurInRaeumen: true, // in den engen Gängen liegt nichts
     gegenstaende: [
       { typ: "bier", anzahl: 8 }, { typ: "bierfass", anzahl: 1 }, { typ: "brandflasche", anzahl: 3 },
-      { typ: "fackel", anzahl: 2 }, { typ: "laterne", anzahl: 1 }, { typ: "fasshammer", anzahl: 1 },
+      { typ: "fackel", anzahl: 2 }, { typ: "laterne", anzahl: 1 }, { typ: "fasshammer", anzahl: 1 }, { typ: "braupaddel", anzahl: 1 },
       { typ: "schuppenhemd", anzahl: 1 }, { typ: "armbrust", anzahl: 1 }, { typ: "bolzen", anzahl: 2, stapel: 10 },
       { typ: "schleuderstein", anzahl: 2, stapel: 5 }, { typ: "pfeil", anzahl: 2, stapel: 10 },
       { typ: "gerstenmalz", anzahl: 3, stapel: 4 }, { typ: "bierbrot", anzahl: 1, stapel: 2 }, { typ: "datteln", anzahl: 1, stapel: 3 },

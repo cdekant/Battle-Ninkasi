@@ -473,12 +473,12 @@ const BOGENSCHADEN = { ziel: "schaden", tag: "bogen", art: "prozent", betrag: 4 
 // src/systeme/ausruestung.js tagsDesStuecks). Lehrling -1 je Stufe auf jede Anforderung der Zweihandwaffe (-5: bei
 // Körperlichkeit 10 trägt Ninkasi den Prüfzweihänder mit 15 ohne Abzug statt mit -25 % Genauigkeit und Schaden),
 // Geselle -12 % Ausweichabzug je Stufe (mal 0,4: der Fasshammer nimmt 2 statt 5 Ausweichen), Meister +10 % Schaden und
-// -10 % Abklingzeit je Stufe für den Rundumschlag (mal 1,5 bzw. mal 0,5; die Fähigkeit kommt mit der Waffe), göttlich
+// -10 % Abklingzeit je Stufe für Rundumschlag und Anstürmen (mal 1,5 bzw. mal 0,5; die Fähigkeit kommt mit der Waffe), göttlich
 // Durchschlag: 20 % je Stufe des Schadens über die letzten LP eines getöteten Ziels trifft einen Feind daneben (100 %,
 // src/systeme/durchschlag.js). Staffel zum Grundset: der Lehrling braucht Nahkampf allgemein (Lehrling) 3, der
 // Meister Nahkampf allgemein (Geselle) 3
 const ZWEIHAND = { set: "zweihand", primaer: "koerperlichkeit", sekundaer: "gewandtheit" };
-const RUNDUMSCHLAG = (ziel, betrag) => ({ ziel, tag: "rundumschlag", art: "prozent", betrag });
+const WUCHTIGE_SCHLAEGE = (ziel, betrag) => ["rundumschlag", "anstuermen"].map((tag) => ({ ziel, tag, art: "prozent", betrag }));
 
 // Zwei Waffen: Handhabung mit zwei Waffen (Tag zwei_waffen, die Hände erste_hand und zweite_hand nach der Reihenfolge
 // des Anlegens, src/systeme/ausruestung.js); ohne Skill trifft die zweite Hand um 40 % schlechter und um 50 % schwächer,
@@ -1134,7 +1134,7 @@ export default {
   zweihand_meister: {
     ...ZWEIHAND, text: "skill.zweihand_meister", tier: 3,
     voraussetzungen: [{ skill: "nahkampf_allgemein_geselle", stufe: 3 }],
-    jeStufe: [RUNDUMSCHLAG("schaden", 10), RUNDUMSCHLAG("abklingzeit", -10)],
+    jeStufe: [...WUCHTIGE_SCHLAEGE("schaden", 10), ...WUCHTIGE_SCHLAEGE("abklingzeit", -10)],
   },
   zweihand_goettlich: { ...ZWEIHAND, text: "skill.zweihand_goettlich", tier: 4, jeStufe: [{ ziel: "durchschlag", art: "plus", betrag: 20 }] },
   zwei_waffen_lehrling: {

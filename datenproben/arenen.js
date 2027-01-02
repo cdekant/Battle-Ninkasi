@@ -11,6 +11,7 @@ const WAFFEN = {
   speer: { ausruestung: ["pruefspeer"] },
   zweihaender: { ausruestung: ["pruefzweihaender"] },
   fasshammer: { ausruestung: ["fasshammer"] },
+  braupaddel: { ausruestung: ["braupaddel"] },
 };
 // je Familie zwei Gewichte, mit dem Prüfschwert; dazu der Prüfschild in der zweiten Hand
 const RUESTUNGEN = {

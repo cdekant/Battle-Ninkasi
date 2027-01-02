@@ -25,7 +25,7 @@ export default {
     text: "arenamuster.brauserkerin",
     eigenschaften: eigenschaften("koerperlichkeit", "trinkfestigkeit", "klugheit"),
     verteilung: [{ sets: ["nahkampf_allgemein", "wuchtwaffen", "zweihand", "braupaddel", "schwere_ruestung", "zaehigkeit", "rauschkraft", "kampftrinken", "standfestigkeit", "bierbauch"] }, ...DANACH],
-    ausruestung: ["fasshammer", "plattenharnisch"],
+    ausruestung: ["braupaddel", "plattenharnisch"],
     gepaeck: [{ typ: "bier", anzahl: 3 }],
     werte: { pegel: 600 }, // kämpft angetrunken wie die Rausch-Seherin, sonst wirken Bierbauch und Rauschkraft nicht
   },

@@ -26,7 +26,18 @@ export default {
       ausweichabzug: 5,
       modifikatoren: [PARIERT_SCHLECHT],
     },
+  },  // Wuchtwaffe der Brauserkerin: schwächer als der Prüfzweihänder, lebt von Rundumschlag und Anstürmen
+  braupaddel: {
+    text: "gegenstand.braupaddel", aufhebbar: true, gewicht: 4000, tags: ["braupaddel"],
+    ausruestung: {
+      platz: "hand", belegt: 2, zeit: 150,
+      angriffe: [{ name: "braupaddel", genauigkeit: 70, effekt: "braupaddel_hieb", kosten: 100, tags: ["nahkampf", "wucht", "braupaddel"] }],
+      ausweichabzug: 5,
+      modifikatoren: [PARIERT_SCHLECHT],
+      faehigkeiten: ["rundumschlag", "anstuermen"],
+    },
   },
+
   lederschuerze: {
     text: "gegenstand.lederschuerze", aufhebbar: true, gewicht: 2000, tags: ["ruestung_leicht"], haltbarkeit: { hoechstens: 20, wirdZu: "lederfetzen", unempfindlich: { saeure: 75 } },
     ausruestung: { platz: "brust", zeit: 200, ausweichabzug: 5, modifikatoren: [{ ziel: "ruestung", art: "plus", betrag: 2 }, { ziel: "ruestung.saeure", art: "plus", betrag: 1 }] },

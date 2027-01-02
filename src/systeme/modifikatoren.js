@@ -38,8 +38,8 @@ import { anmelden } from "../kern/register.js";
 import { fraktionVon, istWesen } from "../kern/zustand.js";
 import { modifikatorSkaliert, hatWert, hatHoechstwert, hoechstwert } from "../kern/werte.js";
 import { traegerinnenIds } from "../kern/raumindex.js";
-import { inReichweite, sichtlinieFrei } from "../welt/geometrie.js";
-import { trifftZu } from "./zielauswahl.js";
+import { inReichweite, kreis, sichtlinieFrei } from "../welt/geometrie.js";
+import { entitaetenAufFeldern, trifftZu } from "./zielauswahl.js";
 import { staerkeProzent, istWehrlos } from "./zustaende.js";
 import { imKampf } from "./kampfzustand.js";
 import { istHinterhalt } from "./wahrnehmung.js";
@@ -95,6 +95,13 @@ bedingungAnmelden("traegt_tag", { tag: "text", anzahl: "ganzzahl?" }, (spiel, en
 });
 
 bedingungAnmelden("letzte_aktion", { aktion: "text" }, (spiel, entitaet, parameter) => entitaet.letzteAktion === parameter.aktion);
+
+// Mindestens so viele Feinde auf den Feldern um das Wesen, z.B. damit sich ein Rundumschlag lohnt (daten/taktiken.js)
+bedingungAnmelden("feinde_daneben", { anzahl: "ganzzahl" }, (spiel, entitaet, parameter) => {
+  if (!entitaet.position) return false;
+  const felder = kreis(entitaet.position, 1);
+  return entitaetenAufFeldern(spiel, felder, { trifft: "feinde", urheberId: entitaet.id, ohneUrheber: true }).length >= parameter.anzahl;
+});
 
 const traegtZustand = (entitaet, name) => (entitaet.zustaende || []).some((instanz) => instanz.name === name);
 

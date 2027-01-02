@@ -82,7 +82,11 @@ export default {
   pruefschwert_hieb: { schritte: [{ baustein: "schaden", art: "schnitt", wuerfel: "1W6+15" }] },
   pruefspeer_stoss: { schritte: [{ baustein: "schaden", art: "schnitt", wuerfel: "1W8+11" }] },
   pruefzweihaender_schlag: { schritte: [{ baustein: "schaden", art: "stumpf", wuerfel: "3W6+18" }] },
-  // Rundumschlag des Prüfzweihänders (datenproben/faehigkeiten.js): ein Angriff mit der Waffe gegen jeden Feind
+  braupaddel_hieb: { schritte: [{ baustein: "schaden", art: "stumpf", wuerfel: "3W6+12" }] },
+  // Anstürmen mit dem Braupaddel (datenproben/faehigkeiten.js): anlaufen, dann ein Angriff mit dem Tag der Fähigkeit
+  anstuermen: { schritte: [{ baustein: "anlaufen", effekt: "ansturm_hieb" }] },
+  ansturm_hieb: { schritte: [{ baustein: "angreifen", mitTags: true }] },
+  // Rundumschlag von Prüfzweihänder und Braupaddel (datenproben/faehigkeiten.js): ein Angriff mit der Waffe gegen jeden Feind
   // daneben, mit dem Tag der Fähigkeit für die Modifikatoren (Zweihand, Meister)
   rundumschlag: { schritte: [{ baustein: "angreifen", mitTags: true }] },
   // Schildschlag des Prüfschilds (datenproben/faehigkeiten.js): wenig Schaden, dann ein Feld weit gestoßen (Aufprall 1W4)

@@ -219,9 +219,10 @@ test("Datenprüfung: Abfolge, Starttiefe, feste Karte, Population und Tabellen",
 // neu mit 0.100.129 für den Dattelsirup (mit den alten Ebenen blieben die Werte gleich);
 // neu mit 0.100.130 für den Kümmel (mit den alten Ebenen blieben die Werte gleich);
 // neu mit 0.100.132 für den Tag dolch am Dolch (ohne den Tag blieben die Werte gleich);
-// neu mit 0.100.133 für den Tag bogen am Kurzbogen (ohne den Tag blieben die Werte gleich).
+// neu mit 0.100.133 für den Tag bogen am Kurzbogen (ohne den Tag blieben die Werte gleich);
+// neu mit 0.100.134 für das Braupaddel im Keller und in den Katakomben (mit den alten Ebenen blieben die Werte gleich).
 test("Erzeugung in Schritten: dieselben Ebenen wie vorher", () => {
-  const erwartet = { 1: "2135c1caed0c1567", 2: "e5f0a2f7b353e84f", 3: "7f88adc56a9c53d9", 42: "c3afc3a7b7915b30", 4711: "24a30e260932d1bf" };
+  const erwartet = { 1: "641446db8cf27de7", 2: "256fc68cf4fac685", 3: "34dc31c2a5d47d1d", 42: "0181653ab11e0ec0", 4711: "8c25f42dfd82a300" };
   // gerechnet in werkzeuge/fingerabdruck.js (ohne Erinnerung der Karte und Duft); mit --ohne prüft das Werkzeug, dass ein
   // neues Feld die Ebenen nur durch sein Dasein ändert
   assert.deepEqual(fingerabdruecke(DATEN), erwartet);

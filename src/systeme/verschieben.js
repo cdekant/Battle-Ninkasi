@@ -1,4 +1,5 @@
-// Verschieben von Wesen (siehe docs/Wesen.md, Bewegung): Bausteine stossen, ziehen, tauschen, teleportieren
+// Verschieben von Wesen (siehe docs/Wesen.md, Bewegung): Bausteine stossen, ziehen, tauschen, teleportieren,
+// anlaufen
 // und die Zustandsprüfung "lage" für Wesen auf Feldern, die sie nicht betreten können.
 //   stossen:       { weite, wuerfel|menge, art? } schiebt das Ziel weg vom Ursprung, entlang der verlängerten Linie
 //                  vom Ursprung durch das Ziel (bei einem Schlag die Angreiferin, bei einer Explosion die Mitte);
@@ -17,6 +18,12 @@
 //                  auf das nächste freie überhaupt (Breitensuche);
 //                  Vorabprüfung: "unbeweglich" (festgehalten) und "wand" (das Zielfeld ist, soweit die gesteuerte
 //                  Entität es kennt, nicht betretbar; sonst landete sie auf der anderen Seite der Wand)
+//   anlaufen:      { effekt } die Quelle läuft geradeaus bis neben das Ziel (Anstürmen), Feld für Feld als Schritte, so
+//                  wirken Fallen, Oberflächen und Zuvorkommen unterwegs; kommt sie lebend dort an, wirkt effekt auf das
+//                  Ziel. Hält sie etwas auf (ein Wesen im Weg, das sie nicht sah, eine Falle, die sie festhält oder
+//                  versetzt), bleibt sie stehen und effekt entfällt.
+//                  Vorabprüfung: "unbeweglich", "zu_nah" (schon daneben) und "keine_sichtlinie" (ein Feld der Bahn ist,
+//                  soweit die gesteuerte Entität es kennt, nicht betretbar oder besetzt)
 // Unbewegliche Wesen lassen sich mit keinem dieser Bausteine bewegen. Frei heißt: betretbar und ohne anderes Wesen.
 // Lage (Zustandsprüfung nach jedem Vorgang, nur für vorgemerkte Wesen, kern/raumindex.js): steht ein lebendes Wesen auf einem Feld, das es mit seiner wirksamen
 // Bewegungsart nicht betreten kann (Phasen endet in der Wand, Levitation über dem Abgrund, hineingestoßen), wirkt
@@ -35,6 +42,7 @@ import { aufDerKarte, bekanntesGelaendeAuf, betretbar, betretbarFuer, fest, gela
 import { gleichesFeld, linie, verlaengerung, wesenAufFeld } from "../welt/geometrie.js";
 import { naechstesFeldMit } from "../welt/wege.js";
 import { versetzen, plaetzeTauschen, istUnbeweglich } from "./bewegung.js";
+import { istSichtbar } from "./sicht.js";
 import { musterFelder } from "./zielauswahl.js";
 
 const feldKopie = (feld) => ({ x: feld.x, y: feld.y });
@@ -151,6 +159,12 @@ function teleportziel(spiel, kontext, wesen, parameter) {
 
 const teleportiertes = (spiel, kontext, parameter) => spiel.zustand.entitaeten[parameter.wer === "quelle" ? kontext.quelleId : kontext.zielId];
 
+// Ob das Wesen das Feld betreten kann, für die gesteuerte Entität nach dem, was sie kennt (Unbekanntes gilt als betretbar)
+function soweitBekanntBetretbar(spiel, wesen, feld) {
+  const gelaende = (istGesteuert(spiel.zustand, wesen) ? bekanntesGelaendeAuf : gelaendeAuf)(spiel, feld.x, feld.y);
+  return !gelaende || gelaendeBetretbarFuer(spiel, gelaende, bewegungVon(wesen), oeffnetTueren(wesen));
+}
+
 // Warum der Teleport jetzt nichts Sinnvolles täte, oder null (siehe Kopf)
 function teleportVorab(spiel, kontext, parameter) {
   const wesen = teleportiertes(spiel, kontext, parameter);
@@ -158,8 +172,7 @@ function teleportVorab(spiel, kontext, parameter) {
   if (istUnbeweglich(wesen)) return "unbeweglich";
   const { zielfeld } = kontext;
   if (parameter.muster || parameter.zufaellig || !zielfeld) return null;
-  const gelaende = (istGesteuert(spiel.zustand, wesen) ? bekanntesGelaendeAuf : gelaendeAuf)(spiel, zielfeld.x, zielfeld.y);
-  return gelaende && !gelaendeBetretbarFuer(spiel, gelaende, bewegungVon(wesen), oeffnetTueren(wesen)) ? "wand" : null;
+  return soweitBekanntBetretbar(spiel, wesen, zielfeld) ? null : "wand";
 }
 
 bausteinAnmelden("teleportieren", { wer: ["ziel", "quelle"], muster: "muster?", zufaellig: "wahrheitswert?" }, (spiel, kontext, parameter) => {
@@ -173,6 +186,38 @@ bausteinAnmelden("teleportieren", { wer: ["ziel", "quelle"], muster: "muster?", 
 }, { vorab: teleportVorab });
 
 const lebt = (wesen) => (wesen.werte?.[lebenswertName(wesen)]?.aktuell ?? 1) > 0;
+
+// Felder zwischen Quelle und Ziel, auf gerader Linie, ohne die beiden selbst
+const anlaufbahn = (quelle, ziel) => linie(quelle.position, ziel.position).slice(1, -1);
+
+function beteiligteDesAnlaufs(spiel, kontext) {
+  const quelle = spiel.zustand.entitaeten[kontext.quelleId], ziel = spiel.zustand.entitaeten[kontext.zielId];
+  return quelle?.position && ziel?.position && quelle.id !== ziel.id ? { quelle, ziel } : null;
+}
+
+// Warum der Anlauf jetzt nicht geht, oder null (siehe Kopf)
+function anlaufVorab(spiel, kontext) {
+  const beteiligte = beteiligteDesAnlaufs(spiel, kontext);
+  if (!beteiligte) return null;
+  const { quelle, ziel } = beteiligte;
+  if (istUnbeweglich(quelle)) return "unbeweglich";
+  const bahn = anlaufbahn(quelle, ziel);
+  if (bahn.length === 0) return "zu_nah";
+  const besetzt = (feld) => wesenAufFeld(spiel, feld).length > 0 && (!istGesteuert(spiel.zustand, quelle) || istSichtbar(spiel.zustand, feld.x, feld.y));
+  return bahn.some((feld) => besetzt(feld) || !soweitBekanntBetretbar(spiel, quelle, feld)) ? "keine_sichtlinie" : null;
+}
+
+bausteinAnmelden("anlaufen", { effekt: "effekt" }, (spiel, kontext, parameter) => {
+  const beteiligte = beteiligteDesAnlaufs(spiel, kontext);
+  if (!beteiligte) return;
+  const { quelle, ziel } = beteiligte;
+  for (const feld of anlaufbahn(quelle, ziel)) {
+    if (istUnbeweglich(quelle) || !freiFuer(spiel, quelle, feld)) return;
+    versetzen(spiel, quelle, feld, "schritt", versetzoptionen(kontext));
+    if (!lebt(quelle) || !quelle.position || !gleichesFeld(quelle.position, feld)) return;
+  }
+  effektAnwenden(spiel, parameter.effekt, kontext);
+}, { brauchtZiel: true, vorab: anlaufVorab });
 
 anmelden("zustandspruefungen", "lage", (spiel) => {
   const zustand = spiel.zustand;

@@ -3,11 +3,13 @@
 // sie ihm nach und greift an. Vorläufig.
 export default {
   // trinkt unter 40 % LP, sonst Nahkampf; ist der Feind nicht daneben, blinzelt sie zu ihm (Ortswechsel), mit Aus dem
-  // Nichts auf Stufe 5 auch, wenn er schon daneben steht
+  // Nichts auf Stufe 5 auch, wenn er schon daneben steht, oder stürmt ihn an (Braupaddel); gegen zwei Feinde daneben
+  // schlägt sie rundum, wenn ihre Waffe das kann
   nahkampf: {
     text: "taktik.nahkampf",
     handlungen: [
       { handlung: "nutzen", zweck: "heilen", bewertung: [{ eingabe: "eigeneLpProzent", kurve: [[0, 1000], [39, 1000], [40, 0]] }] },
+      { handlung: "nutzen", zweck: "rundum", abstandBis: 1, wenn: [{ bedingung: "feinde_daneben", anzahl: 2 }] },
       { handlung: "nutzen", zweck: "anspringen", abstandAb: 2 },
       { handlung: "nutzen", zweck: "anspringen", abstandBis: 1, wenn: [{ bedingung: "skill_ab", skill: "ortswechsel_meister", stufe: 5 }, { bedingung: "ohne_zustand", zustand: "aus_dem_nichts" }] },
     ],

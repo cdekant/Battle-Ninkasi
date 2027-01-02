@@ -34,7 +34,7 @@ export const TASTE_UNTERSUCHEN = "KeyX";
 const istUntersuchen = (modus) => modus.auswahl.zweck === "untersuchen";
 
 // Gründe, die nur am Ziel liegen; sie hindern den Beginn des Zielmodus nicht
-const GRUENDE_DES_ZIELS = ["ungueltig", "kein_ziel", "nicht_sichtbar", "zu_weit", "keine_sichtlinie"];
+const GRUENDE_DES_ZIELS = ["ungueltig", "kein_ziel", "nicht_sichtbar", "zu_weit", "zu_nah", "keine_sichtlinie"];
 
 const quadratAbstand = (von, nach) => (von.x - nach.x) ** 2 + (von.y - nach.y) ** 2;
 

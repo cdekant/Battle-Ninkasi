@@ -19,7 +19,7 @@ import { PLAETZE_DER_LEISTE } from "./aktionskatalog.js";
 export const ANZAHL_LEISTEN = 5;
 
 // Gründe, die nur am Ziel liegen; sie machen einen Platz nicht grau (der Zielmodus wählt erst das Ziel)
-const GRUENDE_DES_ZIELS = ["ungueltig", "kein_ziel", "nicht_sichtbar", "zu_weit", "keine_sichtlinie"];
+const GRUENDE_DES_ZIELS = ["ungueltig", "kein_ziel", "nicht_sichtbar", "zu_weit", "zu_nah", "keine_sichtlinie"];
 
 export function neueLeisten() {
   return { leisten: Array.from({ length: ANZAHL_LEISTEN }, () => Array(PLAETZE_DER_LEISTE).fill(null)), aktiveLeiste: 0, abgelegt: [] };

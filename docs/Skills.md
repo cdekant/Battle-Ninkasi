@@ -547,7 +547,13 @@ Muster: Lehrling Genauigkeit, Geselle Schaden, Meister Tempo, göttlich wie bei 
 + Voraussetzungen: der Lehrling die Gattung im Gesellen-Tier auf Stufe 3, der Meister die Gattung im Meister-Tier auf Stufe 3, Geselle und göttlich nur die Leiter im eigenen Set; so kommt sie früh genug, um einen Fund zu nutzen, ist aber nicht der erste Kauf
 + Der Rang folgt dieser Stellung, nicht dem Tier im eigenen Set: der Lehrling kostet wie ein Geselle, der Geselle wie ein Meister, Meister und göttlich beide wie ein göttlicher Tier
 + Muster: Lehrling, Geselle und Meister bringen je mehr Schaden und einen eigenen Kniff, göttlich ist allein ein Kniff, der die Waffe anders spielen lässt
-+ Jede hat ihre eigenen Kniffe, etwa Dolch (siehe unten), Braupaddel (Rundumschlag und Anstürmen stärker), Schöpfkelle (schöpft Flüssigkeit vom Boden und schleudert sie)
++ Wenige Typen je Gattung, und jede Waffe gehört zu genau einem: der Typ ist ein Tag an der Waffe, eine neue Waffe braucht kein neues Set, und keine Waffe bleibt auf Dauer ohne Spezialisierung hinter den anderen zurück; was eine einzelne Waffe besonders macht, tragen ihre Werte und Fähigkeiten, die Schöpfkelle etwa schöpft Flüssigkeit vom Boden und schleudert sie
++ Typen im Entwurf:
+  + Kurze Klingen: Dolch (Dolche, Messer)
+  + Lange Klingen: Schwert (alle Schwerter), Axt (alle Äxte)
+  + Wuchtwaffen: Braupaddel (Paddel, Schöpfkelle), Keule (Keule, Streitkolben, Fasshammer)
+  + Stangenwaffen: Speer (Speer, Maischegabel), Hellebarde
++ Jede hat ihre eigenen Kniffe, etwa Dolch (siehe unten), Braupaddel (Rundumschlag und Anstürmen stärker)
 + Sie entstehen mit den Waffen des Inhalts, der Katalog legt nur das Muster fest; Ausnahmen sind der Dolch, mit dem Ninkasi beginnt, und der Bogen, die Waffe der Jägerin
 + Hinterhalt: Schleichen bringt Ninkasi ungesehen heran (siehe Wahrnehmung), die Waffe bestimmt, was er anrichtet (kurze Klingen, Spezialisierung Dolch); kein eigenes Set
 
@@ -576,7 +582,7 @@ Zweihand, Zwei Waffen und Fechten hängen wie die Gattungen gestaffelt an Nahkam
 + Eigenschaften: Körperlichkeit, sekundär Gewandtheit
 + Lehrling: die Anforderungen zweihändiger Waffen sinken, schwere Waffen werden früher führbar; eine Eigenschaft über der Anforderung bringt nichts dazu, Eigenschaften speisen keine Kampfwerte (siehe [Charakter.md](Charakter.md), Eigenschaften)
 + Geselle: der Abzug zweihändiger Waffen aufs Ausweichen sinkt, wie bei den Rüstungsskills; der Kritfaktor gehört zu Nahkampf allgemein (göttlich)
-+ Meister: Rundumschlag und Anstürmen werden stärker, mit kürzerer Abklingzeit; beide kommen als Fähigkeiten mit der Waffe, heute nur der Rundumschlag am Probezweihänder
++ Meister: Rundumschlag und Anstürmen werden stärker, mit kürzerer Abklingzeit; beide kommen als Fähigkeiten mit der Waffe, heute am Braupaddel, der Rundumschlag auch am Probezweihänder
 + Göttlich: Durchschlag, was ein tödlicher Hieb an Schaden übrig hat, trifft einen Feind daneben, den Ninkasi erreicht; ohne Trefferwurf, ohne Krit und nie weiter
 + Überschneidung mit der Spezialisierung Braupaddel: auch sie stärkt Rundumschlag und Anstürmen; beide wirken über den Tag der Fähigkeit und stapeln
 
@@ -689,7 +695,7 @@ Alle Fernwaffen folgen einem Modell, von der Schleuder bis zum Laser; was sie un
 
 #### Spezialisierungen im Fernkampf
 
-+ Je Waffentyp vier Tiers nach dem Muster des Nahkampfs: Bogen (siehe unten), Schleuder, Muskete und weitere mit dem Inhalt
++ Je Waffentyp vier Tiers nach dem Muster des Nahkampfs: Bogen (siehe unten) und Armbrust bei den Spannwaffen, offen ist, wohin die Schleuder gehört; Feuer-, Druck- und Energiewaffen bekommen ihre Typen nach derselben Regel mit dem Inhalt
 
 ##### Bogen
 
