@@ -18,7 +18,7 @@ export default {
     text: "gegenstand.kurzbogen", aufhebbar: true, gewicht: 800,
     ausruestung: {
       platz: "hand", belegt: 2,
-      schuss: { name: "pfeilschuss", genauigkeit: 85, effekt: "pfeil_treffer", reichweite: 8, sorte: "pfeil", kosten: 150, tags: spannwaffe() },
+      schuss: { name: "pfeilschuss", genauigkeit: 85, effekt: "pfeil_treffer", reichweite: 8, sorte: "pfeil", kosten: 150, tags: spannwaffe(["bogen"]) },
     },
   },
   // vorladbar wie eine Feuerwaffe, lädt lange nach

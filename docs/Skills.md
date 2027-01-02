@@ -1,6 +1,6 @@
 # Battle Ninkasi - Skills
 
-Stand: 2027-01-01
+Stand: 2027-01-02
 
 Mitprüfen bei Änderungen: [Charakter.md](Charakter.md), [Wesen.md](Wesen.md), [Welt.md](Welt.md), [Gegenstaende.md](Gegenstaende.md), [Wirkungen.md](Wirkungen.md), [Texte.md](Texte.md), [Brauen.md](Brauen.md), [Sude.md](Sude.md), [Stoffwechsel.md](Stoffwechsel.md), [Entwicklung.md](Entwicklung.md)
 
@@ -548,7 +548,7 @@ Muster: Lehrling Genauigkeit, Geselle Schaden, Meister Tempo, göttlich wie bei 
 + Der Rang folgt dieser Stellung, nicht dem Tier im eigenen Set: der Lehrling kostet wie ein Geselle, der Geselle wie ein Meister, Meister und göttlich beide wie ein göttlicher Tier
 + Muster: Lehrling, Geselle und Meister bringen je mehr Schaden und einen eigenen Kniff, göttlich ist allein ein Kniff, der die Waffe anders spielen lässt
 + Jede hat ihre eigenen Kniffe, etwa Dolch (siehe unten), Braupaddel (Rundumschlag und Anstürmen stärker), Schöpfkelle (schöpft Flüssigkeit vom Boden und schleudert sie)
-+ Sie entstehen mit den Waffen des Inhalts, der Katalog legt nur das Muster fest; Ausnahme ist der Dolch, mit dem Ninkasi beginnt
++ Sie entstehen mit den Waffen des Inhalts, der Katalog legt nur das Muster fest; Ausnahmen sind der Dolch, mit dem Ninkasi beginnt, und der Bogen, die Waffe der Jägerin
 + Hinterhalt: Schleichen bringt Ninkasi ungesehen heran (siehe Wahrnehmung), die Waffe bestimmt, was er anrichtet (kurze Klingen, Spezialisierung Dolch); kein eigenes Set
 
 ##### Dolch
@@ -689,7 +689,19 @@ Alle Fernwaffen folgen einem Modell, von der Schleuder bis zum Laser; was sie un
 
 #### Spezialisierungen im Fernkampf
 
-+ Je Waffentyp vier Tiers nach dem Muster des Nahkampfs: Bogen, Schleuder, Muskete und weitere mit dem Inhalt
++ Je Waffentyp vier Tiers nach dem Muster des Nahkampfs: Bogen (siehe unten), Schleuder, Muskete und weitere mit dem Inhalt
+
+##### Bogen
+
+**Im Spiel**
+
++ Eigenschaften: Gewandtheit, sekundär Sinnlichkeit
++ Die Waffe der Jägerin: sie bleibt stehen, schießt sich ein und hält die Gegner auf Abstand
++ Lehrling, Eingeschossen: mehr Schaden, und wer gerade geschossen hat, trifft beim nächsten Schuss öfter kritisch; ein Schritt dazwischen, und der Vorteil ist weg
++ Geselle, Festnageln: mehr Schaden, und ein Krit nagelt das Ziel fest, es kann kurz keinen Schritt tun, aber weiter zuschlagen und schießen; anfangs nur manchmal, voll gelernt immer, bei Wiederholung kürzer wie jede Kontrolle
++ Meister, Stehendes Ziel: mehr Schaden, und Festgenagelte trifft sie viel öfter kritisch
++ Göttlich, Pfeil auf der Sehne: nach einem tödlichen Schuss liegt der nächste Pfeil schon bereit, er und die folgenden gehen kurz doppelt so schnell, anfangs nur manchmal, voll gelernt immer; lohnt in der Gruppe wie die Mordserie des Dolchs, gibt aber Tempo statt Hinterhalten
++ Die Krits addieren sich mit denen der Präzision (Geselle); der erste Schuss auf ein ahnungsloses Ziel krittet immer und nagelt darum auch fest
 
 ### Schilde
 
@@ -730,7 +742,7 @@ Alle Fernwaffen folgen einem Modell, von der Schleuder bis zum Laser; was sie un
 + Steht allein wie Präzision; bestreichen lässt sich auch ohne das Set und auch im Kampf, nur langsam
 + Tiers: Lehrling ein Anstrich hält mehr Treffer, Geselle Auftragen kostet weniger Zeit und taugt so im Kampf, Meister ein Fläschchen reicht für einen ganzen Stapel Munition, göttlich ein Krit trifft auch mit dem Anstrich kritisch, er wirkt stärker
 
-Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Kampfwerte (Profile mit Tags, Gattungen und Handhabung, Kampfwerte, Wehrlos, Bedingungen `gegenueber_ahnungslos`, `gegenueber_wehrlos`, `gegenueber_zustand`, `pegel_ab`, `waffenlos` und `handhabung`, Chance der Profile über `profilchance`), Skills und Lernen, Fernkampf (das Modell der Fernwaffen mit Munition, Magazin und Salve, Abzug nach Entfernung, Weiterflug, Durchschuss), Tempo der Gattungen über die Tags an den Zeitkosten von Nahkampf, Schuss und Nachladen und Bewegung (Werfen mit Reichweite nach Gewicht, Streuung und Doppelwurf), Reichweite im Nahkampf und Zuvorkommen, Parieren mit Abklingzeit nach dem Tempo der Waffe und Riposte, Abzug der zweiten Hand mit Minderung über `zweiteHand.<abzug>`, Abwehr des Ziels umgehen über `ausweichen_des_ziels`, `ruestung_des_ziels` und `ruestung_bei_krit`, Rettungswurf vor Fallen und Überraschungen, Zurückwerfen, Entrinnen nach dem Ausweichen gegen Flächen, [Gegenstaende.md](Gegenstaende.md), Ausrüstung (Tags des Waffenwechsels, freier Wechsel mit Abklingzeit, Schilde mit Blocken nach den Tags des Angriffs, Deckung über den Tag `flaeche`), [Wirkungen.md](Wirkungen.md), Zustände (Folgeschaden mit dem Tag seiner Schadensart, kürzer über `dauer.zustand`, Blutung, Immunität gegen Zustände nach Tags, Betäubung, Umgeworfen, Festhalten mit Losreißen, längeres Halten über `zustandsdauer_gesetzt`, Griffe gegen Festgehaltene mit wachsendem Würgen und Ohnmacht bei einer Zahl der Stapel, Verwundbar, Getäuscht bis zum nächsten Angriff, Auslöser nur bei Krit oder nach dem Grund); offen: eine Handhabung für Waffe und Schild, der Ausweichschritt als Fähigkeit aus der Welt, Tags der Waffentypen für die Spezialisierungen außer dem Dolch, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
+Umsetzung: teilweise, siehe [Wesen.md](Wesen.md), Kampfwerte (Profile mit Tags, Gattungen und Handhabung, Kampfwerte, Wehrlos, Bedingungen `gegenueber_ahnungslos`, `gegenueber_wehrlos`, `gegenueber_zustand`, `pegel_ab`, `waffenlos` und `handhabung`, Chance der Profile über `profilchance`), Skills und Lernen, Fernkampf (das Modell der Fernwaffen mit Munition, Magazin und Salve, Abzug nach Entfernung, Weiterflug, Durchschuss), Tempo der Gattungen über die Tags an den Zeitkosten von Nahkampf, Schuss und Nachladen und Bewegung (Werfen mit Reichweite nach Gewicht, Streuung und Doppelwurf), Reichweite im Nahkampf und Zuvorkommen, Parieren mit Abklingzeit nach dem Tempo der Waffe und Riposte, Abzug der zweiten Hand mit Minderung über `zweiteHand.<abzug>`, Abwehr des Ziels umgehen über `ausweichen_des_ziels`, `ruestung_des_ziels` und `ruestung_bei_krit`, Rettungswurf vor Fallen und Überraschungen, Zurückwerfen, Entrinnen nach dem Ausweichen gegen Flächen, [Gegenstaende.md](Gegenstaende.md), Ausrüstung (Tags des Waffenwechsels, freier Wechsel mit Abklingzeit, Schilde mit Blocken nach den Tags des Angriffs, Deckung über den Tag `flaeche`), [Wirkungen.md](Wirkungen.md), Zustände (Folgeschaden mit dem Tag seiner Schadensart, kürzer über `dauer.zustand`, Blutung, Immunität gegen Zustände nach Tags, Betäubung, Umgeworfen, Festhalten mit Losreißen, längeres Halten über `zustandsdauer_gesetzt`, Griffe gegen Festgehaltene mit wachsendem Würgen und Ohnmacht bei einer Zahl der Stapel, Verwundbar, Getäuscht bis zum nächsten Angriff, Auslöser nur bei Krit oder nach dem Grund); offen: eine Handhabung für Waffe und Schild, der Ausweichschritt als Fähigkeit aus der Welt, Tags der Waffentypen für die Spezialisierungen außer Dolch und Bogen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 
 ## Brauen
 
@@ -1408,6 +1420,7 @@ Umsetzung: offen, Arbeit in [Systemausbau.md](Systemausbau.md), Punkt 20
 + Verwandlung als mögliche Schule der Magie (Idee in [Ausblick.md](Ausblick.md), Verwandlung)
 + Krit der Spezialisierung Dolch als findbarer Skill: statt in der Spezialisierung auch als Fund denkbar (Keystone oder Gabe eines Fundstücks); Modifikatorziel `kritchance_wehrlos` und die Bedingung `gegenueber_ahnungslos` stehen
 + Todesstoß als findbarer Skill oder Fähigkeit: ein Stich mit dem Dolch tötet ein Ziel mit sehr wenig LP sofort; erwogen als göttlicher Tier der Spezialisierung Dolch und dort nicht genommen, die Mordserie spielt sich eigener; als Fund denkbar (Gabe eines Fundstücks oder Vorlage eines Keystones)
++ Absetzen als findbarer Skill: nach einem Treffer mit dem Bogen geht Ninkasis nächster Schritt viel schneller, so schießt sie im Zurückweichen; entworfen als göttlicher Tier der Spezialisierung Bogen und dort nicht genommen, weil sie in der Arena mit stetem Zurückweichen schlechter kämpfte als mit dem Meister allein; als Fund denkbar (Gabe eines Fundstücks oder Vorlage eines Keystones), technisch ein Auslöser bei `nach_treffer` mit einem kurzen Zustand auf `kosten.bewegen`
 + Findbare Skills zu Ringen, entworfen als göttlicher Tier und dort nicht genommen: Mitschleifen (geht Ninkasi, folgt ihr der Gehaltene ein Feld, Halten als Kontrolle über die Bewegung, in Fallen und aus dem Rudel; braucht einen Befehl zum Loslassen), Schleudern (der Schulterwurf wirft weiter, der Aufprall schadet je verbliebenem Feld, gegen die Wand wird die Nähe zum Schaden; technisch ein Modifikator auf die Weite des Stoßens, das Ziel `stossweite` steht), große Wesen halten (braucht eine Größe der Wesen)
 + Siegestrunk als findbarer Skill oder Fähigkeit: ein Todesstoß Ninkasis hebt ihren Pegel (etwa 1 ‰), entworfen für Kampfrausch und dort nicht genommen; als Fund denkbar (Gabe eines Fundstücks oder Vorlage eines Keystones), technisch ein Auslöser bei `nach_tod` in der Rolle `quelle`
 + Fontäne als findbarer Skill oder Fähigkeit: Getrunkenes im Kegel speien, kostet Pegel, Schaden der Art Alkohol; entworfen als Set unter Stoffwechsel und Pegel (Kegel größer, weniger Pegel, der zuletzt getrunkene Trank wirkt mit, ab hohem Pegel eine Brandfontäne) und dort nicht genommen; als Fund denkbar (Gabe eines Fundstücks oder Vorlage eines Keystones), technisch eine Fähigkeit mit Zielmuster Kegel und `verbrauch.pegel`, dazu ein Modifikator auf die Länge des Musters und ein Merker des letzten Schlucks

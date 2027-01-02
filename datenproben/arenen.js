@@ -117,6 +117,14 @@ const DOLCH_OHNE = { nahkampf_allgemein_lehrling: 2000, nahkampf_allgemein_gesel
 const DOLCH_GESELLE = { ...DOLCH_OHNE, dolch_lehrling: 4000, dolch_geselle: 8000 };
 const DOLCH_MEISTER = { ...DOLCH_GESELLE, dolch_meister: 15000 };
 
+// Spezialisierung Bogen: weit genug sehend, Spannwaffen bis zum Meister, dann Tier für Tier (EP der heutigen Ninkasi)
+const BOGEN_OHNE = {
+  fernsicht_lehrling: 2000, fernsicht_geselle: 4000, fernkampf_allgemein_lehrling: 4000, fernkampf_allgemein_geselle: 8000,
+  spannwaffen_lehrling: 4000, spannwaffen_geselle: 8000, spannwaffen_meister: 15000,
+};
+const BOGEN_GESELLE = { ...BOGEN_OHNE, bogen_lehrling: 4000, bogen_geselle: 8000 };
+const BOGEN_MEISTER = { ...BOGEN_GESELLE, bogen_meister: 15000 };
+
 export default {
   essigbakterien: {
     text: "arena.essigbakterien", karte: "arena_offen", taktik: "nahkampf",
@@ -312,6 +320,27 @@ export default {
         drei_s4: { wellen: [[{ typ: "normwesen_4", anzahl: 3 }]] },
         fuenf_s4: { wellen: [[{ typ: "normwesen_4", anzahl: 5 }]] },
         gepanzert: { wellen: [[{ typ: "normwesen_4_gepanzert", anzahl: 3 }]] },
+      },
+    },
+  },
+  // Spezialisierung Bogen (daten/skills.js): Gruppen, die Ninkasi erreichen, bevor sie fallen
+  bogen: {
+    text: "arena.bogen", karte: "arena_offen", taktik: "schiessen", abstand: 5,
+    ninkasi: { grundausstattung: false, ohneFaehigkeiten: ["testfaehigkeit", "gedankenstich"], ausruestung: ["kurzbogen"], gepaeck: [{ typ: "pfeil", anzahl: 40 }] },
+    wellen: [[{ typ: "normwesen_5", anzahl: 3 }]],
+    varianten: {
+      ninkasi: {
+        ohne: { skills: BOGEN_OHNE },
+        lehrling_1: { skills: { ...BOGEN_OHNE, bogen_lehrling: 110 } },
+        lehrling: { skills: { ...BOGEN_OHNE, bogen_lehrling: 4000 } },
+        geselle: { skills: BOGEN_GESELLE },
+        meister: { skills: BOGEN_MEISTER },
+        goettlich_1: { skills: { ...BOGEN_MEISTER, bogen_goettlich: 420 } },
+        goettlich: { skills: { ...BOGEN_MEISTER, bogen_goettlich: 15000 } },
+      },
+      gegner: {
+        drei_s5: { wellen: [[{ typ: "normwesen_5", anzahl: 3 }]] },
+        fuenf_s5: { wellen: [[{ typ: "normwesen_5", anzahl: 5 }]] },
       },
     },
   },

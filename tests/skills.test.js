@@ -981,6 +981,81 @@ test("Grundgerüst Dolch: Hinterhalte und Wehrlose kosten mehr, die Rüstung fä
   assert.equal(mordserie(), false, "sie endet von selbst");
 });
 
+test("Grundgerüst Bogen: eingeschossen krittet er öfter, ein Krit nagelt fest, ein tödlicher Schuss führt schneller zum nächsten", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "bogen");
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).tier), [1, 2, 3, 4]);
+  assert.deepEqual(tiers.map((name) => skillVon(spiel, name).rang), [2, 4, 8, 8], "Ränge der Spezialisierungen");
+  assert.deepEqual(skillVon(spiel, lehrling).voraussetzungen, [{ skill: "spannwaffen_geselle", stufe: 3 }]);
+  assert.deepEqual(skillVon(spiel, meister).voraussetzungen, [{ skill: "spannwaffen_meister", stufe: 3 }]);
+  const schussVon = (typ) => rohdaten.gegenstaende[typ].ausruestung.schuss;
+  assert.ok(schussVon("kurzbogen").tags.includes("bogen"));
+  for (const typ of ["schleuder", "armbrust"]) assert.equal(schussVon(typ).tags.includes("bogen"), false, `${typ} ist eine Spannwaffe, aber kein Bogen`);
+
+  const kampf = miniSpiel(["############", "#..........#", "#..........#", "############"], {
+    skills: spiel.daten.skills, zustaende: spiel.daten.zustaende,
+    effekte: { ...spiel.daten.effekte, probe: { schritte: [{ baustein: "schaden", art: "schnitt", menge: 100 }] } },
+  });
+  const schuetzin = wesen(kampf, 1, 1, "ninkasi", 100, { inventar: [] });
+  const bewaffnen = (tags) => {
+    const waffe = gegenstandTragen(kampf, schuetzin, { typ: "probewaffe", text: "g.test", ausruestung: { platz: "hand", schuss: { name: "schuss", genauigkeit: 1000000, effekt: "probe", reichweite: 9, sorte: "pfeil", kosten: 200, tags } } });
+    schuetzin.ausgeruestet = [waffe.id];
+  };
+  gegenstandTragen(kampf, schuetzin, { typ: "pfeil", text: "g.test", stapelbar: true, anzahl: 50, geschoss: { sorte: "pfeil", bruchchance: 100 } });
+  const bogen = ["fernkampf", "spann", "bogen"], schleuder = ["fernkampf", "spann"];
+  const stufen = (auswahl) => {
+    schuetzin.skills = Object.fromEntries(Object.entries(auswahl).map(([name, stufe]) => [name, { lernpunkte: schwellenVon(kampf, skillVon(kampf, name))[stufe - 1], rest: 0 }]));
+  };
+  const schiessen = (ziel) => befehlAusfuehren(kampf, schuetzin, { art: "schiessen", ziel: { id: ziel.id } });
+  const traegt = (traegerin, zustand) => traegerin.zustaende?.some(({ name }) => name === zustand) ?? false;
+  const ziel = wesen(kampf, 6, 1, "feinde", 100000);
+  const wert = (name, basis, tags = bogen) => modifiziert(kampf, schuetzin, name, basis, { gegenueberId: ziel.id, tags });
+
+  // Lehrling: nur nach einem Schuss
+  stufen({ [lehrling]: 5, [geselle]: 5, [meister]: 5 });
+  schuetzin.letzteAktion = "bewegen";
+  assert.equal(wert("schaden", 1000), 1728, "drei Tiers, je mal 1,2");
+  assert.equal(wert("kritchance", 0), 0, "nach einem Schritt kein Krit dazu");
+  schuetzin.letzteAktion = "schiessen";
+  assert.equal(wert("kritchance", 0), 20, "eingeschossen");
+  assert.deepEqual([wert("schaden", 1000, schleuder), wert("kritchance", 0, schleuder)], [1000, 0], "die Schleuder bleibt unberührt");
+
+  // Geselle: nur ein Krit mit dem Bogen nagelt fest; der Meister krittet das stehende Ziel öfter
+  bewaffnen(bogen);
+  stufen({ [geselle]: 5, [meister]: 5 });
+  schiessen(ziel);
+  assert.equal(traegt(ziel, "festgenagelt"), false, "ohne Krit nicht");
+  modifikatorHinzufuegen(schuetzin, { ziel: "sichererKrit", art: "plus", betrag: 1, quelle: "probe" });
+  bewaffnen(schleuder);
+  schiessen(ziel);
+  assert.equal(traegt(ziel, "festgenagelt"), false, "die Schleuder nagelt nicht fest");
+  bewaffnen(bogen);
+  schiessen(ziel);
+  assert.equal(traegt(ziel, "festgenagelt"), true);
+  assert.equal(istWehrlos(kampf, ziel), false, "festgenagelt ist nicht wehrlos");
+  assert.equal(wert("kritchance", 0), 50, "Meister: +50 gegen Festgenagelte");
+  const vorher = { ...ziel.position };
+  befehlAusfuehren(kampf, ziel, { art: "bewegen", dx: 1, dy: 0 });
+  assert.deepEqual(ziel.position, vorher, "es kann keinen Schritt tun");
+  weltLaufenLassen(kampf, kampf.zustand.zeit + kampf.daten.zustaende.festgenagelt.dauer);
+  assert.equal(traegt(ziel, "festgenagelt"), false, "es kommt von selbst frei");
+  assert.equal(wert("kritchance", 0), 0);
+
+  // göttlich: der tödliche Schuss und die nächsten kosten die halbe Zeit, andere Waffen und Treffer nicht
+  const opfer = () => wesen(kampf, 6, 2, "feinde", 1);
+  stufen({ [goettlich]: 5 });
+  assert.equal(schiessen(ziel), 200, "ein Treffer, der nicht tötet, ändert nichts");
+  bewaffnen(schleuder);
+  assert.equal(schiessen(opfer()), 200);
+  assert.equal(traegt(schuetzin, "pfeil_auf_der_sehne"), false, "die Schleuder löst nichts aus");
+  bewaffnen(bogen);
+  assert.equal(schiessen(opfer()), 100, "schon der tödliche Schuss");
+  assert.equal(schiessen(ziel), 100, "und der nächste");
+  weltLaufenLassen(kampf, kampf.zustand.zeit + kampf.daten.zustaende.pfeil_auf_der_sehne.dauer);
+  assert.equal(schiessen(ziel), 200, "danach wieder die volle Zeit");
+});
+
 test("Grundgerüst Faustkampf: vier Tiers machen die Faust genauer, deutlich härter, lassen Treffer kombinieren und Rüstung durchschlagen", (t) => {
   const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
   const ninkasi = spielerin(spiel.zustand);

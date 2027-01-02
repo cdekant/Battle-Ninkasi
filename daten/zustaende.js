@@ -35,6 +35,14 @@ export default {
   // Angriffe nicht; 150 Zeiteinheiten ab dem tödlichen Stich, dessen eigene Zeit davon abgeht, bleiben zwei Stiche; jeder
   // weitere Tod durch den Dolch kann sie erneuern
   mordserie: { text: "zustand.mordserie", dauer: 150, modifikatoren: [{ ziel: "hinterhalt", tag: "dolch", art: "plus", betrag: 1 }] },
+  // Festgenagelt (daten/skills.js, bogen_geselle): kein Schritt, alles andere bleibt, nicht wehrlos; hält auch aus der
+  // Ferne, anders als festgehalten; als Kontrolle bei Wiederholung kürzer (regeln.kontrolle): 300, 150, 75, dann nicht
+  festgenagelt: {
+    text: "zustand.festgenagelt", adjektiv: "adjektiv.festgenagelt", tags: ["kontrolle"], dauer: 300, bewegung: "unbeweglich",
+  },
+  // Pfeil auf der Sehne (daten/skills.js, bogen_goettlich): Schüsse mit dem Bogen in der halben Zeit, 100 Zeiteinheiten
+  // ab dem tödlichen Schuss; er selbst zählt schon dazu, denn die Zeitkosten stehen erst nach seiner Wirkung fest
+  pfeil_auf_der_sehne: { text: "zustand.pfeil_auf_der_sehne", dauer: 100, modifikatoren: [{ ziel: "kosten.schiessen", tag: "bogen", art: "prozent", betrag: -50 }] },
   // Kraftfeld (daten/skills.js, psychokinese_goettlich): fängt kurz Schaden ab (src/systeme/puffer.js), weniger und kürzer
   // als der Schild der Schule Segen und Fluch, dafür ohne eigene Aktion
   kraftfeld: { text: "zustand.kraftfeld", dauer: 300, fasst: 10 },

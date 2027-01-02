@@ -54,4 +54,13 @@ export default {
       { handlung: "nutzen", zweck: "verfluchen" },
     ],
   },
+  // trinkt unter 40 % LP; schießt aus jedem Abstand, auch auf einen Feind daneben (fernkampf schlägt dann mit der Faust)
+  schiessen: {
+    text: "taktik.schiessen",
+    handlungen: [
+      { handlung: "nutzen", zweck: "heilen", bewertung: [{ eingabe: "eigeneLpProzent", kurve: [[0, 1000], [39, 1000], [40, 0]] }] },
+      { handlung: "schiessen" },
+      { handlung: "nachladen", abstandAb: 2 },
+    ],
+  },
 };

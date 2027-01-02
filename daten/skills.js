@@ -459,6 +459,16 @@ const STANGENWAFFEN = { set: "stangenwaffen", primaer: "gewandtheit", sekundaer:
 // tödlichen Stich sind mit 20 % je Stufe die nächsten Stiche kurz Hinterhalte (daten/zustaende.js mordserie)
 const DOLCH = { set: "dolch", primaer: "gewandtheit", sekundaer: "sinnlichkeit" };
 
+// Bogen: Spezialisierung der Spannwaffen, wirkt für jeden Schuss mit dem Tag bogen; rang wie beim Dolch. Lehrling bis
+// Meister geben je +4 % Schaden je Stufe (je Tier mal 1,2, zusammen mal 1,73) und einen Kniff: Lehrling Eingeschossen,
+// +4 Kritchance je Stufe, wenn die letzte Aktion schon ein Schuss war (über halbwertKritchance 7 % Krits auf Stufe 1,
+// 29 % auf Stufe 5), Geselle Festnageln: ein Krit hält das Ziel mit 20 % je Stufe fest (daten/zustaende.js
+// festgenagelt), Meister Stehendes Ziel, +10 Kritchance je Stufe gegen Festgenagelte (mit dem Lehrling 58 %), göttlich
+// Pfeil auf der Sehne: nach einem tödlichen Schuss kosten er und die nächsten mit 20 % je Stufe kurz die halbe Zeit
+// (daten/zustaende.js pfeil_auf_der_sehne)
+const BOGEN = { set: "bogen", primaer: "gewandtheit", sekundaer: "sinnlichkeit" };
+const BOGENSCHADEN = { ziel: "schaden", tag: "bogen", art: "prozent", betrag: 4 };
+
 // Zweihand: Handhabung mit einer Waffe, die beide Hände belegt (Tag zweihand am Profil und am Stück,
 // src/systeme/ausruestung.js tagsDesStuecks). Lehrling -1 je Stufe auf jede Anforderung der Zweihandwaffe (-5: bei
 // Körperlichkeit 10 trägt Ninkasi den Prüfzweihänder mit 15 ohne Abzug statt mit -25 % Genauigkeit und Schaden),
@@ -1095,6 +1105,25 @@ export default {
   dolch_goettlich: {
     ...DOLCH, text: "skill.dolch_goettlich", tier: 4, rang: 8,
     ausloeserJeStufe: [{ bei: "nach_tod", rolle: "quelle", tag: "dolch", ziel: "selbst", effekt: "mordserie", chance: 20 }],
+  },
+  bogen_lehrling: {
+    ...BOGEN, text: "skill.bogen_lehrling", tier: 1, rang: 2,
+    voraussetzungen: [{ skill: "spannwaffen_geselle", stufe: 3 }],
+    jeStufe: [BOGENSCHADEN, { ziel: "kritchance", tag: "bogen", art: "plus", betrag: 4, wenn: [{ bedingung: "letzte_aktion", aktion: "schiessen" }] }],
+  },
+  bogen_geselle: {
+    ...BOGEN, text: "skill.bogen_geselle", tier: 2, rang: 4,
+    jeStufe: [BOGENSCHADEN],
+    ausloeserJeStufe: [{ bei: "nach_treffer", rolle: "quelle", tag: "bogen", nurKritisch: true, ziel: "ziel", effekt: "festnageln", chance: 20 }],
+  },
+  bogen_meister: {
+    ...BOGEN, text: "skill.bogen_meister", tier: 3, rang: 8,
+    voraussetzungen: [{ skill: "spannwaffen_meister", stufe: 3 }],
+    jeStufe: [BOGENSCHADEN, { ziel: "kritchance", tag: "bogen", art: "plus", betrag: 10, wenn: [{ bedingung: "gegenueber_zustand", zustand: "festgenagelt" }] }],
+  },
+  bogen_goettlich: {
+    ...BOGEN, text: "skill.bogen_goettlich", tier: 4, rang: 8,
+    ausloeserJeStufe: [{ bei: "nach_tod", rolle: "quelle", tag: "bogen", ziel: "selbst", effekt: "pfeil_auf_der_sehne", chance: 20 }],
   },
   zweihand_lehrling: {
     ...ZWEIHAND, text: "skill.zweihand_lehrling", tier: 1,
