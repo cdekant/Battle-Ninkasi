@@ -125,7 +125,7 @@ Zuständiges Dokument: docs/Entwicklung.md, Ablauf einer Version. Ein Set ist ei
 + Die vollen Tests in vier Teilen der Testdateien nebeneinander laufen lassen (je `--test-concurrency=1`, eigene Ausgabedatei; zwei Hälften brauchten rund 100 s), den Bot erst danach: er nutzt selbst alle echten Kerne
 + Volle Tests und Bot im Hintergrund starten und ohne knappes Zeitlimit: beides braucht mehrere Minuten, ein abgebrochener Bot zeigt keine Schlusszeile mit den Fehlern; einzelne Startwerte lassen sich nachholen (`bot.js 1 1500 <Startwert>`)
 + Scheitert der Bot, nicht vorschnell das Set verdächtigen: neue Daten verschieben die Entscheidungen des Bots und können alte Fehler sichtbar machen; meldet er "Text fehlt", den Ort wie in `docs/Entwicklung.md`, Stolpersteine, suchen
-+ Stürzt Node selbst ab (`Segmentation fault`, `signal: 'SIGSEGV'`), den betroffenen Teil mehrmals wiederholen und den Absturz im Bericht nennen; eine Messung ohne `Dauer:` kann so entstanden sein
++ Stürzt Node selbst ab (`Segmentation fault`, `signal: 'SIGSEGV'`), den betroffenen Teil mehrmals wiederholen und den Absturz im Bericht nennen; stürzt es weiter zufällig ab, mit `node --no-concurrent-recompilation` laufen lassen (`docs/Entwicklung.md`, Stolpersteine); eine Messung ohne `Dauer:` kann so entstanden sein
 + Bericht mit Zahlen und Messung; Commit (`Version X.Y.Z: Set <Name>`), annotierter Tag und Push erst auf Zuruf
 + Die Gedächtnisnotiz zum Skillsystem nachführen
 
