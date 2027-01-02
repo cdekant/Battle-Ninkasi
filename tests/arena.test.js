@@ -223,7 +223,9 @@ test("Arena mit Muster: Eigenschaften, Fähigkeiten, Taktik und Budget aus dem M
   assert.equal(gesperrt.zustand.arena.epLiegen, 100);
   // Warnungen: Sets der Muster, die es noch nicht gibt
   assert.deepEqual(arenamusterWarnungen(mitMuster, "testmuster"), []);
-  assert.ok(arenamusterWarnungen(daten).some((warnung) => warnung.startsWith("arenamuster.brauserkerin: Set ")));
+  assert.deepEqual(arenamusterWarnungen(daten), [], "alle Sets der Muster gibt es");
+  const ohneBraupaddel = { ...daten, skills: Object.fromEntries(Object.entries(daten.skills).filter(([, skill]) => skill.set !== "braupaddel")) };
+  assert.deepEqual(arenamusterWarnungen(ohneBraupaddel), ['arenamuster.brauserkerin: Set "braupaddel" gibt es noch nicht']);
 });
 
 test("Arena: Nachspielen ergibt denselben Zustand; die Chronik trägt sie ein, zählt aber nicht mit", () => {

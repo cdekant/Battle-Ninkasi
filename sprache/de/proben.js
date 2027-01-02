@@ -778,6 +778,7 @@ export default {
   "arena.normwesen": "Normwesen der Stärken 1 bis 5",
   "arena.normwesen_drei": "Drei Normwesen derselben Stärke",
   "arena.dolch": "Dolch: Gruppen und Gepanzerte",
+  "arena.braupaddel": "Braupaddel: Gruppen der Stärke 4 und 5",
   "arena.bogen": "Bogen: Gruppen der Stärke 5",
   "arena.letzter_stand": "Letzter Stand gegen drei Normwesen",
   "arena.keller_alle": "Alle Gegner des Kellers, Tiefe 1",

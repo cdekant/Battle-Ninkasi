@@ -469,6 +469,17 @@ const DOLCH = { set: "dolch", primaer: "gewandtheit", sekundaer: "sinnlichkeit" 
 const BOGEN = { set: "bogen", primaer: "gewandtheit", sekundaer: "sinnlichkeit" };
 const BOGENSCHADEN = { ziel: "schaden", tag: "bogen", art: "prozent", betrag: 4 };
 
+// Braupaddel: Spezialisierung der Wuchtwaffen, Ränge und Staffel wie beim Dolch. Lehrling bis Meister geben je +4 %
+// Schaden je Stufe für Angriffe mit dem Tag braupaddel (je Tier mal 1,2, zusammen mal 1,73) und einen Kniff, der nur mit
+// angelegtem Braupaddel gilt (MIT_BRAUPADDEL), denn die Tags rundumschlag und anstuermen tragen auch andere Waffen:
+// Lehrling, Weiter Schwung, -6 % Abklingzeit des Rundumschlags je Stufe (600 → 420, mit Zweihand, Meister, 210),
+// Geselle, Wucht des Anlaufs, +10 % Schaden beim Anstürmen je Stufe (mal 1,5), Meister, Umrennen, ein Treffer beim
+// Anstürmen wirft mit 20 % je Stufe um (wehrlos bis zur nächsten Aktion, als Kontrolle bei Wiederholung kürzer),
+// göttlich Neuer Schwung: ein tödlicher Hieb macht Rundumschlag und Anstürmen mit 20 % je Stufe sofort wieder bereit
+const BRAUPADDEL = { set: "braupaddel", primaer: "koerperlichkeit", sekundaer: "trinkfestigkeit" };
+const PADDELSCHADEN = { ziel: "schaden", tag: "braupaddel", art: "prozent", betrag: 4 };
+const MIT_BRAUPADDEL = [{ bedingung: "traegt_tag", tag: "braupaddel" }];
+
 // Zweihand: Handhabung mit einer Waffe, die beide Hände belegt (Tag zweihand am Profil und am Stück,
 // src/systeme/ausruestung.js tagsDesStuecks). Lehrling -1 je Stufe auf jede Anforderung der Zweihandwaffe (-5: bei
 // Körperlichkeit 10 trägt Ninkasi den Prüfzweihänder mit 15 ohne Abzug statt mit -25 % Genauigkeit und Schaden),
@@ -1105,6 +1116,25 @@ export default {
   dolch_goettlich: {
     ...DOLCH, text: "skill.dolch_goettlich", tier: 4, rang: 8,
     ausloeserJeStufe: [{ bei: "nach_tod", rolle: "quelle", tag: "dolch", ziel: "selbst", effekt: "mordserie", chance: 20 }],
+  },
+  braupaddel_lehrling: {
+    ...BRAUPADDEL, text: "skill.braupaddel_lehrling", tier: 1, rang: 2,
+    voraussetzungen: [{ skill: "wuchtwaffen_geselle", stufe: 3 }],
+    jeStufe: [PADDELSCHADEN, { ziel: "abklingzeit", tag: "rundumschlag", art: "prozent", betrag: -6, wenn: MIT_BRAUPADDEL }],
+  },
+  braupaddel_geselle: {
+    ...BRAUPADDEL, text: "skill.braupaddel_geselle", tier: 2, rang: 4,
+    jeStufe: [PADDELSCHADEN, { ziel: "schaden", tag: "anstuermen", art: "prozent", betrag: 10, wenn: MIT_BRAUPADDEL }],
+  },
+  braupaddel_meister: {
+    ...BRAUPADDEL, text: "skill.braupaddel_meister", tier: 3, rang: 8,
+    voraussetzungen: [{ skill: "wuchtwaffen_meister", stufe: 3 }],
+    jeStufe: [PADDELSCHADEN],
+    ausloeserJeStufe: [{ bei: "nach_treffer", rolle: "quelle", tag: "anstuermen", wenn: MIT_BRAUPADDEL, ziel: "ziel", effekt: "umrennen", chance: 20 }],
+  },
+  braupaddel_goettlich: {
+    ...BRAUPADDEL, text: "skill.braupaddel_goettlich", tier: 4, rang: 8,
+    ausloeserJeStufe: [{ bei: "nach_tod", rolle: "quelle", tag: "braupaddel", ziel: "selbst", effekt: "neuer_schwung", chance: 20 }],
   },
   bogen_lehrling: {
     ...BOGEN, text: "skill.bogen_lehrling", tier: 1, rang: 2,

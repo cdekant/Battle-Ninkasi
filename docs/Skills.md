@@ -553,8 +553,8 @@ Muster: Lehrling Genauigkeit, Geselle Schaden, Meister Tempo, göttlich wie bei 
   + Lange Klingen: Schwert (alle Schwerter), Axt (alle Äxte)
   + Wuchtwaffen: Braupaddel (Paddel, Schöpfkelle), Keule (Keule, Streitkolben, Fasshammer)
   + Stangenwaffen: Speer (Speer, Maischegabel), Hellebarde
-+ Jede hat ihre eigenen Kniffe, etwa Dolch (siehe unten), Braupaddel (Rundumschlag und Anstürmen stärker)
-+ Sie entstehen mit den Waffen des Inhalts, der Katalog legt nur das Muster fest; Ausnahmen sind der Dolch, mit dem Ninkasi beginnt, und der Bogen, die Waffe der Jägerin
++ Jede hat ihre eigenen Kniffe, etwa Dolch und Braupaddel (siehe unten)
++ Sie entstehen mit den Waffen des Inhalts, der Katalog legt nur das Muster fest; Ausnahmen sind der Dolch, mit dem Ninkasi beginnt, das Braupaddel, die Waffe der Brauserkerin, und der Bogen, die Waffe der Jägerin
 + Hinterhalt: Schleichen bringt Ninkasi ungesehen heran (siehe Wahrnehmung), die Waffe bestimmt, was er anrichtet (kurze Klingen, Spezialisierung Dolch); kein eigenes Set
 
 ##### Dolch
@@ -568,6 +568,19 @@ Muster: Lehrling Genauigkeit, Geselle Schaden, Meister Tempo, göttlich wie bei 
 + Meister, Zwischen die Rippen: mehr Schaden, und gegen Ahnungslose und Wehrlose zählt die Rüstung weniger, voll gelernt gar nicht; anders als der Panzerbrecher der Präzision, der einen Krit braucht
 + Göttlich, Mordserie: nach einem tödlichen Stich sind Ninkasis nächste Stiche kurz Hinterhalte, anfangs nur manchmal, voll gelernt immer; so stärkt er alle Tiers darunter und lohnt in der Gruppe, gegen einen einzelnen Gegner bringt er nichts
 + Mit dem Ortswechsel (Meister) teilt er sich den Hinterhalt gegen wache Gegner: das Blinzeln eröffnet, die Mordserie setzt fort
+
+##### Braupaddel
+
+**Im Spiel**
+
++ Eigenschaften: Körperlichkeit, sekundär Trinkfestigkeit
++ Die Waffe der Brauserkerin: sie schlägt schwächer zu als ein Zweihänder und lebt von dem, was sie mitbringt, dem Rundumschlag gegen viele und dem Anstürmen gegen Ferne; das Set macht beide stärker
++ Die Kniffe wirken nur mit dem Braupaddel in der Hand; Rundumschlag und Anstürmen anderer Waffen stärkt Zweihand
++ Lehrling, Weiter Schwung: mehr Schaden, und der Rundumschlag ist schneller wieder bereit
++ Geselle, Wucht des Anlaufs: mehr Schaden, und das Anstürmen trifft härter
++ Meister, Umrennen: mehr Schaden, und ein Treffer beim Anstürmen wirft das Ziel um, anfangs nur manchmal, voll gelernt immer, bei Wiederholung kürzer wie jede Kontrolle
++ Göttlich, Neuer Schwung: nach einem tödlichen Hieb sind Rundumschlag und Anstürmen sofort wieder bereit, anfangs nur manchmal, voll gelernt immer; lohnt in der Gruppe wie die Mordserie des Dolchs, gibt aber Fähigkeiten statt Hinterhalten
++ Umrennen und die Betäubung der Wuchtwaffen (göttlich) machen beide wehrlos; die abnehmende Kontrolle hält sie zusammen im Zaum
 
 ### Handhabung
 

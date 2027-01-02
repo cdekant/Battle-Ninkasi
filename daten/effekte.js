@@ -107,6 +107,10 @@ export default {
   aus_dem_nichts: { schritte: [{ baustein: "zustand_setzen", zustand: "aus_dem_nichts" }] },
   // Dolch (göttlich), Mordserie: nach einem tödlichen Stich (daten/skills.js, dolch_goettlich)
   mordserie: { schritte: [{ baustein: "zustand_setzen", zustand: "mordserie" }] },
+  // Braupaddel (daten/skills.js): Umrennen beim Anstürmen (braupaddel_meister), Neuer Schwung nach einem tödlichen Hieb
+  // (braupaddel_goettlich, src/systeme/faehigkeiten.js abklingen_beenden)
+  umrennen: { schritte: [{ baustein: "betaeuben", dauer: 100, zustand: "umgeworfen" }] },
+  neuer_schwung: { schritte: [{ baustein: "abklingen_beenden", tag: "rundumschlag" }, { baustein: "abklingen_beenden", tag: "anstuermen" }] },
   // Bogen (daten/skills.js): Festnageln beim Krit (bogen_geselle), Pfeil auf der Sehne nach einem tödlichen Schuss
   // (bogen_goettlich)
   festnageln: { schritte: [{ baustein: "zustand_setzen", zustand: "festgenagelt" }] },

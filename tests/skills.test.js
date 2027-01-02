@@ -981,6 +981,71 @@ test("Grundgerüst Dolch: Hinterhalte und Wehrlose kosten mehr, die Rüstung fä
   assert.equal(mordserie(), false, "sie endet von selbst");
 });
 
+test("Grundgerüst Braupaddel: mehr Schaden, Rundumschlag öfter, Anstürmen härter und werfend, ein tödlicher Hieb macht beide bereit", () => {
+  const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
+  const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "braupaddel");
+  const [lehrling, geselle, meister, goettlich] = tiers;
+  assert.deepEqual(tiers.map((name) => [skillVon(spiel, name).tier, skillVon(spiel, name).rang]), [[1, 2], [2, 4], [3, 8], [4, 8]]);
+  assert.deepEqual(skillVon(spiel, lehrling).voraussetzungen, [{ skill: "wuchtwaffen_geselle", stufe: 3 }]);
+  assert.deepEqual(skillVon(spiel, meister).voraussetzungen, [{ skill: "wuchtwaffen_meister", stufe: 3 }]);
+
+  const kampf = miniSpiel(["##########", "#........#", "#........#", "##########"], {
+    skills: spiel.daten.skills, zustaende: spiel.daten.zustaende, effekte: spiel.daten.effekte, faehigkeiten: spiel.daten.faehigkeiten, gegenstaende: spiel.daten.gegenstaende,
+  });
+  const ninkasi = lernendeSpielerin(kampf, 1, 1, { eigenschaften: { koerperlichkeit: 15 } });
+  Object.assign(ninkasi, { inventar: [], plaetze: { hand: 2 } });
+  const anlegen = (typ) => {
+    const waffe = gegenstandTragen(kampf, ninkasi, { typ, ...structuredClone(spiel.daten.gegenstaende[typ]) });
+    waffe.ausruestung.angriffe[0].genauigkeit = 1000000;
+    ninkasi.ausgeruestet = [waffe.id];
+  };
+  const stufen = (auswahl) => {
+    ninkasi.skills = Object.fromEntries(Object.entries(auswahl).map(([name, stufe]) => [name, { lernpunkte: schwellenVon(kampf, skillVon(kampf, name))[stufe - 1], rest: 0 }]));
+  };
+  const wert = (ziel, basis, ...tags) => modifiziert(kampf, ninkasi, ziel, basis, { tags });
+  const traegt = (wer, zustand) => wer.zustaende?.some(({ name }) => name === zustand) ?? false;
+
+  // Schaden und die Kniffe von Lehrling und Geselle, nur mit dem Braupaddel
+  stufen({ [lehrling]: 5, [geselle]: 5, [meister]: 5 });
+  anlegen("braupaddel");
+  assert.equal(wert("schaden", 1000, "wucht", "braupaddel"), 1728, "drei Tiers, je mal 1,2");
+  assert.equal(wert("schaden", 1000, "wucht"), 1000, "andere Wuchtwaffen bleiben unberührt");
+  assert.deepEqual([wert("abklingzeit", 600, "rundumschlag"), wert("abklingzeit", 500, "anstuermen")], [420, 500]);
+  assert.equal(wert("schaden", 100, "anstuermen"), 150);
+  stufen({ [lehrling]: 1 });
+  assert.equal(wert("abklingzeit", 600, "rundumschlag"), 564);
+  stufen({ [lehrling]: 5, [geselle]: 5, [meister]: 5 });
+  anlegen("pruefzweihaender");
+  assert.deepEqual([wert("abklingzeit", 600, "rundumschlag"), wert("schaden", 100, "anstuermen")], [600, 100], "der Rundumschlag einer anderen Waffe bleibt, wie er ist");
+
+  // Meister: nur der Treffer beim Anstürmen wirft um
+  anlegen("braupaddel");
+  allesSichtbar(kampf);
+  const ziel = wesen(kampf, 5, 1, "feinde", 100000);
+  befehlAusfuehren(kampf, ninkasi, { art: "faehigkeit", faehigkeit: "anstuermen", ziel: { id: ziel.id } });
+  assert.deepEqual(ninkasi.position, { x: 4, y: 1 });
+  assert.equal(traegt(ziel, "umgeworfen"), true);
+  const stehendes = wesen(kampf, 4, 2, "feinde", 100000);
+  befehlAusfuehren(kampf, ninkasi, { art: "angreifen", zielId: stehendes.id });
+  assert.equal(traegt(stehendes, "umgeworfen"), false, "ein gewöhnlicher Hieb nicht");
+
+  // göttlich: erst der tödliche Hieb macht wieder bereit, und nur Rundumschlag und Anstürmen
+  stufen({ [goettlich]: 5 });
+  const abklingen = () => { ninkasi.abklingendBis = Object.fromEntries(["rundumschlag", "anstuermen", "sprint"].map((name) => [name, kampf.zustand.zeit + 500])); };
+  abklingen();
+  befehlAusfuehren(kampf, ninkasi, { art: "angreifen", zielId: stehendes.id });
+  assert.equal(Object.keys(ninkasi.abklingendBis).length, 3, "ein Treffer allein nicht");
+  const meldungen = meldungenMitschneiden(kampf);
+  const opfer = wesen(kampf, 3, 2, "feinde", 1);
+  befehlAusfuehren(kampf, ninkasi, { art: "angreifen", zielId: opfer.id });
+  assert.deepEqual(Object.keys(ninkasi.abklingendBis), ["sprint"]);
+  assert.deepEqual(meldungen.filter((meldung) => meldung.art === "wieder_bereit").map((meldung) => meldung.faehigkeit).sort(), ["anstuermen", "rundumschlag"]);
+  anlegen("fasshammer");
+  abklingen();
+  befehlAusfuehren(kampf, ninkasi, { art: "angreifen", zielId: wesen(kampf, 3, 2, "feinde", 1).id });
+  assert.equal(Object.keys(ninkasi.abklingendBis).length, 3, "mit dem Fasshammer nicht");
+});
+
 test("Grundgerüst Bogen: eingeschossen krittet er öfter, ein Krit nagelt fest, ein tödlicher Schuss führt schneller zum nächsten", () => {
   const spiel = neuesSpiel(datenLaden(rohdaten, { texte }), 1);
   const tiers = Object.keys(spiel.daten.skills).filter((name) => skillVon(spiel, name).set === "bogen");

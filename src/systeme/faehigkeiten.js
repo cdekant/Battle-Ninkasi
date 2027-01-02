@@ -60,6 +60,8 @@
 // Lange Aktion: ist die Fähigkeit beim letzten Schritt nicht mehr da, verpufft sie (Grund "nicht_gelernt").
 // Baustein faehigkeit_lehren { faehigkeit }: nimmt die Fähigkeit dauerhaft in die eigene Liste des Ziels auf (Meldung
 //   faehigkeit_gelernt, schon eigen: faehigkeit_schon_bekannt); nur an Wesen mit einer Liste faehigkeiten.
+// Baustein abklingen_beenden { tag }: abklingende Fähigkeiten des Ziels mit diesem Tag sind sofort wieder bereit
+//   (Braupaddel, göttlich); Meldung wieder_bereit je Fähigkeit.
 // Risikotabelle: [{ name, chance: Kurve in Prozent, wirkt, effekt? }]; ein Wurf, die Ausgänge liegen
 //   hintereinander; wirkt: false heißt, die Fähigkeit selbst wirkt nicht; der Verbrauch ist in jedem Fall bezahlt.
 
@@ -496,6 +498,15 @@ anmelden("zustandspruefungen", "aufrecht_ohne_quelle", (spiel) => {
   }
   return geaendert;
 });
+
+bausteinAnmelden("abklingen_beenden", { tag: "text" }, (spiel, kontext, parameter) => {
+  const wesen = spiel.zustand.entitaeten[kontext.zielId];
+  for (const name of Object.keys(wesen?.abklingendBis || {})) {
+    if (!faehigkeitVon(spiel, name)?.tags?.includes(parameter.tag) || zeitBisBereit(spiel, wesen, name) === 0) continue;
+    delete wesen.abklingendBis[name];
+    melden(spiel, "wieder_bereit", { wer: bezugAuf(wesen), faehigkeit: name, text: faehigkeitVon(spiel, name).text });
+  }
+}, { brauchtZiel: true });
 
 // Lehrt eine Fähigkeit dauerhaft (Schriftrolle, HACCP-Aushang); gelernt ist gelernt, auch wenn sie schon gewährt war
 bausteinAnmelden("faehigkeit_lehren", { faehigkeit: "faehigkeit" }, (spiel, kontext, parameter) => {

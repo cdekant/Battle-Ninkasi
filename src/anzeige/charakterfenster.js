@@ -19,13 +19,14 @@ const skillName = (spiel, texte, name) => {
 };
 
 // Bedingungen eines Modifikators, soweit sie einen Text haben (ui.bedingung.<name>), z.B. " (unter 25 % der Höchst-LP)";
-// Wert, Zustand und letzte Aktion (ui.letzteAktion.<aktion>) stehen darin mit ihrem Text statt ihrem Namen
+// Wert, Zustand, Tag und letzte Aktion (ui.letzteAktion.<aktion>) stehen darin mit ihrem Text statt ihrem Namen
 function bedingungenText(texte, wenn = []) {
   const mitTexten = (parameter) => ({
     ...parameter,
     wert: textOder(texte, `ui.wert.${parameter.wert}`, parameter.wert),
     zustand: textOder(texte, `zustand.${parameter.zustand}`, parameter.zustand),
     aktion: textOder(texte, `ui.letzteAktion.${parameter.aktion}`, parameter.aktion),
+    tag: textOder(texte, `tag.${parameter.tag}`, parameter.tag),
   });
   return wenn.filter(({ bedingung }) => texte.hatSchluessel(`ui.bedingung.${bedingung}`))
     .map(({ bedingung, ...parameter }) => ` (${texte.text(`ui.bedingung.${bedingung}`, mitTexten(parameter))})`).join("");

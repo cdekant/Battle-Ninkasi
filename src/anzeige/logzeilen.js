@@ -223,6 +223,8 @@ export function zeilenAusMeldung(kontext, meldung) {
     case "faehigkeit_gelernt":
     case "faehigkeit_schon_bekannt":
       return meldung.wer.id === spielerinId ? geschehen(text(`log.${meldung.art}`, { ...meldung, faehigkeit: hatSchluessel(meldung.text) ? text(meldung.text) : meldung.faehigkeit }), "lernen") : [];
+    case "wieder_bereit":
+      return meldung.wer.id === spielerinId ? geschehen(text("log.wieder_bereit", { ...meldung, faehigkeit: hatSchluessel(meldung.text) ? text(meldung.text) : meldung.faehigkeit })) : [];
     // EP aus Tiefe, Wissen, Rezept und Sieg (systeme/lernen.js epGeben), Text je Quelle
     case "ep_gewonnen":
       return hatSchluessel(`log.ep_gewonnen.${meldung.quelle}`) ? geschehen(text(`log.ep_gewonnen.${meldung.quelle}`, meldung), "lernen") : [];

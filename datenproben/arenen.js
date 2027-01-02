@@ -118,6 +118,14 @@ const DOLCH_OHNE = { nahkampf_allgemein_lehrling: 2000, nahkampf_allgemein_gesel
 const DOLCH_GESELLE = { ...DOLCH_OHNE, dolch_lehrling: 4000, dolch_geselle: 8000 };
 const DOLCH_MEISTER = { ...DOLCH_GESELLE, dolch_meister: 15000 };
 
+// Spezialisierung Braupaddel: weit genug sehend, um anzustürmen, Wuchtwaffen bis zum Meister, dann Tier für Tier
+const BRAUPADDEL_OHNE = {
+  fernsicht_lehrling: 2000, fernsicht_geselle: 4000, nahkampf_allgemein_lehrling: 2000, nahkampf_allgemein_geselle: 2000,
+  wuchtwaffen_lehrling: 2000, wuchtwaffen_geselle: 2000, wuchtwaffen_meister: 5000,
+};
+const BRAUPADDEL_GESELLE = { ...BRAUPADDEL_OHNE, braupaddel_lehrling: 4000, braupaddel_geselle: 8000 };
+const BRAUPADDEL_MEISTER = { ...BRAUPADDEL_GESELLE, braupaddel_meister: 15000 };
+
 // Spezialisierung Bogen: weit genug sehend, Spannwaffen bis zum Meister, dann Tier für Tier (EP der heutigen Ninkasi)
 const BOGEN_OHNE = {
   fernsicht_lehrling: 2000, fernsicht_geselle: 4000, fernkampf_allgemein_lehrling: 4000, fernkampf_allgemein_geselle: 8000,
@@ -321,6 +329,27 @@ export default {
         drei_s4: { wellen: [[{ typ: "normwesen_4", anzahl: 3 }]] },
         fuenf_s4: { wellen: [[{ typ: "normwesen_4", anzahl: 5 }]] },
         gepanzert: { wellen: [[{ typ: "normwesen_4_gepanzert", anzahl: 3 }]] },
+      },
+    },
+  },
+  // Spezialisierung Braupaddel (daten/skills.js): aus der Ferne angestürmte Gruppen
+  braupaddel: {
+    text: "arena.braupaddel", karte: "arena_offen", taktik: "nahkampf", abstand: 8,
+    ninkasi: { grundausstattung: false, ausruestung: ["braupaddel"] },
+    wellen: [[{ typ: "normwesen_4", anzahl: 5 }]],
+    varianten: {
+      ninkasi: {
+        ohne: { skills: BRAUPADDEL_OHNE },
+        lehrling_1: { skills: { ...BRAUPADDEL_OHNE, braupaddel_lehrling: 110 } },
+        lehrling: { skills: { ...BRAUPADDEL_OHNE, braupaddel_lehrling: 4000 } },
+        geselle: { skills: BRAUPADDEL_GESELLE },
+        meister: { skills: BRAUPADDEL_MEISTER },
+        goettlich_1: { skills: { ...BRAUPADDEL_MEISTER, braupaddel_goettlich: 420 } },
+        goettlich: { skills: { ...BRAUPADDEL_MEISTER, braupaddel_goettlich: 15000 } },
+      },
+      gegner: {
+        fuenf_s4: { wellen: [[{ typ: "normwesen_4", anzahl: 5 }]] },
+        fuenf_s5: { wellen: [[{ typ: "normwesen_5", anzahl: 5 }]] },
       },
     },
   },
